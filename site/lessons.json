@@ -10,7 +10,7 @@
   },
   "lessons": [
     { "id": "entry", "name": "엔트리 코딩 수업", "who": "초등 3~6학년", "apps": ["robot-maze", "snow-match"],
-      "links": [{ "name": "엔트리 만들기 화면", "url": "https://playentry.org/ws" }],
+      "links": [{ "name": "엔트리 만들기 화면", "url": "https://playentry.org/ws" }, { "name": "따라 만들기 길잡이 (2차시)", "url": "guide/?lesson=entry-02" }, { "name": "길잡이 선생님 화면", "url": "guide/?lesson=entry-02&teacher=1" }],
       "tip": "도입 3~5분은 로봇 미로(순차), 마무리는 눈송이 짝 맞추기(개념 복습)" },
     { "id": "pixel-winter", "name": "픽셀 마법사 겨울 수업 · 버그 탐정", "who": "초등 2~4학년", "apps": ["pixel-magic-lab"],
       "tip": "학생은 QR로 바로 들어가요. 로그인 없이 동작해요" },

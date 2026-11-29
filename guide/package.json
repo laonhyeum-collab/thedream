@@ -1,0 +1,10 @@
+{
+  "name": "lesson-guide",
+  "private": true,
+  "type": "module",
+  "description": "교안 단계를 학생 화면 '따라 만들기 길잡이'로 바꿔 주는 앱",
+  "scripts": {
+    "start": "cd .. && python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}
