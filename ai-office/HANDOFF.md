@@ -80,3 +80,4 @@
 - 🧩 스킬: 직원용 스킬은 저장소 `.claude/skills/`에 넣어요(정기 세션은 main에서 시작해서 main에 있어야 읽어요). 2026-11-28 frontend-design·algorithmic-art를 Anthropic 공식 저장소에서 가져와 PR #50으로 올렸어요. 출처를 확인한 것만 넣어요.
 - 🟢 지금 하는 일 표시: '부서별 할 일' 맨 위에 사무실 상태 줄(🟢 지금 일하는 중 / ⏸ 쉬는 시간 + 다음 세션·마지막 작업), 직원 카드마다 '지금 하는 일' 또는 '다음에 할 일'. 새 필드 없이 status doing + updatedAt 40분 안(코드 `isLive`)으로 판단해요.
 - 🗑 '방금 들어온 소식'(feed 모음)을 대시보드에서 없앴어요. 재설계 뒤 세션이 feed를 쓰지 않아 11/26에 멈춰 있었어요. 직원 말풍선·직원 창의 최근 한 일은 업무 기록(tasks.updatedAt)에서 바로 만들어요(코드 `taskFeed`). feed 컬렉션은 더 읽지 않아요.
+- 🎙 보리·단비·하루 목소리(목소리 A 기준)는 2026-11-29 대화창에서 만들어 t-20261125-voicefu에 확인(confirm)으로 올렸어요. 만든 방법: `ai-office/tools/make_voices.py`(MeloTTS 한국어 + ffmpeg, python3.11 venv, setuptools<70, NLTK_ALLOW_PROXIED_URLOPEN=1). 정기 세션은 자동 권한에서 pip 설치가 막혀 MeloTTS를 못 써요. 영상 목소리를 바꾸려면 설치를 설정 스크립트에 넣거나 대화창에서 만들어야 해요.
