@@ -439,7 +439,7 @@ form.order input[type=checkbox]{flex:none}
         <div class="uh"><h2 id="urgH">긴급공지</h2><span class="note" id="urgHint">적어서 보내면 바로 처리해요. 결과는 대표 결재로 올라와요.</span></div>
         <form id="urgForm" class="uform">
           <textarea id="urgText" placeholder="예: 내일 3학년 레고 과학 수업 지도안 오늘 안에 만들어줘" aria-label="긴급공지 내용" required></textarea>
-          <div class="att" id="urgAtt"><label class="btn ghost" for="urgFile">📎 파일·캡처 첨부</label><input type="file" id="urgFile" multiple accept="image/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="urgAttHint">이미지·PDF·텍스트, 한 파일 20MB까지. 캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="urgChips"></div></div>
+          <div class="att" id="urgAtt"><label class="btn ghost" for="urgFile">📎 파일·캡처 첨부</label><input type="file" id="urgFile" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="urgAttHint">이미지·영상·PDF·텍스트, 한 파일 20MB까지. 캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="urgChips"></div></div>
           <div class="r"><button class="btn urg" type="submit" id="urgBtn">긴급공지 보내기</button><span class="note" id="urgMsg" aria-live="polite"></span></div>
         </form>
         <div class="list" id="urgList"></div>
@@ -448,7 +448,7 @@ form.order input[type=checkbox]{flex:none}
         <div class="uh"><h2 id="genH">총괄 지시 · 한결</h2><span class="note">부서를 몰라도 돼요. 다음 정기 세션에서 한결이 담당을 정해요.</span></div>
         <form id="genForm" class="uform">
           <textarea id="genText" placeholder="예: 겨울방학 캠프 준비 전체 챙겨줘 / 앞으로 교안 파일 이름은 날짜부터 쓰게 해줘" aria-label="총괄 지시 내용" required></textarea>
-          <div class="att" id="genAtt"><label class="btn ghost" for="genFile">📎 파일·캡처 첨부</label><input type="file" id="genFile" multiple accept="image/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="genAttHint">캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="genChips"></div></div>
+          <div class="att" id="genAtt"><label class="btn ghost" for="genFile">📎 파일·캡처 첨부</label><input type="file" id="genFile" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="genAttHint">캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="genChips"></div></div>
           <div class="r" role="radiogroup" aria-label="지시 종류">
             <label class="ck"><input type="radio" name="genKind" value="work" checked> 업무 지시 (부서 나눠 처리)</label>
             <label class="ck"><input type="radio" name="genKind" value="rule"> 운영·규칙 지시 (일하는 방식 바꾸기)</label>
@@ -492,7 +492,7 @@ form.order input[type=checkbox]{flex:none}
         <input id="orderTitle" placeholder="예: 초등 4학년 엔트리 미로 게임 4차시 수업" aria-label="지시 제목" required>
       </div>
       <textarea id="orderDetail" placeholder="대상, 차시 수, 꼭 들어갈 내용, 마감일 등을 적어주세요 (선택)" aria-label="지시 내용"></textarea>
-      <div class="att" id="orderAtt"><label class="btn ghost" for="orderFile">📎 파일·캡처 첨부</label><input type="file" id="orderFile" multiple accept="image/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="orderAttHint">이미지·PDF·텍스트, 한 파일 20MB까지. 캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요. 엔트리 작품(.ent)은 <a href="https://drive.google.com/drive/folders/1J46xsdSc4JQHtVM9C3jrpatR3q2HASr2" target="_blank" rel="noopener">드라이브 '엔트리 작품 점검' 폴더</a>에 올리고 지시를 보내 주세요.</span><div class="chips" id="orderChips"></div></div>
+      <div class="att" id="orderAtt"><label class="btn ghost" for="orderFile">📎 파일·캡처 첨부</label><input type="file" id="orderFile" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="orderAttHint">이미지·영상·PDF·텍스트, 한 파일 20MB까지. 캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요. 엔트리 작품(.ent)은 <a href="https://drive.google.com/drive/folders/1J46xsdSc4JQHtVM9C3jrpatR3q2HASr2" target="_blank" rel="noopener">드라이브 '엔트리 작품 점검' 폴더</a>에 올리고 지시를 보내 주세요.</span><div class="chips" id="orderChips"></div></div>
       <div class="r" role="radiogroup" aria-label="처리 시간">
         <label class="ck"><input type="radio" name="orderWhen" value="auto" checked> 다음 정기 세션(14·22·02시)에 순서대로</label>
         <label class="ck"><input type="radio" name="orderWhen" value="now"> 🔥 급함 · 지금 바로</label>
@@ -515,7 +515,7 @@ form.order input[type=checkbox]{flex:none}
     <form class="uform" id="askForm">
       <select id="askWho" aria-label="직원" hidden></select>
       <textarea id="askQ" placeholder="업무 지시나 질문을 적어 주세요. (예: 다음 주 레고 수업 준비물 정리해 줘 / 이 일 언제 끝나요?)" aria-label="지시 또는 질문" required style="min-height:84px"></textarea>
-      <div class="att" id="askAtt"><label class="btn ghost" for="askFile">📎 파일·캡처 첨부</label><input type="file" id="askFile" multiple accept="image/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="askAttHint">캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="askChips"></div></div>
+      <div class="att" id="askAtt"><label class="btn ghost" for="askFile">📎 파일·캡처 첨부</label><input type="file" id="askFile" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="askAttHint">캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="askChips"></div></div>
       <div class="r"><label class="ck"><input type="checkbox" id="askUrg"> 🔥 급함</label></div>
       <div class="r"><button class="btn pri" type="button" id="askOrderBtn">📌 업무로 지시</button><button class="btn ghost" type="submit" id="askBtn">❓ 질문하기</button><button class="btn ghost" type="button" id="askStop" hidden>그만</button><span class="note" id="askMsg" aria-live="polite"></span></div>
     </form>
@@ -568,7 +568,7 @@ form.order input[type=checkbox]{flex:none}
         <label class="ck"><input type="checkbox" id="needKit"> 교구 준비물</label>
       </div>
       <textarea id="clsNote" placeholder="교안 요청 코멘트: 꼭 넣을 내용, 원하는 방향, 학생 수준, 참고할 점. 직원이 교안을 만들기 전에 반드시 읽어요." aria-label="교안 요청 코멘트" style="min-height:90px"></textarea>
-      <div class="att" id="clsAtt"><label class="btn ghost" for="clsFile">📎 참고 파일 첨부</label><input type="file" id="clsFile" multiple accept="image/*,application/pdf,.txt,.md,.csv,.json,.pptx,.docx,.hwp"><span class="note" id="clsAttHint">예전 교안·활동지·사진·캡처 등. 코멘트 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="clsChips"></div></div>
+      <div class="att" id="clsAtt"><label class="btn ghost" for="clsFile">📎 참고 파일 첨부</label><input type="file" id="clsFile" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv,.json,.pptx,.docx,.hwp"><span class="note" id="clsAttHint">예전 교안·활동지·사진·캡처 등. 코멘트 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="clsChips"></div></div>
       <details>
         <summary class="note" style="cursor:pointer">여러 수업 한꺼번에 넣기</summary>
         <textarea id="clsBulk" placeholder="한 줄에 수업 하나씩: 날짜 (시간) 수업 이름&#10;11/27 레고사이언스 29차시 서리내린 털과 얼어붙은 발&#10;12/4 14:00 레고사이언스 30차시 닮았지만 안 닮은 외계인&#10;12/22~12/24 겨울방학 코딩 캠프" aria-label="여러 수업" style="margin-top:8px;min-height:110px"></textarea>
@@ -666,7 +666,7 @@ form.order input[type=checkbox]{flex:none}
     <div id="cmtHist" style="display:grid;gap:6px;max-height:40vh;overflow:auto"></div>
     <form id="cmtForm" class="uform">
       <textarea id="cmtText" placeholder="담당 직원에게 전할 지시나 코멘트 (예: 이건 내일까지 먼저 해 주세요 / 방향을 이렇게 바꿔 주세요 / 왜 늦어졌나요?)" aria-label="코멘트" required style="min-height:90px"></textarea>
-      <div class="att" id="cmtAtt"><label class="btn ghost" for="cmtFile">📎 파일·캡처 첨부</label><input type="file" id="cmtFile" multiple accept="image/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="cmtAttHint">캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="cmtChips"></div></div>
+      <div class="att" id="cmtAtt"><label class="btn ghost" for="cmtFile">📎 파일·캡처 첨부</label><input type="file" id="cmtFile" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv,.json"><span class="note" id="cmtAttHint">캡처는 글 칸에 붙여넣기(Ctrl+V)해도 돼요.</span><div class="chips" id="cmtChips"></div></div>
       <div class="r"><label class="ck"><input type="checkbox" id="cmtUrgent"> 🔥 급함 · 바로 처리</label></div>
       <div class="r"><button class="btn pri" type="submit" id="cmtBtn">담당 직원에게 보내기</button><span class="note" id="cmtMsg" aria-live="polite"></span></div>
     </form>
@@ -973,7 +973,7 @@ function taskFeed(){ return tasks.filter(t=>t.updatedAt&&!t.mergedInto).sort((a,
 function attList(a){
   const list=(Array.isArray(a)?a:[]).filter(f=>f&&typeof f.url==="string"&&f.url.startsWith("/_blob/"));
   if(!list.length) return "";
-  return `<div class="atts">${list.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name||"첨부")}">${/^image\//.test(f.type||"")?`<img src="${esc(f.url)}" alt="">`:"<span class=\"fi\">📄</span>"}${esc(f.name||"첨부")}</a>`).join("")}</div>`;
+  return `<div class="atts">${list.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name||"첨부")}">${/^image\//.test(f.type||"")?`<img src="${esc(f.url)}" alt="">`:`<span class="fi">${/^video\//.test(f.type||"")?"🎬":"📄"}</span>`}${esc(f.name||"첨부")}</a>`).join("")}</div>`;
 }
 function choiceHtml(t){
   const c=t.choice; if(!c||!Array.isArray(c.options)) return "";
@@ -1941,14 +1941,14 @@ const MAXB = 20*1024*1024;
 function addFiles(k, files){
   for(const f of files){
     if(!f) continue;
-    if(f.size>MAXB){ $("#"+k+"AttHint").textContent=`${f.name}은(는) 20MB가 넘어서 올릴 수 없어요.`; continue; }
+    if(f.size>MAXB){ $("#"+k+"AttHint").textContent=`${f.name}은(는) 20MB가 넘어서 올릴 수 없어요. 긴 영상은 드라이브 링크를 글에 적어 주세요.`; continue; }
     const name = f.name && f.name!=="image.png" ? f.name : `캡처-${new Date().toTimeString().slice(0,8).replace(/:/g,"")}.png`;
     attPending[k].push({file:f, name, preview: /^image\//.test(f.type)? URL.createObjectURL(f) : ""});
   }
   drawChips(k);
 }
 function drawChips(k){
-  $("#"+k+"Chips").innerHTML = attPending[k].map((p,i)=>`<span class="achip">${p.preview?`<img src="${esc(p.preview)}" alt="">`:`<span class="fi">📄</span>`}<span>${esc(p.name)}</span><button type="button" data-rm="${k}:${i}" aria-label="${esc(p.name)} 빼기">×</button></span>`).join("");
+  $("#"+k+"Chips").innerHTML = attPending[k].map((p,i)=>`<span class="achip">${p.preview?`<img src="${esc(p.preview)}" alt="">`:`<span class="fi">${/^video\//.test(p.file.type)?"🎬":"📄"}</span>`}<span>${esc(p.name)}</span><button type="button" data-rm="${k}:${i}" aria-label="${esc(p.name)} 빼기">×</button></span>`).join("");
 }
 function clearAtt(k){ attPending[k].forEach(p=>p.preview&&URL.revokeObjectURL(p.preview)); attPending[k]=[]; drawChips(k); }
 async function uploadAtt(k, msg){
@@ -1963,7 +1963,7 @@ async function uploadAtt(k, msg){
   }
   return out;
 }
-const attErr = c => c==="no_assets" ? "첨부는 이 페이지를 편집할 수 있는 계정에서만 올릴 수 있어요." : c==="unsupported_type" ? "이 형식의 파일은 올릴 수 없어요. 이미지·PDF·텍스트로 바꿔 주세요." : c==="too_large" ? "파일이 너무 커요(20MB까지)." : c==="quota_exceeded" ? "사무실 저장 공간이 가득 찼어요." : "첨부를 올리지 못했어요. 다시 시도해 주세요.";
+const attErr = c => c==="no_assets" ? "첨부는 이 페이지를 편집할 수 있는 계정에서만 올릴 수 있어요." : c==="unsupported_type" ? "이 형식의 파일은 올릴 수 없어요. 이미지·영상(mp4·webm)·PDF·텍스트로 바꿔 주세요." : c==="too_large" ? "파일이 너무 커요(20MB까지). 긴 영상은 드라이브에 올리고 링크를 글에 적어 주세요." : c==="quota_exceeded" ? "사무실 저장 공간이 가득 찼어요." : "첨부를 올리지 못했어요. 다시 시도해 주세요.";
 ["order","urg","cls","gen","cmt","ask"].forEach(k=>{
   $("#"+k+"File").addEventListener("change", e=>{ addFiles(k, e.target.files); e.target.value=""; });
   $("#"+k+"Chips").addEventListener("click", e=>{ const b=e.target.closest("button[data-rm]"); if(!b) return; const i=+b.dataset.rm.split(":")[1]; const p=attPending[k].splice(i,1)[0]; if(p&&p.preview) URL.revokeObjectURL(p.preview); drawChips(k); });
