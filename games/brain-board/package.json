@@ -1,0 +1,10 @@
+{
+  "name": "brain-board",
+  "private": true,
+  "type": "module",
+  "description": "교과 퀴즈 + 기억력·순발력·인지력 도전 모둠 보드게임",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}
