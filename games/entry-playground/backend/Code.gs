@@ -180,7 +180,8 @@ function presence_(p) {
       else {
         var booth = Math.floor(Number(p.booth) || 0);
         all[sid] = { n: str_(p.nick, 16), a: str_(p.animal, 12).replace(/[^a-z]/g, ''), c: str_(p.color, 12).replace(/[^a-z]/g, ''),
-          x: Math.round(Number(p.x) || 0), y: Math.round(Number(p.y) || 0), b: booth >= 1 && booth <= MAX_BOOTHS ? booth : 0, t: now };
+          x: Math.round(Number(p.x) || 0), y: Math.round(Number(p.y) || 0), b: booth >= 1 && booth <= MAX_BOOTHS ? booth : 0, t: now,
+          e: ['wave', 'laugh', 'good', 'dance', 'here'].indexOf(String(p.emo || '')) >= 0 ? String(p.emo) : '' };
         var ids = Object.keys(all);
         if (ids.length > PRESENCE_MAX) ids.sort(function (a, b) { return all[a].t - all[b].t; }).slice(0, ids.length - PRESENCE_MAX).forEach(function (k) { delete all[k]; });
       }
@@ -188,7 +189,7 @@ function presence_(p) {
     } finally { lock.releaseLock(); }
   } else all = prune(read());
   var others = Object.keys(all).filter(function (k) { return k !== sid; }).map(function (k) {
-    var o = all[k]; return { sid: k, nick: o.n, animal: o.a, color: o.c, x: o.x, y: o.y, booth: o.b, age: now - o.t };
+    var o = all[k]; return { sid: k, nick: o.n, animal: o.a, color: o.c, x: o.x, y: o.y, booth: o.b, emo: o.e || '', age: now - o.t };
   });
   return { others: others, interval: 3000 };
 }

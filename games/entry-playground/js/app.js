@@ -1,8 +1,8 @@
 // 엔트리 게임 놀이마당 — 학생 화면
 import { loadConfig, openStore, withExamples, MAX_BOOTHS } from './store.js';
-import { makeNick, cleanMe, drawAnimal, COLORS } from './animals.js';
-import { W, H, SPAWN, BOOTHS, step, nearDoor, boothAt, boothCounts } from './world.js';
-import { boothSprite, emptyLotSprite } from '../../../myappmaker/world/pixelart.js';
+import { makeNick, cleanMe, drawAnimal, drawAvatar, COLORS } from './animals.js';
+import { W, H, SPAWN, BOOTHS, FOUNTAIN, EMOTES, EMOTE_MS, step, nearDoor, boothAt, boothCounts, camera, toWorldPt, facing } from './world.js';
+import { PAL, drawGround, decorations, drawDecor, drawFountain, buildingArt, lotArt, ART, drawMinimap, rr } from './scene.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
 
@@ -29,74 +29,136 @@ const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKE
 function notice(text) { const n = $('#notice'); n.textContent = text || ''; n.hidden = !text; }
 if (store.mode === 'local') notice('이 기기 미리 보기예요. 선생님 화면에서 이 기기에 올린 작품만 보이고, 친구 표시는 우리 반 저장소를 연결하면 켜져요.');
 
-// ---------- 그림 ----------
+// ---------- 그림: 살아 있는 우리 반 마을 ----------
 const map = $('#map');
 const ctx = map.getContext('2d');
-ctx.imageSmoothingEnabled = false;
-const ground = (() => {
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = '#DDF3C6'; g.fillRect(0, 0, W, H);
-  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < 0.5 ? '#CBEAB0' : '#E9F9DA'; g.fillRect(Math.floor(rnd() * W / 4) * 4, Math.floor(rnd() * H / 4) * 4, 4, 4); }
-  g.fillStyle = '#F6E7C8';
-  for (const b of BOOTHS.filter((k) => k.n % 4 === 1)) g.fillRect(40, b.door.y - 16, W - 80, 32);           // 문 앞 길
-  for (const x of [420, 800, 1180]) g.fillRect(x - 22, 60, 44, H - 90);                                      // 세로 길
-  g.fillRect(40, 520, W - 80, 70);                                                                           // 가운데 큰길
-  g.fillStyle = '#FCEFD6'; g.beginPath(); g.arc(800, 555, 78, 0, Math.PI * 2); g.fill();                     // 광장
-  g.fillStyle = '#EBD3A6';
-  for (let x = 40; x < W - 40; x += 24) { g.fillRect(x, 520, 12, 4); g.fillRect(x + 12, 586, 12, 4); }
-  // 꽃
-  for (let i = 0; i < 70; i++) { const x = Math.floor(rnd() * W), y = Math.floor(rnd() * H); g.fillStyle = ['#FF9CB0', '#FFD84D', '#FFFFFF', '#B59CFF'][i % 4]; g.fillRect(x, y, 6, 6); g.fillStyle = '#7CC242'; g.fillRect(x + 2, y + 6, 2, 6); }
-  return c;
-})();
-const boothArt = new Map();
-const lotArt = emptyLotSprite();
-function artFor(n) { if (!boothArt.has(n)) boothArt.set(n, boothSprite(null, null, n)); return boothArt.get(n); }
+const MINI = { x: 0, y: 0, w: 224, h: 140 };
+let VIEW_W = 1280, VIEW_H = 800, ZOOM = 1.35;
+function fit() { // 휴대폰은 화면을 세로로 길게, 글자가 너무 작아지지 않게
+  const small = window.innerWidth < 700;
+  const vw = small ? 480 : 1280, vh = small ? 600 : 800;
+  if (map.width !== vw || map.height !== vh) { map.width = vw; map.height = vh; }
+  VIEW_W = vw; VIEW_H = vh; ZOOM = small ? 0.95 : 1.35;
+  MINI.w = small ? 132 : 224; MINI.h = small ? 83 : 140;
+}
+fit();
+window.addEventListener('resize', fit);
+const ground = drawGround();
+const decor = decorations();
+let cam = camera(pos, VIEW_W, VIEW_H, ZOOM);
+let myDir = 'down', myEmo = null;   // myEmo = { k, until }
 
-function label(text, x, y, { size = 20, color = '#2E2A3B', bg = 'rgba(255,255,255,.92)', maxW = 210 } = {}) {
+function label(text, x, y, { size = 20, color = '#2E2A3B', bg = 'rgba(255,255,255,.94)', maxW = 210, border = null } = {}) {
   ctx.font = `${size}px Jua, system-ui, sans-serif`;
   let t = String(text);
   while (ctx.measureText(t).width > maxW && t.length > 2) t = t.slice(0, -2) + '…';
-  const w = ctx.measureText(t).width + 16, h = size + 10;
-  ctx.fillStyle = bg; roundRect(x - w / 2, y - h / 2, w, h, 9); ctx.fill();
+  const w = ctx.measureText(t).width + 18, h = size + 12;
+  ctx.fillStyle = bg; rr(ctx, x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+  if (border) { ctx.strokeStyle = border; ctx.lineWidth = 2.5; ctx.stroke(); }
   ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + 1);
 }
-function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function bubble(emoji, x, y, age) {
+  const pop = Math.min(1, age / 0.18), s = 0.6 + 0.4 * pop;
+  ctx.save(); ctx.translate(x, y - Math.sin(Math.min(1, age) * Math.PI) * 4); ctx.scale(s, s);
+  ctx.fillStyle = '#FFFFFF'; rr(ctx, -26, -26, 52, 46, 16); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-6, 19); ctx.lineTo(0, 30); ctx.lineTo(8, 19); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,24,50,.15)'; ctx.lineWidth = 2; rr(ctx, -26, -26, 52, 46, 16); ctx.stroke();
+  ctx.font = '28px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(emoji, 0, -3);
+  ctx.restore();
+}
 
-function draw() {
+function draw(t) {
+  cam = camera(pos, VIEW_W, VIEW_H, ZOOM);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = PAL.water2; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.setTransform(cam.zoom, 0, 0, cam.zoom, -cam.x * cam.zoom, -cam.y * cam.zoom);
   ctx.drawImage(ground, 0, 0);
-  ctx.font = '30px Jua, system-ui, sans-serif'; ctx.fillStyle = '#F08A24'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('놀이마당', 800, 555);
+  ctx.imageSmoothingEnabled = true;
+
   const counts = boothCounts([...state.others.values()], state.myBooth);
   const near = nearDoor(pos);
+  const topNos = new Set(state.top.map((x) => x.no));
+  const things = [], overlay = [];
+  for (const d of decor) things.push({ y: d.y, fn: () => drawDecor(ctx, d, t) });
+  things.push({ y: FOUNTAIN.y + 20, fn: () => drawFountain(ctx, t) });
   for (const b of BOOTHS) {
     const w = state.byNo.get(b.n);
-    if (w) {
-      const art = artFor(b.n);
-      const ax = b.x - (art.width * 3) / 2, ay = b.bottom - art.height * 3 + 6;
-      ctx.drawImage(art, ax, ay, art.width * 3, art.height * 3);
-      if (art.emblem) { ctx.font = '22px Jua, system-ui, sans-serif'; ctx.fillStyle = '#2E2A3B'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(b.n), ax + art.emblem.x * 3, ay + art.emblem.y * 3 + 1); }
-      label(`${b.n}  ${w.title}`, b.x, b.door.y + 26, { size: 19, bg: near && near.n === b.n ? '#FFE3BF' : 'rgba(255,255,255,.94)' });
-    } else {
-      ctx.drawImage(lotArt, b.x - (lotArt.width * 3) / 2, b.bottom - lotArt.height * 3, lotArt.width * 3, lotArt.height * 3);
-      label(`${b.n}  곧 열려요`, b.x, b.door.y + 26, { size: 16, color: '#8A8496', bg: 'rgba(255,255,255,.7)' });
-    }
-    if (counts[b.n]) label(`🟢 ${counts[b.n]}명 노는 중`, b.x, b.bottom - 128, { size: 16, color: '#1E7A4C', bg: '#E8F8EE' });
+    things.push({ y: b.bottom, fn: () => {
+      const glow = near && near.n === b.n && w;
+      if (w) {
+        const art = buildingArt(b.n);
+        const ax = b.x - ART.w / 2, ay = b.bottom - art.height + 4;
+        ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(b.x, b.bottom + 2, 76, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(art, ax, ay);
+        if (glow) { // 문이 빛나요
+          const a = 0.35 + 0.25 * Math.sin(t * 6);
+          ctx.fillStyle = `rgba(255,216,107,${a})`; ctx.beginPath(); ctx.ellipse(b.x, b.bottom - 16, 30, 30, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255,138,61,${a})`; ctx.beginPath(); ctx.ellipse(b.door.x, b.door.y, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // 간판
+        ctx.fillStyle = '#5B3A24'; ctx.fillRect(b.x - 3, b.door.y + 6, 6, 14);
+        overlay.push(() => label(`${b.n}  ${w.title}`, b.x, b.door.y + 26, { size: 18, bg: glow ? '#FFE3BF' : '#FFFFFF', border: glow ? PAL.accent : 'rgba(20,24,50,.18)', maxW: 190 }));
+        // 인기 마당: 깃발 + 반짝이
+        if (topNos.has(b.n)) {
+          const fx = b.x + 62, fy = b.bottom - 136, wave = Math.sin(t * 5) * 3;
+          ctx.fillStyle = '#3A3F5C'; ctx.fillRect(fx, fy, 3, 40);
+          ctx.fillStyle = '#FF3D6E'; ctx.beginPath(); ctx.moveTo(fx + 3, fy); ctx.quadraticCurveTo(fx + 18, fy + 4 + wave, fx + 30, fy + 6); ctx.lineTo(fx + 3, fy + 16); ctx.fill();
+          for (let i = 0; i < 4; i++) { const p = (t * 0.7 + i / 4) % 1, sx = b.x - 60 + i * 38, sy = b.bottom - 120 - p * 30; ctx.fillStyle = `rgba(255,230,120,${1 - p})`; ctx.fillRect(sx - 1, sy - 5, 3, 11); ctx.fillRect(sx - 5, sy - 1, 11, 3); }
+        }
+      } else {
+        const art = lotArt();
+        ctx.drawImage(art, b.x - ART.w / 2, b.bottom - art.height + 4);
+        overlay.push(() => label(`${b.n}  곧 열려요`, b.x, b.door.y + 26, { size: 15, color: '#6E6A7C', bg: 'rgba(255,255,255,.8)' }));
+      }
+      if (counts[b.n]) overlay.push(() => label(`🟢 ${counts[b.n]}명 노는 중`, b.x, b.bottom - 150, { size: 15, color: '#FFFFFF', bg: 'rgba(30,122,76,.92)' }));
+    } });
   }
-  // 사람(동물)들: 아래쪽에 있는 친구가 앞에
+  // 사람(동물)들
+  const nowMs = Date.now();
   const people = [...state.others.values()].filter((o) => !o.booth).map((o) => ({ ...o, mine: false }));
-  if (!state.myBooth) people.push({ x: pos.x, y: pos.y, animal: me.animal, color: me.color, nick: me.nick, mine: true, moving: !!(target || keys.size) });
-  people.sort((a, b) => a.y - b.y);
-  for (const p of people) {
-    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
-    drawAnimal(ctx, p.animal, p.color, p.x, p.y, 4, p.moving ? (Math.floor(walkT / 0.15) % 2) * 3 : 0);
-    label(p.mine ? `나 · ${p.nick}` : p.nick, p.x, p.y - 60, { size: 15, color: p.mine ? '#B8560A' : '#2E2A3B', maxW: 160 });
-  }
-  const hint = near && state.byNo.get(near.n) ? `${near.n}번 마당 「${state.byNo.get(near.n).title}」 앞이에요 — 누르거나 Enter·스페이스로 들어가요` : DEFAULT_HINT;
+  if (!state.myBooth) people.push({ x: pos.x, y: pos.y, animal: me.animal, color: me.color, nick: me.nick, mine: true, moving: !!(target || keys.size), dir: myDir, emo: myEmo && myEmo.until > nowMs ? myEmo : null });
+  for (const p of people) things.push({ y: p.y, fn: () => {
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+    if (p.mine) { ctx.strokeStyle = PAL.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 26, 9, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.imageSmoothingEnabled = false;
+    drawAvatar(ctx, p.animal, p.color, p.x, p.y, 5, { dir: p.dir || 'down', frame: Math.floor(walkT / 0.14) % 2, moving: !!p.moving });
+    ctx.imageSmoothingEnabled = true;
+    label(p.mine ? `나 · ${p.nick}` : p.nick, p.x, p.y - 84, { size: 15, color: p.mine ? '#FFFFFF' : '#2E2A3B', bg: p.mine ? PAL.accent : 'rgba(255,255,255,.94)', maxW: 160 });
+    if (p.emo && EMOTES[p.emo.k]) bubble(EMOTES[p.emo.k], p.x + 30, p.y - 112, (nowMs - (p.emo.since || nowMs)) / 1000);
+  } });
+  things.sort((a, b) => a.y - b.y).forEach((k) => k.fn());
+  overlay.forEach((fn) => fn());
+
+  // ---- 화면에 붙은 것(HUD) ----
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const n = state.others.size + 1;
+  const sm = VIEW_W < 700;
+  ctx.font = `${sm ? 17 : 22}px Jua, system-ui, sans-serif`;
+  const hot = state.top[0] ? `🔥 인기 ${state.top[0].no}번 ${state.top[0].title}` : '🔥 오늘 인기: 아직 없어요';
+  const hudText = `🎪 우리 반 놀이마당   🟢 함께 ${n}명`;
+  const hw = Math.max(ctx.measureText(hudText).width, ctx.measureText(hot).width) + 32;
+  const hudW = Math.min(hw, sm ? VIEW_W - MINI.w - 46 : 560);
+  ctx.fillStyle = PAL.hud; rr(ctx, 12, 12, hudW, sm ? 58 : 72, 16); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(12, 12, hudW - 8, 72); ctx.clip();
+  ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(sm ? `🟢 함께 ${n}명` : hudText, 26, sm ? 30 : 36);
+  ctx.font = `${sm ? 14 : 18}px Jua, system-ui, sans-serif`; ctx.fillStyle = '#FFD86B'; ctx.fillText(hot.length > 30 ? hot.slice(0, 29) + '…' : hot, 26, sm ? 54 : 64);
+  ctx.restore();
+  MINI.x = VIEW_W - MINI.w - 20; MINI.y = 20;
+  drawMinimap(ctx, MINI.x, MINI.y, MINI.w, MINI.h, { me: pos, others: [...state.others.values()], byNo: state.byNo, top: topNos });
+
+  // 문 앞 큰 단추
+  const w = near && state.byNo.get(near.n);
+  const enter = $('#enter');
+  if (w && !state.room) {
+    const txt = `🚪 ${near.n}번 마당 들어가기 · ${counts[near.n] || 0}명 노는 중`;
+    if (enter.textContent !== txt) enter.textContent = txt;
+    enter.dataset.n = String(near.n); enter.hidden = false;
+  } else if (!enter.hidden) enter.hidden = true;
+  const hint = w ? `${near.n}번 마당 「${w.title}」 앞이에요 — 아래 단추나 Enter·스페이스로 들어가요` : DEFAULT_HINT;
   if (hintText !== hint && !state.room) { hintText = hint; $('#hint').textContent = hint; }
 }
-const DEFAULT_HINT = '마당을 누르면 걸어가서 들어가요 · 화살표 키로도 걸어요';
+const DEFAULT_HINT = '길이나 건물을 누르면 걸어가요 · 화살표 키로도 걸어요 · 아래 이모션으로 인사해요';
 let hintText = DEFAULT_HINT;
 
 // ---------- 걷기 ----------
@@ -107,28 +169,47 @@ function frame(t) {
     const dir = { x: (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0), y: (keys.has('ArrowDown') || keys.has('s') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('w') ? 1 : 0) };
     if (dir.x || dir.y) { target = null; pendingBooth = 0; }
     const r = step(pos, { target, dir }, dt);
+    if (r.moved) myDir = facing(r.x - pos.x, r.y - pos.y, myDir);
     pos = { x: r.x, y: r.y };
     if (r.arrived || r.stuck) {
       target = null;
       if (pendingBooth) { const n = pendingBooth; pendingBooth = 0; const d = nearDoor(pos); if (d && d.n === n) openRoom(n); }
     }
   }
-  for (const o of state.others.values()) { o.x += (o.tx - o.x) * Math.min(1, dt * 6); o.y += (o.ty - o.y) * Math.min(1, dt * 6); }
-  draw();
+  for (const o of state.others.values()) {
+    const dx = o.tx - o.x, dy = o.ty - o.y;
+    o.moving = Math.hypot(dx, dy) > 2; if (o.moving) o.dir = facing(dx, dy, o.dir);
+    o.x += dx * Math.min(1, dt * 6); o.y += dy * Math.min(1, dt * 6);
+  }
+  draw(t / 1000);
   requestAnimationFrame(frame);
 }
-function toWorld(ev) { const r = map.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / r.width) * W, y: ((ev.clientY - r.top) / r.height) * H }; }
-map.addEventListener('pointerdown', (ev) => {
-  if (state.room) return;
-  map.focus();
-  const p = toWorld(ev);
+function screenPt(ev) { const r = map.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / r.width) * VIEW_W, y: ((ev.clientY - r.top) / r.height) * VIEW_H }; }
+function toWorld(ev) { const s = screenPt(ev); return toWorldPt(cam, s.x, s.y); }
+function walkTo(p) {
   const n = boothAt(p.x, p.y) || (nearDoor(p) ? nearDoor(p).n : 0);
   if (n) {
     if (!state.byNo.get(n)) { $('#hint').textContent = `${n}번 마당은 아직 비어 있어요`; return; }
-    const b = BOOTHS[n - 1];
-    target = { ...b.door }; pendingBooth = n;
+    target = { ...BOOTHS[n - 1].door }; pendingBooth = n;
   } else { target = p; pendingBooth = 0; }
+}
+map.addEventListener('pointerdown', (ev) => {
+  if (state.room) return;
+  map.focus();
+  const s = screenPt(ev);
+  if (s.x > MINI.x && s.x < MINI.x + MINI.w && s.y > MINI.y && s.y < MINI.y + MINI.h) { // 미니맵을 누르면 그곳으로
+    walkTo({ x: ((s.x - MINI.x) / MINI.w) * W, y: ((s.y - MINI.y) / MINI.h) * H }); return;
+  }
+  walkTo(toWorld(ev));
 });
+$('#enter').addEventListener('click', () => { const n = Number($('#enter').dataset.n); if (n && state.byNo.get(n)) openRoom(n); });
+// 이모션(글 채팅 없이 정해진 5개만)
+document.querySelectorAll('#emotes button').forEach((btn) => btn.addEventListener('click', () => {
+  const k = btn.dataset.k; if (!EMOTES[k]) return;
+  myEmo = { k, since: Date.now(), until: Date.now() + EMOTE_MS };
+  syncPresence(true);
+  map.focus();
+}));
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
 window.addEventListener('keydown', (ev) => {
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
@@ -262,19 +343,22 @@ $('#btnLike').onclick = async () => {
 
 // ---------- 함께 보기 ----------
 let busy = false, fails = 0;
-async function syncPresence() {
-  if (busy || document.hidden || store.mode !== 'server') { paintSide(); return; }
+async function syncPresence(force = false) {
+  if ((busy && !force) || document.hidden || store.mode !== 'server') { paintSide(); return; }
   busy = true;
   try {
-    const r = await store.presence({ sid: SID, nick: me.nick, animal: me.animal, color: me.color, x: Math.round(pos.x), y: Math.round(pos.y), booth: state.myBooth });
+    const r = await store.presence({ sid: SID, nick: me.nick, animal: me.animal, color: me.color, x: Math.round(pos.x), y: Math.round(pos.y), booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
       seen.add(o.sid);
       const cur = state.others.get(o.sid);
       const animal = o.animal, color = COLORS[o.color] ? o.color : 'orange';
-      if (cur) Object.assign(cur, { nick: o.nick, animal, color, tx: o.x, ty: o.y, booth: o.booth || 0 });
-      else state.others.set(o.sid, { sid: o.sid, nick: o.nick, animal, color, x: o.x, y: o.y, tx: o.x, ty: o.y, booth: o.booth || 0 });
+      const emo = EMOTES[o.emo] ? o.emo : '';
+      const keep = cur && cur.emo && cur.emo.k === emo && cur.emo.until > Date.now();
+      const em = emo ? (keep ? cur.emo : { k: emo, since: Date.now(), until: Date.now() + EMOTE_MS }) : null;
+      if (cur) Object.assign(cur, { nick: o.nick, animal, color, tx: o.x, ty: o.y, booth: o.booth || 0, emo: em });
+      else state.others.set(o.sid, { sid: o.sid, nick: o.nick, animal, color, x: o.x, y: o.y, tx: o.x, ty: o.y, booth: o.booth || 0, emo: em, dir: 'down' });
     }
     for (const k of [...state.others.keys()]) if (!seen.has(k)) state.others.delete(k);
   } catch (e) {
@@ -288,7 +372,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 window.addEventListener('pagehide', () => store.leave(SID));
 
 // 시험용 손잡이
-window.__pg = { state, me, get pos() { return pos; }, openRoom, closeRoom, player };
+window.__pg = { state, me, get pos() { return pos; }, get cam() { return cam; }, openRoom, closeRoom, player, walkTo };
 
 await loadWorks();
 syncPresence();

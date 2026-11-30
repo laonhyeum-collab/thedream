@@ -66,3 +66,26 @@ export function cleanMe(v) {
   const num = Math.max(1, Math.min(99, Math.floor(Number(v.num) || 1)));
   return { color: v.color, animal: v.animal, num, nick: `${COLORS[v.color].ko} ${ANIMALS[v.animal].ko} ${num}` };
 }
+
+// 마을용 큰 캐릭터: 방향(앞·뒤·왼·오른)과 걷기 2프레임, 발까지
+export function drawAvatar(ctx, animal, color, cx, bottom, px = 5, { dir = 'down', frame = 0, moving = false } = {}) {
+  const a = ANIMALS[animal] || ANIMALS.fox;
+  const scarf = (COLORS[color] || COLORS.orange).hex;
+  const back = dir === 'up';
+  const pal = { o: '#3A2E2A', b: a.b, w: back ? a.b : a.w, e: a.e, k: back ? a.b : '#2B2B2B', p: back ? a.b : '#FF9CB0', s: scarf, d: back ? a.b : '#2F2F3A', n: back ? a.b : (a.beak ? '#F29A2E' : '#2B2B2B') };
+  const rows = animalRows(animal);
+  const bob = moving ? (frame ? px * 0.6 : 0) : 0;
+  const shift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;   // 얼굴을 한 칸 돌려 옆을 보는 느낌
+  const x0 = Math.round(cx - 6 * px), y0 = Math.round(bottom - 14 * px - bob);
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (!pal[ch]) return;
+    const face = 'kpnwd'.includes(ch) && y > 3;
+    const xx = face && shift ? Math.min(10, Math.max(1, x + shift)) : x;
+    ctx.fillStyle = pal[ch]; ctx.fillRect(x0 + xx * px, y0 + y * px, px, px);
+  }));
+  // 발(걷기: 번갈아 앞으로)
+  ctx.fillStyle = '#3A2E2A';
+  const fy = y0 + 12 * px, l = moving && frame ? px : 0, rgt = moving && !frame ? px : 0;
+  ctx.fillRect(x0 + 3 * px, fy - l * 0.4, px * 2, px + l * 0.6);
+  ctx.fillRect(x0 + 7 * px, fy - rgt * 0.4, px * 2, px + rgt * 0.6);
+}

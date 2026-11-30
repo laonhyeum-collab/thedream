@@ -73,3 +73,11 @@ test('함께 보기: 다른 친구와 마당 번호만 돌려주고 나가면 �
   call({ action: 'presence', sid: 'B', leave: true });
   assert.equal(call({ action: 'presence', sid: 'A' }).others.length, 0);
 });
+
+test('이모션: 정해진 5개만 친구에게 전해지고, 글은 못 보내요', () => {
+  const { call } = load();
+  call({ action: 'presence', sid: 'A', nick: '주황 여우 7', animal: 'fox', color: 'orange', x: 10, y: 20, emo: 'wave' });
+  assert.equal(call({ action: 'presence', sid: 'B', x: 1, y: 2 }).others[0].emo, 'wave');
+  call({ action: 'presence', sid: 'A', x: 10, y: 20, emo: '<b>안녕</b>' });
+  assert.equal(call({ action: 'presence', sid: 'B', x: 1, y: 2 }).others[0].emo, '');
+});

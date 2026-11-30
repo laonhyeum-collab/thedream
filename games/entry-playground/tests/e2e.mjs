@@ -47,8 +47,14 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await s.waitForFunction(() => window.__pg && window.__pg.state.byNo.size === 1);
   ok(/미리 보기/.test(await s.textContent('#notice')), '저장소 없으면 미리 보기 안내');
   // 지도에서 5번 마당 누르기 → 걸어가서 들어가기
+  // 미니맵에서 5번 마당 근처를 눌러 걸어가기 → 가까이 가면 마을 화면에서 그 건물을 누르기
   const box = await s.locator('#map').boundingBox();
-  await s.mouse.click(box.x + (230 / 1600) * box.width, box.y + ((415 - 50) / 1000) * box.height);
+  await s.mouse.click(box.x + ((1280 - 20 - 224 + (230 / 1600) * 224) / 1280) * box.width, box.y + ((20 + (460 / 1000) * 140) / 800) * box.height);
+  await s.waitForFunction(() => Math.hypot(window.__pg.pos.x - 230, window.__pg.pos.y - 460) < 60, null, { timeout: 15000 });
+  ok(true, '미니맵을 누르면 그곳으로 걸어감');
+  await s.screenshot({ path: SHOT + '/pg-village.png' });
+  const sp = await s.evaluate(() => { const c = window.__pg.cam; return { x: (230 - c.x) * c.zoom, y: (365 - c.y) * c.zoom }; });
+  await s.mouse.click(box.x + (sp.x / 1280) * box.width, box.y + (sp.y / 800) * box.height);
   await s.waitForSelector('#room:not([hidden])', { timeout: 15000 });
   ok(true, '5번 마당까지 걸어가 문이 열림');
   await s.waitForFunction(() => !document.querySelector('#btnStart').disabled, null, { timeout: 120000 });
@@ -101,6 +107,10 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   const nick2 = await s2.textContent('#meNick');
   await s1.waitForFunction((n) => document.querySelector('#friends').textContent.includes(n), nick2);
   ok(true, '친구 목록에 다른 기기 별명');
+  await s2.click('#emotes button[data-k="wave"]');
+  await s1.waitForFunction(() => [...window.__pg.state.others.values()].some((o) => o.emo && o.emo.k === 'wave'), null, { timeout: 10000 });
+  ok(true, '이모션 👋가 다른 기기에 보임');
+  await s1.screenshot({ path: SHOT + '/pg-emote.png' });
   await s2.evaluate(() => window.__pg.openRoom(1));
   await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('1번 마당'), null, { timeout: 10000 });
   ok(true, '친구가 1번 마당에 들어간 게 보임');
