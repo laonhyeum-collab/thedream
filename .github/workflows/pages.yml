@@ -59,6 +59,10 @@ jobs:
         working-directory: guide
         run: npm test
 
+      - name: 엔트리 게임 놀이마당 테스트
+        working-directory: games/entry-playground
+        run: npm test
+
       - name: 연산 문제은행 테스트
         working-directory: math-drill
         run: npm test
@@ -82,6 +86,7 @@ jobs:
           mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
           mkdir -p _site/games/signal-tap && cp -r games/signal-tap/index.html games/signal-tap/style.css games/signal-tap/js games/signal-tap/data _site/games/signal-tap/
           mkdir -p _site/guide && cp -r guide/index.html guide/style.css guide/js guide/lessons _site/guide/
+          mkdir -p _site/games/entry-playground && cp -r games/entry-playground/index.html games/entry-playground/teacher.html games/entry-playground/style.css games/entry-playground/js games/entry-playground/vendor games/entry-playground/samples _site/games/entry-playground/
           mkdir -p _site/math-drill && cp -r math-drill/*.html math-drill/style.css math-drill/js _site/math-drill/
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
           for f in index.html concept.html; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done

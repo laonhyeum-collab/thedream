@@ -1,0 +1,194 @@
+/**
+ * 엔트리 게임 놀이마당 — 우리 반 저장소 (Google Apps Script 웹 앱)
+ *
+ * - 작품(.ent 파일)은 선생님 드라이브의 「엔트리 놀이마당 작품」 폴더에 저장해요.
+ * - 작품 목록·👍 수는 스크립트 속성에, 지금 들어온 친구들(함께 보기)은 캐시에만 잠깐 둬요.
+ * - 학생 이름·로그인·개인정보는 받지 않아요. 별명은 기기에서 자동으로 정해진 「주황 여우 7」 같은 것만 와요.
+ * 설치 방법은 backend/README.md 를 보세요.
+ *
+ * ▼ 선생님이 바꾸는 곳 (영문·숫자로, 서로 다르게)
+ */
+var CLASS_CODE = 'CHANGE-ME-CLASS';     // 놀이마당 주소에 들어가는 반 코드 (학생 링크에 들어가요)
+var TEACHER_KEY = 'CHANGE-ME-TEACHER';  // 선생님 화면(작품 올리기) 전용 열쇠 — 학생에게 알려 주면 안 돼요
+
+var FOLDER_NAME = '엔트리 놀이마당 작품';
+var MAX_BOOTHS = 16;
+var MAX_FILE = 20 * 1024 * 1024;   // 작품 하나 최대 20MB
+var PRESENCE_KEY = 'pg_presence';
+var PRESENCE_TTL = 20000;
+var PRESENCE_MAX = 60;
+
+function doGet(e) { return respond_(function () { return route_(e && e.parameter ? e.parameter : {}); }); }
+function doPost(e) {
+  return respond_(function () {
+    var body = {};
+    try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { throw new Error('요청을 읽지 못했어요'); }
+    return route_(body);
+  });
+}
+function respond_(fn) {
+  var out;
+  try { out = fn(); out.ok = true; } catch (err) { out = { ok: false, error: String(err && err.message || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function route_(p) {
+  var a = String(p.action || '');
+  if (CLASS_CODE.indexOf('CHANGE-ME') === 0 || TEACHER_KEY.indexOf('CHANGE-ME') === 0) throw new Error('선생님이 Code.gs 의 CLASS_CODE·TEACHER_KEY 를 아직 정하지 않았어요');
+  if (String(p.classCode || '') !== CLASS_CODE) throw new Error('반 코드가 맞지 않아요');
+  if (a === 'ping') return { time: new Date().toISOString() };
+  if (a === 'works') return { works: works_(), top: top_() };
+  if (a === 'work') return work_(p);
+  if (a === 'presence') return presence_(p);
+  if (a === 'like') return like_(p);
+  var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; } };
+  if (teacher[a]) {
+    if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
+    return teacher[a](p);
+  }
+  throw new Error('모르는 요청이에요: ' + a);
+}
+
+var str_ = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, n); };
+function props_() { return PropertiesService.getScriptProperties(); }
+function readJson_(key, dflt) { try { return JSON.parse(props_().getProperty(key) || '') || dflt; } catch (e) { return dflt; } }
+function writeJson_(key, v) { props_().setProperty(key, JSON.stringify(v)); }
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) throw new Error('잠시 붐벼요. 조금 뒤 다시 해 주세요');
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function folder_() {
+  var it = DriveApp.getFoldersByName(FOLDER_NAME);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+}
+function today_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'); }
+
+// ---------- 작품 목록 ----------
+// works = [{ id, no(1~16), title, kind:'file'|'link', link, fileId, size, at }]
+function list_() { return readJson_('pg_works', []); }
+function works_() {
+  var day = today_();
+  return list_().map(function (w) {
+    var l = readJson_('pg_like_' + w.id, { s: [], d: day, t: 0 });
+    return { id: w.id, no: w.no, title: w.title, kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0 };
+  }).sort(function (a, b) { return a.no - b.no; });
+}
+function top_() {
+  return works_().filter(function (w) { return w.today > 0; })
+    .sort(function (a, b) { return b.today - a.today || a.no - b.no; }).slice(0, 3)
+    .map(function (w) { return { id: w.id, no: w.no, title: w.title, today: w.today }; });
+}
+function find_(id) { var all = list_(); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+function newId_() { return 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function cleanNo_(no) { var n = Math.floor(Number(no)); if (!(n >= 1 && n <= MAX_BOOTHS)) throw new Error('마당 번호는 1~' + MAX_BOOTHS + ' 사이로 정해 주세요'); return n; }
+
+// 같은 번호에 이미 작품이 있으면 바꿔 걸어요(예전 파일은 휴지통으로)
+function put_(entry) {
+  return withLock_(function () {
+    var all = list_();
+    var keep = [];
+    all.forEach(function (w) {
+      if (w.no === entry.no) { if (w.fileId) { try { DriveApp.getFileById(w.fileId).setTrashed(true); } catch (e) { /* 이미 없음 */ } } props_().deleteProperty('pg_like_' + w.id); }
+      else keep.push(w);
+    });
+    keep.push(entry);
+    writeJson_('pg_works', keep);
+    return { work: { id: entry.id, no: entry.no, title: entry.title, kind: entry.kind } };
+  });
+}
+function upload_(p) {
+  var no = cleanNo_(p.no);
+  var title = str_(p.title, 40) || (no + '번 마당');
+  var b64 = String(p.data || '');
+  if (!b64) throw new Error('파일 내용이 없어요');
+  var bytes = Utilities.base64Decode(b64);
+  if (bytes.length > MAX_FILE) throw new Error('작품 파일이 너무 커요(20MB까지)');
+  var file = folder_().createFile(Utilities.newBlob(bytes, 'application/octet-stream', no + '_' + title.replace(/[\\/:*?"<>|]/g, '') + '.ent'));
+  return put_({ id: newId_(), no: no, title: title, kind: 'file', link: '', fileId: file.getId(), size: bytes.length, at: new Date().toISOString() });
+}
+function setLink_(p) {
+  var no = cleanNo_(p.no);
+  var link = String(p.link || '').trim();
+  if (!/^https:\/\/([a-z0-9-]+\.)*playentry\.org\//i.test(link)) throw new Error('엔트리 작품 공유 링크(https://playentry.org/…)를 붙여 넣어 주세요');
+  return put_({ id: newId_(), no: no, title: str_(p.title, 40) || (no + '번 마당'), kind: 'link', link: link.slice(0, 300), fileId: '', size: 0, at: new Date().toISOString() });
+}
+function edit_(p) {
+  return withLock_(function () {
+    var all = list_();
+    var w = null; all.forEach(function (x) { if (x.id === p.id) w = x; });
+    if (!w) throw new Error('작품을 찾지 못했어요');
+    if (p.title != null) w.title = str_(p.title, 40) || w.title;
+    if (p.no != null) {
+      var no = cleanNo_(p.no);
+      all.forEach(function (x) { if (x !== w && x.no === no) x.no = w.no; });   // 자리 맞바꾸기
+      w.no = no;
+    }
+    writeJson_('pg_works', all);
+    return {};
+  });
+}
+function remove_(p) {
+  return withLock_(function () {
+    var all = list_(), keep = [];
+    all.forEach(function (w) {
+      if (w.id === p.id) { if (w.fileId) { try { DriveApp.getFileById(w.fileId).setTrashed(true); } catch (e) { /* 없음 */ } } props_().deleteProperty('pg_like_' + w.id); }
+      else keep.push(w);
+    });
+    writeJson_('pg_works', keep);
+    return {};
+  });
+}
+function work_(p) {
+  var w = find_(String(p.id || ''));
+  if (!w) throw new Error('작품을 찾지 못했어요');
+  if (w.kind === 'link') return { kind: 'link', link: w.link, title: w.title };
+  var blob = DriveApp.getFileById(w.fileId).getBlob();
+  return { kind: 'file', title: w.title, data: Utilities.base64Encode(blob.getBytes()) };
+}
+
+// ---------- 👍 재미있어요: 기기마다 작품 하나에 한 번 ----------
+function like_(p) {
+  var id = String(p.id || ''), sid = str_(p.sid, 40).replace(/[^A-Za-z0-9_-]/g, '');
+  if (!sid) throw new Error('기기 구분 값이 없어요');
+  if (!find_(id)) throw new Error('작품을 찾지 못했어요');
+  return withLock_(function () {
+    var day = today_(), key = 'pg_like_' + id;
+    var l = readJson_(key, { s: [], d: day, t: 0 });
+    if (l.d !== day) { l.d = day; l.t = 0; }
+    var already = l.s.indexOf(sid) >= 0;
+    if (!already) { l.s.push(sid); if (l.s.length > 300) l.s = l.s.slice(-300); l.t++; writeJson_(key, l); }
+    return { already: already, likes: l.s.length, top: top_() };
+  });
+}
+
+// ---------- 함께 보기: 지금 놀이마당에 들어와 있는 친구들 ----------
+// 몇 초마다 「내 위치·동물·별명·들어간 마당 번호」를 보내면, 최근 20초 안에 보낸 다른 친구들을 돌려줘요.
+function presence_(p) {
+  var sid = str_(p.sid, 40).replace(/[^A-Za-z0-9_-]/g, '');
+  if (!sid) throw new Error('기기 구분 값이 없어요');
+  var cache = CacheService.getScriptCache();
+  var now = Date.now();
+  var read = function () { var all = {}; try { all = JSON.parse(cache.get(PRESENCE_KEY) || '{}') || {}; } catch (e) { all = {}; } return all; };
+  var prune = function (all) { Object.keys(all).forEach(function (k) { if (!all[k] || now - Number(all[k].t) > PRESENCE_TTL) delete all[k]; }); return all; };
+  var all;
+  var lock = LockService.getScriptLock();
+  if (lock.tryLock(4000)) {
+    try {
+      all = prune(read());
+      if (p.leave) delete all[sid];
+      else {
+        var booth = Math.floor(Number(p.booth) || 0);
+        all[sid] = { n: str_(p.nick, 16), a: str_(p.animal, 12).replace(/[^a-z]/g, ''), c: str_(p.color, 12).replace(/[^a-z]/g, ''),
+          x: Math.round(Number(p.x) || 0), y: Math.round(Number(p.y) || 0), b: booth >= 1 && booth <= MAX_BOOTHS ? booth : 0, t: now };
+        var ids = Object.keys(all);
+        if (ids.length > PRESENCE_MAX) ids.sort(function (a, b) { return all[a].t - all[b].t; }).slice(0, ids.length - PRESENCE_MAX).forEach(function (k) { delete all[k]; });
+      }
+      cache.put(PRESENCE_KEY, JSON.stringify(all), 600);
+    } finally { lock.releaseLock(); }
+  } else all = prune(read());
+  var others = Object.keys(all).filter(function (k) { return k !== sid; }).map(function (k) {
+    var o = all[k]; return { sid: k, nick: o.n, animal: o.a, color: o.c, x: o.x, y: o.y, booth: o.b, age: now - o.t };
+  });
+  return { others: others, interval: 3000 };
+}

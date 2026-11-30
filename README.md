@@ -7,6 +7,7 @@
 - [mugunghwa/](mugunghwa/) — 카메라가 술래인 몸놀이 「무궁화 꽃이 피었습니다」
 - [music-factory/](music-factory/) — 재료를 쌓으면 음악이 되는 어린이 음악 창작 앱 「뮤직 플레이 팩토리」 (테마 7개 · 밴드 · 오케스트라 · 재즈 · 오르골 · 타악기 · 국악 · 전자 음악)
 - [myappmaker/](myappmaker/) — MY APP MAKER: 아이들이 기획한 게임 앱을 AI와 만들어 메타버스 앱 월드에 여는 4차시 프로젝트 (학생 앱 · 교사 앱 · 앱 월드 · 발표 자료)
+- [games/entry-playground/](games/entry-playground/) — 「엔트리 게임 놀이마당」: 아이들이 엔트리로 만든 게임(.ent) 16개를 로그인 없이 돌아다니며 플레이하는 우리 반 메타버스 (지금 함께 있는 친구·마당별 인원·👍, 선생님 작품 올리기 화면)
 - [pixel-magic-lab/](pixel-magic-lab/) — 명령 블록으로 픽셀 그림·애니메이션을 만드는 코딩 교육 웹앱 「픽셀 마법사 연구소」
 
 ### daeun
