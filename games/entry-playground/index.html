@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="친구들이 엔트리로 만든 게임을 로그인 없이 돌아다니며 해 보는 우리 반 놀이마당" />
+    <meta name="theme-color" content="#F08A24" />
+    <title>엔트리 게임 놀이마당</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 class="title">우리 반 놀이마당</h1>
+      <p class="online" id="online" aria-live="polite">🟢 지금 1명 함께</p>
+      <p class="me" id="meBox"><canvas id="meFace" width="48" height="48" aria-hidden="true"></canvas><span id="meNick">별명</span></p>
+    </header>
+
+    <main class="layout">
+      <section class="mapwrap" aria-label="놀이마당 지도">
+        <canvas id="map" width="1600" height="1000" tabindex="0" aria-label="놀이마당 지도. 마당을 누르면 그 마당으로 걸어가요. 화살표 키로도 걸을 수 있어요"></canvas>
+        <p class="hint" id="hint" role="status">마당을 누르면 걸어가서 들어가요 · 화살표 키로도 걸어요</p>
+        <p class="notice" id="notice" role="status" hidden></p>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <h2>함께 있는 친구 <span id="friendCount" class="pill">0</span></h2>
+          <ul class="friends" id="friends"></ul>
+        </section>
+        <section class="card">
+          <h2>오늘 인기 마당</h2>
+          <ol class="top" id="top"><li class="muted">아직 👍가 없어요</li></ol>
+        </section>
+        <section class="card">
+          <h2>마당 바로 가기</h2>
+          <div class="quick" id="quick"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 마당 안: 엔트리 게임 실행(플레이 전용) -->
+    <div class="room" id="room" hidden role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+      <div class="room-box">
+        <header class="room-head">
+          <p class="room-no" id="roomNo">1</p>
+          <h2 id="roomTitle">마당</h2>
+          <p class="room-count" id="roomCount"></p>
+        </header>
+        <div class="stage" id="stage">
+          <div class="stage-msg" id="stageMsg">작품을 불러오는 중…</div>
+        </div>
+        <div class="room-btns">
+          <button type="button" class="btn go" id="btnStart">▶ 시작</button>
+          <button type="button" class="btn ghost" id="btnStop">■ 멈추기</button>
+          <button type="button" class="btn like" id="btnLike">👍 재미있어요</button>
+          <a class="btn ghost" id="btnOpen" target="_blank" rel="noopener" hidden>새 탭으로 열기</a>
+          <button type="button" class="btn out" id="btnExit">나가기</button>
+        </div>
+        <p class="muted small">이 마당에서는 게임만 할 수 있어요(코드 고치기 없음). 키보드로 하는 게임은 게임 화면을 한 번 누른 뒤 해요.</p>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

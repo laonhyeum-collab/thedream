@@ -1,0 +1,84 @@
+:root {
+  --brand: #F08A24; --ink: #2E2A3B; --muted: #6E6A7C; --line: #ECE6DA; --bg: #FFFFFF; --soft: #FFF7EC;
+  --sky: #DFF2FF; --lime: #E9F8D9; --green: #2FA36B;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+h1, h2, .btn, .title, .online, .pill, .room-no { font-family: "Jua", system-ui, sans-serif; font-weight: 400; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+[hidden] { display: none !important; }
+
+.topbar { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 3px solid var(--soft); flex-wrap: wrap; }
+.title { margin: 0; font-size: 28px; color: var(--brand); }
+.online { margin: 0; padding: 4px 12px; border-radius: 999px; background: #E8F8EE; color: var(--green); font-size: 18px; }
+.me { margin: 0 0 0 auto; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.me canvas { width: 36px; height: 36px; image-rendering: pixelated; background: var(--soft); border-radius: 10px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; padding: 14px 18px 24px; max-width: 1400px; margin: 0 auto; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.mapwrap { position: relative; }
+#map { width: 100%; height: auto; display: block; border-radius: 18px; background: var(--lime); image-rendering: pixelated; touch-action: none; outline: none; }
+#map:focus-visible { box-shadow: 0 0 0 4px #FFD8A8; }
+.hint { margin: 8px 2px 0; color: var(--muted); font-size: 14px; }
+.notice { margin: 8px 0 0; padding: 10px 14px; border-radius: 12px; background: #FFF4D6; color: #7A5A00; font-size: 14px; }
+
+.side { display: grid; gap: 12px; align-content: start; }
+.card { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.card h2 { margin: 0 0 8px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.pill { background: #E8F8EE; color: var(--green); border-radius: 999px; padding: 0 10px; font-size: 15px; }
+.friends { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.friends li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.friends canvas { width: 24px; height: 24px; image-rendering: pixelated; }
+.friends .where { margin-left: auto; color: var(--muted); font-size: 12px; }
+.top { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 15px; }
+.top button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.quick button { min-height: 40px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-family: "Jua", sans-serif; font-size: 16px; color: var(--ink); cursor: pointer; }
+.quick button.has { background: var(--soft); border-color: #FFD8A8; }
+.quick button:disabled { opacity: .4; cursor: default; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 18px; border-radius: 14px; border: 0; font-size: 18px; cursor: pointer; text-decoration: none; background: var(--brand); color: #fff; }
+.btn.go { background: var(--green); }
+.btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+.btn.like { background: #FFE9A8; color: #6B4A00; }
+.btn.like.done { background: #FFF6D8; color: #9C7A20; }
+.btn.out { background: #EDEAF5; color: var(--ink); margin-left: auto; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.room { position: fixed; inset: 0; background: rgba(46, 42, 59, .45); display: grid; place-items: center; padding: 12px; z-index: 50; }
+.room-box { width: min(980px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 22px; padding: 14px 16px 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.room-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.room-no { margin: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 20px; }
+.room-head h2 { margin: 0; font-size: 24px; }
+.room-count { margin: 0 0 0 auto; color: var(--green); font-weight: 700; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #F4F2EE; border-radius: 14px; overflow: hidden; }
+.stage-msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); font-size: 16px; z-index: 3; background: #F4F2EE; white-space: pre-line; }
+.stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.room-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+
+/* 엔트리 플레이어(minimize)를 우리 창 크기에 맞추기 — 엔진 기본 CSS 는 화면 전체용이라 덮어써요 */
+.stage .entry-holder.entry.minimize { position: absolute; inset: 0; padding: 0 !important; height: 100% !important; width: 100% !important; max-height: none !important; min-width: 0 !important; display: block !important; background: #000; }
+.stage .entry-holder #entryCanvasWrapper { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.stage .entry-holder #entryCanvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.stage .entry-holder .entryEngineMinimize, .stage .entry-holder .entryRunButtonBigMinimizeCurtain { display: none !important; }
+
+/* 선생님 화면 */
+.teacher main { max-width: 980px; margin: 0 auto; padding: 16px 18px 40px; display: grid; gap: 14px; }
+.teacher label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.teacher input[type=text], .teacher input[type=password], .teacher input[type=url], .teacher input[type=number] { min-height: 42px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line); font-size: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.row > label { flex: 1 1 200px; }
+.drop { border: 3px dashed #FFC98E; border-radius: 18px; padding: 28px; text-align: center; background: var(--soft); cursor: pointer; }
+.drop.over { background: #FFE9CC; }
+.drop b { font-family: "Jua", sans-serif; font-size: 22px; color: var(--brand); font-weight: 400; }
+table.list { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.list th, table.list td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+table.list input[type=number] { width: 64px; }
+table.list input[type=text] { width: 100%; }
+.ok { color: var(--green); }
+.bad { color: #C0392B; }
+.qr { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.qr canvas, .qr img { width: 140px; height: 140px; image-rendering: pixelated; }
+.linkbox { word-break: break-all; font-size: 13px; background: #F6F4F0; border-radius: 10px; padding: 8px 10px; }
+.top li.muted { list-style: none; margin-left: -22px; }
