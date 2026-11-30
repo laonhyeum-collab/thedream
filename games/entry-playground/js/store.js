@@ -157,3 +157,40 @@ export function assignNumbers(items, taken = []) {
   for (const it of items) if (!it.no) { while (used.has(n) && n <= MAX_BOOTHS) n++; it.no = n <= MAX_BOOTHS ? n : 0; used.add(n); }
   return items;
 }
+
+// ---------- 예시 작품(samples/examples) ----------
+// 걸린 작품이 하나도 없으면 학생 화면에 예시 작품(완료 작품)을 바로 걸어 둬요.
+// 선생님이 작품을 하나라도 올리면 예시는 사라지고 올린 작품만 보여요.
+export const EXAMPLE_PREFIX = 'EX-';
+export async function loadExampleList(fetchImpl = globalThis.fetch && globalThis.fetch.bind(globalThis), base = 'samples/examples/') {
+  const res = await fetchImpl(base + 'index.json');
+  if (!res.ok) throw new Error('예시 작품 목록을 찾지 못했어요');
+  const list = await res.json();
+  return list.filter((e) => e && e.file && e.no >= 1 && e.no <= MAX_BOOTHS)
+    .map((e) => ({ id: EXAMPLE_PREFIX + e.no, no: e.no, title: e.title || `${e.no}번 마당`, kind: 'file', file: base + e.file, example: true, size: 0, likes: 0, today: 0 }));
+}
+export function withExamples(inner, fetchImpl = globalThis.fetch && globalThis.fetch.bind(globalThis), base = 'samples/examples/') {
+  let examples = null;
+  const exList = async () => { if (!examples) { try { examples = await loadExampleList(fetchImpl, base); } catch { examples = []; } } return examples; };
+  const isEx = (id) => String(id || '').startsWith(EXAMPLE_PREFIX);
+  return {
+    ...inner,
+    showingExamples: false,
+    async works() {
+      const r = await inner.works();
+      if (r.works.length) { this.showingExamples = false; return r; }
+      const works = await exList();
+      this.showingExamples = works.length > 0;
+      return { works, top: [] };
+    },
+    async work(id) {
+      if (!isEx(id)) return inner.work(id);
+      const ex = (await exList()).find((w) => w.id === id);
+      if (!ex) throw new Error('예시 작품을 찾지 못했어요');
+      const res = await fetchImpl(ex.file);
+      if (!res.ok) throw new Error('예시 작품 파일을 찾지 못했어요');
+      return { kind: 'file', bytes: new Uint8Array(await res.arrayBuffer()) };
+    },
+    async like(id, sid) { return isEx(id) ? { already: false, likes: 1 } : inner.like(id, sid); },
+  };
+}
