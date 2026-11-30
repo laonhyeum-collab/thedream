@@ -81,3 +81,24 @@ test('지도: 마당 16칸, 걷기는 건물을 뚫지 않고, 문 앞을 찾음
   assert.ok(!blocked(pos.x, pos.y));
   assert.deepEqual(boothCounts([{ booth: 3 }, { booth: 3 }, { booth: 0 }], 5), { 3: 2, 5: 1 });
 });
+
+test('예시 작품: 걸린 작품이 없으면 samples/examples 2개를 1·2번 마당에, 올리면 사라져요', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { withExamples } = await import('../js/store.js');
+  const root = new URL('../', import.meta.url);
+  const fakeFetch = async (p) => { try { const b = readFileSync(new URL(p, root)); return { ok: true, json: async () => JSON.parse(b.toString()), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; } catch { return { ok: false }; } };
+  let real = [];
+  const inner = { mode: 'local', works: async () => ({ works: real, top: [] }), work: async () => ({ kind: 'file', bytes: new Uint8Array([1]) }), like: async () => ({ inner: true }) };
+  const st = withExamples(inner, fakeFetch);
+  const r = await st.works();
+  assert.deepEqual(r.works.map((w) => [w.no, w.title]), [[1, '바다청소'], [2, '미션 수행']]);
+  assert.equal(st.showingExamples, true);
+  const got = await st.work(r.works[0].id);
+  assert.equal(got.kind, 'file');
+  assert.ok(isGzip(got.bytes) || got.bytes.length > 100000, '예시 .ent 파일을 실제로 읽음');
+  assert.deepEqual(await st.like(r.works[0].id), { already: false, likes: 1 });
+  real = [{ id: 'a', no: 3, title: '내 작품' }];
+  const r2 = await st.works();
+  assert.deepEqual(r2.works.map((w) => w.no), [3]);
+  assert.equal(st.showingExamples, false);
+});

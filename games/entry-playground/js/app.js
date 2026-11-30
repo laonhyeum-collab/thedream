@@ -1,5 +1,5 @@
 // 엔트리 게임 놀이마당 — 학생 화면
-import { loadConfig, openStore, MAX_BOOTHS } from './store.js';
+import { loadConfig, openStore, withExamples, MAX_BOOTHS } from './store.js';
 import { makeNick, cleanMe, drawAnimal, COLORS } from './animals.js';
 import { W, H, SPAWN, BOOTHS, step, nearDoor, boothAt, boothCounts } from './world.js';
 import { boothSprite, emptyLotSprite } from '../../../myappmaker/world/pixelart.js';
@@ -8,7 +8,7 @@ import { entryLinkToEmbed } from './ent.js';
 
 const $ = (s) => document.querySelector(s);
 const cfg = loadConfig();
-const store = openStore(cfg);
+const store = withExamples(openStore(cfg));
 
 // ---------- 나: 자동 별명(이름·로그인 없음) ----------
 const ME_KEY = 'entry-playground.me';
@@ -148,6 +148,7 @@ async function loadWorks() {
     state.byNo = new Map(r.works.filter((w) => w.no >= 1 && w.no <= MAX_BOOTHS).map((w) => [w.no, w]));
     paintSide();
     if (!r.works.length) notice(store.mode === 'local' ? '이 기기에 올린 작품이 없어요. 선생님 화면(teacher.html)에서 .ent 파일을 올려 주세요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 마당이 열려요.');
+    else if (store.showingExamples) notice(`예시 작품 ${r.works.length}개가 걸려 있어요 (${r.works.map((w) => w.no + '번 ' + w.title).join(' · ')}). 마당에 들어가 바로 해 보세요 — 선생님이 작품을 올리면 그 작품으로 바뀌어요.`);
     else if (store.mode === 'server') notice('');
   } catch (e) { notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
