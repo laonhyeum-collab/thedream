@@ -584,7 +584,7 @@ form.order input[type=checkbox]{flex:none}
 
   <section class="panel" data-pane="docs" hidden>
     <h2>자료실</h2>
-    <p class="note" style="margin-top:-4px">앱·수업·채널 같은 <b>프로젝트</b>마다 앱 주소, QR, 설명서, 교안, 영상, 회의록을 한 화면에 모았어요. 종류별로도 볼 수 있어요.</p>
+    <p class="note" style="margin-top:-4px">맨 위 <b>✅ 끝난 일</b>에서 컨펌한 결과물을 최신순으로 바로 열 수 있어요. 아래는 앱·수업·채널 같은 <b>프로젝트</b>마다 앱 주소, QR, 설명서, 교안, 영상, 회의록을 한 화면에 모았어요. 종류별로도 볼 수 있어요.</p>
     <div class="libbar">
       <div class="seg" role="tablist" aria-label="보기 방식">
         <button type="button" data-libview="project" aria-selected="true">프로젝트별</button>
@@ -593,6 +593,7 @@ form.order input[type=checkbox]{flex:none}
       </div>
       <input id="libQ" type="search" placeholder="자료 검색 (예: 레고, QR, 엔트리 3)" aria-label="자료 검색">
     </div>
+    <div id="doneBox"></div>
     <div class="libcats" id="libCats"></div>
     <div id="docList"></div>
 
@@ -1913,7 +1914,21 @@ function docRow(d, showProj){ const m=docMeta(d); const p=libProjects().find(x=>
     <div class="da"><button class="btn ghost" data-doc="${esc(d._id)}">보기</button>${safeUrl(d.driveUrl)?`<a href="${esc(d.driveUrl)}" target="_blank" rel="noopener">드라이브</a>`:""}</div></div>`; }
 function libFilter(list){ const q=libQ.trim().toLowerCase(); if(!q) return list; const ws=q.split(/\s+/); return list.filter(d=>{ const h=((d.title||"")+" "+(d.team||"")+" "+(d.body||"").slice(0,3000)).toLowerCase(); return ws.every(w=>h.includes(w)); }); }
 function projQR(list){ const out=[]; list.forEach(d=>(d.files||[]).forEach(f=>{ if(/QR/i.test(f.name||"")&&safeUrl(f.url)) out.push(f); })); return out; }
+// 끝난 일(컨펌한 결과물)을 자료실 맨 위에 최신순으로, 그 일의 자료(자료 보기·드라이브·첨부·보고 속 주소)와 함께 보여요.
+let doneAll=false;
+document.addEventListener("click",e=>{ if(e.target.closest("[data-doneall]")){ doneAll=!doneAll; safeRun(renderDone); } });
+function renderDone(){ const el=$("#doneBox"); if(!el) return;
+  const q=String(libQ||"").trim().toLowerCase();
+  const when=t=>t.confirmedAt||t.updatedAt||t.createdAt||"";
+  const list=tasks.filter(t=>t.status==="done" && !t.mergedInto && (!q || [t.title,t.note,t.detail,t.owner].join(" ").toLowerCase().includes(q))).sort((a,b)=>String(when(b)).localeCompare(String(when(a))));
+  if(!list.length){ el.innerHTML=q?"":`<div class="note">아직 끝난 일이 없어요.</div>`; return; }
+  const shown=doneAll?list:list.slice(0,8);
+  el.innerHTML=`<div class="item"><div class="title">✅ 끝난 일 <span class="note">${list.length}건 · 최신순 · 자료를 바로 열 수 있어요</span></div>${shown.map(t=>{ const m=ownerOf(t); const first=String(t.note||"").split("\n").slice(0,3).join("\n");
+    const btns=[t.docId?docLinkBtn(t.docId,"자료 보기"):"", safeUrl(t.link)?extLink(t.link,"드라이브에서 열기"):"", safeUrl(t.prUrl)?`<a class="btn ghost" href="${esc(t.prUrl)}" target="_blank" rel="noopener">PR 보기</a>`:""].join("");
+    return `<div class="drow" style="display:block;padding:8px 0;border-top:1px dashed var(--line)"><div><b>${esc(cut(t.title,70))}</b> <span class="note">${esc(m?m.name:"")} · ${esc(fmtDay(when(t)))}</span></div>${first?`<div class="note" style="white-space:pre-wrap;margin:2px 0">${linkify(esc(cut(first,400)))}</div>`:""}${attList(t.attachments)}${btns?`<div class="acts" style="margin-top:4px">${btns}</div>`:""}</div>`; }).join("")}${list.length>8?`<button class="more" type="button" data-doneall>${doneAll?"접기":`끝난 일 ${list.length-8}건 더 보기`}</button>`:""}</div>`;
+}
 function renderLibrary(){
+  safeRun(renderDone);
   if(!$("#docList")) return;
   document.querySelectorAll("[data-libview]").forEach(b=>b.setAttribute("aria-selected", b.dataset.libview===libView));
   const all=libFilter(docs);

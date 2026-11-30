@@ -83,3 +83,4 @@
 - 🎙 보리·단비·하루 목소리(목소리 A 기준)는 2026-11-29 대화창에서 만들어 t-20261125-voicefu에 확인(confirm)으로 올렸어요. 만든 방법: `ai-office/tools/make_voices.py`(MeloTTS 한국어 + ffmpeg, python3.11 venv, setuptools<70, NLTK_ALLOW_PROXIED_URLOPEN=1). 정기 세션은 자동 권한에서 pip 설치가 막혀 MeloTTS를 못 써요. 영상 목소리를 바꾸려면 설치를 설정 스크립트에 넣거나 대화창에서 만들어야 해요.
 - ⚠ 앱 모음 사이트가 글자만 나오는 문제(11/30): 저장소 설정 Pages 소스가 'Deploy from a branch'로 남아 있어, push마다 우리 워크플로(GitHub Pages 배포)와 GitHub 자동 배포(pages build and deployment, README를 글 페이지로)가 둘 다 돌고 늦게 끝난 쪽이 이겨요. 임시로 우리 워크플로를 다시 돌려 복구. 근본 해결은 대표님이 Settings → Pages → Source를 'GitHub Actions'로 바꾸는 것(세션은 저장소 설정을 바꾸지 않아요).
 - 📂 자료 열기(11/30): 드라이브 파일은 페이지가 직접 내려받을 수 없어요(구글이 막음). 그래서 /_blob/ 파일만 ⬇ 다운로드, 드라이브·바깥 주소는 '📂 열기' 링크 + '주소 복사'(코드 `extLink`, `linkify`). 결재 카드에 '담당 보고'(note)를 보여 주고 글 속 주소도 누를 수 있게 했어요.
+- ✅ 끝난 일(12/1): 자료실 탭 맨 위에 컨펌한 업무를 최신순(confirmedAt)으로, 자료 보기·드라이브·첨부·보고 첫 3줄(링크 클릭)과 함께 보여요. 자료 검색칸으로 같이 걸러요(코드 `renderDone`).
