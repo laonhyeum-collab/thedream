@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="친구들이 엔트리로 만든 게임을 로그인 없이 돌아다니며 해 보는 우리 반 놀이마당" />
-    <meta name="theme-color" content="#F08A24" />
+    <meta name="theme-color" content="#141832" />
     <title>엔트리 게임 놀이마당</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,7 +13,7 @@
   </head>
   <body>
     <header class="topbar">
-      <h1 class="title">우리 반 놀이마당</h1>
+      <h1 class="title">🎪 우리 반 놀이마당</h1>
       <p class="online" id="online" aria-live="polite">🟢 지금 1명 함께</p>
       <p class="me" id="meBox"><canvas id="meFace" width="48" height="48" aria-hidden="true"></canvas><span id="meNick">별명</span></p>
       <a class="btn ghost" href="./teacher.html" title="선생님: 작품 올리기·학생 주소">선생님</a>
@@ -21,8 +21,18 @@
 
     <main class="layout">
       <section class="mapwrap" aria-label="놀이마당 지도">
-        <canvas id="map" width="1600" height="1000" tabindex="0" aria-label="놀이마당 지도. 마당을 누르면 그 마당으로 걸어가요. 화살표 키로도 걸을 수 있어요"></canvas>
-        <p class="hint" id="hint" role="status">마당을 누르면 걸어가서 들어가요 · 화살표 키로도 걸어요</p>
+        <div class="mapbox">
+          <canvas id="map" width="1280" height="800" tabindex="0" aria-label="놀이마당 마을. 길이나 건물을 누르면 걸어가요. 화살표 키로도 걸을 수 있어요"></canvas>
+          <button type="button" class="enter" id="enter" hidden>들어가기</button>
+        </div>
+        <div class="emotes" id="emotes" role="group" aria-label="이모션으로 인사하기">
+          <button type="button" data-k="wave" aria-label="안녕 인사">👋<span>안녕</span></button>
+          <button type="button" data-k="laugh" aria-label="웃기">😆<span>하하</span></button>
+          <button type="button" data-k="good" aria-label="최고">👍<span>최고</span></button>
+          <button type="button" data-k="dance" aria-label="춤추기">💃<span>신나</span></button>
+          <button type="button" data-k="here" aria-label="여기로 모여">📍<span>여기 모여</span></button>
+        </div>
+        <p class="hint" id="hint" role="status">길이나 건물을 누르면 걸어가요 · 화살표 키로도 걸어요 · 아래 이모션으로 인사해요</p>
         <p class="notice" id="notice" role="status" hidden></p>
       </section>
 

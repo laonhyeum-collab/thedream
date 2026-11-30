@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { parseTar, readEntFiles, linkAssets, riskyBlocks, entryLinkToEmbed, isGzip } from '../js/ent.js';
 import { guessFromName, assignNumbers, bytesToB64, b64ToBytes, studentLink } from '../js/store.js';
 import { makeNick, cleanMe, animalRows, ANIMALS } from '../js/animals.js';
-import { BOOTHS, step, blocked, nearDoor, boothAt, boothCounts, SPAWN } from '../js/world.js';
+import { BOOTHS, step, blocked, nearDoor, boothAt, boothCounts, SPAWN, camera, toWorldPt, toScreenPt, facing, themeOf, THEMES, RIVER, BRIDGES, FOUNTAIN, W, H } from '../js/world.js';
 import { sampleEnt } from './make-sample.js';
 import { makeEnt } from './tarw.js';
 
@@ -101,4 +101,26 @@ test('예시 작품: 걸린 작품이 없으면 samples/examples 2개를 1·2번
   const r2 = await st.works();
   assert.deepEqual(r2.works.map((w) => w.no), [3]);
   assert.equal(st.showingExamples, false);
+});
+
+test('마을: 강은 다리로만 건너고, 분수는 못 지나가요 · 테마 건물 8가지', () => {
+  const mid = (RIVER.x0 + RIVER.x1) / 2;
+  assert.ok(blocked(mid, 300), '강 위는 못 걸어요');
+  for (const b of BRIDGES) assert.ok(!blocked(mid, (b.y0 + b.y1) / 2), '다리 위는 걸어요');
+  assert.ok(blocked(FOUNTAIN.x, FOUNTAIN.y));
+  // 1번 문 앞에서 왼쪽 다리를 건너 강 건너편까지
+  let pos = { ...BOOTHS[0].door };
+  for (let i = 0; i < 300; i++) pos = step(pos, { dir: { x: -1, y: 0 } }, 1 / 60);
+  assert.ok(pos.x < RIVER.x1, '다리로 강을 건넘');
+  assert.equal(new Set(BOOTHS.slice(0, 8).map((b) => themeOf(b.n))).size, THEMES.length);
+});
+
+test('카메라: 내 캐릭터를 따라가고 지도 밖은 안 보여요', () => {
+  const c = camera({ x: 800, y: 500 }, 1280, 800, 1.35);
+  const s = toScreenPt(c, 800, 500);
+  assert.ok(Math.abs(s.x - 640) < 1 && Math.abs(s.y - 400) < 1, '가운데');
+  const w = toWorldPt(c, s.x, s.y); assert.ok(Math.abs(w.x - 800) < 1e-9 && Math.abs(w.y - 500) < 1e-9);
+  const edge = camera({ x: 0, y: 0 }, 1280, 800, 1.35); assert.deepEqual([edge.x, edge.y], [0, 0]);
+  const far = camera({ x: W, y: H }, 1280, 800, 1.35); assert.ok(Math.abs(far.x + far.vw - W) < 1e-9 && Math.abs(far.y + far.vh - H) < 1e-9);
+  assert.equal(facing(5, 1), 'right'); assert.equal(facing(0, -3), 'up'); assert.equal(facing(0, 0, 'left'), 'left');
 });
