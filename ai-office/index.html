@@ -1924,8 +1924,12 @@ function renderDone(){ const el=$("#doneBox"); if(!el) return;
   if(!list.length){ el.innerHTML=q?"":`<div class="note">아직 끝난 일이 없어요.</div>`; return; }
   const shown=doneAll?list:list.slice(0,8);
   el.innerHTML=`<div class="item"><div class="title">✅ 끝난 일 <span class="note">${list.length}건 · 최신순 · 자료를 바로 열 수 있어요</span></div>${shown.map(t=>{ const m=ownerOf(t); const first=String(t.note||"").split("\n").slice(0,3).join("\n");
-    const btns=[t.docId?docLinkBtn(t.docId,"자료 보기"):"", safeUrl(t.link)?extLink(t.link,"드라이브에서 열기"):"", safeUrl(t.prUrl)?`<a class="btn ghost" href="${esc(t.prUrl)}" target="_blank" rel="noopener">PR 보기</a>`:""].join("");
-    return `<div class="drow" style="display:block;padding:8px 0;border-top:1px dashed var(--line)"><div><b>${esc(cut(t.title,70))}</b> <span class="note">${esc(m?m.name:"")} · ${esc(fmtDay(when(t)))}</span></div>${first?`<div class="note" style="white-space:pre-wrap;margin:2px 0">${linkify(esc(cut(first,400)))}</div>`:""}${attList(t.attachments)}${btns?`<div class="acts" style="margin-top:4px">${btns}</div>`:""}</div>`; }).join("")}${list.length>8?`<button class="more" type="button" data-doneall>${doneAll?"접기":`끝난 일 ${list.length-8}건 더 보기`}</button>`:""}</div>`;
+    // 자료: 업무의 docId + 그 업무로 만든 자료실 문서(taskId) → 문서 이름과 안의 파일(드라이브 열기·주소 복사 / 사무실 파일 다운로드)
+    const ds=[...new Set([t.docId,...docs.filter(d=>d.taskId===t._id).map(d=>d._id)].filter(Boolean))];
+    const mats=ds.map(id=>{ const d=docs.find(x=>x._id===id); if(!d) return isDriveId(id)?extLink(driveHref(id),"결과 파일 열기"):""; return `<button class="btn pri" type="button" data-doc="${esc(id)}">📄 ${esc(cut(d.title,36))}</button>${fileLinks(d)}${safeUrl(d.driveUrl)?extLink(d.driveUrl,"드라이브 문서"):""}`; }).join("")
+      + (safeUrl(t.link)?extLink(t.link,"드라이브에서 열기"):"") + (safeUrl(t.prUrl)?`<a class="btn ghost" href="${esc(t.prUrl)}" target="_blank" rel="noopener">PR 보기</a>`:"");
+    const has=mats || asList(t.attachments).length || /https:\/\//.test(t.note||"");
+    return `<div class="drow" style="display:block;padding:8px 0;border-top:1px dashed var(--line)"><div><b>${esc(cut(t.title,70))}</b> <span class="note">${esc(m?m.name:"")} · ${esc(fmtDay(when(t)))}</span></div>${mats?`<div class="acts" style="margin:4px 0">${mats}</div>`:""}${attList(t.attachments)}${/^⛔/.test(String(t.note||""))&&!mats?`<div class="note" style="color:var(--bad)">⛔ 결과 파일 없음 · 대표님이 하실 일이 남아 있어요(아래 보고)</div>`:has?"":`<div class="note">📄 결과 파일 없음 (답변·확인만 한 일)</div>`}${first?`<div class="note" style="white-space:pre-wrap;margin:2px 0">${linkify(esc(cut(first,400)))}</div>`:""}</div>`; }).join("")}${list.length>8?`<button class="more" type="button" data-doneall>${doneAll?"접기":`끝난 일 ${list.length-8}건 더 보기`}</button>`:""}</div>`;
 }
 function renderLibrary(){
   safeRun(renderDone);
