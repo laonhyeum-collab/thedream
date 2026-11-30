@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="번호·별명을 넣으면 공들이 운동장을 달려 당첨자를 뽑는 교실용 랜덤뽑기" />
+    <meta name="theme-color" content="#E07A2E" />
+    <title>랜덤뽑기 경주장</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1><span aria-hidden="true">🏁</span> 랜덤뽑기 경주장</h1>
+      <p class="muted">선생님이 고르는 게 아니라 경주가 정해요!</p>
+    </header>
+
+    <main>
+      <!-- 1. 준비 -->
+      <section id="setup" class="panel" aria-labelledby="setup-h">
+        <h2 id="setup-h">누가 달릴까요?</h2>
+        <div class="tabs" role="tablist" aria-label="참가자 넣는 방법">
+          <button type="button" role="tab" id="tabNum" aria-selected="true" class="on">번호로</button>
+          <button type="button" role="tab" id="tabName" aria-selected="false">별명으로</button>
+        </div>
+        <div id="numBox" class="field">
+          <label for="count">몇 명? <span class="muted">(2~40)</span></label>
+          <div class="stepper">
+            <button type="button" id="minus" aria-label="한 명 빼기">−</button>
+            <input type="number" id="count" min="2" max="40" value="25" inputmode="numeric" />
+            <button type="button" id="plus" aria-label="한 명 더하기">+</button>
+          </div>
+        </div>
+        <div id="nameBox" class="field" hidden>
+          <label for="names">별명을 한 줄에 하나씩 <span class="muted">(최대 40명 · 어디에도 저장하지 않아요)</span></label>
+          <textarea id="names" rows="6" placeholder="예)&#10;햇살&#10;도토리&#10;번개"></textarea>
+          <p class="muted small" id="nameCount">0명</p>
+        </div>
+
+        <h3>어떻게 뽑을까요?</h3>
+        <div class="modes" id="modes" role="radiogroup" aria-label="당첨 방식">
+          <label><input type="radio" name="mode" value="win" checked /> <span>🥇 1등 당첨</span></label>
+          <label><input type="radio" name="mode" value="last" /> <span>🐢 꼴등 당첨</span></label>
+          <label><input type="radio" name="mode" value="top" /> <span>🎟️ 앞 <input type="number" id="k" min="1" max="39" value="3" aria-label="몇 명" />명 당첨</span></label>
+          <label><input type="radio" name="mode" value="order" /> <span>🔢 전체 순서 정하기</span></label>
+        </div>
+
+        <h3>경주장 고르기</h3>
+        <div class="maps">
+          <button type="button" class="map on" aria-pressed="true">🏃 운동장 달리기<small>회전 막대·웅덩이</small></button>
+          <button type="button" class="map" disabled>🏎️ 우리 반 카트 레이스<small>곧 열려요</small></button>
+        </div>
+
+        <button type="button" class="btn big" id="go">출발! 🏁</button>
+      </section>
+
+      <!-- 2. 경주 -->
+      <section id="raceView" class="race" hidden aria-label="경주 화면">
+        <div class="race-top">
+          <p class="mapname">🏃 운동장</p>
+          <p class="goal" id="goal">1등 당첨</p>
+          <p class="timer" id="timer" aria-live="off">0.0초</p>
+        </div>
+        <div class="race-body">
+          <ol class="board" id="board" aria-label="실시간 순위"></ol>
+          <div class="field-wrap"><canvas id="field" width="1600" height="640" aria-label="경주 운동장"></canvas>
+            <p class="count" id="countdown" hidden>3</p></div>
+        </div>
+        <p class="caster" id="caster" role="status">출발선에 섰어요!</p>
+        <div class="race-btns"><button type="button" class="btn ghost" id="fast">⏩ 빨리 감기</button><button type="button" class="btn ghost" id="stop">그만하기</button></div>
+      </section>
+
+      <!-- 3. 결과 -->
+      <section id="result" class="panel result" hidden aria-labelledby="result-h">
+        <h2 id="result-h">🎉 당첨!</h2>
+        <ol class="winners" id="winners"></ol>
+        <details id="fullBox"><summary>전체 순위 보기</summary><ol class="full" id="full"></ol></details>
+        <div class="row">
+          <button type="button" class="btn big" id="again">🔁 다시 하기</button>
+          <button type="button" class="btn" id="againOut">✂️ 당첨 빼고 다시</button>
+          <button type="button" class="btn ghost" id="home">처음으로</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
