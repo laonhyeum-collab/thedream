@@ -16,17 +16,19 @@
     </header>
     <main>
       <section class="card">
-        <h2>① 우리 반 저장소 연결</h2>
-        <p class="muted small">비워 두면 「이 기기 미리 보기」로 이 컴퓨터에서만 작품을 시험할 수 있어요. 아이들이 함께 들어오려면 backend/README.md 대로 Apps Script 를 한 번 배포하고 주소를 넣어요.</p>
+        <h2>🔒 선생님만 들어와요 — 우리 반 저장소 연결</h2>
+        <p class="muted small">저장소 주소·반 코드·선생님 열쇠(Code.gs 의 TEACHER_KEY)가 맞아야 작품 올리기 화면이 열려요. 학생 화면에는 이 화면으로 오는 단추가 없어요.</p>
         <div class="row">
           <label>저장소 주소 (…/exec)<input type="url" id="endpoint" placeholder="https://script.google.com/macros/s/…/exec" /></label>
           <label>반 코드<input type="text" id="classCode" placeholder="예: entry5-2" /></label>
           <label>선생님 열쇠<input type="password" id="teacherKey" autocomplete="off" placeholder="Code.gs 의 TEACHER_KEY" /></label>
           <button type="button" class="btn" id="connect">연결</button>
         </div>
+        <p class="small"><button type="button" class="btn ghost" id="localTry">저장소 없이 이 기기에서만 시험하기</button> <span class="muted">(이 컴퓨터에만 저장돼요 · 아이들에게는 안 보여요)</span></p>
         <p id="connState" class="small" role="status"></p>
       </section>
 
+      <div id="tools" hidden>
       <section class="card">
         <h2>② 작품 파일(.ent) 한꺼번에 올리기</h2>
         <label class="drop" id="drop" for="files">
@@ -62,6 +64,7 @@
         <h2>⑤ 아이들에게 줄 주소</h2>
         <div class="qr"><div id="qr"></div><div style="flex:1 1 300px"><p class="linkbox" id="studentLink"></p><button type="button" class="btn ghost" id="copy">주소 복사</button></div></div>
       </section>
+      </div>
     </main>
     <script type="module" src="./js/teacher.js"></script>
   </body>

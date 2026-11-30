@@ -12,20 +12,25 @@ let pending = [];   // { file, no, title, bytes, check, ok }
 
 $('#endpoint').value = cfg.endpoint; $('#classCode').value = cfg.classCode; $('#teacherKey').value = teacherKey;
 
+// 선생님 열쇠가 맞을 때(또는 저장소 없이 이 기기 시험을 고를 때)만 올리기 화면을 열어요
+async function unlock() { $('#tools').hidden = false; connState(); await refresh(); paintLink(); }
+function lock(msg) { $('#tools').hidden = true; $('#connState').textContent = msg || '🔒 저장소 주소·반 코드·선생님 열쇠를 넣고 「연결」을 눌러 주세요'; }
 function connState() {
   $('#connState').textContent = store.mode === 'server' ? '🟢 우리 반 저장소에 연결돼 있어요' : '💻 이 기기 미리 보기 (이 컴퓨터에만 저장돼요)';
 }
 $('#connect').onclick = async () => {
   const endpoint = $('#endpoint').value.trim(), classCode = $('#classCode').value.trim();
   teacherKey = $('#teacherKey').value.trim();
-  if (endpoint && !isValidEndpoint(endpoint)) { $('#connState').textContent = '주소는 https:// 로 시작하는 Apps Script 웹 앱 주소(…/exec)예요'; return; }
-  cfg = { endpoint, classCode }; saveConfig(cfg); store = openStore(cfg);
+  if (!endpoint || !isValidEndpoint(endpoint)) { lock('주소는 https:// 로 시작하는 Apps Script 웹 앱 주소(…/exec)예요'); return; }
+  if (!classCode || !teacherKey) { lock('반 코드와 선생님 열쇠를 모두 넣어 주세요'); return; }
+  const next = { endpoint, classCode }, nextStore = openStore(next);
+  $('#connState').textContent = '확인 중…';
+  try { await nextStore.checkKey(teacherKey); } catch (e) { lock('연결 실패: ' + e.message); return; }
+  cfg = next; saveConfig(cfg); store = nextStore;
   try { sessionStorage.setItem('entry-playground.tkey', teacherKey); } catch { /* 괜찮아요 */ }
-  if (store.mode === 'server') {
-    try { await store.checkKey(teacherKey); } catch (e) { $('#connState').textContent = '연결 실패: ' + e.message; return; }
-  }
-  connState(); await refresh(); paintLink();
+  await unlock();
 };
+$('#localTry').onclick = async () => { store = openStore({ endpoint: '', classCode: '' }); cfg = { endpoint: '', classCode: '' }; await unlock(); };
 
 // ---------- 걸린 작품 ----------
 async function refresh() {
@@ -153,4 +158,11 @@ async function paintLink() {
 }
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink(cfg)); $('#copy').textContent = '복사했어요'; } catch { /* 직접 복사 */ } };
 
-connState(); refresh(); paintLink();
+// 처음: 이 창에서 이미 열쇠를 확인했으면 다시 확인해서 열고, 아니면 잠가 둬요
+(async () => {
+  if (store.mode === 'server' && teacherKey) {
+    $('#connState').textContent = '확인 중…';
+    try { await store.checkKey(teacherKey); await unlock(); return; } catch { /* 다시 넣기 */ }
+  }
+  lock();
+})();

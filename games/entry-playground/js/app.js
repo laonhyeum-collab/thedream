@@ -15,7 +15,8 @@ const ME_KEY = 'entry-playground.me';
 let me = null;
 try { me = cleanMe(JSON.parse(localStorage.getItem(ME_KEY) || 'null')); } catch { /* 처음 */ }
 if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* 괜찮아요 */ } }
-const SID = (() => { try { let v = sessionStorage.getItem('entry-playground.sid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('entry-playground.sid', v); } return v; } catch { return Math.random().toString(36).slice(2, 14); } })();
+// 창(탭)마다 새로 정해요: 탭 복제·같은 기기 두 창에서도 서로 다른 친구로 보여요
+const SID = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
 $('#meNick').textContent = me.nick;
 { const c = $('#meFace').getContext('2d'); c.imageSmoothingEnabled = false; drawAnimal(c, me.animal, me.color, 24, 46, 3.5); }
 
@@ -27,7 +28,7 @@ const LIKED_KEY = 'entry-playground.liked';
 const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKED_KEY) || '[]'); } catch { return []; } })());
 
 function notice(text) { const n = $('#notice'); n.textContent = text || ''; n.hidden = !text; }
-if (store.mode === 'local') notice('이 기기 미리 보기예요. 선생님 화면에서 이 기기에 올린 작품만 보이고, 친구 표시는 우리 반 저장소를 연결하면 켜져요.');
+if (store.mode === 'local') notice('친구가 보이지 않는 「이 기기 미리 보기」예요. 친구와 함께 보려면 선생님이 준 우리 반 주소(QR)로 들어와 주세요.');
 
 // ---------- 그림 ----------
 const map = $('#map');
@@ -161,7 +162,7 @@ function face(animal, color, size = 24) {
 function paintSide() {
   const others = [...state.others.values()];
   const n = others.length + 1;
-  $('#online').textContent = `🟢 지금 ${n}명 함께`;
+  $('#online').textContent = store.mode === 'server' ? `🟢 지금 ${n}명 함께` : '💻 미리 보기 · 친구 안 보임';
   $('#friendCount').textContent = String(n);
   const ul = $('#friends'); ul.replaceChildren();
   const rows = [{ nick: `나 · ${me.nick}`, animal: me.animal, color: me.color, booth: state.myBooth }, ...others.sort((a, b) => a.nick.localeCompare(b.nick, 'ko'))];
@@ -267,6 +268,7 @@ async function syncPresence() {
   busy = true;
   try {
     const r = await store.presence({ sid: SID, nick: me.nick, animal: me.animal, color: me.color, x: Math.round(pos.x), y: Math.round(pos.y), booth: state.myBooth });
+    if (fails) notice('');
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
@@ -279,7 +281,7 @@ async function syncPresence() {
     for (const k of [...state.others.keys()]) if (!seen.has(k)) state.others.delete(k);
   } catch (e) {
     fails++;
-    if (fails === 3) notice('친구 표시가 잠시 안 돼요: ' + e.message);
+    if (fails === 1) notice('친구 표시가 안 돼요: ' + e.message);
   } finally { busy = false; paintSide(); paintRoomCount(); }
 }
 setInterval(syncPresence, 3000);
