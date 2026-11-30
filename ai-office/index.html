@@ -1176,6 +1176,13 @@ function docText(body){
     return esc(l).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
   }).join("\n");
 }
+// 기획을 만들 부서: ① 기획서의 '제작: 담당' ② 기획 구분(게임·앱→앱, 영상→미디어, 교안·수업→교육) ③ 업무의 dept 순서로 정해요.
+function makeDept(t){ const p=t.plan||{};
+  const mk=String(p.owner||"").match(/제작[:：]\s*([^,，)·]+)/); const who=mk?mk[1]:"";
+  if(/새봄|교육/.test(who)) return "edu"; if(/하늘|앱/.test(who)) return "app"; if(/하랑|미디어/.test(who)) return "media";
+  const ty=String(p.type||"");
+  if(/게임|앱/.test(ty)) return "app"; if(/영상|쇼츠|채널/.test(ty)) return "media"; if(/교안|수업/.test(ty)) return "edu";
+  return t.dept||"strategy"; }
 function openDoc(id){
   const d = docs.find(x=>x._id===id);
   // 직원이 자료실 id 대신 드라이브 파일 id를 적은 경우: 드라이브에서 열어요.
@@ -1250,7 +1257,7 @@ document.addEventListener("click", async e=>{
     // 기획서·구성안을 컨펌하면 제작 업무가 자동으로 생겨요(컨펌 뒤 일이 멈추지 않게).
     if(act==="confirm" && t0 && !t0.branch && !t0.choice && (t0.stage==="plan" || /구성안|기획안|기획서/.test(t0.title||"")) && !tasks.some(x=>x.followUpOf===b.dataset.id)){
       try{ const fid="o-"+Date.now().toString(36)+"f"; const n2=new Date().toISOString();
-        await dbRef.doc("tasks/"+fid).set({title:"[제작] "+String(t0.title||"").replace(/\s*(구성안|기획안|기획서)\s*/g," ").trim(), detail:"대표님이 컨펌한 기획("+b.dataset.id+") 그대로 만들기. 기획 내용과 대표님 코멘트·회의 지시를 모두 다시 읽고 체크리스트로 적은 뒤 시작해요.", dept:t0.dept, owner:({edu:"교육 새봄",app:"앱 하늘",media:"미디어 하랑"})[t0.dept]||"전략 한결", status:"approved", by:"대표", followUpOf:b.dataset.id, docId:t0.docId||"", urgent:!!t0.urgent, createdAt:n2, updatedAt:n2});
+        await dbRef.doc("tasks/"+fid).set({title:"[제작] "+String(t0.title||"").replace(/\s*(구성안|기획안|기획서)\s*/g," ").trim(), detail:"대표님이 컨펌한 기획("+b.dataset.id+") 그대로 만들기. 기획 내용과 대표님 코멘트·회의 지시를 모두 다시 읽고 체크리스트로 적은 뒤 시작해요.", dept:makeDept(t0), owner:({edu:"교육 새봄",app:"앱 하늘",media:"미디어 하랑"})[makeDept(t0)]||"전략 한결", status:"approved", by:"대표", followUpOf:b.dataset.id, docId:t0.docId||"", urgent:!!t0.urgent, createdAt:n2, updatedAt:n2});
         $("#orderMsg").textContent="컨펌했어요. 제작 업무를 바로 만들어 담당 목록에 넣었어요."; }catch(_){}
     }
     if(act==="confirm" && t && t.branch){ const r = nowCk ? await wakeOffice("merge-"+b.dataset.id, true) : "later"; $("#orderMsg").textContent = r==="ok" ? "컨펌했어요. 하늘이 지금 병합을 시작해요." : "컨펌했어요. 병합은 "+later; }
