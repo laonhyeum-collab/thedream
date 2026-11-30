@@ -52,3 +52,16 @@ input.seat { width: 120px; min-height: 52px; font: inherit; font-size: 24px; tex
 .small { font-size: 15px; }
 @media (max-width: 600px) { .goal { font-size: 22px; } .bar-row { grid-template-columns: 54px 1fr 90px; } .btn { padding: 10px 14px; } }
 @media (max-width: 600px) { .top { padding: 10px 16px; } .brand { font-size: 18px; } .where { font-size: 14px; } }
+
+/* 직접 만들기 */
+.card label { display: grid; gap: 4px; margin: 8px 0; font-size: 14px; font-weight: 700; }
+input.wide { width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid #E3E6EE; border-radius: 10px; font-size: 16px; font-family: inherit; }
+.paste { position: relative; margin: 8px 0; min-height: 110px; border: 3px dashed #C9D3E6; border-radius: 14px; display: grid; place-items: center; text-align: center; padding: 10px; color: #6E6A7C; cursor: pointer; }
+.paste:focus { outline: none; border-color: #4F7BE8; background: #F2F6FF; }
+.paste img { max-width: 100%; max-height: 260px; border-radius: 8px; }
+.paste .x { position: absolute; top: 6px; right: 6px; }
+.paste label.btn { position: absolute; bottom: 6px; right: 6px; margin: 0; }
+.btn.small { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+.row.sticky { position: sticky; bottom: 0; z-index: 5; background: #fff; padding: 10px 0; box-shadow: 0 -6px 12px rgba(0,0,0,.06); }
+.step-edit .step-no { margin-right: auto; }
+.card label.btn { display: inline-flex; margin: 0; font-size: inherit; }
