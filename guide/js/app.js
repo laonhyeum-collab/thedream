@@ -52,8 +52,8 @@ async function start() {
       </div>
       <div class="card">
         <h2>선생님</h2>
-        <p class="muted small">반 학생들이 몇 단계에 있는지 막대로 봐요(자리 번호만).</p>
-        <button class="btn" id="teach">선생님 화면 열기</button>
+        <p class="muted small">반 학생들이 몇 단계에 있는지 막대로 봐요(자리 번호만). MY APP MAKER 관리자 로그인이 필요해요.</p>
+        <button class="btn" id="teach">🔒 선생님 화면 (로그인)</button>
       </div>`;
     $app.querySelectorAll('.lesson').forEach((b) => b.onclick = () => { pick = b.dataset.id; draw(); });
     $app.querySelector('#go').onclick = () => {
@@ -161,8 +161,38 @@ async function student(lesson, seat) {
   setInterval(() => { if (!document.hidden) send(); }, 5000);
 }
 
+// ---------- 선생님만: MY APP MAKER 관리자 로그인(같은 출입증) ----------
+const TKEY = 'myappmaker.teacher.key';
+const getToken = () => { try { return localStorage.getItem(TKEY) || ''; } catch { return ''; } };
+async function teacherGate(lesson) {
+  $where.textContent = `${lesson.title} · 선생님`;
+  if (!online()) {
+    $app.innerHTML = '<h1>🔒 선생님만 볼 수 있어요</h1><div class="notice">우리 반 저장소가 연결되지 않았어요. MY APP MAKER 선생님 화면에서 저장소를 먼저 연결해 주세요(myappmaker/shared/config.js 와 같은 설정을 써요).</div>';
+    return false;
+  }
+  const tok = getToken();
+  if (tok) { try { await api.whoami(tok); return true; } catch { /* 다시 로그인 */ } }
+  return new Promise((done) => {
+    $app.innerHTML = `<h1>🔒 선생님 로그인</h1>
+      <div class="card"><p class="muted small">MY APP MAKER 관리자 아이디·비밀번호로 로그인해요. 학생은 이 화면을 볼 수 없어요.</p>
+        <div class="row"><label for="aid">아이디</label><input id="aid" autocomplete="username"></div>
+        <div class="row"><label for="apw">비밀번호</label><input id="apw" type="password" autocomplete="current-password"> <button class="btn main" id="login">로그인</button></div>
+        <p id="err" class="muted small"></p></div>`;
+    $app.querySelector('#login').onclick = async () => {
+      const err = $app.querySelector('#err');
+      err.textContent = '확인 중…';
+      try {
+        const r = await api.adminLogin($app.querySelector('#aid').value.trim(), $app.querySelector('#apw').value);
+        try { localStorage.setItem(TKEY, r.token); localStorage.setItem('myappmaker.teacher.admin', r.adminId || ''); } catch { /* 이번 화면만 */ }
+        done(true);
+      } catch (e) { err.textContent = e.message; }
+    };
+  });
+}
+
 // ---------- 선생님 화면 ----------
 async function teacher(lesson) {
+  if (!(await teacherGate(lesson))) return;
   $where.textContent = `${lesson.title} · 선생님`;
   const total = lesson.steps.length;
   let rows = [], err = '';

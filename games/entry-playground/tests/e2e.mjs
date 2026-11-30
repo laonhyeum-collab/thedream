@@ -36,6 +36,8 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
   const t = await ctx.newPage(); watch(t, 'local-teacher');
   await t.goto(BASE + 'teacher.html');
+  ok(await t.locator('#tools').isHidden(), '열쇠 없이 열면 선생님 화면이 잠겨 있음');
+  await t.click('#localTry');
   await t.setInputFiles('#files', { name: '05_네모 달리기.ent', mimeType: 'application/octet-stream', buffer: readFileSync(SAMPLE) });
   await t.waitForSelector('#pending .ok');
   ok((await t.inputValue('#pending tbody input[type=number]')) === '5', '파일 이름 앞 번호 05 → 5번 마당');
@@ -45,6 +47,7 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   const s = await ctx.newPage(); watch(s, 'local-student');
   await s.goto(BASE);
   await s.waitForFunction(() => window.__pg && window.__pg.state.byNo.size === 1);
+  ok((await s.locator('a[href*="teacher"]').count()) === 0, '학생 화면에 선생님 화면 가는 단추 없음');
   ok(/미리 보기/.test(await s.textContent('#notice')), '저장소 없으면 미리 보기 안내');
   // 지도에서 5번 마당 누르기 → 걸어가서 들어가기
   // 미니맵에서 5번 마당 근처를 눌러 걸어가기 → 가까이 가면 마을 화면에서 그 건물을 누르기
@@ -84,7 +87,7 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await t.fill('#endpoint', API); await t.fill('#classCode', 'c1'); await t.fill('#teacherKey', 'wrong');
   await t.click('#connect');
   await t.waitForFunction(() => /실패/.test(document.querySelector('#connState').textContent));
-  ok(true, '선생님 열쇠가 틀리면 연결 실패');
+  ok(await t.locator('#tools').isHidden(), '선생님 열쇠가 틀리면 연결 실패·화면 잠김');
   await t.fill('#teacherKey', 't1'); await t.click('#connect');
   await t.waitForFunction(() => /연결돼/.test(document.querySelector('#connState').textContent));
   await t.setInputFiles('#files', [{ name: '1_네모.ent', mimeType: 'application/octet-stream', buffer: readFileSync(SAMPLE) }, { name: '깨진파일.ent', mimeType: 'application/octet-stream', buffer: Buffer.from('not an ent') }]);
@@ -104,6 +107,11 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await s1.goto(link); await s2.goto(link);
   await s1.waitForFunction(() => /2명/.test(document.querySelector('#online').textContent), null, { timeout: 15000 });
   ok(true, '두 기기 → 「🟢 지금 2명 함께」');
+  const s3 = await s1.context().newPage(); watch(s3, 'srv-s1-tab2');
+  await s3.goto(link);
+  await s3.waitForFunction(() => /3명/.test(document.querySelector('#online').textContent), null, { timeout: 15000 });
+  ok(true, '같은 기기 두 번째 창도 따로 보임 → 「3명」');
+  await s3.close();
   const nick2 = await s2.textContent('#meNick');
   await s1.waitForFunction((n) => document.querySelector('#friends').textContent.includes(n), nick2);
   ok(true, '친구 목록에 다른 기기 별명');
