@@ -5,6 +5,7 @@ import { W, H, SPAWN, BOOTHS, step, nearDoor, boothAt, boothCounts } from './wor
 import { boothSprite, emptyLotSprite } from '../../../myappmaker/world/pixelart.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
+import { exampleList, exampleBytes } from './examples.js';
 
 const $ = (s) => document.querySelector(s);
 const cfg = loadConfig();
@@ -144,10 +145,13 @@ window.addEventListener('blur', () => keys.clear());
 async function loadWorks() {
   try {
     const r = await store.works();
+    let examples = false;
+    if (!r.works.length) { try { r.works = await exampleList(); r.top = []; examples = r.works.length > 0; } catch { /* 예시 없음 */ } }
     state.works = r.works; state.top = r.top;
     state.byNo = new Map(r.works.filter((w) => w.no >= 1 && w.no <= MAX_BOOTHS).map((w) => [w.no, w]));
     paintSide();
-    if (!r.works.length) notice(store.mode === 'local' ? '이 기기에 올린 작품이 없어요. 선생님 화면(teacher.html)에서 .ent 파일을 올려 주세요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 마당이 열려요.');
+    if (examples) notice('아직 걸린 작품이 없어서 예시 작품을 보여 줘요. 선생님이 작품을 올리면 우리 반 작품으로 바뀌어요.');
+    else if (!r.works.length) notice(store.mode === 'local' ? '이 기기에 올린 작품이 없어요. 선생님 화면(teacher.html)에서 .ent 파일을 올려 주세요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 마당이 열려요.');
     else if (store.mode === 'server') notice('');
   } catch (e) { notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
@@ -212,7 +216,7 @@ async function openRoom(n) {
   syncPresence();
   $('#btnExit').focus();
   try {
-    const got = await store.work(w.id);
+    const got = w.example ? { kind: 'file', bytes: await exampleBytes(w.file) } : await store.work(w.id);
     if (seq !== openSeq) return;
     if (got.kind === 'link') {
       const l = entryLinkToEmbed(got.link);
@@ -256,6 +260,7 @@ $('#btnLike').onclick = async () => {
   if (liked.has(w.id)) return;
   liked.add(w.id); try { localStorage.setItem(LIKED_KEY, JSON.stringify([...liked])); } catch { /* 괜찮아요 */ }
   $('#btnLike').classList.add('done'); $('#btnLike').textContent = '👍 눌렀어요';
+  if (w.example) return;
   try { const r = await store.like(w.id, SID); if (r.top) { state.top = r.top; } else await loadWorks(); paintSide(); } catch (e) { notice('👍를 보내지 못했어요: ' + e.message); }
 };
 

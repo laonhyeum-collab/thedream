@@ -1,6 +1,7 @@
 // 엔트리 게임 놀이마당 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
 import { loadConfig, saveConfig, openStore, studentLink, guessFromName, assignNumbers, isValidEndpoint, MAX_BOOTHS } from './store.js';
 import { openEnt } from './player.js';
+import { exampleList, exampleBytes } from './examples.js';
 
 const $ = (s) => document.querySelector(s);
 let cfg = loadConfig();
@@ -52,6 +53,18 @@ const drop = $('#drop');
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => addFiles([...e.dataTransfer.files]));
 $('#files').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
+
+$('#addExamples').onclick = async () => {
+  $('#addExamples').disabled = true;
+  try {
+    const list = await exampleList();
+    const files = [];
+    for (const e of list) files.push(new File([await exampleBytes(e.file)], `${String(e.no).padStart(2, '0')}_${e.title}.ent`));
+    await addFiles(files);
+    $('#upState').textContent = `예시 작품 ${files.length}개를 목록에 넣었어요. 번호를 확인하고 「모두 마당에 걸기」를 눌러 주세요`;
+  } catch (e) { $('#upState').textContent = e.message; }
+  finally { $('#addExamples').disabled = false; }
+};
 
 async function addFiles(files) {
   const ents = files.filter((f) => /\.ent$/i.test(f.name));
