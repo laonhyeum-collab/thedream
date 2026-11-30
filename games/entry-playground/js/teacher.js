@@ -76,6 +76,22 @@ async function addFiles(files) {
     paintPending();
   }
 }
+// 예시 작품: samples/examples 의 완료 작품을 올리기 목록에 넣어요(올리기 전 확인은 똑같이)
+$('#examples').onclick = async () => {
+  $('#examples').disabled = true; $('#upState').textContent = '예시 작품을 불러오는 중…';
+  try {
+    const list = await (await fetch('samples/examples/index.json')).json();
+    const files = [];
+    for (const ex of list) {
+      const res = await fetch('samples/examples/' + ex.file);
+      if (!res.ok) throw new Error(ex.title + ' 파일을 찾지 못했어요');
+      files.push(new File([await res.arrayBuffer()], `${String(ex.no).padStart(2, '0')}_${ex.title}.ent`));
+    }
+    $('#upState').textContent = '';
+    await addFiles(files);
+  } catch (e) { $('#upState').textContent = '예시 작품을 불러오지 못했어요: ' + e.message; }
+  $('#examples').disabled = false;
+};
 function paintPending() {
   const t = $('#pending'), tb = t.querySelector('tbody');
   t.hidden = !pending.length; $('#uploadAll').hidden = !pending.some((p) => p.ok);
