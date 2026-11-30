@@ -1,0 +1,10 @@
+{
+  "name": "entry-playground",
+  "private": true,
+  "type": "module",
+  "description": "엔트리 게임 놀이마당: 로그인 없이 들어가 친구 게임 하는 메타버스",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}

@@ -1,0 +1,75 @@
+// Code.gs 를 가짜 Apps Script 로 돌려 보기(작품 올리기·바꾸기·👍 한 번·함께 보기)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+function load() {
+  const props = new Map(), cache = new Map(), files = new Map();
+  let fid = 0;
+  const ctx = {
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k) }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+    DriveApp: {
+      getFoldersByName: () => ({ hasNext: () => true, next: () => ({ createFile: (blob) => { const id = 'f' + ++fid; files.set(id, { blob, trashed: false }); return { getId: () => id }; } }) }),
+      getFileById: (id) => ({ setTrashed: (t) => { files.get(id).trashed = t; }, getBlob: () => files.get(id).blob }),
+    },
+    Utilities: {
+      base64Decode: (s) => [...Buffer.from(s, 'base64')], base64Encode: (b) => Buffer.from(b).toString('base64'),
+      newBlob: (bytes, type, name) => ({ getBytes: () => bytes, name }), formatDate: () => '2026-11-29',
+    },
+    ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../backend/Code.gs', import.meta.url), 'utf8').replace("'CHANGE-ME-CLASS'", "'c1'").replace("'CHANGE-ME-TEACHER'", "'t1'"), ctx);
+  const call = (p) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ classCode: 'c1', ...p }) } }));
+  return { call, files };
+}
+
+test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
+  const { call, files } = load();
+  assert.equal(call({ action: 'upload', teacherKey: 'no', no: 1, data: 'AAA=' }).ok, false);
+  assert.equal(call({ action: 'works', classCode: 'zz' }).ok, false);
+  const a = call({ action: 'upload', teacherKey: 't1', no: 1, title: '피하기', data: Buffer.from('hello').toString('base64') });
+  assert.ok(a.ok, a.error);
+  assert.equal(call({ action: 'upload', teacherKey: 't1', no: 17, data: 'AAA=' }).ok, false);
+  const b = call({ action: 'upload', teacherKey: 't1', no: 1, title: '피하기2', data: Buffer.from('bye').toString('base64') });
+  assert.ok(b.ok);
+  assert.equal(files.get('f1').trashed, true);   // 예전 판은 휴지통
+  assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'https://evil.com/x' }).ok, false);
+  assert.ok(call({ action: 'setLink', teacherKey: 't1', no: 2, title: '미로', link: 'https://playentry.org/project/abc123' }).ok);
+  let w = call({ action: 'works' });
+  assert.deepEqual(w.works.map((x) => [x.no, x.title, x.kind]), [[1, '피하기2', 'file'], [2, '미로', 'link']]);
+  const got = call({ action: 'work', id: w.works[0].id });
+  assert.equal(Buffer.from(got.data, 'base64').toString(), 'bye');
+  assert.ok(call({ action: 'edit', teacherKey: 't1', id: w.works[0].id, no: 2 }).ok);   // 자리 맞바꾸기
+  w = call({ action: 'works' });
+  assert.deepEqual(w.works.map((x) => [x.no, x.title]), [[1, '미로'], [2, '피하기2']]);
+  assert.ok(call({ action: 'remove', teacherKey: 't1', id: w.works[0].id }).ok);
+  assert.equal(call({ action: 'works' }).works.length, 1);
+});
+
+test('👍는 기기마다 한 번, 오늘 인기 3개', () => {
+  const { call } = load();
+  for (const [no, t] of [[1, 'a'], [2, 'b'], [3, 'c'], [4, 'd']]) call({ action: 'upload', teacherKey: 't1', no, title: t, data: 'AAA=' });
+  const ids = call({ action: 'works' }).works.map((x) => x.id);
+  call({ action: 'like', id: ids[2], sid: 's1' }); call({ action: 'like', id: ids[2], sid: 's2' });
+  const again = call({ action: 'like', id: ids[2], sid: 's1' });
+  assert.equal(again.already, true); assert.equal(again.likes, 2);
+  call({ action: 'like', id: ids[0], sid: 's1' }); call({ action: 'like', id: ids[1], sid: 's1' }); call({ action: 'like', id: ids[1], sid: 's3' });
+  const top = call({ action: 'works' }).top;
+  assert.deepEqual(top.map((x) => [x.no, x.today]), [[2, 2], [3, 2], [1, 1]]);
+});
+
+test('함께 보기: 다른 친구와 마당 번호만 돌려주고 나가면 사라짐', () => {
+  const { call } = load();
+  call({ action: 'presence', sid: 'A', nick: '주황 여우 7', animal: 'fox', color: 'orange', x: 10, y: 20, booth: 3 });
+  const r = call({ action: 'presence', sid: 'B', nick: '<b>민트</b> 곰', animal: 'bear', color: 'mint', x: 1, y: 2, booth: 99 });
+  assert.deepEqual(r.others.map((o) => [o.sid, o.nick, o.animal, o.booth]), [['A', '주황 여우 7', 'fox', 3]]);
+  const r2 = call({ action: 'presence', sid: 'A', x: 0, y: 0 });
+  assert.equal(r2.others[0].nick, 'b민트/b 곰');
+  assert.equal(r2.others[0].booth, 0);
+  call({ action: 'presence', sid: 'B', leave: true });
+  assert.equal(call({ action: 'presence', sid: 'A' }).others.length, 0);
+});
