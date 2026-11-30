@@ -1,5 +1,16 @@
 // 랜덤뽑기 경주장 — 화면
 import { FIELD, MODES, MAX_RUNNERS, parseNames, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
+import { TRACK, LAP, ITEM_BOXES, PUDDLES, trackPoint, createKart, stepKart, kartStandings, lapOf } from './kart.js';
+
+const ENGINES = {
+  field: { create: createRace, step: stepRace, standings, name: '🏃 운동장' },
+  kart: { create: createKart, step: stepKart, standings: kartStandings, name: '🏎️ 카트 레이스' },
+};
+let mapKind = 'field';
+document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
+  mapKind = b.dataset.map;
+  document.querySelectorAll('.map').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+}));
 
 const $ = (s) => document.querySelector(s);
 const COLORS = ['#E8543F', '#3B82F6', '#22A06B', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#84CC16', '#F97316', '#14B8A6', '#6366F1', '#D946EF'];
@@ -37,13 +48,15 @@ $('#go').onclick = () => {
 
 // ---------- 경주 ----------
 const cv = $('#field'), ctx = cv.getContext('2d');
-let race = null, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
+let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
 const show = (id) => { for (const s of ['#setup', '#raceView', '#result']) $(s).hidden = s !== id; };
 
 function startRace() {
   const mode = modeNow();
   const seed = (crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()) || 1;
-  race = createRace(entrants, { seed, mode, k: kNow(entrants.length) });
+  eng = ENGINES[mapKind];
+  race = eng.create(entrants, { seed, mode, k: kNow(entrants.length) });
+  $('.mapname').textContent = eng.name;
   race.seen = 0; speedUp = 1; lastMsgT = -9;
   $('#goal').textContent = mode === 'top' ? `앞 ${race.k}명 당첨` : MODES[mode];
   $('#caster').textContent = `${entrants.length}명이 출발선에 섰어요!`;
@@ -61,7 +74,7 @@ function loop(now) {
     $('#countdown').textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : '출발!';
     if (countdown <= 0) setTimeout(() => { $('#countdown').hidden = true; }, 400);
   } else {
-    for (let i = 0; i < speedUp; i++) stepRace(race, dt / 1);
+    for (let i = 0; i < speedUp; i++) eng.step(race, dt);
   }
   draw(now / 1000);
   paintBoard();
@@ -76,26 +89,29 @@ function speak() {
   while (race.seen < evs.length) {
     const ev = evs[race.seen++];
     const p = race.runners.find((q) => q.id === ev.id);
+    if (ev.target) ev.targetLabel = race.runners.find((q) => q.id === ev.target).label;
     if (ev.kind === 'finish' || race.t - lastMsgT > 1.4) { $('#caster').textContent = commentary(ev, p.label); lastMsgT = race.t; }
   }
 }
 
 let boardKey = '';
 function paintBoard() {
-  const st = standings(race);
-  const key = st.map((p) => p.id + (p.finished ? 'f' : '')).join(',');
+  const st = eng.standings(race);
+  const kart = race.kind === 'kart';
+  const key = st.map((p) => p.id + (p.finished ? 'f' : kart ? 'L' + lapOf(p) : '')).join(',');
   if (key === boardKey) return; boardKey = key;
   const ol = $('#board'); ol.replaceChildren();
   for (const p of st) {
     const li = document.createElement('li'); if (p.finished) li.className = 'fin';
     const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = colorOf(p.id); dot.textContent = p.short;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.label + (p.finished ? ' 🏁' : '');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.label + (p.finished ? ' 🏁' : kart ? ` · ${lapOf(p)}/${TRACK.laps}바퀴` : '');
     li.append(dot, nm); ol.append(li);
   }
 }
 
 // ---------- 그림 ----------
 function draw(t) {
+  if (race.kind === 'kart') return drawKart(t);
   const { w, h } = FIELD;
   ctx.clearRect(0, 0, w, h);
   // 잔디 줄무늬
@@ -125,7 +141,7 @@ function draw(t) {
   }
   // 공(아래 있는 공이 앞)
   const rs = [...race.runners].sort((a, b) => a.y - b.y);
-  const lead = standings(race)[0];
+  const lead = eng.standings(race)[0];
   for (const p of rs) {
     const r = p.r;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(p.x + 2, p.y + r * 0.8, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
@@ -145,11 +161,58 @@ function draw(t) {
   // 별명이면 앞 3명 이름표
   if (useNames) {
     ctx.font = '18px Jua, system-ui, sans-serif';
-    for (const p of standings(race).slice(0, 3)) {
+    for (const p of eng.standings(race).slice(0, 3)) {
       const tw = ctx.measureText(p.label).width + 14;
       ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(p.x - tw / 2, p.y + p.r + 4, tw, 24);
       ctx.fillStyle = '#2E2A3B'; ctx.fillText(p.label, p.x, p.y + p.r + 17);
     }
+  }
+}
+
+function drawKart(t) {
+  const { w, h } = FIELD;
+  for (let x = 0; x < w; x += 80) { ctx.fillStyle = (x / 80) % 2 ? '#9BD36B' : '#8BC85C'; ctx.fillRect(x, 0, 80, h); }
+  // 트랙(둥근 길)
+  const path = () => { ctx.beginPath(); for (let s = 0; s <= LAP; s += 20) { const p = trackPoint(s, 0); s ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } ctx.closePath(); };
+  ctx.lineJoin = 'round';
+  path(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = TRACK.width + 14; ctx.stroke();
+  path(); ctx.strokeStyle = '#E8543F'; ctx.lineWidth = TRACK.width + 14; ctx.setLineDash([24, 24]); ctx.stroke(); ctx.setLineDash([]);
+  path(); ctx.strokeStyle = '#8F8AB0'; ctx.lineWidth = TRACK.width; ctx.stroke();
+  path(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.setLineDash([30, 30]); ctx.stroke(); ctx.setLineDash([]);
+  // 안쪽 섬
+  ctx.fillStyle = '#7DBF52'; ctx.font = '46px Jua, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText('우리 반 카트 레이스', TRACK.cx, TRACK.cy - 10);
+  ctx.font = '26px Jua, system-ui, sans-serif'; ctx.fillStyle = '#2C5A14'; ctx.fillText(`${TRACK.laps}바퀴 · ⭐부스터 별 · ❄️눈뭉치 · 💧물웅덩이`, TRACK.cx, TRACK.cy + 40);
+  // 결승선
+  const f = trackPoint(0, 0);
+  for (let i = -5; i < 5; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#2E2A3B' : '#FFFFFF'; ctx.fillRect(f.x - 14 + j * 14, f.y + i * 15, 14, 15); }
+  // 드리프트 자국
+  for (const k of race.skids) { const a = Math.max(0, 1 - (race.t - k.t) / 3); if (!a) continue; ctx.fillStyle = `rgba(50,45,70,${0.35 * a})`; ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.a); ctx.fillRect(-6, -10, 12, 3); ctx.fillRect(-6, 8, 12, 3); ctx.restore(); }
+  // 물웅덩이·아이템 상자
+  for (const q of PUDDLES) for (let s = 0; s < q.len; s += 22) { const p = trackPoint(q.s + s, q.lane); ctx.fillStyle = 'rgba(111,184,232,.85)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 20, 14, p.ang, 0, Math.PI * 2); ctx.fill(); }
+  for (const b of ITEM_BOXES) for (const lane of [-45, 0, 45]) {
+    const p = trackPoint(b, lane), bob = Math.sin(t * 4 + lane) * 3;
+    ctx.save(); ctx.translate(p.x, p.y + bob); ctx.rotate(t * 1.5);
+    ctx.fillStyle = 'rgba(255,216,107,.9)'; ctx.fillRect(-11, -11, 22, 22); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.strokeRect(-11, -11, 22, 22);
+    ctx.restore(); ctx.fillStyle = '#7A4A00'; ctx.font = '16px Jua, system-ui, sans-serif'; ctx.fillText('?', p.x, p.y + bob + 1);
+  }
+  // 카트
+  const st = eng.standings(race), lead = st[0];
+  for (const p of [...race.runners].sort((a, b) => a.y - b.y)) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + (p.drift ? 0.25 : 0) + (p.stun > 0 ? p.spin : 0)); ctx.scale(1.3, 1.3);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-20, -11, 42, 26);
+    ctx.fillStyle = '#2E2A3B'; ctx.fillRect(-16, -15, 10, 6); ctx.fillRect(8, -15, 10, 6); ctx.fillRect(-16, 9, 10, 6); ctx.fillRect(8, 9, 10, 6);
+    ctx.fillStyle = colorOf(p.id); ctx.beginPath(); ctx.moveTo(-20, -11); ctx.lineTo(16, -11); ctx.quadraticCurveTo(26, 0, 16, 11); ctx.lineTo(-20, 11); ctx.closePath(); ctx.fill();
+    if (p.boost > 0) { ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(-20, -7); ctx.lineTo(-34 - Math.random() * 8, 0); ctx.lineTo(-20, 7); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = `${p.short.length > 1 ? 15 : 17}px Jua, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(p.stun > 0 ? '@_@' : p.short, p.x, p.y + 1);
+    if (p === lead && !race.done) { ctx.font = '22px system-ui, sans-serif'; ctx.fillText('👑', p.x, p.y - 26); }
+    if (p.finished && p.place <= 3) { ctx.font = '20px system-ui, sans-serif'; ctx.fillText(['🥇', '🥈', '🥉'][p.place - 1], p.x, p.y - 26); }
+  }
+  if (useNames) {
+    ctx.font = '18px Jua, system-ui, sans-serif';
+    for (const p of st.slice(0, 3)) { const tw = ctx.measureText(p.label).width + 14; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(p.x - tw / 2, p.y + 18, tw, 24); ctx.fillStyle = '#2E2A3B'; ctx.fillText(p.label, p.x, p.y + 31); }
   }
 }
 

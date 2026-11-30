@@ -138,6 +138,8 @@ export function winners(race) {
 export function commentary(ev, label) {
   if (ev.kind === 'bar') return `💥 ${label}, 회전 막대에 맞고 날아가요~!`;
   if (ev.kind === 'puddle') return `💦 ${label}, 웅덩이에 빠져 첨벙첨벙!`;
+  if (ev.kind === 'boost') return `⭐ ${label}, 부스터 별을 먹고 쌩~!`;
+  if (ev.kind === 'snow') return `❄️ ${label}의 눈뭉치! ${ev.targetLabel || '앞 카트'}가 빙글빙글~`;
   if (ev.kind === 'finish') return ev.place === 1 ? `🏁 ${label} 1등으로 들어와요!` : `🏁 ${label} ${ev.place}등!`;
   return '';
 }
