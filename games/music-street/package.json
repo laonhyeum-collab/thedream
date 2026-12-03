@@ -1,0 +1,10 @@
+{
+  "name": "music-street",
+  "private": true,
+  "type": "module",
+  "description": "겨울 골목 음악 가게 — 뮤직 플레이 팩토리 다음 단계 (호떡 가게: 계이름 읽기)",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}
