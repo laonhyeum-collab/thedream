@@ -7,12 +7,12 @@ export const DOOR_R = 2.6;         // 이만큼 가까우면 「문 앞」
 export const CORE_R = 2.6;         // 가운데 홀로그램 받침
 export const ENTRY_PATH = { halfW: 3.2, z1: 38 };   // 남쪽 입구 다리
 
-// 게임관 네 곳: 우리 앱을 종류별로 연결(js/apps.js). 아이들 작품은 모두 작품 전시관에 모여요
+// 배움 게이트 네 곳(배움섬): id 는 저장소 값 그대로, 이름·색만 게이트로. 연결할 앱은 js/apps.js
 export const HALLS = [
-  { id: 'adventure', name: '모험 게임관', short: '모험', icon: '🚩', color: 0xB9A6F7, css: '#8E78E8', deg: -82 },
-  { id: 'quiz', name: '퀴즈 게임관', short: '퀴즈', icon: '❓', color: 0xF7B1D6, css: '#E46FA8', deg: -40 },
-  { id: 'coding', name: '코딩 게임관', short: '코딩', icon: '</>', color: 0x9FCFF8, css: '#3F92DB', deg: 40 },
-  { id: 'create', name: '창작 게임관', short: '창작', icon: '🎨', color: 0xD9BEF8, css: '#A66BE0', deg: 82 },
+  { id: 'adventure', name: '지식 레이스', short: '레이스', icon: '🏁', color: 0xFFB0A6, css: '#FF7A6B', deg: -82 },
+  { id: 'quiz', name: '보물 탐험', short: '탐험', icon: '🗺', color: 0xB5E3AC, css: '#4FA34A', deg: -40 },
+  { id: 'coding', name: '미션 배틀', short: '배틀', icon: '⚔', color: 0xD0BEF8, css: '#9B7BEA', deg: 40 },
+  { id: 'create', name: '탈출 게임', short: '탈출', icon: '🔐', color: 0xA9B3E0, css: '#34407A', deg: 82 },
 ];
 // 게임관이 아닌 곳
 export const PLACES = [

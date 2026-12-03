@@ -51,7 +51,7 @@ async function startWorld() {
 function onPick(r) {
   if (state.room || state.place) return;
   map.focus();
-  if (r.placeId === 'robot') { hint('🤖 안녕! 게임관 건물을 누르면 그 앞까지 데려다줄게. 모험·퀴즈·코딩·창작 게임관, 작품 전시관, 인기 작품관이 있어!'); return; }
+  if (r.placeId === 'robot') { hint('🤖 안녕! 게이트나 건물을 누르면 그 앞까지 데려다줄게. 지식 레이스·보물 탐험 게이트(미션 배틀·탈출 게임은 곧 열려요), 작품 전시관, 인기 작품관이 있어!'); return; }
   if (r.placeId) { const p = placeById(r.placeId); if (p) { target = { ...p.door }; pendingPlace = p.id; } return; }
   if (r.ground) { target = r.ground; pendingPlace = null; }
 }
@@ -262,7 +262,7 @@ function paintPlace() {
   const box = $('#frames'); box.replaceChildren();
   if (p.kind === 'hall') {   // 게임관: 우리 앱
     const apps = APPS.filter((a) => a.hall === p.id);
-    $('#hallSub').textContent = apps.length ? `우리 앱 ${apps.length}개 · 카드를 누르면 앱이 열려요` : '준비 중이에요. 우리 반 작품은 작품 전시관에 있어요!';
+    $('#hallSub').textContent = apps.length ? `카드를 누르면 게임이 열려요` : '곧 열려요(배움섬 2차). 지금은 지식 레이스·보물 탐험에 가 봐요!';
     for (const a of apps) box.append(card({ color: p.css, art: a.icon, img: appThumb(a), title: a.name, meta: a.desc, label: `${a.name} 열기`, onClick: () => openApp(a) }));
     return;
   }
@@ -347,6 +347,8 @@ function closeRoom() {
   if (state.place) $('#hallExit').focus(); else map.focus();
 }
 $('#btnExit').onclick = closeRoom;
+// 배움섬 게이트 앱이 「광장으로」를 누르면 창을 닫아요(같은 사이트에서 온 알림만)
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'island-close' && state.room && state.room.app) closeRoom(); });
 $('#btnStart').onclick = () => { player.start(); const c = stageBox.querySelector('canvas'); if (c) { c.tabIndex = 0; c.focus(); } };
 $('#btnStop').onclick = () => player.stop();
 $('#btnLike').onclick = async () => {
