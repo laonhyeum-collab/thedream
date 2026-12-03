@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { parseTar, readEntFiles, linkAssets, riskyBlocks, entryLinkToEmbed, isGzip } from '../js/ent.js';
 import { guessFromName, assignNumbers, bytesToB64, b64ToBytes, studentLink } from '../js/store.js';
 import { makeNick, cleanMe, animalRows, ANIMALS } from '../js/animals.js';
-import { PLACES, HALLS, step, blocked, nearDoor, placeAt, assignHalls, boothCounts, hallCounts, SPAWN, GATE, toNet, fromNet, heading } from '../js/world.js';
+import { PLACES, HALLS, step, blocked, nearDoor, placeAt, boothCounts, placeCounts, SPAWN, GATE, toNet, fromNet, heading } from '../js/world.js';
 import { sampleEnt } from './make-sample.js';
 import { makeEnt } from './tarw.js';
 
@@ -75,16 +75,14 @@ test('자동 별명: 색+동물+숫자, 그림 12×12', () => {
   for (const a of Object.keys(ANIMALS)) { const r = animalRows(a); assert.equal(r.length, 12); r.forEach((row) => assert.equal(row.length, 12)); }
 });
 
-test('게임관: 고른 관은 그대로, 나머지는 개수와 상관없이 골고루', () => {
-  const ws = (n, pick = {}) => Array.from({ length: n }, (_, i) => ({ no: i + 1, hall: pick[i + 1] || '' }));
-  const count = (m) => HALLS.map((h) => [...m.values()].filter((x) => x === h.id).length);
-  assert.deepEqual(count(assignHalls(ws(2))), [1, 1, 0, 0]);
-  assert.deepEqual(count(assignHalls(ws(7))), [2, 2, 2, 1]);
-  assert.deepEqual(count(assignHalls(ws(40))), [10, 10, 10, 10]);
-  const m = assignHalls(ws(6, { 1: 'coding', 2: 'coding', 3: 'nope' }));
-  assert.equal(m.get(1), 'coding'); assert.equal(m.get(2), 'coding');
-  assert.deepEqual(count(m), [2, 1, 2, 1]);
-  assert.deepEqual(assignHalls(ws(5)), assignHalls(ws(5).reverse()), '목록 순서가 달라도 같은 결과(기기마다 같게)');
+test('게임관 앱: 연결한 앱은 있는 게임관·저장소 폴더를 가리켜요(지금은 비어 있음)', async () => {
+  const { APPS } = await import('../js/apps.js');
+  const { existsSync } = await import('node:fs');
+  for (const a of APPS) {
+    assert.ok(HALLS.some((h) => h.id === a.hall), `${a.name} 게임관`);
+    assert.ok(existsSync(new URL('../../../' + a.path, import.meta.url)), `${a.name} 폴더 ${a.path}`);
+  }
+  assert.equal(new Set(APPS.map((a) => a.id)).size, APPS.length);
 });
 
 test('월드: 걷기는 건물을 뚫지 않고 문 앞을 찾음', () => {
@@ -131,7 +129,7 @@ test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임�
   assert.ok(Math.abs(q.x - p.x) < 0.06 && Math.abs(q.z - p.z) < 0.06);
   assert.ok(Number.isInteger(toNet(p).x) && toNet(p).x > 0 && toNet(p).y > 0);
   const c = boothCounts([{ booth: 1 }, { booth: 3 }, { booth: 9 }, { booth: 0 }], 2);
-  const by = new Map([[1, 'adventure'], [2, 'adventure'], [3, 'adventure'], [9, 'coding']]);
-  assert.deepEqual(hallCounts(c, by), { adventure: 3, quiz: 0, coding: 1, create: 0 });
+  assert.deepEqual(c, { 1: 1, 2: 1, 3: 1, 9: 1 });
+  assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { gallery: 3 });
   assert.equal(heading(0, 0, 1.5), 1.5); assert.ok(Math.abs(heading(1, 0) - Math.PI / 2) < 1e-9);
 });
