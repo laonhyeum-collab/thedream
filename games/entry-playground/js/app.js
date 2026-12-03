@@ -109,7 +109,7 @@ function frame(now) {
 }
 let hintText = 'default';
 $('#enter').addEventListener('click', () => { const id = $('#enter').dataset.id; if (id) openPlace(id); });
-document.querySelectorAll('#emotes button').forEach((btn) => btn.addEventListener('click', () => {
+document.querySelectorAll('#emotes button[data-k]').forEach((btn) => btn.addEventListener('click', () => {
   const k = btn.dataset.k; if (!EMOTES[k]) return;
   myEmo = { k, since: Date.now(), until: Date.now() + EMOTE_MS };
   syncPresence(true); map.focus();
@@ -432,6 +432,7 @@ $('#lookSave').onclick = () => closeLook(true);
 $('#lookCancel').onclick = () => closeLook(false);
 $('#btnLook').onclick = openLook;
 $('#meBox').onclick = openLook;
+$('#btnLook2').onclick = openLook;
 
 // 시험용 손잡이
 window.__pg = { state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, openLook, closeLook, HALLS };
