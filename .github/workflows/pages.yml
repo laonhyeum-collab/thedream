@@ -69,7 +69,7 @@ jobs:
 
       - name: 겨울 골목 음악 가게 테스트
         working-directory: games/music-street
-          run: npm test
+        run: npm test
 
       - name: 랜덤뽑기 경주장 테스트
         working-directory: games/random-race
