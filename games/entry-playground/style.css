@@ -42,6 +42,7 @@ body.world { background: linear-gradient(180deg, #F1ECFF, #E7F3FF); min-height: 
 .emotes button span { font-family: "Jua", sans-serif; font-size: 15px; }
 .emotes button:hover, .emotes button:focus-visible { background: #E4DBFF; outline: none; }
 .emotes button:active { transform: scale(.94); }
+.emotes .look-btn { background: #FFF1D6; margin-left: 6px; }
 @media (max-width: 600px) { .emotes button span { display: none; } .emotes { border-radius: 18px; } }
 #map:focus-visible { box-shadow: 0 0 0 4px #CBB8F5; }
 .hint { margin: 8px 2px 0; color: var(--muted); font-size: 14px; }
