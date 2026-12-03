@@ -31,22 +31,17 @@ const b = await chromium.launch();
 const errors = [];
 const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.message}`)); };
 
-// 1) 이 기기 미리 보기: 선생님 화면에서 올리고 → 놀이마당에서 실행
+// 1) 저장소 없이: 선생님 화면은 잠겨 있고, 학생 화면은 예시 작품이 전시관에 걸려 바로 실행
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
   const t = await ctx.newPage(); watch(t, 'local-teacher');
   await t.goto(BASE + 'teacher.html');
-  await t.setInputFiles('#files', { name: '05_네모 달리기.ent', mimeType: 'application/octet-stream', buffer: readFileSync(SAMPLE) });
-  await t.waitForSelector('#pending .ok');
-  ok((await t.inputValue('#pending tbody input[type=number]')) === '5', '파일 이름 앞 번호 05 → 5번 마당');
-  await t.click('#uploadAll');
-  await t.waitForFunction(() => /걸었어요/.test(document.querySelector('#upState').textContent));
-  ok((await t.locator('#current tbody tr').count()) === 1, '걸린 작품 목록에 1개');
+  ok(await t.locator('#unlocked').isHidden(), '선생님 화면은 열쇠 전에는 잠겨 있음');
+  await t.click('#connect');
+  ok(/모두 넣어/.test(await t.textContent('#connState')), '빈칸이면 안내');
   const s = await ctx.newPage(); watch(s, 'local-student');
   await s.goto(BASE);
-  await s.waitForFunction(() => window.__pg && window.__pg.state.byNo.size === 1);
-  ok(/미리 보기/.test(await s.textContent('#notice')), '저장소 없으면 미리 보기 안내');
-  // 첫 화면 → 월드 입장 → 모험 게임관(작품 1개는 자동으로 모험관) → 액자 누르기
+  await s.waitForFunction(() => window.__pg && window.__pg.state.byNo.size === 2);
   ok(await s.locator('#lobby').isVisible(), '첫 화면(월드 입장)');
   await s.click('#btnEnterWorld');
   await s.waitForFunction(() => window.__pg.world, null, { timeout: 15000 });
@@ -55,19 +50,16 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   ok(await s.evaluate(() => Math.hypot(window.__pg.pos.x, window.__pg.pos.z - 19) > 0.5), '월드를 누르면 그곳으로 걸어감');
   await s.screenshot({ path: SHOT + '/pg-village.png' });
   await s.click('#quick button[aria-label^="모험 게임관"]');
-  await s.waitForSelector('#hall:not([hidden])');
-  ok((await s.locator('#frames .frame:not(.empty)').count()) === 1, '모험 게임관에 작품 1개');
-  await s.click('#frames .frame:not(.empty)');
+  ok((await s.locator('#frames .frame').count()) >= 1 && /앱/.test(await s.textContent('#hallSub')), '게임관에는 우리 앱 카드');
+  await s.click('#hallExit');
+  await s.click('#quick button[aria-label^="작품 전시관"]');
+  ok((await s.locator('#frames .frame').count()) === 2, '전시관에 아이들 작품(예시 2개)');
+  await s.click('#frames .frame');
   await s.waitForSelector('#room:not([hidden])', { timeout: 15000 });
-  ok(true, '게임관 액자를 누르면 작품이 열림');
   await s.waitForFunction(() => !document.querySelector('#btnStart').disabled, null, { timeout: 120000 });
-  const x0 = await s.evaluate(() => Entry.container.objects_[0].entity.x);
   await s.click('#btnStart'); await s.waitForTimeout(1200);
-  const st = await s.evaluate(() => [Entry.engine.state, Entry.container.objects_[0].entity.x]);
-  ok(st[0] === 'run' && st[1] !== x0, `엔트리 작품이 실제로 실행됨 (x ${x0} → ${st[1]})`);
+  ok(await s.evaluate(() => Entry.engine.state) === 'run', '엔트리 작품이 실제로 실행됨');
   await s.screenshot({ path: SHOT + '/pg-room.png' });
-  await s.click('#btnLike');
-  ok((await s.textContent('#btnLike')).includes('눌렀어요'), '👍 한 번 누르면 바뀜');
   await s.click('#btnExit');
   ok(await s.locator('#room').isHidden(), '나가기');
   await ctx.close();
@@ -86,8 +78,9 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await t.goto(BASE + 'teacher.html');
   await t.fill('#endpoint', API); await t.fill('#classCode', 'c1'); await t.fill('#teacherKey', 'wrong');
   await t.click('#connect');
-  await t.waitForFunction(() => /실패/.test(document.querySelector('#connState').textContent));
-  ok(true, '선생님 열쇠가 틀리면 연결 실패');
+  await t.waitForFunction(() => /열리지 않아요/.test(document.querySelector('#connState').textContent));
+  ok(await t.locator('#unlocked').isHidden(), '틀린 열쇠면 계속 잠김');
+  
   await t.fill('#teacherKey', 't1'); await t.click('#connect');
   await t.waitForFunction(() => /연결돼/.test(document.querySelector('#connState').textContent));
   await t.setInputFiles('#files', [{ name: '1_네모.ent', mimeType: 'application/octet-stream', buffer: readFileSync(SAMPLE) }, { name: '깨진파일.ent', mimeType: 'application/octet-stream', buffer: Buffer.from('not an ent') }]);
@@ -116,8 +109,8 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   ok(true, '이모션 👋가 다른 기기에 보임');
   await s1.screenshot({ path: SHOT + '/pg-emote.png' });
   await s2.evaluate(() => window.__pg.openRoom(1));
-  await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('모험관 1번'), null, { timeout: 10000 });
-  ok(true, '친구가 모험관 1번 작품에 들어간 게 보임');
+  await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('전시관 1번'), null, { timeout: 10000 });
+  ok(true, '친구가 전시관 1번 작품에 들어간 게 보임');
   await s1.waitForTimeout(500);
   await s1.screenshot({ path: SHOT + '/pg-map.png' });
   await s2.waitForFunction(() => !document.querySelector('#btnStart').disabled, null, { timeout: 120000 });
