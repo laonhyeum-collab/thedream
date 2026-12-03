@@ -3,6 +3,7 @@ import { loadConfig, openStore, withExamples, loadAuth, saveAuth, MAX_BOOTHS } f
 import { makeNick, cleanMe, COLORS } from './animals.js';
 import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, heading, toNet, fromNet, boothCounts, placeCounts } from './world.js';
 import { APPS, appUrl, appThumb } from './apps.js';
+import { LOOK_OPTS, loadLook, saveLook, encodeLook, decodeLook } from './look.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
 
@@ -18,9 +19,8 @@ try { me = cleanMe(JSON.parse(localStorage.getItem(ME_KEY) || 'null')); } catch 
 if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* 괜찮아요 */ } }
 // 기기(창) 구분 값: 창을 열 때마다 새로 — 탭 복제나 같은 브라우저 두 창도 서로 다른 친구로 보여요
 const SID = (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
-function setMe(loginId) { me.nick = loginId; $('#meNick').textContent = loginId; $('#lobbyNick').textContent = loginId; }
+function setMe(loginId) { me.nick = loginId; me.look = loadLook(loginId); me.color = me.look.color; $('#meNick').textContent = loginId; $('#lobbyNick').textContent = loginId; $('#meDot').style.background = shirtOf(me.color); }
 setMe('');
-$('#meDot').style.background = shirtOf(me.color);
 
 // ---------- 상태 ----------
 const state = { works: [], top: [], byNo: new Map(), others: new Map(), myBooth: 0, room: null, place: null };
@@ -88,7 +88,7 @@ function frame(now) {
   const hc = placeCounts([...state.others.values()], { booth: state.myBooth });
   if (world) {
     world.render(now / 1000, {
-      me: { x: pos.x, z: pos.z, heading: myHeading, moving, shirt: shirtOf(me.color), nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
+      me: { x: pos.x, z: pos.z, heading: myHeading, moving, shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
       others: [...state.others.values()].map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
       counts: hc, highlight: near ? near.id : null,
     });
@@ -116,6 +116,7 @@ document.querySelectorAll('#emotes button').forEach((btn) => btn.addEventListene
 }));
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
 window.addEventListener('keydown', (ev) => {
+  if (!$('#lookDlg').hidden) { if (ev.key === 'Escape') closeLook(false); return; }
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
   if (state.place) { if (ev.key === 'Escape') closePlace(); return; }
   if (!lobbyGone) return;
@@ -363,7 +364,7 @@ async function syncPresence(force = false) {
   busy = true;
   try {
     const net = toNet(pos);
-    const r = await store.presence({ sid: SID, nick: me.nick, animal: me.animal, color: me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
+    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look), color: me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
@@ -374,8 +375,9 @@ async function syncPresence(force = false) {
       const emo = EMOTES[o.emo] ? o.emo : '';
       const keep = cur && cur.emo && cur.emo.k === emo && cur.emo.until > Date.now();
       const em = emo ? (keep ? cur.emo : { k: emo, since: Date.now(), until: Date.now() + EMOTE_MS }) : null;
-      if (cur) Object.assign(cur, { nick: o.nick, color, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em });
-      else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0 });
+      const look = decodeLook(o.animal, color, o.nick);
+      if (cur) Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em });
+      else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, look, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0 });
     }
     for (const k of [...state.others.keys()]) if (!seen.has(k)) state.others.delete(k);
   } catch (e) {
@@ -388,8 +390,51 @@ setInterval(() => { if (!document.hidden && lobbyGone) loadWorks(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPresence(); });
 window.addEventListener('pagehide', () => store.leave(SID));
 
+// ---------- 내 캐릭터 꾸미기 ----------
+let draft = null, preview = null;
+const LOOK_ROWS = [
+  ['color', '옷 색', LOOK_OPTS.color.map((c) => ({ ko: COLORS[c].ko, sw: COLORS[c].hex, v: c }))],
+  ['hair', '머리 색', LOOK_OPTS.hair.map((h, i) => ({ ko: h.ko, sw: '#' + h.hex.toString(16).padStart(6, '0'), v: i }))],
+  ['style', '머리 모양', LOOK_OPTS.style.map((h, i) => ({ ko: h.ko, v: i }))],
+  ['skin', '피부', LOOK_OPTS.skin.map((h, i) => ({ ko: h.ko, sw: '#' + h.hex.toString(16).padStart(6, '0'), v: i }))],
+  ['hat', '모자·소품', LOOK_OPTS.hat.map((h, i) => ({ ko: h.ko, v: i }))],
+];
+function paintLook() {
+  const box = $('#lookOpts'); box.replaceChildren();
+  for (const [k, label, opts] of LOOK_ROWS) {
+    const row = document.createElement('div'); row.className = 'look-row'; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', label);
+    const h = document.createElement('p'); h.className = 'look-h'; h.textContent = label; row.append(h);
+    for (const o of opts) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (o.sw ? ' sw' : '');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(draft[k] === o.v)); b.setAttribute('aria-label', `${label} ${o.ko}`);
+      if (o.sw) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = o.sw; b.append(d); }
+      b.append(document.createTextNode(o.ko));
+      b.onclick = () => { draft[k] = o.v; paintLook(); };
+      row.append(b);
+    }
+    box.append(row);
+  }
+  if (preview) preview.set(shirtOf(draft.color), draft);
+}
+async function openLook() {
+  if (!auth) return;
+  draft = { ...me.look }; $('#lookDlg').hidden = false; keys.clear(); target = null;
+  if (!preview && world) { try { const { createPreview } = await import('./scene3d.js'); preview = createPreview($('#lookCanvas')); } catch { /* 미리 보기 없이 */ } }
+  if (preview) preview.start();
+  $('#lookCanvas').hidden = !preview;
+  paintLook(); $('#lookSave').focus();
+}
+function closeLook(save) {
+  if (save && draft) { saveLook(me.nick, draft); setMe(me.nick); syncPresence(true); }
+  $('#lookDlg').hidden = true; if (preview) preview.stop(); draft = null;
+}
+$('#lookSave').onclick = () => closeLook(true);
+$('#lookCancel').onclick = () => closeLook(false);
+$('#btnLook').onclick = openLook;
+$('#meBox').onclick = openLook;
+
 // 시험용 손잡이
-window.__pg = { state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, HALLS };
+window.__pg = { state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, openLook, closeLook, HALLS };
 
 await startWorld();
 requestAnimationFrame(frame);

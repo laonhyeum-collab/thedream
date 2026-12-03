@@ -1,6 +1,7 @@
 // 엔트리 게임 월드 3D 장면 — 파스텔 떠 있는 섬, 메인 광장, 게임관, 캐릭터(도형으로만 만들어요: 그림 파일 없음)
 import * as THREE from '../vendor/three/three.module.min.js';
 import { PLACES, HALLS, ISLAND_R, PLAZA_R, GATE, ENTRY_PATH, EMOTES } from './world.js';
+import { LOOK_OPTS } from './look.js';
 
 const FONT = 'Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.02, ...o });
@@ -74,11 +75,14 @@ function emojiSprite(emoji) {
 
 // ---------- 캐릭터: 2등신 아이 ----------
 const HAIR = [0x6B4430, 0x3E2A20, 0x8A5A3B, 0x2B2B38];
-export function makeKid(shirtHex, seed = 1) {
+// look: { hair, style, skin, hat } (js/look.js). 없으면 seed 로 아무렇게나(NPC)
+export function makeKid(shirtHex, seed = 1, look = null) {
   const r = rand(seed * 7919 + 13);
   const g = new THREE.Group();
   const shirt = new THREE.Color(shirtHex);
-  const skin = mat(0xFFE0C9), hair = mat(HAIR[Math.floor(r() * HAIR.length)]), pants = mat(0x5A6A92), shoe = mat(0xFFFFFF);
+  const lk = look || { hair: -1, style: r() < 0.5 ? 1 : 0, skin: 0, hat: 0 };
+  const skin = mat(LOOK_OPTS.skin[lk.skin] ? LOOK_OPTS.skin[lk.skin].hex : 0xFFE0C9);
+  const hair = mat(LOOK_OPTS.hair[lk.hair] ? LOOK_OPTS.hair[lk.hair].hex : HAIR[Math.floor(r() * HAIR.length)]), pants = mat(0x5A6A92), shoe = mat(0xFFFFFF);
   const legL = mesh(new THREE.CapsuleGeometry(0.13, 0.28, 4, 10), pants, { x: -0.15, y: 0.32 });
   const legR = mesh(new THREE.CapsuleGeometry(0.13, 0.28, 4, 10), pants, { x: 0.15, y: 0.32 });
   for (const l of [legL, legR]) l.add(mesh(new THREE.SphereGeometry(0.16, 12, 8), shoe, { y: -0.24, z: 0.05 }));
@@ -91,7 +95,29 @@ export function makeKid(shirtHex, seed = 1) {
   head.add(mesh(new THREE.SphereGeometry(0.52, 28, 20), skin));
   const cap = mesh(new THREE.SphereGeometry(0.555, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, { rx: -0.32 });
   head.add(cap);
-  if (r() < 0.5) { head.add(mesh(new THREE.SphereGeometry(0.2, 12, 10), hair, { x: -0.42, y: 0.18, z: -0.2 })); head.add(mesh(new THREE.SphereGeometry(0.2, 12, 10), hair, { x: 0.42, y: 0.18, z: -0.2 })); }
+  if (lk.style === 1) { head.add(mesh(new THREE.SphereGeometry(0.2, 12, 10), hair, { x: -0.42, y: 0.18, z: -0.2 })); head.add(mesh(new THREE.SphereGeometry(0.2, 12, 10), hair, { x: 0.42, y: 0.18, z: -0.2 })); }
+  if (lk.style === 2) { const back = mesh(new THREE.CapsuleGeometry(0.42, 0.45, 6, 16), hair, { y: -0.3, z: -0.2 }); back.scale.set(1.1, 1, 0.6); head.add(back); }
+  if (lk.style === 3) for (const [x, z, rz, rx] of [[0, 0.1, 0, -0.3], [-0.24, 0, 0.5, -0.1], [0.24, 0, -0.5, -0.1], [0, -0.25, 0, 0.4]]) head.add(mesh(new THREE.ConeGeometry(0.15, 0.32, 8), hair, { x, y: 0.55, z, rz, rx }));
+  if (lk.hat === 1) {   // 야구 모자(옷 색)
+    const hm = mat(new THREE.Color(shirtHex).offsetHSL(0, 0, -0.08));
+    head.add(mesh(new THREE.SphereGeometry(0.575, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), hm, { rx: -0.2 }));
+    head.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 24, 1, false, -Math.PI / 2, Math.PI), hm, { y: 0.28, z: 0.25, rx: 0.15 }));
+  }
+  if (lk.hat === 2) {   // 헤드폰
+    const hp = mat(0x3B3F5C), pad = mat(0x7FE7FF);
+    head.add(mesh(new THREE.TorusGeometry(0.58, 0.05, 8, 24, Math.PI), hp, { y: 0.05 }));
+    for (const x of [-0.58, 0.58]) head.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.14, 16), pad, { x, y: 0.02, rz: Math.PI / 2 }));
+  }
+  if (lk.hat === 3) {   // 리본
+    const rb = mat(0xFF6FA8);
+    for (const x of [-0.17, 0.17]) { const w = mesh(new THREE.ConeGeometry(0.15, 0.26, 4), rb, { x: 0.3 + x, y: 0.42, z: 0.05, rz: x > 0 ? -Math.PI / 2 : Math.PI / 2 }); head.add(w); }
+    head.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), rb, { x: 0.3, y: 0.42, z: 0.05 }));
+  }
+  if (lk.hat === 4) {   // 왕관
+    const gold = mat(0xFFCC33, { roughness: 0.3, metalness: 0.4 });
+    head.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.14, 20, 1, true), gold, { y: 0.56 }));
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; head.add(mesh(new THREE.ConeGeometry(0.07, 0.16, 6), gold, { x: Math.sin(a) * 0.3, y: 0.7, z: Math.cos(a) * 0.3 })); }
+  }
   const eye = mat(0x2B2238, { roughness: 0.2 });
   head.add(mesh(new THREE.SphereGeometry(0.075, 10, 8), eye, { x: -0.17, y: -0.02, z: 0.47, cast: false }));
   head.add(mesh(new THREE.SphereGeometry(0.075, 10, 8), eye, { x: 0.17, y: -0.02, z: 0.47, cast: false }));
@@ -211,6 +237,27 @@ function cloud(r) {
 }
 
 // ---------- 월드 만들기 ----------
+// 꾸미기 창 미리 보기: 작은 캔버스에 내 캐릭터가 천천히 돌아요
+export function createPreview(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50); cam.position.set(0, 1.9, 6.2); cam.lookAt(0, 1.15, 0);
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9BDF5, 1.6));
+  const sun = new THREE.DirectionalLight(0xFFFFFF, 1.6); sun.position.set(3, 6, 5); scene.add(sun);
+  let kid = null, raf = 0, last = 0;
+  function set(shirtHex, look) { if (kid) scene.remove(kid); kid = makeKid(shirtHex, 1, look); scene.add(kid); }
+  function loop(t) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w && h && (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+    if (kid) { kid.rotation.y += dt * 0.8; animateKid(kid, dt, false, false); }
+    renderer.render(scene, cam); raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  return { set, stop() { cancelAnimationFrame(raf); raf = 0; }, start() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } } };
+}
+
 export function createWorld(canvas, { onPick } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -318,16 +365,17 @@ export function createWorld(canvas, { onPick } = {}) {
 
   // ---------- 사람 ----------
   const people = new Map();   // key → { kid, name, emo, emoK }
-  function person(key, shirt, nick, mine) {
+  function person(key, shirt, nick, mine, look = null) {
+    const lk = look ? JSON.stringify(look) : '';
     let p = people.get(key);
-    if (p && p.shirt === shirt && p.nick === nick) return p;
+    if (p && p.shirt === shirt && p.nick === nick && p.lk === lk) return p;
     if (p) { scene.remove(p.kid); }
-    const kid = makeKid(shirt, [...String(key)].reduce((s, ch) => s + ch.charCodeAt(0), 0));
+    const kid = makeKid(shirt, [...String(key)].reduce((s, ch) => s + ch.charCodeAt(0), 0), look);
     const name = labelSprite(mine ? `나 · ${nick}` : nick, mine ? { bg: 'rgba(108,91,214,.96)', fg: '#FFFFFF' } : {});
-    name.position.y = 2.75; kid.add(name);
+    name.position.y = 3.0; kid.add(name);
     if (mine) kid.add(mesh(new THREE.RingGeometry(0.62, 0.78, 32), new THREE.MeshBasicMaterial({ color: 0x6C5BD6, transparent: true, opacity: 0.8, depthWrite: false }), { rx: -Math.PI / 2, y: 0.03, cast: false }));
     scene.add(kid);
-    p = { kid, shirt, nick, emo: null, emoK: '' };
+    p = { kid, shirt, nick, lk, emo: null, emoK: '' };
     people.set(key, p); return p;
   }
   function setEmo(p, k) {
@@ -377,7 +425,7 @@ export function createWorld(canvas, { onPick } = {}) {
     const dt = Math.min(0.05, lastT ? t - lastT : 0.016); lastT = t;
     // 나
     if (me) {
-      const p = person('me', me.shirt, me.nick, true);
+      const p = person('me', me.shirt, me.nick, true, me.look);
       p.kid.visible = !me.hidden;
       p.kid.position.set(me.x, 0, me.z);
       p.kid.rotation.y = lerpAngle(p.kid.rotation.y, me.heading, Math.min(1, dt * 12));
@@ -386,7 +434,7 @@ export function createWorld(canvas, { onPick } = {}) {
     }
     const seen = new Set(['me']);
     for (const o of others) {
-      const p = person(o.sid, o.shirt, o.nick, false); seen.add(o.sid);
+      const p = person(o.sid, o.shirt, o.nick, false, o.look); seen.add(o.sid);
       p.kid.visible = !o.booth;
       p.kid.position.set(o.x, 0, o.z);
       p.kid.rotation.y = lerpAngle(p.kid.rotation.y, o.heading || 0, Math.min(1, dt * 10));
