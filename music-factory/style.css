@@ -79,6 +79,13 @@ img[data-optional].loaded { display: block; }
 .logo-emoji { font-size: 4rem; animation: wobble 2.4s ease-in-out infinite; }
 h1 { margin: 6px 0 4px; font-size: clamp(2rem, 5vw, 3rem); color: var(--pink-deep); letter-spacing: -0.02em; }
 .slogan { margin: 0 0 24px; font-size: 1.25rem; color: var(--ink-soft); }
+.next-step {
+  display: block; margin: 16px 0 0; padding: 14px 16px; border-radius: 18px; text-decoration: none;
+  background: linear-gradient(90deg, #1E2350, #2B3170); color: #FFD86B; font-weight: 800; font-size: 1.1rem;
+  box-shadow: 0 5px 0 #11142f;
+}
+.next-step small { display: block; color: #FFF6E6; font-weight: 600; font-size: .85rem; margin-top: 2px; }
+.next-step:active { transform: translateY(3px); box-shadow: 0 2px 0 #11142f; }
 .qr-dl { margin: 16px 0 0; font-size: 0.95rem; color: var(--ink-soft); }
 .qr-dl a { color: #6b52c8; font-weight: 700; padding: 6px 4px; }
 .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
