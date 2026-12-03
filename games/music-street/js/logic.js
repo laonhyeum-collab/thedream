@@ -16,10 +16,10 @@ export const NOTES = [
 export const noteById = (id) => NOTES.find((n) => n.id === id);
 
 // ---------- 가게 ----------
-// 1차 제작: 호떡(계이름). 군고구마(리듬)는 다음 작업, 어묵·핫초코는 2차.
+// 1차 제작: 호떡(계이름) · 군고구마(리듬). 어묵·핫초코는 2차.
 export const SHOPS = [
   { id: 'hotteok', name: '호떡 가게', skill: '계이름 읽기', icon: '🥞', open: true },
-  { id: 'goguma', name: '군고구마 가게', skill: '리듬 세기', icon: '🍠', open: false, soon: '곧 열려요' },
+  { id: 'goguma', name: '군고구마 가게', skill: '리듬 세기', icon: '🍠', open: true },
   { id: 'eomuk', name: '어묵 꼬치 가게', skill: '높고 낮은 소리', icon: '🍢', open: false, soon: '2차에 열려요' },
   { id: 'choco', name: '핫초코 카페', skill: '음표 길이', icon: '☕', open: false, soon: '2차에 열려요' },
 ];
@@ -57,8 +57,8 @@ export const LEVELS = POOLS.map((pool, i) => {
 
 export const GRIDDLE_SLOTS = 8;
 
-export function starsFor(level, sold) {
-  const t = LEVELS[level - 1].stars;
+export function starsFor(level, sold, cfg = LEVELS[level - 1]) {
+  const t = cfg.stars;
   return sold >= t[2] ? 3 : sold >= t[1] ? 2 : sold >= t[0] ? 1 : 0;
 }
 
@@ -77,20 +77,20 @@ export function pickNote(pool, weak = {}, rand = Math.random, avoid = null) {
 }
 
 // 자주 틀린 음 (많이 틀린 순서, 최대 n개)
-export function topWeak(weak, n = 2) {
+export function topWeak(weak, n = 2, nameOf = (id) => noteById(id).name) {
   return Object.entries(weak)
     .filter(([, c]) => c > 0)
-    .sort((a, b) => b[1] - a[1] || noteById(a[0]).step - noteById(b[0]).step)
+    .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
     .slice(0, n)
-    .map(([id, count]) => ({ id, name: noteById(id).name, count }));
+    .map(([id, count]) => ({ id, name: nameOf(id), count }));
 }
 
 // ---------- 한 판 (호떡 가게) ----------
 // 흐름: 손님 줄 → 주문 카드의 음표 맞히기 → 반죽이 철판에 쏙 → 노릇해지면 탭해서 뒤집기
 //       (늦으면 탐) → 접시에 쌓이면 맨 앞 손님에게 판매
 export class HotteokRound {
-  constructor(level, { weak = {}, rand = Math.random } = {}) {
-    this.cfg = LEVELS[level - 1];
+  constructor(level, { weak = {}, rand = Math.random, levels = LEVELS } = {}) {
+    this.cfg = levels[level - 1];
     this.level = level;
     this.rand = rand;
     this.weak = { ...weak }; // 다음 판으로 넘겨요
@@ -141,6 +141,11 @@ export class HotteokRound {
     return c.note;
   }
 
+  // 맞았는지 (호떡: 누른 계이름이 같은지)
+  matches(input, q) {
+    return input === q;
+  }
+
   freeSlot() {
     return this.slots.findIndex((s) => s === null);
   }
@@ -150,7 +155,7 @@ export class HotteokRound {
     if (this.over) return { ok: false, reason: 'over' };
     const q = this.question;
     if (!q) return { ok: false, reason: 'no-question' };
-    if (noteId !== q) {
+    if (!this.matches(noteId, q)) {
       this.wrong++;
       this.weak[q] = (this.weak[q] || 0) + 1;
       return { ok: false, reason: 'wrong', expected: q };
@@ -249,8 +254,8 @@ export class HotteokRound {
       correct: this.correct,
       wrong: this.wrong,
       burnt: this.burnt,
-      stars: starsFor(this.level, this.sold),
-      weak: topWeak(this.weak),
+      stars: starsFor(this.level, this.sold, this.cfg),
+      weak: topWeak(this.weak, 2, this.nameOf),
     };
   }
 }
@@ -263,3 +268,91 @@ export function staffY(step, { bottomLine = 100, gap = 16 } = {}) {
 }
 export const needsLedger = (step) => step === 0; // 아래 덧줄 도
 export const stemDown = (step) => step >= 6; // 가운데 줄(시)부터는 기둥이 아래로
+
+// ---------- 군고구마 가게 (리듬) ----------
+// 1~4단계: 북소리 횟수 세기('n3' = 쿵 3번) · 5~10단계: 리듬 듣고 따라 치기
+// 리듬 글자: 숫자 = 8분음표 몇 개 길이(2 = 4분음표 ♩, 1 = 8분음표 ♪), x가 붙으면 쉼표
+const G_POOLS = [
+  ['n1', 'n2', 'n3'],
+  ['n1', 'n2', 'n3', 'n4'],
+  ['n2', 'n3', 'n4', 'n5'],
+  ['n3', 'n4', 'n5', 'n6'],
+  ['r:2.2', 'r:2.2.2', 'r:2.2.2.2'],
+  ['r:2.2.2', 'r:1.1.2', 'r:2.1.1', 'r:2.2.2.2'],
+  ['r:1.1.2', 'r:2.1.1', 'r:1.1.1.1', 'r:1.1.2.2', 'r:2.2.1.1'],
+  ['r:1.1.2.2', 'r:2.1.1.2', 'r:1.1.2.1.1', 'r:2.2.1.1', 'r:1.1.1.1.2'],
+  ['n4', 'n5', 'n6', 'r:2.x2.2', 'r:2.x2.1.1', 'r:1.1.2.x2'],
+  ['r:2.x2.1.1', 'r:1.1.x2.2', 'r:2.1.1.x2.2', 'r:1.1.1.1.2.2', 'r:2.1.1.1.1'],
+];
+
+export const GOGUMA_LEVELS = G_POOLS.map((pool, i) => {
+  const lv = i + 1;
+  const L = LEVELS[i];
+  return {
+    level: lv,
+    pool,
+    roundMs: L.roundMs,
+    cookMs: L.cookMs + 1500, // 듣는 시간이 있어서 굽는 시간을 조금 길게
+    goldenMs: L.goldenMs + 600,
+    maxQty: lv <= 4 ? 1 : 2,
+    queue: lv <= 2 ? 2 : 3,
+    hint: true, // 🔊 다시 듣기는 늘 있어요
+    beatMs: lv <= 4 ? 640 - i * 60 : 420, // 북소리 세기: 쿵과 쿵 사이
+    eighthMs: lv <= 7 ? 300 : 270, // 리듬: 8분음표 길이 (4분음표 = 두 배)
+    tolMs: Math.max(130, 210 - Math.max(0, lv - 5) * 16), // 따라 치기 허용 오차 (태블릿 지연까지 넉넉히)
+    stars: [2, 4, 6].map((n) => n + Math.floor(i * 0.5)),
+  };
+});
+
+export const isCount = (key) => /^n\d+$/.test(key);
+export const countOf = (key) => Number(key.slice(1));
+
+// 리듬 글자 → 소리 나는 때(8분음표 단위)와 전체 길이
+export function parseRhythm(key) {
+  const toks = key.replace(/^r:/, '').split('.');
+  const onsets = [];
+  const marks = [];
+  let t = 0;
+  for (const tok of toks) {
+    const rest = tok.startsWith('x');
+    const len = Number(rest ? tok.slice(1) : tok);
+    if (!rest) onsets.push(t);
+    marks.push(rest ? (len === 2 ? '𝄽' : '𝄾') : len === 2 ? '♩' : '♪');
+    t += len;
+  }
+  return { onsets, length: t, marks };
+}
+
+// 문제 → 실제로 울릴 때(ms)
+export function questionTimes(key, cfg) {
+  if (isCount(key)) return Array.from({ length: countOf(key) }, (_, i) => i * cfg.beatMs);
+  return parseRhythm(key).onsets.map((o) => o * cfg.eighthMs);
+}
+
+// 따라 친 때(ms, 아무 기준) → 맞았는지
+export function judgeCopy(key, taps, cfg) {
+  const want = questionTimes(key, cfg);
+  if (taps.length !== want.length) return { ok: false, reason: taps.length < want.length ? 'few' : 'many' };
+  const t0 = taps[0];
+  const off = taps.map((t, i) => Math.abs(t - t0 - want[i]));
+  const worst = Math.max(...off);
+  return { ok: worst <= cfg.tolMs, reason: worst <= cfg.tolMs ? 'ok' : 'timing', worst: Math.round(worst) };
+}
+
+export function gogumaName(key) {
+  if (isCount(key)) return `쿵 ${countOf(key)}번`;
+  return parseRhythm(key).marks.join(' ');
+}
+
+export class GogumaRound extends HotteokRound {
+  constructor(level, opts = {}) {
+    super(level, { ...opts, levels: GOGUMA_LEVELS });
+    this.nameOf = gogumaName;
+  }
+
+  // 숫자(몇 번) 또는 { taps: [ms…] }(따라 치기)
+  matches(input, q) {
+    if (isCount(q)) return input === countOf(q);
+    return !!input && Array.isArray(input.taps) && judgeCopy(q, input.taps, this.cfg).ok;
+  }
+}

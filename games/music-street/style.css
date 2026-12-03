@@ -231,3 +231,30 @@ button { font: inherit; cursor: pointer; }
 .big.ghost { background: #eadfcb; color: var(--ink); }
 .big:disabled { opacity: .5; }
 .factory-link { display: block; margin-top: 6px; color: var(--night); font-weight: 700; }
+
+/* ---------- 군고구마 가게 ---------- */
+.rhythm { min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.rhythm .drum { font-size: 3rem; line-height: 1; transition: transform .1s; }
+.rhythm.hit .drum { animation: thump .22s ease-out; }
+@keyframes thump { 40% { transform: scale(1.28) translateY(3px); } }
+.rhythm .beats, .rhythm .taps { min-height: 1.4em; font-size: 1.2rem; letter-spacing: 4px; color: var(--red); }
+.rhythm .taps { color: #3CA370; }
+.rhythm .marks { display: flex; gap: 14px; font-size: 3rem; line-height: 1; color: var(--ink); font-family: "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif; }
+.rhythm .marks i { font-style: normal; transition: color .1s, transform .1s; }
+.rhythm .marks i.on { color: var(--red); transform: translateY(-4px) scale(1.15); }
+.rhythm .marks i.rest { opacity: .55; }
+.rhythm.idle .drum { opacity: .5; }
+.keys.goguma .key { background: #8A4A2B; }
+.keys.goguma .key.num { max-width: 86px; font-size: 1.6rem; }
+.keys.goguma .key.big-drum { max-width: 360px; min-height: 92px; font-size: 2.4rem; background: radial-gradient(circle at 50% 35%, #E8543F, #A32E20); }
+.keys.goguma .key.big-drum span { font-size: 1.3rem; vertical-align: middle; }
+.keys.goguma .key.big-drum.hit { animation: thump .18s ease-out; }
+.keys.goguma .key:disabled { opacity: .45; }
+/* 드럼통 오븐 + 고구마 */
+.griddle.oven { background: linear-gradient(#6a3b2a, #3b1f16); box-shadow: inset 0 0 0 4px #2a140d, 0 6px 0 #1b0c07; }
+.oven .slot { border-radius: 40%; background: radial-gradient(#2a1810, #120905); }
+.oven .slot .cake { width: 86%; height: 54%; border-radius: 50% 46% 50% 44% / 60% 55% 60% 50%; transform: scale(0) rotate(-12deg); }
+.oven .slot[data-state="cooking"] .cake { transform: scale(1) rotate(-12deg); background: radial-gradient(circle at 40% 35%, #b07ab9, color-mix(in srgb, #7E3F8F, #6b2f2a calc(var(--p, 0) * 100%))); }
+.oven .slot[data-state="golden"] .cake { transform: scale(1) rotate(-12deg); background: radial-gradient(circle at 45% 40%, #ffcf6a, #8b3a2a 70%); }
+.oven .slot[data-state="burnt"] .cake { transform: scale(1) rotate(-12deg); background: radial-gradient(circle at 40% 35%, #3a2a24, #0f0a08); }
+.oven .slot[data-state="cooking"]::after { border-top-color: #ff8a3d; }

@@ -72,3 +72,9 @@ export const sfx = {
   full: () => tone(330, { type: 'sine', dur: 0.2, vol: 0.15 }),
   end: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, { at: i * 0.12, dur: 0.5, vol: 0.2 })),
 };
+
+// 군고구마 가게 북소리 (낮은 쿵 + 짧은 가죽 소리)
+export function drum(strong = false) {
+  tone(strong ? 120 : 104, { type: 'sine', dur: 0.32, vol: 0.75, glide: 0.5 });
+  noise({ dur: 0.07, vol: 0.14, freq: 900, q: 0.7 });
+}

@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>겨울 골목 음악 가게</title>
-  <meta name="description" content="뮤직 플레이 팩토리 다음 단계 — 겨울밤 골목 가게에서 손님 주문의 음표를 읽고 호떡을 구워 파는 음악 게임">
+  <meta name="description" content="뮤직 플레이 팩토리 다음 단계 — 겨울밤 골목 가게에서 음표를 읽어 호떡을 굽고, 북소리 리듬을 듣고 군고구마를 굽는 음악 게임">
   <meta name="theme-color" content="#1E2350">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -31,11 +31,11 @@
   </div>
 </section>
 
-<!-- ========== 호떡 가게 ========== -->
+<!-- ========== 가게 한 판 (호떡·군고구마) ========== -->
 <section id="play" class="screen" hidden>
   <header class="play-head">
     <button type="button" class="round" id="quitBtn" aria-label="가게 고르기로">⬅️</button>
-    <div class="awning-title"><b>🥞 호떡 가게</b> <span id="lvBadge">1단계</span></div>
+    <div class="awning-title"><b id="shopTitle">🥞 호떡 가게</b> <span id="lvBadge">1단계</span></div>
     <div class="hud">
       <span class="pill" title="남은 시간">⏱ <b id="timeLeft">60</b>초</span>
       <span class="pill" title="판매">🪙 <b id="soldNum">0</b>개</span>
@@ -49,6 +49,7 @@
     <div class="order" id="orderCard">
       <p class="order-label" id="orderLabel">이 음은 무엇일까요?</p>
       <svg id="staff" class="staff" aria-label="오선 악보"></svg>
+      <div id="rhythm" class="rhythm" hidden aria-live="polite"></div>
       <p class="order-qty" id="orderQty"></p>
       <button type="button" class="hint" id="hintBtn">🔊 소리 힌트</button>
     </div>
@@ -60,7 +61,7 @@
   </div>
 
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
-  <div class="keys" id="keys" aria-label="계이름 단추"></div>
+  <div class="keys" id="keys" aria-label="답 단추"></div>
 </section>
 
 <!-- ========== 하루 정산 ========== -->
@@ -69,9 +70,9 @@
     <h2>🏮 오늘 장사 끝! 하루 정산</h2>
     <p class="stars" id="resStars" aria-label="별"></p>
     <dl class="stats">
-      <div><dt>판매한 호떡</dt><dd id="resSold">0개</dd></div>
-      <div><dt>맞힌 음표</dt><dd id="resCorrect">0개</dd></div>
-      <div><dt>탄 호떡</dt><dd id="resBurnt">0개</dd></div>
+      <div><dt id="resSoldLabel">판매한 호떡</dt><dd id="resSold">0개</dd></div>
+      <div><dt id="resCorrectLabel">맞힌 음표</dt><dd id="resCorrect">0개</dd></div>
+      <div><dt id="resBurntLabel">탄 호떡</dt><dd id="resBurnt">0개</dd></div>
     </dl>
     <p class="weak" id="resWeak"></p>
     <div class="res-btns">
