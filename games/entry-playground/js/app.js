@@ -2,7 +2,7 @@
 import { loadConfig, openStore, withExamples, loadAuth, saveAuth, MAX_BOOTHS } from './store.js';
 import { makeNick, cleanMe, COLORS } from './animals.js';
 import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, heading, toNet, fromNet, boothCounts, placeCounts } from './world.js';
-import { APPS, appUrl, appThumb } from './apps.js';
+import { APPS, PLACE_APPS, appUrl, appThumb } from './apps.js';
 import { LOOK_OPTS, loadLook, saveLook, encodeLook, decodeLook } from './look.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
@@ -229,6 +229,7 @@ function paintSide() {
 const hallEl = $('#hall');
 function openPlace(id) {
   const p = placeById(id); if (!p) return;
+  if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
   if (p.kind === 'admin') {
     if (confirm('선생님 공간은 작품을 올리고 고치는 곳이에요(선생님 열쇠가 필요해요). 선생님 화면으로 갈까요?')) location.href = './teacher.html';
     return;

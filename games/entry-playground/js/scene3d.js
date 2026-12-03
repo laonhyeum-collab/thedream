@@ -132,6 +132,79 @@ function hallBuilding(p) {
   g.add(ring); g.userData.ring = ring;
   return g;
 }
+// 배움 게이트(아치): 시안처럼 둥근 받침 + 색 아치 + 빛나는 문
+function hallGate(p) {
+  const g = new THREE.Group();
+  const base = new THREE.Color(p.color);
+  const arch = mat(base), white = mat(0xFFFFFF, { roughness: 0.4 }), gold = mat(0xF2C84B, { metalness: 0.2, roughness: 0.4 });
+  g.add(mesh(new THREE.CylinderGeometry(3.6, 3.8, 0.4, 40), white, { y: 0.2, recv: true }));
+  g.add(mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.08, 40), mat(base.clone().lerp(new THREE.Color(0xFFFFFF), 0.6)), { y: 0.43, cast: false, recv: true }));
+  for (const x of [-2.4, 2.4]) {
+    g.add(mesh(new THREE.CylinderGeometry(0.42, 0.5, 3.4, 20), mat(0xDCD9E6), { x, y: 2.1 }));
+    g.add(mesh(new THREE.TorusGeometry(0.46, 0.09, 8, 20), gold, { x, y: 3.75, rx: Math.PI / 2, cast: false }));
+  }
+  g.add(mesh(new THREE.TorusGeometry(2.4, 0.5, 16, 48, Math.PI), arch, { y: 3.8 }));
+  g.add(mesh(new THREE.TorusGeometry(2.4, 0.14, 8, 48, Math.PI), glow(0xFFFFFF, 0.35), { y: 3.8, z: 0.48, cast: false }));
+  // 빛나는 문(반투명)
+  const portal = new THREE.Shape(); portal.moveTo(-1.95, 0); portal.lineTo(-1.95, 3.3); portal.absarc(0, 3.3, 1.95, Math.PI, 0, true); portal.lineTo(1.95, 0); portal.lineTo(-1.95, 0);
+  g.add(mesh(new THREE.ShapeGeometry(portal, 24), new THREE.MeshBasicMaterial({ color: base.clone().lerp(new THREE.Color(0xFFFFFF), 0.55), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }), { y: 0.45, cast: false }));
+  // 꼭대기 보석
+  g.add(mesh(new THREE.OctahedronGeometry(0.42), glow(0xFFD34E, 0.5), { y: 6.75, cast: false }));
+  const sign = plane(signTex(p.name, '', p.css), 4.4, 0.95); sign.position.set(0, 7.75, 0.2); g.add(sign);
+  const ring = mesh(new THREE.RingGeometry(1.2, 1.55, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: 4.3, cast: false });
+  g.add(ring); g.userData.ring = ring;
+  return g;
+}
+// 축제 무대: 빨간 기둥 · 보라 막 · 노란 지붕띠 · 반짝 전구(랜덤뽑기 경주장)
+function stageBuilding(p) {
+  const g = new THREE.Group();
+  const red = mat(0xD8443A), purple = mat(0x6C4BD8), yellow = mat(0xF2C84B), white = mat(0xFFFFFF, { roughness: 0.4 });
+  g.add(mesh(new THREE.CylinderGeometry(3.8, 4.0, 0.7, 40), white, { y: 0.35, recv: true }));
+  g.add(mesh(new THREE.CylinderGeometry(3.6, 3.6, 4.8, 40, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x6C4BD8, roughness: 0.7, side: THREE.DoubleSide }), { y: 3.1, z: -0.4 }));
+  for (const x of [-3.3, 3.3]) g.add(mesh(new THREE.BoxGeometry(0.7, 5.2, 0.7), red, { x, y: 3.1, z: 0.6 }));
+  g.add(mesh(new THREE.BoxGeometry(7.6, 0.7, 0.9), yellow, { y: 5.9, z: 0.6 }));
+  g.add(mesh(new THREE.TorusGeometry(1.4, 0.16, 8, 32), mat(0x8ED081), { y: 0.75, rx: Math.PI / 2, cast: false }));
+  g.add(mesh(new THREE.OctahedronGeometry(0.4), glow(0xFFD34E, 0.6), { y: 5.2, z: 1.0, cast: false }));
+  const lights = [];
+  for (let i = 0; i < 9; i++) { const l = mesh(new THREE.SphereGeometry(0.13, 10, 8), glow([0xFFFFFF, 0xFFE27A, 0xFF9FB4][i % 3], 1.2), { x: -3.2 + i * 0.8, y: 5.45, z: 1.1, cast: false }); g.add(l); lights.push(l); }
+  g.userData.lights = lights;
+  const sign = plane(signTex(p.name, '랜덤뽑기 경주장', '#D8443A'), 4.2, 1.25); sign.position.set(0, 7.0, 0.7); g.add(sign);
+  const ring = mesh(new THREE.RingGeometry(1.2, 1.55, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: 4.3, cast: false });
+  g.add(ring); g.userData.ring = ring;
+  return g;
+}
+// 광장 안 세 곳: 시상대 · 포춘쿠키 가게 · 오늘의 수업 게시판
+function boardTex() {
+  return canvasTex(512, 340, (g, w, h) => {
+    rr(g, 0, 0, w, h, 26); g.fillStyle = '#FFF6E6'; g.fill();
+    g.fillStyle = '#D8443A'; g.font = `64px ${FONT}`; g.textAlign = 'center'; g.fillText('오늘의 수업', w / 2, 86);
+    g.fillStyle = '#2E3A59'; g.font = `40px ${FONT}`;
+    ['순차 · 반복 · 조건', '🏁 레이스 · 🗺 탐험'].forEach((t, i) => g.fillText(t, w / 2, 170 + i * 70));
+  });
+}
+function spotProp(p) {
+  const g = new THREE.Group();
+  const white = mat(0xFFFFFF, { roughness: 0.4 });
+  if (p.id === 'podium') {
+    const H = [1.3, 0.9, 0.65], X = [0, -1.15, 1.15], C = [0xF2D45C, 0xD0D6DC, 0xE6B57E];
+    H.forEach((h, i) => g.add(mesh(new THREE.BoxGeometry(1.1, h, 1.1), mat(C[i]), { x: X[i], y: h / 2 })));
+    g.add(mesh(new THREE.CylinderGeometry(0.12, 0.2, 0.5, 12), mat(0xF2C84B, { metalness: 0.3 }), { y: 1.55 }));
+    g.add(mesh(new THREE.CylinderGeometry(0.42, 0.18, 0.55, 20), mat(0xF2C84B, { metalness: 0.3 }), { y: 2.05 }));
+  } else if (p.id === 'cookie') {
+    g.add(mesh(new THREE.BoxGeometry(2.6, 1.1, 1.3), white, { y: 0.55 }));
+    for (let i = 0; i < 6; i++) g.add(mesh(new THREE.BoxGeometry(0.46, 0.08, 1.6), mat(i % 2 ? 0xFFFFFF : 0xFF7A6B), { x: -1.15 + i * 0.46, y: 2.35, z: 0.1, rx: 0.25 }));
+    for (const x of [-1.2, 1.2]) g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), white, { x, y: 1.7, z: 0.55 }));
+    for (let i = 0; i < 5; i++) g.add(mesh(new THREE.SphereGeometry(0.2, 12, 8), mat(0xF2B544), { x: -0.9 + i * 0.45, y: 1.2, z: 0.25, cast: false }));
+  } else {
+    for (const x of [-1.1, 1.1]) g.add(mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.0, 8), mat(0x8A5A2E), { x, y: 1.0 }));
+    g.add(mesh(new THREE.BoxGeometry(2.5, 1.65, 0.12), mat(0xB98A5E), { y: 1.75 }));
+    const bt = plane(boardTex(), 2.3, 1.5); bt.position.set(0, 1.75, 0.07); g.add(bt);
+  }
+  const sign = labelSprite(p.name, { bg: p.css, fg: '#FFFFFF', size: 50, h: 0.62 }); sign.position.set(0, p.id === 'board' ? 3.15 : 3.0, 0); g.add(sign);
+  const ring = mesh(new THREE.RingGeometry(0.75, 1.0, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: p.size + 1.2, cast: false });
+  g.add(ring); g.userData.ring = ring;
+  return g;
+}
 function galleryBuilding(p) {
   const g = new THREE.Group();
   const white = mat(0xFFFFFF, { roughness: 0.35 }), cream = mat(0xF6F2FF);
@@ -268,12 +341,12 @@ export function createWorld(canvas, { onPick } = {}) {
   // 건물
   const buildings = new Map();
   for (const p of PLACES) {
-    const b = p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : hallBuilding(p);
+    const b = p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
     b.position.set(p.x, 0, p.z); b.rotation.y = p.rot;
     b.traverse((o) => { o.userData.placeId = p.id; });
     scene.add(b); buildings.set(p.id, b);
     const lbl = labelSprite(' ', { bg: 'rgba(30,122,76,.94)', fg: '#FFFFFF', size: 46, h: 0.62 }); lbl.visible = false;
-    lbl.position.set(p.x, p.kind === 'gallery' ? 9.0 : 8.5, p.z); scene.add(lbl); b.userData.count = { sprite: lbl, n: -1 };
+    lbl.position.set(p.x, p.kind === 'gallery' ? 9.0 : p.kind === 'spot' ? 3.9 : 8.8, p.z); scene.add(lbl); b.userData.count = { sprite: lbl, n: -1 };
   }
   // 나무·가로등·꽃(길과 건물은 피해서)
   const near = (x, z, pad) => PLACES.some((p) => Math.hypot(x - p.x, z - p.z) < p.size + pad);
@@ -395,6 +468,7 @@ export function createWorld(canvas, { onPick } = {}) {
     for (const [id, b] of buildings) {
       const on = id === highlight;
       if (b.userData.ring) b.userData.ring.material.opacity = on ? 0.55 + 0.35 * Math.sin(t * 6) : 0;
+      if (b.userData.lights) b.userData.lights.forEach((l, i) => { l.material.emissiveIntensity = 0.6 + 0.8 * Math.max(0, Math.sin(t * 4 + i)); });
       const n = counts[id] || 0, c = b.userData.count;
       if (c.n !== n) {
         c.n = n; scene.remove(c.sprite);

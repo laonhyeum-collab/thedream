@@ -5,6 +5,13 @@ export const APPS = [
   { id: 'island-race', hall: 'adventure', icon: '🏁', name: '지식 레이스', desc: '문제 10개 · 맞히면 부스트!', path: 'games/learning-island/race.html' },
   { id: 'island-treasure', hall: 'quiz', icon: '🗺', name: '보물 탐험', desc: '상자 6개를 열고 보물 찾기', path: 'games/learning-island/treasure.html' },
 ];
+// 광장 세 곳과 축제 무대: 누르면 바로 이 앱이 창 안에서 열려요
+export const PLACE_APPS = {
+  board: { id: 'island-board', icon: '📋', name: '오늘의 수업', path: 'games/learning-island/plaza.html?show=board' },
+  podium: { id: 'island-podium', icon: '🏆', name: '오늘의 시상대', path: 'games/learning-island/plaza.html?show=podium' },
+  cookie: { id: 'island-cookie', icon: '🥠', name: '포춘쿠키 가게', path: 'games/learning-island/plaza.html?show=cookie' },
+  stage: { id: 'random-race', icon: '🎪', name: '축제 무대 · 랜덤뽑기 경주장', path: 'games/random-race/' },
+};
 // 앱 주소: 앱 모음 사이트 맨 위(/thedream/) 기준
 export const appUrl = (a, base = new URL('../../../', import.meta.url)) => new URL(a.path, base).toString();
 export const appThumb = (a, base = new URL('../../../', import.meta.url)) => new URL(`thumbs/${a.id}.jpg`, base).toString();

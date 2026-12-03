@@ -20,11 +20,18 @@ export const PLACES = [
   { id: 'gallery', kind: 'gallery', name: '작품 전시관', short: '전시관', icon: '🖼️', color: 0xF4F1FF, css: '#6C5BD6', deg: 0, r: 23 },
   { id: 'popular', kind: 'popular', name: '인기 작품관', short: '인기', icon: '🏆', color: 0xFFD978, css: '#D99A12', deg: 128, r: 21 },
   { id: 'admin', kind: 'admin', name: '선생님 공간', short: '선생님', icon: '⚙️', color: 0xCDEFE3, css: '#2E9C7A', deg: -128, r: 22 },
+  // 축제 무대(이벤트): 랜덤뽑기 경주장
+  { id: 'stage', kind: 'stage', name: '축제 무대', short: '축제', icon: '🎪', color: 0x6C4BD8, css: '#D8443A', deg: 105, r: 22 },
+  // 광장 안 세 곳(배움섬): 문은 광장 가운데 쪽
+  { id: 'podium', kind: 'spot', name: '오늘의 시상대', short: '시상대', icon: '🏆', color: 0xF2D45C, css: '#D99A12', deg: 0, r: 9.6, size: 1.6 },
+  { id: 'cookie', kind: 'spot', name: '포춘쿠키 가게', short: '쿠키', icon: '🥠', color: 0xFF9F7A, css: '#E07B39', deg: -60, r: 9.6, size: 1.6 },
+  { id: 'board', kind: 'spot', name: '오늘의 수업', short: '수업', icon: '📋', color: 0xB98A5E, css: '#8A5A2E', deg: 60, r: 9.6, size: 1.6 },
 ].map((p) => {
   const a = (p.deg * Math.PI) / 180;
   const x = Math.sin(a) * p.r, z = -Math.cos(a) * p.r;
-  const dr = p.r - (p.kind === 'gallery' ? 6.2 : 4.3);   // 문은 광장 쪽
-  return { ...p, x, z, rot: Math.atan2(-x, -z), size: p.kind === 'gallery' ? 5.4 : 3.4, door: { x: Math.sin(a) * dr, z: -Math.cos(a) * dr } };
+  const size = p.size || (p.kind === 'gallery' ? 5.4 : 3.4);
+  const dr = p.r - (p.kind === 'gallery' ? 6.2 : p.kind === 'spot' ? size + 1.2 : 4.3);   // 문은 광장 쪽
+  return { ...p, x, z, rot: Math.atan2(-x, -z), size, door: { x: Math.sin(a) * dr, z: -Math.cos(a) * dr } };
 });
 export const placeById = (id) => PLACES.find((p) => p.id === id) || null;
 export const hallById = (id) => HALLS.find((h) => h.id === id) || null;

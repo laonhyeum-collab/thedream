@@ -55,3 +55,14 @@ test('보물 탐험: 상자 6개는 섬 안, 걸어가면 상자 앞에서 멈�
   let p = { x: 0, z: 0 }; for (let i = 0; i < 200 && !p.arrived; i++) p = walk(p, s[0], 0.05);
   assert.ok(p.arrived); assert.ok(Math.abs(Math.hypot(s[0].x - p.x, s[0].z - p.z) - 1.4) < 0.01);
 });
+
+import { pickShow, boardLines, top3 } from '../js/plaza-logic.js';
+test('광장: 보여 줄 곳 · 오늘의 수업 · 시상대 1~3등', () => {
+  assert.equal(pickShow('?show=cookie'), 'cookie');
+  assert.equal(pickShow('?show=<x>'), 'board');
+  const b = boardLines([{ src: 'robot-maze' }, { src: 'robot-maze' }, { src: 'signal-tap' }]);
+  assert.deepEqual(b.topics, ['코딩 ① 순차 (2문제)', '코딩 ③ 조건 (1문제)']);
+  assert.ok(b.open.some((t) => t.includes('지식 레이스')) && b.soon.some((t) => t.includes('탈출 게임')));
+  const t = top3([{ id: 'a', right: 9, total: 10 }, { id: 'b', right: 8, total: 10 }, { id: 'c', right: 7, total: 10 }, { id: 'd', right: 1, total: 10 }]);
+  assert.equal(t.length, 3); assert.equal(t[0].medal, '🥇');
+});
