@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F08A24" />
-    <title>놀이마당 작품 올리기 (선생님)</title>
+    <title>게임 월드 작품 올리기 (선생님)</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body class="teacher">
     <header class="topbar">
-      <h1 class="title">놀이마당 작품 올리기</h1>
+      <h1 class="title">게임 월드 작품 올리기</h1>
       <p class="muted" style="margin:0">선생님 화면 · 학생 이름·로그인 없이 작품만 걸어요</p>
-      <a class="btn ghost" href="./" style="margin-left:auto">놀이마당 보기</a>
+      <a class="btn ghost" href="./" style="margin-left:auto">게임 월드 보기</a>
     </header>
     <main>
       <section class="card">
@@ -31,7 +31,7 @@
         <h2>② 작품 파일(.ent) 한꺼번에 올리기</h2>
         <label class="drop" id="drop" for="files">
           <b>.ent 파일들을 여기에 끌어다 놓기</b><br />
-          <span class="muted">또는 눌러서 고르기 · 최대 16개 · 파일 이름 앞 번호(예: 03_피하기.ent)가 있으면 그 마당 번호로 걸어요</span>
+          <span class="muted">또는 눌러서 고르기 · 최대 16개 · 파일 이름 앞 번호(예: 03_피하기.ent)가 있으면 그 번호로 걸어요<br /><b>번호 = 게임관</b> · 1~4 모험 게임관 · 5~8 퀴즈 게임관 · 9~12 코딩 게임관 · 13~16 창작 게임관</span>
           <input type="file" id="files" accept=".ent" multiple hidden />
         </label>
         <table class="list" id="pending" hidden>

@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { parseTar, readEntFiles, linkAssets, riskyBlocks, entryLinkToEmbed, isGzip } from '../js/ent.js';
 import { guessFromName, assignNumbers, bytesToB64, b64ToBytes, studentLink } from '../js/store.js';
 import { makeNick, cleanMe, animalRows, ANIMALS } from '../js/animals.js';
-import { BOOTHS, step, blocked, nearDoor, boothAt, boothCounts, SPAWN, camera, toWorldPt, toScreenPt, facing, themeOf, THEMES, RIVER, BRIDGES, FOUNTAIN, W, H } from '../js/world.js';
+import { PLACES, HALLS, step, blocked, nearDoor, placeAt, hallOfNo, boothCounts, hallCounts, SPAWN, GATE, toNet, fromNet, heading } from '../js/world.js';
 import { sampleEnt } from './make-sample.js';
 import { makeEnt } from './tarw.js';
 
@@ -67,19 +67,23 @@ test('자동 별명: 색+동물+숫자, 그림 12×12', () => {
   for (const a of Object.keys(ANIMALS)) { const r = animalRows(a); assert.equal(r.length, 12); r.forEach((row) => assert.equal(row.length, 12)); }
 });
 
-test('지도: 마당 16칸, 걷기는 건물을 뚫지 않고, 문 앞을 찾음', () => {
-  assert.equal(BOOTHS.length, 16);
-  assert.ok(!blocked(SPAWN.x, SPAWN.y));
-  for (const b of BOOTHS) { assert.ok(!blocked(b.door.x, b.door.y), `${b.n}번 문 앞`); assert.equal(boothAt(b.x, b.bottom - 40), b.n); }
-  // 광장에서 7번 문까지 걸어가기
-  let pos = { ...SPAWN }; const target = BOOTHS[6].door;
-  for (let i = 0; i < 2000; i++) { const r = step(pos, { target }, 1 / 60); assert.ok(!blocked(r.x, r.y)); pos = r; if (r.arrived || r.stuck) break; }
-  assert.equal(nearDoor(pos).n, 7);
-  // 건물 쪽으로 계속 걸어도 안 들어감
-  pos = { ...BOOTHS[0].door };
-  for (let i = 0; i < 200; i++) pos = step(pos, { dir: { x: 0, y: -1 } }, 1 / 60);
-  assert.ok(!blocked(pos.x, pos.y));
-  assert.deepEqual(boothCounts([{ booth: 3 }, { booth: 3 }, { booth: 0 }], 5), { 3: 2, 5: 1 });
+test('월드: 게임관 4곳이 1~16번을 4개씩, 걷기는 건물을 뚫지 않고 문 앞을 찾음', () => {
+  assert.deepEqual(HALLS.flatMap((h) => h.nos), Array.from({ length: 16 }, (_, i) => i + 1));
+  assert.equal(hallOfNo(1).id, 'adventure'); assert.equal(hallOfNo(16).id, 'create'); assert.equal(hallOfNo(0), null);
+  assert.ok(!blocked(SPAWN.x, SPAWN.z));
+  for (const p of PLACES) { assert.ok(!blocked(p.door.x, p.door.z), `${p.name} 문 앞`); assert.equal(placeAt(p.x, p.z).id, p.id); assert.equal(nearDoor(p.door).id, p.id); }
+  for (const p of PLACES) {
+    let pos = { ...SPAWN };
+    for (let i = 0; i < 3000; i++) { const r = step(pos, { target: p.door }, 1 / 60); assert.ok(!blocked(r.x, r.z)); pos = r; if (r.arrived || r.stuck) break; }
+    assert.equal(nearDoor(pos) && nearDoor(pos).id, p.id, `${p.name}까지 걸어감`);
+  }
+  // 섬 밖으로는 못 나가요(입구 다리 끝도)
+  let pos = { ...SPAWN };
+  for (let i = 0; i < 600; i++) pos = step(pos, { dir: { x: 0, z: 1 } }, 1 / 60);
+  assert.ok(!blocked(pos.x, pos.z) && pos.z < 38);
+  pos = { x: 0, z: -14 };
+  for (let i = 0; i < 600; i++) pos = step(pos, { dir: { x: 1, z: 0 } }, 1 / 60);
+  assert.ok(Math.hypot(pos.x, pos.z) < 31);
 });
 
 test('예시 작품: 걸린 작품이 없으면 samples/examples 2개를 1·2번 마당에, 올리면 사라져요', async () => {
@@ -103,24 +107,12 @@ test('예시 작품: 걸린 작품이 없으면 samples/examples 2개를 1·2번
   assert.equal(st.showingExamples, false);
 });
 
-test('마을: 강은 다리로만 건너고, 분수는 못 지나가요 · 테마 건물 8가지', () => {
-  const mid = (RIVER.x0 + RIVER.x1) / 2;
-  assert.ok(blocked(mid, 300), '강 위는 못 걸어요');
-  for (const b of BRIDGES) assert.ok(!blocked(mid, (b.y0 + b.y1) / 2), '다리 위는 걸어요');
-  assert.ok(blocked(FOUNTAIN.x, FOUNTAIN.y));
-  // 1번 문 앞에서 왼쪽 다리를 건너 강 건너편까지
-  let pos = { ...BOOTHS[0].door };
-  for (let i = 0; i < 300; i++) pos = step(pos, { dir: { x: -1, y: 0 } }, 1 / 60);
-  assert.ok(pos.x < RIVER.x1, '다리로 강을 건넘');
-  assert.equal(new Set(BOOTHS.slice(0, 8).map((b) => themeOf(b.n))).size, THEMES.length);
-});
-
-test('카메라: 내 캐릭터를 따라가고 지도 밖은 안 보여요', () => {
-  const c = camera({ x: 800, y: 500 }, 1280, 800, 1.35);
-  const s = toScreenPt(c, 800, 500);
-  assert.ok(Math.abs(s.x - 640) < 1 && Math.abs(s.y - 400) < 1, '가운데');
-  const w = toWorldPt(c, s.x, s.y); assert.ok(Math.abs(w.x - 800) < 1e-9 && Math.abs(w.y - 500) < 1e-9);
-  const edge = camera({ x: 0, y: 0 }, 1280, 800, 1.35); assert.deepEqual([edge.x, edge.y], [0, 0]);
-  const far = camera({ x: W, y: H }, 1280, 800, 1.35); assert.ok(Math.abs(far.x + far.vw - W) < 1e-9 && Math.abs(far.y + far.vh - H) < 1e-9);
-  assert.equal(facing(5, 1), 'right'); assert.equal(facing(0, -3), 'up'); assert.equal(facing(0, 0, 'left'), 'left');
+test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임관 인원 계산', () => {
+  assert.ok(blocked(0, 0)); assert.ok(!blocked(GATE.x, GATE.z - 1));
+  const p = { x: -12.3, z: 7.8 }; const q = fromNet(toNet(p));
+  assert.ok(Math.abs(q.x - p.x) < 0.06 && Math.abs(q.z - p.z) < 0.06);
+  assert.ok(Number.isInteger(toNet(p).x) && toNet(p).x > 0 && toNet(p).y > 0);
+  const c = boothCounts([{ booth: 1 }, { booth: 3 }, { booth: 9 }, { booth: 0 }], 2);
+  assert.deepEqual(hallCounts(c), { adventure: 3, quiz: 0, coding: 1, create: 0 });
+  assert.equal(heading(0, 0, 1.5), 1.5); assert.ok(Math.abs(heading(1, 0) - Math.PI / 2) < 1e-9);
 });
