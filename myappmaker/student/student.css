@@ -176,3 +176,10 @@ details[open] > summary::before { content: "▾ "; }
 .custom-box label { font-weight: 700; margin-top: 6px; display: block; }
 .custom-box input, .custom-box select { width: 100%; box-sizing: border-box; }
 .custom-box #customBtn { justify-self: start; margin-top: 8px; }
+.fix-card { border: 2px solid var(--line); }
+.fix-step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px dashed var(--line); }
+.fix-num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #6c5ce7; color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 18px; }
+.fix-q { font-weight: 700; margin: 4px 0 8px; font-size: 16px; }
+textarea.code.fix-code { min-height: 64px; height: 64px; }
+.fix-keep-box { margin: 6px 0; }
+button.big { font-size: 17px; padding: 12px 20px; }

@@ -634,6 +634,13 @@ function markFix(result) {
 }
 $('#fixGood').onclick = () => markFix('good');
 $('#fixAgain').onclick = () => markFix('again');
+$('#fixPaste').onclick = async () => {
+  let raw = $('#fixCode').value.trim();
+  if (!raw && navigator.clipboard?.readText) { try { raw = (await navigator.clipboard.readText()).trim(); } catch { /* 권한 없음 */ } }
+  if (!raw) { toast('AI가 준 새 코드를 위 칸에 먼저 붙여 넣어 주세요'); $('#fixCode').focus(); return; }
+  if (setAppHtml(raw)) { $('#fixCode').value = ''; $('#appFrame').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+};
+$('#fixCode').addEventListener('paste', () => setTimeout(() => $('#fixPaste').click(), 0));
 function renderFixLog() {
   const fixes = (plan.app.fixes || []).slice(-5).reverse();
   const mark = { good: '✅', again: '🔁', '': '⏳' };
