@@ -145,3 +145,13 @@ test('내 캐릭터: 글자 몇 개로 친구에게 보내고 그대로 돌아�
   assert.ok(sameLook(cleanLook({ color: 'evil', hair: 99, style: -1, skin: 'x', hat: 2 }, '01'), { ...defaultLook('01'), hat: 2 }));
   for (const k of ['hair', 'style', 'skin', 'hat']) assert.ok(LOOK_OPTS[k].length <= 10);
 });
+
+test('반 연결: 이 기기에 예전 값이 남아 있어도 우리 반 공용 설정(config.js)으로 들어가요', async () => {
+  const mem = new Map([['entry-playground.config', JSON.stringify({ endpoint: 'https://script.google.com/macros/s/OLD/exec', classCode: 'old-class' })]]);
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const { loadConfig } = await import('../js/store.js');
+  const { CLASS_CONFIG } = await import('../js/config.js');
+  assert.deepEqual(loadConfig(''), { endpoint: CLASS_CONFIG.endpoint, classCode: CLASS_CONFIG.classCode });
+  assert.equal(loadConfig('?api=https://x.test/exec&class=c9').classCode, 'c9', '주소에 붙인 값은 그대로 먼저');
+  delete globalThis.localStorage;
+});

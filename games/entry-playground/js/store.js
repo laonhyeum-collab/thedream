@@ -15,7 +15,9 @@ export function loadConfig(search = globalThis.location ? location.search : '') 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { /* 없음 */ }
   const q = new URLSearchParams(search);
-  const cfg = { endpoint: q.get('api') || saved.endpoint || CLASS_CONFIG.endpoint || '', classCode: q.get('class') || saved.classCode || CLASS_CONFIG.classCode || '' };
+  // 우리 반 공용 설정(config.js)이 있으면 그 값이 먼저예요. 이 기기에 예전에 기억된 값(다른 저장소·반 코드)은 쓰지 않아요
+  const base = CLASS_CONFIG.endpoint ? CLASS_CONFIG : saved;
+  const cfg = { endpoint: q.get('api') || base.endpoint || '', classCode: q.get('class') || base.classCode || '' };
   if (q.get('api') || q.get('class')) saveConfig(cfg);
   return cfg;
 }
