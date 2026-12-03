@@ -46,7 +46,7 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await s.goto(BASE);
   await s.waitForFunction(() => window.__pg && window.__pg.state.byNo.size === 1);
   ok(/미리 보기/.test(await s.textContent('#notice')), '저장소 없으면 미리 보기 안내');
-  // 첫 화면 → 월드 입장 → 퀴즈 게임관(5~8번) → 5번 액자 누르기
+  // 첫 화면 → 월드 입장 → 모험 게임관(작품 1개는 자동으로 모험관) → 액자 누르기
   ok(await s.locator('#lobby').isVisible(), '첫 화면(월드 입장)');
   await s.click('#btnEnterWorld');
   await s.waitForFunction(() => window.__pg.world, null, { timeout: 15000 });
@@ -54,9 +54,9 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await s.waitForTimeout(1500);
   ok(await s.evaluate(() => Math.hypot(window.__pg.pos.x, window.__pg.pos.z - 19) > 0.5), '월드를 누르면 그곳으로 걸어감');
   await s.screenshot({ path: SHOT + '/pg-village.png' });
-  await s.click('#quick button[aria-label^="퀴즈 게임관"]');
+  await s.click('#quick button[aria-label^="모험 게임관"]');
   await s.waitForSelector('#hall:not([hidden])');
-  ok((await s.locator('#frames .frame:not(.empty)').count()) === 1, '퀴즈 게임관에 5번 작품 1개');
+  ok((await s.locator('#frames .frame:not(.empty)').count()) === 1, '모험 게임관에 작품 1개');
   await s.click('#frames .frame:not(.empty)');
   await s.waitForSelector('#room:not([hidden])', { timeout: 15000 });
   ok(true, '게임관 액자를 누르면 작품이 열림');

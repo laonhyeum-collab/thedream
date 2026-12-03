@@ -33,7 +33,7 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ action: 'works', classCode: 'zz' }).ok, false);
   const a = call({ action: 'upload', teacherKey: 't1', no: 1, title: '피하기', data: Buffer.from('hello').toString('base64') });
   assert.ok(a.ok, a.error);
-  assert.equal(call({ action: 'upload', teacherKey: 't1', no: 17, data: 'AAA=' }).ok, false);
+  assert.equal(call({ action: 'upload', teacherKey: 't1', no: 41, data: 'AAA=' }).ok, false);
   const b = call({ action: 'upload', teacherKey: 't1', no: 1, title: '피하기2', data: Buffer.from('bye').toString('base64') });
   assert.ok(b.ok);
   assert.equal(files.get('f1').trashed, true);   // 예전 판은 휴지통
@@ -41,6 +41,14 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'javascript:alert(1)' }).ok, false);
   const app = call({ action: 'setLink', teacherKey: 't1', no: 3, title: '내 앱', link: 'https://laonhyeum-collab.github.io/thedream/myappmaker/' });
   assert.ok(app.ok);   // 학생 웹앱 주소도 걸려요
+  assert.equal(call({ action: 'works' }).works.find((x) => x.no === 3).hall, '');
+  assert.ok(call({ action: 'edit', teacherKey: 't1', id: app.work.id, hall: 'quiz' }).ok);
+  assert.equal(call({ action: 'works' }).works.find((x) => x.no === 3).hall, 'quiz');
+  assert.ok(call({ action: 'edit', teacherKey: 't1', id: app.work.id, hall: 'evil' }).ok);
+  assert.equal(call({ action: 'works' }).works.find((x) => x.no === 3).hall, '', '모르는 관은 자동으로');
+  assert.ok(call({ action: 'setLink', teacherKey: 't1', no: 40, link: 'https://playentry.org/project/zz' }).ok, '40번까지');
+  assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 41, link: 'https://playentry.org/project/zz' }).ok, false);
+  call({ action: 'remove', teacherKey: 't1', id: call({ action: 'works' }).works.find((x) => x.no === 40).id });
   assert.ok(call({ action: 'remove', teacherKey: 't1', id: app.work.id }).ok);
   assert.ok(call({ action: 'setLink', teacherKey: 't1', no: 2, title: '미로', link: 'https://playentry.org/project/abc123' }).ok);
   let w = call({ action: 'works' });

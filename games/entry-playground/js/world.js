@@ -7,12 +7,12 @@ export const DOOR_R = 2.6;         // 이만큼 가까우면 「문 앞」
 export const CORE_R = 2.6;         // 가운데 홀로그램 받침
 export const ENTRY_PATH = { halfW: 3.2, z1: 38 };   // 남쪽 입구 다리
 
-// 마당 번호 1~16을 게임관 네 곳에 4개씩 (선생님 화면 번호 그대로)
+// 게임관 네 곳: 작품마다 선생님이 고르고, 안 고르면 골고루 자동으로 나눠요(개수 제한 없음)
 export const HALLS = [
-  { id: 'adventure', name: '모험 게임관', short: '모험', icon: '🚩', color: 0xB9A6F7, css: '#8E78E8', nos: [1, 2, 3, 4], deg: -82 },
-  { id: 'quiz', name: '퀴즈 게임관', short: '퀴즈', icon: '❓', color: 0xF7B1D6, css: '#E46FA8', nos: [5, 6, 7, 8], deg: -40 },
-  { id: 'coding', name: '코딩 게임관', short: '코딩', icon: '</>', color: 0x9FCFF8, css: '#3F92DB', nos: [9, 10, 11, 12], deg: 40 },
-  { id: 'create', name: '창작 게임관', short: '창작', icon: '🎨', color: 0xD9BEF8, css: '#A66BE0', nos: [13, 14, 15, 16], deg: 82 },
+  { id: 'adventure', name: '모험 게임관', short: '모험', icon: '🚩', color: 0xB9A6F7, css: '#8E78E8', deg: -82 },
+  { id: 'quiz', name: '퀴즈 게임관', short: '퀴즈', icon: '❓', color: 0xF7B1D6, css: '#E46FA8', deg: -40 },
+  { id: 'coding', name: '코딩 게임관', short: '코딩', icon: '</>', color: 0x9FCFF8, css: '#3F92DB', deg: 40 },
+  { id: 'create', name: '창작 게임관', short: '창작', icon: '🎨', color: 0xD9BEF8, css: '#A66BE0', deg: 82 },
 ];
 // 게임관이 아닌 곳
 export const PLACES = [
@@ -27,7 +27,18 @@ export const PLACES = [
   return { ...p, x, z, rot: Math.atan2(-x, -z), size: p.kind === 'gallery' ? 5.4 : 3.4, door: { x: Math.sin(a) * dr, z: -Math.cos(a) * dr } };
 });
 export const placeById = (id) => PLACES.find((p) => p.id === id) || null;
-export const hallOfNo = (n) => HALLS.find((h) => h.nos.includes(n)) || null;
+export const hallById = (id) => HALLS.find((h) => h.id === id) || null;
+// 작품 번호 → 게임관 id. 고른 관은 그대로, 안 고른 작품은 번호 순서대로 가장 적은 관에(같으면 모험→퀴즈→코딩→창작)
+export function assignHalls(works) {
+  const out = new Map(), cnt = Object.fromEntries(HALLS.map((h) => [h.id, 0]));
+  const list = [...works].sort((a, b) => a.no - b.no);
+  for (const w of list) if (cnt[w.hall] != null) { out.set(w.no, w.hall); cnt[w.hall]++; }
+  for (const w of list) if (!out.has(w.no)) {
+    const h = HALLS.reduce((best, x) => (cnt[x.id] < cnt[best.id] ? x : best), HALLS[0]);
+    out.set(w.no, h.id); cnt[h.id]++;
+  }
+  return out;
+}
 
 export const SPAWN = { x: 0, z: 19 };          // 월드 입구를 지나 광장 앞
 export const GATE = { x: 0, z: 31 };            // 입구 아치
@@ -89,9 +100,9 @@ export function boothCounts(others, myBooth = 0) {
   if (myBooth) c[myBooth] = (c[myBooth] || 0) + 1;
   return c;
 }
-export function hallCounts(counts) {
-  const c = {};
-  for (const h of HALLS) c[h.id] = h.nos.reduce((s, n) => s + (counts[n] || 0), 0);
+export function hallCounts(counts, hallBy) {
+  const c = Object.fromEntries(HALLS.map((h) => [h.id, 0]));
+  for (const [n, k] of Object.entries(counts)) { const h = hallBy.get(Number(n)); if (h) c[h] += k; }
   return c;
 }
 

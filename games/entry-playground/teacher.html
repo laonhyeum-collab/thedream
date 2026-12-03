@@ -31,21 +31,22 @@
         <h2>② 작품 파일(.ent) 한꺼번에 올리기</h2>
         <label class="drop" id="drop" for="files">
           <b>.ent 파일들을 여기에 끌어다 놓기</b><br />
-          <span class="muted">또는 눌러서 고르기 · 최대 16개 · 파일 이름 앞 번호(예: 03_피하기.ent)가 있으면 그 번호로 걸어요<br /><b>번호 = 게임관</b> · 1~4 모험 게임관 · 5~8 퀴즈 게임관 · 9~12 코딩 게임관 · 13~16 창작 게임관</span>
+          <span class="muted">또는 눌러서 고르기 · 최대 40개 · 번호는 보여 주는 순서예요(파일 이름 앞 번호 예: 03_피하기.ent)<br /><b>게임관</b>은 작품마다 고를 수 있고, 🔀 자동이면 모험·퀴즈·코딩·창작 게임관에 골고루 나눠요</span>
           <input type="file" id="files" accept=".ent" multiple hidden />
         </label>
         <table class="list" id="pending" hidden>
-          <thead><tr><th>마당 번호</th><th>제목</th><th>파일 확인</th><th></th></tr></thead>
+          <thead><tr><th>번호</th><th>제목</th><th>게임관</th><th>파일 확인</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
-        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="examples">예시 작품 불러오기 (완료 작품 2개)</button><button type="button" class="btn go" id="uploadAll" hidden>모두 마당에 걸기</button></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="examples">예시 작품 불러오기 (완료 작품 2개)</button><button type="button" class="btn go" id="uploadAll" hidden>모두 게임 월드에 걸기</button></div>
         <p id="upState" class="small" role="status"></p>
       </section>
 
       <section class="card">
         <h2>③ 주소로 걸기: 엔트리·스크래치 공유 링크, 학생 웹앱·게임 주소</h2>
         <div class="row">
-          <label style="flex:0 0 110px">마당 번호<input type="number" id="linkNo" min="1" max="16" value="1" /></label>
+          <label style="flex:0 0 90px">번호<input type="number" id="linkNo" min="1" max="40" value="1" /></label>
+          <label style="flex:0 0 120px" id="linkHallBox">게임관</label>
           <label>제목<input type="text" id="linkTitle" maxlength="40" placeholder="예: 우주 피하기" /></label>
           <label>작품 주소<input type="url" id="linkUrl" placeholder="https://playentry.org/project/… 또는 https://scratch.mit.edu/projects/… 또는 앱 주소" /></label>
           <button type="button" class="btn" id="linkAdd">링크로 걸기</button>
@@ -55,7 +56,7 @@
 
       <section class="card">
         <h2>④ 지금 걸린 작품</h2>
-        <table class="list" id="current"><thead><tr><th>번호</th><th>제목</th><th>방식</th><th>👍</th><th></th></tr></thead><tbody></tbody></table>
+        <table class="list" id="current"><thead><tr><th>번호</th><th>제목</th><th>게임관</th><th>방식</th><th>👍</th><th></th></tr></thead><tbody></tbody></table>
       </section>
 
       <section class="card">

@@ -1,7 +1,7 @@
 // 우리 반 게임 월드 — 학생 화면 (3D)
 import { loadConfig, openStore, withExamples, MAX_BOOTHS } from './store.js';
 import { makeNick, cleanMe, COLORS } from './animals.js';
-import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, hallOfNo, heading, toNet, fromNet, boothCounts, hallCounts } from './world.js';
+import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, hallById, assignHalls, heading, toNet, fromNet, boothCounts, hallCounts } from './world.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
 
@@ -20,7 +20,8 @@ $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick;
 $('#meDot').style.background = shirtOf(me.color);
 
 // ---------- 상태 ----------
-const state = { works: [], top: [], byNo: new Map(), others: new Map(), myBooth: 0, room: null, place: null };
+const state = { works: [], top: [], byNo: new Map(), hallBy: new Map(), others: new Map(), myBooth: 0, room: null, place: null };
+const hallOfNo = (n) => hallById(state.hallBy.get(n));
 let pos = { ...SPAWN }, target = null, pendingPlace = null, myHeading = Math.PI, myEmo = null;
 const keys = new Set();
 const LIKED_KEY = 'entry-playground.liked';
@@ -83,7 +84,7 @@ function frame(now) {
   }
   const near = !state.place && !state.room ? nearDoor(pos) : null;
   const counts = boothCounts([...state.others.values()], state.myBooth);
-  const hc = hallCounts(counts);
+  const hc = hallCounts(counts, state.hallBy);
   if (world) {
     world.render(now / 1000, {
       me: { x: pos.x, z: pos.z, heading: myHeading, moving, shirt: shirtOf(me.color), nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
@@ -133,7 +134,6 @@ function enterWorld() {
   map.focus(); syncPresence(true);
 }
 $('#btnEnterWorld').addEventListener('click', enterWorld);
-if (new URLSearchParams(location.search).has('go')) enterWorld();
 
 // ---------- 작품 목록 ----------
 async function loadWorks() {
@@ -141,10 +141,11 @@ async function loadWorks() {
     const r = await store.works();
     state.works = r.works; state.top = r.top;
     state.byNo = new Map(r.works.filter((w) => w.no >= 1 && w.no <= MAX_BOOTHS).map((w) => [w.no, w]));
+    state.hallBy = assignHalls([...state.byNo.values()]);
     paintSide();
     if (state.place) paintPlace();
     if (!r.works.length) notice(store.mode === 'local' ? '이 기기에 올린 작품이 없어요. 선생님 화면(teacher.html)에서 .ent 파일을 올려 주세요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 게임관이 열려요.');
-    else if (store.showingExamples) notice(`예시 작품 ${r.works.length}개가 모험 게임관에 걸려 있어요. 들어가서 바로 해 보세요 — 선생님이 작품을 올리면 그 작품으로 바뀌어요.`);
+    else if (store.showingExamples) notice(`예시 작품 ${r.works.length}개가 걸려 있어요(${r.works.map((w) => `${hallOfNo(w.no) ? hallOfNo(w.no).name : ''} 「${w.title}」`).join(' · ')}). 들어가서 바로 해 보세요 — 선생님이 작품을 올리면 그 작품으로 바뀌어요.`);
     else if (store.mode === 'server') notice('');
   } catch (e) { notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
@@ -174,7 +175,7 @@ function paintSide() {
   const q = $('#quick'); q.replaceChildren();
   for (const p of PLACES) {
     const b = document.createElement('button'); b.type = 'button';
-    const cnt = p.nos ? p.nos.filter((k) => state.byNo.get(k)).length : null;
+    const cnt = p.kind === 'hall' ? [...state.hallBy.values()].filter((h) => h === p.id).length : p.kind === 'gallery' ? state.byNo.size : null;
     b.innerHTML = '';
     const ic = document.createElement('span'); ic.className = 'qi'; ic.textContent = p.icon;
     const nm = document.createElement('span'); nm.textContent = p.short;
@@ -202,7 +203,7 @@ function openPlace(id) {
   hallEl.hidden = false; $('#hallExit').focus();
 }
 function placeWorks(p) {
-  if (p.kind === 'hall') return p.nos.map((n) => ({ n, w: state.byNo.get(n) || null }));
+  if (p.kind === 'hall') return [...state.byNo.values()].filter((w) => state.hallBy.get(w.no) === p.id).sort((a, b) => a.no - b.no).map((w) => ({ n: w.no, w }));
   if (p.kind === 'popular') {
     const ws = [...state.works].filter((w) => (w.likes || 0) > 0).sort((a, b) => (b.today || 0) - (a.today || 0) || (b.likes || 0) - (a.likes || 0) || a.no - b.no).slice(0, 8);
     return ws.map((w) => ({ n: w.no, w }));
@@ -214,7 +215,7 @@ function paintPlace() {
   const list = placeWorks(p);
   const counts = boothCounts([...state.others.values()], state.myBooth);
   const has = list.filter((x) => x.w).length;
-  $('#hallSub').textContent = p.kind === 'hall' ? `작품 ${has}개 · 액자를 누르면 게임이 열려요`
+  $('#hallSub').textContent = p.kind === 'hall' ? (has ? `작품 ${has}개 · 액자를 누르면 게임이 열려요` : '아직 이 게임관에 걸린 작품이 없어요. 다른 게임관에 가 볼까요?')
     : p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 재미있는 작품에 👍를 눌러 주세요!')
     : (list.length ? `우리 반 작품 ${list.length}개를 모두 모았어요` : '아직 걸린 작품이 없어요');
   const box = $('#frames'); box.replaceChildren();
@@ -340,6 +341,7 @@ window.addEventListener('pagehide', () => store.leave(SID));
 window.__pg = { state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, HALLS };
 
 await startWorld();
+if (new URLSearchParams(location.search).has('go')) enterWorld();   // 바로 입장(첫 화면 건너뛰기)
 await loadWorks();
 syncPresence();
 requestAnimationFrame(frame);

@@ -12,7 +12,8 @@ var CLASS_CODE = 'CHANGE-ME-CLASS';     // 놀이마당 주소에 들어가는 �
 var TEACHER_KEY = 'CHANGE-ME-TEACHER';  // 선생님 화면(작품 올리기) 전용 열쇠 — 학생에게 알려 주면 안 돼요
 
 var FOLDER_NAME = '엔트리 놀이마당 작품';
-var MAX_BOOTHS = 16;
+var MAX_BOOTHS = 40;   // 작품 수(번호 = 보여 주는 순서)
+var HALL_IDS = ['adventure', 'quiz', 'coding', 'create'];   // 게임관(비우면 자동으로 골고루)
 var MAX_FILE = 20 * 1024 * 1024;   // 작품 하나 최대 20MB
 var PRESENCE_KEY = 'pg_presence';
 var PRESENCE_TTL = 20000;
@@ -71,7 +72,7 @@ function works_() {
   var day = today_();
   return list_().map(function (w) {
     var l = readJson_('pg_like_' + w.id, { s: [], d: day, t: 0 });
-    return { id: w.id, no: w.no, title: w.title, kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0 };
+    return { id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0 };
   }).sort(function (a, b) { return a.no - b.no; });
 }
 function top_() {
@@ -81,7 +82,8 @@ function top_() {
 }
 function find_(id) { var all = list_(); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
 function newId_() { return 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
-function cleanNo_(no) { var n = Math.floor(Number(no)); if (!(n >= 1 && n <= MAX_BOOTHS)) throw new Error('마당 번호는 1~' + MAX_BOOTHS + ' 사이로 정해 주세요'); return n; }
+function cleanHall_(h) { h = String(h || ''); return HALL_IDS.indexOf(h) >= 0 ? h : ''; }
+function cleanNo_(no) { var n = Math.floor(Number(no)); if (!(n >= 1 && n <= MAX_BOOTHS)) throw new Error('번호는 1~' + MAX_BOOTHS + ' 사이로 정해 주세요'); return n; }
 
 // 같은 번호에 이미 작품이 있으면 바꿔 걸어요(예전 파일은 휴지통으로)
 function put_(entry) {
@@ -105,13 +107,13 @@ function upload_(p) {
   var bytes = Utilities.base64Decode(b64);
   if (bytes.length > MAX_FILE) throw new Error('작품 파일이 너무 커요(20MB까지)');
   var file = folder_().createFile(Utilities.newBlob(bytes, 'application/octet-stream', no + '_' + title.replace(/[\\/:*?"<>|]/g, '') + '.ent'));
-  return put_({ id: newId_(), no: no, title: title, kind: 'file', link: '', fileId: file.getId(), size: bytes.length, at: new Date().toISOString() });
+  return put_({ id: newId_(), no: no, title: title, hall: cleanHall_(p.hall), kind: 'file', link: '', fileId: file.getId(), size: bytes.length, at: new Date().toISOString() });
 }
 function setLink_(p) {
   var no = cleanNo_(p.no);
   var link = String(p.link || '').trim();
   if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(link)) throw new Error('작품 주소(https://…)를 붙여 넣어 주세요 — 엔트리·스크래치 공유 링크나 학생 앱 주소');
-  return put_({ id: newId_(), no: no, title: str_(p.title, 40) || (no + '번 마당'), kind: 'link', link: link.slice(0, 300), fileId: '', size: 0, at: new Date().toISOString() });
+  return put_({ id: newId_(), no: no, title: str_(p.title, 40) || (no + '번 작품'), hall: cleanHall_(p.hall), kind: 'link', link: link.slice(0, 300), fileId: '', size: 0, at: new Date().toISOString() });
 }
 function edit_(p) {
   return withLock_(function () {
@@ -119,6 +121,7 @@ function edit_(p) {
     var w = null; all.forEach(function (x) { if (x.id === p.id) w = x; });
     if (!w) throw new Error('작품을 찾지 못했어요');
     if (p.title != null) w.title = str_(p.title, 40) || w.title;
+    if (p.hall != null) w.hall = cleanHall_(p.hall);
     if (p.no != null) {
       var no = cleanNo_(p.no);
       all.forEach(function (x) { if (x !== w && x.no === no) x.no = w.no; });   // 자리 맞바꾸기
