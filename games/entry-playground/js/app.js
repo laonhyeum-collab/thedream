@@ -90,7 +90,7 @@ function frame(now) {
     world.render(now / 1000, {
       me: { x: pos.x, z: pos.z, heading: myHeading, moving, shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
       others: [...state.others.values()].map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
-      counts: hc, highlight: near ? near.id : null,
+      counts: hc, highlight: near ? near.id : null, festival: state.festival !== false,
     });
   }
   // 문 앞 큰 단추
@@ -176,7 +176,7 @@ $('#btnLogout').addEventListener('click', () => logout());
 async function loadWorks() {
   try {
     const r = await store.works();
-    state.works = r.works; state.top = r.top;
+    state.works = r.works; state.top = r.top; state.festival = r.festival !== false;
     state.byNo = new Map(r.works.filter((w) => w.no >= 1 && w.no <= MAX_BOOTHS).map((w) => [w.no, w]));
     paintSide();
     if (state.place) paintPlace();
@@ -229,6 +229,7 @@ function paintSide() {
 const hallEl = $('#hall');
 function openPlace(id) {
   const p = placeById(id); if (!p) return;
+  if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
   if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
   if (p.kind === 'admin') {
     if (confirm('선생님 공간은 작품을 올리고 고치는 곳이에요(선생님 열쇠가 필요해요). 선생님 화면으로 갈까요?')) location.href = './teacher.html';

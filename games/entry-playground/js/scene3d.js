@@ -444,7 +444,7 @@ export function createWorld(canvas, { onPick } = {}) {
 
   // ---------- 매 장면 ----------
   let lastT = 0;
-  function render(t, { me, others = [], counts = {}, highlight = null }) {
+  function render(t, { me, others = [], counts = {}, highlight = null, festival = true }) {
     const dt = Math.min(0.05, lastT ? t - lastT : 0.016); lastT = t;
     // 나
     if (me) {
@@ -468,7 +468,7 @@ export function createWorld(canvas, { onPick } = {}) {
     for (const [id, b] of buildings) {
       const on = id === highlight;
       if (b.userData.ring) b.userData.ring.material.opacity = on ? 0.55 + 0.35 * Math.sin(t * 6) : 0;
-      if (b.userData.lights) b.userData.lights.forEach((l, i) => { l.material.emissiveIntensity = 0.6 + 0.8 * Math.max(0, Math.sin(t * 4 + i)); });
+      if (b.userData.lights) b.userData.lights.forEach((l, i) => { l.material.emissiveIntensity = festival ? 0.6 + 0.8 * Math.max(0, Math.sin(t * 4 + i)) : 0; l.material.color.setHex(festival ? 0xFFFFFF : 0x8A8A9A); });
       const n = counts[id] || 0, c = b.userData.count;
       if (c.n !== n) {
         c.n = n; scene.remove(c.sprite);

@@ -41,23 +41,27 @@ function route_(p) {
   if (String(p.classCode || '') !== CLASS_CODE) throw new Error('반 코드가 맞지 않아요');
   if (a === 'ping') return { time: new Date().toISOString() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
-    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_ };
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_ };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
   }
   if (a === 'login') return login_(p);
   // 선생님 화면 ④ 목록
-  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_() };
+  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_() };
   // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
   var me = student_(p);
   if (a === 'me') return { loginId: me.id };
-  if (a === 'works') return { works: works_(), top: top_() };
+  if (a === 'works') return { works: works_(), top: top_(), festival: festival_() };
   if (a === 'work') return work_(p);
   if (a === 'presence') return presence_(p, me);
   if (a === 'like') return like_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
+
+// 🎪 축제 무대: 선생님이 열면 아이들 월드에서 불이 켜지고 들어갈 수 있어요(오늘 하루만)
+function festival_() { return props_().getProperty('festival') === today_(); }
+function setFestival_(p) { if (String(p.on) === 'true' || p.on === true) props_().setProperty('festival', today_()); else props_().deleteProperty('festival'); return { festival: festival_() }; }
 
 var str_ = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, n); };
 function props_() { return PropertiesService.getScriptProperties(); }
