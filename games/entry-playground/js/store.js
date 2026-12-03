@@ -3,7 +3,7 @@
 // - 없으면 「이 기기 미리 보기」: 선생님이 이 기기에 올린 작품만 보이고, 함께 보기는 꺼져요.
 
 const CFG_KEY = 'entry-playground.config';
-export const MAX_BOOTHS = 16;
+export const MAX_BOOTHS = 40;   // 작품 수(번호 = 보여 주는 순서, 게임관은 따로)
 
 export function isValidEndpoint(url) {
   try { const u = new URL(url); return u.protocol === 'https:' || u.hostname === 'localhost' || u.hostname === '127.0.0.1'; } catch { return false; }
@@ -68,9 +68,9 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     },
     // 선생님
     async checkKey(teacherKey) { return call({ action: 'checkKey', teacherKey }); },
-    async upload(teacherKey, { no, title, bytes }) { return call({ action: 'upload', teacherKey, no, title, data: bytesToB64(bytes) }, 180000); },
-    async setLink(teacherKey, { no, title, link }) { return call({ action: 'setLink', teacherKey, no, title, link }); },
-    async edit(teacherKey, { id, no, title }) { return call({ action: 'edit', teacherKey, id, no, title }); },
+    async upload(teacherKey, { no, title, hall = '', bytes }) { return call({ action: 'upload', teacherKey, no, title, hall, data: bytesToB64(bytes) }, 180000); },
+    async setLink(teacherKey, { no, title, hall = '', link }) { return call({ action: 'setLink', teacherKey, no, title, hall, link }); },
+    async edit(teacherKey, { id, no, title, hall }) { return call({ action: 'edit', teacherKey, id, no, title, hall }); },
     async remove(teacherKey, id) { return call({ action: 'remove', teacherKey, id }); },
   };
 }
@@ -110,7 +110,7 @@ export function localStore() {
     mode: 'local',
     async works() {
       const l = likes();
-      const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0 })).sort((a, b) => a.no - b.no);
+      const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0 })).sort((a, b) => a.no - b.no);
       return { works, top: works.filter((w) => w.today).slice(0, 3) };
     },
     async work(id) {
@@ -122,9 +122,9 @@ export function localStore() {
     async presence() { return { others: [], interval: 3000 }; },
     leave() {},
     async checkKey() { return {}; },
-    async upload(_k, { no, title, bytes }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, kind: 'file', size: bytes.length, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); },
-    async setLink(_k, { no, title, link }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, kind: 'link', link }); },
-    async edit(_k, { id, no, title }) {
+    async upload(_k, { no, title, hall = '', bytes }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, hall, kind: 'file', size: bytes.length, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); },
+    async setLink(_k, { no, title, hall = '', link }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, hall, kind: 'link', link }); },
+    async edit(_k, { id, no, title, hall }) {
       const list = await all();
       const w = list.find((x) => x.id === id);
       if (!w) throw new Error('작품을 찾지 못했어요');
@@ -132,6 +132,7 @@ export function localStore() {
         if (no != null && no !== w.no) list.filter((x) => x !== w && x.no === no).forEach((x) => { x.no = w.no; st.put(x); });
         if (no != null) w.no = no;
         if (title != null) w.title = title || w.title;
+        if (hall != null) w.hall = hall;
         st.put(w);
       });
       return {};
@@ -145,8 +146,8 @@ export function openStore(cfg) { return cfg.endpoint && isValidEndpoint(cfg.endp
 // 파일 이름 → 작품 제목·번호 짐작: 「03_피하기 게임.ent」 → { no: 3, title: '피하기 게임' }
 export function guessFromName(name) {
   const stem = String(name || '').replace(/\.ent$/i, '').trim();
-  const m = /^(\d{1,2})\s*[._\-)\]번\s]*\s*(.*)$/.exec(stem);
-  if (m && Number(m[1]) >= 1 && Number(m[1]) <= MAX_BOOTHS) return { no: Number(m[1]), title: (m[2] || '').trim() || `${Number(m[1])}번 마당` };
+  const m = /^(\d{1,2})(?!\d)\s*[._\-)\]번\s]*\s*(.*)$/.exec(stem);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= MAX_BOOTHS) return { no: Number(m[1]), title: (m[2] || '').trim() || `${Number(m[1])}번 작품` };
   return { no: 0, title: stem || '이름 없는 작품' };
 }
 // 비어 있는 번호부터 채우기
@@ -167,7 +168,7 @@ export async function loadExampleList(fetchImpl = globalThis.fetch && globalThis
   if (!res.ok) throw new Error('예시 작품 목록을 찾지 못했어요');
   const list = await res.json();
   return list.filter((e) => e && e.file && e.no >= 1 && e.no <= MAX_BOOTHS)
-    .map((e) => ({ id: EXAMPLE_PREFIX + e.no, no: e.no, title: e.title || `${e.no}번 마당`, kind: 'file', file: base + e.file, example: true, size: 0, likes: 0, today: 0 }));
+    .map((e) => ({ id: EXAMPLE_PREFIX + e.no, no: e.no, title: e.title || `${e.no}번 작품`, hall: e.hall || '', kind: 'file', file: base + e.file, example: true, size: 0, likes: 0, today: 0 }));
 }
 export function withExamples(inner, fetchImpl = globalThis.fetch && globalThis.fetch.bind(globalThis), base = 'samples/examples/') {
   let examples = null;

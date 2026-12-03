@@ -46,17 +46,20 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await s.goto(BASE);
   await s.waitForFunction(() => window.__pg && window.__pg.state.byNo.size === 1);
   ok(/미리 보기/.test(await s.textContent('#notice')), '저장소 없으면 미리 보기 안내');
-  // 지도에서 5번 마당 누르기 → 걸어가서 들어가기
-  // 미니맵에서 5번 마당 근처를 눌러 걸어가기 → 가까이 가면 마을 화면에서 그 건물을 누르기
-  const box = await s.locator('#map').boundingBox();
-  await s.mouse.click(box.x + ((1280 - 20 - 224 + (230 / 1600) * 224) / 1280) * box.width, box.y + ((20 + (460 / 1000) * 140) / 800) * box.height);
-  await s.waitForFunction(() => Math.hypot(window.__pg.pos.x - 230, window.__pg.pos.y - 460) < 60, null, { timeout: 15000 });
-  ok(true, '미니맵을 누르면 그곳으로 걸어감');
+  // 첫 화면 → 월드 입장 → 모험 게임관(작품 1개는 자동으로 모험관) → 액자 누르기
+  ok(await s.locator('#lobby').isVisible(), '첫 화면(월드 입장)');
+  await s.click('#btnEnterWorld');
+  await s.waitForFunction(() => window.__pg.world, null, { timeout: 15000 });
+  await s.click('#map', { position: { x: 300, y: 200 } });
+  await s.waitForTimeout(1500);
+  ok(await s.evaluate(() => Math.hypot(window.__pg.pos.x, window.__pg.pos.z - 19) > 0.5), '월드를 누르면 그곳으로 걸어감');
   await s.screenshot({ path: SHOT + '/pg-village.png' });
-  const sp = await s.evaluate(() => { const c = window.__pg.cam; return { x: (230 - c.x) * c.zoom, y: (365 - c.y) * c.zoom }; });
-  await s.mouse.click(box.x + (sp.x / 1280) * box.width, box.y + (sp.y / 800) * box.height);
+  await s.click('#quick button[aria-label^="모험 게임관"]');
+  await s.waitForSelector('#hall:not([hidden])');
+  ok((await s.locator('#frames .frame:not(.empty)').count()) === 1, '모험 게임관에 작품 1개');
+  await s.click('#frames .frame:not(.empty)');
   await s.waitForSelector('#room:not([hidden])', { timeout: 15000 });
-  ok(true, '5번 마당까지 걸어가 문이 열림');
+  ok(true, '게임관 액자를 누르면 작품이 열림');
   await s.waitForFunction(() => !document.querySelector('#btnStart').disabled, null, { timeout: 120000 });
   const x0 = await s.evaluate(() => Entry.container.objects_[0].entity.x);
   await s.click('#btnStart'); await s.waitForTimeout(1200);
@@ -102,6 +105,7 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
 
   const s1 = await mk('srv-s1'); const s2 = await mk('srv-s2');
   await s1.goto(link); await s2.goto(link);
+  await s1.click('#btnEnterWorld'); await s2.click('#btnEnterWorld');
   await s1.waitForFunction(() => /2명/.test(document.querySelector('#online').textContent), null, { timeout: 15000 });
   ok(true, '두 기기 → 「🟢 지금 2명 함께」');
   const nick2 = await s2.textContent('#meNick');
@@ -112,8 +116,8 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   ok(true, '이모션 👋가 다른 기기에 보임');
   await s1.screenshot({ path: SHOT + '/pg-emote.png' });
   await s2.evaluate(() => window.__pg.openRoom(1));
-  await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('1번 마당'), null, { timeout: 10000 });
-  ok(true, '친구가 1번 마당에 들어간 게 보임');
+  await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('모험관 1번'), null, { timeout: 10000 });
+  ok(true, '친구가 모험관 1번 작품에 들어간 게 보임');
   await s1.waitForTimeout(500);
   await s1.screenshot({ path: SHOT + '/pg-map.png' });
   await s2.waitForFunction(() => !document.querySelector('#btnStart').disabled, null, { timeout: 120000 });
