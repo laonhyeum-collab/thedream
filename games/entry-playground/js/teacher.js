@@ -1,4 +1,4 @@
-// 엔트리 게임 놀이마당 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
+// 우리 반 게임 월드 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
 import { loadConfig, saveConfig, openStore, studentLink, guessFromName, assignNumbers, isValidEndpoint, MAX_BOOTHS } from './store.js';
 import { openEnt } from './player.js';
 
@@ -12,24 +12,18 @@ let pending = [];   // { file, no, title, bytes, check, ok }
 
 $('#endpoint').value = cfg.endpoint; $('#classCode').value = cfg.classCode; $('#teacherKey').value = teacherKey;
 
-function connState() {
-  $('#connState').textContent = store.mode === 'server' ? '🟢 우리 반 저장소에 연결돼 있어요' : '💻 이 기기 미리 보기 (이 컴퓨터에만 저장돼요)';
-}
 $('#connect').onclick = async () => {
   const endpoint = $('#endpoint').value.trim(), classCode = $('#classCode').value.trim();
   teacherKey = $('#teacherKey').value.trim();
   if (endpoint && !isValidEndpoint(endpoint)) { $('#connState').textContent = '주소는 https:// 로 시작하는 Apps Script 웹 앱 주소(…/exec)예요'; return; }
-  cfg = { endpoint, classCode }; saveConfig(cfg); store = openStore(cfg);
-  try { sessionStorage.setItem('entry-playground.tkey', teacherKey); } catch { /* 괜찮아요 */ }
-  if (store.mode === 'server') {
-    try { await store.checkKey(teacherKey); } catch (e) { $('#connState').textContent = '연결 실패: ' + e.message; return; }
-  }
-  connState(); await refresh(); paintLink();
+  cfg = { endpoint, classCode }; saveConfig(cfg);
+  await unlock();
 };
+$('#teacherKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#connect').click(); });
 
 // ---------- 걸린 작품 ----------
 async function refresh() {
-  try { current = (await store.works()).works; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
+  try { current = (await store.works(teacherKey)).works; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
   const tb = $('#current tbody'); tb.replaceChildren();
   if (!current.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 걸린 작품이 없어요</td>'; tb.append(tr); }
   for (const w of current) {
@@ -113,29 +107,29 @@ function paintPending() {
 $('#uploadAll').onclick = async () => {
   const todo = pending.filter((p) => p.ok);
   const nos = todo.map((p) => p.no);
-  if (todo.some((p) => !(p.no >= 1 && p.no <= MAX_BOOTHS))) { $('#upState').textContent = '마당 번호를 1~16으로 정해 주세요'; return; }
-  if (new Set(nos).size !== nos.length) { $('#upState').textContent = '같은 마당 번호가 두 번 있어요. 번호를 고쳐 주세요'; return; }
+  if (todo.some((p) => !(p.no >= 1 && p.no <= MAX_BOOTHS))) { $('#upState').textContent = `번호를 1~${MAX_BOOTHS}으로 정해 주세요`; return; }
+  if (new Set(nos).size !== nos.length) { $('#upState').textContent = '같은 번호가 두 번 있어요. 번호를 고쳐 주세요'; return; }
   const replace = current.filter((w) => nos.includes(w.no));
-  if (replace.length && !confirm(`${replace.map((w) => w.no + '번').join(', ')} 마당에는 이미 작품이 있어요. 새 파일로 바꿀까요?`)) return;
+  if (replace.length && !confirm(`${replace.map((w) => w.no + '번').join(', ')}에는 이미 작품이 있어요. 새 파일로 바꿀까요?`)) return;
   $('#uploadAll').disabled = true;
   let done = 0;
   for (const p of todo) {
     $('#upState').textContent = `올리는 중… ${done + 1}/${todo.length} (${p.no}번 ${p.title})`;
-    try { await store.upload(teacherKey, { no: p.no, title: p.title.trim() || `${p.no}번 마당`, bytes: p.bytes }); done++; pending.splice(pending.indexOf(p), 1); }
+    try { await store.upload(teacherKey, { no: p.no, title: p.title.trim() || `${p.no}번 작품`, bytes: p.bytes }); done++; pending.splice(pending.indexOf(p), 1); }
     catch (e) { $('#upState').textContent = `${p.no}번 올리기 실패: ${e.message}`; break; }
   }
   $('#uploadAll').disabled = false;
-  if (done === todo.length) $('#upState').textContent = `✅ ${done}개를 마당에 걸었어요`;
+  if (done === todo.length) $('#upState').textContent = `✅ ${done}개를 게임 월드에 걸었어요`;
   paintPending(); await refresh();
 };
 
 // ---------- 링크 ----------
 $('#linkAdd').onclick = async () => {
   const no = Number($('#linkNo').value), title = $('#linkTitle').value.trim(), link = $('#linkUrl').value.trim();
-  if (!(no >= 1 && no <= MAX_BOOTHS)) { alert('마당 번호는 1~16'); return; }
-  if (!/^https:\/\/([a-z0-9-]+\.)*playentry\.org\//i.test(link)) { alert('엔트리 공유 링크(https://playentry.org/…)를 붙여 넣어 주세요'); return; }
-  if (current.some((w) => w.no === no) && !confirm(`${no}번 마당의 작품을 이 링크로 바꿀까요?`)) return;
-  try { await store.setLink(teacherKey, { no, title: title || `${no}번 마당`, link }); $('#linkUrl').value = ''; $('#linkTitle').value = ''; await refresh(); } catch (e) { alert(e.message); }
+  if (!(no >= 1 && no <= MAX_BOOTHS)) { alert(`번호는 1~${MAX_BOOTHS}`); return; }
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(link)) { alert('작품 주소(https://…)를 붙여 넣어 주세요 — 엔트리·스크래치 공유 링크나 학생 앱 주소'); return; }
+  if (current.some((w) => w.no === no) && !confirm(`${no}번 작품을 이 주소로 바꿀까요?`)) return;
+  try { await store.setLink(teacherKey, { no, title: title || `${no}번 작품`, link }); $('#linkUrl').value = ''; $('#linkTitle').value = ''; await refresh(); } catch (e) { alert(e.message); }
 };
 
 // ---------- 학생 주소 + QR ----------
@@ -153,4 +147,57 @@ async function paintLink() {
 }
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink(cfg)); $('#copy').textContent = '복사했어요'; } catch { /* 직접 복사 */ } };
 
-connState(); refresh(); paintLink();
+// ---------- 아이들 계정 ----------
+function accRow(text) { const tb = $('#accTable tbody'); tb.replaceChildren(); const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 5; c.className = 'muted'; c.textContent = text; tr.append(c); tb.append(tr); }
+// made: 방금 만든 계정 — 저장소가 목록을 늦게 돌려줘도 표에 바로 보여요
+async function paintAccounts(made = []) {
+  accRow('계정 목록을 불러오는 중…');
+  let list = [];
+  for (let i = 0; i < 3; i++) {
+    try { list = (await store.accounts(teacherKey)).accounts || []; } catch (e) { accRow('계정 목록을 불러오지 못했어요: ' + e.message + ' (새로 고침해 보세요)'); return; }
+    if (made.every((m) => list.some((a) => a.loginId === m.loginId))) break;
+    await new Promise((ok) => setTimeout(ok, 1500));
+  }
+  for (const m of made) if (!list.some((a) => a.loginId === m.loginId)) list.push({ loginId: m.loginId, pin: m.pin, lastLoginAt: '', locked: false });
+  list.sort((a, b) => a.loginId.localeCompare(b.loginId, 'ko', { numeric: true }));
+  const tb = $('#accTable tbody'); tb.replaceChildren();
+  if (!list.length) accRow('아직 계정이 없어요. 위에서 만들어 주세요');
+  for (const a of list) {
+    const tr = document.createElement('tr');
+    const td = (...k) => { const c = document.createElement('td'); c.append(...k); return c; };
+    const pin = document.createElement('b'); pin.textContent = a.pin;
+    const last = a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+    const re = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '비밀번호 새로' });
+    const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '삭제' });
+    re.onclick = async () => { if (!confirm(`${a.loginId}의 비밀번호를 새로 만들까요?`)) return; try { await store.resetPin(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
+    del.onclick = async () => { if (!confirm(`${a.loginId} 계정을 지울까요?`)) return; try { await store.removeAccount(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
+    tr.append(td(a.loginId), td(pin), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
+    tb.append(tr);
+  }
+}
+$('#accMake').onclick = async () => {
+  const prefix = $('#accPrefix').value.trim(), from = Number($('#accFrom').value) || 1, count = Number($('#accCount').value) || 0;
+  $('#accMake').disabled = true; $('#accState').textContent = '만드는 중…';
+  let made = [];
+  try {
+    const r = await store.createAccounts(teacherKey, { prefix, from, count });
+    made = r.made || [];
+    $('#accState').textContent = `✅ ${made.length}개 만들었어요` + (r.skipped && r.skipped.length ? ` · 이미 있어서 건너뜀: ${r.skipped.join(', ')}` : '');
+  } catch (e) { $('#accState').textContent = '만들지 못했어요: ' + e.message; }
+  $('#accMake').disabled = false; await paintAccounts(made);
+};
+$('#accPrint').onclick = () => { document.body.classList.add('print-acc'); window.print(); document.body.classList.remove('print-acc'); };
+
+// 잠금: 저장소에서 선생님 열쇠가 맞다고 해야 열려요
+async function unlock(quiet = false) {
+  if (!cfg.endpoint || !isValidEndpoint(cfg.endpoint) || !teacherKey) { if (!quiet) $('#connState').textContent = '저장소 주소(…/exec)·반 코드·선생님 열쇠를 모두 넣어 주세요'; return; }
+  store = openStore(cfg);
+  $('#connState').textContent = '확인하는 중…';
+  try { await store.checkKey(teacherKey); }
+  catch (e) { $('#connState').textContent = '열리지 않아요: ' + e.message; $('#unlocked').hidden = true; try { sessionStorage.removeItem('entry-playground.tkey'); } catch { /* 괜찮아요 */ } return; }
+  try { sessionStorage.setItem('entry-playground.tkey', teacherKey); } catch { /* 괜찮아요 */ }
+  $('#connState').textContent = '🟢 선생님 확인 완료 · 우리 반 저장소에 연결돼 있어요';
+  $('#unlocked').hidden = false;
+  await refresh(); paintLink(); paintAccounts();
+}
+unlock(true);

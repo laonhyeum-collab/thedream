@@ -2,8 +2,11 @@
 // - 우리 반 저장소(Apps Script) 주소가 있으면 서버 방식: 여러 기기가 같은 놀이마당을 봐요.
 // - 없으면 「이 기기 미리 보기」: 선생님이 이 기기에 올린 작품만 보이고, 함께 보기는 꺼져요.
 
+import { CLASS_CONFIG } from './config.js';
+
 const CFG_KEY = 'entry-playground.config';
-export const MAX_BOOTHS = 16;
+const AUTH_KEY = 'entry-playground.auth';
+export const MAX_BOOTHS = 40;   // 작품 수(번호 = 보여 주는 순서, 게임관은 따로)
 
 export function isValidEndpoint(url) {
   try { const u = new URL(url); return u.protocol === 'https:' || u.hostname === 'localhost' || u.hostname === '127.0.0.1'; } catch { return false; }
@@ -12,18 +15,25 @@ export function loadConfig(search = globalThis.location ? location.search : '') 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { /* 없음 */ }
   const q = new URLSearchParams(search);
-  const cfg = { endpoint: q.get('api') || saved.endpoint || '', classCode: q.get('class') || saved.classCode || '' };
+  // 우리 반 공용 설정(config.js)이 있으면 그 값이 먼저예요. 이 기기에 예전에 기억된 값(다른 저장소·반 코드)은 쓰지 않아요
+  const base = CLASS_CONFIG.endpoint ? CLASS_CONFIG : saved;
+  const cfg = { endpoint: q.get('api') || base.endpoint || '', classCode: q.get('class') || base.classCode || '' };
   if (q.get('api') || q.get('class')) saveConfig(cfg);
   return cfg;
 }
 export function saveConfig(cfg) {
   try { localStorage.setItem(CFG_KEY, JSON.stringify({ endpoint: cfg.endpoint || '', classCode: cfg.classCode || '' })); } catch { /* 저장 불가 */ }
 }
+// 아이들에게 줄 주소: 공용 설정(config.js)이 우리 반 값이면 그냥 주소, 아니면 연결 정보를 붙여요
 export function studentLink(cfg, href = globalThis.location ? location.href : '') {
   const u = new URL('./', href);
-  if (cfg.endpoint) { u.searchParams.set('api', cfg.endpoint); u.searchParams.set('class', cfg.classCode || ''); }
+  const same = cfg.endpoint === CLASS_CONFIG.endpoint && cfg.classCode === CLASS_CONFIG.classCode;
+  if (cfg.endpoint && !same) { u.searchParams.set('api', cfg.endpoint); u.searchParams.set('class', cfg.classCode || ''); }
   return u.toString();
 }
+// 아이 로그인(이 기기에 기억): { loginId, token }
+export function loadAuth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); return a && a.loginId && a.token ? a : null; } catch { return null; } }
+export function saveAuth(a) { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
 
 export function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -39,11 +49,12 @@ export function bytesToB64(u8) {
 
 // ---------- 서버 ----------
 export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetch.bind(globalThis)) {
+  let auth = null;
   async function call(params, timeout = 25000) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeout);
     try {
-      const res = await fetchImpl(cfg.endpoint, { method: 'POST', body: JSON.stringify({ ...params, classCode: cfg.classCode }), signal: ctrl.signal, redirect: 'follow' });
+      const res = await fetchImpl(cfg.endpoint, { method: 'POST', body: JSON.stringify({ ...(auth || {}), ...params, classCode: cfg.classCode }), signal: ctrl.signal, redirect: 'follow' });
       let data;
       try { data = JSON.parse(await res.text()); } catch { throw new Error('저장소 응답을 읽지 못했어요 (주소·배포 설정 확인)'); }
       if (!data.ok) throw new Error(data.error || '저장소에서 거절했어요');
@@ -56,7 +67,10 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
   }
   return {
     mode: 'server',
-    async works() { const r = await call({ action: 'works' }); return { works: r.works || [], top: r.top || [] }; },
+    setAuth(a) { auth = a ? { loginId: a.loginId, token: a.token } : null; },
+    async login(loginId, pin) { return call({ action: 'login', loginId, pin }); },
+    async me() { return call({ action: 'me' }); },
+    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [] }; },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);
       return r.kind === 'link' ? { kind: 'link', link: r.link } : { kind: 'file', bytes: b64ToBytes(r.data) };
@@ -64,14 +78,18 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async like(id, sid) { return call({ action: 'like', id, sid }); },
     async presence(me) { return call({ action: 'presence', ...me }, 10000); },
     leave(sid) {
-      try { navigator.sendBeacon && navigator.sendBeacon(cfg.endpoint, new Blob([JSON.stringify({ action: 'presence', classCode: cfg.classCode, sid, leave: true })], { type: 'text/plain' })); } catch { /* 괜찮아요 */ }
+      try { navigator.sendBeacon && navigator.sendBeacon(cfg.endpoint, new Blob([JSON.stringify({ ...(auth || {}), action: 'presence', classCode: cfg.classCode, sid, leave: true })], { type: 'text/plain' })); } catch { /* 괜찮아요 */ }
     },
     // 선생님
     async checkKey(teacherKey) { return call({ action: 'checkKey', teacherKey }); },
-    async upload(teacherKey, { no, title, bytes }) { return call({ action: 'upload', teacherKey, no, title, data: bytesToB64(bytes) }, 180000); },
-    async setLink(teacherKey, { no, title, link }) { return call({ action: 'setLink', teacherKey, no, title, link }); },
-    async edit(teacherKey, { id, no, title }) { return call({ action: 'edit', teacherKey, id, no, title }); },
+    async upload(teacherKey, { no, title, hall = '', bytes }) { return call({ action: 'upload', teacherKey, no, title, hall, data: bytesToB64(bytes) }, 180000); },
+    async setLink(teacherKey, { no, title, hall = '', link }) { return call({ action: 'setLink', teacherKey, no, title, hall, link }); },
+    async edit(teacherKey, { id, no, title, hall }) { return call({ action: 'edit', teacherKey, id, no, title, hall }); },
     async remove(teacherKey, id) { return call({ action: 'remove', teacherKey, id }); },
+    async accounts(teacherKey) { return call({ action: 'accounts', teacherKey }); },
+    async createAccounts(teacherKey, { prefix, from, count }) { return call({ action: 'createAccounts', teacherKey, prefix, from, count }); },
+    async resetPin(teacherKey, loginId) { return call({ action: 'resetPin', teacherKey, loginId }); },
+    async removeAccount(teacherKey, loginId) { return call({ action: 'removeAccount', teacherKey, loginId }); },
   };
 }
 
@@ -110,7 +128,7 @@ export function localStore() {
     mode: 'local',
     async works() {
       const l = likes();
-      const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0 })).sort((a, b) => a.no - b.no);
+      const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0 })).sort((a, b) => a.no - b.no);
       return { works, top: works.filter((w) => w.today).slice(0, 3) };
     },
     async work(id) {
@@ -122,9 +140,9 @@ export function localStore() {
     async presence() { return { others: [], interval: 3000 }; },
     leave() {},
     async checkKey() { return {}; },
-    async upload(_k, { no, title, bytes }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, kind: 'file', size: bytes.length, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); },
-    async setLink(_k, { no, title, link }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, kind: 'link', link }); },
-    async edit(_k, { id, no, title }) {
+    async upload(_k, { no, title, hall = '', bytes }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, hall, kind: 'file', size: bytes.length, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); },
+    async setLink(_k, { no, title, hall = '', link }) { return put({ id: 'L' + Date.now().toString(36) + no, no, title, hall, kind: 'link', link }); },
+    async edit(_k, { id, no, title, hall }) {
       const list = await all();
       const w = list.find((x) => x.id === id);
       if (!w) throw new Error('작품을 찾지 못했어요');
@@ -132,6 +150,7 @@ export function localStore() {
         if (no != null && no !== w.no) list.filter((x) => x !== w && x.no === no).forEach((x) => { x.no = w.no; st.put(x); });
         if (no != null) w.no = no;
         if (title != null) w.title = title || w.title;
+        if (hall != null) w.hall = hall;
         st.put(w);
       });
       return {};
@@ -145,8 +164,8 @@ export function openStore(cfg) { return cfg.endpoint && isValidEndpoint(cfg.endp
 // 파일 이름 → 작품 제목·번호 짐작: 「03_피하기 게임.ent」 → { no: 3, title: '피하기 게임' }
 export function guessFromName(name) {
   const stem = String(name || '').replace(/\.ent$/i, '').trim();
-  const m = /^(\d{1,2})\s*[._\-)\]번\s]*\s*(.*)$/.exec(stem);
-  if (m && Number(m[1]) >= 1 && Number(m[1]) <= MAX_BOOTHS) return { no: Number(m[1]), title: (m[2] || '').trim() || `${Number(m[1])}번 마당` };
+  const m = /^(\d{1,2})(?!\d)\s*[._\-)\]번\s]*\s*(.*)$/.exec(stem);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= MAX_BOOTHS) return { no: Number(m[1]), title: (m[2] || '').trim() || `${Number(m[1])}번 작품` };
   return { no: 0, title: stem || '이름 없는 작품' };
 }
 // 비어 있는 번호부터 채우기
@@ -167,7 +186,7 @@ export async function loadExampleList(fetchImpl = globalThis.fetch && globalThis
   if (!res.ok) throw new Error('예시 작품 목록을 찾지 못했어요');
   const list = await res.json();
   return list.filter((e) => e && e.file && e.no >= 1 && e.no <= MAX_BOOTHS)
-    .map((e) => ({ id: EXAMPLE_PREFIX + e.no, no: e.no, title: e.title || `${e.no}번 마당`, kind: 'file', file: base + e.file, example: true, size: 0, likes: 0, today: 0 }));
+    .map((e) => ({ id: EXAMPLE_PREFIX + e.no, no: e.no, title: e.title || `${e.no}번 작품`, hall: e.hall || '', kind: 'file', file: base + e.file, example: true, size: 0, likes: 0, today: 0 }));
 }
 export function withExamples(inner, fetchImpl = globalThis.fetch && globalThis.fetch.bind(globalThis), base = 'samples/examples/') {
   let examples = null;

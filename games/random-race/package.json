@@ -1,0 +1,10 @@
+{
+  "name": "random-race",
+  "private": true,
+  "type": "module",
+  "description": "랜덤뽑기 경주장: 번호·별명 공들이 운동장을 달려 당첨자를 뽑는 교실 앱",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}

@@ -12,11 +12,14 @@ var CLASS_CODE = 'CHANGE-ME-CLASS';     // 놀이마당 주소에 들어가는 �
 var TEACHER_KEY = 'CHANGE-ME-TEACHER';  // 선생님 화면(작품 올리기) 전용 열쇠 — 학생에게 알려 주면 안 돼요
 
 var FOLDER_NAME = '엔트리 놀이마당 작품';
-var MAX_BOOTHS = 16;
+var MAX_BOOTHS = 40;   // 작품 수(번호 = 보여 주는 순서)
+var HALL_IDS = ['adventure', 'quiz', 'coding', 'create'];   // 게임관(비우면 자동으로 골고루)
 var MAX_FILE = 20 * 1024 * 1024;   // 작품 하나 최대 20MB
 var PRESENCE_KEY = 'pg_presence';
 var PRESENCE_TTL = 20000;
 var PRESENCE_MAX = 60;
+var MAX_ACCOUNTS = 60;   // 아이들 계정 수
+var MAX_FAILS = 5, LOCK_MINUTES = 5;   // 비밀번호를 5번 틀리면 5분 잠금
 
 function doGet(e) { return respond_(function () { return route_(e && e.parameter ? e.parameter : {}); }); }
 function doPost(e) {
@@ -37,15 +40,22 @@ function route_(p) {
   if (CLASS_CODE.indexOf('CHANGE-ME') === 0 || TEACHER_KEY.indexOf('CHANGE-ME') === 0) throw new Error('선생님이 Code.gs 의 CLASS_CODE·TEACHER_KEY 를 아직 정하지 않았어요');
   if (String(p.classCode || '') !== CLASS_CODE) throw new Error('반 코드가 맞지 않아요');
   if (a === 'ping') return { time: new Date().toISOString() };
-  if (a === 'works') return { works: works_(), top: top_() };
-  if (a === 'work') return work_(p);
-  if (a === 'presence') return presence_(p);
-  if (a === 'like') return like_(p);
-  var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; } };
+  var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_ };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
   }
+  if (a === 'login') return login_(p);
+  // 선생님 화면 ④ 목록
+  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_() };
+  // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
+  var me = student_(p);
+  if (a === 'me') return { loginId: me.id };
+  if (a === 'works') return { works: works_(), top: top_() };
+  if (a === 'work') return work_(p);
+  if (a === 'presence') return presence_(p, me);
+  if (a === 'like') return like_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
 
@@ -71,7 +81,7 @@ function works_() {
   var day = today_();
   return list_().map(function (w) {
     var l = readJson_('pg_like_' + w.id, { s: [], d: day, t: 0 });
-    return { id: w.id, no: w.no, title: w.title, kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0 };
+    return { id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0 };
   }).sort(function (a, b) { return a.no - b.no; });
 }
 function top_() {
@@ -81,7 +91,8 @@ function top_() {
 }
 function find_(id) { var all = list_(); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
 function newId_() { return 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
-function cleanNo_(no) { var n = Math.floor(Number(no)); if (!(n >= 1 && n <= MAX_BOOTHS)) throw new Error('마당 번호는 1~' + MAX_BOOTHS + ' 사이로 정해 주세요'); return n; }
+function cleanHall_(h) { h = String(h || ''); return HALL_IDS.indexOf(h) >= 0 ? h : ''; }
+function cleanNo_(no) { var n = Math.floor(Number(no)); if (!(n >= 1 && n <= MAX_BOOTHS)) throw new Error('번호는 1~' + MAX_BOOTHS + ' 사이로 정해 주세요'); return n; }
 
 // 같은 번호에 이미 작품이 있으면 바꿔 걸어요(예전 파일은 휴지통으로)
 function put_(entry) {
@@ -105,13 +116,13 @@ function upload_(p) {
   var bytes = Utilities.base64Decode(b64);
   if (bytes.length > MAX_FILE) throw new Error('작품 파일이 너무 커요(20MB까지)');
   var file = folder_().createFile(Utilities.newBlob(bytes, 'application/octet-stream', no + '_' + title.replace(/[\\/:*?"<>|]/g, '') + '.ent'));
-  return put_({ id: newId_(), no: no, title: title, kind: 'file', link: '', fileId: file.getId(), size: bytes.length, at: new Date().toISOString() });
+  return put_({ id: newId_(), no: no, title: title, hall: cleanHall_(p.hall), kind: 'file', link: '', fileId: file.getId(), size: bytes.length, at: new Date().toISOString() });
 }
 function setLink_(p) {
   var no = cleanNo_(p.no);
   var link = String(p.link || '').trim();
-  if (!/^https:\/\/([a-z0-9-]+\.)*playentry\.org\//i.test(link)) throw new Error('엔트리 작품 공유 링크(https://playentry.org/…)를 붙여 넣어 주세요');
-  return put_({ id: newId_(), no: no, title: str_(p.title, 40) || (no + '번 마당'), kind: 'link', link: link.slice(0, 300), fileId: '', size: 0, at: new Date().toISOString() });
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(link)) throw new Error('작품 주소(https://…)를 붙여 넣어 주세요 — 엔트리·스크래치 공유 링크나 학생 앱 주소');
+  return put_({ id: newId_(), no: no, title: str_(p.title, 40) || (no + '번 작품'), hall: cleanHall_(p.hall), kind: 'link', link: link.slice(0, 300), fileId: '', size: 0, at: new Date().toISOString() });
 }
 function edit_(p) {
   return withLock_(function () {
@@ -119,6 +130,7 @@ function edit_(p) {
     var w = null; all.forEach(function (x) { if (x.id === p.id) w = x; });
     if (!w) throw new Error('작품을 찾지 못했어요');
     if (p.title != null) w.title = str_(p.title, 40) || w.title;
+    if (p.hall != null) w.hall = cleanHall_(p.hall);
     if (p.no != null) {
       var no = cleanNo_(p.no);
       all.forEach(function (x) { if (x !== w && x.no === no) x.no = w.no; });   // 자리 맞바꾸기
@@ -147,10 +159,9 @@ function work_(p) {
   return { kind: 'file', title: w.title, data: Utilities.base64Encode(blob.getBytes()) };
 }
 
-// ---------- 👍 재미있어요: 기기마다 작품 하나에 한 번 ----------
-function like_(p) {
-  var id = String(p.id || ''), sid = str_(p.sid, 40).replace(/[^A-Za-z0-9_-]/g, '');
-  if (!sid) throw new Error('기기 구분 값이 없어요');
+// ---------- 👍 재미있어요: 아이 한 명이 작품 하나에 한 번 ----------
+function like_(p, me) {
+  var id = String(p.id || ''), sid = 'id:' + me.id;   // 아이 한 명이 작품 하나에 한 번
   if (!find_(id)) throw new Error('작품을 찾지 못했어요');
   return withLock_(function () {
     var day = today_(), key = 'pg_like_' + id;
@@ -164,7 +175,7 @@ function like_(p) {
 
 // ---------- 함께 보기: 지금 놀이마당에 들어와 있는 친구들 ----------
 // 몇 초마다 「내 위치·동물·별명·들어간 마당 번호」를 보내면, 최근 20초 안에 보낸 다른 친구들을 돌려줘요.
-function presence_(p) {
+function presence_(p, me) {
   var sid = str_(p.sid, 40).replace(/[^A-Za-z0-9_-]/g, '');
   if (!sid) throw new Error('기기 구분 값이 없어요');
   var cache = CacheService.getScriptCache();
@@ -179,7 +190,7 @@ function presence_(p) {
       if (p.leave) delete all[sid];
       else {
         var booth = Math.floor(Number(p.booth) || 0);
-        all[sid] = { n: str_(p.nick, 16), a: str_(p.animal, 12).replace(/[^a-z]/g, ''), c: str_(p.color, 12).replace(/[^a-z]/g, ''),
+        all[sid] = { n: me.id, a: str_(p.animal, 12).replace(/[^a-z]/g, ''), c: str_(p.color, 12).replace(/[^a-z]/g, ''),
           x: Math.round(Number(p.x) || 0), y: Math.round(Number(p.y) || 0), b: booth >= 1 && booth <= MAX_BOOTHS ? booth : 0, t: now,
           e: ['wave', 'laugh', 'good', 'dance', 'here'].indexOf(String(p.emo || '')) >= 0 ? String(p.emo) : '' };
         var ids = Object.keys(all);
@@ -192,4 +203,78 @@ function presence_(p) {
     var o = all[k]; return { sid: k, nick: o.n, animal: o.a, color: o.c, x: o.x, y: o.y, booth: o.b, emo: o.e || '', age: now - o.t };
   });
   return { others: others, interval: 3000 };
+}
+
+// ---------- 아이들 계정: 선생님이 아이디·4자리 비밀번호를 만들어 줘요 ----------
+// 이름 같은 개인정보 대신 번호·모둠 이름으로 만들어요(예: 01, 02 … / 5-2-01).
+function accList_() { return readJson_('pg_accounts', []); }
+function accSave_(list) { writeJson_('pg_accounts', list); }
+function normId_(v) { return str_(v, 20).trim().toLowerCase(); }
+function newPin_() { return String(1000 + Math.floor(Math.random() * 9000)); }
+function newTok_() { return Utilities.getUuid().replace(/-/g, ''); }
+function student_(p) {
+  var id = normId_(p.loginId), t = String(p.token || ''), a = null;
+  accList_().forEach(function (x) { if (x.id === id) a = x; });
+  if (!a || !t || a.tok !== t) throw new Error('다시 로그인해 주세요');
+  return a;
+}
+function login_(p) {
+  var id = normId_(p.loginId), pin = str_(p.pin, 10).trim();
+  return withLock_(function () {
+    var list = accList_(), a = null;
+    list.forEach(function (x) { if (x.id === id) a = x; });
+    if (!a) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
+    if (Number(a.lock) > Date.now()) throw new Error('비밀번호를 여러 번 틀려서 잠시 잠겼어요. ' + LOCK_MINUTES + '분 뒤에 다시 하거나 선생님께 말해요');
+    if (a.pin !== pin) {
+      a.fails = (Number(a.fails) || 0) + 1;
+      if (a.fails >= MAX_FAILS) { a.fails = 0; a.lock = Date.now() + LOCK_MINUTES * 60000; }
+      accSave_(list);
+      throw new Error('아이디 또는 비밀번호가 맞지 않아요');
+    }
+    a.fails = 0; a.lock = 0; a.last = new Date().toISOString();
+    accSave_(list);
+    return { loginId: a.id, token: a.tok };
+  });
+}
+function accounts_() {
+  return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, lastLoginAt: a.last || '', locked: Number(a.lock) > Date.now() }; }) };
+}
+// 한꺼번에 만들기: 앞글자 + 번호(두 자리). 예) 앞글자 없음 · 1부터 25개 → 01 … 25
+function createAccounts_(p) {
+  var prefix = normId_(p.prefix);
+  var from = Math.max(1, Math.floor(Number(p.from)) || 1), count = Math.floor(Number(p.count)) || 0;
+  if (count < 1 || count > MAX_ACCOUNTS) throw new Error('한 번에 1~' + MAX_ACCOUNTS + '개까지 만들 수 있어요');
+  if (prefix && !/^[a-z0-9가-힣-]{1,12}$/.test(prefix)) throw new Error('앞글자는 영문·숫자·한글·- 로 12자까지 써 주세요');
+  return withLock_(function () {
+    var list = accList_(), have = {}, made = [], skipped = [];
+    list.forEach(function (a) { have[a.id] = true; });
+    for (var n = from; n < from + count; n++) {
+      var id = prefix + (n < 10 ? '0' + n : String(n));
+      if (have[id]) { skipped.push(id); continue; }
+      if (list.length >= MAX_ACCOUNTS) throw new Error('계정은 ' + MAX_ACCOUNTS + '개까지예요');
+      var a = { id: id, pin: newPin_(), tok: newTok_(), fails: 0, lock: 0, last: '' };
+      list.push(a); made.push({ loginId: id, pin: a.pin });
+    }
+    accSave_(list);
+    return { made: made, skipped: skipped };
+  });
+}
+// 비밀번호 새로 만들기: 그 아이의 다른 기기 로그인도 끝나요
+function resetPin_(p) {
+  return withLock_(function () {
+    var list = accList_(), a = null, id = normId_(p.loginId);
+    list.forEach(function (x) { if (x.id === id) a = x; });
+    if (!a) throw new Error('없는 아이디예요');
+    a.pin = newPin_(); a.tok = newTok_(); a.fails = 0; a.lock = 0;
+    accSave_(list);
+    return { loginId: a.id, pin: a.pin };
+  });
+}
+function removeAccount_(p) {
+  return withLock_(function () {
+    var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
+    if (keep.length === list.length) throw new Error('없는 아이디예요');
+    accSave_(keep);
+    return { loginId: id };
+  });
 }

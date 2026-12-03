@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { parseTar, readEntFiles, linkAssets, riskyBlocks, entryLinkToEmbed, isGzip } from '../js/ent.js';
 import { guessFromName, assignNumbers, bytesToB64, b64ToBytes, studentLink } from '../js/store.js';
 import { makeNick, cleanMe, animalRows, ANIMALS } from '../js/animals.js';
-import { BOOTHS, step, blocked, nearDoor, boothAt, boothCounts, SPAWN, camera, toWorldPt, toScreenPt, facing, themeOf, THEMES, RIVER, BRIDGES, FOUNTAIN, W, H } from '../js/world.js';
+import { PLACES, HALLS, step, blocked, nearDoor, placeAt, boothCounts, placeCounts, SPAWN, GATE, toNet, fromNet, heading } from '../js/world.js';
 import { sampleEnt } from './make-sample.js';
 import { makeEnt } from './tarw.js';
 
@@ -37,6 +37,14 @@ test('하드웨어·AI 블록 알림', () => {
   assert.deepEqual(riskyBlocks(p), ['인공지능 블록', '하드웨어 블록']);
 });
 
+test('스크래치·우리 앱 주소 → 창 안, 다른 사이트 → 새 탭', () => {
+  assert.deepEqual(entryLinkToEmbed('https://scratch.mit.edu/projects/123456/'), { embed: 'https://scratch.mit.edu/projects/123456/embed', open: 'https://scratch.mit.edu/projects/123456/' });
+  const gh = 'https://laonhyeum-collab.github.io/thedream/games/snow-match/';
+  assert.deepEqual(entryLinkToEmbed(gh), { embed: gh, open: gh });
+  assert.deepEqual(entryLinkToEmbed('https://example.com/game'), { embed: null, open: 'https://example.com/game' });
+  assert.equal(entryLinkToEmbed('javascript:alert(1)'), null);
+});
+
 test('엔트리 공유 링크 → 창 안 주소', () => {
   assert.deepEqual(entryLinkToEmbed('https://playentry.org/project/65a1b2c3d4'), { embed: 'https://playentry.org/iframe/65a1b2c3d4', open: 'https://playentry.org/project/65a1b2c3d4' });
   assert.equal(entryLinkToEmbed('javascript:alert(1)'), null);
@@ -67,19 +75,31 @@ test('자동 별명: 색+동물+숫자, 그림 12×12', () => {
   for (const a of Object.keys(ANIMALS)) { const r = animalRows(a); assert.equal(r.length, 12); r.forEach((row) => assert.equal(row.length, 12)); }
 });
 
-test('지도: 마당 16칸, 걷기는 건물을 뚫지 않고, 문 앞을 찾음', () => {
-  assert.equal(BOOTHS.length, 16);
-  assert.ok(!blocked(SPAWN.x, SPAWN.y));
-  for (const b of BOOTHS) { assert.ok(!blocked(b.door.x, b.door.y), `${b.n}번 문 앞`); assert.equal(boothAt(b.x, b.bottom - 40), b.n); }
-  // 광장에서 7번 문까지 걸어가기
-  let pos = { ...SPAWN }; const target = BOOTHS[6].door;
-  for (let i = 0; i < 2000; i++) { const r = step(pos, { target }, 1 / 60); assert.ok(!blocked(r.x, r.y)); pos = r; if (r.arrived || r.stuck) break; }
-  assert.equal(nearDoor(pos).n, 7);
-  // 건물 쪽으로 계속 걸어도 안 들어감
-  pos = { ...BOOTHS[0].door };
-  for (let i = 0; i < 200; i++) pos = step(pos, { dir: { x: 0, y: -1 } }, 1 / 60);
-  assert.ok(!blocked(pos.x, pos.y));
-  assert.deepEqual(boothCounts([{ booth: 3 }, { booth: 3 }, { booth: 0 }], 5), { 3: 2, 5: 1 });
+test('게임관 앱: 연결한 앱은 있는 게임관·저장소 폴더를 가리켜요(지금은 비어 있음)', async () => {
+  const { APPS } = await import('../js/apps.js');
+  const { existsSync } = await import('node:fs');
+  for (const a of APPS) {
+    assert.ok(HALLS.some((h) => h.id === a.hall), `${a.name} 게임관`);
+    assert.ok(existsSync(new URL('../../../' + a.path, import.meta.url)), `${a.name} 폴더 ${a.path}`);
+  }
+  assert.equal(new Set(APPS.map((a) => a.id)).size, APPS.length);
+});
+
+test('월드: 걷기는 건물을 뚫지 않고 문 앞을 찾음', () => {
+  assert.ok(!blocked(SPAWN.x, SPAWN.z));
+  for (const p of PLACES) { assert.ok(!blocked(p.door.x, p.door.z), `${p.name} 문 앞`); assert.equal(placeAt(p.x, p.z).id, p.id); assert.equal(nearDoor(p.door).id, p.id); }
+  for (const p of PLACES) {
+    let pos = { ...SPAWN };
+    for (let i = 0; i < 3000; i++) { const r = step(pos, { target: p.door }, 1 / 60); assert.ok(!blocked(r.x, r.z)); pos = r; if (r.arrived || r.stuck) break; }
+    assert.equal(nearDoor(pos) && nearDoor(pos).id, p.id, `${p.name}까지 걸어감`);
+  }
+  // 섬 밖으로는 못 나가요(입구 다리 끝도)
+  let pos = { ...SPAWN };
+  for (let i = 0; i < 600; i++) pos = step(pos, { dir: { x: 0, z: 1 } }, 1 / 60);
+  assert.ok(!blocked(pos.x, pos.z) && pos.z < 38);
+  pos = { x: 0, z: -14 };
+  for (let i = 0; i < 600; i++) pos = step(pos, { dir: { x: 1, z: 0 } }, 1 / 60);
+  assert.ok(Math.hypot(pos.x, pos.z) < 31);
 });
 
 test('예시 작품: 걸린 작품이 없으면 samples/examples 2개를 1·2번 마당에, 올리면 사라져요', async () => {
@@ -103,24 +123,35 @@ test('예시 작품: 걸린 작품이 없으면 samples/examples 2개를 1·2번
   assert.equal(st.showingExamples, false);
 });
 
-test('마을: 강은 다리로만 건너고, 분수는 못 지나가요 · 테마 건물 8가지', () => {
-  const mid = (RIVER.x0 + RIVER.x1) / 2;
-  assert.ok(blocked(mid, 300), '강 위는 못 걸어요');
-  for (const b of BRIDGES) assert.ok(!blocked(mid, (b.y0 + b.y1) / 2), '다리 위는 걸어요');
-  assert.ok(blocked(FOUNTAIN.x, FOUNTAIN.y));
-  // 1번 문 앞에서 왼쪽 다리를 건너 강 건너편까지
-  let pos = { ...BOOTHS[0].door };
-  for (let i = 0; i < 300; i++) pos = step(pos, { dir: { x: -1, y: 0 } }, 1 / 60);
-  assert.ok(pos.x < RIVER.x1, '다리로 강을 건넘');
-  assert.equal(new Set(BOOTHS.slice(0, 8).map((b) => themeOf(b.n))).size, THEMES.length);
+test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임관 인원 계산', () => {
+  assert.ok(blocked(0, 0)); assert.ok(!blocked(GATE.x, GATE.z - 1));
+  const p = { x: -12.3, z: 7.8 }; const q = fromNet(toNet(p));
+  assert.ok(Math.abs(q.x - p.x) < 0.06 && Math.abs(q.z - p.z) < 0.06);
+  assert.ok(Number.isInteger(toNet(p).x) && toNet(p).x > 0 && toNet(p).y > 0);
+  const c = boothCounts([{ booth: 1 }, { booth: 3 }, { booth: 9 }, { booth: 0 }], 2);
+  assert.deepEqual(c, { 1: 1, 2: 1, 3: 1, 9: 1 });
+  assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { gallery: 3 });
+  assert.equal(heading(0, 0, 1.5), 1.5); assert.ok(Math.abs(heading(1, 0) - Math.PI / 2) < 1e-9);
 });
 
-test('카메라: 내 캐릭터를 따라가고 지도 밖은 안 보여요', () => {
-  const c = camera({ x: 800, y: 500 }, 1280, 800, 1.35);
-  const s = toScreenPt(c, 800, 500);
-  assert.ok(Math.abs(s.x - 640) < 1 && Math.abs(s.y - 400) < 1, '가운데');
-  const w = toWorldPt(c, s.x, s.y); assert.ok(Math.abs(w.x - 800) < 1e-9 && Math.abs(w.y - 500) < 1e-9);
-  const edge = camera({ x: 0, y: 0 }, 1280, 800, 1.35); assert.deepEqual([edge.x, edge.y], [0, 0]);
-  const far = camera({ x: W, y: H }, 1280, 800, 1.35); assert.ok(Math.abs(far.x + far.vw - W) < 1e-9 && Math.abs(far.y + far.vh - H) < 1e-9);
-  assert.equal(facing(5, 1), 'right'); assert.equal(facing(0, -3), 'up'); assert.equal(facing(0, 0, 'left'), 'left');
+test('내 캐릭터: 글자 몇 개로 친구에게 보내고 그대로 돌아와요(영문 소문자만)', async () => {
+  const { LOOK_OPTS, defaultLook, cleanLook, encodeLook, decodeLook, sameLook } = await import('../js/look.js');
+  const l = { color: 'mint', hair: 4, style: 3, skin: 2, hat: 4 };
+  const s = encodeLook(l);
+  assert.match(s, /^[a-z]{1,12}$/);
+  assert.ok(sameLook(decodeLook(s, 'mint', '01'), l));
+  assert.deepEqual(defaultLook('탕정초01'), defaultLook('탕정초01'), '아이디가 같으면 처음 모습도 같아요');
+  assert.ok(sameLook(decodeLook('fox', 'pink', '01'), { ...defaultLook('01'), color: 'pink' }), '예전 값은 처음 모습으로');
+  assert.ok(sameLook(cleanLook({ color: 'evil', hair: 99, style: -1, skin: 'x', hat: 2 }, '01'), { ...defaultLook('01'), hat: 2 }));
+  for (const k of ['hair', 'style', 'skin', 'hat']) assert.ok(LOOK_OPTS[k].length <= 10);
+});
+
+test('반 연결: 이 기기에 예전 값이 남아 있어도 우리 반 공용 설정(config.js)으로 들어가요', async () => {
+  const mem = new Map([['entry-playground.config', JSON.stringify({ endpoint: 'https://script.google.com/macros/s/OLD/exec', classCode: 'old-class' })]]);
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const { loadConfig } = await import('../js/store.js');
+  const { CLASS_CONFIG } = await import('../js/config.js');
+  assert.deepEqual(loadConfig(''), { endpoint: CLASS_CONFIG.endpoint, classCode: CLASS_CONFIG.classCode });
+  assert.equal(loadConfig('?api=https://x.test/exec&class=c9').classCode, 'c9', '주소에 붙인 값은 그대로 먼저');
+  delete globalThis.localStorage;
 });
