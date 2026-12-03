@@ -133,3 +133,15 @@ test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임�
   assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { gallery: 3 });
   assert.equal(heading(0, 0, 1.5), 1.5); assert.ok(Math.abs(heading(1, 0) - Math.PI / 2) < 1e-9);
 });
+
+test('내 캐릭터: 글자 몇 개로 친구에게 보내고 그대로 돌아와요(영문 소문자만)', async () => {
+  const { LOOK_OPTS, defaultLook, cleanLook, encodeLook, decodeLook, sameLook } = await import('../js/look.js');
+  const l = { color: 'mint', hair: 4, style: 3, skin: 2, hat: 4 };
+  const s = encodeLook(l);
+  assert.match(s, /^[a-z]{1,12}$/);
+  assert.ok(sameLook(decodeLook(s, 'mint', '01'), l));
+  assert.deepEqual(defaultLook('탕정초01'), defaultLook('탕정초01'), '아이디가 같으면 처음 모습도 같아요');
+  assert.ok(sameLook(decodeLook('fox', 'pink', '01'), { ...defaultLook('01'), color: 'pink' }), '예전 값은 처음 모습으로');
+  assert.ok(sameLook(cleanLook({ color: 'evil', hair: 99, style: -1, skin: 'x', hat: 2 }, '01'), { ...defaultLook('01'), hat: 2 }));
+  for (const k of ['hair', 'style', 'skin', 'hat']) assert.ok(LOOK_OPTS[k].length <= 10);
+});

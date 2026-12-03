@@ -24,6 +24,7 @@
         <div class="welcome" id="welcome" hidden>
           <p class="lobby-me"><b id="lobbyNick">01</b> 친구, 어서 와요!</p>
           <button type="button" class="btn big" id="btnEnterWorld">▶ 월드 입장</button>
+          <button type="button" class="btn ghost" id="btnLook">🎨 내 캐릭터 꾸미기</button>
           <button type="button" class="linkbtn" id="btnLogout">내 아이디가 아니에요</button>
         </div>
         <p class="lobby-sub" id="lobbySub">선생님이 준 아이디와 비밀번호로 들어와요</p>
@@ -33,7 +34,7 @@
     <header class="topbar">
       <h1 class="title">🎮 우리 반 게임 월드</h1>
       <p class="online" id="online" aria-live="polite">🟢 지금 1명 함께</p>
-      <p class="me" id="meBox"><span class="dot" id="meDot" aria-hidden="true"></span><span id="meNick">별명</span></p>
+      <button type="button" class="me" id="meBox" title="내 캐릭터 꾸미기"><span class="dot" id="meDot" aria-hidden="true"></span><span id="meNick">별명</span> <span aria-hidden="true">🎨</span></button>
       <a class="btn ghost" href="./teacher.html" title="선생님: 작품 올리기·학생 주소">선생님</a>
     </header>
 
@@ -70,6 +71,24 @@
         </section>
       </aside>
     </main>
+
+    <!-- 내 캐릭터 꾸미기 -->
+    <div class="hall look" id="lookDlg" hidden role="dialog" aria-modal="true" aria-labelledby="lookTitle">
+      <div class="hall-box look-box">
+        <header class="hall-head">
+          <p class="hall-icon">🎨</p>
+          <h2 id="lookTitle">내 캐릭터 꾸미기</h2>
+        </header>
+        <div class="look-body">
+          <canvas id="lookCanvas" class="look-canvas" aria-label="내 캐릭터 미리 보기"></canvas>
+          <div id="lookOpts" class="look-opts"></div>
+        </div>
+        <div class="room-btns">
+          <button type="button" class="btn go" id="lookSave">이대로 할래요</button>
+          <button type="button" class="btn out" id="lookCancel">그만두기</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 게임관 안: 작품 액자 -->
     <div class="hall" id="hall" hidden role="dialog" aria-modal="true" aria-labelledby="hallTitle">
