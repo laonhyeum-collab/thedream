@@ -4,6 +4,6 @@
 //  ⚠ 선생님 열쇠(TEACHER_KEY)는 여기에 절대 넣지 않아요(누구나 볼 수 있는 파일이에요).
 //  주소창에 ?api=…&class=… 를 붙여 열면 이 값보다 우선해요.
 export const CLASS_CONFIG = {
-  endpoint: '',
-  classCode: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbzyskBKpuIF2nZDKVGYj4JY1iX3-Heha2H9rMWsk8CffGhZz19tLJn9NIZ448kfQ1v2ZQ/exec',
+  classCode: 'ENTRY-2026',
 };
