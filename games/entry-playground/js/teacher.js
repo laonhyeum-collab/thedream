@@ -23,7 +23,7 @@ $('#teacherKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('
 
 // ---------- 걸린 작품 ----------
 async function refresh() {
-  try { current = (await store.works()).works; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
+  try { current = (await store.works(teacherKey)).works; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
   const tb = $('#current tbody'); tb.replaceChildren();
   if (!current.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 걸린 작품이 없어요</td>'; tb.append(tr); }
   for (const w of current) {
@@ -147,6 +147,36 @@ async function paintLink() {
 }
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink(cfg)); $('#copy').textContent = '복사했어요'; } catch { /* 직접 복사 */ } };
 
+// ---------- 아이들 계정 ----------
+async function paintAccounts() {
+  let list = [];
+  try { list = (await store.accounts(teacherKey)).accounts; } catch (e) { $('#accState').textContent = '계정 목록을 불러오지 못했어요: ' + e.message; }
+  const tb = $('#accTable tbody'); tb.replaceChildren();
+  if (!list.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 계정이 없어요. 위에서 만들어 주세요</td>'; tb.append(tr); }
+  for (const a of list) {
+    const tr = document.createElement('tr');
+    const td = (...k) => { const c = document.createElement('td'); c.append(...k); return c; };
+    const pin = document.createElement('b'); pin.textContent = a.pin;
+    const last = a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+    const re = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '비밀번호 새로' });
+    const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '삭제' });
+    re.onclick = async () => { if (!confirm(`${a.loginId}의 비밀번호를 새로 만들까요?`)) return; try { await store.resetPin(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
+    del.onclick = async () => { if (!confirm(`${a.loginId} 계정을 지울까요?`)) return; try { await store.removeAccount(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
+    tr.append(td(a.loginId), td(pin), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
+    tb.append(tr);
+  }
+}
+$('#accMake').onclick = async () => {
+  const prefix = $('#accPrefix').value.trim(), from = Number($('#accFrom').value) || 1, count = Number($('#accCount').value) || 0;
+  $('#accMake').disabled = true; $('#accState').textContent = '만드는 중…';
+  try {
+    const r = await store.createAccounts(teacherKey, { prefix, from, count });
+    $('#accState').textContent = `✅ ${r.made.length}개 만들었어요` + (r.skipped.length ? ` · 이미 있어서 건너뜀: ${r.skipped.join(', ')}` : '');
+  } catch (e) { $('#accState').textContent = '만들지 못했어요: ' + e.message; }
+  $('#accMake').disabled = false; await paintAccounts();
+};
+$('#accPrint').onclick = () => { document.body.classList.add('print-acc'); window.print(); document.body.classList.remove('print-acc'); };
+
 // 잠금: 저장소에서 선생님 열쇠가 맞다고 해야 열려요
 async function unlock(quiet = false) {
   if (!cfg.endpoint || !isValidEndpoint(cfg.endpoint) || !teacherKey) { if (!quiet) $('#connState').textContent = '저장소 주소(…/exec)·반 코드·선생님 열쇠를 모두 넣어 주세요'; return; }
@@ -157,6 +187,6 @@ async function unlock(quiet = false) {
   try { sessionStorage.setItem('entry-playground.tkey', teacherKey); } catch { /* 괜찮아요 */ }
   $('#connState').textContent = '🟢 선생님 확인 완료 · 우리 반 저장소에 연결돼 있어요';
   $('#unlocked').hidden = false;
-  await refresh(); paintLink();
+  await refresh(); paintLink(); paintAccounts();
 }
 unlock(true);

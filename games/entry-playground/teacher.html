@@ -63,6 +63,24 @@
         <h2>⑤ 아이들에게 줄 주소</h2>
         <div class="qr"><div id="qr"></div><div style="flex:1 1 300px"><p class="linkbox" id="studentLink"></p><button type="button" class="btn ghost" id="copy">주소 복사</button></div></div>
       </section>
+
+      <section class="card" id="accSec">
+        <h2>⑥ 아이들 계정</h2>
+        <p class="muted small">선생님이 만든 아이디·비밀번호로만 게임 월드에 들어와요. 아이디는 이름 대신 <b>번호</b>로 만들어요(예: 01, 02 … 또는 앞글자 5-3 → 5-301).</p>
+        <div class="row">
+          <label>앞글자(없어도 돼요) <input type="text" id="accPrefix" maxlength="12" placeholder="예: 5-3" /></label>
+          <label>시작 번호 <input type="number" id="accFrom" min="1" max="99" value="1" /></label>
+          <label>몇 명 <input type="number" id="accCount" min="1" max="60" value="25" /></label>
+          <button type="button" class="btn" id="accMake">계정 만들기</button>
+          <button type="button" class="btn ghost" id="accPrint">표 인쇄</button>
+        </div>
+        <p class="muted small" id="accState"></p>
+        <table class="list" id="accTable">
+          <thead><tr><th>아이디</th><th>비밀번호</th><th>마지막 접속</th><th>상태</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted small">비밀번호를 잊었거나 다섯 번 틀려 잠기면 「비밀번호 새로」를 눌러요. 새 비밀번호를 알려 주면 바로 들어올 수 있어요(예전 기기는 로그아웃돼요).</p>
+      </section>
       </div>
     </main>
     <script type="module" src="./js/teacher.js"></script>

@@ -130,3 +130,18 @@ table.list input[type=text] { width: 100%; }
 .frame .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
 .frame .fm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lockmsg { margin: 6px 0 0; font-weight: 700; color: var(--brand); }
+.login { display: grid; gap: 10px; justify-items: stretch; min-width: min(320px, 80vw); }
+.login label { display: grid; gap: 4px; text-align: left; font-weight: 700; font-size: 14px; color: var(--ink); }
+.login input { min-height: 48px; padding: 6px 14px; border-radius: 14px; border: 2px solid var(--line); font-size: 20px; font-family: inherit; }
+.login input:focus { outline: none; border-color: var(--brand2); }
+.welcome { display: grid; justify-items: center; gap: 10px; }
+.linkbtn { all: unset; cursor: pointer; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.lobby-sub.bad { color: #C0392B; font-weight: 700; }
+
+/* 계정 표 인쇄: 아이디·비밀번호 표만 */
+@media print {
+  body.print-acc * { visibility: hidden; }
+  body.print-acc #accTable, body.print-acc #accTable * { visibility: visible; }
+  body.print-acc #accTable { position: absolute; left: 0; top: 0; width: 100%; font-size: 16pt; }
+  body.print-acc #accTable th:nth-child(n+3), body.print-acc #accTable td:nth-child(n+3) { display: none; }
+}

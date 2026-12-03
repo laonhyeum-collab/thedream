@@ -1,5 +1,5 @@
 // 우리 반 게임 월드 — 학생 화면 (3D)
-import { loadConfig, openStore, withExamples, MAX_BOOTHS } from './store.js';
+import { loadConfig, openStore, withExamples, loadAuth, saveAuth, MAX_BOOTHS } from './store.js';
 import { makeNick, cleanMe, COLORS } from './animals.js';
 import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, heading, toNet, fromNet, boothCounts, placeCounts } from './world.js';
 import { APPS, appUrl, appThumb } from './apps.js';
@@ -18,7 +18,8 @@ try { me = cleanMe(JSON.parse(localStorage.getItem(ME_KEY) || 'null')); } catch 
 if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* 괜찮아요 */ } }
 // 기기(창) 구분 값: 창을 열 때마다 새로 — 탭 복제나 같은 브라우저 두 창도 서로 다른 친구로 보여요
 const SID = (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
-$('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick;
+function setMe(loginId) { me.nick = loginId; $('#meNick').textContent = loginId; $('#lobbyNick').textContent = loginId; }
+setMe('');
 $('#meDot').style.background = shirtOf(me.color);
 
 // ---------- 상태 ----------
@@ -32,7 +33,6 @@ const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKE
 function notice(text) { const n = $('#notice'); n.textContent = text || ''; n.hidden = !text; }
 function hint(text) { $('#hint').textContent = text; }
 const DEFAULT_HINT = '길이나 건물을 누르면 걸어가요 · 화살표 키로도 걸어요 · 화면을 옆으로 끌면 둘러봐요';
-if (store.mode === 'local') notice('우리 반 주소로 들어오지 않아 예시 작품만 보여요. 선생님이 준 주소(QR)로 들어오면 우리 반 작품과 친구가 보여요.');
 
 // ---------- 3D 월드 ----------
 const map = $('#map');
@@ -128,13 +128,48 @@ window.addEventListener('keyup', (ev) => { keys.delete(ev.key.length === 1 ? ev.
 window.addEventListener('blur', () => keys.clear());
 
 // ---------- 첫 화면 ----------
-let lobbyGone = false;
-function enterWorld() {
+// 선생님이 만든 아이디·비밀번호로만 들어와요. 한 번 들어오면 이 기기가 기억해요.
+let lobbyGone = false, auth = loadAuth();
+function lobbyMsg(t, bad = false) { const el = $('#lobbySub'); el.textContent = t; el.classList.toggle('bad', bad); }
+function showLogin(msg = '선생님이 준 아이디와 비밀번호로 들어와요', bad = false) {
+  $('#welcome').hidden = true; $('#loginForm').hidden = false; lobbyMsg(msg, bad);
+  $('#loginId').focus();
+}
+async function initLobby() {
+  if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
+  if (auth) {
+    store.setAuth(auth);
+    try { await store.me(); setMe(auth.loginId); $('#welcome').hidden = false; lobbyMsg('친구들이 만든 게임을 돌아다니며 해 봐요'); return; }
+    catch { logout(); return; }
+  }
+  showLogin();
+}
+function logout(msg) {
+  auth = null; saveAuth(null); if (store.setAuth) store.setAuth(null);
+  lobbyGone = false; $('#lobby').hidden = false; closeRoom(); closePlace();
+  showLogin(msg);
+}
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('#loginId').value.trim(), pin = $('#loginPin').value.trim();
+  if (!id || !pin) return;
+  $('#btnLogin').disabled = true; lobbyMsg('확인하는 중…');
+  try {
+    const r = await store.login(id, pin);
+    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth); store.setAuth(auth); setMe(r.loginId);
+    $('#loginPin').value = '';
+    enterWorld();
+  } catch (err) { lobbyMsg(err.message, true); }
+  $('#btnLogin').disabled = false;
+});
+async function enterWorld() {
+  if (!auth) return;
   lobbyGone = true; $('#lobby').hidden = true;
   if (world) world.resize();
-  map.focus(); syncPresence(true);
+  map.focus(); await loadWorks(); syncPresence(true);
 }
 $('#btnEnterWorld').addEventListener('click', enterWorld);
+$('#btnLogout').addEventListener('click', () => logout());
 
 // ---------- 작품 목록 ----------
 async function loadWorks() {
@@ -147,7 +182,7 @@ async function loadWorks() {
     if (!r.works.length) notice(store.mode === 'local' ? '예시 작품을 불러오지 못했어요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 작품 전시관에 걸려요.');
     else if (store.showingExamples) notice(`예시 작품 ${r.works.length}개가 작품 전시관에 걸려 있어요(${r.works.map((w) => `「${w.title}」`).join(' · ')}). 들어가서 바로 해 보세요 — 선생님이 작품을 올리면 그 작품으로 바뀌어요.`);
     else if (store.mode === 'server') notice('');
-  } catch (e) { notice('작품 목록을 불러오지 못했어요: ' + e.message); }
+  } catch (e) { if (/다시 로그인/.test(e.message)) logout('다시 로그인해 주세요(비밀번호가 바뀌었을 수 있어요)'); else notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
 const whereOf = (o) => (o.booth ? `전시관 ${o.booth}번` : '광장에서');
 function dot(color) { const s = document.createElement('span'); s.className = 'dot'; s.style.background = shirtOf(color); s.setAttribute('aria-hidden', 'true'); return s; }
@@ -175,7 +210,8 @@ function paintSide() {
   const q = $('#quick'); q.replaceChildren();
   for (const p of PLACES) {
     const b = document.createElement('button'); b.type = 'button';
-    const cnt = p.kind === 'hall' ? APPS.filter((a) => a.hall === p.id).length : p.kind === 'gallery' ? state.byNo.size : null;
+    const nApps = APPS.filter((a) => a.hall === p.id).length;
+    const cnt = p.kind === 'hall' ? (nApps || null) : p.kind === 'gallery' ? state.byNo.size : null;
     b.innerHTML = '';
     const ic = document.createElement('span'); ic.className = 'qi'; ic.textContent = p.icon;
     const nm = document.createElement('span'); nm.textContent = p.short;
@@ -225,7 +261,7 @@ function paintPlace() {
   const box = $('#frames'); box.replaceChildren();
   if (p.kind === 'hall') {   // 게임관: 우리 앱
     const apps = APPS.filter((a) => a.hall === p.id);
-    $('#hallSub').textContent = `우리 앱 ${apps.length}개 · 카드를 누르면 앱이 열려요`;
+    $('#hallSub').textContent = apps.length ? `우리 앱 ${apps.length}개 · 카드를 누르면 앱이 열려요` : '준비 중이에요. 우리 반 작품은 작품 전시관에 있어요!';
     for (const a of apps) box.append(card({ color: p.css, art: a.icon, img: appThumb(a), title: a.name, meta: a.desc, label: `${a.name} 열기`, onClick: () => openApp(a) }));
     return;
   }
@@ -348,7 +384,7 @@ async function syncPresence(force = false) {
   } finally { busy = false; paintSide(); paintRoomCount(); if (state.place) paintPlace(); }
 }
 setInterval(syncPresence, 3000);
-setInterval(() => { if (!document.hidden) loadWorks(); }, 15000);
+setInterval(() => { if (!document.hidden && lobbyGone) loadWorks(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPresence(); });
 window.addEventListener('pagehide', () => store.leave(SID));
 
@@ -356,7 +392,6 @@ window.addEventListener('pagehide', () => store.leave(SID));
 window.__pg = { state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, HALLS };
 
 await startWorld();
-if (new URLSearchParams(location.search).has('go')) enterWorld();   // 바로 입장(첫 화면 건너뛰기)
-await loadWorks();
-syncPresence();
 requestAnimationFrame(frame);
+await initLobby();
+if (auth && new URLSearchParams(location.search).has('go')) enterWorld();   // 로그인돼 있으면 첫 화면 건너뛰기

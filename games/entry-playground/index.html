@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="친구들이 엔트리·스크래치·웹앱으로 만든 게임을 로그인 없이 돌아다니며 해 보는 우리 반 3D 게임 월드" />
+    <meta name="description" content="친구들이 엔트리·스크래치·웹앱으로 만든 게임을 선생님이 만든 계정으로 들어와 돌아다니며 해 보는 우리 반 3D 게임 월드" />
     <meta name="theme-color" content="#6C5BD6" />
     <title>우리 반 게임 월드</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
@@ -16,9 +16,17 @@
     <section class="lobby" id="lobby" aria-labelledby="lobbyTitle">
       <div class="lobby-card">
         <h1 id="lobbyTitle" class="sr-only">우리 반 게임 월드</h1>
-        <p class="lobby-me">오늘 내 이름은 <b id="lobbyNick">별명</b></p>
-        <button type="button" class="btn big" id="btnEnterWorld">▶ 월드 입장</button>
-        <p class="lobby-sub" id="lobbySub">친구들이 만든 게임을 돌아다니며 해 봐요</p>
+        <form class="login" id="loginForm" hidden>
+          <label>아이디<input type="text" id="loginId" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="예: 01" required /></label>
+          <label>비밀번호<input type="password" id="loginPin" inputmode="numeric" autocomplete="current-password" maxlength="10" placeholder="숫자 4자리" required /></label>
+          <button type="submit" class="btn big" id="btnLogin">▶ 월드 입장</button>
+        </form>
+        <div class="welcome" id="welcome" hidden>
+          <p class="lobby-me"><b id="lobbyNick">01</b> 친구, 어서 와요!</p>
+          <button type="button" class="btn big" id="btnEnterWorld">▶ 월드 입장</button>
+          <button type="button" class="linkbtn" id="btnLogout">내 아이디가 아니에요</button>
+        </div>
+        <p class="lobby-sub" id="lobbySub">선생님이 준 아이디와 비밀번호로 들어와요</p>
       </div>
     </section>
 
