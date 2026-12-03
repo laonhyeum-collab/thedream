@@ -148,11 +148,20 @@ async function paintLink() {
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink(cfg)); $('#copy').textContent = '복사했어요'; } catch { /* 직접 복사 */ } };
 
 // ---------- 아이들 계정 ----------
-async function paintAccounts() {
+function accRow(text) { const tb = $('#accTable tbody'); tb.replaceChildren(); const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 5; c.className = 'muted'; c.textContent = text; tr.append(c); tb.append(tr); }
+// made: 방금 만든 계정 — 저장소가 목록을 늦게 돌려줘도 표에 바로 보여요
+async function paintAccounts(made = []) {
+  accRow('계정 목록을 불러오는 중…');
   let list = [];
-  try { list = (await store.accounts(teacherKey)).accounts; } catch (e) { $('#accState').textContent = '계정 목록을 불러오지 못했어요: ' + e.message; }
+  for (let i = 0; i < 3; i++) {
+    try { list = (await store.accounts(teacherKey)).accounts || []; } catch (e) { accRow('계정 목록을 불러오지 못했어요: ' + e.message + ' (새로 고침해 보세요)'); return; }
+    if (made.every((m) => list.some((a) => a.loginId === m.loginId))) break;
+    await new Promise((ok) => setTimeout(ok, 1500));
+  }
+  for (const m of made) if (!list.some((a) => a.loginId === m.loginId)) list.push({ loginId: m.loginId, pin: m.pin, lastLoginAt: '', locked: false });
+  list.sort((a, b) => a.loginId.localeCompare(b.loginId, 'ko', { numeric: true }));
   const tb = $('#accTable tbody'); tb.replaceChildren();
-  if (!list.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 계정이 없어요. 위에서 만들어 주세요</td>'; tb.append(tr); }
+  if (!list.length) accRow('아직 계정이 없어요. 위에서 만들어 주세요');
   for (const a of list) {
     const tr = document.createElement('tr');
     const td = (...k) => { const c = document.createElement('td'); c.append(...k); return c; };
@@ -169,11 +178,13 @@ async function paintAccounts() {
 $('#accMake').onclick = async () => {
   const prefix = $('#accPrefix').value.trim(), from = Number($('#accFrom').value) || 1, count = Number($('#accCount').value) || 0;
   $('#accMake').disabled = true; $('#accState').textContent = '만드는 중…';
+  let made = [];
   try {
     const r = await store.createAccounts(teacherKey, { prefix, from, count });
-    $('#accState').textContent = `✅ ${r.made.length}개 만들었어요` + (r.skipped.length ? ` · 이미 있어서 건너뜀: ${r.skipped.join(', ')}` : '');
+    made = r.made || [];
+    $('#accState').textContent = `✅ ${made.length}개 만들었어요` + (r.skipped && r.skipped.length ? ` · 이미 있어서 건너뜀: ${r.skipped.join(', ')}` : '');
   } catch (e) { $('#accState').textContent = '만들지 못했어요: ' + e.message; }
-  $('#accMake').disabled = false; await paintAccounts();
+  $('#accMake').disabled = false; await paintAccounts(made);
 };
 $('#accPrint').onclick = () => { document.body.classList.add('print-acc'); window.print(); document.body.classList.remove('print-acc'); };
 
