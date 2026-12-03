@@ -1,4 +1,4 @@
-// 엔트리 게임 놀이마당 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
+// 우리 반 게임 월드 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
 import { loadConfig, saveConfig, openStore, studentLink, guessFromName, assignNumbers, isValidEndpoint, MAX_BOOTHS } from './store.js';
 import { openEnt } from './player.js';
 
@@ -133,7 +133,7 @@ $('#uploadAll').onclick = async () => {
 $('#linkAdd').onclick = async () => {
   const no = Number($('#linkNo').value), title = $('#linkTitle').value.trim(), link = $('#linkUrl').value.trim();
   if (!(no >= 1 && no <= MAX_BOOTHS)) { alert('마당 번호는 1~16'); return; }
-  if (!/^https:\/\/([a-z0-9-]+\.)*playentry\.org\//i.test(link)) { alert('엔트리 공유 링크(https://playentry.org/…)를 붙여 넣어 주세요'); return; }
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(link)) { alert('작품 주소(https://…)를 붙여 넣어 주세요 — 엔트리·스크래치 공유 링크나 학생 앱 주소'); return; }
   if (current.some((w) => w.no === no) && !confirm(`${no}번 마당의 작품을 이 링크로 바꿀까요?`)) return;
   try { await store.setLink(teacherKey, { no, title: title || `${no}번 마당`, link }); $('#linkUrl').value = ''; $('#linkTitle').value = ''; await refresh(); } catch (e) { alert(e.message); }
 };

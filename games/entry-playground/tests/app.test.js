@@ -37,6 +37,14 @@ test('하드웨어·AI 블록 알림', () => {
   assert.deepEqual(riskyBlocks(p), ['인공지능 블록', '하드웨어 블록']);
 });
 
+test('스크래치·우리 앱 주소 → 창 안, 다른 사이트 → 새 탭', () => {
+  assert.deepEqual(entryLinkToEmbed('https://scratch.mit.edu/projects/123456/'), { embed: 'https://scratch.mit.edu/projects/123456/embed', open: 'https://scratch.mit.edu/projects/123456/' });
+  const gh = 'https://laonhyeum-collab.github.io/thedream/games/snow-match/';
+  assert.deepEqual(entryLinkToEmbed(gh), { embed: gh, open: gh });
+  assert.deepEqual(entryLinkToEmbed('https://example.com/game'), { embed: null, open: 'https://example.com/game' });
+  assert.equal(entryLinkToEmbed('javascript:alert(1)'), null);
+});
+
 test('엔트리 공유 링크 → 창 안 주소', () => {
   assert.deepEqual(entryLinkToEmbed('https://playentry.org/project/65a1b2c3d4'), { embed: 'https://playentry.org/iframe/65a1b2c3d4', open: 'https://playentry.org/project/65a1b2c3d4' });
   assert.equal(entryLinkToEmbed('javascript:alert(1)'), null);

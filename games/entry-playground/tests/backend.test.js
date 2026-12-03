@@ -37,7 +37,11 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   const b = call({ action: 'upload', teacherKey: 't1', no: 1, title: '피하기2', data: Buffer.from('bye').toString('base64') });
   assert.ok(b.ok);
   assert.equal(files.get('f1').trashed, true);   // 예전 판은 휴지통
-  assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'https://evil.com/x' }).ok, false);
+  assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'http://evil.com/x' }).ok, false);
+  assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'javascript:alert(1)' }).ok, false);
+  const app = call({ action: 'setLink', teacherKey: 't1', no: 3, title: '내 앱', link: 'https://laonhyeum-collab.github.io/thedream/myappmaker/' });
+  assert.ok(app.ok);   // 학생 웹앱 주소도 걸려요
+  assert.ok(call({ action: 'remove', teacherKey: 't1', id: app.work.id }).ok);
   assert.ok(call({ action: 'setLink', teacherKey: 't1', no: 2, title: '미로', link: 'https://playentry.org/project/abc123' }).ok);
   let w = call({ action: 'works' });
   assert.deepEqual(w.works.map((x) => [x.no, x.title, x.kind]), [[1, '피하기2', 'file'], [2, '미로', 'link']]);

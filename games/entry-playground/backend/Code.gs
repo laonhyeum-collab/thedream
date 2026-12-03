@@ -110,7 +110,7 @@ function upload_(p) {
 function setLink_(p) {
   var no = cleanNo_(p.no);
   var link = String(p.link || '').trim();
-  if (!/^https:\/\/([a-z0-9-]+\.)*playentry\.org\//i.test(link)) throw new Error('엔트리 작품 공유 링크(https://playentry.org/…)를 붙여 넣어 주세요');
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(link)) throw new Error('작품 주소(https://…)를 붙여 넣어 주세요 — 엔트리·스크래치 공유 링크나 학생 앱 주소');
   return put_({ id: newId_(), no: no, title: str_(p.title, 40) || (no + '번 마당'), kind: 'link', link: link.slice(0, 300), fileId: '', size: 0, at: new Date().toISOString() });
 }
 function edit_(p) {

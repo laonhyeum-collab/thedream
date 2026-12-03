@@ -111,6 +111,11 @@ export function entryLinkToEmbed(link) {
     if (!/^https?:$/.test(u.protocol)) return null;
     const m = /^\/(?:project|iframe|ws)\/([A-Za-z0-9]+)/.exec(u.pathname);
     if (/(^|\.)playentry\.org$/.test(u.hostname) && m) return { embed: `https://playentry.org/iframe/${m[1]}`, open: `https://playentry.org/project/${m[1]}` };
+    // 스크래치 작품: 공식 창(embed)
+    const sc = /^\/projects\/(\d+)/.exec(u.pathname);
+    if (/(^|\.)scratch\.mit\.edu$/.test(u.hostname) && sc) return { embed: `https://scratch.mit.edu/projects/${sc[1]}/embed`, open: `https://scratch.mit.edu/projects/${sc[1]}/` };
+    // 우리 앱 모음(GitHub Pages)에 있는 학생 앱·게임은 창 안에, 다른 사이트는 새 탭으로(창 안을 막는 사이트가 많아요)
+    if (u.protocol === 'https:' && (/\.github\.io$/.test(u.hostname) || (globalThis.location && u.origin === globalThis.location.origin))) return { embed: u.toString(), open: u.toString() };
     return { embed: null, open: u.toString() };
   } catch { return null; }
 }

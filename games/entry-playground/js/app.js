@@ -1,4 +1,4 @@
-// 엔트리 게임 월드 — 학생 화면 (3D)
+// 우리 반 게임 월드 — 학생 화면 (3D)
 import { loadConfig, openStore, withExamples, MAX_BOOTHS } from './store.js';
 import { makeNick, cleanMe, COLORS } from './animals.js';
 import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, hallOfNo, heading, toNet, fromNet, boothCounts, hallCounts } from './world.js';
@@ -265,7 +265,7 @@ async function openRoom(n) {
       if (l && l.embed) {
         const f = document.createElement('iframe'); f.src = l.embed; f.title = w.title; f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen', '');
         stageBox.append(f); setMsg('');
-      } else setMsg('이 작품은 엔트리 사이트에서 열려요.\n「새 탭으로 열기」를 눌러 주세요.');
+      } else setMsg('이 작품은 새 탭에서 열려요.\n「새 탭으로 열기」를 눌러 주세요.');
       return;
     }
     setMsg('엔트리 엔진을 준비하는 중…\n(처음 한 번만 조금 걸려요)');
