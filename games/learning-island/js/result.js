@@ -6,6 +6,7 @@ import { answerText } from './bank.js';
 import { showCard } from './card.js';
 import { addStars, getStars, crackCookie, addCookie, cookieCount } from './progress.js';
 import { backToPlaza, fmt } from './hud.js';
+import { WINTER } from '../../entry-playground/js/winter.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
@@ -71,12 +72,12 @@ export function showResult(root, rec, bank) {
 
   const cookie = el('div', 'panel cookie');
   const paintCookie = () => {
-    cookie.replaceChildren(el('h2', '', `🥠 포춘쿠키 ${cookieCount(who)}개`));
+    cookie.replaceChildren(el('h2', '', `${WINTER ? '❄️ 눈송이 쿠키' : '🥠 포춘쿠키'} ${cookieCount(who)}개`));
     if (!cookieCount(who)) { cookie.append(el('p', 'muted', '다음 판을 끝내면 또 받아요')); return; }
     const b = el('button', 'btn cookie-btn', '톡! 깨 보기'); b.type = 'button';
     b.onclick = () => {
       const c = crackCookie(who, bank);
-      cookie.replaceChildren(el('h2', '', '🥠 포춘쿠키가 깨졌어요!'));
+      cookie.replaceChildren(el('h2', '', WINTER ? '❄️ 눈송이 쿠키가 깨졌어요!' : '🥠 포춘쿠키가 깨졌어요!'));
       const slip = el('div', 'slip');
       if (!c) slip.textContent = '쿠키가 없어요';
       else if (c.kind === 'bonus') {

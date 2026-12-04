@@ -179,3 +179,39 @@ button.me:hover { border-color: #6C5BD6; }
 .chip[aria-checked="true"] { border-color: #6C5BD6; background: #EFEBFF; font-weight: 700; box-shadow: 0 0 0 2px rgba(108,91,214,.2); }
 .chip .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
 @media (max-width: 640px) { .look-body { grid-template-columns: 1fr; } .look-canvas { max-width: 220px; justify-self: center; } }
+
+/* ❄ 겨울 시즌: 할 일 막대 · 별 · 지도 · 알림 */
+.wbar { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; gap: 8px; align-items: center; z-index: 3; pointer-events: none; }
+.wbar > * { pointer-events: auto; }
+.wtodo, .wmapbtn, .wstars { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; touch-action: manipulation; padding: 6px 16px; border: 3px solid #fff; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-family: "Jua", sans-serif; font-size: 18px; box-shadow: 0 4px 0 #C9DDF2, 0 6px 16px rgba(30,60,120,.18); }
+.wtodo { cursor: pointer; flex: 1; max-width: 360px; }
+.wtodo b { color: #2E8FD0; }
+.wtrack { flex: 1; min-width: 50px; height: 14px; border-radius: 7px; background: #E3EEF9; overflow: hidden; }
+.wtrack i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8FD0FF, #2E8FD0); border-radius: 7px; transition: width .4s; }
+.wstars { color: #A87A00; }
+.wmapbtn { margin-left: auto; cursor: pointer; background: #2E8FD0; color: #fff; box-shadow: 0 4px 0 #1E6A9E, 0 6px 16px rgba(30,60,120,.2); }
+.wtodo:focus-visible, .wmapbtn:focus-visible { outline: 3px solid #FFD34E; outline-offset: 2px; }
+.wtoast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); margin: 0; padding: 8px 22px; border-radius: 999px; background: #FFD34E; border: 3px solid #fff; color: #5A3D00; font-family: "Jua", sans-serif; font-size: clamp(16px, 2.4vw, 24px); box-shadow: 0 6px 0 rgba(0,0,0,.12); z-index: 4; pointer-events: none; max-width: calc(100% - 24px); text-align: center; }
+.wtoast.pop { animation: wpop .35s ease-out; }
+@keyframes wpop { from { transform: translateX(-50%) scale(.7); } to { transform: translateX(-50%) scale(1); } }
+.wdlg { --c: #2E8FD0; z-index: 60; }
+.wdlg .hall-box { width: min(720px, 100%); }
+.wlist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.wlist li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 16px; background: #F3F8FE; font-size: 18px; min-height: 56px; }
+.wlist li.ok { background: #E6F7EA; }
+.wlist li.lock { opacity: .6; }
+.wlist .wi { font-size: 26px; width: 36px; text-align: center; }
+.wlist .wn { flex: 1; font-family: "Jua", sans-serif; }
+.wlist .wst { color: var(--muted); font-size: 15px; }
+.wlist li.ok .wst { color: #2E8B4A; }
+.wlist .btn.small { min-height: 48px; font-size: 16px; padding: 4px 14px; }
+.wmap { display: block; width: min(520px, 100%); margin: 12px auto 0; font-family: "Jua", sans-serif; }
+.wpin { cursor: pointer; }
+.wpin:hover circle, .wpin:focus circle { stroke: #FFD34E; stroke-width: 0.8; }
+.wpin:focus { outline: none; }
+.wlbl { fill: #2E2A4B; }
+.wme { fill: #6C5BD6; }
+.chip.locked { opacity: .55; cursor: not-allowed; }
+@media (max-width: 560px) { .wtodo { font-size: 16px; padding: 4px 10px; min-width: 0; } .wstars, .wmapbtn { font-size: 16px; padding: 4px 10px; } }
+@media (prefers-reduced-motion: reduce) { .wtoast.pop { animation: none; } .wtrack i { transition: none; } }
+.chip[aria-pressed="true"] { border-color: #2E8FD0; background: #E3F2FD; font-weight: 700; }
