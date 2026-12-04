@@ -421,6 +421,17 @@ try {
   assert.match(await wd.textContent('#lobbyTitle'), /해솔초등학교/);
   assert.equal(await wd.isVisible('#loginForm'), true, '저장소가 있으면 아이디 로그인부터');
   assert.equal(await wd.isHidden('#enterBtn'), true);
+  // 선생님(관리자) 계정으로도 마곡랜드에 들어가 아이들과 함께 놀 수 있어요
+  {
+    const tw = await newPage();
+    await tw.goto(`${base}/world/?${q}`);
+    await tw.waitForSelector('#loginForm:not([hidden])');
+    await tw.fill('#wLoginId', 'kim'); await tw.fill('#wLoginPin', 'kim-pass-1');
+    await tw.click('#loginBtn');
+    await tw.waitForSelector('#stage:not([hidden])');
+    console.log('✔ 선생님 계정으로 월드 입장');
+    await tw.close();
+  }
   await wd.fill('#wLoginId', '01'); await wd.fill('#wLoginPin', '99999');
   await wd.click('#loginBtn');
   await wd.waitForSelector('#loginMsg:not([hidden])');

@@ -187,9 +187,20 @@ $('#loginForm').onsubmit = async (e) => {
   if (!id || !pin) { loginMsg('아이디와 비밀번호를 모두 넣어 주세요'); return; }
   const btn = $('#loginBtn'); btn.disabled = true; loginMsg('');
   try {
-    const { token } = await api.studentLogin(id, pin);
+    // 학생 계정이 아니면 선생님(관리자) 계정으로도 들어와요 — 아이들과 함께 놀기
+    let token = '', teacher = false;
+    try { ({ token } = await api.studentLogin(id, pin)); } catch (e1) {
+      try { await api.adminLogin(id, pin); teacher = true; } catch { throw e1; }
+    }
     $('#wLoginPin').value = '';
-    account = { id };
+    account = { id, teacher };
+    if (teacher) {
+      loadMe();
+      if (!loadJSON(prefKey(), null)) me.nick = '선생님';
+      enterWorld(false);
+      toast('👩‍🏫 선생님으로 들어왔어요. 아이들과 함께 놀아요!', 3500);
+      return;
+    }
     const fresh = !loadJSON(prefKey(), null);   // 이 기기에서 이 아이디로 처음
     loadMe();
     let mine = null;
