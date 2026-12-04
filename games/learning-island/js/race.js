@@ -65,7 +65,7 @@ const me = runners[0];
 const rankBox = $('#rank');
 function paintRank() {
   const list = [...runners].sort((a, b) => (a.done ? 0 : 1) - (b.done ? 0 : 1) || (a.done && b.done ? a.done - b.done : b.d - a.d));
-  rankBox.replaceChildren(...list.map((r, i) => { const d = document.createElement('div'); d.textContent = `${i + 1} ${r.me ? `나 (${r.id})` : r.id}`; if (r.me) d.className = 'me'; return d; }));
+  rankBox.replaceChildren(...list.map((r, i) => { const d = document.createElement('div'); d.textContent = `${i + 1} ${r.me ? `나 (${who.nick || r.id})` : r.id}`; if (r.me) d.className = 'me'; return d; }));
   return list.indexOf(me) + 1;
 }
 

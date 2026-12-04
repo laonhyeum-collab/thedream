@@ -22,11 +22,17 @@ $('#connect').onclick = async () => {
 $('#teacherKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#connect').click(); });
 
 // ---------- 걸린 작품 ----------
+$('#classNameSave').onclick = async () => {
+  $('#classNameSave').disabled = true; $('#classNameState').textContent = '저장하는 중…';
+  try { const r = await store.setClassName(teacherKey, $('#className').value); $('#className').value = r.className; $('#classNameState').textContent = r.className ? `✅ 「${r.className}」(으)로 저장했어요` : '✅ 반 이름을 지웠어요'; }
+  catch (e) { $('#classNameState').textContent = '저장하지 못했어요: ' + e.message; }
+  finally { $('#classNameSave').disabled = false; }
+};
 let festival = false;
 function paintFest() { $('#festBtn').textContent = festival ? '축제 무대 닫기' : '축제 무대 열기'; $('#festState').textContent = festival ? '🟢 지금 열려 있어요' : '닫혀 있어요'; }
 $('#festBtn').onclick = async () => { try { festival = !!(await store.setFestival(teacherKey, !festival)).festival; paintFest(); } catch (e) { alert(e.message); } };
 async function refresh() {
-  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
+  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); $('#className').value = r.className; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
   const tb = $('#current tbody'); tb.replaceChildren();
   if (!current.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 걸린 작품이 없어요</td>'; tb.append(tr); }
   for (const w of current) {
@@ -151,7 +157,7 @@ async function paintLink() {
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink(cfg)); $('#copy').textContent = '복사했어요'; } catch { /* 직접 복사 */ } };
 
 // ---------- 아이들 계정 ----------
-function accRow(text) { const tb = $('#accTable tbody'); tb.replaceChildren(); const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 5; c.className = 'muted'; c.textContent = text; tr.append(c); tb.append(tr); }
+function accRow(text) { const tb = $('#accTable tbody'); tb.replaceChildren(); const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 6; c.className = 'muted'; c.textContent = text; tr.append(c); tb.append(tr); }
 // made: 방금 만든 계정 — 저장소가 목록을 늦게 돌려줘도 표에 바로 보여요
 async function paintAccounts(made = []) {
   accRow('계정 목록을 불러오는 중…');
@@ -174,7 +180,7 @@ async function paintAccounts(made = []) {
     const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '삭제' });
     re.onclick = async () => { if (!confirm(`${a.loginId}의 비밀번호를 새로 만들까요?`)) return; try { await store.resetPin(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
     del.onclick = async () => { if (!confirm(`${a.loginId} 계정을 지울까요?`)) return; try { await store.removeAccount(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
-    tr.append(td(a.loginId), td(pin), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
+    tr.append(td(a.loginId), td(pin), td(a.nick || '—'), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
     tb.append(tr);
   }
 }

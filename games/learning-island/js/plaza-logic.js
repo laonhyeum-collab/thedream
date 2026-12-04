@@ -18,4 +18,4 @@ export function boardLines(bank) {
   };
 }
 // 시상대: 게이트마다 1~3등(같은 반, 오늘)
-export const top3 = (list) => list.slice(0, 3).map((r, i) => ({ medal: ['🥇', '🥈', '🥉'][i], id: r.id, right: r.right, total: r.total }));
+export const top3 = (list) => list.slice(0, 3).map((r, i) => ({ medal: ['🥇', '🥈', '🥉'][i], id: r.id, name: r.name || r.id, right: r.right, total: r.total }));

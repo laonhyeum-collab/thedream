@@ -47,9 +47,9 @@ export function showResult(root, rec, bank) {
   root.replaceChildren(); root.hidden = false;
   const wrap = el('div', 'result');
   wrap.append(el('div', 'rtitle', `🏆 ${rec.gate} 결과`));
-  const cv = el('canvas', 'podium'); cv.setAttribute('aria-label', '시상대: ' + rec.podium.slice(0, 3).map((r, i) => `${i + 1}등 ${r.id}`).join(', '));
+  const cv = el('canvas', 'podium'); cv.setAttribute('aria-label', '시상대: ' + rec.podium.slice(0, 3).map((r, i) => `${i + 1}등 ${r.name || r.id}`).join(', '));
   const names = el('div', 'pnames');
-  [1, 0, 2].forEach((i) => { const r = rec.podium[i]; names.append(el('span', '', r ? `${i + 1}등 ${r.id}` : '')); });
+  [1, 0, 2].forEach((i) => { const r = rec.podium[i]; names.append(el('span', '', r ? `${i + 1}등 ${r.name || r.id}` : '')); });
   const left = el('div', 'rleft'); left.append(cv, names);
   const side = el('div', 'rside');
   const me = el('div', 'panel');
