@@ -216,6 +216,7 @@ try {
   step('학생: 🔧 내 앱 고치기 — 예시 칩 · 그대로 둘 것 · 한 가지만 · 개인정보 막기 · 고친 기록');
   await st.click('#fixExamples >> text=너무 빨라서 어려워요');
   assert.equal(await st.inputValue('#fixWant'), '처음에는 천천히 움직이고 조금씩 빨라져요', '예시 칩이 두 칸을 채움');
+  await st.click('.fix-keep-box summary');
   await st.click('#fixKeep >> text=주인공');
   assert.match(await st.textContent('#fixSentence'), /지금은 「너무 빨라서 어려워요」인데, 「처음에는 천천히 움직이고 조금씩 빨라져요」처럼 되면 좋겠어\. 주인공, 그리고 나머지는 그대로 둬\./);
   assert.match(await st.textContent('#fixPrompt'), /그대로 둘 것: 주인공, 그 밖의/);
@@ -230,6 +231,11 @@ try {
   assert.equal((await st.textContent('#fixHint')).trim(), '');
   await st.click('[data-copy="fix"]');
   await st.waitForSelector('#fixLog li');
+  // ③ 고치기 칸 안에서 새 코드 붙여 넣기 → 바로 실행 (그림은 그대로)
+  await st.fill('#fixCode', fruit);
+  await st.click('#fixPaste');
+  await frame.locator('#basket img').waitFor({ state: 'attached' });
+  assert.equal(await st.inputValue('#fixCode'), '', '붙여 넣고 실행하면 칸을 비움');
   await st.click('#fixGood');
   assert.match(await st.textContent('#fixLog'), /✅ 폭탄이 너무 많아요/);
   assert.equal(await st.inputValue('#fixProblem'), '', '고쳐졌으면 칸을 비워 다음 한 가지를 준비');

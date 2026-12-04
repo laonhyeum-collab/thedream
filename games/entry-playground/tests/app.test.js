@@ -130,7 +130,7 @@ test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임�
   assert.ok(Number.isInteger(toNet(p).x) && toNet(p).x > 0 && toNet(p).y > 0);
   const c = boothCounts([{ booth: 1 }, { booth: 3 }, { booth: 9 }, { booth: 0 }], 2);
   assert.deepEqual(c, { 1: 1, 2: 1, 3: 1, 9: 1 });
-  assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { gallery: 3 });
+  assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { entry: 3 });
   assert.equal(heading(0, 0, 1.5), 1.5); assert.ok(Math.abs(heading(1, 0) - Math.PI / 2) < 1e-9);
 });
 
@@ -154,4 +154,20 @@ test('반 연결: 이 기기에 예전 값이 남아 있어도 우리 반 공용
   assert.deepEqual(loadConfig(''), { endpoint: CLASS_CONFIG.endpoint, classCode: CLASS_CONFIG.classCode });
   assert.equal(loadConfig('?api=https://x.test/exec&class=c9').classCode, 'c9', '주소에 붙인 값은 그대로 먼저');
   delete globalThis.localStorage;
+});
+
+test('이 게임 하는 법: 블록에서 키·클릭·질문을 찾아요', async () => {
+  const { howToPlay, keyName } = await import('../js/howto.js');
+  const blk = (type, params = []) => ({ type, params, statements: [] });
+  const proj = { objects: [
+    { name: '고양이', script: JSON.stringify([[blk('when_some_key_pressed', [null, '37']), blk('move_direction', [10])], [blk('when_some_key_pressed', [null, '39'])], [blk('when_some_key_pressed', [null, '32'])]]) },
+    { name: '사과', script: [[blk('when_object_click', [null]), blk('ask_and_wait', [blk('text', ['몇 개?']), null])]] },
+    { name: '공', script: [[blk('when_run_button_click', [null]), blk('repeat_inf', [null, null]), blk('_if', [blk('is_press_some_key', ['65'])])]] },
+  ] };
+  const t = howToPlay(proj).map((l) => l.text);
+  assert.deepEqual(t, ['⬅️ ➡️ 키로 움직여요', '「스페이스」 「A」 키를 눌러요', '「사과」를 눌러 봐요', '질문이 나오면 답을 쓰고 엔터를 눌러요']);
+  assert.equal(keyName('13'), '엔터');
+  assert.deepEqual(howToPlay({ objects: [{ name: 'x', script: [[blk('when_run_button_click')]] }] }).map((l) => l.text), ['시작을 누르고 지켜봐요']);
+  assert.deepEqual(howToPlay({ objects: [{ name: 'x', script: [[blk('locate', ['mouse'])]] }] }).map((l) => l.text), ['마우스를 움직여요']);
+  assert.deepEqual(howToPlay(null).length, 1);
 });

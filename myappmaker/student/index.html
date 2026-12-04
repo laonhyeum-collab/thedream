@@ -188,6 +188,41 @@
           <iframe id="appFrame" class="app-frame" title="내 앱 실행 화면"></iframe>
         </div>
       </div>
+      <div class="card fix-card" id="fixCard">
+        <h3>🔧 내 앱 고치기 <span class="muted small">— 실행해 보고 이상한 곳을 한 가지씩</span></h3>
+        <p class="small fix-rule">💡 <b>한 번에 한 가지만</b> 고쳐요. <b>진짜 이름·학교·전화번호</b>는 쓰지 않아요.</p>
+        <div id="fixFromTeacher"></div>
+        <div class="fix-step"><span class="fix-num">1</span><div class="grow">
+          <p class="fix-q">무엇이 이상해요? <span class="muted small">눌러서 고르거나 직접 써요</span></p>
+          <div id="fixExamples" class="chips"></div>
+          <label class="field"><span>지금은</span><input id="fixProblem" type="text" maxlength="80" placeholder="예) 시작 버튼을 눌러도 게임이 안 움직여요"></label>
+          <label class="field"><span>이렇게 되면 좋겠어요</span><input id="fixWant" type="text" maxlength="80" placeholder="예) 버튼을 누르면 바로 과일이 떨어지면 좋겠어요"></label>
+          <details class="fix-keep-box">
+            <summary class="small">🔒 바뀌면 안 되는 것 고르기 <span class="muted">(안 골라도 돼요 — 나머지는 그대로 둬요)</span></summary>
+            <div id="fixKeep" class="chips"></div>
+          </details>
+          <p id="fixSentence" class="fix-sentence"></p>
+          <div id="fixHint" class="small"></div>
+          <details>
+            <summary class="small">AI에게 보낼 프롬프트 전체 보기</summary>
+            <pre id="fixPrompt" class="prompt small"></pre>
+          </details>
+        </div></div>
+        <div class="fix-step"><span class="fix-num">2</span><div class="grow">
+          <p class="fix-q">복사해서 앱을 만든 AI 대화창에 붙여 넣어요</p>
+          <div class="row"><button class="primary big" data-copy="fix">📋 고쳐 줘 프롬프트 복사</button></div>
+        </div></div>
+        <div class="fix-step"><span class="fix-num">3</span><div class="grow">
+          <p class="fix-q">AI가 준 <b>새 코드</b>를 여기에 붙여 넣어요 <span class="muted small">(붙여 넣으면 바로 실행돼요 · 내 그림은 그대로)</span></p>
+          <textarea id="fixCode" class="code fix-code" spellcheck="false" placeholder="여기를 누르고 Ctrl+V (태블릿은 꾹 눌러 붙여넣기)"></textarea>
+          <div class="row"><button id="fixPaste" type="button" class="primary">📥 복사한 코드 붙여 넣고 실행</button></div>
+        </div></div>
+        <div class="fix-step"><span class="fix-num">4</span><div class="grow">
+          <p class="fix-q">위 실행 화면에서 해 보고 골라요</p>
+          <div class="row"><button id="fixGood" type="button" class="chip">✅ 고쳐졌어요</button><button id="fixAgain" type="button" class="chip">🔁 아직이에요 · 다시 고칠래요</button></div>
+        </div></div>
+        <div id="fixLog" class="small"></div>
+      </div>
       <div class="card" id="pictures">
         <div class="row"><h3 class="grow">🖼️ 내 그림 넣기 <span class="muted small">(선택)</span></h3></div>
         <ol class="pic-steps small">
@@ -203,31 +238,6 @@
       <div class="card">
         <h3>③ 테스트 체크리스트</h3>
         <div id="testChecks" class="chips"></div>
-      </div>
-      <div class="card fix-card" id="fixCard">
-        <h3>🔧 내 앱 고치기 <span class="muted small">(고쳐 줘 프롬프트)</span></h3>
-        <p class="small fix-rule">💡 <b>한 번에 한 가지만</b> 고쳐요. 고치고 → 실행해 보고 → 또 고쳐요. <b>진짜 이름·학교·전화번호</b>는 쓰지 않아요.</p>
-        <div id="fixFromTeacher"></div>
-        <p class="small muted">자주 고치는 것 (누르면 채워져요)</p>
-        <div id="fixExamples" class="chips"></div>
-        <label class="field"><span>① 지금은 어떤가요? <small class="muted">(문제 한 가지)</small></span><input id="fixProblem" type="text" maxlength="80" placeholder="예) 시작 버튼을 눌러도 게임이 안 움직여요"></label>
-        <label class="field"><span>② 어떻게 되면 좋겠어요?</span><input id="fixWant" type="text" maxlength="80" placeholder="예) 버튼을 누르면 바로 과일이 떨어지면 좋겠어요"></label>
-        <p class="small"><b>③ 그대로 둘 것</b> <span class="muted">(바뀌면 안 되는 것을 골라요)</span></p>
-        <div id="fixKeep" class="chips"></div>
-        <p id="fixSentence" class="fix-sentence"></p>
-        <div id="fixHint" class="small"></div>
-        <details>
-          <summary class="small">AI에게 보낼 프롬프트 전체 보기</summary>
-          <pre id="fixPrompt" class="prompt small"></pre>
-        </details>
-        <div class="row"><button class="primary" data-copy="fix">📋 고쳐 줘 프롬프트 복사</button></div>
-        <ol class="small fix-steps">
-          <li>복사한 프롬프트를 앱을 만든 AI 대화창에 붙여 넣어요.</li>
-          <li>AI가 준 <b>새 코드 전체</b>를 위 「AI가 준 코드 붙여 넣기」 칸에 붙여 넣고 <b>▶ 실행해 보기</b> (내 그림은 그대로 남아요).</li>
-          <li>잘 고쳐졌는지 직접 해 보고 아래에서 골라요.</li>
-        </ol>
-        <div class="row"><button id="fixGood" type="button" class="chip">✅ 고쳐졌어요</button><button id="fixAgain" type="button" class="chip">🔁 아직이에요 · 다시 고칠래요</button></div>
-        <div id="fixLog" class="small"></div>
       </div>
       <div class="row nav-buttons"><button class="ghost" data-go="prompts">◀ 프롬프트</button><span class="grow"></span><button class="primary" data-go="submit">5. 입점 신청 ▶</button></div>
     </section>
