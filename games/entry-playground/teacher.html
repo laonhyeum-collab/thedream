@@ -19,9 +19,9 @@
         <h2>🔒 선생님 확인</h2>
         <p class="muted small">Apps Script 저장소 주소·반 코드·선생님 열쇠(Code.gs 의 TEACHER_KEY)가 맞아야 작품을 올리고 고칠 수 있어요. 한 번 맞히면 이 창을 닫을 때까지 다시 묻지 않아요.</p>
         <div class="row">
-          <label>저장소 주소 (…/exec)<input type="url" id="endpoint" placeholder="https://script.google.com/macros/s/…/exec" /></label>
-          <label>반 코드<input type="text" id="classCode" placeholder="예: entry5-2" /></label>
-          <label>선생님 열쇠<input type="password" id="teacherKey" autocomplete="off" placeholder="Code.gs 의 TEACHER_KEY" /></label>
+          <label>저장소 주소 (…/exec)<input type="url" id="endpoint" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" /></label>
+          <label>반 코드<input type="text" id="classCode" autocomplete="off" placeholder="예: entry5-2" /></label>
+          <label>선생님 열쇠<input type="password" id="teacherKey" autocomplete="new-password" placeholder="Code.gs 의 TEACHER_KEY" /></label>
           <button type="button" class="btn" id="connect">열기</button>
         </div>
         <p id="connState" class="small" role="status"></p>
