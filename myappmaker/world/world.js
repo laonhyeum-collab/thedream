@@ -57,7 +57,7 @@ async function loadServer() {
   state.source = 'server';
   state.items = r.items;
   state.settings = cleanWorldSettings(r.settings);
-  state.teacherApp = r.teacherApp ? { title: r.teacherApp.title, server: true } : null;
+  state.teacherApp = r.teacherApp ? (r.teacherApp.url ? { title: r.teacherApp.title, url: r.teacherApp.url } : { title: r.teacherApp.title, server: true }) : null;
   const want = (r.assets || []).filter((k) => WORLD_ASSET_KEYS.includes(k) && !state.assets[k]);
   await Promise.all(want.map(async (k) => { try { state.assets[k] = await loadImg((await api.asset(k)).data); } catch { /* 그림 없이 */ } }));
   await Promise.all(r.items.filter((it) => it.hasBooth && !state.boothImgs.has(it.id)).map(async (it) => {
