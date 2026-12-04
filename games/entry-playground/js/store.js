@@ -72,6 +72,8 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async me() { return call({ action: 'me' }); },
     async info() { return call({ action: 'ping' }); },
     async setClassName(teacherKey, name) { return call({ action: 'setClassName', teacherKey, name }); },
+    async saveThumb(id, data) { return call({ action: 'saveThumb', id, data }); },
+    async teacherThumb(teacherKey, id, data) { return call({ action: 'teacherThumb', teacherKey, id, data }); },
     async saveNick(nick) { return call({ action: 'saveNick', nick }); },
     async saveLook(look) { return call({ action: 'saveLook', look }); },
     async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '' }; },
@@ -133,7 +135,7 @@ export function localStore() {
     mode: 'local',
     async works() {
       const l = likes();
-      const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0 })).sort((a, b) => a.no - b.no);
+      const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0, thumb: w.thumb || '' })).sort((a, b) => a.no - b.no);
       return { works, top: works.filter((w) => w.today).slice(0, 3), festival: true };
     },
     async work(id) {
@@ -161,6 +163,8 @@ export function localStore() {
       return {};
     },
     async remove(_k, id) { await tx('readwrite', (st) => st.delete(id)); return {}; },
+    async saveThumb(id, data) { const w = await tx('readonly', (st) => req(st.get(id))); if (w) { w.thumb = data; await tx('readwrite', (st) => st.put(w)); } return { saved: !!w }; },
+    async teacherThumb(_k, id, data) { return this.saveThumb(id, data); },
   };
 }
 

@@ -171,3 +171,32 @@ test('이 게임 하는 법: 블록에서 키·클릭·질문을 찾아요', asy
   assert.deepEqual(howToPlay({ objects: [{ name: 'x', script: [[blk('locate', ['mouse'])]] }] }).map((l) => l.text), ['마우스를 움직여요']);
   assert.deepEqual(howToPlay(null).length, 1);
 });
+
+test('이 게임 하는 법: 닿으면 오르고 내리는 값·끝나는 조건도 블록에서 찾아요', async () => {
+  const { howToPlay } = await import('../js/howto.js');
+  const blk = (type, params = [], statements = []) => ({ type, params, statements });
+  const n = (v) => blk('text', [String(v)]);
+  const proj = {
+    variables: [{ id: 'hp', name: '체력' }, { id: 'sc', name: '점수' }],
+    objects: [
+      { id: 'me', name: '팡팡이', script: [[blk('when_run_button_click'), blk('repeat_inf', [null], [[
+        blk('_if', [blk('is_press_some_key', ['37'])]), blk('_if', [blk('is_press_some_key', ['39'])]),
+        blk('_if', [blk('reach_something', [null, 'wall_left', null])], [[blk('change_variable', ['hp', n(-3), null])]]),
+        blk('_if', [blk('boolean_basic_operator', [blk('get_variable', ['hp']), 'LESS_OR_EQUAL', blk('number', ['0'])])], [[blk('start_scene', ['end'])]]),
+      ]])]] },
+      { id: 'f1', name: '[묶음] 복어', script: [[blk('when_run_button_click'), blk('_if', [blk('reach_something', [null, 'me', null])], [[blk('change_variable', ['sc', n(10), null])]])]] },
+      { id: 'f2', name: '오징어', script: [[blk('when_run_button_click'), blk('_if', [blk('reach_something', [null, 'me', null])], [[blk('message_cast', ['m1', null])]])]] },
+      { id: 'sh', name: '상어(2)', script: [[blk('when_run_button_click'), blk('_if', [blk('reach_something', [null, 'me', null])], [[blk('change_variable', ['hp', n(-10), null])]])]] },
+      { id: 'board', name: '점수판', script: [[blk('when_message_cast', [null, 'm1']), blk('change_variable', ['sc', n(10), null])]] },
+    ],
+  };
+  assert.deepEqual(howToPlay(proj).map((l) => l.text), [
+    '⬅️ ➡️ 키로 움직여요',
+    '「복어」 「오징어」에 닿으면 점수 +10',
+    '「상어」에 닿으면 체력 −10',
+    '「왼쪽 벽」에 닿으면 체력 −3',
+    '「체력」이 0 이하가 되면 게임이 끝나요',
+  ]);
+  proj.objects[0].script[0][1].statements[0].pop();
+  assert.equal(howToPlay(proj).at(-1).text, '끝이 없는 게임이에요. 그만하려면 「멈추기」를 눌러요');
+});

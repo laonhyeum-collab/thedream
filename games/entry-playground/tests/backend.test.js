@@ -81,6 +81,15 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ ...k1, action: 'me' }).look, 'blue:ldbac');
   assert.equal(call({ ...k1, action: 'saveLook', look: '<script>' }).ok, false);
   assert.equal(call({ action: 'saveLook', look: 'blue:ldbac' }).ok, false, '로그인 없이는 못 바꿈');
+  // 🖼 카드 그림(시작 화면): 처음 한 번만 아이가, 선생님은 언제든, 작품을 바꾸거나 내리면 지워져요
+  const wid = call({ ...k1, action: 'works' }).works[0].id;
+  const pic = 'data:image/jpeg;base64,AAAA';
+  assert.equal(call({ ...k1, action: 'saveThumb', id: wid, data: 'data:image/png;base64,AA' }).ok, false);
+  assert.equal(call({ ...k1, action: 'saveThumb', id: wid, data: pic }).saved, true);
+  assert.equal(call({ ...k1, action: 'saveThumb', id: wid, data: pic + 'BBBB' }).saved, false, '이미 있으면 아이는 못 바꿈');
+  assert.equal(call({ ...k1, action: 'works' }).works[0].thumb, pic);
+  assert.equal(call({ action: 'teacherThumb', teacherKey: 't1', id: wid, data: pic + 'BBBB' }).saved, true);
+  assert.equal(call({ action: 'saveThumb', id: wid, data: pic }).ok, false, '로그인 없이는 못 바꿈');
   // 🏷 별명도 아이 계정에 저장, 반에서 겹치면 안 돼요, 비우면 아이디로
   const k2 = kid('02');
   assert.equal(call({ ...k1, action: 'saveNick', nick: ' 별빛  토끼 ' }).nick, '별빛 토끼');

@@ -87,5 +87,15 @@ export async function play(box, bytes, onStep) {
   return opened;
 }
 
+// 지금 무대(시작 화면)를 카드용 작은 그림(JPEG data URL, 8KB 안쪽)으로
+export function snapshot(w = 192, h = 108) {
+  const src = document.getElementById('entryCanvas');
+  if (!src || !src.width) return '';
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  try { g.drawImage(src, 0, 0, w, h); } catch { return ''; }
+  for (const q of [0.62, 0.5, 0.38, 0.28]) { let u = ''; try { u = c.toDataURL('image/jpeg', q); } catch { return ''; } if (u.length <= 8400) return u; }
+  return '';
+}
 export function start() { const E = window.Entry; if (E && E.engine && E.engine.state !== 'run') E.engine.toggleRun(); }
 export const engineState = () => (window.Entry && window.Entry.engine ? window.Entry.engine.state : 'none');

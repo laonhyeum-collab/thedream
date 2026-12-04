@@ -294,7 +294,7 @@ function paintPlace() {
     : p.kind === 'gallery' ? '곧 열려요. 엔트리 작품은 🎮 엔트리 놀이관에서 해요!'
     : (list.length ? `우리 반 엔트리 작품 ${list.length}개 · 액자를 누르면 게임이 열려요` : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 여기에 걸려요');
   list.forEach(({ n, w }, i) => box.append(card({
-    color: ENTRY.css, art: '🎮', title: w.title, medal: p.kind === 'popular' && i < 3 ? ['🥇', '🥈', '🥉'][i] : '',
+    color: ENTRY.css, art: '🎮', img: w.thumb || '', title: w.title, medal: p.kind === 'popular' && i < 3 ? ['🥇', '🥈', '🥉'][i] : '',
     meta: `${n}번 · 👍 ${w.likes || 0}${counts[n] ? ` · 🟢 ${counts[n]}명` : ''}`, label: `${n}번 ${w.title} 하기`, onClick: () => openRoom(n),
   })));
 }
@@ -363,6 +363,12 @@ async function openRoom(n) {
     if (info.missing) notice(`이 작품의 그림·소리 ${info.missing}개를 찾지 못했어요. 선생님께 알려 주세요.`);
     if (info.risky.length) notice(`이 작품에는 ${info.risky.join('·')}이 있어 일부가 안 움직일 수 있어요.`);
     showHowto(howToPlay(info.project), '▶ 시작');
+    // 카드에 시작 화면이 없으면 지금 찍어 두기(처음 연 한 사람만)
+    if (!w.thumb && store.saveThumb) setTimeout(() => {
+      if (seq !== openSeq || player.engineState() === 'run') return;
+      const shot = player.snapshot(); if (!shot) return;
+      store.saveThumb(w.id, shot).then(() => { w.thumb = shot; if (state.place) paintPlace(); }).catch(() => {});
+    }, 1200);
   } catch (e) {
     if (seq === openSeq) setMsg('작품을 열지 못했어요.\n' + e.message);
   }
