@@ -6,6 +6,7 @@ import { APPS, PLACE_APPS, appUrl, appThumb } from './apps.js';
 import { LOOK_OPTS, loadLook, saveLook, encodeLook, decodeLook } from './look.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
+import { howToPlay } from './howto.js';
 
 const $ = (s) => document.querySelector(s);
 const cfg = loadConfig();
@@ -282,6 +283,13 @@ $('#hallExit').onclick = closePlace;
 
 // ---------- 작품 안 ----------
 const room = $('#room'), stageBox = $('#stage'), msg = $('#stageMsg');
+// 「🎮 이 게임 하는 법」 상자 — 작품을 열면 먼저 떠요. 시작을 누르면 닫혀요.
+function showHowto(lines, goText) {
+  const ul = $('#howtoList'); ul.replaceChildren();
+  for (const l of lines) { const li = document.createElement('li'); const i = document.createElement('span'); i.textContent = l.icon; i.setAttribute('aria-hidden', 'true'); li.append(i, l.text); ul.append(li); }
+  $('#howtoGo').textContent = goText; $('#howto').hidden = false; $('#howtoGo').focus();
+}
+const hideHowto = () => { $('#howto').hidden = true; };
 function setMsg(t) { msg.textContent = t || ''; msg.hidden = !t; }
 let openSeq = 0;
 function showWorkBtns(on) { for (const id of ['#btnStart', '#btnStop', '#btnLike', '#roomCount']) $(id).hidden = !on; $('#roomNote').hidden = !on; }
@@ -291,6 +299,7 @@ function openApp(a) {
   state.room = { id: 'app:' + a.id, title: a.name, app: true }; state.myBooth = 0; keys.clear(); target = null;
   $('#roomNo').textContent = a.icon; $('#roomTitle').textContent = a.name; showWorkBtns(false);
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
+  hideHowto();
   const url = appUrl(a);
   const f = document.createElement('iframe'); f.src = url; f.title = a.name; f.allow = 'camera; microphone; autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', '');
   stageBox.append(f); setMsg('');
@@ -307,6 +316,7 @@ async function openRoom(n) {
   const likeBtn = $('#btnLike'); likeBtn.classList.toggle('done', liked.has(w.id)); likeBtn.textContent = liked.has(w.id) ? '👍 눌렀어요' : '👍 재미있어요';
   $('#btnOpen').hidden = true; $('#btnStart').disabled = true; $('#btnStop').disabled = true;
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
+  hideHowto();
   room.hidden = false;
   setMsg('작품을 불러오는 중…');
   syncPresence();
@@ -320,6 +330,7 @@ async function openRoom(n) {
       if (l && l.embed) {
         const f = document.createElement('iframe'); f.src = l.embed; f.title = w.title; f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen', '');
         stageBox.append(f); setMsg('');
+        showHowto([{ icon: '📖', text: '작품 안의 설명을 읽고 시작해요' }], '알겠어요');
       } else setMsg('이 작품은 새 탭에서 열려요.\n「새 탭으로 열기」를 눌러 주세요.');
       return;
     }
@@ -330,7 +341,7 @@ async function openRoom(n) {
     $('#btnStart').disabled = false; $('#btnStop').disabled = false;
     if (info.missing) notice(`이 작품의 그림·소리 ${info.missing}개를 찾지 못했어요. 선생님께 알려 주세요.`);
     if (info.risky.length) notice(`이 작품에는 ${info.risky.join('·')}이 있어 일부가 안 움직일 수 있어요.`);
-    $('#btnStart').focus();
+    showHowto(howToPlay(info.project), '▶ 시작');
   } catch (e) {
     if (seq === openSeq) setMsg('작품을 열지 못했어요.\n' + e.message);
   }
@@ -341,7 +352,7 @@ function paintRoomCount() {
   $('#roomCount').textContent = `🟢 ${c}명 노는 중`;
 }
 function closeRoom() {
-  openSeq++;
+  openSeq++; hideHowto();
   player.stop();
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   room.hidden = true; state.room = null; state.myBooth = 0;
@@ -351,7 +362,8 @@ function closeRoom() {
 $('#btnExit').onclick = closeRoom;
 // 배움섬 게이트 앱이 「광장으로」를 누르면 창을 닫아요(같은 사이트에서 온 알림만)
 addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'island-close' && state.room && state.room.app) closeRoom(); });
-$('#btnStart').onclick = () => { player.start(); const c = stageBox.querySelector('canvas'); if (c) { c.tabIndex = 0; c.focus(); } };
+$('#howtoGo').onclick = () => { hideHowto(); if (state.room && !state.room.app && !$('#btnStart').disabled && $('#howtoGo').textContent.includes('시작')) $('#btnStart').click(); };
+$('#btnStart').onclick = () => { hideHowto(); player.start(); const c = stageBox.querySelector('canvas'); if (c) { c.tabIndex = 0; c.focus(); } };
 $('#btnStop').onclick = () => player.stop();
 $('#btnLike').onclick = async () => {
   const w = state.room; if (!w) return;
