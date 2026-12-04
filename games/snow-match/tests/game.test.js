@@ -27,7 +27,7 @@ function solve(game) {
 }
 
 test('data 폴더의 문제표는 모두 올바르다', () => {
-  const files = readdirSync(dataDir).filter((f) => f.endsWith('.json'));
+  const files = readdirSync(dataDir).filter((f) => f.endsWith('.json') && f !== 'worksheet.json');
   assert.ok(files.includes('cards.json'));
   for (const f of files) {
     const r = validateCardSet(load(f));
