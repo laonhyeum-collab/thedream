@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보물 탐험 · 배움섬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="보물 탐험 섬"></canvas>
+<div class="top" id="top"></div>
+<div class="hint" id="hint" aria-live="polite"></div>
+<button type="button" class="btn out nextbtn" id="next">➡ 다음 상자로</button>
+<div class="toast" id="toast" hidden aria-live="assertive"></div>
+<div class="cardbox" id="cardBox" hidden></div>
+<div class="intro" id="intro" style="--g:#5DBB63">
+  <div class="panel">
+    <h1>🗺 보물 탐험</h1>
+    <p>섬 곳곳의 상자 6개를 열어요(상자 = 문제).<br>다 열면 가운데에 큰 보물이 나타나요!</p>
+    <button type="button" class="btn go" id="introGo" disabled>탐험 시작!</button>
+    <p class="who" id="who"></p>
+  </div>
+</div>
+<div class="resultbox" id="result" hidden></div>
+<script type="module" src="js/treasure.js"></script>
+</body>
+</html>

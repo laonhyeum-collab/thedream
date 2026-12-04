@@ -11,7 +11,7 @@ const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 21474
 const fixed = (v) => () => v; // 0.1 → 탭할 신호, 0.9 → 참을 신호
 
 test('data 폴더의 낱말 파일은 모두 올바르고, 묶음 안에 yes·no가 겹치지 않는다', () => {
-  const files = readdirSync(dataDir).filter((f) => f.endsWith('.json'));
+  const files = readdirSync(dataDir).filter((f) => f.endsWith('.json') && f !== 'worksheet.json');
   assert.ok(files.length >= 1);
   for (const f of files) {
     const r = validateWordFile(load(f));

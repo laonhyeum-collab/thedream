@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광장 · 배움섬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="plaza">
+<main class="plaza-wrap">
+  <nav class="plaza-tabs" aria-label="광장">
+    <button type="button" data-show="board">📋 오늘의 수업</button>
+    <button type="button" data-show="podium">🏆 오늘의 시상대</button>
+    <button type="button" data-show="cookie">🥠 포춘쿠키 가게</button>
+    <button type="button" class="btn go" id="home">🏝 광장으로</button>
+  </nav>
+  <section class="panel" id="view" aria-live="polite"></section>
+</main>
+<script type="module" src="js/plaza.js"></script>
+</body>
+</html>

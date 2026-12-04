@@ -15,7 +15,7 @@ const lv = (map) => validateLevelSet({ levels: [{ map }] }).set.levels[0];
 /* ---------- 단계표(JSON) ---------- */
 
 test('data/ 안의 모든 단계표가 올바르고, 단계마다 풀 수 있다', () => {
-  const files = readdirSync(dataDir).filter((f) => f.endsWith('.json'));
+  const files = readdirSync(dataDir).filter((f) => f.endsWith('.json') && f !== 'worksheet.json');
   assert.ok(files.includes('levels.json'));
   for (const f of files) {
     const r = validateLevelSet(load(f));

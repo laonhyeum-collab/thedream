@@ -10,7 +10,7 @@ export const LOOK_OPTS = {
   ],
   style: [{ ko: '짧은 머리' }, { ko: '양쪽 묶음' }, { ko: '긴 머리' }, { ko: '뾰족 머리' }],
   skin: [{ ko: '밝게', hex: 0xFFE0C9 }, { ko: '보통', hex: 0xF2C29B }, { ko: '진하게', hex: 0xC98E64 }],
-  hat: [{ ko: '없음' }, { ko: '야구 모자' }, { ko: '헤드폰' }, { ko: '리본' }, { ko: '왕관' }],
+  hat: [{ ko: '탐험 모자' }, { ko: '야구 모자' }, { ko: '헤드폰' }, { ko: '리본' }, { ko: '왕관' }],
 };
 const PARTS = ['hair', 'style', 'skin', 'hat'];
 const A = 'abcdefghij';

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지식 레이스 · 배움섬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="지식 레이스 트랙"></canvas>
+<div class="top" id="top"></div>
+<div class="rank" id="rank" aria-live="polite"></div>
+<div class="toast" id="toast" hidden aria-live="assertive"></div>
+<div class="cardbox" id="cardBox" hidden></div>
+<div class="intro" id="intro" style="--g:#FF7A6B">
+  <div class="panel">
+    <h1>🏁 지식 레이스</h1>
+    <p>문제 10개를 풀며 결승까지 달려요.<br>맞히면 ⚡부스트, 틀리면 💦미끄러져요!</p>
+    <button type="button" class="btn go" id="introGo" disabled>출발 준비 완료!</button>
+    <p class="who" id="who"></p>
+  </div>
+</div>
+<div class="resultbox" id="result" hidden></div>
+<script type="module" src="js/race.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "learning-island",
+  "private": true,
+  "type": "module",
+  "description": "배움섬: 수업 후 활동앱(지식 레이스·보물 탐험·공통 문제 카드·시상대·별)",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

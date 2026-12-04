@@ -64,6 +64,12 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.deepEqual(w.works.map((x) => [x.no, x.title]), [[1, '미로'], [2, '피하기2']]);
   assert.ok(call({ action: 'remove', teacherKey: 't1', id: w.works[0].id }).ok);
   assert.equal(call({ ...k1, action: 'works' }).works.length, 1);
+  // 🎪 축제 무대: 처음엔 닫힘 → 선생님 열쇠로만 열고 닫기
+  assert.equal(call({ ...k1, action: 'works' }).festival, false);
+  assert.equal(call({ action: 'setFestival', teacherKey: 'nope', on: true }).ok, false);
+  assert.equal(call({ action: 'setFestival', teacherKey: 't1', on: true }).festival, true);
+  assert.equal(call({ ...k1, action: 'works' }).festival, true);
+  assert.equal(call({ action: 'setFestival', teacherKey: 't1', on: false }).festival, false);
 });
 
 test('👍는 아이 한 명당 한 번(창을 여러 개 열어도), 오늘 인기 3개', () => {

@@ -2,7 +2,7 @@
 import { loadConfig, openStore, withExamples, loadAuth, saveAuth, MAX_BOOTHS } from './store.js';
 import { makeNick, cleanMe, COLORS } from './animals.js';
 import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, heading, toNet, fromNet, boothCounts, placeCounts } from './world.js';
-import { APPS, appUrl, appThumb } from './apps.js';
+import { APPS, PLACE_APPS, appUrl, appThumb } from './apps.js';
 import { LOOK_OPTS, loadLook, saveLook, encodeLook, decodeLook } from './look.js';
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
@@ -51,7 +51,7 @@ async function startWorld() {
 function onPick(r) {
   if (state.room || state.place) return;
   map.focus();
-  if (r.placeId === 'robot') { hint('🤖 안녕! 게임관 건물을 누르면 그 앞까지 데려다줄게. 모험·퀴즈·코딩·창작 게임관, 작품 전시관, 인기 작품관이 있어!'); return; }
+  if (r.placeId === 'robot') { hint('🤖 안녕! 게이트나 건물을 누르면 그 앞까지 데려다줄게. 지식 레이스·보물 탐험 게이트(미션 배틀·탈출 게임은 곧 열려요), 작품 전시관, 인기 작품관이 있어!'); return; }
   if (r.placeId) { const p = placeById(r.placeId); if (p) { target = { ...p.door }; pendingPlace = p.id; } return; }
   if (r.ground) { target = r.ground; pendingPlace = null; }
 }
@@ -90,7 +90,7 @@ function frame(now) {
     world.render(now / 1000, {
       me: { x: pos.x, z: pos.z, heading: myHeading, moving, shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
       others: [...state.others.values()].map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
-      counts: hc, highlight: near ? near.id : null,
+      counts: hc, highlight: near ? near.id : null, festival: state.festival !== false,
     });
   }
   // 문 앞 큰 단추
@@ -176,7 +176,7 @@ $('#btnLogout').addEventListener('click', () => logout());
 async function loadWorks() {
   try {
     const r = await store.works();
-    state.works = r.works; state.top = r.top;
+    state.works = r.works; state.top = r.top; state.festival = r.festival !== false;
     state.byNo = new Map(r.works.filter((w) => w.no >= 1 && w.no <= MAX_BOOTHS).map((w) => [w.no, w]));
     paintSide();
     if (state.place) paintPlace();
@@ -229,6 +229,8 @@ function paintSide() {
 const hallEl = $('#hall');
 function openPlace(id) {
   const p = placeById(id); if (!p) return;
+  if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
+  if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
   if (p.kind === 'admin') {
     if (confirm('선생님 공간은 작품을 올리고 고치는 곳이에요(선생님 열쇠가 필요해요). 선생님 화면으로 갈까요?')) location.href = './teacher.html';
     return;
@@ -262,7 +264,7 @@ function paintPlace() {
   const box = $('#frames'); box.replaceChildren();
   if (p.kind === 'hall') {   // 게임관: 우리 앱
     const apps = APPS.filter((a) => a.hall === p.id);
-    $('#hallSub').textContent = apps.length ? `우리 앱 ${apps.length}개 · 카드를 누르면 앱이 열려요` : '준비 중이에요. 우리 반 작품은 작품 전시관에 있어요!';
+    $('#hallSub').textContent = apps.length ? `카드를 누르면 게임이 열려요` : '곧 열려요(배움섬 2차). 지금은 지식 레이스·보물 탐험에 가 봐요!';
     for (const a of apps) box.append(card({ color: p.css, art: a.icon, img: appThumb(a), title: a.name, meta: a.desc, label: `${a.name} 열기`, onClick: () => openApp(a) }));
     return;
   }
@@ -347,6 +349,8 @@ function closeRoom() {
   if (state.place) $('#hallExit').focus(); else map.focus();
 }
 $('#btnExit').onclick = closeRoom;
+// 배움섬 게이트 앱이 「광장으로」를 누르면 창을 닫아요(같은 사이트에서 온 알림만)
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'island-close' && state.room && state.room.app) closeRoom(); });
 $('#btnStart').onclick = () => { player.start(); const c = stageBox.querySelector('canvas'); if (c) { c.tabIndex = 0; c.focus(); } };
 $('#btnStop').onclick = () => player.stop();
 $('#btnLike').onclick = async () => {
