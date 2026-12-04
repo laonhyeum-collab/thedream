@@ -51,12 +51,22 @@ function route_(p) {
   if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_() };
   // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
   var me = student_(p);
-  if (a === 'me') return { loginId: me.id };
+  if (a === 'me') return { loginId: me.id, look: lookOf_(me.id) };
+  if (a === 'saveLook') return saveLook_(p, me);
   if (a === 'works') return { works: works_(), top: top_(), festival: festival_() };
   if (a === 'work') return work_(p);
   if (a === 'presence') return presence_(p, me);
   if (a === 'like') return like_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
+}
+
+// 🎨 내 캐릭터 꾸미기: 아이 계정에 저장(어느 기기에서 들어와도 같은 모습). 값 예) 'orange:labca'
+function lookOf_(id) { return props_().getProperty('pg_look_' + id) || ''; }
+function saveLook_(p, me) {
+  var v = String(p.look || '');
+  if (!/^[a-z]{1,12}:l[a-j]{4}$/.test(v)) throw new Error('캐릭터 값이 올바르지 않아요');
+  props_().setProperty('pg_look_' + me.id, v);
+  return { look: v };
 }
 
 // 🎪 축제 무대: 선생님이 열면 아이들 월드에서 불이 켜지고 들어갈 수 있어요(오늘 하루만)

@@ -22,6 +22,11 @@ if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me
 const SID = (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
 function setMe(loginId) { me.nick = loginId; me.look = loadLook(loginId); me.color = me.look.color; $('#meNick').textContent = loginId; $('#lobbyNick').textContent = loginId; $('#meDot').style.background = shirtOf(me.color); }
 setMe('');
+// 🎨 캐릭터는 아이 계정(반 저장소)에 저장돼요 — 기기가 바뀌어도 같은 모습. 이 기기 저장은 빨리 보이게 하는 복사본
+function useServerLook(id, r) {
+  const m = /^([a-z]+):(l[a-j]{4})$/.exec(String((r && r.look) || ''));
+  if (m) saveLook(id, decodeLook(m[2], m[1], id));
+}
 
 // ---------- 상태 ----------
 const state = { works: [], top: [], byNo: new Map(), others: new Map(), myBooth: 0, room: null, place: null };
@@ -141,7 +146,7 @@ async function initLobby() {
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
-    try { await store.me(); setMe(auth.loginId); $('#welcome').hidden = false; lobbyMsg('친구들이 만든 게임을 돌아다니며 해 봐요'); return; }
+    try { useServerLook(auth.loginId, await store.me()); setMe(auth.loginId); $('#welcome').hidden = false; lobbyMsg('친구들이 만든 게임을 돌아다니며 해 봐요'); return; }
     catch { logout(); return; }
   }
   showLogin();
@@ -158,7 +163,9 @@ $('#loginForm').addEventListener('submit', async (e) => {
   $('#btnLogin').disabled = true; lobbyMsg('확인하는 중…');
   try {
     const r = await store.login(id, pin);
-    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth); store.setAuth(auth); setMe(r.loginId);
+    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth); store.setAuth(auth);
+    try { useServerLook(r.loginId, await store.me()); } catch { /* 처음 모습으로 */ }
+    setMe(r.loginId);
     $('#loginPin').value = '';
     enterWorld();
   } catch (err) { lobbyMsg(err.message, true); }
@@ -443,7 +450,10 @@ async function openLook() {
   paintLook(); $('#lookSave').focus();
 }
 function closeLook(save) {
-  if (save && draft) { saveLook(me.nick, draft); setMe(me.nick); syncPresence(true); }
+  if (save && draft) {
+    saveLook(me.nick, draft); setMe(me.nick); syncPresence(true);
+    if (store.saveLook) store.saveLook(`${me.look.color}:${encodeLook(me.look)}`).catch((e) => notice('꾸민 모습을 내 계정에 저장하지 못했어요: ' + e.message));
+  }
   $('#lookDlg').hidden = true; if (preview) preview.stop(); draft = null;
 }
 $('#lookSave').onclick = () => closeLook(true);
