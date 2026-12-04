@@ -39,16 +39,16 @@ function route_(p) {
   var a = String(p.action || '');
   if (CLASS_CODE.indexOf('CHANGE-ME') === 0 || TEACHER_KEY.indexOf('CHANGE-ME') === 0) throw new Error('선생님이 Code.gs 의 CLASS_CODE·TEACHER_KEY 를 아직 정하지 않았어요');
   if (String(p.classCode || '') !== CLASS_CODE) throw new Error('반 코드가 맞지 않아요');
-  if (a === 'ping') return { time: new Date().toISOString() };
+  if (a === 'ping') return { time: new Date().toISOString(), className: className_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
-    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_ };
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_ };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
   }
   if (a === 'login') return login_(p);
   // 선생님 화면 ④ 목록
-  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_() };
+  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_() };
   // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
   var me = student_(p);
   if (a === 'me') return { loginId: me.id, look: lookOf_(me.id) };
@@ -58,6 +58,14 @@ function route_(p) {
   if (a === 'presence') return presence_(p, me);
   if (a === 'like') return like_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
+}
+
+// 🏫 우리 반 이름: 선생님이 정해요(예: 마곡초 5학년 3반). 배움섬 로그인 화면·제목·시상대에 나와요
+function className_() { return props_().getProperty('className') || ''; }
+function setClassName_(p) {
+  var v = String(p.name || '').replace(/[<>]/g, '').trim().slice(0, 20);
+  if (v) props_().setProperty('className', v); else props_().deleteProperty('className');
+  return { className: v };
 }
 
 // 🎨 내 캐릭터 꾸미기: 아이 계정에 저장(어느 기기에서 들어와도 같은 모습). 값 예) 'orange:labca'

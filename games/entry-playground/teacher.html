@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#F08A24" />
     <title>우리 반 게임 월드 작품 올리기 (선생님)</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
-    <link rel="stylesheet" href="./style.css?v=1203b" />
+    <link rel="stylesheet" href="./style.css?v=1205a" />
   </head>
   <body class="teacher">
     <header class="topbar">
@@ -55,6 +55,16 @@
       </section>
 
       <section class="card">
+        <h2>🏫 우리 반 이름</h2>
+        <p class="muted">아이들 배움섬 첫 화면·맨 위 제목·오늘의 시상대에 나와요. 예: 마곡초 5학년 3반</p>
+        <div class="row">
+          <label>반 이름<input type="text" id="className" maxlength="20" autocomplete="off" placeholder="예: 마곡초 5학년 3반" /></label>
+          <button type="button" class="btn" id="classNameSave">저장하기</button>
+        </div>
+        <p id="classNameState" class="small" role="status"></p>
+      </section>
+
+      <section class="card">
         <h2>🎪 축제 무대 (랜덤뽑기 경주장)</h2>
         <p class="muted">열면 아이들 월드의 축제 무대에 불이 켜지고 들어갈 수 있어요. 오늘 하루만 열려요.</p>
         <button type="button" class="btn" id="festBtn">축제 무대 열기</button> <span id="festState" class="muted"></span>
@@ -89,6 +99,6 @@
       </section>
       </div>
     </main>
-    <script type="module" src="./js/teacher.js?v=1203b"></script>
+    <script type="module" src="./js/teacher.js?v=1205a"></script>
   </body>
 </html>

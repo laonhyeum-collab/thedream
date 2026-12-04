@@ -28,7 +28,8 @@ function paintBoard() {
 }
 function paintPodium() {
   view.append(el('h2', '', '🏆 오늘의 시상대'));
-  view.append(el('p', 'muted', `우리 반(${who.cls}) 오늘 기록만 보여요`));
+  const cname = (new URLSearchParams(location.search).get('cname') || '').slice(0, 20);
+  view.append(el('p', 'muted', `우리 반(${cname || who.cls}) 오늘 기록만 보여요`));
   for (const g of GATES.filter((x) => x.open)) {
     const t = top3(getPodium(who, g.id));
     view.append(list(`${g.icon} ${g.name}`, t.map((r) => `${r.medal} ${r.id} · ${r.total}문제 중 ${r.right}개`), '아직 기록이 없어요. 첫 번째 주인공이 되어 봐요!'));

@@ -66,6 +66,11 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ ...k1, action: 'works' }).works.length, 1);
   // 🎪 축제 무대: 처음엔 닫힘 → 선생님 열쇠로만 열고 닫기
   assert.equal(call({ ...k1, action: 'works' }).festival, false);
+  // 🏫 우리 반 이름: 선생님만 정하고, 로그인 전(ping)에도 보여요
+  assert.equal(call({ action: 'setClassName', teacherKey: 'nope', name: 'x' }).ok, false);
+  assert.equal(call({ action: 'setClassName', teacherKey: 't1', name: ' 마곡초 <5학년> 3반 ' }).className, '마곡초 5학년 3반');
+  assert.equal(call({ action: 'ping' }).className, '마곡초 5학년 3반');
+  assert.equal(call({ action: 'works', teacherKey: 't1' }).className, '마곡초 5학년 3반');
   assert.equal(call({ action: 'setFestival', teacherKey: 'nope', on: true }).ok, false);
   assert.equal(call({ action: 'setFestival', teacherKey: 't1', on: true }).festival, true);
   assert.equal(call({ ...k1, action: 'works' }).festival, true);

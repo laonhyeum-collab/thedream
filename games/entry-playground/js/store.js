@@ -70,8 +70,10 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     setAuth(a) { auth = a ? { loginId: a.loginId, token: a.token } : null; },
     async login(loginId, pin) { return call({ action: 'login', loginId, pin }); },
     async me() { return call({ action: 'me' }); },
+    async info() { return call({ action: 'ping' }); },
+    async setClassName(teacherKey, name) { return call({ action: 'setClassName', teacherKey, name }); },
     async saveLook(look) { return call({ action: 'saveLook', look }); },
-    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival }; },
+    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '' }; },
     async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);

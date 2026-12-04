@@ -142,11 +142,20 @@ function showLogin(msg = '선생님이 준 아이디와 비밀번호로 들어�
   $('#welcome').hidden = true; $('#loginForm').hidden = false; lobbyMsg(msg, bad);
   $('#loginId').focus();
 }
+// 🏫 우리 반 이름(선생님이 정한 것, 서버에 저장)
+let className = '';
+function showClassName(n) {
+  className = String(n || '');
+  $('#lobbyClass').textContent = className; $('#lobbyClass').hidden = !className;
+  $('#topClass').textContent = className ? `· ${className}` : '';
+  if (className) document.title = `배움섬 · ${className}`;
+}
 async function initLobby() {
+  if (store.mode === 'server') store.info().then((r) => showClassName(r.className)).catch(() => {});
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
-    try { useServerLook(auth.loginId, await store.me()); setMe(auth.loginId); $('#welcome').hidden = false; lobbyMsg('친구들이 만든 게임을 돌아다니며 해 봐요'); return; }
+    try { useServerLook(auth.loginId, await store.me()); setMe(auth.loginId); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
     catch { logout(); return; }
   }
   showLogin();
@@ -245,7 +254,8 @@ function openPlace(id) {
   }
   state.place = p; keys.clear(); target = null;
   hallEl.style.setProperty('--c', p.css);
-  $('#hallIcon').textContent = p.icon; $('#hallTitle').textContent = p.name;
+  $('#hallIcon').textContent = p.icon; $('#hallTitle').textContent = p.kind === 'entry' ? '우리 반 게임 월드' : p.name;
+  $('#hallBanner').hidden = p.kind !== 'entry';
   paintPlace();
   hallEl.hidden = false; $('#hallExit').focus();
 }
@@ -309,7 +319,8 @@ function openApp(a) {
   $('#roomNo').textContent = a.icon; $('#roomTitle').textContent = a.name; showWorkBtns(false);
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   hideHowto();
-  const url = appUrl(a);
+  let url = appUrl(a);
+  if (className && a.id.startsWith('island')) { const u = new URL(url); u.searchParams.set('cname', className); url = u.toString(); }
   const f = document.createElement('iframe'); f.src = url; f.title = a.name; f.allow = 'camera; microphone; autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', '');
   stageBox.append(f); setMsg('');
   const o = $('#btnOpen'); o.href = url; o.hidden = false;
