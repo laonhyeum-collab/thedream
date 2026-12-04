@@ -13,8 +13,11 @@ export function whoAmI(search = globalThis.location?.search || '', fallbackClass
   const cfg = readJSON(WORLD_CFG, {}), auth = readJSON(WORLD_AUTH, null);
   const cls = safe(q.get('class') || cfg.classCode || fallbackClass) || 'local';
   const id = safe(q.get('me') || auth?.loginId) || '나';
-  return { cls, id };
+  const nick = String(q.get('nick') || '').replace(/[^A-Za-z0-9가-힣 ]/g, '').trim().slice(0, 8);
+  return { cls, id, nick };
 }
+// 화면에 보이는 이름: 별명이 있으면 별명, 없으면 아이디
+export const nameOf = (r) => (r && (r.name || r.id)) || '';
 export const key = (cls, ...parts) => ['island', safe(cls) || 'local', ...parts].join('.');
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -30,7 +33,7 @@ export function rankPodium(list) {
 }
 export function savePodium(who, gate, rec, date = today()) {
   const k = key(who.cls, 'podium', gate, date);
-  const list = readJSON(k, []); list.push({ id: who.id, right: rec.right, total: rec.total, ms: rec.ms, look: rec.look || null });
+  const list = readJSON(k, []); list.push({ id: who.id, name: who.nick || '', right: rec.right, total: rec.total, ms: rec.ms, look: rec.look || null });
   writeJSON(k, list.slice(-200)); return rankPodium(list);
 }
 export const getPodium = (who, gate, date = today()) => rankPodium(readJSON(key(who.cls, 'podium', gate, date), []));

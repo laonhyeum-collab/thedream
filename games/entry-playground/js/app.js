@@ -20,7 +20,7 @@ try { me = cleanMe(JSON.parse(localStorage.getItem(ME_KEY) || 'null')); } catch 
 if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* 괜찮아요 */ } }
 // 기기(창) 구분 값: 창을 열 때마다 새로 — 탭 복제나 같은 브라우저 두 창도 서로 다른 친구로 보여요
 const SID = (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
-function setMe(loginId) { me.nick = loginId; me.look = loadLook(loginId); me.color = me.look.color; $('#meNick').textContent = loginId; $('#lobbyNick').textContent = loginId; $('#meDot').style.background = shirtOf(me.color); }
+function setMe(loginId, nick = '') { me.id = loginId; me.nick = nick || loginId; me.look = loadLook(loginId); me.color = me.look.color; $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick; $('#meDot').style.background = shirtOf(me.color); }
 setMe('');
 // 🎨 캐릭터는 아이 계정(반 저장소)에 저장돼요 — 기기가 바뀌어도 같은 모습. 이 기기 저장은 빨리 보이게 하는 복사본
 function useServerLook(id, r) {
@@ -155,7 +155,7 @@ async function initLobby() {
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
-    try { useServerLook(auth.loginId, await store.me()); setMe(auth.loginId); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
+    try { const r = await store.me(); useServerLook(auth.loginId, r); setMe(auth.loginId, r && r.nick); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
     catch { logout(); return; }
   }
   showLogin();
@@ -173,8 +173,9 @@ $('#loginForm').addEventListener('submit', async (e) => {
   try {
     const r = await store.login(id, pin);
     auth = { loginId: r.loginId, token: r.token }; saveAuth(auth); store.setAuth(auth);
-    try { useServerLook(r.loginId, await store.me()); } catch { /* 처음 모습으로 */ }
-    setMe(r.loginId);
+    let nick = '';
+    try { const m = await store.me(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 처음 모습으로 */ }
+    setMe(r.loginId, nick);
     $('#loginPin').value = '';
     enterWorld();
   } catch (err) { lobbyMsg(err.message, true); }
@@ -320,7 +321,7 @@ function openApp(a) {
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   hideHowto();
   let url = appUrl(a);
-  if (className && a.id.startsWith('island')) { const u = new URL(url); u.searchParams.set('cname', className); url = u.toString(); }
+  if (a.id.startsWith('island')) { const u = new URL(url); if (className) u.searchParams.set('cname', className); if (me.nick && me.nick !== me.id) u.searchParams.set('nick', me.nick); url = u.toString(); }
   const f = document.createElement('iframe'); f.src = url; f.title = a.name; f.allow = 'camera; microphone; autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', '');
   stageBox.append(f); setMsg('');
   const o = $('#btnOpen'); o.href = url; o.hidden = false;
@@ -454,15 +455,22 @@ function paintLook() {
 }
 async function openLook() {
   if (!auth) return;
-  draft = { ...me.look }; $('#lookDlg').hidden = false; keys.clear(); target = null;
+  draft = { ...me.look }; $('#lookNick').value = me.nick === me.id ? '' : me.nick; $('#lookNickMsg').hidden = true; $('#lookDlg').hidden = false; keys.clear(); target = null;
   if (!preview && world) { try { const { createPreview } = await import('./scene3d.js'); preview = createPreview($('#lookCanvas')); } catch { /* 미리 보기 없이 */ } }
   if (preview) preview.start();
   $('#lookCanvas').hidden = !preview;
   paintLook(); $('#lookSave').focus();
 }
-function closeLook(save) {
+async function closeLook(save) {
   if (save && draft) {
-    saveLook(me.nick, draft); setMe(me.nick); syncPresence(true);
+    const nick = $('#lookNick').value.replace(/\s+/g, ' ').trim(), oldNick = me.nick === me.id ? '' : me.nick;
+    if (nick !== oldNick && store.saveNick) {
+      $('#lookSave').disabled = true;
+      try { await store.saveNick(nick); }
+      catch (e) { $('#lookNickMsg').textContent = e.message; $('#lookNickMsg').hidden = false; $('#lookNick').focus(); return; }
+      finally { $('#lookSave').disabled = false; }
+    }
+    saveLook(me.id, draft); setMe(me.id, nick); syncPresence(true);
     if (store.saveLook) store.saveLook(`${me.look.color}:${encodeLook(me.look)}`).catch((e) => notice('꾸민 모습을 내 계정에 저장하지 못했어요: ' + e.message));
   }
   $('#lookDlg').hidden = true; if (preview) preview.stop(); draft = null;

@@ -32,7 +32,7 @@ function paintPodium() {
   view.append(el('p', 'muted', `우리 반(${cname || who.cls}) 오늘 기록만 보여요`));
   for (const g of GATES.filter((x) => x.open)) {
     const t = top3(getPodium(who, g.id));
-    view.append(list(`${g.icon} ${g.name}`, t.map((r) => `${r.medal} ${r.id} · ${r.total}문제 중 ${r.right}개`), '아직 기록이 없어요. 첫 번째 주인공이 되어 봐요!'));
+    view.append(list(`${g.icon} ${g.name}`, t.map((r) => `${r.medal} ${r.name} · ${r.total}문제 중 ${r.right}개`), '아직 기록이 없어요. 첫 번째 주인공이 되어 봐요!'));
   }
   view.append(el('p', '', `내가 모은 별 ★ ${getStars(who)}`));
 }

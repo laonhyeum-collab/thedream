@@ -157,7 +157,7 @@ async function paintLink() {
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink(cfg)); $('#copy').textContent = '복사했어요'; } catch { /* 직접 복사 */ } };
 
 // ---------- 아이들 계정 ----------
-function accRow(text) { const tb = $('#accTable tbody'); tb.replaceChildren(); const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 5; c.className = 'muted'; c.textContent = text; tr.append(c); tb.append(tr); }
+function accRow(text) { const tb = $('#accTable tbody'); tb.replaceChildren(); const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 6; c.className = 'muted'; c.textContent = text; tr.append(c); tb.append(tr); }
 // made: 방금 만든 계정 — 저장소가 목록을 늦게 돌려줘도 표에 바로 보여요
 async function paintAccounts(made = []) {
   accRow('계정 목록을 불러오는 중…');
@@ -180,7 +180,7 @@ async function paintAccounts(made = []) {
     const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '삭제' });
     re.onclick = async () => { if (!confirm(`${a.loginId}의 비밀번호를 새로 만들까요?`)) return; try { await store.resetPin(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
     del.onclick = async () => { if (!confirm(`${a.loginId} 계정을 지울까요?`)) return; try { await store.removeAccount(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
-    tr.append(td(a.loginId), td(pin), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
+    tr.append(td(a.loginId), td(pin), td(a.nick || '—'), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
     tb.append(tr);
   }
 }

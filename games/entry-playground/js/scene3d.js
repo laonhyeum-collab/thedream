@@ -437,7 +437,7 @@ export function createWorld(canvas, { onPick } = {}) {
   canvas.addEventListener('pointermove', (e) => {
     if (!drag) return; const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 8) drag.moved = true;
-    if (drag.moved) yaw = drag.yaw - dx * 0.006;
+    if (drag.moved) yaw = drag.yaw - dx * 0.013;   // 화면 반쯤 끌면 한 바퀴(360°)
   });
   canvas.addEventListener('pointerup', (e) => { const d = drag; drag = null; if (d && !d.moved && onPick) { const r = pick(e.clientX, e.clientY); if (r) onPick(r); } });
   canvas.addEventListener('pointercancel', () => { drag = null; });

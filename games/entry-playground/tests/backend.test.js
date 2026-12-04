@@ -8,7 +8,7 @@ function load() {
   const props = new Map(), cache = new Map(), files = new Map();
   let fid = 0;
   const ctx = {
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k), getProperties: () => Object.fromEntries(props) }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     DriveApp: {
@@ -81,6 +81,17 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ ...k1, action: 'me' }).look, 'blue:ldbac');
   assert.equal(call({ ...k1, action: 'saveLook', look: '<script>' }).ok, false);
   assert.equal(call({ action: 'saveLook', look: 'blue:ldbac' }).ok, false, '로그인 없이는 못 바꿈');
+  // 🏷 별명도 아이 계정에 저장, 반에서 겹치면 안 돼요, 비우면 아이디로
+  const k2 = kid('02');
+  assert.equal(call({ ...k1, action: 'saveNick', nick: ' 별빛  토끼 ' }).nick, '별빛 토끼');
+  assert.equal(call({ ...k1, action: 'me' }).nick, '별빛 토끼');
+  assert.equal(call({ ...k2, action: 'saveNick', nick: '별빛 토끼' }).ok, false, '겹치는 별명');
+  assert.equal(call({ ...k2, action: 'saveNick', nick: '<b>' }).ok, false);
+  call({ ...k1, action: 'presence', sid: 'aaa', x: 0, y: 0 });
+  assert.equal(call({ ...k2, action: 'presence', sid: 'bbb', x: 0, y: 0 }).others[0].nick, '별빛 토끼');
+  assert.equal(call({ action: 'accounts', teacherKey: 't1' }).accounts.find((a) => a.loginId === '01').nick, '별빛 토끼');
+  assert.equal(call({ ...k1, action: 'saveNick', nick: '' }).nick, '');
+  assert.equal(call({ ...k1, action: 'me' }).nick, '');
 });
 
 test('👍는 아이 한 명당 한 번(창을 여러 개 열어도), 오늘 인기 3개', () => {

@@ -51,7 +51,8 @@ function route_(p) {
   if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_() };
   // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
   var me = student_(p);
-  if (a === 'me') return { loginId: me.id, look: lookOf_(me.id) };
+  if (a === 'me') return { loginId: me.id, look: lookOf_(me.id), nick: nickOf_(me.id) };
+  if (a === 'saveNick') return saveNick_(p, me);
   if (a === 'saveLook') return saveLook_(p, me);
   if (a === 'works') return { works: works_(), top: top_(), festival: festival_() };
   if (a === 'work') return work_(p);
@@ -66,6 +67,21 @@ function setClassName_(p) {
   var v = String(p.name || '').replace(/[<>]/g, '').trim().slice(0, 20);
   if (v) props_().setProperty('className', v); else props_().deleteProperty('className');
   return { className: v };
+}
+
+// 🏷 내 별명: 아이 계정에 저장(어느 기기에서도 같은 별명). 비우면 아이디로 보여요. 반에서 겹치면 안 돼요
+function nickOf_(id) { return props_().getProperty('pg_nick_' + id) || ''; }
+function saveNick_(p, me) {
+  var v = String(p.nick || '').replace(/\s+/g, ' ').trim();
+  if (v && !/^[A-Za-z0-9가-힣 ]{1,8}$/.test(v)) throw new Error('별명은 한글·영문·숫자로 8자까지 써요');
+  return withLock_(function () {
+    var all = props_().getProperties();
+    if (v) Object.keys(all).forEach(function (k) {
+      if (k.indexOf('pg_nick_') === 0 && k !== 'pg_nick_' + me.id && all[k] === v) throw new Error('친구가 이미 쓰는 별명이에요. 다른 별명을 써요');
+    });
+    if (v) props_().setProperty('pg_nick_' + me.id, v); else props_().deleteProperty('pg_nick_' + me.id);
+    return { nick: v };
+  });
 }
 
 // 🎨 내 캐릭터 꾸미기: 아이 계정에 저장(어느 기기에서 들어와도 같은 모습). 값 예) 'orange:labca'
@@ -212,7 +228,7 @@ function presence_(p, me) {
       if (p.leave) delete all[sid];
       else {
         var booth = Math.floor(Number(p.booth) || 0);
-        all[sid] = { n: me.id, a: str_(p.animal, 12).replace(/[^a-z]/g, ''), c: str_(p.color, 12).replace(/[^a-z]/g, ''),
+        all[sid] = { n: nickOf_(me.id) || me.id, a: str_(p.animal, 12).replace(/[^a-z]/g, ''), c: str_(p.color, 12).replace(/[^a-z]/g, ''),
           x: Math.round(Number(p.x) || 0), y: Math.round(Number(p.y) || 0), b: booth >= 1 && booth <= MAX_BOOTHS ? booth : 0, t: now,
           e: ['wave', 'laugh', 'good', 'dance', 'here'].indexOf(String(p.emo || '')) >= 0 ? String(p.emo) : '' };
         var ids = Object.keys(all);
@@ -259,7 +275,7 @@ function login_(p) {
   });
 }
 function accounts_() {
-  return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, lastLoginAt: a.last || '', locked: Number(a.lock) > Date.now() }; }) };
+  return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, nick: nickOf_(a.id), lastLoginAt: a.last || '', locked: Number(a.lock) > Date.now() }; }) };
 }
 // 한꺼번에 만들기: 앞글자 + 번호(두 자리). 예) 앞글자 없음 · 1부터 25개 → 01 … 25
 function createAccounts_(p) {
