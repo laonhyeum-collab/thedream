@@ -265,21 +265,16 @@ function renderRecs() {
 
 // ---------- 1-2. 나만의 주제 직접 쓰기 (추천에 없는 주제) ----------
 // 이미 있는 게임·우리 반 앱과 겹치는 것, 폭력·무서운 것(귀신·괴물·좀비)·혐오·정치·이념·인터넷 윤리에 어긋나는 것은 걸러요.
-$('#cBase').replaceChildren(h('option', { value: '' }, '— 노는 방식을 골라요 —'),
-  ...TOPICS.map((t) => h('option', { value: t.id }, `${t.emoji} ${t.name} — ${t.summary}`)));
+$('#cBase').maxLength = CUSTOM_LIMITS.play;
 $('#cTitle').maxLength = CUSTOM_LIMITS.title;
 $('#cSummary').maxLength = CUSTOM_LIMITS.summary;
 $('#cLearn').maxLength = CUSTOM_LIMITS.learn;
-$('#cBase').onchange = () => {
-  const t = topicById($('#cBase').value);
-  $('#cLearn').placeholder = t ? `예) ${t.learn}` : '예) 방향 읽기, 덧셈, 분리배출 방법';
-};
 function openCustom(idea) {
   const box = $('#customBox');
   box.open = true;
   if (idea && idea.themeId === 'custom') {
     $('#cTitle').value = idea.title; $('#cSummary').value = idea.summary; $('#cLearn').value = idea.learn;
-    $('#cBase').value = plan.topicId || '';
+    $('#cBase').value = idea.play || '';
   }
 }
 $('#customBox').addEventListener('toggle', () => { if ($('#customBox').open) $('#cTitle').focus({ preventScroll: true }); });
@@ -296,7 +291,7 @@ async function classAppNames() {
 }
 
 $('#customBtn').onclick = async () => {
-  const input = { title: $('#cTitle').value, summary: $('#cSummary').value, learn: $('#cLearn').value, base: $('#cBase').value };
+  const input = { title: $('#cTitle').value, summary: $('#cSummary').value, learn: $('#cLearn').value, play: $('#cBase').value };
   const btn = $('#customBtn');
   btn.disabled = true;
   const names = await classAppNames();

@@ -7,7 +7,7 @@
 //  4. 모든 추천에는 배움 요소(learn)와 교과 연계(curr: 2022 개정 교육과정의 교과·학년군)가 있습니다.
 //     둘 중 하나라도 없는 주제는 보여 주지 않습니다.
 //  5. 이름·전화번호·주소·학교 같은 개인정보가 보이면 쓰지 않도록 알려 줍니다.
-import { topicById } from './topics.js';
+import { topicById, TOPICS } from './topics.js';
 
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFC').replace(/[\s.,!?~'"“”‘’()[\]{}·…\-_/]+/g, '');
 // 띄어쓰기는 한 칸으로 남긴 글 (낱말 경계를 알기 위해)
@@ -356,7 +356,7 @@ export const EXAMPLE_CHIPS = ['🦖 공룡', '🚀 우주', '🍰 요리', '⚽ 
 
 // 기획서에 저장할 주제 아이디어 (추천에서 고른 것)
 export function ideaFromRec(r, query = '') {
-  return { query: String(query).slice(0, 200), id: r.id, themeId: r.themeId, title: r.title, emoji: r.emoji, summary: r.summary, learn: r.learn, curr: r.curr, hero: r.hero, place: r.place };
+  return { query: String(query).slice(0, 200), id: r.id, themeId: r.themeId, title: r.title, emoji: r.emoji, summary: r.summary, learn: r.learn, curr: r.curr, hero: r.hero, place: r.place, play: r.play || '' };
 }
 
 // ---------- 나만의 주제 직접 쓰기 (대표 지시 2026-11-24) ----------
@@ -365,7 +365,7 @@ export function ideaFromRec(r, query = '') {
 //  - 폭력, 귀신·괴물·좀비 같은 무서운 것, 혐오·욕설·차별, 정치·이념, 인터넷 윤리에 어긋나는 것, 도박·성인 내용
 //  - 개인정보
 //  - 배울 내용(배움 요소)이 빠진 것
-export const CUSTOM_LIMITS = { title: 20, summary: 60, learn: 40 };
+export const CUSTOM_LIMITS = { title: 20, summary: 60, learn: 40, play: 40 };
 const KIND_TEXT = {
   existing: (w) => `이미 있는 게임·캐릭터(${w.join(', ')})예요. 좋아하는 점만 살려 나만의 이름과 이야기로 바꿔 주세요.`,
   dup: (w) => `우리 반 앱 월드에 이미 비슷한 이름의 앱(${w.join(', ')})이 있어요. 나만의 이름으로 바꿔 볼까요?`,
@@ -393,8 +393,7 @@ export function checkCustomTopic(input, appNames = []) {
   if (v.title.length < 2) problems.push({ kind: 'empty', field: 'title', text: '주제 이름을 두 글자 이상 써 주세요.' });
   if (v.summary.length < 5) problems.push({ kind: 'empty', field: 'summary', text: '어떤 게임인지 한 줄로 소개해 주세요. (예: 별을 모아 길 잃은 강아지를 집에 데려다줘요)' });
   if (v.learn.length < 2) problems.push({ kind: 'empty', field: 'learn', text: '게임을 하면서 무엇을 배우는지 써 주세요. 배울 내용이 있어야 우리 반 앱이 될 수 있어요.' });
-  if (!topicById(v.base)) problems.push({ kind: 'empty', field: 'base', text: '어떤 방식으로 노는 게임인지 골라 주세요.' });
-  const c = checkText(`${v.title} ${v.summary} ${v.learn}`);
+  const c = checkText(`${v.title} ${v.summary} ${v.learn} ${input.play || ''}`);
   const add = (kind, words) => { if (words.length) problems.push({ kind, text: KIND_TEXT[kind]([...new Set(words)]) }); };
   add('existing', c.existing.map((e) => e.label));
   add('dup', appNames.filter((n) => sameName(n, v.title)));
@@ -409,10 +408,18 @@ export function checkCustomTopic(input, appNames = []) {
 }
 
 // 직접 쓴 주제 → 추천 카드와 같은 모양 (기획서·프롬프트가 그대로 씀)
+// 노는 방식(자유롭게 쓴 글, 없어도 됨)과 이름·소개를 보고 기획서 틀로 쓸 가장 가까운 게임을 골라요
+export function guessBase(input) {
+  const text = `${input.title || ''} ${input.summary || ''} ${input.play || ''} ${input.learn || ''}`;
+  const hit = (recommend(text, { limit: 1 }).recs || [])[0];
+  return hit && topicById(hit.base) ? hit.base : TOPICS[0].id;
+}
 export function customRec(input) {
+  const play = String(input.play || '').trim().slice(0, CUSTOM_LIMITS.play);
+  if (!topicById(input.base)) input = { ...input, base: guessBase(input) };
   const b = topicById(input.base);
   const title = String(input.title || '').trim().slice(0, CUSTOM_LIMITS.title);
   return { id: `custom:${input.base}:${norm(title)}`, themeId: 'custom', themeEmoji: '✏️', base: b.id, emoji: '✏️', title,
     summary: String(input.summary || '').trim().slice(0, CUSTOM_LIMITS.summary), learn: String(input.learn || '').trim().slice(0, CUSTOM_LIMITS.learn),
-    curr: b.curr, hero: b.hint.character, place: b.hint.place };
+    curr: b.curr, hero: b.hint.character, place: b.hint.place, play };
 }
