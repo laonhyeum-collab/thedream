@@ -23,8 +23,8 @@ export function createAccountsAdmin({ getApi, getKey, setKey, onLogin }) {
         h('p', { class: 'pill warn' }, '지금은 설치 열쇠로 연결되어 있어요. 아래에서 관리자 계정을 만들어 로그인하면 더 안전해요.'), setupForm());
       return;
     }
-    const id = h('input', { type: 'text', name: 'username', maxlength: 20, autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false', placeholder: '관리자 아이디' });
-    const pw = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', placeholder: '비밀번호' });
+    const id = h('input', { type: 'text', maxlength: 20, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: '관리자 아이디' });
+    const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: '비밀번호' });
     const msg = h('span', { class: 'small' });
     const login = async () => {
       msg.textContent = '로그인 중…';
@@ -44,8 +44,8 @@ export function createAccountsAdmin({ getApi, getKey, setKey, onLogin }) {
   // 설치 열쇠(Code.gs 의 TEACHER_KEY)로 첫 관리자 만들기 / 비밀번호 다시 정하기
   function setupForm() {
     const api = getApi();
-    const key = h('input', { type: 'password', autocomplete: 'off', placeholder: 'Code.gs 의 TEACHER_KEY' });
-    const id = h('input', { type: 'text', maxlength: 20, placeholder: '예) kim' });
+    const key = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Code.gs 의 TEACHER_KEY' });
+    const id = h('input', { type: 'text', maxlength: 20, autocomplete: 'off', placeholder: '예) kim' });
     const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: '6자 이상' });
     const msg = h('span', { class: 'small' });
     return h('div', { class: 'card', style: 'margin-top:8px' },
@@ -65,7 +65,7 @@ export function createAccountsAdmin({ getApi, getKey, setKey, onLogin }) {
     const api = getApi();
     let list = [];
     try { list = (await api.admins(getKey())).admins; } catch { /* 목록 없이 */ }
-    const nid = h('input', { type: 'text', maxlength: 20, placeholder: '예) lee' });
+    const nid = h('input', { type: 'text', maxlength: 20, autocomplete: 'off', placeholder: '예) lee' });
     const npw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: '6자 이상' });
     const mypw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: '새 비밀번호 (6자 이상)' });
     box.replaceChildren(
