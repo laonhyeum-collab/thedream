@@ -639,16 +639,25 @@ async function openRoom(it) {
     markVisit(it.id);
   } catch (e) { $('#roomFrame').srcdoc = '<p style="font-family:sans-serif;color:#c00;text-align:center;margin-top:20%">앱을 불러오지 못했어요</p>'; toast(e.message); }
 }
+// 우리 게임을 월드 안에서 열 때: 월드에서 왔다는 표시 + 로그인한 아이디(앱이 「누가 할까요?」 없이 그 아이디로 저장)
+export function worldAppUrl(url, acc) {
+  try {
+    const u = new URL(url, location.href);
+    u.searchParams.set('world', '1');
+    if (acc && acc.id) u.searchParams.set('player', String(acc.id)); else u.searchParams.delete('player');
+    return u.toString();
+  } catch { return url; }
+}
 async function openTeacher() {
   const ta = state.teacherApp;
   if (!ta) { toast('🎓 선생님의 앱은 곧 열려요!'); return; }
   current = 'teacher';
-  showRoom({ emoji: ta.emoji || '🎓', title: ta.title, meta: '선생님의 앱', intro: ta.intro || '', canLike: false, newTab: ta.url && !ta.html ? ta.url : '' });
+  showRoom({ emoji: ta.emoji || '🎓', title: ta.title, meta: '선생님의 앱', intro: ta.intro || '', canLike: false, newTab: ta.url && !ta.html ? worldAppUrl(ta.url, account) : '' });
   try {
     let html = ta.html || '';
     if (!html && ta.server) html = (await api.teacherAppHtml()).html;
     if (current !== 'teacher') return;
-    if (html) mountApp($('#roomFrame'), { html }); else mountApp($('#roomFrame'), { url: ta.url });
+    if (html) mountApp($('#roomFrame'), { html }); else mountApp($('#roomFrame'), { url: worldAppUrl(ta.url, account) });
     const p = progress(); p.teacher = true; saveJSON(PROGRESS, p); checkBadges();
   } catch (e) { toast(e.message); }
 }
