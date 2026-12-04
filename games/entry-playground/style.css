@@ -16,6 +16,7 @@ h1, h2, .btn, .title, .online, .pill, .room-no, .hall-icon { font-family: "Jua",
 .lobby-title { margin: 0 0 4px; font-family: "Jua", sans-serif; font-weight: 400; font-size: 44px; color: #2E5E8C; }
 .lobby-class { margin: -6px 0 2px; font-family: "Jua", sans-serif; font-size: 22px; color: #6B4FD8; overflow-wrap: anywhere; }
 .title-class { margin-left: 8px; font-size: .72em; opacity: .9; }
+.thumb-box { position: fixed; left: -10000px; top: 0; width: 480px; height: 270px; overflow: hidden; }
 .hall-banner { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 18px; margin-top: 12px; }
 .lobby-me { margin: 0; font-size: 18px; color: var(--ink); }
 .lobby-me b { color: var(--brand); font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; }
@@ -73,7 +74,8 @@ body.world { background: linear-gradient(180deg, #F1ECFF, #E7F3FF); min-height: 
 .hall-head { display: flex; align-items: center; gap: 12px; }
 .hall-icon { margin: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 26px; box-shadow: 0 0 0 4px #fff, 0 4px 12px rgba(0,0,0,.15); }
 .hall-head h2 { margin: 0; font-size: 30px; padding: 4px 22px; border-radius: 999px; background: #3B3486; color: #fff; }
-.hall-head .btn.out { margin-left: auto; }
+.hall-head .btn.out { margin-left: auto; white-space: nowrap; flex: none; }
+@media (max-width: 520px) { .hall-head h2 { font-size: 22px; padding: 4px 14px; } }
 .hall-sub { margin: 10px 4px 14px; color: var(--muted); }
 .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 .frame { --fc: #6C5BD6; display: grid; gap: 6px; padding: 10px 10px 12px; border-radius: 20px; border: 0; background: #fff; box-shadow: 0 6px 18px rgba(60,40,140,.12); cursor: pointer; text-align: center; font: inherit; color: var(--ink); transition: transform .12s; }

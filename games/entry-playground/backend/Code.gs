@@ -41,7 +41,7 @@ function route_(p) {
   if (String(p.classCode || '') !== CLASS_CODE) throw new Error('반 코드가 맞지 않아요');
   if (a === 'ping') return { time: new Date().toISOString(), className: className_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
-    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_ };
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, teacherThumb: function (q) { return saveThumb_(q, true); } };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
@@ -54,6 +54,7 @@ function route_(p) {
   if (a === 'me') return { loginId: me.id, look: lookOf_(me.id), nick: nickOf_(me.id) };
   if (a === 'saveNick') return saveNick_(p, me);
   if (a === 'saveLook') return saveLook_(p, me);
+  if (a === 'saveThumb') return saveThumb_(p, false);
   if (a === 'works') return { works: works_(), top: top_(), festival: festival_() };
   if (a === 'work') return work_(p);
   if (a === 'presence') return presence_(p, me);
@@ -82,6 +83,16 @@ function saveNick_(p, me) {
     if (v) props_().setProperty('pg_nick_' + me.id, v); else props_().deleteProperty('pg_nick_' + me.id);
     return { nick: v };
   });
+}
+
+// 🖼 게임 선택 카드 그림: 작품 첫 화면(시작 화면)을 작게 찍은 것. 선생님이 올릴 때 찍고, 없으면 처음 연 아이가 찍어요
+function saveThumb_(p, force) {
+  var id = String(p.id || ''), data = String(p.data || '');
+  if (!find_(id)) throw new Error('작품을 찾지 못했어요');
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(data) || data.length > 8500) throw new Error('그림이 올바르지 않아요');
+  if (!force && props_().getProperty('pg_thumb_' + id)) return { saved: false };
+  props_().setProperty('pg_thumb_' + id, data);
+  return { saved: true };
 }
 
 // 🎨 내 캐릭터 꾸미기: 아이 계정에 저장(어느 기기에서 들어와도 같은 모습). 값 예) 'orange:labca'
@@ -119,7 +130,7 @@ function works_() {
   var day = today_();
   return list_().map(function (w) {
     var l = readJson_('pg_like_' + w.id, { s: [], d: day, t: 0 });
-    return { id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0 };
+    return { id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.kind === 'link' ? w.link : '', size: w.size || 0, likes: l.s.length, today: l.d === day ? l.t : 0, thumb: props_().getProperty('pg_thumb_' + w.id) || '' };
   }).sort(function (a, b) { return a.no - b.no; });
 }
 function top_() {
@@ -138,7 +149,7 @@ function put_(entry) {
     var all = list_();
     var keep = [];
     all.forEach(function (w) {
-      if (w.no === entry.no) { if (w.fileId) { try { DriveApp.getFileById(w.fileId).setTrashed(true); } catch (e) { /* 이미 없음 */ } } props_().deleteProperty('pg_like_' + w.id); }
+      if (w.no === entry.no) { if (w.fileId) { try { DriveApp.getFileById(w.fileId).setTrashed(true); } catch (e) { /* 이미 없음 */ } } props_().deleteProperty('pg_like_' + w.id); props_().deleteProperty('pg_thumb_' + w.id); }
       else keep.push(w);
     });
     keep.push(entry);
@@ -182,7 +193,7 @@ function remove_(p) {
   return withLock_(function () {
     var all = list_(), keep = [];
     all.forEach(function (w) {
-      if (w.id === p.id) { if (w.fileId) { try { DriveApp.getFileById(w.fileId).setTrashed(true); } catch (e) { /* 없음 */ } } props_().deleteProperty('pg_like_' + w.id); }
+      if (w.id === p.id) { if (w.fileId) { try { DriveApp.getFileById(w.fileId).setTrashed(true); } catch (e) { /* 없음 */ } } props_().deleteProperty('pg_like_' + w.id); props_().deleteProperty('pg_thumb_' + w.id); }
       else keep.push(w);
     });
     writeJson_('pg_works', keep);

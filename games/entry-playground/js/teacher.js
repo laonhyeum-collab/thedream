@@ -1,6 +1,6 @@
 // 우리 반 게임 월드 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
 import { loadConfig, saveConfig, openStore, studentLink, guessFromName, assignNumbers, isValidEndpoint, MAX_BOOTHS } from './store.js';
-import { openEnt } from './player.js';
+import { openEnt, play as playEnt, snapshot, stop as stopEnt } from './player.js';
 
 const $ = (s) => document.querySelector(s);
 let cfg = loadConfig();
@@ -124,7 +124,16 @@ $('#uploadAll').onclick = async () => {
   let done = 0;
   for (const p of todo) {
     $('#upState').textContent = `올리는 중… ${done + 1}/${todo.length} (${p.no}번 ${p.title})`;
-    try { await store.upload(teacherKey, { no: p.no, title: p.title.trim() || `${p.no}번 작품`, bytes: p.bytes }); done++; pending.splice(pending.indexOf(p), 1); }
+    try {
+      const r = await store.upload(teacherKey, { no: p.no, title: p.title.trim() || `${p.no}번 작품`, bytes: p.bytes }); done++; pending.splice(pending.indexOf(p), 1);
+      // 게임 선택 카드에 보일 시작 화면 찍기(안 되면 처음 연 아이가 찍어요)
+      $('#upState').textContent = `시작 화면 찍는 중… (${p.no}번 ${p.title})`;
+      try {
+        await playEnt($('#thumbBox'), p.bytes); await new Promise((ok) => setTimeout(ok, 1500));
+        const shot = snapshot(); stopEnt();
+        if (shot && r && r.work) await store.teacherThumb(teacherKey, r.work.id, shot);
+      } catch { /* 카드 그림 없이 */ }
+    }
     catch (e) { $('#upState').textContent = `${p.no}번 올리기 실패: ${e.message}`; break; }
   }
   $('#uploadAll').disabled = false;
