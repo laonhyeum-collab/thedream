@@ -222,9 +222,10 @@ test('직접 쓴 주제: 중복·폭력·무서운 것·혐오·정치·이념·
   assert.ok(kindsOf({ title: '카지노 왕' }).includes('blocked'));
   assert.ok(kindsOf({ title: '강아지', summary: '010-1234-5678로 연락해요' }).includes('privacy'));
   assert.ok(kindsOf({ title: '강아지 찾기', learn: '' }).includes('empty'), '배울 내용 꼭 쓰기');
-  assert.ok(!kindsOf({ title: '강아지 찾기', base: '' }).includes('empty'), '노는 방식은 안 골라도 돼요');
-  { const r = customRec({ title: '우주 행성 탐험', summary: '행성을 돌며 별을 모아요', learn: '태양계 행성 이름', base: '' });
-    assert.ok(r.base && r.curr, '안 고르면 글을 보고 노는 방식을 알아서 정함'); }
+  assert.ok(!kindsOf({ title: '강아지 찾기', play: '' }).includes('empty'), '노는 방식은 안 골라도 돼요');
+  { const r = customRec({ title: '우주 행성 탐험', summary: '행성을 돌며 별을 모아요', learn: '태양계 행성 이름', play: '' });
+    assert.ok(r.base && r.curr, '노는 방식을 안 써도 기획 시작');
+    assert.equal(customRec({ title: '강아지 집 찾기', summary: '강아지를 집에 데려다줘요', learn: '방향', play: '장애물을 피하며 달려요' }).play, '장애물을 피하며 달려요', '쓴 노는 방식은 그대로'); }
 });
 
 test('평범한 말은 걸러 내지 않음 (새끼 고양이, 불이 꺼져요, 스팸 김밥, 낚시)', () => {

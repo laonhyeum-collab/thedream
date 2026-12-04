@@ -151,7 +151,7 @@ export function normalizePlan(raw) {
 
 function cleanIdea(v) {
   if (!v || typeof v !== 'object') return null;
-  const keys = ['query', 'id', 'themeId', 'title', 'emoji', 'summary', 'learn', 'curr', 'hero', 'place'];
+  const keys = ['query', 'id', 'themeId', 'title', 'emoji', 'summary', 'learn', 'curr', 'hero', 'place', 'play'];
   const o = {};
   for (const k of keys) o[k] = typeof v[k] === 'string' ? v[k].slice(0, 200) : '';
   return o.title && o.learn ? o : null;   // 배움 요소가 없는 주제는 받지 않음
@@ -166,7 +166,7 @@ export function topicView(plan) {
   const curr = idea.curr || base.curr;
   return {
     ...base, baseName: base.name, name: idea.title, emoji: idea.emoji || base.emoji, summary: idea.summary, intro: idea.summary,
-    goal: idea.summary, learn: idea.learn, curr, hint: { character: idea.hero || base.hint.character, place: idea.place || base.hint.place },
+    goal: idea.play ? `${idea.summary} · 노는 방식: ${idea.play}` : idea.summary, learn: idea.learn, curr, hint: { character: idea.hero || base.hint.character, place: idea.place || base.hint.place },
   };
 }
 
@@ -175,7 +175,7 @@ export function planSafety(plan) {
   const issues = [];
   // 직접 쓴 주제(나만의 주제)도 같은 규칙으로 확인 — n: 0 은 「1. 주제」 화면
   if (plan.idea && plan.idea.themeId === 'custom') {
-    const c = checkText(`${plan.idea.title} ${plan.idea.summary} ${plan.idea.learn}`);
+    const c = checkText(`${plan.idea.title} ${plan.idea.summary} ${plan.idea.learn} ${plan.idea.play || ''}`);
     const words = [...badWords(c), ...c.privacy.map((x) => `개인정보: ${x}`)];
     if (words.length) issues.push({ n: 0, label: '주제', words });
   }

@@ -398,7 +398,7 @@ try {
   await st.click('#customOpen');
   await st.fill('#cTitle', '좀비 학교 탈출');
   await st.fill('#cSummary', '좀비를 피해 학교를 빠져나가요');
-  await st.selectOption('#cBase', 'maze-escape');
+  await st.fill('#cBase', '미로를 빠져나가요');
   await st.fill('#cLearn', '방향 읽기');
   await st.click('#customBtn');
   await st.waitForSelector('#customNotes .notice-item.blocked');
@@ -588,7 +588,7 @@ try {
   await fs2.click('#customOpen');
   await fs2.fill('#cTitle', '길 잃은 강아지 집 찾기');
   await fs2.fill('#cSummary', '별을 모아 강아지를 집에 데려다줘요');
-  await fs2.selectOption('#cBase', 'maze-escape');
+  await fs2.fill('#cBase', '');
   await fs2.fill('#cLearn', '방향 읽기');
   await fs2.click('#customBtn');
   await fs2.waitForSelector('#plan:not([hidden])');
