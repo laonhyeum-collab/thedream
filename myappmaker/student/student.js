@@ -265,7 +265,7 @@ function renderRecs() {
 
 // ---------- 1-2. 나만의 주제 직접 쓰기 (추천에 없는 주제) ----------
 // 이미 있는 게임·우리 반 앱과 겹치는 것, 폭력·무서운 것(귀신·괴물·좀비)·혐오·정치·이념·인터넷 윤리에 어긋나는 것은 걸러요.
-$('#cBase').replaceChildren(h('option', { value: '' }, '— 노는 방식을 골라요 —'),
+$('#cBase').replaceChildren(h('option', { value: '' }, '— 안 골라도 돼요 (내 글을 보고 알아서 정해요) —'),
   ...TOPICS.map((t) => h('option', { value: t.id }, `${t.emoji} ${t.name} — ${t.summary}`)));
 $('#cTitle').maxLength = CUSTOM_LIMITS.title;
 $('#cSummary').maxLength = CUSTOM_LIMITS.summary;
