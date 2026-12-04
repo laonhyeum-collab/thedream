@@ -104,6 +104,6 @@ export function createApi(cfg, fetchImpl = globalThis.fetch.bind(globalThis)) {
     worldAdmin: (teacherKey) => call('POST', { action: 'worldAdmin', teacherKey }),
     setWorld: (teacherKey, settings) => call('POST', { action: 'setWorld', teacherKey, settings }),
     setAsset: (teacherKey, key, data) => call('POST', { action: 'setAsset', teacherKey, key, data }),
-    setTeacherApp: (teacherKey, title, html) => call('POST', { action: 'setTeacherApp', teacherKey, title, html }),
+    setTeacherApp: (teacherKey, title, html, url = '') => call('POST', { action: 'setTeacherApp', teacherKey, title, html, url }),
   };
 }

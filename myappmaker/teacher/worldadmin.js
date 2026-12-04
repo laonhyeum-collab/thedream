@@ -8,6 +8,18 @@ import { h, $, toast, copyText } from '../shared/ui.js';
 
 const LOCAL = 'myappmaker.teacher.world';
 const MAX_ASSET = { map: 880_000 };
+// 선생님의 앱 자리에 걸 수 있는 「우리가 만든 게임」 (thedream 사이트)
+const SITE = 'https://laonhyeum-collab.github.io/thedream/';
+export const OUR_GAMES = [
+  { title: '블록 로봇 교실 미로', path: 'games/robot-maze/' },
+  { title: '눈송이 짝 맞추기', path: 'games/snow-match/' },
+  { title: '순발력 신호등', path: 'games/signal-tap/' },
+  { title: '우리 반 두뇌 보드게임 대결', path: 'games/brain-board/' },
+  { title: '겨울 골목 음악 가게', path: 'games/music-street/' },
+  { title: '뮤직 플레이 팩토리', path: 'music-factory/' },
+  { title: '픽셀 마법사 연구소', path: 'pixel-magic-lab/' },
+  { title: '무궁화 꽃이 피었습니다', path: 'mugunghwa/' },
+].map((g) => ({ ...g, url: SITE + g.path }));
 
 export function createWorldAdmin({ getApi, getKey }) {
   const remote = () => getApi().enabled && !!getKey();
@@ -42,14 +54,14 @@ export function createWorldAdmin({ getApi, getKey }) {
     if (!localSet(w)) throw new Error('저장하지 못했어요');
     conf.assets = w.assets;
   }
-  async function saveTeacherApp(title, html) {
-    if (remote()) { conf.teacherApp = (await getApi().setTeacherApp(getKey(), title, html || '')).teacherApp; conf.teacherAppHtml = html || ''; return; }
-    const w = localGet(); w.teacherApp = html ? { title: title || '선생님의 앱', html } : null;
+  async function saveTeacherApp(title, html, url = '') {
+    if (remote()) { conf.teacherApp = (await getApi().setTeacherApp(getKey(), title, url ? '' : html || '', url)).teacherApp; conf.teacherAppHtml = url ? '' : html || ''; return; }
+    const w = localGet(); w.teacherApp = url ? { title: title || '선생님의 앱', url } : html ? { title: title || '선생님의 앱', html } : null;
     if (!localSet(w)) throw new Error('저장하지 못했어요');
     conf.teacherApp = w.teacherApp;
   }
   async function teacherAppHtml() {
-    if (!conf.teacherApp) return '';
+    if (!conf.teacherApp || conf.teacherApp.url) return '';
     if (conf.teacherApp.html) return conf.teacherApp.html;
     if (conf.teacherAppHtml) return conf.teacherAppHtml;
     if (remote()) { conf.teacherAppHtml = (await getApi().teacherAppHtml()).html; return conf.teacherAppHtml; }
@@ -61,7 +73,7 @@ export function createWorldAdmin({ getApi, getKey }) {
     const assets = {};
     for (const k of Object.keys(conf.assets)) { try { const d = await assetData(k); if (d) assets[k] = d; } catch { /* 빼고 */ } }
     const html = await teacherAppHtml().catch(() => '');
-    return { settings: conf.settings, assets, teacherApp: conf.teacherApp && html ? { title: conf.teacherApp.title, html } : null };
+    return { settings: conf.settings, assets, teacherApp: conf.teacherApp && conf.teacherApp.url ? { title: conf.teacherApp.title, url: conf.teacherApp.url } : conf.teacherApp && html ? { title: conf.teacherApp.title, html } : null };
   }
 
   // ---------- 화면 ----------
@@ -83,7 +95,12 @@ export function createWorldAdmin({ getApi, getKey }) {
     const taFile = h('input', { type: 'file', accept: '.html,.htm,text/html', hidden: true, id: 'taFile' });
     const taFrame = h('iframe', { class: 'app-frame', title: '선생님의 앱 미리보기', style: 'height:300px' });
     taFile.onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) taCode.value = await readFileText(f, MAX_APP_BYTES); };
-    const showTA = async () => { const code = await teacherAppHtml().catch(() => ''); if (code) { taCode.value = code; mountApp(taFrame, { html: code }); } };
+    const showTA = async () => {
+      if (conf.teacherApp && conf.teacherApp.url) { mountApp(taFrame, { url: conf.teacherApp.url }); return; }
+      const code = await teacherAppHtml().catch(() => ''); if (code) { taCode.value = code; mountApp(taFrame, { html: code }); }
+    };
+    const taGame = h('select', {}, h('option', { value: '' }, '— 게임 고르기 —'), ...OUR_GAMES.map((g) => h('option', { value: g.url }, g.title)));
+    if (conf.teacherApp && conf.teacherApp.url) taGame.value = conf.teacherApp.url;
 
     root.replaceChildren(
       h('div', { class: 'card' },
@@ -97,6 +114,14 @@ export function createWorldAdmin({ getApi, getKey }) {
       h('div', { class: 'card' },
         h('h2', {}, '🎓 선생님의 앱 (가운데 큰 건물)'),
         h('p', { class: 'muted small' }, '선생님이 만든 앱 1개를 올리면 앱 월드 한가운데 「선생님의 앱」 건물에서 열려요.'),
+        h('div', { class: 'row' },
+          h('label', { class: 'field grow' }, h('span', {}, '🎮 우리가 만든 게임 걸기'), taGame),
+          h('button', { class: 'primary', onclick: async () => {
+            const g = OUR_GAMES.find((x) => x.url === taGame.value);
+            if (!g) { toast('게임을 골라 주세요'); return; }
+            try { await saveTeacherApp(g.title, '', g.url); taTitle.value = g.title; taCode.value = ''; mountApp(taFrame, { url: g.url }); toast(`🎓 「${g.title}」을(를) 걸었어요`); render(); } catch (e) { toast(e.message, 4000); }
+          } }, '🎮 이 게임 걸기')),
+        h('p', { class: 'muted small' }, '또는 선생님이 AI로 만든 앱(HTML 코드)을 올려요.'),
         h('label', { class: 'field' }, h('span', {}, '앱 이름'), taTitle),
         taCode,
         h('div', { class: 'row' },

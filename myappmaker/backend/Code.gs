@@ -209,7 +209,17 @@ function planField_(o, fn, dflt) { try { return fn(JSON.parse(o.planJson)); } ca
 function world_() {
   var items = rows_().filter(function (o) { return o.status === 'approved'; }).map(publicItem_);
   var w = worldConf_();
-  return { items: items, settings: w.settings, assets: Object.keys(w.assets), teacherApp: w.teacherApp ? { title: w.teacherApp.title } : null };
+  return { items: items, settings: w.settings, assets: Object.keys(w.assets), teacherApp: teacherAppPublic_(w.teacherApp) };
+}
+// 선생님의 앱: 코드(HTML)면 제목만, 우리 게임(주소)이면 주소도 함께
+function teacherAppPublic_(t) { return t ? (t.appUrl ? { title: t.title, url: t.appUrl } : { title: t.title }) : null; }
+// 「우리가 만든 게임」만 걸 수 있어요 (thedream 사이트 주소)
+var OUR_SITE = 'https://laonhyeum-collab.github.io/thedream/';
+function ourGameUrl_(v) {
+  var u = str_(v, 300).trim();
+  if (!u) return '';
+  if (u.indexOf(OUR_SITE) !== 0 || /["'<>\s]/.test(u)) throw new Error('우리가 만든 게임 주소만 걸 수 있어요');
+  return u;
 }
 
 // ---------- 앱 월드 설정 (학교 이름·공지·월드 그림·선생님의 앱) ----------
@@ -234,7 +244,7 @@ function cleanHotspots_(v) {
   return { hall: pt_(v.hall), start: pt_(v.start), booths: booths };
 }
 
-function worldAdmin_() { var w = worldConf_(); return { settings: w.settings, assets: Object.keys(w.assets), teacherApp: w.teacherApp ? { title: w.teacherApp.title } : null }; }
+function worldAdmin_() { var w = worldConf_(); return { settings: w.settings, assets: Object.keys(w.assets), teacherApp: teacherAppPublic_(w.teacherApp) }; }
 
 function setWorld_(p) {
   return withLock_(function () {
@@ -269,21 +279,25 @@ function asset_(p) {
 }
 
 function setTeacherApp_(p) {
-  var html = str_(p.html, MAX_HTML + 1);
+  var url = ourGameUrl_(p.url);
+  var html = url ? '' : str_(p.html, MAX_HTML + 1);
   if (html.length > MAX_HTML) throw new Error('앱 코드가 너무 커요');
   return withLock_(function () {
     var w = worldConf_();
     var old = w.teacherApp && w.teacherApp.fileId;
-    if (!html) { saveHtml_(old, '', ''); w.teacherApp = null; }
-    else w.teacherApp = { title: cleanSetting_(p.title, 30) || '선생님의 앱', fileId: saveHtml_(old, 'teacher_app', html), appUrl: '' };
+    var title = cleanSetting_(p.title, 30) || '선생님의 앱';
+    if (url) { if (old) saveHtml_(old, '', ''); w.teacherApp = { title: title, fileId: '', appUrl: url }; }
+    else if (!html) { if (old) saveHtml_(old, '', ''); w.teacherApp = null; }
+    else w.teacherApp = { title: title, fileId: saveHtml_(old, 'teacher_app', html), appUrl: '' };
     saveWorldConf_(w);
-    return { teacherApp: w.teacherApp ? { title: w.teacherApp.title } : null };
+    return { teacherApp: teacherAppPublic_(w.teacherApp) };
   });
 }
 
 function teacherAppHtml_() {
   var w = worldConf_();
   if (!w.teacherApp) throw new Error('선생님의 앱이 아직 없어요');
+  if (w.teacherApp.appUrl) return { title: w.teacherApp.title, html: '', url: w.teacherApp.appUrl };
   return { title: w.teacherApp.title, html: readHtml_(w.teacherApp.fileId) };
 }
 

@@ -104,6 +104,14 @@ test('선생님의 앱: 올리기 → 월드에서 열기 → 지우기', () => 
   assert.match(g.get({ action: 'teacherAppHtml', classCode: 'TEST-CLASS' }).html, /<script>/);
   g.post({ action: 'setTeacherApp', teacherKey: 'TEST-TEACHER', html: '' });
   assert.equal(g.get({ action: 'world', classCode: 'TEST-CLASS' }).teacherApp, null);
+  // 우리가 만든 게임(주소)으로 걸기 — thedream 사이트 주소만
+  const r1 = g.post({ action: 'setTeacherApp', teacherKey: 'TEST-TEACHER', title: '눈송이 짝 맞추기', url: 'https://laonhyeum-collab.github.io/thedream/games/snow-match/' });
+  assert.equal(r1.teacherApp.url, 'https://laonhyeum-collab.github.io/thedream/games/snow-match/');
+  assert.deepEqual(g.get({ action: 'world', classCode: 'TEST-CLASS' }).teacherApp, { title: '눈송이 짝 맞추기', url: 'https://laonhyeum-collab.github.io/thedream/games/snow-match/' });
+  assert.equal(g.get({ action: 'teacherAppHtml', classCode: 'TEST-CLASS' }).url, 'https://laonhyeum-collab.github.io/thedream/games/snow-match/');
+  assert.equal(g.post({ action: 'setTeacherApp', teacherKey: 'TEST-TEACHER', title: 'x', url: 'https://evil.example.com/' }).ok, false);
+  g.post({ action: 'setTeacherApp', teacherKey: 'TEST-TEACHER', html: '' });
+  assert.equal(g.get({ action: 'world', classCode: 'TEST-CLASS' }).teacherApp, null);
 });
 
 test('학생 부스 그림·캐릭터: 제출 → 승인 후 월드에서 보임, 부스 번호는 1~12', () => {
