@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+html,body{margin:0;width:1600px;height:900px;overflow:hidden;font-family:Jua,sans-serif;background:#7EC8F2;color:#2E3A59}
+canvas{display:block}.hud{position:absolute;inset:0}
+.pill{background:#fff;border-radius:26px;padding:10px 22px;font-size:28px;box-shadow:0 6px 0 #d7e7f3}
+.top{position:absolute;left:28px;right:28px;top:24px;display:flex;gap:12px;align-items:center}
+.gate{background:#FF7A6B;color:#fff;box-shadow:0 6px 0 #d9584a}
+.bar{flex:1;height:22px;background:#fff;border-radius:11px;box-shadow:0 6px 0 #d7e7f3;position:relative;margin:0 10px}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:60%;background:#FFD34E;border-radius:11px}
+.star{color:#E8A800}
+.card{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;width:1040px;background:#FFF6E6;border:6px solid #fff;border-radius:34px;box-shadow:0 12px 0 rgba(0,0,0,.1);padding:22px 30px 26px}
+.qh{display:flex;justify-content:space-between;font-size:24px;color:#FF7A6B}
+.q{font-size:38px;margin:8px 0 18px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.c{background:#fff;border-radius:22px;padding:16px 20px;font-size:30px;box-shadow:0 6px 0 #e9dcc6;display:flex;gap:14px;align-items:center}
+.c b{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;font-size:26px}
+.c.ok{background:#8ED081;color:#fff;box-shadow:0 6px 0 #5fae55}
+.boost{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#FFD34E;border:5px solid #fff;border-radius:30px;padding:10px 30px;font-size:36px;color:#5a3d00;box-shadow:0 8px 0 rgba(0,0,0,.1)}
+.rank{position:absolute;right:28px;top:100px;background:#fff;border-radius:22px;padding:12px 18px;font-size:22px;box-shadow:0 6px 0 #d7e7f3;line-height:1.6}
+.rank .me{color:#FF7A6B}
+</style></head><body>
+<canvas id="c" width="1600" height="900"></canvas>
+<div class="hud">
+ <div class="top"><div class="pill gate">🏁 지식 레이스</div><div class="pill">⏱ 1:12</div><div class="bar"><i></i></div><div class="pill">6 / 10</div><div class="pill"><span class="star">★</span> 5</div></div>
+ <div class="rank">1 민트팀 도윤<br><span class="me">2 나 (3번 하늘)</span><br>3 서아<br>4 준호</div>
+ <div class="boost">⚡ 정답! 부스트!</div>
+ <div class="card"><div class="qh"><span>문제 6 · 고르기</span><span>코딩 ③ 반복</span></div>
+  <div class="q">같은 명령을 여러 번 하게 만드는 블록은?</div>
+  <div class="ch"><div class="c"><b style="background:#FF7A6B">1</b>시작하기 블록</div><div class="c ok"><b style="background:#5fae55">2</b>~번 반복하기 블록 ✔</div><div class="c"><b style="background:#9B7BEA">3</b>만일 ~라면 블록</div><div class="c"><b style="background:#34407A">4</b>소리 내기 블록</div></div></div>
+</div>
+<script type="module">
+import * as THREE from '../../entry-playground/vendor/three/three.module.min.js';
+import { makeExplorer as makeKid, pose } from '../js/explorer.js';
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,...o});
+function M(geo,m,p={}){const x=new THREE.Mesh(geo,m);x.position.set(p.x||0,p.y||0,p.z||0);x.rotation.set(p.rx||0,p.ry||0,p.rz||0);x.castShadow=p.cast!==false;x.receiveShadow=!!p.recv;return x;}
+await document.fonts.ready;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});R.setSize(1600,900,false);R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;
+const S=new THREE.Scene();S.background=new THREE.Color(0x7EC8F2);S.fog=new THREE.Fog(0x7EC8F2,40,110);
+const cam=new THREE.PerspectiveCamera(45,16/9,.1,200);cam.position.set(0,7.5,12);cam.lookAt(0,1,-8);
+S.add(new THREE.HemisphereLight(0xffffff,0xbfe3c0,1.5));const sun=new THREE.DirectionalLight(0xfff3dd,2.2);sun.position.set(10,20,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-30});S.add(sun);
+S.add(M(new THREE.BoxGeometry(60,1,140),mat(0x8ED081),{y:-.5,z:-40,recv:true}));
+S.add(M(new THREE.BoxGeometry(13,.1,140),mat(0xF4A08F),{y:.05,z:-40,recv:true}));
+for(let i=-2;i<=2;i++)S.add(M(new THREE.BoxGeometry(.12,.11,140),mat(0xffffff),{x:i*2.6,y:.06,z:-40,cast:false}));
+// 결승 아치
+S.add(M(new THREE.TorusGeometry(7,.6,14,40,Math.PI),mat(0xFF7A6B),{y:0,z:-38}));
+S.add(M(new THREE.TorusGeometry(7,.22,10,40,Math.PI),mat(0xffffff),{y:0,z:-37.4}));
+// 별 부스트 판
+for(const [x,z] of[[-2.6,-6],[2.6,-12],[0,-18],[-5.2,-22]]){S.add(M(new THREE.BoxGeometry(2,.12,2.6),mat(0xFFD34E,{emissive:0xffb800,emissiveIntensity:.4}),{x,y:.08,z}));}
+// 나무·구름
+let s=3;const r=()=>((s=(s*16807)%2147483647)/2147483647);
+for(let i=0;i<40;i++){const x=(r()<.5?-1:1)*(9+r()*14),z=10-r()*90;const g=new THREE.Group();g.position.set(x,0,z);g.add(M(new THREE.CylinderGeometry(.22,.3,1.4,8),mat(0xA0764A),{y:.7}));g.add(M(new THREE.IcosahedronGeometry(1.2,0),mat([0x63B96A,0x7ACB6E,0x55A85C][i%3],{flatShading:true}),{y:2.2}));S.add(g);}
+for(const [x,y,z,sc] of[[-14,12,-50,3],[16,14,-60,3.5],[0,18,-80,4]]){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(sc);for(const [a,b,rr] of[[0,0,1.4],[1.3,-.2,1],[-1.3,-.2,1.1]])g.add(M(new THREE.SphereGeometry(rr,16,12),mat(0xffffff),{x:a,y:b,cast:false}));S.add(g);}
+// 아이들
+const lanes=[[-5.2,-9,0x5DBB63],[-2.6,-2,0xFF7A6B],[0,-6,0x4D8CFF],[2.6,-4,0xFFD34E],[5.2,-11,0x9B7BEA]];
+lanes.forEach(([x,z,c],i)=>{const k=makeKid(c,i+5);k.position.set(x,0,z);k.rotation.y=Math.PI;const u=k.userData;u.legL.rotation.x=.6;u.legR.rotation.x=-.6;u.armL.rotation.x=-.5;u.armR.rotation.x=.5;S.add(k);});
+// 나(부스트 줄)
+for(let i=0;i<6;i++)S.add(M(new THREE.BoxGeometry(.08,.08,1.2),mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.8}),{x:-2.6+(i%3-1)*.4,y:.6+Math.floor(i/3)*.6,z:-.2+i*.15,cast:false}));
+R.render(S,cam);window.done=true;
+</script></body></html>

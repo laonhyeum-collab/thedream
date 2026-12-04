@@ -75,7 +75,7 @@ test('자동 별명: 색+동물+숫자, 그림 12×12', () => {
   for (const a of Object.keys(ANIMALS)) { const r = animalRows(a); assert.equal(r.length, 12); r.forEach((row) => assert.equal(row.length, 12)); }
 });
 
-test('게임관 앱: 연결한 앱은 있는 게임관·저장소 폴더를 가리켜요(지금은 비어 있음)', async () => {
+test('게이트 앱: 연결한 앱은 있는 게이트·저장소 파일을 가리켜요(배움섬 레이스·탐험)', async () => {
   const { APPS } = await import('../js/apps.js');
   const { existsSync } = await import('node:fs');
   for (const a of APPS) {

@@ -70,7 +70,8 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     setAuth(a) { auth = a ? { loginId: a.loginId, token: a.token } : null; },
     async login(loginId, pin) { return call({ action: 'login', loginId, pin }); },
     async me() { return call({ action: 'me' }); },
-    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [] }; },
+    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival }; },
+    async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);
       return r.kind === 'link' ? { kind: 'link', link: r.link } : { kind: 'file', bytes: b64ToBytes(r.data) };
@@ -129,7 +130,7 @@ export function localStore() {
     async works() {
       const l = likes();
       const works = (await all()).map((w) => ({ id: w.id, no: w.no, title: w.title, hall: w.hall || '', kind: w.kind, link: w.link || '', size: w.size || 0, likes: l[w.id] ? 1 : 0, today: l[w.id] ? 1 : 0 })).sort((a, b) => a.no - b.no);
-      return { works, top: works.filter((w) => w.today).slice(0, 3) };
+      return { works, top: works.filter((w) => w.today).slice(0, 3), festival: true };
     },
     async work(id) {
       const w = await tx('readonly', (st) => req(st.get(id)));
@@ -200,7 +201,7 @@ export function withExamples(inner, fetchImpl = globalThis.fetch && globalThis.f
       if (r.works.length) { this.showingExamples = false; return r; }
       const works = await exList();
       this.showingExamples = works.length > 0;
-      return { works, top: [] };
+      return { works, top: [], festival: r.festival };
     },
     async work(id) {
       if (!isEx(id)) return inner.work(id);

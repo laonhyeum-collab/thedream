@@ -22,8 +22,11 @@ $('#connect').onclick = async () => {
 $('#teacherKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#connect').click(); });
 
 // ---------- 걸린 작품 ----------
+let festival = false;
+function paintFest() { $('#festBtn').textContent = festival ? '축제 무대 닫기' : '축제 무대 열기'; $('#festState').textContent = festival ? '🟢 지금 열려 있어요' : '닫혀 있어요'; }
+$('#festBtn').onclick = async () => { try { festival = !!(await store.setFestival(teacherKey, !festival)).festival; paintFest(); } catch (e) { alert(e.message); } };
 async function refresh() {
-  try { current = (await store.works(teacherKey)).works; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
+  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
   const tb = $('#current tbody'); tb.replaceChildren();
   if (!current.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 걸린 작품이 없어요</td>'; tb.append(tr); }
   for (const w of current) {
