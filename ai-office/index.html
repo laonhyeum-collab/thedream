@@ -8,6 +8,7 @@
   --edu:#2f9a6c;--app:#e0662f;--media:#7a5ad6;--etc:#2d7fc2;--act:#c98a1c;
   --shadow:0 1px 2px rgba(23,32,51,.06),0 6px 18px rgba(23,32,51,.06);--f-d:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;--f-b:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color-scheme:light}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:14px;line-height:1.55}
 .wrap{max-width:1000px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-left)) 48px;display:grid;gap:14px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px;box-shadow:var(--shadow)}
@@ -82,6 +83,16 @@ dialog .dh{position:sticky;top:0;background:var(--panel);display:flex;justify-co
 dialog .db{padding:14px 16px;white-space:pre-wrap;word-break:break-word}
 #imgDlg img{max-width:100%;display:block}
 a{color:var(--accent)}
+.staff{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:flex-start;border-top:4px solid var(--c)}
+.st svg{flex:none;width:46px;height:54px}
+.st.work svg{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.st b{font-family:var(--f-d);font-weight:400;font-size:18px;display:block}
+.st .role{font-size:12px;color:var(--muted)}
+.st .now{font-size:13px;margin-top:4px;line-height:1.4;word-break:keep-all}
+.st .last{font-size:12px;color:var(--muted);margin-top:2px}
+@media (max-width:760px){.staff{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){h1{font-size:20px}.state{text-align:left}}
 </style></head><body>
 <div class="wrap">
@@ -89,6 +100,7 @@ a{color:var(--accent)}
   <h1>Block &amp; Bit <i>AI 사무실</i></h1>
   <div class="state" id="state">불러오는 중…</div>
 </header>
+<div class="staff" id="staff" aria-label="직원"></div>
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="req">요청함<span class="n" id="nCheck" hidden></span></button>
   <button role="tab" aria-selected="false" data-tab="lib">수업 자료</button>
@@ -274,6 +286,25 @@ function renderBoard(){
   const n=by.check.length;$("#nCheck").hidden=!n;$("#nCheck").textContent=n;
   if(openFix){const ta=$("#fixText");if(ta){ta.value=keep;pasteTarget(ta,"fix");drawChips("fix");}}
 }
+// 직원 4명: 지금 하는 일 · 대기 · 최근 올린 일 (tasks에서 바로 계산)
+const STAFF=[
+  {name:"교육 새봄",role:"교안·지도안·활동지·활동 앱 내용",c:"var(--edu)",hair:"#a4532e",shirt:"#4f9e7a"},
+  {name:"앱 하늘",role:"앱·게임·활동 앱 만들기",c:"var(--app)",hair:"#3b2b4a",shirt:"#d0703f"},
+  {name:"미디어 하랑",role:"영상·이미지",c:"var(--media)",hair:"#2c2c3a",shirt:"#7a5ad6"},
+  {name:"총무 한결",role:"그 밖의 일",c:"var(--etc)",hair:"#1f1f24",shirt:"#2d7fc2"},
+];
+const face=(h,sh)=>`<svg viewBox="0 0 46 54" aria-hidden="true"><rect x="9" y="30" width="28" height="22" rx="10" fill="${sh}"/><circle cx="23" cy="20" r="12" fill="#f6d2b6"/><path d="M11 19a12 12 0 0 1 24 0c-4-5-9-6-12-6s-8 1-12 6z" fill="${h}"/><circle cx="19" cy="21" r="1.6" fill="#2a2a2a"/><circle cx="27" cy="21" r="1.6" fill="#2a2a2a"/><path d="M19.5 26q3.5 3 7 0" stroke="#c0574a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+function renderStaff(){
+  const mine=n=>tasks.filter(t=>ownerOf(t)===n);
+  const paused=!!office.paused;
+  $("#staff").innerHTML=STAFF.map(m=>{
+    const ts=mine(m.name),doing=ts.filter(t=>stepOf(t)==="doing"),wait=ts.filter(t=>stepOf(t)==="wait").sort(waitOrder);
+    const at=t=>t.mergedAt||t.finishedAt||t.startedAt||"";
+    const up=ts.filter(t=>at(t)).sort((a,b)=>String(at(b)).localeCompare(String(at(a))))[0];
+    const now=paused?"⏸ 쉬는 중":doing.length?`🛠 만드는 중: ${esc(doing[0].title||"")}`:wait.length?`⏳ 대기 ${wait.length}건 · 다음: ${esc(wait[0].title||"")}`:"😴 할 일 없음";
+    return `<div class="st${doing.length&&!paused?" work":""}" style="--c:${m.c}">${face(m.hair,m.shirt)}<div><b>${esc(m.name)}</b><div class="role">${esc(m.role)}</div><div class="now">${now}</div>${up?`<div class="last">최근 일한 것 ${fmtAt(at(up))} · ${esc(up.title||"")}</div>`:""}</div></div>`;
+  }).join("");
+}
 function renderState(){
   const paused=!!office.paused;
   const last=office.lastRunAt?` · 마지막 출근 ${fmtAt(office.lastRunAt)}`:"";
@@ -341,7 +372,7 @@ function renderLib(){
 }
 $("#q").addEventListener("input",e=>{libQ=e.target.value;renderLib();});
 
-function renderAll(){safeRun(renderState);safeRun(renderBoard,$("#board"));safeRun(fillProj);safeRun(renderLib,$("#projs"));}
+function renderAll(){safeRun(renderState);safeRun(renderStaff,$("#staff"));safeRun(renderBoard,$("#board"));safeRun(fillProj);safeRun(renderLib,$("#projs"));}
 
 // ---------- 데이터 ----------
 (async()=>{
@@ -350,7 +381,7 @@ function renderAll(){safeRun(renderState);safeRun(renderBoard,$("#board"));safeR
   try{const u=await window.claude.use("user");canWrite=u?await u.can("data.write"):null;if(canWrite===false)$("#newForm").hidden=true;}catch(_){}
   const rows=s=>s.docs.map(d=>({...d.data(),_id:d.id}));
   const err=()=>{$("#state").textContent="데이터 연결이 끊겼어요. 페이지를 새로 열어 주세요.";};
-  db.doc("office/state").onSnapshot(s=>{office=s.exists?s.data():{};safeRun(renderState);},err);
+  db.doc("office/state").onSnapshot(s=>{office=s.exists?s.data():{};safeRun(renderState);safeRun(renderStaff,$("#staff"));},err);
   db.collection("tasks").orderBy("createdAt","desc").limit(300).onSnapshot(s=>{tasks=rows(s);renderAll();},err);
   db.collection("docs").orderBy("createdAt","desc").limit(500).onSnapshot(s=>{docs=rows(s);safeRun(renderLib,$("#projs"));if(!$("#req").hidden)safeRun(renderBoard,$("#board"));},err);
   db.collection("apps").orderBy("order","asc").limit(100).onSnapshot(s=>{apps=rows(s);safeRun(renderLib,$("#projs"));},err);
