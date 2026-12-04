@@ -25,7 +25,7 @@ setMe('');
 
 // ---------- 상태 ----------
 const state = { works: [], top: [], byNo: new Map(), others: new Map(), myBooth: 0, room: null, place: null };
-const GALLERY = placeById('gallery');
+const ENTRY = placeById('entry');
 let pos = { ...SPAWN }, target = null, pendingPlace = null, myHeading = Math.PI, myEmo = null;
 const keys = new Set();
 const LIKED_KEY = 'entry-playground.liked';
@@ -52,7 +52,7 @@ async function startWorld() {
 function onPick(r) {
   if (state.room || state.place) return;
   map.focus();
-  if (r.placeId === 'robot') { hint('🤖 안녕! 게이트나 건물을 누르면 그 앞까지 데려다줄게. 지식 레이스·보물 탐험 게이트(미션 배틀·탈출 게임은 곧 열려요), 작품 전시관, 인기 작품관이 있어!'); return; }
+  if (r.placeId === 'robot') { hint('🤖 안녕! 게이트나 건물을 누르면 그 앞까지 데려다줄게. 지식 레이스·보물 탐험 게이트(미션 배틀·탈출 게임은 곧 열려요), 🎮 엔트리 놀이관, 인기 작품관이 있어!'); return; }
   if (r.placeId) { const p = placeById(r.placeId); if (p) { target = { ...p.door }; pendingPlace = p.id; } return; }
   if (r.ground) { target = r.ground; pendingPlace = null; }
 }
@@ -181,12 +181,12 @@ async function loadWorks() {
     state.byNo = new Map(r.works.filter((w) => w.no >= 1 && w.no <= MAX_BOOTHS).map((w) => [w.no, w]));
     paintSide();
     if (state.place) paintPlace();
-    if (!r.works.length) notice(store.mode === 'local' ? '예시 작품을 불러오지 못했어요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 작품 전시관에 걸려요.');
-    else if (store.showingExamples) notice(`예시 작품 ${r.works.length}개가 작품 전시관에 걸려 있어요(${r.works.map((w) => `「${w.title}」`).join(' · ')}). 들어가서 바로 해 보세요 — 선생님이 작품을 올리면 그 작품으로 바뀌어요.`);
+    if (!r.works.length) notice(store.mode === 'local' ? '예시 작품을 불러오지 못했어요.' : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 엔트리 놀이관에 걸려요.');
+    else if (store.showingExamples) notice(`예시 작품 ${r.works.length}개가 엔트리 놀이관에 걸려 있어요(${r.works.map((w) => `「${w.title}」`).join(' · ')}). 들어가서 바로 해 보세요 — 선생님이 작품을 올리면 그 작품으로 바뀌어요.`);
     else if (store.mode === 'server') notice('');
   } catch (e) { if (/다시 로그인/.test(e.message)) logout('다시 로그인해 주세요(비밀번호가 바뀌었을 수 있어요)'); else notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
-const whereOf = (o) => (o.booth ? `전시관 ${o.booth}번` : '광장에서');
+const whereOf = (o) => (o.booth ? `엔트리 놀이관 ${o.booth}번` : '광장에서');
 function dot(color) { const s = document.createElement('span'); s.className = 'dot'; s.style.background = shirtOf(color); s.setAttribute('aria-hidden', 'true'); return s; }
 function paintSide() {
   const others = [...state.others.values()];
@@ -213,7 +213,7 @@ function paintSide() {
   for (const p of PLACES) {
     const b = document.createElement('button'); b.type = 'button';
     const nApps = APPS.filter((a) => a.hall === p.id).length;
-    const cnt = p.kind === 'hall' ? (nApps || null) : p.kind === 'gallery' ? state.byNo.size : null;
+    const cnt = p.kind === 'hall' ? (nApps || null) : p.kind === 'entry' ? state.byNo.size : null;
     b.innerHTML = '';
     const ic = document.createElement('span'); ic.className = 'qi'; ic.textContent = p.icon;
     const nm = document.createElement('span'); nm.textContent = p.short;
@@ -247,6 +247,7 @@ function placeWorks(p) {
     const ws = [...state.works].filter((w) => (w.likes || 0) > 0).sort((a, b) => (b.today || 0) - (a.today || 0) || (b.likes || 0) - (a.likes || 0) || a.no - b.no).slice(0, 8);
     return ws.map((w) => ({ n: w.no, w }));
   }
+  if (p.kind !== 'entry') return [];   // 작품 전시관: 엔트리 작품은 엔트리 놀이관으로 옮겼어요(나중에 다른 작품)
   return [...state.byNo.values()].sort((a, b) => a.no - b.no).map((w) => ({ n: w.no, w }));
 }
 function card({ color, art, img, title, meta, label, onClick, medal }) {
@@ -271,10 +272,11 @@ function paintPlace() {
   }
   const list = placeWorks(p);
   const counts = boothCounts([...state.others.values()], state.myBooth);
-  $('#hallSub').textContent = p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 전시관에서 재미있는 작품에 👍를 눌러 주세요!')
-    : (list.length ? `우리 반 작품 ${list.length}개 · 액자를 누르면 게임이 열려요` : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 여기에 걸려요');
+  $('#hallSub').textContent = p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 엔트리 놀이관에서 재미있는 작품에 👍를 눌러 주세요!')
+    : p.kind === 'gallery' ? '곧 열려요. 엔트리 작품은 🎮 엔트리 놀이관에서 해요!'
+    : (list.length ? `우리 반 엔트리 작품 ${list.length}개 · 액자를 누르면 게임이 열려요` : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 여기에 걸려요');
   list.forEach(({ n, w }, i) => box.append(card({
-    color: GALLERY.css, art: '🎮', title: w.title, medal: p.kind === 'popular' && i < 3 ? ['🥇', '🥈', '🥉'][i] : '',
+    color: ENTRY.css, art: '🎮', title: w.title, medal: p.kind === 'popular' && i < 3 ? ['🥇', '🥈', '🥉'][i] : '',
     meta: `${n}번 · 👍 ${w.likes || 0}${counts[n] ? ` · 🟢 ${counts[n]}명` : ''}`, label: `${n}번 ${w.title} 하기`, onClick: () => openRoom(n),
   })));
 }

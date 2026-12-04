@@ -96,8 +96,8 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   ok(true, '이모션 👋가 다른 기기에 보임');
   await s1.screenshot({ path: SHOT + '/pg-emote.png' });
   await s2.evaluate(() => window.__pg.openRoom(1));
-  await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('전시관 1번'), null, { timeout: 10000 });
-  ok(true, '친구가 전시관 1번 작품에 들어간 게 보임');
+  await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('엔트리 놀이관 1번'), null, { timeout: 10000 });
+  ok(true, '친구가 엔트리 놀이관 1번 작품에 들어간 게 보임');
   await s1.waitForTimeout(500);
   await s1.screenshot({ path: SHOT + '/pg-map.png' });
   await s2.waitForFunction(() => !document.querySelector('#btnStart').disabled, null, { timeout: 120000 });

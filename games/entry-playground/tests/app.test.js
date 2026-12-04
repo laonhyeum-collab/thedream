@@ -130,7 +130,7 @@ test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임�
   assert.ok(Number.isInteger(toNet(p).x) && toNet(p).x > 0 && toNet(p).y > 0);
   const c = boothCounts([{ booth: 1 }, { booth: 3 }, { booth: 9 }, { booth: 0 }], 2);
   assert.deepEqual(c, { 1: 1, 2: 1, 3: 1, 9: 1 });
-  assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { gallery: 3 });
+  assert.deepEqual(placeCounts([{ booth: 1 }, { booth: 9 }, { booth: 0 }], { booth: 2 }), { entry: 3 });
   assert.equal(heading(0, 0, 1.5), 1.5); assert.ok(Math.abs(heading(1, 0) - Math.PI / 2) < 1e-9);
 });
 

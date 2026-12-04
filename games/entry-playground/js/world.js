@@ -18,6 +18,8 @@ export const HALLS = [
 export const PLACES = [
   ...HALLS.map((h) => ({ ...h, kind: 'hall', r: 21 })),
   { id: 'gallery', kind: 'gallery', name: '작품 전시관', short: '전시관', icon: '🖼️', color: 0xF4F1FF, css: '#6C5BD6', deg: 0, r: 23 },
+  // 🎮 엔트리 놀이관: 우리 반 엔트리 작품(올린 작품 모두)을 하는 곳
+  { id: 'entry', kind: 'entry', name: '엔트리 놀이관', short: '엔트리', icon: '🎮', color: 0x8FD3F4, css: '#1E88C8', deg: -105, r: 22 },
   { id: 'popular', kind: 'popular', name: '인기 작품관', short: '인기', icon: '🏆', color: 0xFFD978, css: '#D99A12', deg: 128, r: 21 },
   { id: 'admin', kind: 'admin', name: '선생님 공간', short: '선생님', icon: '⚙️', color: 0xCDEFE3, css: '#2E9C7A', deg: -128, r: 22 },
   // 축제 무대(이벤트): 랜덤뽑기 경주장
@@ -96,11 +98,11 @@ export function boothCounts(others, myBooth = 0) {
   if (myBooth) c[myBooth] = (c[myBooth] || 0) + 1;
   return c;
 }
-// 건물별 「N명 노는 중」: 아이들 작품은 모두 전시관, 앱은 게임관(appId)
+// 건물별 「N명 노는 중」: 엔트리 작품은 모두 엔트리 놀이관, 앱은 게임관(appId)
 export function placeCounts(others, me = null) {
   const c = {};
   for (const o of [...others, ...(me ? [me] : [])]) {
-    const k = o.booth ? 'gallery' : o.place || '';
+    const k = o.booth ? 'entry' : o.place || '';
     if (k) c[k] = (c[k] || 0) + 1;
   }
   return c;
