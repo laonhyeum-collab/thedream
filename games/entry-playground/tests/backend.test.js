@@ -70,6 +70,12 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ action: 'setFestival', teacherKey: 't1', on: true }).festival, true);
   assert.equal(call({ ...k1, action: 'works' }).festival, true);
   assert.equal(call({ action: 'setFestival', teacherKey: 't1', on: false }).festival, false);
+  // 🎨 캐릭터는 아이 계정에 저장 — 다른 기기에서 me 로 다시 받아요
+  assert.equal(call({ ...k1, action: 'me' }).look, '');
+  assert.equal(call({ ...k1, action: 'saveLook', look: 'blue:ldbac' }).look, 'blue:ldbac');
+  assert.equal(call({ ...k1, action: 'me' }).look, 'blue:ldbac');
+  assert.equal(call({ ...k1, action: 'saveLook', look: '<script>' }).ok, false);
+  assert.equal(call({ action: 'saveLook', look: 'blue:ldbac' }).ok, false, '로그인 없이는 못 바꿈');
 });
 
 test('👍는 아이 한 명당 한 번(창을 여러 개 열어도), 오늘 인기 3개', () => {
