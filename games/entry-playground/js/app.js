@@ -136,7 +136,7 @@ window.addEventListener('blur', () => keys.clear());
 
 // ---------- 첫 화면 ----------
 // 선생님이 만든 아이디·비밀번호로만 들어와요. 한 번 들어오면 이 기기가 기억해요.
-let lobbyGone = false, auth = loadAuth();
+let lobbyGone = false, auth = loadAuth(cfg.classCode);
 function lobbyMsg(t, bad = false) { const el = $('#lobbySub'); el.textContent = t; el.classList.toggle('bad', bad); }
 function showLogin(msg = '선생님이 준 아이디와 비밀번호로 들어와요', bad = false) {
   $('#welcome').hidden = true; $('#loginForm').hidden = false; lobbyMsg(msg, bad);
@@ -172,7 +172,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   $('#btnLogin').disabled = true; lobbyMsg('확인하는 중…');
   try {
     const r = await store.login(id, pin);
-    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth); store.setAuth(auth);
+    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth);
     let nick = '';
     try { const m = await store.me(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 처음 모습으로 */ }
     setMe(r.loginId, nick);
