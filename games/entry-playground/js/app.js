@@ -72,7 +72,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   let moving = false;
-  if (!state.room && !state.place && lobbyGone && (!W.WINTER || $('#wDlg').hidden)) {
+  if (!state.room && !state.place && lobbyGone && $('#wDlg').hidden) {
     const kx = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
     const kf = (keys.has('ArrowUp') || keys.has('w') ? 1 : 0) - (keys.has('ArrowDown') || keys.has('s') ? 1 : 0);
     let dir = null;
@@ -138,7 +138,7 @@ document.querySelectorAll('#emotes button[data-k]').forEach((btn) => btn.addEven
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
 window.addEventListener('keydown', (ev) => {
   if (!$('#lookDlg').hidden) { if (ev.key === 'Escape') closeLook(false); return; }
-  if (W.WINTER && !$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
+  if (!$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
   if (state.place) { if (ev.key === 'Escape') closePlace(); return; }
   if (!lobbyGone) return;
@@ -201,7 +201,7 @@ async function enterWorld() {
   if (!auth) return;
   lobbyGone = true; $('#lobby').hidden = true;
   if (world) world.resize();
-  map.focus(); if (W.WINTER) paintWinter(); await loadWorks(); syncPresence(true);
+  map.focus(); $('#wbar').hidden = false; if (W.WINTER) paintWinter(); await loadWorks(); syncPresence(true);
 }
 $('#btnEnterWorld').addEventListener('click', enterWorld);
 $('#btnLogout').addEventListener('click', () => logout());
@@ -242,21 +242,6 @@ function paintSide() {
     b.onclick = () => openRoom(t.no);
     li.append(b, document.createTextNode(` 👍 ${t.today}`)); top.append(li);
   }
-  const q = $('#quick'); q.replaceChildren();
-  for (const p of PLACES) {
-    const b = document.createElement('button'); b.type = 'button';
-    const nApps = APPS.filter((a) => a.hall === p.id).length;
-    const cnt = p.kind === 'hall' ? (nApps || null) : p.kind === 'entry' ? state.byNo.size : null;
-    b.innerHTML = '';
-    const ic = document.createElement('span'); ic.className = 'qi'; ic.textContent = p.icon;
-    const nm = document.createElement('span'); nm.textContent = p.short;
-    b.append(ic, nm);
-    if (cnt != null) { const c = document.createElement('small'); c.textContent = `${cnt}개`; b.append(c); }
-    b.style.setProperty('--c', p.css);
-    b.setAttribute('aria-label', `${p.name}${cnt != null ? ` ${p.kind === 'hall' ? '앱' : '작품'} ${cnt}개` : ''}`);
-    b.onclick = () => { pos = { ...p.door }; target = null; pendingPlace = null; openPlace(p.id); };
-    q.append(b);
-  }
 }
 
 // ---------- 게임관 안 ----------
@@ -264,7 +249,6 @@ const hallEl = $('#hall');
 function openPlace(id) {
   const p = placeById(id); if (!p) return;
   if (W.WINTER && p.id === 'cocoa') { drinkCocoa(); return; }
-  if (W.WINTER && p.id === 'rink') { pos = { x: W.RINK.x, z: W.RINK.z + 1 }; target = null; skateVel = { x: 0, z: -2 }; wToast('⛸️ 스케이트장! 화살표나 누른 쪽으로 미끄러져요 · 나갈 때는 얼음판 밖을 눌러요'); return; }
   if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
   if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
   if (p.kind === 'admin') {
@@ -522,8 +506,7 @@ function finishPlay(id) {
   paintWinter(); return true;
 }
 function onSkate(m) {
-  skateRun += m;
-  if (skateRun >= W.SKATE_GOAL && !W.donePlays(winWho()).includes('skate')) { if (finishPlay('skate')) wToast('⛸️ 스케이트 완료! ★ +2'); }
+  skateRun += m;   // 섬의 작은 얼음판은 미끄럼 놀이만 — 「스케이트 완료」는 들어가서 하는 큰 스케이트장에서
 }
 function checkStar() {
   if (!lobbyGone || state.room || state.place) return;
@@ -557,14 +540,17 @@ const PLAY_PLACE = { snowman: 'snowman', skate: 'rink', cocoa: 'cocoa' };
 function teleport(id) {
   const p = placeById(id); if (!p) return;
   pos = { ...p.door }; target = null; pendingPlace = null; skateVel = { x: 0, z: 0 };
-  closeWin(); wToast(`${p.icon} ${p.name} 앞이에요`);
+  closeWin();
+  if (!world) { openPlace(p.id); return; }   // 3D를 못 그리는 기기: 지도에서 바로 들어가요
+  wToast(`${p.icon} ${p.name} 앞이에요`);
 }
 let winMode = 'todo';
 function openWin(mode) { winMode = mode; keys.clear(); target = null; $('#wDlg').hidden = false; paintWinDlg(); $('#wClose').focus(); }
 function closeWin() { $('#wDlg').hidden = true; map.focus(); }
 function paintWinDlg() {
-  const who = winWho(), done = W.donePlays(who), body = $('#wBody'); body.replaceChildren();
-  $('#wTitle').textContent = winMode === 'map' ? '🗺 섬 지도' : `❄ 겨울 놀이 ${done.length}/${W.PLAYS.length}`;
+  const who = winWho(), done = W.WINTER ? W.donePlays(who) : [], body = $('#wBody'); body.replaceChildren();
+  $('#wTitle').textContent = winMode === 'map' ? '섬 지도' : `❄ 겨울 놀이 ${done.length}/${W.PLAYS.length}`;
+  $('#wIcon').textContent = winMode === 'map' ? '🗺' : '❄';
   if (winMode === 'map') { const p = document.createElement('p'); p.className = 'hall-sub'; p.textContent = '가고 싶은 곳을 누르면 그 앞으로 바로 가요'; body.append(p, mapSvg()); return; }
   const ul = document.createElement('ul'); ul.className = 'wlist';
   for (const p of W.PLAYS) {
@@ -584,7 +570,7 @@ function paintWinDlg() {
 }
 function mapSvg() {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '-34 -34 68 76'); svg.setAttribute('class', 'wmap'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', '섬 지도');
+  svg.setAttribute('viewBox', '-44 -38 88 80'); svg.setAttribute('class', 'wmap'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', '섬 지도');
   const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; svg.append(e); return e; };
   add('rect', { x: -3.2, y: 20, width: 6.4, height: 18, rx: 1, fill: '#EEE8FB' });
   add('circle', { r: 31, fill: '#F2F7FD', stroke: '#BFD8F2', 'stroke-width': 0.8 });
@@ -593,7 +579,16 @@ function mapSvg() {
     const g = add('g', { class: 'wpin', transform: `translate(${p.x.toFixed(1)} ${p.z.toFixed(1)})`, tabindex: '0', role: 'button', 'aria-label': `${p.name}(으)로 가기` });
     const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', p.kind === 'spot' ? 2.4 : 3.2); c.setAttribute('fill', p.css); g.append(c);
     const t = document.createElementNS(NS, 'text'); t.setAttribute('y', 1.2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', p.kind === 'spot' ? 2.8 : 3.4); t.textContent = p.icon; g.append(t);
-    const n = document.createElementNS(NS, 'text'); n.setAttribute('y', p.kind === 'spot' ? 4.6 : 5.6); n.setAttribute('text-anchor', 'middle'); n.setAttribute('font-size', 2.1); n.setAttribute('class', 'wlbl'); n.textContent = p.short; g.append(n);
+    // 이름: 광장 안 세 곳은 아래, 둘레 건물은 바깥쪽에(옆 건물 이름과 겹치지 않게)
+    const n = document.createElementNS(NS, 'text'); n.setAttribute('font-size', 2.5); n.setAttribute('class', 'wlbl'); n.textContent = p.short;
+    const rr = Math.hypot(p.x, p.z);
+    if (p.kind === 'spot' || rr < 14) { n.setAttribute('y', 4.6); n.setAttribute('text-anchor', 'middle'); }
+    else {
+      const ux = p.x / rr, uz = p.z / rr;
+      n.setAttribute('x', (ux * 5).toFixed(1)); n.setAttribute('y', (uz * 5 + 0.75).toFixed(1));
+      n.setAttribute('text-anchor', ux > 0.35 ? 'start' : ux < -0.35 ? 'end' : 'middle');
+    }
+    g.append(n);
     const go = () => teleport(p.id);
     g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   }
@@ -624,10 +619,11 @@ function paintWinterLook(box) {
   });
   box.append(row, row2);
 }
+$('#wMapBtn').onclick = () => openWin('map');   // 🗺 섬 지도: 언제나(예전 「바로 가기」 대신)
+$('#wClose').onclick = closeWin;
 if (W.WINTER) {
+  $('#wTodo').hidden = false; $('#wStars').hidden = false;
   $('#wTodo').onclick = () => openWin('todo');
-  $('#wMapBtn').onclick = () => openWin('map');
-  $('#wClose').onclick = closeWin;
   setInterval(() => { if (lobbyGone && !document.hidden) paintWinter(); }, 5000);
 }
 

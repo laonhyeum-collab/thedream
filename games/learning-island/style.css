@@ -125,3 +125,9 @@ body.snowman { overflow: auto; touch-action: manipulation; background: linear-gr
 
 @media (prefers-reduced-motion: reduce) { .sm-roll.on { transform: none; } }
 .sm-chip:focus-visible, .sm-pick:focus-visible { outline: 3px solid #FFD34E; outline-offset: 2px; }
+/* ⛸ 겨울 스케이트장 */
+body.skate { background: #EAF4FF; touch-action: none; }
+body.skate canvas#c { touch-action: none; outline: none; }
+body.skate .intro { background: rgba(214, 236, 252, .6); }
+.sk-home { position: fixed; right: 16px; bottom: 16px; z-index: 5; }
+.sk-how { font-size: 17px !important; opacity: .8; }

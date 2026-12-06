@@ -68,15 +68,20 @@ await s.evaluate(() => { const st = [-10.3, 12.3]; window.__pg.walkTo({ x: st[0]
 await s.waitForFunction(() => /별 조각 1\/12/.test(document.querySelector('#wtoast').textContent), null, { timeout: 15000 });
 ok(true, '별 조각 1/12 주움');
 
-// 스케이트장: 들어가서 미끄러지기
+// 스케이트장: 들어가면 큰 스케이트장 화면이 열려요 → 15점 모으면 완료
 await s.evaluate(() => window.__pg.winter.teleport('rink'));
 await s.waitForSelector('#enter:not([hidden])'); await s.click('#enter');
-await s.waitForTimeout(200);
-await s.locator('#map').focus();
-for (let i = 0; i < 90 && !(await s.textContent('#wCount')).startsWith('2/'); i++) { await s.keyboard.down(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'][i % 4]); await s.waitForTimeout(700); await s.keyboard.up(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'][i % 4]); }
+const kf = await (await s.waitForSelector('#stage iframe')).contentFrame();
+ok(/skate\.html/.test(kf.url()), '스케이트장 → 새 화면(skate.html)');
+await kf.waitForSelector('#introGo'); await kf.click('#introGo');
+await kf.waitForFunction(() => window.__skate.running, null, { timeout: 8000 });
+await kf.waitForTimeout(600);
 await s.screenshot({ path: SHOT + '/winter-rink.png' });
-await s.waitForFunction(() => document.querySelector('#wCount').textContent.startsWith('2/'), null, { timeout: 20000 });
-ok(true, '스케이트 완료 → 2/12');
+for (let i = 0; i < 16; i++) { await kf.evaluate(() => { const k = window.__skate; k.items = [{ kind: 'flake', x: k.me.x, z: k.me.z }]; }); await kf.waitForTimeout(120); }
+ok((await kf.evaluate(() => window.__skate.score)) >= 15, '스케이트 15점');
+await s.click('#btnExit');
+await s.evaluate(() => window.__pg.winter.paint());
+ok((await s.textContent('#wCount')).startsWith('2/'), '스케이트 완료 → 2/12');
 
 // 눈사람: 굴리기 → 쌓기 → 꾸미기 → 전시
 await s.evaluate(() => window.__pg.winter.teleport('snowman'));
