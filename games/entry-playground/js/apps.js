@@ -10,6 +10,8 @@ export const PLACE_APPS = {
   board: { id: 'island-board', icon: '📋', name: '오늘의 수업', path: 'games/learning-island/plaza.html?show=board' },
   podium: { id: 'island-podium', icon: '🏆', name: '오늘의 시상대', path: 'games/learning-island/plaza.html?show=podium' },
   cookie: { id: 'island-cookie', icon: '🥠', name: '포춘쿠키 가게', path: 'games/learning-island/plaza.html?show=cookie' },
+  // ❄ 겨울 시즌: 눈사람 마당
+  snowman: { id: 'island-snowman', icon: '⛄', name: '눈사람 만들기', path: 'games/learning-island/snowman.html' },
   stage: { id: 'random-race', icon: '🎪', name: '축제 무대 · 랜덤뽑기 경주장', path: 'games/random-race/' },
 };
 // 앱 주소: 앱 모음 사이트 맨 위(/thedream/) 기준

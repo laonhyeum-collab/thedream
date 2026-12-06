@@ -2,6 +2,8 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 import { PLACES, HALLS, ISLAND_R, PLAZA_R, GATE, ENTRY_PATH, EMOTES } from './world.js';
 import { makeExplorer } from '../../learning-island/js/explorer.js';
+import { WINTER, STAR_SPOTS } from './winter.js';
+import { dressWinter, winterBuilding, setSnowmenShow, snowCap, setupWinter } from './winter3d.js';
 
 const FONT = 'Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.02, ...o });
@@ -76,7 +78,9 @@ function emojiSprite(emoji) {
 // ---------- 캐릭터: 배움섬 탐험대원 (../../learning-island/js/explorer.js) ----------
 // look: { hair, style, skin, hat } (js/look.js). 없으면 seed 로 아무렇게나(NPC)
 export function makeKid(shirtHex, seed = 1, look = null) {
-  const k = makeExplorer(shirtHex, seed, look);
+  const w = look && look.w;   // ❄ 겨울 꾸미기(털모자를 쓰면 원래 모자는 벗어요)
+  const k = makeExplorer(shirtHex, seed, w && w.beanie ? { ...look, hat: -1 } : look);
+  if (w) dressWinter(k, w);
   const r = rand(seed * 31 + 7);
   Object.assign(k.userData, { t: r() * 10, headY: k.userData.head.position.y, armZ: Math.abs(k.userData.armL.rotation.z) });
   return k;
@@ -240,11 +244,13 @@ function adminBuilding(p) {
   g.add(ring); g.userData.ring = ring;
   return g;
 }
-function tree(r, pink = false) {
+function tree(r, pink = false, snowy = false) {
   const g = new THREE.Group(); const s = 0.8 + r() * 0.7;
+  if (snowy) { pink = false; }
   g.add(mesh(new THREE.CylinderGeometry(0.14 * s, 0.2 * s, 1.2 * s, 8), mat(0x9A6B4B), { y: 0.6 * s }));
   const leaf = mat(pink ? [0xF9C2DA, 0xF5A9CB][Math.floor(r() * 2)] : [0x86CF6E, 0x9ADB7F, 0x74C063][Math.floor(r() * 3)]);
   for (let i = 0; i < 3; i++) g.add(mesh(new THREE.IcosahedronGeometry((0.75 - i * 0.12) * s, 1), leaf, { x: (r() - 0.5) * 0.6 * s, y: (1.5 + i * 0.5) * s, z: (r() - 0.5) * 0.6 * s }));
+  if (snowy) snowCap(g, s);
   return g;
 }
 function lamp() {
@@ -292,7 +298,7 @@ export function createWorld(canvas, { onPick } = {}) {
   scene.fog = new THREE.Fog(0xE3EEFF, 70, 160);
   const camera = new THREE.PerspectiveCamera(48, 16 / 10, 0.5, 400);
 
-  scene.add(new THREE.HemisphereLight(0xF2F6FF, 0xC9B8F2, 1.6));
+  const hemi = new THREE.HemisphereLight(0xF2F6FF, 0xC9B8F2, 1.6); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xFFF4E2, 2.0);
   sun.position.set(-18, 34, 20); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 90 }); sun.shadow.bias = -0.0008;
@@ -300,7 +306,7 @@ export function createWorld(canvas, { onPick } = {}) {
 
   const R = rand(20261203);
   // 섬
-  scene.add(mesh(new THREE.CylinderGeometry(ISLAND_R + 1, ISLAND_R + 0.5, 1.4, 64), mat(0x9BD67E), { y: -0.7, recv: true, cast: false }));
+  scene.add(mesh(new THREE.CylinderGeometry(ISLAND_R + 1, ISLAND_R + 0.5, 1.4, 64), mat(WINTER ? 0xF2F7FD : 0x9BD67E), { y: -0.7, recv: true, cast: false }));
   scene.add(mesh(new THREE.ConeGeometry(ISLAND_R + 0.5, 16, 40), mat(0xCDB89C, { flatShading: true }), { y: -9.4, rx: Math.PI, cast: false }));
   scene.add(mesh(new THREE.TorusGeometry(ISLAND_R + 0.6, 0.35, 8, 80), mat(0xFFFFFF), { y: 0.05, rx: Math.PI / 2, cast: false }));
   // 광장 바닥
@@ -341,7 +347,7 @@ export function createWorld(canvas, { onPick } = {}) {
   // 건물
   const buildings = new Map();
   for (const p of PLACES) {
-    const b = p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
+    const b = WINTER && ['snowman', 'cocoa', 'rink'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
     b.position.set(p.x, 0, p.z); b.rotation.y = p.rot;
     b.traverse((o) => { o.userData.placeId = p.id; });
     scene.add(b); buildings.set(p.id, b);
@@ -349,7 +355,7 @@ export function createWorld(canvas, { onPick } = {}) {
     lbl.position.set(p.x, p.kind === 'gallery' ? 9.0 : p.kind === 'spot' ? 3.9 : 8.8, p.z); scene.add(lbl); b.userData.count = { sprite: lbl, n: -1 };
   }
   // 나무·가로등·꽃(길과 건물은 피해서)
-  const near = (x, z, pad) => PLACES.some((p) => Math.hypot(x - p.x, z - p.z) < p.size + pad);
+  const near = (x, z, pad) => PLACES.some((p) => Math.hypot(x - p.x, z - p.z) < p.size + pad) || (WINTER && STAR_SPOTS.some((q) => Math.hypot(x - q.x, z - q.z) < 1.6));
   const onPath = (x, z) => {
     const r = Math.hypot(x, z), a = Math.atan2(x, -z);
     if (Math.abs(x) < ENTRY_PATH.halfW + 1.2 && z > 0) return true;
@@ -360,12 +366,13 @@ export function createWorld(canvas, { onPick } = {}) {
     const a = R() * Math.PI * 2, r = PLAZA_R + 3.5 + R() * (ISLAND_R - PLAZA_R - 4.5);
     const x = Math.sin(a) * r, z = -Math.cos(a) * r;
     if (near(x, z, 2.4) || onPath(x, z)) continue;
-    const t = tree(R, R() < 0.3); t.position.set(x, 0, z); t.rotation.y = R() * 6; scene.add(t); placed++;
+    const t = tree(R, R() < 0.3, WINTER); t.position.set(x, 0, z); t.rotation.y = R() * 6; scene.add(t); placed++;
   }
   const flowerM = [mat(0xFFB3D1), mat(0xFFE27A), mat(0xFFFFFF), mat(0xC9B6F7)];
   for (let i = 0; i < 160; i++) {
     const a = R() * Math.PI * 2, r = PLAZA_R + 0.8 + R() * (ISLAND_R - PLAZA_R - 1.5), x = Math.sin(a) * r, z = -Math.cos(a) * r;
     if (near(x, z, 0.6) || onPath(x, z)) continue;
+    if (WINTER) { if (i % 2) scene.add(mesh(new THREE.SphereGeometry(0.35 + (i % 5) * 0.08, 10, 6), flowerM[2], { x, y: 0, z, cast: false })); continue; }   // 겨울: 꽃 대신 눈 더미
     scene.add(mesh(new THREE.SphereGeometry(0.12, 6, 4), flowerM[i % 4], { x, y: 0.12, z, cast: false }));
   }
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + 0.31, l = lamp(); l.position.set(Math.sin(a) * (PLAZA_R + 0.7), 0, -Math.cos(a) * (PLAZA_R + 0.7)); scene.add(l); }
@@ -375,12 +382,15 @@ export function createWorld(canvas, { onPick } = {}) {
   const skyBits = [];
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + 0.4, d = 52 + R() * 18, g = new THREE.Group();
-    g.add(mesh(new THREE.CylinderGeometry(4 + R() * 2, 3, 1, 18), mat(0x9BD67E), { cast: false }));
+    g.add(mesh(new THREE.CylinderGeometry(4 + R() * 2, 3, 1, 18), mat(WINTER ? 0xF2F7FD : 0x9BD67E), { cast: false }));
     g.add(mesh(new THREE.ConeGeometry(3.4, 6, 14), mat(0xCDB89C, { flatShading: true }), { y: -3.4, rx: Math.PI, cast: false }));
-    for (let k = 0; k < 3; k++) { const t = tree(R, R() < 0.4); t.position.set((R() - 0.5) * 4, 0.5, (R() - 0.5) * 4); g.add(t); }
+    for (let k = 0; k < 3; k++) { const t = tree(R, R() < 0.4, WINTER); t.position.set((R() - 0.5) * 4, 0.5, (R() - 0.5) * 4); g.add(t); }
     g.position.set(Math.sin(a) * d, -4 + R() * 10, -Math.cos(a) * d); scene.add(g); skyBits.push({ o: g, base: g.position.y, ph: R() * 6 });
   }
   for (let i = 0; i < 9; i++) { const c = cloud(R), a = R() * Math.PI * 2, d = 60 + R() * 50; c.position.set(Math.sin(a) * d, -14 + R() * 30, -Math.cos(a) * d); scene.add(c); skyBits.push({ o: c, base: c.position.y, ph: R() * 6, drift: 0.4 + R() * 0.5 }); }
+
+  // ❄ 겨울: 하늘·눈·오로라·장식 불빛·별 조각
+  const winter = WINTER ? setupWinter(scene, { hemi, sun, plazaR: PLAZA_R }) : null;
 
   // 길잡이 로봇
   const robot = makeRobot(); robot.position.set(3.4, 0, 5.4); robot.rotation.y = 0.2; scene.add(robot);
@@ -476,6 +486,7 @@ export function createWorld(canvas, { onPick } = {}) {
         s.position.copy(c.sprite.position); s.visible = n > 0; scene.add(s); c.sprite = s;
       }
     }
+    if (winter) { winter.update(t, dt, camT); for (const id of ['cocoa']) { const st = buildings.get(id)?.userData.steam; if (st) st.forEach((m, i) => { const k = (t * 0.6 + i / st.length) % 1; m.position.y = 4.0 + k * 1.2; m.material.opacity = 0.6 * (1 - k); }); } }
     holo.rotation.y += dt * 0.6; holo.position.y = 2.9 + Math.sin(t * 1.6) * 0.15;
     robot.position.y = 0.12 + Math.sin(t * 2.2) * 0.1;
     for (const s of skyBits) { s.o.position.y = s.base + Math.sin(t * 0.5 + s.ph) * 0.6; if (s.drift) s.o.position.x += Math.sin(t * 0.05 + s.ph) * s.drift * dt; }
@@ -485,7 +496,11 @@ export function createWorld(canvas, { onPick } = {}) {
     camera.lookAt(camT.x - Math.sin(yaw) * 1.5, 1.3, camT.z - Math.cos(yaw) * 1.5);
     renderer.render(scene, camera);
   }
-  return { render, resize, pick, get yaw() { return yaw; }, renderer, scene, camera };
+  return {
+    render, resize, pick, get yaw() { return yaw; }, renderer, scene, camera,
+    setStarFound(found) { if (winter) winter.setFound(found); },
+    setSnowmen(list) { setSnowmenShow(buildings.get('snowman'), list); },
+  };
 }
 function lerpAngle(a, b, k) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; }
 export { HALLS };

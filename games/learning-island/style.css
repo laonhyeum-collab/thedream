@@ -91,3 +91,37 @@ body.plaza { overflow: auto; background: linear-gradient(#7EC8F2, #BFE6C0); }
 .plist { background: #fff; border-radius: 18px; padding: 10px 16px; margin: 10px 0; }
 .plist h3 { margin: 0 0 4px; font-weight: normal; font-size: 21px; color: var(--ink); }
 .plist p { margin: 4px 0; }
+/* ⛄ 눈사람 만들기 */
+body.snowman { overflow: auto; touch-action: manipulation; background: linear-gradient(#9CCBF2, #E9F3FC 60%, #FFFFFF); }
+.sm-wrap { max-width: 900px; margin: 0 auto; padding: 14px 16px 24px; }
+.sm-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sm-top h1 { margin: 0; font-weight: normal; font-size: clamp(24px, 4vw, 34px); color: #2E5F96; }
+.sm-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.sm-steps li { background: #fff; border-radius: 16px; padding: 6px 12px; font-size: 17px; color: #8CA3BD; box-shadow: 0 4px 0 #d7e7f3; }
+.sm-steps li[aria-current="step"] { background: #2E8FD0; color: #fff; box-shadow: 0 4px 0 #1E6A9E; }
+.sm-steps li.done { color: #2E8B4A; }
+.sm-top #home { margin-left: auto; }
+.sm-say { margin: 12px 0 8px; font-size: clamp(19px, 2.8vw, 26px); text-align: center; min-height: 1.4em; }
+.sm-field { position: relative; background: linear-gradient(#DDEEFC, #F7FBFF 55%, #FFFFFF); border: 5px solid #fff; border-radius: 30px; box-shadow: 0 8px 0 rgba(0,0,0,.06); overflow: hidden; }
+.sm-field svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+.sm-ctrl { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+.sm-ctrl .btn { min-height: 60px; font-size: 22px; }
+.sm-roll { background: #2E8FD0; color: #fff; padding: 12px 34px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sm-roll.on { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.sm-opts { display: grid; gap: 10px; width: 100%; }
+.sm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border-radius: 18px; padding: 8px 12px; }
+.sm-row > b { font-weight: normal; color: #2E5F96; min-width: 92px; font-size: 18px; }
+.sm-chip { border: 3px solid #E3EEF9; background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 17px; min-height: 48px; display: inline-flex; gap: 6px; align-items: center; }
+.sm-chip[aria-checked="true"] { border-color: #2E8FD0; background: #E3F2FD; }
+.sm-chip i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.15); }
+.sm-gallery { margin-top: 16px; }
+.sm-gallery h2 { font-weight: normal; color: #2E5F96; margin: 0 0 8px; }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.sm-card { background: #fff; border-radius: 18px; padding: 6px; text-align: center; font-size: 15px; box-shadow: 0 4px 0 #d7e7f3; }
+.sm-card.me { outline: 3px solid #FFD34E; }
+.sm-card svg { width: 100%; height: auto; }
+@media (max-width: 560px) { .sm-row > b { min-width: 100%; } }
+.sm-field svg { max-height: 44vh; margin: 0 auto; }
+
+@media (prefers-reduced-motion: reduce) { .sm-roll.on { transform: none; } }
+.sm-chip:focus-visible, .sm-pick:focus-visible { outline: 3px solid #FFD34E; outline-offset: 2px; }

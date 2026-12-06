@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>눈사람 만들기 · 배움섬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css?v=1205w">
+</head>
+<body class="snowman">
+<main class="sm-wrap">
+  <header class="sm-top">
+    <h1>⛄ 눈사람 만들기</h1>
+    <ol class="sm-steps" aria-label="단계">
+      <li id="st1" aria-current="step">① 굴리기</li><li id="st2">② 쌓기</li><li id="st3">③ 꾸미기</li>
+    </ol>
+    <span class="pill"><span class="star">★</span> <span id="stars">0</span></span>
+    <button type="button" class="btn out" id="home">🏝 광장으로</button>
+  </header>
+  <p class="sm-say" id="say" aria-live="polite"></p>
+  <section class="sm-field" id="field" aria-label="눈 마당"></section>
+  <div class="sm-ctrl" id="ctrl"></div>
+  <section class="sm-gallery" id="gallery" hidden aria-label="우리 반 눈사람 전시"></section>
+</main>
+<div class="toast" id="toast" hidden aria-live="assertive"></div>
+<script type="module" src="js/snowman.js?v=1205w"></script>
+</body>
+</html>
