@@ -200,3 +200,23 @@ test('이 게임 하는 법: 닿으면 오르고 내리는 값·끝나는 조건
   proj.objects[0].script[0][1].statements[0].pop();
   assert.equal(howToPlay(proj).at(-1).text, '끝이 없는 게임이에요. 그만하려면 「멈추기」를 눌러요');
 });
+
+test('여러 반: 같은 저장소의 다른 반 주소는 반 코드만 붙이고, 그 기기는 반을 기억, 다른 반 로그인은 쓰지 않아요', async () => {
+  const { CLASS_CONFIG } = await import('../js/config.js');
+  const { loadConfig, loadAuth, saveAuth } = await import('../js/store.js');
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const href = 'https://a.github.io/thedream/games/entry-playground/teacher.html';
+  assert.equal(studentLink({ ...CLASS_CONFIG }, href), 'https://a.github.io/thedream/games/entry-playground/');
+  const l2 = new URL(studentLink({ endpoint: CLASS_CONFIG.endpoint, classCode: 'class-2' }, href));
+  assert.equal(l2.searchParams.get('class'), 'class-2'); assert.equal(l2.searchParams.get('api'), null);
+  assert.equal(loadConfig('').classCode, CLASS_CONFIG.classCode, '처음엔 첫 반');
+  assert.equal(loadConfig('?class=class-2').classCode, 'class-2');
+  assert.equal(loadConfig('').classCode, 'class-2', '다음에 그냥 열어도 그 반');
+  saveAuth({ loginId: '01', token: 't' }, CLASS_CONFIG.classCode);
+  assert.equal(loadAuth('class-2'), null, '다른 반 로그인은 안 써요');
+  assert.equal(loadAuth(CLASS_CONFIG.classCode).loginId, '01');
+  mem.set('entry-playground.auth', JSON.stringify({ loginId: '02', token: 't' }));
+  assert.equal(loadAuth(CLASS_CONFIG.classCode).loginId, '02', '예전 기기 로그인(반 정보 없음)은 그대로');
+  delete globalThis.localStorage;
+});

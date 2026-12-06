@@ -27,7 +27,7 @@ function load() {
   // 아이 계정: 선생님이 만든 아이디로 로그인한 뒤에만 작품·함께 보기·👍
   const kid = (id) => { const a = call({ action: 'accounts', teacherKey: 't1' }).accounts.find((x) => x.loginId === id); const r = call({ action: 'login', loginId: id, pin: a.pin }); return { loginId: r.loginId, token: r.token }; };
   call({ action: 'createAccounts', teacherKey: 't1', prefix: '', from: 1, count: 3 });
-  return { call, files, kid };
+  return { call, files, kid, props };
 }
 
 test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
@@ -165,4 +165,63 @@ test('이모션: 정해진 5개만 친구에게 전해지고, 글은 못 보내�
   assert.equal(call({ ...b, action: 'presence', sid: 'B', x: 1, y: 2 }).others[0].emo, 'wave');
   call({ ...a, action: 'presence', sid: 'A', x: 10, y: 20, emo: '<b>안녕</b>' });
   assert.equal(call({ ...b, action: 'presence', sid: 'B', x: 1, y: 2 }).others[0].emo, '');
+});
+
+test('여러 반: 반 추가 · 반마다 계정·작품·👍·별명·꾸미기·함께 보기가 따로 · 첫 반 자료는 그대로', () => {
+  const { call, kid, props } = load();
+  // 반을 더하기 전에 첫 반(c1)에 자료가 있었어요
+  const a1 = kid('01');
+  call({ action: 'upload', teacherKey: 't1', no: 1, title: '첫반 작품', data: 'AAA=' });
+  call({ ...a1, action: 'saveNick', nick: '첫반 토끼' });
+  call({ ...a1, action: 'saveLook', look: 'blue:ldbac' });
+  call({ action: 'setClassName', teacherKey: 't1', name: '5학년 1반' });
+  assert.ok(props.has('pg_works') && props.has('pg_accounts'), '첫 반은 예전 저장 이름 그대로');
+  // 반 추가는 선생님 열쇠로만, 코드 모양·겹침 확인
+  assert.equal(call({ action: 'addClass', teacherKey: 'no', newCode: 'c2' }).ok, false);
+  assert.equal(call({ action: 'addClass', teacherKey: 't1', newCode: 'a b' }).ok, false);
+  assert.equal(call({ action: 'addClass', teacherKey: 't1', newCode: 'c1' }).ok, false, '이미 있는 반');
+  assert.equal(call({ action: 'works', classCode: 'class-2', teacherKey: 't1' }).ok, false, '추가 전에는 없는 반');
+  const added = call({ action: 'addClass', teacherKey: 't1', newCode: 'class-2', name: '5학년 2반' });
+  assert.ok(added.ok, added.error);
+  assert.deepEqual(added.classes.map((c) => [c.code, c.name, c.first]), [['c1', '5학년 1반', true], ['class-2', '5학년 2반', false]]);
+  assert.equal(call({ action: 'addClass', teacherKey: 't1', newCode: 'class-2' }).ok, false);
+  const c2 = (p) => call({ classCode: 'class-2', ...p });
+  assert.equal(c2({ action: 'ping' }).className, '5학년 2반');
+  // 2반: 계정이 따로 — 1반 아이디·표로는 못 들어가요
+  assert.equal(c2({ ...a1, action: 'works' }).ok, false, '1반 표는 2반에서 안 돼요');
+  c2({ action: 'createAccounts', teacherKey: 't1', prefix: '', from: 1, count: 2 });
+  const pin2 = c2({ action: 'accounts', teacherKey: 't1' }).accounts[0].pin;
+  const r = c2({ action: 'login', loginId: '01', pin: pin2 });
+  assert.ok(r.ok, r.error);
+  const b1 = { loginId: '01', token: r.token };
+  assert.equal(call({ ...b1, action: 'works' }).ok, false, '2반 표는 1반에서 안 돼요');
+  // 작품·👍 따로
+  assert.equal(c2({ ...b1, action: 'works' }).works.length, 0, '1반 작품은 안 보여요');
+  c2({ action: 'upload', teacherKey: 't1', no: 1, title: '둘째반 작품', data: 'QkJC' });
+  assert.deepEqual(c2({ ...b1, action: 'works' }).works.map((w) => w.title), ['둘째반 작품']);
+  assert.deepEqual(call({ ...a1, action: 'works' }).works.map((w) => w.title), ['첫반 작품']);
+  const w2 = c2({ ...b1, action: 'works' }).works[0].id;
+  assert.equal(call({ ...a1, action: 'work', id: w2 }).ok, false, '다른 반 작품은 열 수 없어요');
+  assert.equal(call({ ...a1, action: 'like', id: w2 }).ok, false);
+  assert.equal(c2({ ...b1, action: 'like', id: w2 }).likes, 1);
+  // 별명·꾸미기 따로(같은 별명도 다른 반이면 괜찮아요)
+  assert.equal(c2({ ...b1, action: 'me' }).look, '');
+  assert.equal(c2({ ...b1, action: 'saveNick', nick: '첫반 토끼' }).nick, '첫반 토끼');
+  // 함께 보기 따로
+  call({ ...a1, action: 'presence', sid: 'A', x: 0, y: 0 });
+  assert.equal(c2({ ...b1, action: 'presence', sid: 'B', x: 0, y: 0 }).others.length, 0, '1반 친구는 안 보여요');
+  assert.equal(call({ ...a1, action: 'presence', sid: 'A', x: 0, y: 0 }).others.length, 0, '2반 친구는 안 보여요');
+  // 축제·반 이름 따로
+  c2({ action: 'setFestival', teacherKey: 't1', on: true });
+  assert.equal(call({ ...a1, action: 'works' }).festival, false);
+  assert.equal(c2({ ...b1, action: 'works' }).festival, true);
+  // 첫 반 자료는 그대로
+  assert.equal(call({ ...a1, action: 'me' }).nick, '첫반 토끼');
+  assert.equal(call({ ...a1, action: 'me' }).look, 'blue:ldbac');
+  assert.equal(call({ action: 'ping' }).className, '5학년 1반');
+  assert.equal(call({ action: 'accounts', teacherKey: 't1' }).accounts.length, 3);
+  assert.equal(c2({ action: 'accounts', teacherKey: 't1' }).accounts.length, 2);
+  const list = call({ action: 'classes', teacherKey: 't1' }).classes;
+  assert.deepEqual(list.map((c) => [c.code, c.accounts, c.works]), [['c1', 3, 1], ['class-2', 2, 1]]);
+  assert.equal(call({ action: 'classes', teacherKey: 'no' }).ok, false);
 });

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#F08A24" />
     <title>우리 반 게임 월드 작품 올리기 (선생님)</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
-    <link rel="stylesheet" href="./style.css?v=1205c" />
+    <link rel="stylesheet" href="./style.css?v=1205m" />
   </head>
   <body class="teacher">
     <header class="topbar">
@@ -28,6 +28,21 @@
       </section>
 
       <div id="unlocked" hidden>
+      <section class="card">
+        <h2>🏫 반 고르기 · 반 추가</h2>
+        <p class="muted small">저장소 하나에 여러 반을 넣어요. 반마다 계정·작품·👍·별명·꾸미기·함께 보기가 따로라 다른 반 친구와 작품은 보이지 않아요. 아래 ②~⑥은 <b>지금 고른 반</b>에만 적용돼요.</p>
+        <table class="list" id="classList">
+          <thead><tr><th>반 코드</th><th>반 이름</th><th>계정</th><th>작품</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="row" style="margin-top:10px">
+          <label>새 반 코드<input type="text" id="newClassCode" maxlength="20" autocomplete="off" placeholder="영문·숫자·- (예: entry5-3)" /></label>
+          <label>새 반 이름<input type="text" id="newClassName" maxlength="20" autocomplete="off" placeholder="예: 마곡초 5학년 3반" /></label>
+          <button type="button" class="btn" id="addClass">반 추가</button>
+        </div>
+        <p id="classState" class="small" role="status"></p>
+      </section>
+
       <section class="card">
         <h2>② 작품 파일(.ent) 한꺼번에 올리기</h2>
         <label class="drop" id="drop" for="files">

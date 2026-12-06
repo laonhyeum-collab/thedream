@@ -7,6 +7,8 @@ import { LOOK_OPTS, loadLook, saveLook, encodeLook, decodeLook } from './look.js
 import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
 import { howToPlay } from './howto.js';
+import * as W from './winter.js';
+import { getStars, addStars } from '../../learning-island/js/progress.js';
 
 const $ = (s) => document.querySelector(s);
 const cfg = loadConfig();
@@ -20,7 +22,9 @@ try { me = cleanMe(JSON.parse(localStorage.getItem(ME_KEY) || 'null')); } catch 
 if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* 괜찮아요 */ } }
 // 기기(창) 구분 값: 창을 열 때마다 새로 — 탭 복제나 같은 브라우저 두 창도 서로 다른 친구로 보여요
 const SID = (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
-function setMe(loginId, nick = '') { me.id = loginId; me.nick = nick || loginId; me.look = loadLook(loginId); me.color = me.look.color; $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick; $('#meDot').style.background = shirtOf(me.color); }
+// ❄ 겨울 시즌 기록 주인(반 코드 + 아이디) — 배움섬 별과 같은 키
+const winWho = () => ({ cls: cfg.classCode || 'local', id: me.id || '나' });
+function setMe(loginId, nick = '') { me.id = loginId; me.nick = nick || loginId; me.look = loadLook(loginId); if (W.WINTER) me.look.w = W.loadWear(winWho()); me.color = me.look.color; $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick; $('#meDot').style.background = shirtOf(me.color); }
 setMe('');
 // 🎨 캐릭터는 아이 계정(반 저장소)에 저장돼요 — 기기가 바뀌어도 같은 모습. 이 기기 저장은 빨리 보이게 하는 복사본
 function useServerLook(id, r) {
@@ -68,7 +72,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   let moving = false;
-  if (!state.room && !state.place && lobbyGone) {
+  if (!state.room && !state.place && lobbyGone && (!W.WINTER || $('#wDlg').hidden)) {
     const kx = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
     const kf = (keys.has('ArrowUp') || keys.has('w') ? 1 : 0) - (keys.has('ArrowDown') || keys.has('s') ? 1 : 0);
     let dir = null;
@@ -77,9 +81,20 @@ function frame(now) {
       dir = { x: Math.cos(yaw) * kx - Math.sin(yaw) * kf, z: -Math.sin(yaw) * kx - Math.cos(yaw) * kf };
       target = null; pendingPlace = null;
     }
-    const r = step(pos, { target, dir }, dt);
-    if (r.moved) { myHeading = heading(r.x - pos.x, r.z - pos.z, myHeading); moving = true; }
+    let r;
+    if (W.WINTER && W.onRink(pos) && !(target && !W.onRink(target))) {   // ⛸ 얼음 위: 미끄러져요
+      let inp = dir;
+      if (!inp && target) { const tx = target.x - pos.x, tz = target.z - pos.z; if (Math.hypot(tx, tz) > 0.6) inp = { x: tx, z: tz }; else target = null; }
+      // 가장자리에서 바깥쪽으로 1초 넘게 밀면 얼음판 밖으로(그냥 부딪히면 통! 튕겨요). 밖을 누르면 바로 걸어 나가요
+      const sk = W.skateStep(pos, skateVel, inp, dt, edgePush > 1);
+      edgePush = sk.edge ? edgePush + dt : 0;
+      skateVel = { x: sk.vx, z: sk.vz };
+      r = { x: sk.x, z: sk.z, moved: sk.moved > 0.002, arrived: false, stuck: false };
+      if (r.moved) { onSkate(sk.moved); r.skate = true; }
+    } else { skateVel = { x: 0, z: 0 }; r = step(pos, { target, dir }, dt); }
+    if (r.moved) { myHeading = heading(r.x - pos.x, r.z - pos.z, myHeading); moving = !r.skate || !!dir || !!target; }
     pos = { x: r.x, z: r.z };
+    if (W.WINTER) checkStar();
     if (r.arrived || r.stuck) {
       target = null;
       if (pendingPlace) { const id = pendingPlace; pendingPlace = null; const d = nearDoor(pos); if (d && d.id === id) openPlace(id); }
@@ -94,7 +109,7 @@ function frame(now) {
   const hc = placeCounts([...state.others.values()], { booth: state.myBooth });
   if (world) {
     world.render(now / 1000, {
-      me: { x: pos.x, z: pos.z, heading: myHeading, moving, shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
+      me: { x: pos.x, z: pos.z, heading: myHeading, moving: moving && !(W.WINTER && W.onRink(pos)), shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
       others: [...state.others.values()].map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
       counts: hc, highlight: near ? near.id : null, festival: state.festival !== false,
     });
@@ -123,6 +138,7 @@ document.querySelectorAll('#emotes button[data-k]').forEach((btn) => btn.addEven
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
 window.addEventListener('keydown', (ev) => {
   if (!$('#lookDlg').hidden) { if (ev.key === 'Escape') closeLook(false); return; }
+  if (W.WINTER && !$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
   if (state.place) { if (ev.key === 'Escape') closePlace(); return; }
   if (!lobbyGone) return;
@@ -136,7 +152,7 @@ window.addEventListener('blur', () => keys.clear());
 
 // ---------- 첫 화면 ----------
 // 선생님이 만든 아이디·비밀번호로만 들어와요. 한 번 들어오면 이 기기가 기억해요.
-let lobbyGone = false, auth = loadAuth();
+let lobbyGone = false, auth = loadAuth(cfg.classCode);
 function lobbyMsg(t, bad = false) { const el = $('#lobbySub'); el.textContent = t; el.classList.toggle('bad', bad); }
 function showLogin(msg = '선생님이 준 아이디와 비밀번호로 들어와요', bad = false) {
   $('#welcome').hidden = true; $('#loginForm').hidden = false; lobbyMsg(msg, bad);
@@ -172,7 +188,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   $('#btnLogin').disabled = true; lobbyMsg('확인하는 중…');
   try {
     const r = await store.login(id, pin);
-    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth); store.setAuth(auth);
+    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth);
     let nick = '';
     try { const m = await store.me(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 처음 모습으로 */ }
     setMe(r.loginId, nick);
@@ -185,7 +201,7 @@ async function enterWorld() {
   if (!auth) return;
   lobbyGone = true; $('#lobby').hidden = true;
   if (world) world.resize();
-  map.focus(); await loadWorks(); syncPresence(true);
+  map.focus(); if (W.WINTER) paintWinter(); await loadWorks(); syncPresence(true);
 }
 $('#btnEnterWorld').addEventListener('click', enterWorld);
 $('#btnLogout').addEventListener('click', () => logout());
@@ -247,6 +263,8 @@ function paintSide() {
 const hallEl = $('#hall');
 function openPlace(id) {
   const p = placeById(id); if (!p) return;
+  if (W.WINTER && p.id === 'cocoa') { drinkCocoa(); return; }
+  if (W.WINTER && p.id === 'rink') { pos = { x: W.RINK.x, z: W.RINK.z + 1 }; target = null; skateVel = { x: 0, z: -2 }; wToast('⛸️ 스케이트장! 화살표나 누른 쪽으로 미끄러져요 · 나갈 때는 얼음판 밖을 눌러요'); return; }
   if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
   if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
   if (p.kind === 'admin') {
@@ -383,7 +401,7 @@ function closeRoom() {
   player.stop();
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   room.hidden = true; state.room = null; state.myBooth = 0;
-  syncPresence(); paintSide(); paintPlace();
+  syncPresence(); paintSide(); paintPlace(); if (W.WINTER) paintWinter();
   if (state.place) $('#hallExit').focus(); else map.focus();
 }
 $('#btnExit').onclick = closeRoom;
@@ -407,7 +425,7 @@ async function syncPresence(force = false) {
   busy = true;
   try {
     const net = toNet(pos);
-    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look), color: me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
+    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
@@ -418,7 +436,8 @@ async function syncPresence(force = false) {
       const emo = EMOTES[o.emo] ? o.emo : '';
       const keep = cur && cur.emo && cur.emo.k === emo && cur.emo.until > Date.now();
       const em = emo ? (keep ? cur.emo : { k: emo, since: Date.now(), until: Date.now() + EMOTE_MS }) : null;
-      const look = decodeLook(o.animal, color, o.nick);
+      const look = decodeLook(W.baseLook(o.animal), color, o.nick);
+      if (W.WINTER) { const w = W.decodeWear(o.animal); if (w) look.w = w; }
       if (cur) Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em });
       else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, look, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0 });
     }
@@ -434,7 +453,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 window.addEventListener('pagehide', () => store.leave(SID));
 
 // ---------- 내 캐릭터 꾸미기 ----------
-let draft = null, preview = null;
+let draft = null, wdraft = null, preview = null;
 const LOOK_ROWS = [
   ['color', '옷 색', LOOK_OPTS.color.map((c) => ({ ko: COLORS[c].ko, sw: COLORS[c].hex, v: c }))],
   ['hair', '머리 색', LOOK_OPTS.hair.map((h, i) => ({ ko: h.ko, sw: '#' + h.hex.toString(16).padStart(6, '0'), v: i }))],
@@ -457,11 +476,12 @@ function paintLook() {
     }
     box.append(row);
   }
-  if (preview) preview.set(shirtOf(draft.color), draft);
+  if (W.WINTER && wdraft) paintWinterLook(box);
+  if (preview) preview.set(shirtOf(draft.color), W.WINTER && wdraft ? { ...draft, w: wdraft } : draft);
 }
 async function openLook() {
   if (!auth) return;
-  draft = { ...me.look }; $('#lookNick').value = me.nick === me.id ? '' : me.nick; $('#lookNickMsg').hidden = true; $('#lookDlg').hidden = false; keys.clear(); target = null;
+  draft = { ...me.look }; delete draft.w; wdraft = W.WINTER ? { ...(me.look.w || W.EMPTY_WEAR) } : null; $('#lookNick').value = me.nick === me.id ? '' : me.nick; $('#lookNickMsg').hidden = true; $('#lookDlg').hidden = false; keys.clear(); target = null;
   if (!preview && world) { try { const { createPreview } = await import('./scene3d.js'); preview = createPreview($('#lookCanvas')); } catch { /* 미리 보기 없이 */ } }
   if (preview) preview.start();
   $('#lookCanvas').hidden = !preview;
@@ -476,7 +496,7 @@ async function closeLook(save) {
       catch (e) { $('#lookNickMsg').textContent = e.message; $('#lookNickMsg').hidden = false; $('#lookNick').focus(); return; }
       finally { $('#lookSave').disabled = false; }
     }
-    saveLook(me.id, draft); setMe(me.id, nick); syncPresence(true);
+    saveLook(me.id, draft); if (W.WINTER && wdraft) W.saveWear(winWho(), W.cleanWear(wdraft, getStars(winWho()))); setMe(me.id, nick); syncPresence(true);
     if (store.saveLook) store.saveLook(`${me.look.color}:${encodeLook(me.look)}`).catch((e) => notice('꾸민 모습을 내 계정에 저장하지 못했어요: ' + e.message));
   }
   $('#lookDlg').hidden = true; if (preview) preview.stop(); draft = null;
@@ -487,8 +507,132 @@ $('#btnLook').onclick = openLook;
 $('#meBox').onclick = openLook;
 $('#btnLook2').onclick = openLook;
 
+// ---------- ❄ 겨울 시즌: 할 일 막대 · 🗺 지도 · 별 조각 · 코코아 · 스케이트 ----------
+let skateVel = { x: 0, z: 0 }, skateRun = 0, toastT = 0, edgePush = 0;
+function wToast(t) {
+  const el = $('#wtoast'); if (!el) return;
+  el.textContent = t; el.hidden = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600);
+}
+// 놀이를 처음 끝내면 별 주기(하루 한 번)
+function finishPlay(id) {
+  const p = W.PLAYS.find((x) => x.id === id);
+  if (!p || !W.markDone(winWho(), id)) return false;
+  if (p.star) addStars(winWho(), p.star);
+  paintWinter(); return true;
+}
+function onSkate(m) {
+  skateRun += m;
+  if (skateRun >= W.SKATE_GOAL && !W.donePlays(winWho()).includes('skate')) { if (finishPlay('skate')) wToast('⛸️ 스케이트 완료! ★ +2'); }
+}
+function checkStar() {
+  if (!lobbyGone || state.room || state.place) return;
+  const found = W.foundStars(winWho());
+  const s = W.starNear(pos, found); if (!s) return;
+  const now = W.findStar(winWho(), s.i);
+  if (world) world.setStarFound(now);
+  if (now.length >= W.STAR_SPOTS.length) { if (finishPlay('starpiece')) wToast('🌟 별 조각 12개를 다 찾았어요! ★ +2'); }
+  else wToast(`🌟 별 조각 ${now.length}/${W.STAR_SPOTS.length}`);
+  paintWinter();
+}
+function drinkCocoa() {
+  const who = winWho(), w = { ...(me.look.w || W.EMPTY_WEAR), mug: true };
+  W.saveWear(who, w); me.look = { ...me.look, w: W.loadWear(who) };
+  const first = finishPlay('cocoa');
+  wToast(first ? '☕ 따뜻한 코코아를 받았어요! 손에 들고 다녀요 ★ +1' : '☕ 후~ 따뜻해요! 한 잔 더 받았어요');
+  syncPresence(true);
+}
+function paintWinter() {
+  if (!W.WINTER) return;
+  const who = winWho(), done = W.donePlays(who), n = done.length;
+  $('#wbar').hidden = !lobbyGone;
+  $('#wCount').textContent = `${n}/${W.PLAYS.length}`;
+  $('#wFill').style.width = `${(n / W.PLAYS.length) * 100}%`;
+  $('#wStars').textContent = `⭐ ${getStars(who)}`;
+  if (world) { world.setStarFound(W.foundStars(who)); world.setSnowmen(W.classSnowmen(who.cls)); }
+  if (!$('#wDlg').hidden) paintWinDlg();
+}
+// 놀이 → 가는 곳
+const PLAY_PLACE = { snowman: 'snowman', skate: 'rink', cocoa: 'cocoa' };
+function teleport(id) {
+  const p = placeById(id); if (!p) return;
+  pos = { ...p.door }; target = null; pendingPlace = null; skateVel = { x: 0, z: 0 };
+  closeWin(); wToast(`${p.icon} ${p.name} 앞이에요`);
+}
+let winMode = 'todo';
+function openWin(mode) { winMode = mode; keys.clear(); target = null; $('#wDlg').hidden = false; paintWinDlg(); $('#wClose').focus(); }
+function closeWin() { $('#wDlg').hidden = true; map.focus(); }
+function paintWinDlg() {
+  const who = winWho(), done = W.donePlays(who), body = $('#wBody'); body.replaceChildren();
+  $('#wTitle').textContent = winMode === 'map' ? '🗺 섬 지도' : `❄ 겨울 놀이 ${done.length}/${W.PLAYS.length}`;
+  if (winMode === 'map') { const p = document.createElement('p'); p.className = 'hall-sub'; p.textContent = '가고 싶은 곳을 누르면 그 앞으로 바로 가요'; body.append(p, mapSvg()); return; }
+  const ul = document.createElement('ul'); ul.className = 'wlist';
+  for (const p of W.PLAYS) {
+    const li = document.createElement('li'); const ok = done.includes(p.id), open = W.playOpen(p);
+    li.className = ok ? 'ok' : open ? '' : 'lock';
+    const ic = document.createElement('span'); ic.className = 'wi'; ic.textContent = p.icon; ic.setAttribute('aria-hidden', 'true');
+    const nm = document.createElement('span'); nm.className = 'wn'; nm.textContent = p.name;
+    if (p.id === 'starpiece' && !ok) nm.textContent += ` (${W.foundStars(who).length}/${W.STAR_SPOTS.length})`;
+    li.append(ic, nm);
+    if (ok) { const b = document.createElement('span'); b.className = 'wst'; b.textContent = '✓ 했어요'; li.append(b); }
+    else if (!open) { const b = document.createElement('span'); b.className = 'wst'; b.textContent = '🔒 곧 열려요'; li.append(b); }
+    else if (PLAY_PLACE[p.id]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn go small'; b.textContent = '가 보기'; b.onclick = () => teleport(PLAY_PLACE[p.id]); li.append(b); }
+    else { const b = document.createElement('span'); b.className = 'wst'; b.textContent = '섬에서 반짝이는 별을 찾아요'; li.append(b); }
+    ul.append(li);
+  }
+  body.append(ul);
+}
+function mapSvg() {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '-34 -34 68 76'); svg.setAttribute('class', 'wmap'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', '섬 지도');
+  const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; svg.append(e); return e; };
+  add('rect', { x: -3.2, y: 20, width: 6.4, height: 18, rx: 1, fill: '#EEE8FB' });
+  add('circle', { r: 31, fill: '#F2F7FD', stroke: '#BFD8F2', 'stroke-width': 0.8 });
+  add('circle', { r: 13, fill: '#F4F0FF', stroke: '#C9B6F7', 'stroke-width': 0.5 });
+  for (const p of PLACES) {
+    const g = add('g', { class: 'wpin', transform: `translate(${p.x.toFixed(1)} ${p.z.toFixed(1)})`, tabindex: '0', role: 'button', 'aria-label': `${p.name}(으)로 가기` });
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', p.kind === 'spot' ? 2.4 : 3.2); c.setAttribute('fill', p.css); g.append(c);
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('y', 1.2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', p.kind === 'spot' ? 2.8 : 3.4); t.textContent = p.icon; g.append(t);
+    const n = document.createElementNS(NS, 'text'); n.setAttribute('y', p.kind === 'spot' ? 4.6 : 5.6); n.setAttribute('text-anchor', 'middle'); n.setAttribute('font-size', 2.1); n.setAttribute('class', 'wlbl'); n.textContent = p.short; g.append(n);
+    const go = () => teleport(p.id);
+    g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  }
+  add('circle', { cx: pos.x.toFixed(1), cy: pos.z.toFixed(1), r: 1.4, fill: '#6C5BD6', stroke: '#fff', 'stroke-width': 0.6 });
+  add('text', { x: pos.x.toFixed(1), y: (pos.z - 2).toFixed(1), 'text-anchor': 'middle', 'font-size': 2.4, class: 'wme' }, '나');
+  return svg;
+}
+// 꾸미기 창: 겨울 꾸미기(별로 열기) + 색 8가지
+function paintWinterLook(box) {
+  const stars = getStars(winWho());
+  const row = document.createElement('div'); row.className = 'look-row';
+  const h = document.createElement('p'); h.className = 'look-h'; h.textContent = `❄ 겨울 꾸미기 (내 별 ⭐ ${stars})`; row.append(h);
+  for (const w of W.WEAR) {
+    const open = W.wearOpen(w, stars), on = !!wdraft[w.k];
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (open ? '' : ' locked');
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', open ? `${w.ko} ${on ? '벗기' : '입기'}` : `${w.ko}: 별 ${w.need}개 모으면 열려요`);
+    b.textContent = open ? `${w.icon} ${w.ko}` : `🔒 ${w.ko} ⭐${w.need}`;
+    b.disabled = !open; b.onclick = () => { wdraft[w.k] = !wdraft[w.k]; paintLook(); };
+    row.append(b);
+  }
+  if (wdraft.mug) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', 'true'); b.textContent = '☕ 코코아 내려놓기'; b.onclick = () => { wdraft.mug = false; paintLook(); }; row.append(b); }
+  const row2 = document.createElement('div'); row2.className = 'look-row'; row2.setAttribute('role', 'radiogroup'); row2.setAttribute('aria-label', '겨울 꾸미기 색');
+  const h2 = document.createElement('p'); h2.className = 'look-h'; h2.textContent = '겨울 색'; row2.append(h2);
+  W.WEAR_COLORS.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip sw'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(wdraft.color === i)); b.setAttribute('aria-label', `겨울 색 ${c.ko}`);
+    const d = document.createElement('span'); d.className = 'dot'; d.style.background = '#' + c.hex.toString(16).padStart(6, '0'); b.append(d, document.createTextNode(c.ko));
+    b.onclick = () => { wdraft.color = i; paintLook(); }; row2.append(b);
+  });
+  box.append(row, row2);
+}
+if (W.WINTER) {
+  $('#wTodo').onclick = () => openWin('todo');
+  $('#wMapBtn').onclick = () => openWin('map');
+  $('#wClose').onclick = closeWin;
+  setInterval(() => { if (lobbyGone && !document.hidden) paintWinter(); }, 5000);
+}
+
 // 시험용 손잡이
-window.__pg = { state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, openLook, closeLook, HALLS };
+window.__pg = { winter: W.WINTER ? { paint: () => paintWinter(), openTodo: () => openWin('todo'), openMap: () => openWin('map'), teleport: (id) => teleport(id), get skate() { return skateRun; } } : null, state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, openLook, closeLook, HALLS };
 
 await startWorld();
 requestAnimationFrame(frame);

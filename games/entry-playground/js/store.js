@@ -15,8 +15,10 @@ export function loadConfig(search = globalThis.location ? location.search : '') 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { /* 없음 */ }
   const q = new URLSearchParams(search);
-  // 우리 반 공용 설정(config.js)이 있으면 그 값이 먼저예요. 이 기기에 예전에 기억된 값(다른 저장소·반 코드)은 쓰지 않아요
-  const base = CLASS_CONFIG.endpoint ? CLASS_CONFIG : saved;
+  // 우리 반 공용 설정(config.js)이 있으면 그 값이 먼저예요. 이 기기에 예전에 기억된 다른 저장소 값은 쓰지 않아요
+  // 같은 저장소의 다른 반(선생님 화면 「반 추가」)으로 들어온 기기는 그 반 코드를 기억해요
+  const sameStore = CLASS_CONFIG.endpoint && saved.endpoint === CLASS_CONFIG.endpoint && saved.classCode;
+  const base = CLASS_CONFIG.endpoint ? (sameStore ? { endpoint: CLASS_CONFIG.endpoint, classCode: saved.classCode } : CLASS_CONFIG) : saved;
   const cfg = { endpoint: q.get('api') || base.endpoint || '', classCode: q.get('class') || base.classCode || '' };
   if (q.get('api') || q.get('class')) saveConfig(cfg);
   return cfg;
@@ -28,12 +30,14 @@ export function saveConfig(cfg) {
 export function studentLink(cfg, href = globalThis.location ? location.href : '') {
   const u = new URL('./', href);
   const same = cfg.endpoint === CLASS_CONFIG.endpoint && cfg.classCode === CLASS_CONFIG.classCode;
-  if (cfg.endpoint && !same) { u.searchParams.set('api', cfg.endpoint); u.searchParams.set('class', cfg.classCode || ''); }
+  if (cfg.endpoint && cfg.endpoint === CLASS_CONFIG.endpoint && !same) u.searchParams.set('class', cfg.classCode || '');   // 같은 저장소의 다른 반: 반 코드만
+  else if (cfg.endpoint && !same) { u.searchParams.set('api', cfg.endpoint); u.searchParams.set('class', cfg.classCode || ''); }
   return u.toString();
 }
 // 아이 로그인(이 기기에 기억): { loginId, token }
-export function loadAuth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); return a && a.loginId && a.token ? a : null; } catch { return null; } }
-export function saveAuth(a) { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
+// 반이 바뀐 기기(다른 반 주소로 열림)에서는 예전 반 로그인을 쓰지 않아요
+export function loadAuth(classCode) { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); return a && a.loginId && a.token && !(classCode && a.classCode && a.classCode !== classCode) ? a : null; } catch { return null; } }
+export function saveAuth(a, classCode = '') { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token, classCode })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
 
 export function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -77,6 +81,8 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async saveNick(nick) { return call({ action: 'saveNick', nick }); },
     async saveLook(look) { return call({ action: 'saveLook', look }); },
     async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '' }; },
+    async classes(teacherKey) { return (await call({ action: 'classes', teacherKey })).classes || []; },
+    async addClass(teacherKey, newCode, name) { return (await call({ action: 'addClass', teacherKey, newCode, name })).classes || []; },
     async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);

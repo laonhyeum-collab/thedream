@@ -216,6 +216,38 @@ async function unlock(quiet = false) {
   try { sessionStorage.setItem('entry-playground.tkey', teacherKey); } catch { /* 괜찮아요 */ }
   $('#connState').textContent = '🟢 선생님 확인 완료 · 우리 반 저장소에 연결돼 있어요';
   $('#unlocked').hidden = false;
-  await refresh(); paintLink(); paintAccounts();
+  await refresh(); paintLink(); paintAccounts(); paintClasses();
 }
+
+// ---------- 🏫 반 고르기 · 반 추가 ----------
+async function paintClasses(list) {
+  const tb = $('#classList tbody');
+  try { list = list || await store.classes(teacherKey); }
+  catch (e) { $('#classState').textContent = '반 목록을 불러오지 못했어요(Code.gs 를 새 버전으로 배포했는지 확인): ' + e.message; tb.replaceChildren(); return; }
+  tb.replaceChildren();
+  for (const c of list) {
+    const tr = document.createElement('tr');
+    const td = (...k) => { const x = document.createElement('td'); x.append(...k); return x; };
+    let act;
+    if (c.code === cfg.classCode) act = Object.assign(document.createElement('b'), { textContent: '✅ 지금 고른 반' });
+    else {
+      act = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '이 반 고르기' });
+      act.onclick = async () => { cfg = { ...cfg, classCode: c.code }; saveConfig(cfg); $('#classCode').value = c.code; $('#classState').textContent = ''; await unlock(); };
+    }
+    tr.append(td(c.code + (c.first ? ' (첫 반)' : '')), td(c.name || '—'), td(String(c.accounts)), td(String(c.works)), td(act));
+    tb.append(tr);
+  }
+}
+$('#addClass').onclick = async () => {
+  const code = $('#newClassCode').value.trim(), name = $('#newClassName').value.trim();
+  if (!/^[A-Za-z0-9-]{3,20}$/.test(code)) { $('#classState').textContent = '반 코드는 영문·숫자·- 로 3~20자예요'; return; }
+  $('#addClass').disabled = true; $('#classState').textContent = '반을 더하는 중…';
+  try {
+    const list = await store.addClass(teacherKey, code, name);
+    $('#newClassCode').value = ''; $('#newClassName').value = '';
+    $('#classState').textContent = `✅ 「${code}」 반을 더했어요. 「이 반 고르기」를 누르고 ⑥에서 계정을 만들어요`;
+    await paintClasses(list);
+  } catch (e) { $('#classState').textContent = '더하지 못했어요: ' + e.message; }
+  finally { $('#addClass').disabled = false; }
+};
 unlock(true);
