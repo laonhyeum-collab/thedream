@@ -553,7 +553,7 @@ function paintWinter() {
   if (!$('#wDlg').hidden) paintWinDlg();
 }
 // 놀이 → 가는 곳
-const PLAY_PLACE = { snowman: 'snowman', skate: 'rink', cocoa: 'cocoa' };
+const PLAY_PLACE = { snowman: 'snowman', skate: 'rink', cocoa: 'cocoa', sled: 'sled', snowball: 'snowball', marshmallow: 'fire', top: 'topyard' };
 function teleport(id) {
   const p = placeById(id); if (!p) return;
   pos = { ...p.door }; target = null; pendingPlace = null; skateVel = { x: 0, z: 0 };

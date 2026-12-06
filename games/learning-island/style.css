@@ -125,3 +125,15 @@ body.snowman { overflow: auto; touch-action: manipulation; background: linear-gr
 
 @media (prefers-reduced-motion: reduce) { .sm-roll.on { transform: none; } }
 .sm-chip:focus-visible, .sm-pick:focus-visible { outline: 3px solid #FFD34E; outline-offset: 2px; }
+/* ❄ 겨울 놀이 2단계(winter-play.html): 썰매·눈싸움·마시멜로·팽이 */
+.wplay .sm-field svg { max-height: 56vh; }
+.wplay .sm-ctrl .btn { min-width: 120px; }
+.wp-big { background: #2E8FD0; color: #fff; padding: 12px 34px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wp-big.on { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.wp-hide { background: #FFB3A9; }
+.wp-hide.warn { background: #E5534B; color: #fff; animation: pop .3s ease-out infinite alternate; }
+.wp-pop { cursor: pointer; }
+.wp-pop:focus-visible { outline: 3px solid #FFD34E; }
+.wp-row { display: flex; gap: 8px; justify-content: center; font-size: 22px; margin-top: 8px; }
+.wp-row span { background: #fff; border-radius: 14px; padding: 4px 12px; box-shadow: 0 4px 0 #d7e7f3; }
+@media (prefers-reduced-motion: reduce) { .wp-hide.warn { animation: none; } .wp-big.on { transform: none; } }

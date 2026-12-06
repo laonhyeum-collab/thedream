@@ -347,7 +347,7 @@ export function createWorld(canvas, { onPick } = {}) {
   // 건물
   const buildings = new Map();
   for (const p of PLACES) {
-    const b = WINTER && ['snowman', 'cocoa', 'rink'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
+    const b = WINTER && ['snowman', 'cocoa', 'rink', 'sledhill', 'fort', 'campfire', 'topyard'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
     b.position.set(p.x, 0, p.z); b.rotation.y = p.rot;
     b.traverse((o) => { o.userData.placeId = p.id; });
     scene.add(b); buildings.set(p.id, b);
@@ -486,7 +486,7 @@ export function createWorld(canvas, { onPick } = {}) {
         s.position.copy(c.sprite.position); s.visible = n > 0; scene.add(s); c.sprite = s;
       }
     }
-    if (winter) { winter.update(t, dt, camT); for (const id of ['cocoa']) { const st = buildings.get(id)?.userData.steam; if (st) st.forEach((m, i) => { const k = (t * 0.6 + i / st.length) % 1; m.position.y = 4.0 + k * 1.2; m.material.opacity = 0.6 * (1 - k); }); } }
+    if (winter) { winter.update(t, dt, camT); for (const id of ['cocoa']) { const st = buildings.get(id)?.userData.steam; if (st) st.forEach((m, i) => { const k = (t * 0.6 + i / st.length) % 1; m.position.y = 4.0 + k * 1.2; m.material.opacity = 0.6 * (1 - k); }); } const sp = buildings.get('topyard')?.userData.spin; if (sp) sp.rotation.y += dt * 8; }
     holo.rotation.y += dt * 0.6; holo.position.y = 2.9 + Math.sin(t * 1.6) * 0.15;
     robot.position.y = 0.12 + Math.sin(t * 2.2) * 0.1;
     for (const s of skyBits) { s.o.position.y = s.base + Math.sin(t * 0.5 + s.ph) * 0.6; if (s.drift) s.o.position.x += Math.sin(t * 0.05 + s.ph) * s.drift * dt; }
