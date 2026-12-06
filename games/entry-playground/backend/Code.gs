@@ -4,11 +4,13 @@
  * - 작품(.ent 파일)은 선생님 드라이브의 「엔트리 놀이마당 작품」 폴더에 저장해요.
  * - 작품 목록·👍 수는 스크립트 속성에, 지금 들어온 친구들(함께 보기)은 캐시에만 잠깐 둬요.
  * - 학생 이름·로그인·개인정보는 받지 않아요. 별명은 기기에서 자동으로 정해진 「주황 여우 7」 같은 것만 와요.
+ * - 저장소 하나에 여러 반: 선생님 화면 「반 추가」로 반을 더해요. 반마다 계정·작품·👍·별명·꾸미기·함께 보기가 따로예요(다른 반은 안 보여요).
+ *   첫 번째 반(CLASS_CODE)은 예전 그대로의 저장 이름을 써서 계정·작품이 그대로 남고, 더한 반은 저장 이름 앞에 「c:반코드:」가 붙어요.
  * 설치 방법은 backend/README.md 를 보세요.
  *
  * ▼ 선생님이 바꾸는 곳 (영문·숫자로, 서로 다르게)
  */
-var CLASS_CODE = 'CHANGE-ME-CLASS';     // 놀이마당 주소에 들어가는 반 코드 (학생 링크에 들어가요)
+var CLASS_CODE = 'CHANGE-ME-CLASS';     // 첫 번째 반 코드 (학생 링크에 들어가요). 다른 반은 선생님 화면 「반 추가」로
 var TEACHER_KEY = 'CHANGE-ME-TEACHER';  // 선생님 화면(작품 올리기) 전용 열쇠 — 학생에게 알려 주면 안 돼요
 
 var FOLDER_NAME = '엔트리 놀이마당 작품';
@@ -20,6 +22,9 @@ var PRESENCE_TTL = 20000;
 var PRESENCE_MAX = 60;
 var MAX_ACCOUNTS = 60;   // 아이들 계정 수
 var MAX_FAILS = 5, LOCK_MINUTES = 5;   // 비밀번호를 5번 틀리면 5분 잠금
+var MAX_CLASSES = 10;   // 저장소 하나에 넣을 반 수
+var CLASSES_KEY = 'pg_classes';   // 더한 반 목록 [{code}] — 반에 속하지 않은 저장소 전체 값
+var CUR_ = null;   // 이번 요청의 반 { code, first }
 
 function doGet(e) { return respond_(function () { return route_(e && e.parameter ? e.parameter : {}); }); }
 function doPost(e) {
@@ -38,10 +43,11 @@ function respond_(fn) {
 function route_(p) {
   var a = String(p.action || '');
   if (CLASS_CODE.indexOf('CHANGE-ME') === 0 || TEACHER_KEY.indexOf('CHANGE-ME') === 0) throw new Error('선생님이 Code.gs 의 CLASS_CODE·TEACHER_KEY 를 아직 정하지 않았어요');
-  if (String(p.classCode || '') !== CLASS_CODE) throw new Error('반 코드가 맞지 않아요');
+  CUR_ = classOf_(p.classCode);
+  if (!CUR_) throw new Error('반 코드가 맞지 않아요');
   if (a === 'ping') return { time: new Date().toISOString(), className: className_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
-    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, teacherThumb: function (q) { return saveThumb_(q, true); } };
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); } };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
@@ -108,8 +114,61 @@ function saveLook_(p, me) {
 function festival_() { return props_().getProperty('festival') === today_(); }
 function setFestival_(p) { if (String(p.on) === 'true' || p.on === true) props_().setProperty('festival', today_()); else props_().deleteProperty('festival'); return { festival: festival_() }; }
 
+// ---------- 🏫 여러 반: 반 코드로 저장 이름을 나눠요 ----------
+function rawProps_() { return PropertiesService.getScriptProperties(); }
+function extraClasses_() { try { return JSON.parse(rawProps_().getProperty(CLASSES_KEY) || '[]') || []; } catch (e) { return []; } }
+function classOf_(code) {
+  code = String(code || '');
+  if (!code) return null;
+  if (code === CLASS_CODE) return { code: code, first: true };
+  var hit = extraClasses_().filter(function (c) { return c.code === code; })[0];
+  return hit ? { code: code, first: false } : null;
+}
+function prefixOf_(cls) { return cls.first ? '' : 'c:' + cls.code + ':'; }
+// 반 하나만 보이는 저장 창구: 같은 이름(pg_works 등)을 써도 반마다 따로 저장돼요
+function props_() {
+  var raw = rawProps_(), pre = prefixOf_(CUR_);
+  return {
+    getProperty: function (k) { return raw.getProperty(pre + k); },
+    setProperty: function (k, v) { return raw.setProperty(pre + k, v); },
+    deleteProperty: function (k) { return raw.deleteProperty(pre + k); },
+    getProperties: function () {
+      var all = raw.getProperties(), out = {};
+      Object.keys(all).forEach(function (k) {
+        if (pre) { if (k.indexOf(pre) === 0) out[k.slice(pre.length)] = all[k]; }
+        else if (k.indexOf('c:') !== 0 && k !== CLASSES_KEY) out[k] = all[k];
+      });
+      return out;
+    },
+  };
+}
+function classes_() {
+  var keep = CUR_, out = [];
+  [{ code: CLASS_CODE, first: true }].concat(extraClasses_().map(function (c) { return { code: c.code, first: false }; })).forEach(function (c) {
+    CUR_ = c;
+    out.push({ code: c.code, name: className_(), first: c.first, accounts: accList_().length, works: list_().length });
+  });
+  CUR_ = keep;
+  return { classes: out };
+}
+function addClass_(p) {
+  var code = String(p.newCode || '').trim(), name = String(p.name || '').replace(/[<>]/g, '').trim().slice(0, 20);
+  if (!/^[A-Za-z0-9-]{3,20}$/.test(code)) throw new Error('반 코드는 영문·숫자·- 로 3~20자예요');
+  if (code.indexOf('CHANGE-ME') === 0) throw new Error('다른 반 코드를 써 주세요');
+  return withLock_(function () {
+    var list = extraClasses_();
+    if (classOf_(code)) throw new Error('이미 있는 반 코드예요');
+    if (list.length + 1 >= MAX_CLASSES) throw new Error('반은 ' + MAX_CLASSES + '개까지예요');
+    list.push({ code: code, at: new Date().toISOString() });
+    rawProps_().setProperty(CLASSES_KEY, JSON.stringify(list));
+    var keep = CUR_; CUR_ = { code: code, first: false };
+    if (name) props_().setProperty('className', name);
+    CUR_ = keep;
+    return classes_();
+  });
+}
+
 var str_ = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, n); };
-function props_() { return PropertiesService.getScriptProperties(); }
 function readJson_(key, dflt) { try { return JSON.parse(props_().getProperty(key) || '') || dflt; } catch (e) { return dflt; } }
 function writeJson_(key, v) { props_().setProperty(key, JSON.stringify(v)); }
 function withLock_(fn) {
@@ -118,8 +177,9 @@ function withLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 function folder_() {
-  var it = DriveApp.getFoldersByName(FOLDER_NAME);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+  var name = CUR_.first ? FOLDER_NAME : FOLDER_NAME + ' (' + CUR_.code + ')';   // 반마다 폴더 따로
+  var it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
 }
 function today_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'); }
 
@@ -227,9 +287,9 @@ function like_(p, me) {
 function presence_(p, me) {
   var sid = str_(p.sid, 40).replace(/[^A-Za-z0-9_-]/g, '');
   if (!sid) throw new Error('기기 구분 값이 없어요');
-  var cache = CacheService.getScriptCache();
+  var cache = CacheService.getScriptCache(), pkey = prefixOf_(CUR_) + PRESENCE_KEY;   // 함께 보기도 반마다 따로
   var now = Date.now();
-  var read = function () { var all = {}; try { all = JSON.parse(cache.get(PRESENCE_KEY) || '{}') || {}; } catch (e) { all = {}; } return all; };
+  var read = function () { var all = {}; try { all = JSON.parse(cache.get(pkey) || '{}') || {}; } catch (e) { all = {}; } return all; };
   var prune = function (all) { Object.keys(all).forEach(function (k) { if (!all[k] || now - Number(all[k].t) > PRESENCE_TTL) delete all[k]; }); return all; };
   var all;
   var lock = LockService.getScriptLock();
@@ -245,7 +305,7 @@ function presence_(p, me) {
         var ids = Object.keys(all);
         if (ids.length > PRESENCE_MAX) ids.sort(function (a, b) { return all[a].t - all[b].t; }).slice(0, ids.length - PRESENCE_MAX).forEach(function (k) { delete all[k]; });
       }
-      cache.put(PRESENCE_KEY, JSON.stringify(all), 600);
+      cache.put(pkey, JSON.stringify(all), 600);
     } finally { lock.releaseLock(); }
   } else all = prune(read());
   var others = Object.keys(all).filter(function (k) { return k !== sid; }).map(function (k) {
