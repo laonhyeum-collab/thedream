@@ -6,6 +6,7 @@ export const SPEED = 7;            // 초당 미터
 export const DOOR_R = 2.6;         // 이만큼 가까우면 「문 앞」
 export const CORE_R = 2.6;         // 가운데 홀로그램 받침
 export const ENTRY_PATH = { halfW: 3.2, z1: 38 };   // 남쪽 입구 다리
+import { WINTER, WINTER_PLACES } from './winter.js';
 
 // 배움 게이트 네 곳(배움섬): id 는 저장소 값 그대로, 이름·색만 게이트로. 연결할 앱은 js/apps.js
 export const HALLS = [
@@ -26,13 +27,16 @@ export const PLACES = [
   { id: 'stage', kind: 'stage', name: '축제 무대', short: '축제', icon: '🎪', color: 0x6C4BD8, css: '#D8443A', deg: 105, r: 22 },
   // 광장 안 세 곳(배움섬): 문은 광장 가운데 쪽
   { id: 'podium', kind: 'spot', name: '오늘의 시상대', short: '시상대', icon: '🏆', color: 0xF2D45C, css: '#D99A12', deg: 0, r: 9.6, size: 1.6 },
-  { id: 'cookie', kind: 'spot', name: '포춘쿠키 가게', short: '쿠키', icon: '🥠', color: 0xFF9F7A, css: '#E07B39', deg: -60, r: 9.6, size: 1.6 },
+  // 겨울에는 ‘눈송이 쿠키’ 가게(기획: 겨울 시즌 보상)
+  { id: 'cookie', kind: 'spot', name: WINTER ? '눈송이 쿠키 가게' : '포춘쿠키 가게', short: '쿠키', icon: WINTER ? '❄️' : '🥠', color: 0xFF9F7A, css: '#E07B39', deg: -60, r: 9.6, size: 1.6 },
   { id: 'board', kind: 'spot', name: '오늘의 수업', short: '수업', icon: '📋', color: 0xB98A5E, css: '#8A5A2E', deg: 60, r: 9.6, size: 1.6 },
+  // ❄ 겨울 시즌(12월~2월): 눈사람 마당 · 코코아 가게 · 스케이트장
+  ...(WINTER ? WINTER_PLACES : []),
 ].map((p) => {
   const a = (p.deg * Math.PI) / 180;
   const x = Math.sin(a) * p.r, z = -Math.cos(a) * p.r;
   const size = p.size || (p.kind === 'gallery' ? 5.4 : 3.4);
-  const dr = p.r - (p.kind === 'gallery' ? 6.2 : p.kind === 'spot' ? size + 1.2 : 4.3);   // 문은 광장 쪽
+  const dr = p.r - (p.kind === 'gallery' ? 6.2 : p.kind === 'spot' || WINTER_PLACES.some((w) => w.id === p.id) ? size + 1.2 : 4.3);   // 문은 광장 쪽
   return { ...p, x, z, rot: Math.atan2(-x, -z), size, door: { x: Math.sin(a) * dr, z: -Math.cos(a) * dr } };
 });
 export const placeById = (id) => PLACES.find((p) => p.id === id) || null;
@@ -47,7 +51,7 @@ export function blocked(x, z) {
   if (r > ISLAND_R - 0.8 && !onBridge) return true;
   if (onBridge && z > ENTRY_PATH.z1 - 1) return true;
   if (r < CORE_R) return true;
-  return PLACES.some((p) => Math.hypot(x - p.x, z - p.z) < p.size);
+  return PLACES.some((p) => !p.walk && Math.hypot(x - p.x, z - p.z) < p.size);
 }
 
 // 한 걸음: pos 를 target 쪽으로(또는 dir 방향으로) dt 초만큼. 막히면 축 하나씩 미끄러지기
