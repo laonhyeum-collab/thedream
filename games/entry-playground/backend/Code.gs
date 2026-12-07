@@ -45,16 +45,16 @@ function route_(p) {
   if (CLASS_CODE.indexOf('CHANGE-ME') === 0 || TEACHER_KEY.indexOf('CHANGE-ME') === 0) throw new Error('선생님이 Code.gs 의 CLASS_CODE·TEACHER_KEY 를 아직 정하지 않았어요');
   CUR_ = classOf_(p.classCode);
   if (!CUR_) throw new Error('반 코드가 맞지 않아요');
-  if (a === 'ping') return { time: new Date().toISOString(), className: className_() };
+  if (a === 'ping') return { time: new Date().toISOString(), className: className_(), subject: subject_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
-    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); } };
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); } };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
   }
   if (a === 'login') return login_(p);
   // 선생님 화면 ④ 목록
-  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_() };
+  if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_(), subject: subject_() };
   // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
   var me = student_(p);
   if (a === 'me') return { loginId: me.id, look: lookOf_(me.id), nick: nickOf_(me.id) };
@@ -74,6 +74,15 @@ function setClassName_(p) {
   var v = String(p.name || '').replace(/[<>]/g, '').trim().slice(0, 20);
   if (v) props_().setProperty('className', v); else props_().deleteProperty('className');
   return { className: v };
+}
+
+// 📚 이 반 수업 과목(예: coding, itq-ppt): 배움섬 게이트는 이 과목 문제만 내요. 비우면 코딩
+function subject_() { return props_().getProperty('subject') || ''; }
+function cleanSubject_(v) { v = String(v || '').trim(); if (v && !/^[a-z0-9-]{1,20}$/.test(v)) throw new Error('과목이 올바르지 않아요'); return v; }
+function setSubject_(p) {
+  var v = cleanSubject_(p.subject);
+  if (v) props_().setProperty('subject', v); else props_().deleteProperty('subject');
+  return { subject: v };
 }
 
 // 🏷 내 별명: 아이 계정에 저장(어느 기기에서도 같은 별명). 비우면 아이디로 보여요. 반에서 겹치면 안 돼요
@@ -146,13 +155,13 @@ function classes_() {
   var keep = CUR_, out = [];
   [{ code: CLASS_CODE, first: true }].concat(extraClasses_().map(function (c) { return { code: c.code, first: false }; })).forEach(function (c) {
     CUR_ = c;
-    out.push({ code: c.code, name: className_(), first: c.first, accounts: accList_().length, works: list_().length });
+    out.push({ code: c.code, name: className_(), subject: subject_(), first: c.first, accounts: accList_().length, works: list_().length });
   });
   CUR_ = keep;
   return { classes: out };
 }
 function addClass_(p) {
-  var code = String(p.newCode || '').trim(), name = String(p.name || '').replace(/[<>]/g, '').trim().slice(0, 20);
+  var code = String(p.newCode || '').trim(), name = String(p.name || '').replace(/[<>]/g, '').trim().slice(0, 20), subject = cleanSubject_(p.subject);
   if (!/^[A-Za-z0-9-]{3,20}$/.test(code)) throw new Error('반 코드는 영문·숫자·- 로 3~20자예요');
   if (code.indexOf('CHANGE-ME') === 0) throw new Error('다른 반 코드를 써 주세요');
   return withLock_(function () {
@@ -163,6 +172,7 @@ function addClass_(p) {
     rawProps_().setProperty(CLASSES_KEY, JSON.stringify(list));
     var keep = CUR_; CUR_ = { code: code, first: false };
     if (name) props_().setProperty('className', name);
+    if (subject) props_().setProperty('subject', subject);
     CUR_ = keep;
     return classes_();
   });

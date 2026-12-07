@@ -1,6 +1,6 @@
 // 광장 세 곳: 📋 오늘의 수업 · 🏆 오늘의 시상대 · 🥠 포춘쿠키 가게 (게임 월드 광장에서 누르면 창 안에서 열려요)
 import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
-import { loadBank } from './bank.js';
+import { loadBank, NO_QUESTIONS } from './bank.js';
 import { showCard } from './card.js';
 import { whoAmI, getPodium, getStars, addStars, cookieCount, crackCookie, dailyCookie } from './progress.js';
 import { backToPlaza } from './hud.js';
@@ -14,7 +14,7 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
 const view = $('#view');
-let bank = [];
+let bank = [], bankLoaded = false;
 let show = pickShow(location.search);
 
 function list(title, items, empty) {
@@ -26,7 +26,7 @@ function list(title, items, empty) {
 function paintBoard() {
   const b = boardLines(bank);
   view.append(el('h2', '', '📋 오늘의 수업'));
-  view.append(list('오늘 배우는 것', b.topics, '문제를 불러오는 중이에요…'));
+  view.append(list('오늘 배우는 것', b.topics, bankLoaded ? `📭 ${NO_QUESTIONS}` : '문제를 불러오는 중이에요…'));
   view.append(list('열린 게이트', b.open, ''));
   view.append(list('곧 열려요', b.soon, ''));
 }
@@ -68,4 +68,4 @@ function paint() {
 document.querySelectorAll('[data-show]').forEach((b) => { b.onclick = () => { show = b.dataset.show; paint(); }; });
 $('#home').onclick = backToPlaza;
 paint();
-loadBank().then((b) => { bank = b; if (show === 'board') paint(); });
+loadBank().then((b) => { bank = b; bankLoaded = true; if (show === 'board') paint(); });

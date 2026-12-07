@@ -173,7 +173,7 @@ function showLogin(msg = '선생님이 준 아이디와 비밀번호로 들어�
   $('#loginId').focus();
 }
 // 🏫 우리 반 이름(선생님이 정한 것, 서버에 저장)
-let className = '';
+let className = '', subject = '';   // 📚 반 수업 과목: 배움섬 게이트에 넘겨 그 과목 문제만
 function showClassName(n) {
   className = String(n || '');
   $('#lobbyClass').textContent = className; $('#lobbyClass').hidden = !className;
@@ -181,7 +181,7 @@ function showClassName(n) {
   if (className) document.title = `배움섬 · ${className}`;
 }
 async function initLobby() {
-  if (store.mode === 'server') store.info().then((r) => showClassName(r.className)).catch(() => {});
+  if (store.mode === 'server') store.info().then((r) => { subject = String(r.subject || ''); showClassName(r.className); }).catch(() => {});
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
@@ -339,7 +339,7 @@ function openApp(a) {
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   hideHowto();
   let url = appUrl(a);
-  if (a.id.startsWith('island')) { const u = new URL(url); if (className) u.searchParams.set('cname', className); if (me.nick && me.nick !== me.id) u.searchParams.set('nick', me.nick); url = u.toString(); }
+  if (a.id.startsWith('island')) { const u = new URL(url); if (className) u.searchParams.set('cname', className); if (subject) u.searchParams.set('subj', subject); if (me.nick && me.nick !== me.id) u.searchParams.set('nick', me.nick); url = u.toString(); }
   const f = document.createElement('iframe'); f.src = url; f.title = a.name; f.allow = 'camera; microphone; autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', '');
   stageBox.append(f); setMsg('');
   const o = $('#btnOpen'); o.href = url; o.hidden = false;

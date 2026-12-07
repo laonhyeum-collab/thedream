@@ -76,13 +76,14 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async me() { return call({ action: 'me' }); },
     async info() { return call({ action: 'ping' }); },
     async setClassName(teacherKey, name) { return call({ action: 'setClassName', teacherKey, name }); },
+    async setSubject(teacherKey, subject) { return call({ action: 'setSubject', teacherKey, subject }); },
     async saveThumb(id, data) { return call({ action: 'saveThumb', id, data }); },
     async teacherThumb(teacherKey, id, data) { return call({ action: 'teacherThumb', teacherKey, id, data }); },
     async saveNick(nick) { return call({ action: 'saveNick', nick }); },
     async saveLook(look) { return call({ action: 'saveLook', look }); },
-    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '' }; },
+    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '', subject: r.subject || '' }; },
     async classes(teacherKey) { return (await call({ action: 'classes', teacherKey })).classes || []; },
-    async addClass(teacherKey, newCode, name) { return (await call({ action: 'addClass', teacherKey, newCode, name })).classes || []; },
+    async addClass(teacherKey, newCode, name, subject) { return (await call({ action: 'addClass', teacherKey, newCode, name, subject })).classes || []; },
     async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);

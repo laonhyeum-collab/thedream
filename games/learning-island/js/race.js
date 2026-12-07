@@ -4,7 +4,7 @@ import * as THREE from '../../entry-playground/vendor/three/three.module.min.js'
 import { makeExplorer, pose } from './explorer.js';
 import { loadLook } from '../../entry-playground/js/look.js';
 import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
-import { loadBank, pickRound } from './bank.js';
+import { loadBank, pickRound, hasSubject, subjectOf, NO_QUESTIONS } from './bank.js';
 import { showCard } from './card.js';
 import { whoAmI, addStars, getStars, starsFor, savePodium, dailyCookie } from './progress.js';
 import { hud, toast } from './hud.js';
@@ -129,7 +129,7 @@ let bank = [];
 async function start() {
   bank = await loadBank();
   qs = pickRound(bank, N);
-  if (!qs.length) { $('#intro p').textContent = '문제를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; return; }
+  if (!qs.length) { $('#intro p').textContent = hasSubject(subjectOf()) ? '문제를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.' : `📭 ${NO_QUESTIONS}`; return; }
   dailyCookie(who);
   H.progress(0, qs.length); H.stars(0);
   $('#introGo').disabled = false;
