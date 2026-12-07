@@ -161,7 +161,7 @@ const snowball = {
 // ---------- 🔥 모닥불 마시멜로 ----------
 // 꾹 누르고 있으면 불에 대고, 손을 떼면 꺼내요(버튼 하나). 노릇할 때(초록) 떼면 성공
 const GRADE = { raw: ['⚪', '아직 하얘요'], light: ['🟡', '조금 덜 익었어요'], golden: ['🟤', '노릇노릇 완벽해요!'], burnt: ['⚫', '앗, 탔어요'] };
-const HINT = { raw: '아직 하얘요… 계속 꾹!', light: '조금만 더…', golden: '지금 손 떼요!', burnt: '앗, 타요!' };
+const HINT = { raw: '아직 하얘요…', light: '조금만 더…', golden: '지금 꺼내요!', burnt: '앗, 타요!' };
 const mallowColor = (lv) => { const a = [[255, 255, 255], [242, 196, 110], [176, 112, 52], [50, 40, 36]]; const f = Math.min(2.999, lv * 3), i = Math.floor(f), k = f - i; return `rgb(${a[i].map((c, j) => Math.round(c + (a[i + 1][j] - c) * k)).join(',')})`; };
 const marshmallow = {
   start() {
@@ -174,7 +174,7 @@ const marshmallow = {
     const meter = el(s, 'g', { transform: `translate(${MX} 26)` });
     el(meter, 'rect', { x: 0, y: 0, width: MW, height: 34, rx: 17, fill: '#fff' });
     el(meter, 'rect', { x: MW * W.MALLOW.golden[0], y: 0, width: MW * (W.MALLOW.golden[1] - W.MALLOW.golden[0]), height: 34, fill: '#5FBF57' });
-    el(meter, 'text', { x: MW * (W.MALLOW.golden[0] + W.MALLOW.golden[1]) / 2, y: 60, 'text-anchor': 'middle', 'font-size': 18, fill: '#8EF07F' }, '▲ 여기서 떼요');
+    el(meter, 'text', { x: MW * (W.MALLOW.golden[0] + W.MALLOW.golden[1]) / 2, y: 60, 'text-anchor': 'middle', 'font-size': 18, fill: '#8EF07F' }, '▲ 여기서 꺼내요');
     const mk = el(meter, 'rect', { x: -5, y: -8, width: 10, height: 50, rx: 5, fill: '#E5534B', stroke: '#fff', 'stroke-width': 2 });
     const hint = el(s, 'text', { x: Wd / 2, y: 108, 'text-anchor': 'middle', 'font-size': 30, fill: '#FFD34E' }, '');
     el(s, 'ellipse', { cx: 300, cy: 380, rx: 140, ry: 26, fill: '#3A3F6B' });
@@ -190,28 +190,44 @@ const marshmallow = {
       mm.setAttribute('fill', mallowColor(st.lv)); mm.setAttribute('transform', `rotate(${st.rot} 300 0)`);
       mk.setAttribute('x', MW * st.lv - 5);
       const g = W.mallowGrade(st.lv);
-      hint.textContent = st.near ? HINT[g] : (st.lv > 0.02 ? '' : '아래 단추를 꾹 눌러요');
+      hint.textContent = st.near ? HINT[g] : (st.lv > 0.02 ? '' : '아래 「불에 대기」를 눌러요');
       hint.setAttribute('fill', g === 'golden' ? '#8EF07F' : g === 'burnt' ? '#FF8A80' : '#FFD34E');
       info(`🍡 ${Math.min(st.tries.length + 1, W.MALLOW.tries)}/${W.MALLOW.tries} · 노릇 ${st.tries.filter((x) => x === 'golden').length}/${W.MALLOW.need}`);
     };
     const take = () => {
       if (st.done) return;
-      if (st.lv <= 0.05) { st.lv = 0; paint(); toast('손을 떼지 말고 꾹 누르고 있어요', 1200); return; }
+      if (st.lv <= 0.05) { st.lv = 0; paint(); return; }
       const g = W.mallowGrade(st.lv); st.tries.push(g);
       toast(`${GRADE[g][0]} ${GRADE[g][1]}`, 1300);
       row.textContent = st.tries.map((x) => GRADE[x][0]).join(' ');
       const golden = st.tries.filter((x) => x === 'golden').length;
       if (golden >= W.MALLOW.need) { st.done = true; finish(true, `🍡 노릇노릇 ${golden}개! 맛있게 구웠어요`); return; }
       if (st.tries.length >= W.MALLOW.tries) { st.done = true; finish(false, `노릇한 마시멜로 ${golden}개예요. ${W.MALLOW.need}개를 노릇하게 구워 봐요`); return; }
-      st.lv = 0; st.rot = 0; paint(); say(`새 마시멜로! ${g === 'golden' ? '잘했어요. ' : ''}다시 꾹 눌러 불에 대요`);
+      st.lv = 0; st.rot = 0; paint(); say(`새 마시멜로! ${g === 'golden' ? '잘했어요. ' : ''}다시 불에 대요`);
     };
-    say(`단추를 꾹 누르고 있으면 불에 대고, 손을 떼면 꺼내요. 막대가 초록일 때 떼요! ${W.MALLOW.tries}개 중 ${W.MALLOW.need}개를 노릇하게`);
-    const hold = holdBtn('🔥 꾹 누르기 · 노릇하면 손 떼기', () => { st.near = true; }, () => { st.near = false; take(); });
-    hold.classList.add('wp-wide');
+    say(`단추를 누르면 불에 대요. 막대가 초록일 때 다시 누르면(꾹 누르고 있었다면 손을 떼면) 꺼내요! ${W.MALLOW.tries}개 중 ${W.MALLOW.need}개를 노릇하게`);
+    // 기기마다 「꾹 누르기」가 끊길 수 있어(길게 누르면 메뉴가 뜨는 태블릿 등) 두 가지 다 돼요:
+    //  짧게 누르면 → 불에 대고, 한 번 더 누르면 꺼내기 / 꾹 누르고 있으면 → 손을 떼면 꺼내기
+    const hold = btn('🔥 불에 대기', 'wp-big wp-wide');
+    let t0 = 0, pid = null;
+    const label = () => { hold.textContent = st.near ? '🍡 꺼내기' : '🔥 불에 대기'; hold.classList.toggle('on', st.near); };
+    const press = () => {
+      if (st.done) return;
+      if (st.near) { st.near = false; label(); take(); return; }
+      st.near = true; t0 = performance.now(); label();
+    };
+    const release = () => { if (st.near && performance.now() - t0 > 450) { st.near = false; label(); take(); } };
+    hold.addEventListener('pointerdown', (e) => { e.preventDefault(); if (pid != null) return; pid = e.pointerId; press(); });
+    addEventListener('pointerup', (e) => { if (e.pointerId !== pid) return; pid = null; release(); });
+    addEventListener('pointercancel', (e) => { if (e.pointerId === pid) pid = null; });   // 끊겨도 꺼내지 않아요(다시 누르면 꺼내요)
+    hold.addEventListener('contextmenu', (e) => e.preventDefault());
+    hold.addEventListener('click', (e) => { if (e.detail === 0) press(); });   // 키보드 Enter
+    hold.addEventListener('keydown', (e) => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); press(); } });
+    hold.addEventListener('keyup', (e) => { if (e.key === ' ') { e.preventDefault(); release(); } });
     const row = document.createElement('div'); row.className = 'wp-row'; row.setAttribute('aria-label', '구운 마시멜로');
     ctrl.replaceChildren(hold, row); hold.focus();
     paint();
-    loop((dt) => { if (st.done) return false; st.lv = W.mallowCook(st.lv, dt, st.near); if (st.near && !reduce) st.rot = (st.rot + dt * 90) % 360; paint(); return true; });
+    loop((dt) => { if (st.done) return false; st.lv = W.mallowCook(st.lv, dt, st.near); if (st.near && !reduce) st.rot = (st.rot + dt * 90) % 360; if (st.near && st.lv >= 1) { st.near = false; label(); take(); } paint(); return true; });
   },
 };
 
