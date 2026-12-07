@@ -66,3 +66,18 @@ test('광장: 보여 줄 곳 · 오늘의 수업 · 시상대 1~3등', () => {
   const t = top3([{ id: 'a', right: 9, total: 10 }, { id: 'b', right: 8, total: 10 }, { id: 'c', right: 7, total: 10 }, { id: 'd', right: 1, total: 10 }]);
   assert.equal(t.length, 3); assert.equal(t[0].medal, '🥇');
 });
+
+// ⛸ 겨울 스케이트장
+import * as SK from '../js/skate-logic.js';
+test('스케이트: 미끄러지고, 펜스 안에 머물고, 주우면 점수', () => {
+  let p = { x: 0, z: 0, vx: 0, vz: 0 };
+  for (let i = 0; i < 30; i++) p = { ...p, ...SK.glide(p, { x: 1, z: 0 }, 1 / 60) };
+  const v0 = p.vx; const q = SK.glide(p, null, 1 / 60);
+  assert.ok(q.vx > 0 && q.vx < v0, '손을 떼도 조금씩 느려지며 미끄러짐');
+  for (let i = 0; i < 600; i++) { p = { ...p, ...SK.glide(p, { x: 1, z: 0.4 }, 1 / 60) }; assert.ok(SK.inside(p.x, p.z) < 1, '얼음판 밖으로 안 나감'); }
+  let sd = 3; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 50; i++) { const s = SK.spawnSpot(rnd, { x: 0, z: 0 }); assert.ok(SK.inside(s.x, s.z, 1.4) <= 1 && Math.hypot(s.x, s.z) >= 3.5); }
+  const c = SK.collect({ x: 0, z: 0 }, [{ kind: 'flake', x: 0.5, z: 0 }, { kind: 'star', x: 0, z: 0.3 }, { kind: 'flake', x: 5, z: 0 }], 2);
+  assert.equal(c.score, 6); assert.equal(c.left.length, 1);
+  assert.ok(SK.hitPenguin({ x: 0, z: 0 }, { x: 0.5, z: 0.5 }) && !SK.hitPenguin({ x: 0, z: 0 }, { x: 3, z: 0 }));
+});

@@ -51,7 +51,12 @@ export async function openEnt(bytes) {
   const tar = await gunzip(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
   const { project, assets } = readEntFiles(parseTar(tar));
   const urls = [];
-  const { found, missing } = linkAssets(project, assets, (f) => { const u = URL.createObjectURL(new Blob([f.data], { type: mimeOf(f.name) })); urls.push(u); return u; });
+  // 소리 엔진(createjs)은 주소 끝의 확장자로 종류를 알아봐요. blob: 주소엔 확장자가 없어 소리 든 작품이 안 열렸어요 → 뒤에 #.mp3 같은 꼬리를 달아요(불러올 때는 무시돼요)
+  const { found, missing } = linkAssets(project, assets, (f) => {
+    const u = URL.createObjectURL(new Blob([f.data], { type: mimeOf(f.name) })); urls.push(u);
+    const ext = (/\.(mp3|wav|ogg|m4a)$/i.exec(f.name) || [])[1];
+    return ext ? `${u}#.${ext.toLowerCase()}` : u;
+  });
   return { project, found, missing, risky: riskyBlocks(project), urls };
 }
 

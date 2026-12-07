@@ -87,6 +87,13 @@ function frame(t) {
   }
   const cz = Z(me.d);
   cam.position.set(0, 7.5, cz + 12); cam.lookAt(0, 1, cz - 8);
+  // 문제 카드가 아래를 가리면 화면을 위로 올려 달리는 아이들이 카드 위에 보이게 해요
+  const box = $('#cardBox'), vw = canvas.clientWidth, vh = canvas.clientHeight;
+  const lift = box.hidden ? 0 : Math.min(vh * 0.62, box.offsetHeight + 18) * 0.5 + vh * 0.12;
+  if (Math.abs(lift - (cam.userData.lift ?? -1)) > 1 || cam.userData.vw !== vw || cam.userData.vh !== vh) {
+    cam.userData = { lift, vw, vh };
+    if (lift) cam.setViewOffset(vw, vh, 0, lift, vw, vh); else cam.clearViewOffset();
+  }
   sun.position.set(10, 20, cz + 10); sun.target.position.set(0, 0, cz);
   if (running || over) paintRank();
   R.render(S, cam); requestAnimationFrame(frame);

@@ -17,6 +17,7 @@ export const PLACE_APPS = {
   snowball: { id: 'island-snowball', icon: '❄️', name: '눈싸움', path: 'games/learning-island/winter-play.html?play=snowball' },
   fire: { id: 'island-marshmallow', icon: '🔥', name: '모닥불 마시멜로', path: 'games/learning-island/winter-play.html?play=marshmallow' },
   topyard: { id: 'island-top', icon: '🌀', name: '팽이치기', path: 'games/learning-island/winter-play.html?play=top' },
+  rink: { id: 'island-skate', icon: '⛸️', name: '겨울 스케이트장', path: 'games/learning-island/skate.html' },
   stage: { id: 'random-race', icon: '🎪', name: '축제 무대 · 랜덤뽑기 경주장', path: 'games/random-race/' },
 };
 // 앱 주소: 앱 모음 사이트 맨 위(/thedream/) 기준
