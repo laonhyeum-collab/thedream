@@ -504,3 +504,4 @@ export function createWorld(canvas, { onPick } = {}) {
 }
 function lerpAngle(a, b, k) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; }
 export { HALLS };
+export { mat, glow, mesh, rand, canvasTex, plane, labelSprite, emojiSprite, animateKid, lerpAngle, signTex, rr, FONT };

@@ -65,7 +65,8 @@ async function addFiles(files) {
     pending.push(item);
   }
   pending = pending.slice(0, MAX_BOOTHS);
-  assignNumbers(pending.filter((p) => !p.fixed), []);
+  // 이미 걸린 작품 번호·앞서 고른 번호는 피해서 빈 번호부터(따로 올려도 덮어쓰지 않아요)
+  assignNumbers(pending.filter((p) => !p.fixed), [...current.map((w) => w.no), ...pending.filter((p) => p.fixed).map((p) => p.no)]);
   pending.forEach((p) => { p.fixed = true; });
   paintPending();
   for (const p of pending.filter((x) => !x.bytes)) {
@@ -121,7 +122,7 @@ $('#uploadAll').onclick = async () => {
   const replace = current.filter((w) => nos.includes(w.no));
   if (replace.length && !confirm(`${replace.map((w) => w.no + '번').join(', ')}에는 이미 작품이 있어요. 새 파일로 바꿀까요?`)) return;
   $('#uploadAll').disabled = true;
-  let done = 0;
+  let done = 0; const fails = [];
   for (const p of todo) {
     $('#upState').textContent = `올리는 중… ${done + 1}/${todo.length} (${p.no}번 ${p.title})`;
     try {
@@ -134,10 +135,11 @@ $('#uploadAll').onclick = async () => {
         if (shot && r && r.work) await store.teacherThumb(teacherKey, r.work.id, shot);
       } catch { /* 카드 그림 없이 */ }
     }
-    catch (e) { $('#upState').textContent = `${p.no}번 올리기 실패: ${e.message}`; break; }
+    catch (e) { fails.push(`${p.no}번 ${p.title}: ${e.message}`); }   // 하나가 안 돼도 나머지는 계속 올려요
   }
   $('#uploadAll').disabled = false;
   if (done === todo.length) $('#upState').textContent = `✅ ${done}개를 게임 월드에 걸었어요`;
+  else $('#upState').textContent = `${done}개 걸었어요 · ${fails.length}개 실패(아래 목록에 남아 있어요. 「모두 올리기」를 다시 눌러요) — ${fails.join(' / ')}`;
   paintPending(); await refresh();
 };
 

@@ -8,6 +8,8 @@ import * as player from './player.js';
 import { entryLinkToEmbed } from './ent.js';
 import { howToPlay } from './howto.js';
 import * as W from './winter.js';
+import { toVNet, fromVNet, isVNet, encodeChat, decodeChat } from './village.js';
+import { initVillage } from './village-ui.js';
 import { getStars, addStars } from '../../learning-island/js/progress.js';
 
 const $ = (s) => document.querySelector(s);
@@ -35,6 +37,15 @@ function useServerLook(id, r) {
 // ---------- 상태 ----------
 const state = { works: [], top: [], byNo: new Map(), others: new Map(), myBooth: 0, room: null, place: null };
 const ENTRY = placeById('entry');
+// 🎄 크리스마스 엔트리 마을(엔트리 놀이관에 들어가면 열려요)
+const village = initVillage({
+  state, me: () => me, shirtOf, openRoom: (n) => openRoom(n), sync: () => syncPresence(true),
+  emote: (k) => { myEmo = { k, since: Date.now(), until: Date.now() + EMOTE_MS }; syncPresence(true); },
+  myEmo: () => (myEmo && myEmo.until > Date.now() ? myEmo.k : ''),
+  showList: () => openPlace('entry', { list: true }),
+  leave: () => leaveVillage(),
+});
+function leaveVillage() { village.close(); map.focus(); syncPresence(true); }
 let pos = { ...SPAWN }, target = null, pendingPlace = null, myHeading = Math.PI, myEmo = null;
 const keys = new Set();
 const LIKED_KEY = 'entry-playground.liked';
@@ -71,6 +82,7 @@ function walkTo(p) { target = { x: p.x, z: p.z }; pendingPlace = null; }
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state.village) { village.frame(now / 1000, dt); requestAnimationFrame(frame); return; }
   let moving = false;
   if (!state.room && !state.place && lobbyGone && $('#wDlg').hidden) {
     const kx = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
@@ -101,6 +113,7 @@ function frame(now) {
     }
   }
   for (const o of state.others.values()) {
+    if (o.inV) continue;
     const dx = o.tx - o.x, dz = o.tz - o.z;
     o.moving = Math.hypot(dx, dz) > 0.05; if (o.moving) o.heading = heading(dx, dz, o.heading);
     o.x += dx * Math.min(1, dt * 6); o.z += dz * Math.min(1, dt * 6);
@@ -110,7 +123,7 @@ function frame(now) {
   if (world) {
     world.render(now / 1000, {
       me: { x: pos.x, z: pos.z, heading: myHeading, moving: moving && !(W.WINTER && W.onRink(pos)), shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
-      others: [...state.others.values()].map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
+      others: [...state.others.values()].filter((o) => !o.inV).map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
       counts: hc, highlight: near ? near.id : null, festival: state.festival !== false,
     });
   }
@@ -141,13 +154,14 @@ window.addEventListener('keydown', (ev) => {
   if (!$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
   if (state.place) { if (ev.key === 'Escape') closePlace(); return; }
+  if (state.village) { village.key(ev, true); return; }
   if (!lobbyGone) return;
   if (ev.target && /INPUT|TEXTAREA|BUTTON|^A$/.test(ev.target.tagName)) return;
   const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
   if (MOVE_KEYS.has(k)) { keys.add(k); ev.preventDefault(); }
   if (ev.key === 'Enter' || ev.key === ' ') { const d = nearDoor(pos); if (d) { ev.preventDefault(); openPlace(d.id); } }
 });
-window.addEventListener('keyup', (ev) => { keys.delete(ev.key.length === 1 ? ev.key.toLowerCase() : ev.key); });
+window.addEventListener('keyup', (ev) => { keys.delete(ev.key.length === 1 ? ev.key.toLowerCase() : ev.key); village.key(ev, false); });
 window.addEventListener('blur', () => keys.clear());
 
 // ---------- 첫 화면 ----------
@@ -178,7 +192,7 @@ async function initLobby() {
 }
 function logout(msg) {
   auth = null; saveAuth(null); if (store.setAuth) store.setAuth(null);
-  lobbyGone = false; $('#lobby').hidden = false; closeRoom(); closePlace();
+  lobbyGone = false; $('#lobby').hidden = false; closeRoom(); closePlace(); if (state.village) village.close();
   showLogin(msg);
 }
 $('#loginForm').addEventListener('submit', async (e) => {
@@ -219,7 +233,7 @@ async function loadWorks() {
     else if (store.mode === 'server') notice('');
   } catch (e) { if (/다시 로그인/.test(e.message)) logout('다시 로그인해 주세요(비밀번호가 바뀌었을 수 있어요)'); else notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
-const whereOf = (o) => (o.booth ? `엔트리 놀이관 ${o.booth}번` : '광장에서');
+const whereOf = (o) => (o.booth ? `엔트리 놀이관 ${o.booth}번` : o.inV ? '🎄 엔트리 마을' : '광장에서');
 function dot(color) { const s = document.createElement('span'); s.className = 'dot'; s.style.background = shirtOf(color); s.setAttribute('aria-hidden', 'true'); return s; }
 function paintSide() {
   const others = [...state.others.values()];
@@ -227,7 +241,7 @@ function paintSide() {
   $('#online').textContent = `🟢 지금 ${n}명 함께`;
   $('#friendCount').textContent = String(n);
   const ul = $('#friends'); ul.replaceChildren();
-  const rows = [{ nick: `나 · ${me.nick}`, color: me.color, booth: state.myBooth }, ...others.sort((a, b) => a.nick.localeCompare(b.nick, 'ko'))];
+  const rows = [{ nick: `나 · ${me.nick}`, color: me.color, booth: state.myBooth, inV: !!state.village }, ...others.sort((a, b) => a.nick.localeCompare(b.nick, 'ko'))];
   for (const o of rows) {
     const li = document.createElement('li');
     const where = document.createElement('span'); where.className = 'where'; where.textContent = whereOf(o);
@@ -246,8 +260,9 @@ function paintSide() {
 
 // ---------- 게임관 안 ----------
 const hallEl = $('#hall');
-function openPlace(id) {
+async function openPlace(id, { list = false } = {}) {
   const p = placeById(id); if (!p) return;
+  if (p.kind === 'entry' && !list && world && !state.village) { keys.clear(); target = null; if (await village.open()) return; }
   if (W.WINTER && p.id === 'cocoa') { drinkCocoa(); return; }
   if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
   if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
@@ -260,6 +275,7 @@ function openPlace(id) {
   $('#hallIcon').textContent = p.icon; $('#hallTitle').textContent = p.kind === 'entry' ? '우리 반 게임 월드' : p.name;
   $('#hallBanner').hidden = p.kind !== 'entry';
   paintPlace();
+  hallEl.classList.toggle('over', !!state.village);
   hallEl.hidden = false; $('#hallExit').focus();
 }
 function placeWorks(p) {
@@ -300,7 +316,7 @@ function paintPlace() {
     meta: `${n}번 · 👍 ${w.likes || 0}${counts[n] ? ` · 🟢 ${counts[n]}명` : ''}`, label: `${n}번 ${w.title} 하기`, onClick: () => openRoom(n),
   })));
 }
-function closePlace() { state.place = null; hallEl.hidden = true; map.focus(); syncPresence(); }
+function closePlace() { state.place = null; hallEl.hidden = true; if (state.village) village.focus(); else map.focus(); syncPresence(); }
 $('#hallExit').onclick = closePlace;
 
 // ---------- 작품 안 ----------
@@ -386,7 +402,7 @@ function closeRoom() {
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   room.hidden = true; state.room = null; state.myBooth = 0;
   syncPresence(); paintSide(); paintPlace(); if (W.WINTER) paintWinter();
-  if (state.place) $('#hallExit').focus(); else map.focus();
+  if (state.place) $('#hallExit').focus(); else if (state.village) village.focus(); else map.focus();
 }
 $('#btnExit').onclick = closeRoom;
 // 배움섬 게이트 앱이 「광장으로」를 누르면 창을 닫아요(같은 사이트에서 온 알림만)
@@ -408,22 +424,26 @@ async function syncPresence(force = false) {
   if ((busy && !force) || document.hidden || store.mode !== 'server' || !lobbyGone) { paintSide(); return; }
   busy = true;
   try {
-    const net = toNet(pos);
-    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
+    const net = state.village ? toVNet(village.pos) : toNet(pos);
+    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: state.village ? encodeChat(me.color, village.chat) : me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
       seen.add(o.sid);
       const cur = state.others.get(o.sid);
-      const p = fromNet(o);
-      const color = COLORS[o.color] ? o.color : 'orange';
+      const inV = isVNet(o), p = inV ? fromVNet(o) : fromNet(o);
+      const dc = decodeChat(o.color, COLORS), color = COLORS[dc.color] ? dc.color : 'orange';
+      const chatK = dc.chat ? `${dc.chat.i}.${dc.chat.s}` : '';
       const emo = EMOTES[o.emo] ? o.emo : '';
       const keep = cur && cur.emo && cur.emo.k === emo && cur.emo.until > Date.now();
       const em = emo ? (keep ? cur.emo : { k: emo, since: Date.now(), until: Date.now() + EMOTE_MS }) : null;
       const look = decodeLook(W.baseLook(o.animal), color, o.nick);
       if (W.WINTER) { const w = W.decodeWear(o.animal); if (w) look.w = w; }
-      if (cur) Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em });
-      else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, look, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0 });
+      if (cur) { if (cur.inV !== inV) Object.assign(cur, { x: p.x, z: p.z }); Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, inV, place: inV ? 'entry' : '' }); }
+      else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, look, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0, inV, place: inV ? 'entry' : '', chatK });
+      const oo = state.others.get(o.sid);
+      if (chatK && oo.chatK !== chatK && inV) village.heard(oo, dc.chat.i);
+      oo.chatK = chatK;
     }
     for (const k of [...state.others.keys()]) if (!seen.has(k)) state.others.delete(k);
   } catch (e) {
@@ -628,7 +648,7 @@ if (W.WINTER) {
 }
 
 // 시험용 손잡이
-window.__pg = { winter: W.WINTER ? { paint: () => paintWinter(), openTodo: () => openWin('todo'), openMap: () => openWin('map'), teleport: (id) => teleport(id), get skate() { return skateRun; } } : null, state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, openLook, closeLook, HALLS };
+window.__pg = { village, winter: W.WINTER ? { paint: () => paintWinter(), openTodo: () => openWin('todo'), openMap: () => openWin('map'), teleport: (id) => teleport(id), get skate() { return skateRun; } } : null, state, me, get pos() { return pos; }, get world() { return world; }, openRoom, closeRoom, openPlace, closePlace, walkTo, enterWorld, openLook, closeLook, HALLS };
 
 await startWorld();
 requestAnimationFrame(frame);

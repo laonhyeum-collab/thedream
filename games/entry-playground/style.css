@@ -215,3 +215,30 @@ button.me:hover { border-color: #6C5BD6; }
 @media (max-width: 560px) { .wtodo { font-size: 16px; padding: 4px 10px; min-width: 0; } .wstars, .wmapbtn { font-size: 16px; padding: 4px 10px; } }
 @media (prefers-reduced-motion: reduce) { .wtoast.pop { animation: none; } .wtrack i { transition: none; } }
 .chip[aria-pressed="true"] { border-color: #2E8FD0; background: #E3F2FD; font-weight: 700; }
+
+/* 🎄 크리스마스 엔트리 마을 */
+.village { position: fixed; inset: 0; z-index: 45; background: #1B2550; overflow: hidden; }
+.village canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+.hall.over { z-index: 47; }
+.vbar { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.vbar > * { pointer-events: auto; }
+.vbtn { min-height: 46px; padding: 6px 16px; border-radius: 999px; border: 3px solid #fff; background: #C8323A; color: #fff; font-family: "Jua", sans-serif; font-size: clamp(15px, 2vw, 20px); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.25); white-space: nowrap; }
+.vbtn#vList { background: #1F7A4D; margin-left: auto; }
+.vtitle { margin: 0 auto; padding: 6px 18px; border-radius: 999px; background: rgba(255,255,255,.92); color: #8A1F27; font-family: "Jua", sans-serif; font-size: clamp(15px, 2.2vw, 24px); box-shadow: 0 4px 0 rgba(0,0,0,.2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vhint { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); margin: 0; padding: 4px 14px; border-radius: 999px; background: rgba(14,26,63,.6); color: #fff; font-size: 14px; pointer-events: none; max-width: calc(100% - 20px); text-align: center; }
+.vlog { position: absolute; left: 10px; bottom: 10px; width: min(330px, 46vw); margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.vlog li { padding: 5px 12px; border-radius: 14px; background: rgba(255,255,255,.9); color: #2E2A4B; font-size: 15px; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,.2); overflow-wrap: anywhere; }
+.vlog li b { color: #C8323A; font-family: "Jua", sans-serif; font-weight: 400; margin-right: 6px; }
+.vlog li.me b { color: #1F7A4D; }
+.vlog li.sys { background: rgba(255,226,122,.92); }
+.village .enter { bottom: 84px; background: linear-gradient(180deg, #E5534B, #C8323A); box-shadow: 0 6px 0 #8A1F27, 0 10px 24px rgba(0,0,0,.3); }
+.vchat { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.vtalk { min-height: 58px; padding: 6px 22px; border-radius: 999px; border: 3px solid #fff; background: #1F7A4D; color: #fff; font-family: "Jua", sans-serif; font-size: 22px; cursor: pointer; box-shadow: 0 5px 0 #0F4A2D; }
+.vtalk[aria-expanded="true"] { background: #2E2A4B; box-shadow: 0 5px 0 #15122A; }
+.vpanel { width: min(460px, calc(100vw - 20px)); max-height: 60vh; overflow: auto; padding: 10px; border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.vphr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vphr button, .vemo button { min-height: 46px; padding: 4px 8px; border-radius: 14px; border: 2px solid #F0D9D9; background: #FFF6F0; color: #2E2A4B; font-family: "Jua", sans-serif; font-size: 17px; cursor: pointer; }
+.vphr button:hover, .vemo button:hover { background: #FFE6DD; }
+.vemo { display: flex; gap: 6px; margin-top: 8px; }
+.vemo button { flex: 1; font-size: 24px; }
+@media (max-width: 640px) { .vtitle { display: none; } .vlog { width: 55vw; } .vlog li { font-size: 13px; } .vhint { top: 62px; font-size: 12px; } }

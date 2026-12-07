@@ -125,6 +125,26 @@
       </div>
     </div>
 
+    <!-- 🎄 크리스마스 엔트리 마을: 작품 부스 사이를 걸어 다니며 작품을 하고, 고르는 말로 이야기해요 -->
+    <div class="village" id="village" hidden role="dialog" aria-modal="true" aria-label="크리스마스 엔트리 마을">
+      <canvas id="vmap" tabindex="0" aria-label="크리스마스 엔트리 마을. 부스를 누르면 걸어가요. 화살표 키로도 걸을 수 있어요"></canvas>
+      <div class="vbar">
+        <button type="button" class="vbtn" id="vExit">🏝 광장으로</button>
+        <p class="vtitle">🎄 크리스마스 엔트리 마을</p>
+        <button type="button" class="vbtn" id="vList">📋 작품 목록</button>
+      </div>
+      <p class="vhint" id="vHint" role="status">부스를 누르면 걸어가요 · 부스 앞에서 「하기」를 눌러요</p>
+      <ol class="vlog" id="vLog" aria-live="polite" aria-label="이야기"></ol>
+      <button type="button" class="enter" id="vEnter" hidden>하기</button>
+      <div class="vchat">
+        <div class="vpanel" id="vPanel" hidden role="group" aria-label="고르는 말">
+          <div class="vphr" id="vPhr"></div>
+          <div class="vemo" id="vEmo"></div>
+        </div>
+        <button type="button" class="vtalk" id="vTalk" aria-expanded="false">💬 말하기</button>
+      </div>
+    </div>
+
     <!-- 작품 안: 엔트리 게임 실행(플레이 전용) -->
     <div class="room" id="room" hidden role="dialog" aria-modal="true" aria-labelledby="roomTitle">
       <div class="room-box">
@@ -154,6 +174,6 @@
       </div>
     </div>
 
-    <script type="module" src="./js/app.js?v=1205w"></script>
+    <script type="module" src="./js/app.js?v=1207v"></script>
   </body>
 </html>
