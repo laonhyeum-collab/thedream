@@ -1,10 +1,18 @@
 // 배움섬 공통 문제 은행 — 수업 게임 활동지(games/*/data/worksheet.json) 문제를 그대로 써요(새 내용 추가 없음)
 // 문제 형식: choice(고르기) · ox · blank(빈칸) · order(순서). 활동지의 write(글쓰기)는 게임에서 빼요.
+// subject: 반 수업 과목(선생님 페이지에서 반마다 정해요). 그 과목 묶음만 문제로 나와요
 export const SOURCES = [
-  { id: 'robot-maze', label: '코딩 ① 순차' },
-  { id: 'snow-match', label: '코딩 ② 반복' },
-  { id: 'signal-tap', label: '코딩 ③ 조건' },
+  { id: 'robot-maze', label: '코딩 ① 순차', subject: 'coding' },
+  { id: 'snow-match', label: '코딩 ② 반복', subject: 'coding' },
+  { id: 'signal-tap', label: '코딩 ③ 조건', subject: 'coding' },
 ];
+export const NO_QUESTIONS = '오늘의 문제 없음';
+// 주소의 subj(배움섬이 넘겨줘요). 없으면 코딩
+export function subjectOf(search = globalThis.location?.search || '') {
+  const v = new URLSearchParams(search).get('subj') || '';
+  return /^[a-z0-9-]{1,20}$/.test(v) ? v : 'coding';
+}
+export const hasSubject = (subject) => SOURCES.some((s) => s.subject === subject);
 export const TYPE_KO = { choice: '고르기', ox: 'OX', blank: '빈칸', order: '순서' };
 
 export function normalize(raw, src) {
@@ -45,10 +53,10 @@ export function pickRound(all, n = 10, r = Math.random, types = null) {
   while (out.length < n && lists.some((l) => l.length)) for (const l of lists) if (l.length && out.length < n) out.push(l.shift());
   return out;
 }
-// 브라우저: 세 활동지를 불러와요
-export async function loadBank(base = new URL('../../', import.meta.url), fetchImpl = globalThis.fetch) {
+// 브라우저: 이 반 과목의 활동지를 불러와요
+export async function loadBank(base = new URL('../../', import.meta.url), fetchImpl = globalThis.fetch, subject = subjectOf()) {
   const all = [];
-  for (const s of SOURCES) {
+  for (const s of SOURCES.filter((x) => x.subject === subject)) {
     try { const res = await fetchImpl(new URL(`${s.id}/data/worksheet.json`, base)); if (res.ok) all.push(...normalize(await res.json(), s)); } catch { /* 그 묶음은 건너뛰어요 */ }
   }
   return all;

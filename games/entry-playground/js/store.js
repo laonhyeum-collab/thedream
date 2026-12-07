@@ -76,13 +76,14 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async me() { return call({ action: 'me' }); },
     async info() { return call({ action: 'ping' }); },
     async setClassName(teacherKey, name) { return call({ action: 'setClassName', teacherKey, name }); },
+    async setSubject(teacherKey, subject) { return call({ action: 'setSubject', teacherKey, subject }); },
     async saveThumb(id, data) { return call({ action: 'saveThumb', id, data }); },
     async teacherThumb(teacherKey, id, data) { return call({ action: 'teacherThumb', teacherKey, id, data }); },
     async saveNick(nick) { return call({ action: 'saveNick', nick }); },
     async saveLook(look) { return call({ action: 'saveLook', look }); },
-    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '' }; },
+    async works(teacherKey) { const r = await call({ action: 'works', ...(teacherKey ? { teacherKey } : {}) }); return { works: r.works || [], top: r.top || [], festival: !!r.festival, className: r.className || '', subject: r.subject || '' }; },
     async classes(teacherKey) { return (await call({ action: 'classes', teacherKey })).classes || []; },
-    async addClass(teacherKey, newCode, name) { return (await call({ action: 'addClass', teacherKey, newCode, name })).classes || []; },
+    async addClass(teacherKey, newCode, name, subject) { return (await call({ action: 'addClass', teacherKey, newCode, name, subject })).classes || []; },
     async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);
@@ -178,7 +179,7 @@ export function openStore(cfg) { return cfg.endpoint && isValidEndpoint(cfg.endp
 
 // 파일 이름 → 작품 제목·번호 짐작: 「03_피하기 게임.ent」 → { no: 3, title: '피하기 게임' }
 export function guessFromName(name) {
-  const stem = String(name || '').replace(/\.ent$/i, '').trim();
+  const stem = String(name || '').replace(/\.(ent|pdf|png|jpe?g)$/i, '').trim();
   const m = /^(\d{1,2})(?!\d)\s*[._\-)\]번\s]*\s*(.*)$/.exec(stem);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= MAX_BOOTHS) return { no: Number(m[1]), title: (m[2] || '').trim() || `${Number(m[1])}번 작품` };
   return { no: 0, title: stem || '이름 없는 작품' };

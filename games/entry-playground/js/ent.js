@@ -114,8 +114,23 @@ export function entryLinkToEmbed(link) {
     // 스크래치 작품: 공식 창(embed)
     const sc = /^\/projects\/(\d+)/.exec(u.pathname);
     if (/(^|\.)scratch\.mit\.edu$/.test(u.hostname) && sc) return { embed: `https://scratch.mit.edu/projects/${sc[1]}/embed`, open: `https://scratch.mit.edu/projects/${sc[1]}/` };
+    // 구글 슬라이드·구글 드라이브 파일(PPT·PDF): 「링크가 있는 모든 사용자」로 공유돼 있으면 창 안에서 보여요
+    const gs = /^\/presentation\/d\/([A-Za-z0-9_-]+)/.exec(u.pathname);
+    if (u.hostname === 'docs.google.com' && gs) return { embed: `https://docs.google.com/presentation/d/${gs[1]}/embed?start=false&loop=false`, open: u.toString() };
+    const gd = /^\/file\/d\/([A-Za-z0-9_-]+)/.exec(u.pathname);
+    if (u.hostname === 'drive.google.com' && gd) return { embed: `https://drive.google.com/file/d/${gd[1]}/preview`, open: u.toString() };
     // 우리 앱 모음(GitHub Pages)에 있는 학생 앱·게임은 창 안에, 다른 사이트는 새 탭으로(창 안을 막는 사이트가 많아요)
     if (u.protocol === 'https:' && (/\.github\.io$/.test(u.hostname) || (globalThis.location && u.origin === globalThis.location.origin))) return { embed: u.toString(), open: u.toString() };
     return { embed: null, open: u.toString() };
   } catch { return null; }
 }
+
+// 올린 파일이 엔트리 작품이 아니라 문서·그림이면 그 종류(PDF·PNG·JPG) — 파워포인트 작품은 PDF나 그림으로 저장해 올려요
+export function docKind(bytes) {
+  const b = bytes || [];
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'pdf';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return 'png';
+  if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'jpg';
+  return '';
+}
+export const DOC_TYPE = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg' };

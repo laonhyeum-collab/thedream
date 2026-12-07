@@ -5,7 +5,7 @@ import { SPAWN, PLACES, HALLS, EMOTES, EMOTE_MS, step, nearDoor, placeById, head
 import { APPS, PLACE_APPS, appUrl, appThumb } from './apps.js';
 import { LOOK_OPTS, loadLook, saveLook, encodeLook, decodeLook } from './look.js';
 import * as player from './player.js';
-import { entryLinkToEmbed } from './ent.js';
+import { entryLinkToEmbed, docKind, DOC_TYPE } from './ent.js';
 import { howToPlay } from './howto.js';
 import * as W from './winter.js';
 import { toVNet, fromVNet, isVNet, encodeChat, decodeChat } from './village.js';
@@ -173,7 +173,7 @@ function showLogin(msg = '선생님이 준 아이디와 비밀번호로 들어�
   $('#loginId').focus();
 }
 // 🏫 우리 반 이름(선생님이 정한 것, 서버에 저장)
-let className = '';
+let className = '', subject = '';   // 📚 반 수업 과목: 배움섬 게이트에 넘겨 그 과목 문제만
 function showClassName(n) {
   className = String(n || '');
   $('#lobbyClass').textContent = className; $('#lobbyClass').hidden = !className;
@@ -181,7 +181,7 @@ function showClassName(n) {
   if (className) document.title = `배움섬 · ${className}`;
 }
 async function initLobby() {
-  if (store.mode === 'server') store.info().then((r) => showClassName(r.className)).catch(() => {});
+  if (store.mode === 'server') store.info().then((r) => { subject = String(r.subject || ''); showClassName(r.className); }).catch(() => {});
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
@@ -339,12 +339,14 @@ function openApp(a) {
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   hideHowto();
   let url = appUrl(a);
-  if (a.id.startsWith('island')) { const u = new URL(url); if (className) u.searchParams.set('cname', className); if (me.nick && me.nick !== me.id) u.searchParams.set('nick', me.nick); url = u.toString(); }
+  if (a.id.startsWith('island')) { const u = new URL(url); if (className) u.searchParams.set('cname', className); if (subject) u.searchParams.set('subj', subject); if (me.nick && me.nick !== me.id) u.searchParams.set('nick', me.nick); url = u.toString(); }
   const f = document.createElement('iframe'); f.src = url; f.title = a.name; f.allow = 'camera; microphone; autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', '');
   stageBox.append(f); setMsg('');
   const o = $('#btnOpen'); o.href = url; o.hidden = false;
   room.hidden = false; $('#btnExit').focus();
 }
+let docUrl = '';
+function clearDoc() { stageBox.querySelectorAll('iframe, .doc-view').forEach((f) => f.remove()); if (docUrl) { URL.revokeObjectURL(docUrl); docUrl = ''; } }
 async function openRoom(n) {
   const w = state.byNo.get(n);
   if (!w) return;
@@ -354,7 +356,7 @@ async function openRoom(n) {
   paintRoomCount();
   const likeBtn = $('#btnLike'); likeBtn.classList.toggle('done', liked.has(w.id)); likeBtn.textContent = liked.has(w.id) ? '👍 눌렀어요' : '👍 재미있어요';
   $('#btnOpen').hidden = true; $('#btnStart').disabled = true; $('#btnStop').disabled = true;
-  stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
+  clearDoc();
   hideHowto();
   room.hidden = false;
   setMsg('작품을 불러오는 중…');
@@ -371,6 +373,18 @@ async function openRoom(n) {
         stageBox.append(f); setMsg('');
         showHowto([{ icon: '📖', text: '작품 안의 설명을 읽고 시작해요' }], '알겠어요');
       } else setMsg('이 작품은 새 탭에서 열려요.\n「새 탭으로 열기」를 눌러 주세요.');
+      return;
+    }
+    // PDF·그림 작품(파워포인트를 PDF·그림으로 저장한 것)은 엔트리 엔진 없이 바로 보여요
+    const dk = docKind(got.bytes);
+    if (dk) {
+      docUrl = URL.createObjectURL(new Blob([got.bytes], { type: DOC_TYPE[dk] }));
+      let el;
+      if (dk === 'pdf') { el = document.createElement('iframe'); el.src = docUrl + '#view=FitH'; el.title = w.title; }
+      else { el = document.createElement('img'); el.src = docUrl; el.alt = w.title; el.className = 'doc-img'; }
+      el.classList.add('doc-view'); stageBox.append(el); setMsg('');
+      const a = $('#btnOpen'); a.href = docUrl; a.hidden = false;
+      for (const id of ['#btnStart', '#btnStop', '#roomNote']) $(id).hidden = true;   // 게임이 아니라 시작·멈추기가 없어요
       return;
     }
     setMsg('엔트리 엔진을 준비하는 중…\n(처음 한 번만 조금 걸려요)');
@@ -397,7 +411,7 @@ function paintRoomCount() {
   $('#roomCount').textContent = `🟢 ${c}명 노는 중`;
 }
 function closeRoom() {
-  openSeq++; hideHowto();
+  openSeq++; hideHowto(); clearDoc();
   player.stop();
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   room.hidden = true; state.room = null; state.myBooth = 0;

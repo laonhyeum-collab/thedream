@@ -81,3 +81,18 @@ test('스케이트: 미끄러지고, 펜스 안에 머물고, 주우면 점수',
   assert.equal(c.score, 6); assert.equal(c.left.length, 1);
   assert.ok(SK.hitPenguin({ x: 0, z: 0 }, { x: 0.5, z: 0.5 }) && !SK.hitPenguin({ x: 0, z: 0 }, { x: 3, z: 0 }));
 });
+
+// 📚 반 수업 과목: 그 과목 활동지만 문제로, 없으면 「오늘의 문제 없음」
+test('과목에 맞는 문제만 불러와요', async () => {
+  const { loadBank, subjectOf, hasSubject } = await import('../js/bank.js');
+  const asked = [];
+  const fake = async (u) => { asked.push(String(u)); return { ok: true, json: async () => ({ questions: [{ type: 'ox', q: 'q', answer: true }] }) }; };
+  assert.equal(subjectOf(''), 'coding');
+  assert.equal(subjectOf('?subj=itq-ppt'), 'itq-ppt');
+  assert.equal(subjectOf('?subj=<x>'), 'coding');
+  assert.equal((await loadBank(new URL('http://x/'), fake, 'coding')).length, 3);
+  assert.equal(asked.length, 3);
+  assert.equal((await loadBank(new URL('http://x/'), fake, 'itq-ppt')).length, 0);
+  assert.equal(asked.length, 3);
+  assert.ok(hasSubject('coding') && !hasSubject('itq-ppt'));
+});

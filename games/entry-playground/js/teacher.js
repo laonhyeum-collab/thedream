@@ -1,5 +1,6 @@
 // 우리 반 게임 월드 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
 import { loadConfig, saveConfig, openStore, studentLink, guessFromName, assignNumbers, isValidEndpoint, MAX_BOOTHS } from './store.js';
+import { docKind, DOC_TYPE } from './ent.js';
 import { openEnt, play as playEnt, snapshot, stop as stopEnt } from './player.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,6 +23,13 @@ $('#connect').onclick = async () => {
 $('#teacherKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#connect').click(); });
 
 // ---------- 걸린 작품 ----------
+const subjectName = (v) => [...$('#classSubject').options].find((o) => o.value === (v || ''))?.textContent || v;
+$('#subjectSave').onclick = async () => {
+  $('#subjectSave').disabled = true; $('#subjectState').textContent = '저장하는 중…';
+  try { const r = await store.setSubject(teacherKey, $('#classSubject').value); $('#classSubject').value = r.subject; $('#subjectState').textContent = `✅ 「${subjectName(r.subject)}」(으)로 저장했어요`; paintClasses(); }
+  catch (e) { $('#subjectState').textContent = '저장하지 못했어요(Code.gs 를 새 버전으로 배포했는지 확인): ' + e.message; }
+  finally { $('#subjectSave').disabled = false; }
+};
 $('#classNameSave').onclick = async () => {
   $('#classNameSave').disabled = true; $('#classNameState').textContent = '저장하는 중…';
   try { const r = await store.setClassName(teacherKey, $('#className').value); $('#className').value = r.className; $('#classNameState').textContent = r.className ? `✅ 「${r.className}」(으)로 저장했어요` : '✅ 반 이름을 지웠어요'; }
@@ -32,7 +40,7 @@ let festival = false;
 function paintFest() { $('#festBtn').textContent = festival ? '축제 무대 닫기' : '축제 무대 열기'; $('#festState').textContent = festival ? '🟢 지금 열려 있어요' : '닫혀 있어요'; }
 $('#festBtn').onclick = async () => { try { festival = !!(await store.setFestival(teacherKey, !festival)).festival; paintFest(); } catch (e) { alert(e.message); } };
 async function refresh() {
-  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); $('#className').value = r.className; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
+  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); $('#className').value = r.className; $('#classSubject').value = r.subject; if ($('#classSubject').selectedIndex < 0) $('#classSubject').value = ''; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
   const tb = $('#current tbody'); tb.replaceChildren();
   if (!current.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 걸린 작품이 없어요</td>'; tb.append(tr); }
   for (const w of current) {
@@ -56,9 +64,23 @@ const drop = $('#drop');
 drop.addEventListener('drop', (e) => addFiles([...e.dataTransfer.files]));
 $('#files').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
 
+// 그림 작품의 카드 그림(PDF는 카드 그림 없이 📄로 보여요)
+async function docThumb(bytes, kind) {
+  if (kind === 'pdf') return '';
+  const url = URL.createObjectURL(new Blob([bytes], { type: DOC_TYPE[kind] }));
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: 192, height: 108 });
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 192, 108);
+    const k = Math.min(192 / img.naturalWidth, 108 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    g.drawImage(img, (192 - w) / 2, (108 - h) / 2, w, h);
+    for (const q of [0.7, 0.5, 0.35]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 8400) return d; }
+    return '';
+  } finally { URL.revokeObjectURL(url); }
+}
 async function addFiles(files) {
-  const ents = files.filter((f) => /\.ent$/i.test(f.name));
-  if (files.length && !ents.length) { $('#upState').textContent = '.ent 파일만 올릴 수 있어요'; return; }
+  const ents = files.filter((f) => /\.(ent|pdf|png|jpe?g)$/i.test(f.name));
+  if (files.length && !ents.length) { $('#upState').textContent = '.ent · PDF · 그림(PNG·JPG) 파일만 올릴 수 있어요'; return; }
   for (const f of ents.slice(0, MAX_BOOTHS)) {
     const g = guessFromName(f.name);
     const item = { file: f, no: g.no, title: g.title, bytes: null, check: '확인 중…', ok: false };
@@ -72,6 +94,10 @@ async function addFiles(files) {
   for (const p of pending.filter((x) => !x.bytes)) {
     try {
       p.bytes = new Uint8Array(await p.file.arrayBuffer());
+      // 파워포인트 작품: PDF나 그림으로 저장한 파일은 엔트리 확인 없이 걸어요
+      const dk = docKind(p.bytes);
+      if (dk) { p.ok = true; p.doc = dk; p.check = `✅ ${dk === 'pdf' ? 'PDF 문서' : '그림'} · ${p.bytes.length >= 1048576 ? (p.bytes.length / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(p.bytes.length / 1024)) + 'KB'}`; paintPending(); continue; }
+      if (!/\.ent$/i.test(p.file.name)) throw new Error('파일이 망가졌거나 PDF·그림이 아니에요');
       const info = await openEnt(p.bytes);
       info.urls.forEach((u) => URL.revokeObjectURL(u));
       p.ok = true;
@@ -140,8 +166,9 @@ $('#uploadAll').onclick = async () => {
       // 게임 선택 카드에 보일 시작 화면 찍기(안 되면 처음 연 아이가 찍어요)
       $('#upState').textContent = `시작 화면 찍는 중… (${p.no}번 ${p.title})`;
       try {
-        await playEnt($('#thumbBox'), p.bytes); await new Promise((ok) => setTimeout(ok, 1500));
-        const shot = snapshot(); stopEnt();
+        let shot = '';
+        if (p.doc) shot = await docThumb(p.bytes, p.doc);
+        else { await playEnt($('#thumbBox'), p.bytes); await new Promise((ok) => setTimeout(ok, 1500)); shot = snapshot(); stopEnt(); }
         if (shot && r && r.work) await store.teacherThumb(teacherKey, r.work.id, shot);
       } catch { /* 카드 그림 없이 */ }
     }
@@ -246,7 +273,7 @@ async function paintClasses(list) {
       act = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '이 반 고르기' });
       act.onclick = async () => { cfg = { ...cfg, classCode: c.code }; saveConfig(cfg); $('#classCode').value = c.code; $('#classState').textContent = ''; await unlock(); };
     }
-    tr.append(td(c.code + (c.first ? ' (첫 반)' : '')), td(c.name || '—'), td(String(c.accounts)), td(String(c.works)), td(act));
+    tr.append(td(c.code + (c.first ? ' (첫 반)' : '')), td(c.name || '—'), td(subjectName(c.subject)), td(String(c.accounts)), td(String(c.works)), td(act));
     tb.append(tr);
   }
 }
@@ -255,8 +282,8 @@ $('#addClass').onclick = async () => {
   if (!/^[A-Za-z0-9-]{3,20}$/.test(code)) { $('#classState').textContent = '반 코드는 영문·숫자·- 로 3~20자예요'; return; }
   $('#addClass').disabled = true; $('#classState').textContent = '반을 더하는 중…';
   try {
-    const list = await store.addClass(teacherKey, code, name);
-    $('#newClassCode').value = ''; $('#newClassName').value = '';
+    const list = await store.addClass(teacherKey, code, name, $('#newClassSubject').value);
+    $('#newClassCode').value = ''; $('#newClassName').value = ''; $('#newClassSubject').value = '';
     $('#classState').textContent = `✅ 「${code}」 반을 더했어요. 「이 반 고르기」를 누르고 ⑥에서 계정을 만들어요`;
     await paintClasses(list);
   } catch (e) { $('#classState').textContent = '더하지 못했어요: ' + e.message; }
