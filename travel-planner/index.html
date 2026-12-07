@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여행 일정 만들기</title>
+<meta name="claude:search" content="나라와 도시를 고르고 여행 기간, 항공·숙소 정보를 넣으면 날짜별 일정표, 지역·관광 컨셉별 동선과 교통·맛집·볼거리, 예약·비용 표, 준비 체크리스트를 한곳에서 보는 여행 플래너입니다. 탑승권 모양의 머리판과 시간이 크게 걸린 날짜별 타임라인으로 되어 있습니다. 여행 일정표, 트립 플래너, 여행 체크리스트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 실용적인 여행 수첩 — 들고 다니며 확인하는 도구
+   IDEA: 탑승권 + 여행 수첩. 위는 탑승권, 아래는 날짜별 일정 페이지
+   PICTURE: 출발지→도시를 잇는 비행 곡선과 바다 물결이 그려진 탑승권 머리판
+   COLOUR and TYPE: 세토 바다 청록 #0e5a64, 흰 종이, 호박 빨강 #d62839 하나 / Gowun Batang 제목 + Noto Sans KR 본문
+   LAYOUT: 탑승권 → 탭 → 탭별 한 단 구성, 600px 아래에서 세로로 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0b1c1f);--card:light-dark(#fff,#12282c);--ink:light-dark(#14262a,#e6efee);--mute:light-dark(#5b6d70,#9db3b5);--line:light-dark(#d9e3e2,#244146);--sea:light-dark(#0e5a64,#3fa3ad);--sea2:light-dark(#e3f0ef,#163a3f);--red:#d62839;--ok:light-dark(#1d7a4a,#5fcf90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{word-break:keep-all;font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:26px;margin-bottom:14px}h3{font-size:19px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--sea);color:#fff;border-color:var(--sea)}
+.sm{min-height:36px;padding:0 10px;font-size:14px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;font-size:16px}
+textarea{min-height:70px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px)}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;flex-wrap:wrap}
+.top b{font-family:"Gowun Batang",serif;font-size:20px}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 230px;background:var(--sea);color:#fff;border-radius:20px;overflow:hidden;position:relative}
+.pass .main{padding:22px 26px 18px}
+.pass .stub{border-left:2px dashed rgba(255,255,255,.45);padding:22px 20px;background:rgba(0,0,0,.12);font-size:14px}
+.pass .stub div{margin-bottom:8px}.pass .stub span{display:block;opacity:.7;font-size:13px}
+.pass h1{font-size:clamp(28px,5vw,46px);margin:2px 0 6px}
+.pass .sub{opacity:.85}
+.fly{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:14px}
+.fly .c{font-family:"Gowun Batang",serif;font-size:clamp(22px,4vw,32px);font-weight:700;line-height:1}
+.fly .c small{display:block;font:500 13px "Noto Sans KR";opacity:.75;margin-top:4px}
+.fly svg{width:100%;height:56px}.fly small{max-width:12em}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:16px 0 4px;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs a{flex:none;padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);font-weight:500}
+.tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.v{display:none;padding:18px 0 60px}section.v.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.kv{width:100%;border-collapse:collapse}
+.kv td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.kv td:first-child{width:9em;color:var(--mute);font-size:15px}
+.kv td:last-child{width:76px;text-align:right}
+.days{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+.days button{flex:none;text-align:left;line-height:1.3;padding:8px 14px}
+.days button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.days button small{display:block;font-size:13px;opacity:.8}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl .t{font-family:"Gowun Batang",serif;font-weight:700;font-size:19px;color:var(--sea);white-space:nowrap;text-align:right}
+.tl .w{font-weight:700}.tl .n{color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sea2);color:var(--sea);margin-left:6px;vertical-align:2px;font-weight:500}
+.tag.app{background:#fde7e9;color:#a3172a}
+.acts{display:flex;gap:6px;align-items:start}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 140px}.row>button{flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--ink);font-size:15px;background:var(--card);min-height:40px}
+.chips input{width:auto;min-height:0}
+.chips label:has(input:checked){background:var(--sea);color:#fff;border-color:var(--sea)}
+.stop{border-left:3px solid var(--sea);padding:4px 0 4px 14px;margin:0 0 18px 6px}
+.stop h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.move{font-size:14px;color:var(--sea);background:var(--sea2);border-radius:8px;padding:6px 10px;margin:8px 0}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.pl b{display:block}.pl span{color:var(--mute);font-size:15px}
+.ck{list-style:none;padding:0;margin:0}
+.ck li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+.ck input{width:24px;height:24px;min-height:0;accent-color:var(--sea);justify-self:center}
+.ck li.d span{text-decoration:line-through;color:var(--mute)}
+.bar{height:10px;border-radius:9px;background:var(--sea2);overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--ok)}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:4px solid var(--red);padding:10px 14px;background:var(--card);border-radius:8px;font-size:15px}
+.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.trip{text-align:left;padding:16px;height:auto;line-height:1.4}.trip.on{border:2px solid var(--sea)}
+.trip b{font-family:"Gowun Batang",serif;font-size:19px;display:block}
+dialog{border:0;border-radius:18px;padding:22px;max-width:560px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.ai{white-space:pre-wrap}
+a{color:var(--sea)}
+.empty{color:var(--mute);padding:18px 0}
+@media(max-width:600px){.fly small{display:none!important}.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed rgba(255,255,255,.45);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.tl li{grid-template-columns:5.2em minmax(0,1fr)}.tl .acts{grid-column:2}.tl .t{font-size:16px}.kv td:first-child{width:6.5em}}
+@media print{.tabs,.top button,.acts,button{display:none!important}section.v{display:block}}
+@media(prefers-reduced-motion:no-preference){.fly .plane{animation:fl 6s ease-in-out infinite alternate}@keyframes fl{from{offset-distance:0%}to{offset-distance:100%}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>여행 일정 만들기</b><div class="row" style="flex:0 1 auto"><button id="bNew" class="sm">새 여행 만들기</button><span id="sync" class="note"></span></div></div>
+  <header class="pass" id="pass"></header>
+  <nav class="tabs" id="tabs">
+    <a href="#overview">기본정보</a><a href="#days">날짜별 일정</a><a href="#route">동선·맛집·볼거리</a><a href="#money">예약·교통·결제</a><a href="#check">체크리스트</a><a href="#trips">내 여행</a>
+  </nav>
+  <section class="v" id="v-overview"></section>
+  <section class="v" id="v-days"></section>
+  <section class="v" id="v-route"></section>
+  <section class="v" id="v-money"></section>
+  <section class="v" id="v-check"></section>
+  <section class="v" id="v-trips"></section>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const WD='일월화수목금토';
+const dLabel=iso=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d);return `${m}월 ${d}일(${WD[t.getDay()]})`};
+const dRange=(a,b)=>{const out=[];let [y,m,d]=a.split('-').map(Number);let t=new Date(y,m-1,d);const [y2,m2,d2]=b.split('-').map(Number);const e=new Date(y2,m2-1,d2);while(t<=e&&out.length<60){out.push(`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`);t.setDate(t.getDate()+1)}return out};
+
+/* 나라·도시 목록 */
+const PLACES={'일본':['다카마쓰','도쿄','오사카','교토','후쿠오카','삿포로','오키나와','나고야','히로시마','마쓰야마'],'대만':['타이베이','가오슝','타이중'],'베트남':['다낭','하노이','호찌민','나트랑','푸꾸옥'],'태국':['방콕','치앙마이','푸껫'],'필리핀':['세부','보라카이'],'싱가포르':['싱가포르'],'중국':['상하이','칭다오','베이징'],'홍콩·마카오':['홍콩','마카오'],'괌·사이판':['괌','사이판'],'한국':['제주','부산','강릉','경주','여수']};
+const CONCEPTS=['정원·자연','현대미술','바다 풍경','현지 음식','시내 산책·쇼핑','역사·문화','온천·휴식','아이와 함께'];
+
+/* 다카마쓰 기본 가이드 (앱이 제안하는 내용 — 여행 문서에 없는 항목은 '앱 추천'으로 표시) */
+const GUIDE={'다카마쓰':{areas:[
+ {id:'town',name:'가와라마치·마루가메마치 (시내 중심)',move:'숙소(가와라마치) 기준 도보권',
+  sights:[['마루가메마치 상점가','긴 아케이드 상점가, 돔 광장 주변 쇼핑',['시내 산책·쇼핑']],['다카마쓰 시립미술관','시내 중심의 시립 미술관, 상설·기획전',['현대미술','역사·문화']]],
+  food:[['사누키 우동 셀프 가게','가마타마·붓카케 등 셀프 주문식 우동집이 많음',['현지 음식']],['잇카쿠 다카마쓰점','가가와 명물 호네쓰키도리(뼈 붙은 닭다리 구이)',['현지 음식']],['후루바바초·가와라마치 이자카야 거리','세토내해 생선·지역 요리 저녁',['현지 음식']]]},
+ {id:'ritsurin',name:'리쓰린 공원 주변',move:'가와라마치역 → 고토덴 고토히라선 리쓰린코엔역 하차 후 도보 / 버스 / 도보 약 25분 / 렌털 자전거',
+  sights:[['리쓰린 공원','다이묘 회유식 정원. 시운산을 배경으로 한 연못·소나무, 배 타기(운항 확인)',['정원·자연','역사·문화']]],
+  food:[['우에하라야 본점','리쓰린 공원 근처 셀프 우동집',['현지 음식']],['공원 안 찻집(기쿠게쓰테이 등)','정원을 보며 말차와 화과자',['정원·자연','현지 음식']]]},
+ {id:'port',name:'다카마쓰항·선포트',move:'가와라마치에서 도보 15~20분 / 고토덴 다카마쓰칫코역',
+  sights:[['다마모 공원 (다카마쓰성 터)','바닷물이 드는 해자의 성터, 해자 도미 먹이 주기',['역사·문화','바다 풍경']],['선포트 방파제·빨간 등대','유리로 된 빨간 등대까지 걷는 바다 산책로, 해 질 녘 추천',['바다 풍경','시내 산책·쇼핑']],['기타하마 앨리','항구 창고를 고친 카페·잡화 거리',['시내 산책·쇼핑','바다 풍경']]],
+  food:[['기타하마 앨리 카페','바다를 보며 커피·디저트',['바다 풍경','현지 음식']]]},
+ {id:'naoshima',name:'나오시마 (섬)',move:'다카마쓰항 → 미야노우라항 페리 약 50분 / 고속선 약 30분, 섬 안은 마을버스·베네세 셔틀',
+  sights:[['지중미술관','땅속에 지은 미술관, 시간 지정 예약제',['현대미술']],['베네세 하우스 뮤지엄','바다 옆 미술관과 야외 작품, 노란 호박',['현대미술','바다 풍경']],['이우환 미술관','안도 다다오 설계, 이우환 작품 전용',['현대미술']],['이에 프로젝트 (혼무라)','옛 집을 작품으로 바꾼 마을 프로젝트',['현대미술','역사·문화']],['미야노우라항 빨간 호박','항구의 대표 사진 장소',['현대미술','바다 풍경']]],
+  food:[['미야노우라항 주변 식당·카페','섬 식당은 쉬는 날이 많아 미리 확인',['현지 음식']]]},
+ {id:'yashima',name:'야시마',move:'가와라마치 → 고토덴(가와라마치역에서 시도선 갈아타기) 고토덴야시마역 → 산 위 셔틀버스(운행 확인)',
+  sights:[['야시마 전망대','평평한 산 위에서 다카마쓰 시내와 세토내해 섬들을 한눈에',['바다 풍경','정원·자연']],['야시마지','시코쿠 88사찰 중 하나',['역사·문화']]],food:[]},
+ {id:'megi',name:'메기지마·오기지마 (섬)',move:'다카마쓰항 → 메기지마 페리 약 20분, 오기지마 약 40분',
+  sights:[['메기지마 오니가시마 동굴','도깨비섬 전설의 동굴',['역사·문화','아이와 함께']],['오기지마 골목길','언덕 마을 골목과 예술 작품',['현대미술','바다 풍경']]],food:[]},
+ {id:'kotohira',name:'고토히라·마루가메 (근교)',move:'가와라마치역 → 고토덴 고토히라선 종점 약 1시간 / JR 이용 가능',
+  sights:[['고토히라궁 (곤피라상)','긴 돌계단 끝의 신사, 오르는 길 상점가',['역사·문화','정원·자연']],['마루가메성','높은 돌담이 아름다운 성',['역사·문화']]],
+  food:[['고토히라 참배길 우동집','신사 가는 길의 우동·간식',['현지 음식']]]}
+],transport:[['고토덴(고토히라 전철)','시내·리쓰린·야시마·고토히라를 잇는 전철. 가와라마치역이 갈아타는 곳'],['렌털 자전거','시내가 평탄해 자전거 이동이 편함. 대여소 위치 확인'],['노선버스','리쓰린 공원 등 시내 이동'],['페리·고속선','다카마쓰항에서 나오시마·메기지마·오기지마 등 섬으로']]}};
+
+/* 첫 여행: 업로드한 「다카마쓰 2박 3일 여행 일정」 문서 내용 그대로 */
+const SEED=()=>({id:'takamatsu-2026',country:'일본',city:'다카마쓰',title:'다카마쓰 2박 3일 여행 일정',start:'2026-12-12',end:'2026-12-14',people:2,
+ from:'천안 → 인천국제공항 제2터미널(T2)',fromCode:'ICN',toCode:'TAK',hotel:'WeBase Takamatsu',concepts:['정원·자연','현대미술','바다 풍경','현지 음식','시내 산책·쇼핑'],
+ info:[['여행 국가 / 도시','일본 / 가가와현 다카마쓰'],['여행 기간 / 인원','2026.12.12(토) ~ 12.14(월), 2박 3일 / 2명'],['출발지','천안 → 인천국제공항 제2터미널(T2)'],['항공편','진에어 / 인천 출발 12월 12일 08:45, 다카마쓰 출발 12월 14일 16:50'],['항공편 확인사항','편명, 도착 예정 시각, 수하물 조건은 항공권 예약 내역으로 최종 확인'],['숙소','WeBase Takamatsu'],['숙소 주소','1-2-3 Kawaramachi, Takamatsu, Kagawa, Japan'],['숙소 체크인 / 체크아웃','체크인 15:00 / 체크아웃 11:00'],['여행 컨셉','일본 정원과 자연 · 현대미술 · 바다 풍경 · 현지 우동과 시내 산책']],
+ days:[
+  {date:'2026-12-12',title:'천안 출발 · 다카마쓰 도착 · 리쓰린 공원',items:[['04:20 전후','천안에서 인천공항으로 출발','공항버스 시간은 예매 시각표 재확인. T2 도착 목표 06:30 전후'],['08:45','인천공항 출발','진에어. 항공권에서 편명과 터미널 재확인'],['11:00 전후','다카마쓰공항 도착','입국 수속 및 수하물 수령'],['도착 후','공항 리무진으로 가와라마치 이동','가와라마치 정류장 하차 후 숙소까지 도보 이동'],['점심','가와라마치 주변에서 점심','우동 등 현지 음식'],['오후','리쓰린 공원 관람','겨울철 폐원 시간 및 입장 마감 재확인. 일몰 전 관람 권장'],['15:00 이후','WeBase Takamatsu 체크인','짐 정리 및 휴식'],['저녁','마루가메마치 상점가 산책 및 저녁 식사','숙소 주변 중심으로 가볍게 이동']]},
+  {date:'2026-12-13',title:'나오시마 예술·바다 여행',items:[['오전 09:20','다카마쓰항 출발','나오시마행 고속여객선 기준. 미야노우라항 09:50 도착 예정'],['09:50~10:20','미야노우라항 · 빨간 호박','항구 주변 작품 관람 및 사진 촬영'],['10:28 전후','섬 마을버스로 쓰쓰지소 이동','마을버스 시간표는 여행 직전 최신본 확인'],['11:25 전후','베네세 무료 셔틀 탑승','쓰쓰지소에서 지중미술관 방향. 운행 간격 및 시간표 확인'],['12:00~13:30','지중미술관 관람','12:00 입장 예약 권장. 시간 지정 티켓 사전 구매 필요'],['13:40 전후','베네세 하우스 뮤지엄 이동','무료 셔틀 이용'],['13:45~14:35','베네세 하우스 뮤지엄 및 해안 산책','야외 작품과 노란 호박 관람'],['14:40 전후','쓰쓰지소 방향 셔틀 탑승','셔틀 정류장과 탑승 방향 확인'],['15:05 전후','마을버스로 미야노우라항 이동','17:00 배편 탑승을 위해 항구에 여유 있게 도착'],['17:00','나오시마 출발','일반 페리 기준. 다카마쓰항 18:00 도착 예정'],['저녁','다카마쓰 시내 저녁 식사','숙소 복귀 및 휴식']]},
+  {date:'2026-12-14',title:'다카마쓰 시내 · 귀국',items:[['아침','조식 및 짐 정리','체크아웃 준비'],['11:00','숙소 체크아웃','짐 보관 가능 여부 숙소에 확인'],['오전~점심','가와라마치·마루가메마치 주변 쇼핑 및 점심','귀국 이동에 무리가 없도록 숙소 주변 중심'],['13:40 전후','가와라마치에서 공항 리무진 탑승 권장','정확한 출발 시각과 소요 시간은 최신 시간표 확인'],['14:15 전후','다카마쓰공항 도착 목표','국제선 수속 및 보안검색'],['16:50','다카마쓰 출발','진에어. 편명과 체크인 마감 시각 확인']]}
+ ].map(d=>({...d,items:d.items.map(([time,what,note])=>({id:uid(),time,what,note,src:'doc'}))})),
+ booking:[['가는 배','다카마쓰 09:20 출발 → 미야노우라 09:50 도착 (고속여객선 기준)'],['오는 배','미야노우라 17:00 출발 → 다카마쓰 18:00 도착 (일반 페리 기준)'],['왕복 선박 요금','성인 1인 기준 1,590엔 + 680엔 / 2명 합계 4,540엔으로 안내받은 금액. 발권 전 재확인'],['지중미술관','12:00 입장 예약 권장. 주말 온라인 요금 안내 2,700엔/인 기준, 예약 페이지에서 날짜·가격 재확인'],['베네세 하우스 뮤지엄','온라인 요금 안내 1,300엔/인 기준, 운영 여부 및 예약 조건 확인'],['나오시마 마을버스','성인 1회 100엔으로 안내. 현금 동전 준비, 최신 운행표 확인'],['베네세 무료 셔틀','쓰쓰지소와 지중미술관·베네세 하우스 구간 연결. 시간표 및 당일 운행 여부 확인'],['예상 주요 입장·교통비','2명 기준 선박 4,540엔 + 미술관 온라인 요금 안내 합계 8,000엔 + 섬 버스비 별도. 최종 예약가 확인']],
+ pay:[['천안 → 인천공항','공항버스 예매 및 승차장·출발 시각 재확인'],['다카마쓰공항 → 숙소','공항 리무진으로 가와라마치 이동. 요금·운행 시각 확인'],['시내 이동','숙소가 가와라마치 중심부에 있어 도보와 대중교통 병행'],['나오시마','배편, 섬 마을버스, 베네세 무료 셔틀 이용'],['현금','2명 기준 우선 10,000엔 정도 준비하고, 필요 시 현지 ATM에서 추가 인출하는 계획'],['카드','토스뱅크 Mastercard 해외 사용 설정 및 해외 ATM 출금 가능 여부 확인. ATM 운영사 수수료는 출금 화면에서 확인'],['동전','나오시마 마을버스 등 소액 현금 결제를 위해 100엔 동전 등 잔돈 준비']],
+ check:['항공권 예약 내역에서 항공사·편명·출발/도착 시각·터미널 최종 확인','천안 → 인천공항 T2 공항버스 예매 및 출발 시각 확인','다카마쓰공항 리무진 시간표와 가와라마치 정류장 확인','WeBase Takamatsu 예약 확인 및 짐 보관 문의','지중미술관 12월 13일 12:00 입장권 예약','베네세 하우스 뮤지엄 운영일·입장권 확인','12월 13일 다카마쓰↔나오시마 선박 시간표와 승선 장소 확인','나오시마 마을버스 및 베네세 무료 셔틀 최신 시간표 저장','해외 결제 카드 설정, 비밀번호 및 ATM 출금 조건 확인','여권·여행자보험·예약 바우처·충전기 준비'].map(t=>({id:uid(),t,done:false})),
+ links:[['나오시마 선박 및 접근 안내','https://www.benesse-artsite.jp/en/access/index.html'],['나오시마 관광협회 교통 안내','https://naoshima.net/en/access-en/access_from/'],['베네세 무료 셔틀 시간표','https://benesse-artsite.jp/en/stay/FreeBus_timetable_en.pdf'],['베네세 아트사이트 예약·요금 안내','https://benesse-artsite.jp/en/general-information.html'],['다카마쓰공항 리무진버스','https://www.kotoden.co.jp/publichtm/bus/limousine/index-en.html'],['WeBase Takamatsu 위치','https://we-base.jp/takamatsu/access/']],
+ memo:'이 문서는 현재까지 대화에서 정리한 여행 정보를 바탕으로 만든 일정 초안입니다. 특히 항공편 편명, 공항 리무진, 선박·섬 버스·무료 셔틀의 실제 운행 시각과 요금은 변경될 수 있으므로 출발 전 공식 홈페이지 및 예약 내역에서 최종 확인해야 합니다. 시간표가 확정되지 않은 항목은 “전후/예정”으로 표시했습니다.',
+ ai:null});
+
+/* 저장: 이 브라우저(localStorage) + 가능하면 계정 저장소(db) */
+const KEY='travel-planner-v1';
+let S={trips:[SEED()],cur:'takamatsu-2026',savedAt:0};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.trips)&&r.trips.length)S=r}catch(e){}
+let dbDoc=null,saveT=0,wq=Promise.resolve();
+const sync=t=>{$('#sync').textContent=t};
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);if(dbDoc){sync('저장 중…');saveT=setTimeout(()=>{wq=wq.then(()=>dbDoc.set({json:JSON.stringify(S)})).then(()=>sync('계정에 저장됨'),()=>sync('이 기기에만 저장됨'))},800)}else sync('이 기기에 저장됨')}
+const T=()=>S.trips.find(t=>t.id===S.cur)||S.trips[0];
+let day=0,routeAreas=null,routeCon=null;
+
+function pass(){const t=T();const n=dRange(t.start,t.end).length;
+ $('#pass').innerHTML=`<div class="main"><div class="sub">${esc(t.country)} · ${esc(t.city)}</div><h1>${esc(t.title)}</h1><div class="sub">${esc(dLabel(t.start))} – ${esc(dLabel(t.end))} · ${n-1}박 ${n}일 · ${esc(t.people)}명</div>
+ <div class="fly"><div class="c">${esc(t.fromCode||'출발')}<small>${esc((t.from||'').split('→').pop().trim()||'출발지')}</small></div>
+ <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><path d="M6 46 Q150 -14 294 46" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="5 6"/><path d="M0 52 q12 -5 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="294" cy="46" r="5" fill="#d62839"/><circle cx="6" cy="46" r="4" fill="#fff"/></svg>
+ <div class="c" style="text-align:right">${esc(t.toCode||t.city)}<small>${esc(t.city)}</small></div></div></div>
+ <div class="stub"><div><span>숙소</span>${esc(t.hotel||'미정')}</div><div><span>출발</span>${esc(t.from||'미정')}</div><div><span>준비</span>${t.check.filter(c=>c.done).length} / ${t.check.length} 완료</div><div><span>여행 컨셉</span>${esc((t.concepts||[]).join(' · ')||'미정')}</div></div>`}
+
+const kvTable=(rows,key)=>`<table class="kv"><tbody>${rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><button class="sm" data-kve="${key}:${i}">고치기</button></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:10px"><button class="sm" data-kve="${key}:new">항목 추가</button></div>`;
+
+function vOverview(){const t=T();
+ $('#v-overview').innerHTML=`<div class="grid2"><div class="card"><h2>여행 기본정보</h2>${kvTable(t.info,'info')}</div>
+ <div><div class="card"><h2>여행 설정</h2><div class="row"><div><label>나라</label><input id="oCountry" value="${esc(t.country)}"></div><div><label>도시</label><input id="oCity" value="${esc(t.city)}"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>시작일</label><input type="date" id="oStart" value="${esc(t.start)}"></div><div><label>마지막 날</label><input type="date" id="oEnd" value="${esc(t.end)}"></div><div style="flex:0 1 90px"><label>인원</label><input type="number" min="1" id="oPeople" value="${esc(t.people)}"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>출발지</label><input id="oFrom" value="${esc(t.from)}"></div><div><label>숙소</label><input id="oHotel" value="${esc(t.hotel)}"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>출발 공항 코드</label><input id="oFC" value="${esc(t.fromCode)}"></div><div><label>도착 표시</label><input id="oTC" value="${esc(t.toCode)}"></div><button class="pri" id="oSave">설정 저장</button></div>
+ <p class="note">날짜를 바꾸면 날짜별 일정 칸이 늘거나 줄어듭니다. 줄어든 날의 일정은 지워지니 주의하세요.</p></div>
+ <div class="card"><h3 style="margin-bottom:10px">확인 링크</h3>${t.links.map((l,i)=>`<div class="pl"><div><b>${esc(l[0])}</b>${/^https:\/\//.test(l[1])?`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[1])}</a>`:esc(l[1])}</div><button class="sm" data-kve="links:${i}">고치기</button></div>`).join('')}<div class="row" style="margin-top:8px"><button class="sm" data-kve="links:new">링크 추가</button></div></div>
+ <div class="card"><h3 style="margin-bottom:8px">일정 작성 시 참고</h3><textarea id="oMemo">${esc(t.memo)}</textarea></div></div></div>`;
+ $('#oSave').onclick=()=>{const s=$('#oStart').value,e=$('#oEnd').value;if(!s||!e||e<s){$('#oEnd').focus();return}
+  Object.assign(t,{country:$('#oCountry').value,city:$('#oCity').value,people:+$('#oPeople').value||1,from:$('#oFrom').value,hotel:$('#oHotel').value,fromCode:$('#oFC').value,toCode:$('#oTC').value});setDates(t,s,e);save();all()};
+ $('#oMemo').onchange=e=>{t.memo=e.target.value;save()}}
+function setDates(t,s,e){const ds=dRange(s,e);const old=t.days;t.start=s;t.end=e;t.days=ds.map((d,i)=>old.find(o=>o.date===d)||(old[i]&&!ds.includes(old[i].date)?{...old[i],date:d}:{date:d,title:'',items:[]}))}
+
+function vDays(){const t=T();if(day>=t.days.length)day=0;const d=t.days[day];
+ $('#v-days').innerHTML=`<div class="days">${t.days.map((x,i)=>`<button data-day="${i}" class="${i===day?'on':''}">${i+1}일차<small>${esc(dLabel(x.date))}</small></button>`).join('')}<button id="dAll" class="sm">전체 보기</button></div>
+ <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(dLabel(d.date))} | ${esc(d.title||'제목 없음')}</h2><button class="sm" id="dTitle">제목 고치기</button></div>
+ <ul class="tl" style="margin-top:10px">${d.items.map(it=>`<li><div class="t">${esc(it.time)}</div><div><div class="w">${esc(it.what)}${it.src==='app'?'<span class="tag app">앱 추천</span>':it.src==='mine'?'<span class="tag">추가</span>':''}</div><div class="n">${esc(it.note)}</div></div><div class="acts"><button class="sm" data-ie="${it.id}">고치기</button></div></li>`).join('')||'<li class="empty">아직 일정이 없습니다. 아래에서 추가하거나 「동선·맛집·볼거리」에서 골라 넣으세요.</li>'}</ul>
+ <div class="row" style="margin-top:12px"><button class="pri" data-ie="new">일정 추가</button></div></div>`;
+ $('#dAll').onclick=()=>{$('#v-days').innerHTML=`<div class="row" style="margin-bottom:12px"><button id="dBack" class="sm">하루씩 보기</button></div>`+t.days.map((d,i)=>`<div class="card"><h2>${i+1}일차 · ${esc(dLabel(d.date))} | ${esc(d.title)}</h2><ul class="tl">${d.items.map(it=>`<li><div class="t">${esc(it.time)}</div><div><div class="w">${esc(it.what)}</div><div class="n">${esc(it.note)}</div></div><div></div></li>`).join('')||'<li class="empty">일정 없음</li>'}</ul></div>`).join('');$('#dBack').onclick=vDays};
+ $('#dTitle').onclick=()=>form('하루 제목',[['제목',d.title]],v=>{d.title=v[0]})}
+
+function form(title,fields,done,del){const dl=$('#dlg');dl.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${fields.map((f,i)=>`<div style="margin-bottom:10px"><label for="f${i}">${esc(f[0])}</label>${f[2]==='area'?`<textarea id="f${i}">${esc(f[1])}</textarea>`:`<input id="f${i}" value="${esc(f[1])}">`}</div>`).join('')}<div class="row" style="justify-content:space-between;margin-top:14px">${del?'<button type="button" id="fDel" style="color:var(--red)">지우기</button>':'<span></span>'}<div class="row" style="flex:0 0 auto"><button type="button" id="fNo">닫기</button><button class="pri" id="fOk">저장</button></div></div></form>`;
+ dl.showModal();$('#fNo').onclick=()=>dl.close();if(del)$('#fDel').onclick=()=>{del();dl.close();save();all()};
+ dl.querySelector('form').onsubmit=e=>{e.preventDefault();done(fields.map((_,i)=>$('#f'+i).value.trim()));dl.close();save();all()}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T();
+ if(b.dataset.day!==undefined){day=+b.dataset.day;vDays()}
+ if(b.dataset.ie){const d=t.days[day];const it=d.items.find(x=>x.id===b.dataset.ie);
+  form(it?'일정 고치기':'일정 추가',[['시간',it?.time||''],['일정',it?.what||''],['이동 및 메모',it?.note||'','area']],v=>{if(!v[1])return;if(it)Object.assign(it,{time:v[0],what:v[1],note:v[2]});else d.items.push({id:uid(),time:v[0],what:v[1],note:v[2],src:'mine'})},it?()=>{d.items=d.items.filter(x=>x!==it)}:null)}
+ if(b.dataset.kve){const [k,i]=b.dataset.kve.split(':');const arr=t[k];const r=i==='new'?null:arr[+i];
+  form(r?'항목 고치기':'항목 추가',[[k==='links'?'이름':'항목',r?.[0]||''],[k==='links'?'주소 (https://…)':'내용',r?.[1]||'','area']],v=>{if(!v[0])return;if(r){r[0]=v[0];r[1]=v[1]}else arr.push([v[0],v[1]])},r?()=>arr.splice(+i,1):null)}
+ if(b.dataset.add){const [di,name,note]=JSON.parse(b.dataset.add);const d=t.days[+$('#rDay').value];d.items.push({id:uid(),time:'',what:name,note,src:'app'});b.textContent='넣었음';b.disabled=true;save();pass()}
+ if(b.dataset.ckdel){t.check=t.check.filter(c=>c.id!==b.dataset.ckdel);save();vCheck();pass()}
+ if(b.dataset.trip){S.cur=b.dataset.trip;day=0;routeAreas=routeCon=null;save();all();location.hash='overview'}
+ if(b.dataset.tdel){const id=b.dataset.tdel;const dl=$('#dlg');dl.innerHTML=`<h2>이 여행을 지울까요?</h2><p>${esc(S.trips.find(x=>x.id===id)?.title)}</p><div class="row"><button id="yN">아니요</button><button id="yY" class="pri" style="background:var(--red);border-color:var(--red)">지우기</button></div>`;dl.showModal();$('#yN').onclick=()=>dl.close();$('#yY').onclick=()=>{S.trips=S.trips.filter(x=>x.id!==id);if(!S.trips.length)S.trips=[SEED()];if(S.cur===id)S.cur=S.trips[0].id;dl.close();save();all()}}
+});
+
+function vRoute(){const t=T();const g=GUIDE[t.city];
+ routeCon=routeCon||[...(t.concepts||[])];
+ const areas=g?g.areas:[];routeAreas=routeAreas||areas.map(a=>a.id);
+ let h=`<div class="card"><h2>${esc(t.city)} 동선 짜기</h2><label>관광 컨셉 고르기</label><div class="chips" id="rCon">${CONCEPTS.map(c=>`<label><input type="checkbox" value="${esc(c)}" ${routeCon.includes(c)?'checked':''}>${esc(c)}</label>`).join('')}</div>`;
+ if(g)h+=`<label style="margin-top:14px">가고 싶은 지역 고르기</label><div class="chips" id="rArea">${areas.map(a=>`<label><input type="checkbox" value="${a.id}" ${routeAreas.includes(a.id)?'checked':''}>${esc(a.name.split(' (')[0])}</label>`).join('')}</div>`;
+ h+=`<div class="row" style="margin-top:14px"><div style="flex:0 1 260px"><label for="rDay">골라 넣을 날짜</label><select id="rDay">${t.days.map((d,i)=>`<option value="${i}" ${i===day?'selected':''}>${i+1}일차 · ${esc(dLabel(d.date))}</option>`).join('')}</select></div><button class="pri" id="rAI" hidden>Claude에게 동선 추천받기</button></div>
+ <p class="note">빨간 「앱 추천」 표시는 여행 문서에 없던, 앱이 제안하는 장소입니다. 영업시간·요금·휴무는 방문 전 꼭 확인하세요.</p></div>`;
+ if(g){const sel=areas.filter(a=>routeAreas.includes(a.id));const fit=x=>!routeCon.length||x[2].some(c=>routeCon.includes(c));
+  h+=`<div class="card"><h2>추천 동선</h2><p class="note" style="margin-top:-6px">숙소(${esc(t.hotel||'시내')}) 기준, 가까운 지역부터 먼 지역 순서</p>`+(sel.map(a=>{const s=a.sights.filter(fit),f=a.food.filter(fit);if(!s.length&&!f.length)return'';
+   const pl=(x,k)=>`<div class="pl"><div><b>${esc(x[0])}<span class="tag ${k==='맛집'?'':''}">${k}</span></b><span>${esc(x[1])}</span></div><button class="sm" data-add='${esc(JSON.stringify([0,x[0],x[1]]))}'>일정에 넣기</button></div>`;
+   return `<div class="stop"><h3>${esc(a.name)}</h3><div class="move">교통 · ${esc(a.move)}</div>${s.map(x=>pl(x,'볼거리')).join('')}${f.map(x=>pl(x,'맛집')).join('')}</div>`}).join('')||'<p class="empty">고른 컨셉·지역에 맞는 곳이 없습니다. 선택을 늘려 보세요.</p>')+`</div>
+  <div class="card"><h2>${esc(t.city)} 교통 한눈에</h2>${g.transport.map(x=>`<div class="pl"><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join('')}</div>`}
+ else h+=`<div class="card warn">${esc(t.city)}의 기본 가이드는 아직 없습니다. 위 「Claude에게 동선 추천받기」로 동선·교통·맛집·볼거리를 받아 보세요.</div>`;
+ h+=`<div id="rOut">${t.ai?aiHtml(t.ai):''}</div>`;
+ $('#v-route').innerHTML=h;
+ $('#rCon').onchange=()=>{routeCon=[...document.querySelectorAll('#rCon input:checked')].map(i=>i.value);vRoute()};
+ if(g)$('#rArea').onchange=()=>{routeAreas=[...document.querySelectorAll('#rArea input:checked')].map(i=>i.value);vRoute()};
+ $('#rDay').onchange=e=>{day=+e.target.value};
+ aiBtn()}
+
+/* Claude 추천 (claude.ai에서 열었을 때만) */
+let sample=null;
+async function aiBtn(){const b=$('#rAI');if(!b||!sample)return;b.hidden=false;b.onclick=async()=>{const t=T();b.disabled=true;b.textContent='추천 만드는 중…';
+ const fixed=t.days.map(d=>({date:d.date,title:d.title,items:d.items.map(i=>`${i.time} ${i.what}`)}));
+ const areas=(GUIDE[t.city]?.areas||[]).filter(a=>routeAreas?.includes(a.id)).map(a=>a.name);
+ const prompt=`너는 여행 플래너다. 한국어로 답한다. 아래 여행의 이미 정해진 일정은 바꾸지 말고, 빈 시간과 고른 컨셉·지역에 맞춰 동선, 교통, 맛집, 볼거리를 제안하라. 실제로 있는 곳만 쓰고, 확실하지 않은 시간·요금은 쓰지 말고 '확인 필요'라고 적어라.
+나라/도시: ${t.country} ${t.city}
+기간: ${t.start} ~ ${t.end}, ${t.people}명, 숙소: ${t.hotel}
+관광 컨셉: ${(routeCon||[]).join(', ')||'자유'}
+가고 싶은 지역: ${areas.join(', ')||'자유'}
+이미 정해진 일정(JSON): ${JSON.stringify(fixed)}
+JSON 하나로만 답하라: {"summary":"한두 문장","days":[{"date":"YYYY-MM-DD","stops":[{"time":"","name":"","kind":"볼거리|맛집|이동|휴식","move":"이전 장소에서 가는 방법","note":""}]}],"food":[{"name":"","area":"","what":""}],"sights":[{"name":"","area":"","what":""}],"transport":[{"name":"","how":""}],"tips":[""]}`;
+ try{const r=await sample.json(prompt,{modelTier:'default'});t.ai=r;save();$('#rOut').innerHTML=aiHtml(r)}
+ catch(e){$('#rOut').innerHTML=`<div class="card warn">${e?.code==='rate_limited'?'요청이 많아 잠시 뒤 다시 눌러 주세요.':e?.code==='not_granted'?'Claude 사용이 허용되지 않았습니다.':'추천을 받지 못했습니다. 다시 눌러 주세요.'}</div>`}
+ b.disabled=false;b.textContent='Claude에게 다시 추천받기'}}
+function aiHtml(r){const A=x=>Array.isArray(x)?x:[];const add=(n,w)=>`<button class="sm" data-add='${esc(JSON.stringify([0,String(n||''),String(w||'')]))}'>일정에 넣기</button>`;
+ return `<div class="card"><h2>Claude 추천 동선</h2><p>${esc(r.summary)}</p>${A(r.days).map(d=>`<div class="stop"><h3>${esc(d.date)}</h3>${A(d.stops).map(s=>`<div class="pl"><div><b>${esc(s.time)} ${esc(s.name)}<span class="tag app">${esc(s.kind)}</span></b>${s.move?`<div class="move">${esc(s.move)}</div>`:''}<span>${esc(s.note)}</span></div>${add(s.name,s.note)}</div>`).join('')}</div>`).join('')}</div>
+ <div class="grid2"><div class="card"><h3>맛집</h3>${A(r.food).map(f=>`<div class="pl"><div><b>${esc(f.name)}</b><span>${esc(f.area)} · ${esc(f.what)}</span></div>${add(f.name,f.what)}</div>`).join('')}</div>
+ <div class="card"><h3>볼거리</h3>${A(r.sights).map(f=>`<div class="pl"><div><b>${esc(f.name)}</b><span>${esc(f.area)} · ${esc(f.what)}</span></div>${add(f.name,f.what)}</div>`).join('')}</div></div>
+ <div class="card"><h3>교통</h3>${A(r.transport).map(x=>`<div class="pl"><div><b>${esc(x.name)}</b><span>${esc(x.how)}</span></div></div>`).join('')}${A(r.tips).length?`<h3 style="margin-top:12px">팁</h3><ul>${A(r.tips).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="note">Claude가 만든 제안입니다. 운영 시간·요금은 방문 전 확인하세요.</p></div>`}
+
+function vMoney(){const t=T();$('#v-money').innerHTML=`<div class="grid2"><div class="card"><h2>이동·예약 정보</h2>${kvTable(t.booking,'booking')}</div><div class="card"><h2>교통 및 결제 준비</h2>${kvTable(t.pay,'pay')}</div></div>`}
+
+function vCheck(){const t=T();const n=t.check.filter(c=>c.done).length;
+ $('#v-check').innerHTML=`<div class="card"><h2>출발 전 확인 체크리스트</h2><div class="note">${n} / ${t.check.length} 완료</div><div class="bar"><i style="width:${t.check.length?n/t.check.length*100:0}%"></i></div>
+ <ul class="ck">${t.check.map(c=>`<li class="${c.done?'d':''}"><input type="checkbox" data-ck="${c.id}" ${c.done?'checked':''} aria-label="완료"><span>${esc(c.t)}</span><button class="sm" data-ckdel="${c.id}">지우기</button></li>`).join('')}</ul>
+ <form class="row" id="ckF" style="margin-top:12px"><input id="ckIn" placeholder="새 확인 항목"><button class="pri">추가</button></form>
+ <div class="row" style="margin-top:10px"><button type="button" class="sm" id="ckReset">체크 모두 풀기</button></div></div>`;
+ document.querySelectorAll('[data-ck]').forEach(i=>i.onchange=()=>{t.check.find(c=>c.id===i.dataset.ck).done=i.checked;save();vCheck();pass()});
+ $('#ckF').onsubmit=e=>{e.preventDefault();const v=$('#ckIn').value.trim();if(v){t.check.push({id:uid(),t:v,done:false});save();vCheck();pass()}};
+ $('#ckReset').onclick=()=>{t.check.forEach(c=>c.done=false);save();vCheck();pass()}}
+
+function vTrips(){$('#v-trips').innerHTML=`<h2>내 여행</h2><div class="trips">${S.trips.map(t=>`<div class="card trip ${t.id===S.cur?'on':''}"><b>${esc(t.title)}</b><div class="note">${esc(t.country)} · ${esc(t.city)} · ${esc(t.start)} ~ ${esc(t.end)}</div><div class="row" style="margin-top:10px"><button class="sm pri" data-trip="${esc(t.id)}">열기</button><button class="sm" data-tdel="${esc(t.id)}">지우기</button></div></div>`).join('')}</div>`}
+
+$('#bNew').onclick=()=>{const dl=$('#dlg');const cs=Object.keys(PLACES);
+ dl.innerHTML=`<form><h2>새 여행 만들기</h2><div class="row"><div><label for="nC">나라</label><select id="nC">${cs.map(c=>`<option>${esc(c)}</option>`).join('')}<option value="">직접 입력</option></select></div><div><label for="nCi">도시</label><select id="nCi"></select></div></div>
+ <div class="row" id="nOwn" hidden style="margin-top:8px"><div><label>나라 이름</label><input id="nC2"></div><div><label>도시 이름</label><input id="nCi2"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>시작일</label><input type="date" id="nS" required></div><div><label>마지막 날</label><input type="date" id="nE" required></div><div style="flex:0 1 90px"><label>인원</label><input type="number" id="nP" value="2" min="1"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>출발지</label><input id="nF" placeholder="예: 서울 → 인천공항 T1"></div><div><label>항공편</label><input id="nA" placeholder="항공사 · 가는 편 시각 · 오는 편 시각"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>숙소</label><input id="nH"></div><div><label>숙소 주소</label><input id="nHa"></div></div>
+ <label style="margin-top:10px">관광 컨셉</label><div class="chips" id="nCon">${CONCEPTS.map(c=>`<label><input type="checkbox" value="${esc(c)}">${esc(c)}</label>`).join('')}</div>
+ <div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" id="nNo">닫기</button><button class="pri">만들기</button></div></form>`;
+ const fill=()=>{const c=$('#nC').value;$('#nOwn').hidden=!!c;$('#nCi').innerHTML=(PLACES[c]||[]).map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">직접 입력</option>'};fill();$('#nC').onchange=fill;
+ dl.showModal();$('#nNo').onclick=()=>dl.close();
+ dl.querySelector('form').onsubmit=e=>{e.preventDefault();const s=$('#nS').value,en=$('#nE').value;if(en<s){$('#nE').focus();return}
+  const country=$('#nC').value||$('#nC2').value.trim()||'나라',city=$('#nCi').value||$('#nCi2').value.trim()||'도시';const n=dRange(s,en).length;const con=[...document.querySelectorAll('#nCon input:checked')].map(i=>i.value);
+  const t={id:uid(),country,city,title:`${city} ${n-1}박 ${n}일 여행 일정`,start:s,end:en,people:+$('#nP').value||1,from:$('#nF').value,fromCode:'',toCode:city,hotel:$('#nH').value,concepts:con,
+   info:[['여행 국가 / 도시',`${country} / ${city}`],['여행 기간 / 인원',`${s} ~ ${en}, ${n-1}박 ${n}일 / ${$('#nP').value}명`],['출발지',$('#nF').value],['항공편',$('#nA').value],['숙소',$('#nH').value],['숙소 주소',$('#nHa').value],['여행 컨셉',con.join(' · ')]].filter(r=>r[1]),
+   days:dRange(s,en).map(d=>({date:d,title:'',items:[]})),booking:[],pay:[],check:[],links:[],memo:'',ai:null};
+  S.trips.push(t);S.cur=t.id;day=0;routeAreas=routeCon=null;dl.close();save();all();location.hash='overview'}};
+
+function show(){const h=(location.hash||'#days').slice(1);const v=document.getElementById('v-'+h)?h:'days';document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+function all(){pass();vOverview();vDays();vRoute();vMoney();vCheck();vTrips();show()}
+addEventListener('hashchange',show);
+all();sync('이 기기에 저장됨');
+
+/* claude.ai 안에서 열면: 계정 저장 + Claude 추천 */
+const use=window.claude?.use;
+if(use){
+ use('sample').then(s=>{sample=s;aiBtn()}).catch(()=>{});
+ Promise.all([use('db'),use('user')]).then(async([db,user])=>{if(!db||!user)return;const id=await user.id();dbDoc=db.collection('data/users/'+id).doc('travel');
+  const timer=setTimeout(()=>sync('이 기기에 저장됨'),10000);
+  try{const snap=await dbDoc.get();clearTimeout(timer);const raw=snap&&snap.exists?snap.data()?.json:null;const r=raw?JSON.parse(raw):null;
+   if(r&&Array.isArray(r.trips)&&r.trips.length&&(r.savedAt||0)>(S.savedAt||0)){S=r;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}all();sync('계정에서 불러옴')}else save()}
+  catch(e){clearTimeout(timer);sync('이 기기에 저장됨')}}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
