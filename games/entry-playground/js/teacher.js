@@ -1,5 +1,6 @@
 // 우리 반 게임 월드 — 선생님 화면: 작품 올리기·링크 걸기·번호/제목 고치기·내리기
 import { loadConfig, saveConfig, openStore, studentLink, guessFromName, assignNumbers, isValidEndpoint, MAX_BOOTHS } from './store.js';
+import { docKind, DOC_TYPE } from './ent.js';
 import { openEnt, play as playEnt, snapshot, stop as stopEnt } from './player.js';
 
 const $ = (s) => document.querySelector(s);
@@ -56,9 +57,23 @@ const drop = $('#drop');
 drop.addEventListener('drop', (e) => addFiles([...e.dataTransfer.files]));
 $('#files').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
 
+// 그림 작품의 카드 그림(PDF는 카드 그림 없이 📄로 보여요)
+async function docThumb(bytes, kind) {
+  if (kind === 'pdf') return '';
+  const url = URL.createObjectURL(new Blob([bytes], { type: DOC_TYPE[kind] }));
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: 192, height: 108 });
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 192, 108);
+    const k = Math.min(192 / img.naturalWidth, 108 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    g.drawImage(img, (192 - w) / 2, (108 - h) / 2, w, h);
+    for (const q of [0.7, 0.5, 0.35]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 8400) return d; }
+    return '';
+  } finally { URL.revokeObjectURL(url); }
+}
 async function addFiles(files) {
-  const ents = files.filter((f) => /\.ent$/i.test(f.name));
-  if (files.length && !ents.length) { $('#upState').textContent = '.ent 파일만 올릴 수 있어요'; return; }
+  const ents = files.filter((f) => /\.(ent|pdf|png|jpe?g)$/i.test(f.name));
+  if (files.length && !ents.length) { $('#upState').textContent = '.ent · PDF · 그림(PNG·JPG) 파일만 올릴 수 있어요'; return; }
   for (const f of ents.slice(0, MAX_BOOTHS)) {
     const g = guessFromName(f.name);
     const item = { file: f, no: g.no, title: g.title, bytes: null, check: '확인 중…', ok: false };
@@ -72,6 +87,10 @@ async function addFiles(files) {
   for (const p of pending.filter((x) => !x.bytes)) {
     try {
       p.bytes = new Uint8Array(await p.file.arrayBuffer());
+      // 파워포인트 작품: PDF나 그림으로 저장한 파일은 엔트리 확인 없이 걸어요
+      const dk = docKind(p.bytes);
+      if (dk) { p.ok = true; p.doc = dk; p.check = `✅ ${dk === 'pdf' ? 'PDF 문서' : '그림'} · ${p.bytes.length >= 1048576 ? (p.bytes.length / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(p.bytes.length / 1024)) + 'KB'}`; paintPending(); continue; }
+      if (!/\.ent$/i.test(p.file.name)) throw new Error('파일이 망가졌거나 PDF·그림이 아니에요');
       const info = await openEnt(p.bytes);
       info.urls.forEach((u) => URL.revokeObjectURL(u));
       p.ok = true;
@@ -140,8 +159,9 @@ $('#uploadAll').onclick = async () => {
       // 게임 선택 카드에 보일 시작 화면 찍기(안 되면 처음 연 아이가 찍어요)
       $('#upState').textContent = `시작 화면 찍는 중… (${p.no}번 ${p.title})`;
       try {
-        await playEnt($('#thumbBox'), p.bytes); await new Promise((ok) => setTimeout(ok, 1500));
-        const shot = snapshot(); stopEnt();
+        let shot = '';
+        if (p.doc) shot = await docThumb(p.bytes, p.doc);
+        else { await playEnt($('#thumbBox'), p.bytes); await new Promise((ok) => setTimeout(ok, 1500)); shot = snapshot(); stopEnt(); }
         if (shot && r && r.work) await store.teacherThumb(teacherKey, r.work.id, shot);
       } catch { /* 카드 그림 없이 */ }
     }

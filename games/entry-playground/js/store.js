@@ -178,7 +178,7 @@ export function openStore(cfg) { return cfg.endpoint && isValidEndpoint(cfg.endp
 
 // 파일 이름 → 작품 제목·번호 짐작: 「03_피하기 게임.ent」 → { no: 3, title: '피하기 게임' }
 export function guessFromName(name) {
-  const stem = String(name || '').replace(/\.ent$/i, '').trim();
+  const stem = String(name || '').replace(/\.(ent|pdf|png|jpe?g)$/i, '').trim();
   const m = /^(\d{1,2})(?!\d)\s*[._\-)\]번\s]*\s*(.*)$/.exec(stem);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= MAX_BOOTHS) return { no: Number(m[1]), title: (m[2] || '').trim() || `${Number(m[1])}번 작품` };
   return { no: 0, title: stem || '이름 없는 작품' };

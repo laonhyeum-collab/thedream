@@ -44,11 +44,12 @@
       </section>
 
       <section class="card">
-        <h2>② 작품 파일(.ent) 한꺼번에 올리기</h2>
+        <h2>② 작품 파일 한꺼번에 올리기</h2>
         <label class="drop" id="drop" for="files">
-          <b>.ent 파일들을 여기에 끌어다 놓기</b><br />
+          <b>작품 파일들을 여기에 끌어다 놓기</b><br />
+          <span class="muted">엔트리(.ent) · PDF · 그림(PNG·JPG) — 파워포인트는 「다른 이름으로 저장 → PDF」로 저장해 올려요</span><br />
           <span class="muted">또는 눌러서 고르기 · 최대 40개 · 번호는 보여 주는 순서예요(파일 이름 앞 번호 예: 03_피하기.ent)<br />올린 작품은 모두 <b>작품 전시관</b>에 걸려요</span>
-          <input type="file" id="files" accept=".ent" multiple hidden />
+          <input type="file" id="files" accept=".ent,.pdf,.png,.jpg,.jpeg" multiple hidden />
         </label>
         <table class="list" id="pending" hidden>
           <thead><tr><th>번호</th><th>제목</th><th>파일 확인</th><th></th></tr></thead>
@@ -115,6 +116,6 @@
       </div>
     </main>
     <div id="thumbBox" class="thumb-box" aria-hidden="true"></div>
-    <script type="module" src="./js/teacher.js?v=1207r"></script>
+    <script type="module" src="./js/teacher.js?v=1207s"></script>
   </body>
 </html>
