@@ -14,19 +14,19 @@ export const WINTER = isWinter();
 // 겨울 놀이 12가지(기획 순서 그대로). stage = 만드는 단계(1단계만 지금 열려요)
 export const PLAYS = [
   { id: 'snowman', icon: '⛄', name: '눈사람 만들기', stage: 1, star: 3 },
-  { id: 'snowball', icon: '❄️', name: '눈싸움', stage: 2 },
-  { id: 'sled', icon: '🛷', name: '썰매 레이스', stage: 2 },
+  { id: 'snowball', icon: '❄️', name: '눈싸움', stage: 2, star: 2 },
+  { id: 'sled', icon: '🛷', name: '썰매 레이스', stage: 2, star: 2 },
   { id: 'skate', icon: '⛸️', name: '스케이트장', stage: 1, star: 2 },
   { id: 'cocoa', icon: '☕', name: '코코아 가게', stage: 1, star: 1 },
-  { id: 'marshmallow', icon: '🔥', name: '모닥불 마시멜로', stage: 2 },
+  { id: 'marshmallow', icon: '🔥', name: '모닥불 마시멜로', stage: 2, star: 2 },
   { id: 'starpiece', icon: '🌟', name: '별 조각 찾기', stage: 1, star: 2 },
-  { id: 'top', icon: '🌀', name: '팽이치기', stage: 2 },
+  { id: 'top', icon: '🌀', name: '팽이치기', stage: 2, star: 2 },
   { id: 'gift', icon: '🎁', name: '선물 집', stage: 3 },
   { id: 'dance', icon: '💃', name: '반 전체 댄스 파티', stage: 3 },
   { id: 'firework', icon: '🎆', name: '불꽃놀이', stage: 3 },
   { id: 'quiz', icon: '❓', name: '겨울 퀴즈', stage: 3 },
 ];
-export const OPEN_STAGE = 1;
+export const OPEN_STAGE = 2;
 export const playOpen = (p) => p.stage <= OPEN_STAGE;
 
 // 겨울에만 생기는 곳(섬 남쪽 빈 땅). world.js 의 PLACES 에 더해져요.
@@ -35,6 +35,11 @@ export const WINTER_PLACES = [
   { id: 'snowman', kind: 'snowman', name: '눈사람 마당', short: '눈사람', icon: '⛄', color: 0xEAF4FF, css: '#3E7CC0', deg: 20, r: 26, size: 1.6 },
   { id: 'cocoa', kind: 'cocoa', name: '코코아 가게', short: '코코아', icon: '☕', color: 0xB07A52, css: '#8A5A2E', deg: 150, r: 23, size: 1.8 },
   { id: 'rink', kind: 'rink', name: '스케이트장', short: '스케이트', icon: '⛸️', color: 0xCDEBFF, css: '#2E8FD0', deg: -150, r: 23, size: 3.8, walk: true },
+  // 2단계: 썰매 언덕 · 눈싸움 마당 · 모닥불 · 팽이 마당(누르면 창 안에서 놀이가 열려요 — learning-island/winter-play.html)
+  { id: 'sled', kind: 'sledhill', name: '썰매 언덕', short: '썰매', icon: '🛷', color: 0xF4F8FF, css: '#3A6FB0', deg: -61, r: 24, size: 2.2 },
+  { id: 'snowball', kind: 'fort', name: '눈싸움 마당', short: '눈싸움', icon: '❄️', color: 0xEAF4FF, css: '#4F86C6', deg: 61, r: 24, size: 2.0 },
+  { id: 'fire', kind: 'campfire', name: '모닥불', short: '모닥불', icon: '🔥', color: 0xF08A24, css: '#D2691E', deg: 165, r: 24, size: 1.5 },
+  { id: 'topyard', kind: 'topyard', name: '팽이 마당', short: '팽이', icon: '🌀', color: 0xC9A27A, css: '#8A5A2E', deg: -165, r: 24, size: 1.5 },
 ];
 export const RINK = (() => { const p = WINTER_PLACES.find((w) => w.id === 'rink'); const a = (p.deg * Math.PI) / 180; return { x: Math.sin(a) * p.r, z: -Math.cos(a) * p.r, r: p.size }; })();
 export const onRink = (pos) => Math.hypot(pos.x - RINK.x, pos.z - RINK.z) < RINK.r - 0.3;
@@ -183,3 +188,45 @@ export function rollFit(size, target) {
 export const fitSize = (size, target) => Math.min(1.3, Math.max(0.7, size / target));
 // 쌓는 순서: 큰 공 → 중간 공 → 작은 공
 export const stackOk = (stacked, pick) => pick === stacked.length;
+
+// ---------- 2단계 놀이 계산(그림은 learning-island/js/winter-play.js) ----------
+// 🛷 썰매 레이스: 5줄 길을 맨 위→결승. 별은 줍고(★ 세기), 나무에 부딪히면 잠깐 느려져요.
+export const SLED = { lanes: 5, length: 60, speed: 6, slow: 0.45, slowTime: 1.0 };
+// 같은 날이면 같은 길(모두 같은 코스로 겨뤄요)
+export function sledCourse(seed = 1) {
+  let s = seed >>> 0; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const items = [];
+  for (let y = 6; y < SLED.length - 3; y += 2.2) {
+    const lane = Math.floor(r() * SLED.lanes);
+    items.push({ y: +y.toFixed(1), lane, kind: r() < 0.55 ? 'star' : 'tree' });
+  }
+  return items;
+}
+export const daySeed = (d = today()) => [...d].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+// 썰매(lane, 지난 y → 지금 y)가 지나간 물건들
+export const sledPass = (items, lane, y0, y1) => items.filter((it) => it.lane === lane && it.y > y0 && it.y <= y1);
+export const sledLane = (lane, d) => Math.max(0, Math.min(SLED.lanes - 1, lane + d));
+
+// ❄ 눈싸움(컴퓨터 친구와): 눈 벽 뒤로 친구가 고개를 내밀면 눌러서 맞혀요. 빨간 ❗가 뜨면 🛡 숨기!
+export const SNOWBALL = { time: 40, goal: 8, holes: 4 };
+export function snowballEnd(hits, ouch, timeLeft) {
+  if (hits >= SNOWBALL.goal) return 'win';
+  if (timeLeft <= 0) return 'time';
+  return null;
+}
+
+// 🔥 모닥불 마시멜로: 불 가까이 대고 있는 동안 익어요(0 하양 → 1 까맣게). 노릇할 때 꺼내요.
+export const MALLOW = { golden: [0.55, 0.8], speed: 0.28, tries: 3, need: 2 };
+export function mallowCook(level, dt, near) { return Math.min(1, level + (near ? MALLOW.speed : 0) * dt); }
+export function mallowGrade(level) {
+  if (level < 0.25) return 'raw';
+  if (level < MALLOW.golden[0]) return 'light';
+  if (level <= MALLOW.golden[1]) return 'golden';
+  return 'burnt';
+}
+
+// 🌀 팽이치기: 팽이 힘은 조금씩 줄어요. 도는 표시가 초록 칸에 왔을 때 치면 힘이 많이, 아니면 조금.
+export const TOP = { decay: 9, good: 26, ok: 8, goal: 20, zone: [0.75, 0.95] };
+export const topZone = (phase) => { const f = ((phase % 1) + 1) % 1; return f >= TOP.zone[0] && f <= TOP.zone[1]; };
+export function topWhip(power, phase) { const good = topZone(phase); return { power: Math.min(100, power + (good ? TOP.good : TOP.ok)), good }; }
+export const topDecay = (power, dt) => Math.max(0, power - TOP.decay * dt);

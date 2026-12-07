@@ -15,9 +15,10 @@ test('겨울은 12~2월에 저절로 켜지고 주소로 켜고 끌 수 있어�
   assert.equal(W.isWinter(new Date(2026, 11, 5), '?season=off'), false);
 });
 
-test('놀이 12가지, 1단계(눈사람·스케이트·코코아·별 조각)만 열림', () => {
+test('놀이 12가지, 1·2단계(눈사람·스케이트·코코아·별 조각 + 썰매·눈싸움·마시멜로·팽이)가 열림', () => {
   assert.equal(W.PLAYS.length, 12);
-  assert.deepEqual(W.PLAYS.filter(W.playOpen).map((p) => p.id).sort(), ['cocoa', 'skate', 'snowman', 'starpiece']);
+  assert.deepEqual(W.PLAYS.filter(W.playOpen).map((p) => p.id).sort(), ['cocoa', 'marshmallow', 'skate', 'sled', 'snowball', 'snowman', 'starpiece', 'top']);
+  for (const p of W.PLAYS.filter(W.playOpen)) assert.ok(p.star > 0, `${p.name} 별`);
 });
 
 test('겨울 장소: 섬 안, 문 앞까지 걸어가고, 스케이트장은 걸어 들어감', () => {
@@ -95,4 +96,29 @@ test('눈덩이 굴리기: 테두리에 맞으면 딱!, 작으면 더, 크면 �
   assert.equal(W.rollFit(150, 100), 'big');
   assert.equal(W.fitSize(150, 100), 1.3);
   assert.ok(W.stackOk([], 0) && !W.stackOk([], 2) && W.stackOk([0], 1));
+});
+
+test('2단계 🛷 썰매: 같은 날은 같은 길, 줄 안에서만 움직이고 지나간 별·나무를 셈', () => {
+  const a = W.sledCourse(W.daySeed('2026-12-07')), b = W.sledCourse(W.daySeed('2026-12-07'));
+  assert.deepEqual(a, b); assert.ok(a.length > 15);
+  assert.ok(a.some((i) => i.kind === 'star') && a.some((i) => i.kind === 'tree'));
+  for (const i of a) assert.ok(i.lane >= 0 && i.lane < W.SLED.lanes && i.y < W.SLED.length);
+  assert.equal(W.sledLane(0, -1), 0); assert.equal(W.sledLane(4, 1), 4); assert.equal(W.sledLane(2, 1), 3);
+  const it = a[0];
+  assert.deepEqual(W.sledPass(a, it.lane, it.y - 0.5, it.y), [it]);
+  assert.equal(W.sledPass(a, (it.lane + 1) % 5, it.y - 0.5, it.y).filter((x) => x === it).length, 0);
+});
+
+test('2단계 ❄ 눈싸움·🔥 마시멜로·🌀 팽이 계산', () => {
+  assert.equal(W.snowballEnd(W.SNOWBALL.goal, 0, 10), 'win');
+  assert.equal(W.snowballEnd(2, 1, 0), 'time');
+  assert.equal(W.snowballEnd(2, 1, 5), null);
+  let m = 0; for (let i = 0; i < 60; i++) m = W.mallowCook(m, 0.05, true);
+  assert.ok(m > 0.8 && W.mallowGrade(m) === 'burnt');
+  assert.equal(W.mallowCook(0.3, 1, false), 0.3, '불에서 떼면 그대로');
+  assert.equal(W.mallowGrade(0.1), 'raw'); assert.equal(W.mallowGrade(0.65), 'golden');
+  assert.ok(W.topZone(0.8) && W.topZone(1.85) && !W.topZone(0.3));
+  assert.deepEqual(W.topWhip(50, 0.8), { power: 50 + W.TOP.good, good: true });
+  assert.deepEqual(W.topWhip(95, 0.1), { power: 100, good: false });
+  assert.equal(W.topDecay(5, 1), 0);
 });

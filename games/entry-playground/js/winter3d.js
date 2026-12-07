@@ -124,8 +124,30 @@ export function winterBuilding(p) {
     const line = new THREE.MeshBasicMaterial({ color: 0x9FD3F5, transparent: true, opacity: 0.7 });
     g.add(mesh(new THREE.RingGeometry(1.0, 1.08, 40), line, { y: 0.13, rx: -Math.PI / 2, cast: false }));
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; if (Math.abs(Math.cos(a) - 1) < 0.2) continue; g.add(mesh(new THREE.ConeGeometry(0.18, 0.55, 8), mat(0xF4F7FF), { x: Math.sin(a) * (p.size + 0.45), y: 0.28, z: Math.cos(a) * (p.size + 0.45) })); }
+  } else if (p.kind === 'sledhill') {   // 🛷 썰매 언덕: 눈 언덕 + 깃발 + 썰매
+    g.add(mesh(new THREE.SphereGeometry(p.size, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), white, { s: [1, 0.8, 1] }));
+    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), mat(0x6B4430), { y: p.size * 0.8 + 0.5 }));
+    g.add(mesh(new THREE.BoxGeometry(0.6, 0.35, 0.04), mat(0xE5534B), { x: 0.3, y: p.size * 0.8 + 0.9 }));
+    const sled = new THREE.Group(); sled.position.set(0, 0.18, p.size + 0.6); g.add(sled);
+    sled.add(mesh(new THREE.BoxGeometry(0.7, 0.1, 1.2), mat(0xE5534B)));
+    for (const x of [-0.3, 0.3]) sled.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 1.4), mat(0x7A4A2A), { x, y: -0.1 }));
+  } else if (p.kind === 'fort') {   // ❄ 눈싸움 마당: 눈 벽 두 개 + 눈덩이 더미
+    for (const [x, z, ry] of [[-1.1, -0.4, 0.3], [1.1, 0.4, -0.3]]) g.add(mesh(new THREE.BoxGeometry(1.8, 0.8, 0.5), white, { x, y: 0.4, z, ry }));
+    for (let i = 0; i < 6; i++) g.add(mesh(new THREE.SphereGeometry(0.18, 10, 8), white, { x: -0.3 + (i % 3) * 0.3, y: 0.18 + Math.floor(i / 3) * 0.25, z: 1.2 }));
+  } else if (p.kind === 'campfire') {   // 🔥 모닥불: 통나무 + 불꽃 + 둘레 돌
+    for (let i = 0; i < 3; i++) g.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.3, 8), mat(0x7A4A2A), { y: 0.2, rz: Math.PI / 2, ry: (i * Math.PI) / 3 }));
+    const fm = new THREE.MeshBasicMaterial({ color: 0xFF9A2E }), fm2 = new THREE.MeshBasicMaterial({ color: 0xFFD34E });
+    g.add(mesh(new THREE.ConeGeometry(0.42, 1.1, 10), fm, { y: 0.8, cast: false })); g.add(mesh(new THREE.ConeGeometry(0.22, 0.7, 10), fm2, { y: 0.7, cast: false }));
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; g.add(mesh(new THREE.SphereGeometry(0.2, 8, 6), mat(0x9AA3AE), { x: Math.sin(a) * 1.0, y: 0.1, z: Math.cos(a) * 1.0 })); }
+    const light = new THREE.PointLight(0xFFA040, 1.2, 8); light.position.y = 1.2; g.add(light);
+  } else if (p.kind === 'topyard') {   // 🌀 팽이 마당: 나무 판 + 큰 팽이
+    g.add(mesh(new THREE.CylinderGeometry(p.size, p.size, 0.2, 32), mat(0xC9A27A), { y: 0.1 }));
+    const top = new THREE.Group(); top.position.y = 0.2; g.add(top); g.userData.spin = top;
+    top.add(mesh(new THREE.ConeGeometry(0.55, 0.7, 16), mat(0xE5534B), { y: 0.35, rx: Math.PI }));
+    top.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.18, 16), mat(0x4FA8E8), { y: 0.78 }));
+    top.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 8), mat(0x6B4430), { y: 1.05 }));
   }
-  const lb = label(p.name, p.css); lb.position.set(0, p.kind === 'cocoa' ? 4.9 : p.kind === 'rink' ? 1.6 : 3.7, 0); g.add(lb);
+  const lb = label(p.name, p.css); lb.position.set(0, p.kind === 'cocoa' ? 4.9 : p.kind === 'rink' ? 1.6 : p.kind === 'campfire' || p.kind === 'topyard' ? 2.6 : p.kind === 'fort' ? 2.4 : 3.7, 0); g.add(lb);
   const doorZ = p.size + 1.2;
   const ring = mesh(new THREE.RingGeometry(0.75, 1.0, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: doorZ, cast: false });
   g.add(ring); g.userData.ring = ring;

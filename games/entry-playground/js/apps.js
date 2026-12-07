@@ -12,6 +12,11 @@ export const PLACE_APPS = {
   cookie: { id: 'island-cookie', icon: '🥠', name: '포춘쿠키 가게', path: 'games/learning-island/plaza.html?show=cookie' },
   // ❄ 겨울 시즌: 눈사람 마당
   snowman: { id: 'island-snowman', icon: '⛄', name: '눈사람 만들기', path: 'games/learning-island/snowman.html' },
+  // ❄ 겨울 시즌 2단계: 썰매 언덕 · 눈싸움 마당 · 모닥불 · 팽이 마당
+  sled: { id: 'island-sled', icon: '🛷', name: '썰매 레이스', path: 'games/learning-island/winter-play.html?play=sled' },
+  snowball: { id: 'island-snowball', icon: '❄️', name: '눈싸움', path: 'games/learning-island/winter-play.html?play=snowball' },
+  fire: { id: 'island-marshmallow', icon: '🔥', name: '모닥불 마시멜로', path: 'games/learning-island/winter-play.html?play=marshmallow' },
+  topyard: { id: 'island-top', icon: '🌀', name: '팽이치기', path: 'games/learning-island/winter-play.html?play=top' },
   rink: { id: 'island-skate', icon: '⛸️', name: '겨울 스케이트장', path: 'games/learning-island/skate.html' },
   stage: { id: 'random-race', icon: '🎪', name: '축제 무대 · 랜덤뽑기 경주장', path: 'games/random-race/' },
 };
