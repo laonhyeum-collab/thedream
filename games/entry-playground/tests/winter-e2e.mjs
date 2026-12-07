@@ -123,5 +123,22 @@ ok(await s.evaluate(() => { const w = window.__pg.me.look.w; return w.scarf && w
 await s.evaluate(() => window.__pg.winter.teleport('snowman'));
 await s.waitForTimeout(1200);
 await s.screenshot({ path: SHOT + '/winter-snowman-show.png' });
+
+// 3단계: 선물 집 · 겨울 퀴즈 · 축제 무대(선생님이 열면 댄스·불꽃놀이)
+for (const [id, play] of [['gift', 'gift'], ['wquiz', 'quiz']]) {
+  await s.evaluate(() => window.__pg.closeRoom?.());
+  await s.evaluate((i) => window.__pg.winter.teleport(i), id);
+  await s.waitForTimeout(700);
+  if (id === 'gift') await s.screenshot({ path: SHOT + '/winter-gift-house.png' });
+  await s.waitForSelector('#enter:not([hidden])'); await s.click('#enter');
+  const f = await (await s.waitForSelector('#stage iframe')).contentFrame();
+  ok(f.url().includes('play=' + play), `${id} → winter-play ${play}`);
+}
+await s.evaluate(() => window.__pg.closeRoom?.());
+handle(JSON.stringify({ action: 'setFestival', classCode: 'c1', teacherKey: 't1', on: true }));
+await s.evaluate(async () => { window.__pg.state.festival = true; await window.__pg.openPlace('stage'); });
+const sf = await (await s.waitForSelector('#stage iframe')).contentFrame();
+await sf.waitForSelector('.wp-menu');
+ok(sf.url().includes('play=stage') && (await sf.locator('.wp-menu button').count()) === 3, '축제 무대 → 댄스·불꽃놀이·랜덤뽑기');
 ok(!errors.length, '오류 없음 ' + errors.join(' | '));
 await b.close();

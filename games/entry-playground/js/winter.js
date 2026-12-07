@@ -21,12 +21,12 @@ export const PLAYS = [
   { id: 'marshmallow', icon: '🔥', name: '모닥불 마시멜로', stage: 2, star: 2 },
   { id: 'starpiece', icon: '🌟', name: '별 조각 찾기', stage: 1, star: 2 },
   { id: 'top', icon: '🌀', name: '팽이치기', stage: 2, star: 2 },
-  { id: 'gift', icon: '🎁', name: '선물 집', stage: 3 },
-  { id: 'dance', icon: '💃', name: '반 전체 댄스 파티', stage: 3 },
-  { id: 'firework', icon: '🎆', name: '불꽃놀이', stage: 3 },
-  { id: 'quiz', icon: '❓', name: '겨울 퀴즈', stage: 3 },
+  { id: 'gift', icon: '🎁', name: '선물 집', stage: 3, star: 2 },
+  { id: 'dance', icon: '💃', name: '반 전체 댄스 파티', stage: 3, star: 2 },
+  { id: 'firework', icon: '🎆', name: '불꽃놀이', stage: 3, star: 2 },
+  { id: 'quiz', icon: '❓', name: '겨울 퀴즈', stage: 3, star: 2 },
 ];
-export const OPEN_STAGE = 2;
+export const OPEN_STAGE = 3;
 export const playOpen = (p) => p.stage <= OPEN_STAGE;
 
 // 겨울에만 생기는 곳(섬 남쪽 빈 땅). world.js 의 PLACES 에 더해져요.
@@ -40,6 +40,9 @@ export const WINTER_PLACES = [
   { id: 'snowball', kind: 'fort', name: '눈싸움 마당', short: '눈싸움', icon: '❄️', color: 0xEAF4FF, css: '#4F86C6', deg: 61, r: 24, size: 2.0 },
   { id: 'fire', kind: 'campfire', name: '모닥불', short: '모닥불', icon: '🔥', color: 0xF08A24, css: '#D2691E', deg: 165, r: 24, size: 1.5 },
   { id: 'topyard', kind: 'topyard', name: '팽이 마당', short: '팽이', icon: '🌀', color: 0xC9A27A, css: '#8A5A2E', deg: -165, r: 24, size: 1.5 },
+  // 3단계: 선물 집 · 겨울 퀴즈(입구 다리 양쪽). 댄스 파티·불꽃놀이는 축제 무대(선생님이 열면)에서 해요
+  { id: 'gift', kind: 'gifthouse', name: '선물 집', short: '선물', icon: '🎁', color: 0xE5534B, css: '#C8403A', deg: 155, r: 15, size: 1.8 },
+  { id: 'wquiz', kind: 'quizgate', name: '겨울 퀴즈', short: '퀴즈', icon: '❓', color: 0x9FD3F5, css: '#2E6FB0', deg: -155, r: 15, size: 1.6 },
 ];
 export const RINK = (() => { const p = WINTER_PLACES.find((w) => w.id === 'rink'); const a = (p.deg * Math.PI) / 180; return { x: Math.sin(a) * p.r, z: -Math.cos(a) * p.r, r: p.size }; })();
 export const onRink = (pos) => Math.hypot(pos.x - RINK.x, pos.z - RINK.z) < RINK.r - 0.3;
@@ -103,12 +106,13 @@ export const WEAR_COLORS = [
   { ko: '빨강', hex: 0xE5534B }, { ko: '주황', hex: 0xF08A24 }, { ko: '노랑', hex: 0xF5C531 }, { ko: '초록', hex: 0x4FB477 },
   { ko: '하늘', hex: 0x4FA8E8 }, { ko: '남색', hex: 0x34407A }, { ko: '분홍', hex: 0xF27BA6 }, { ko: '흰색', hex: 0xF4F4F8 },
 ];
-export const wearOpen = (w, stars) => stars >= w.need;
+// gifts: 선물 집에서 받은 꾸미기(별이 모자라도 열려요)
+export const wearOpen = (w, stars, gifts = []) => stars >= w.need || gifts.includes(w.k);
 export const EMPTY_WEAR = { scarf: false, beanie: false, muffs: false, gloves: false, color: 0, mug: false };
-export function cleanWear(v, stars = Infinity) {
+export function cleanWear(v, stars = Infinity, gifts = []) {
   const o = { ...EMPTY_WEAR };
   if (!v || typeof v !== 'object') return o;
-  for (const w of WEAR) o[w.k] = !!v[w.k] && wearOpen(w, stars);
+  for (const w of WEAR) o[w.k] = !!v[w.k] && wearOpen(w, stars, gifts);
   const c = Math.floor(Number(v.color)); o.color = c >= 0 && c < WEAR_COLORS.length ? c : 0;
   o.mug = !!v.mug;
   return o;
@@ -230,3 +234,82 @@ export const TOP = { decay: 9, good: 26, ok: 8, goal: 20, zone: [0.75, 0.95] };
 export const topZone = (phase) => { const f = ((phase % 1) + 1) % 1; return f >= TOP.zone[0] && f <= TOP.zone[1]; };
 export function topWhip(power, phase) { const good = topZone(phase); return { power: Math.min(100, power + (good ? TOP.good : TOP.ok)), good }; }
 export const topDecay = (power, dt) => Math.max(0, power - TOP.decay * dt);
+
+// ---------- 3단계 놀이 계산(그림은 learning-island/js/winter-play.js) ----------
+// 모두 같은 시계(낮·밤처럼)라 같은 반은 같은 때에 같은 춤·같은 불꽃 시간이에요.
+
+// 💃 댄스 파티: 30초마다 새 판(10초 준비 → 20초 춤). 같은 판은 모두 같은 화살표.
+export const DANCE = { round: 30000, wait: 10000, beat: 800, steps: 22, window: 260, perfect: 110, pass: 0.6 };
+export const ARROWS = ['⬅', '⬆', '⬇', '➡'];
+export const ARROW_KEYS = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'];
+export function danceRound(now = Date.now()) {
+  const no = Math.floor(now / DANCE.round), start = no * DANCE.round;
+  return { no, start, play: start + DANCE.wait, end: start + DANCE.round };
+}
+// 판 번호 → 화살표 22개(앞 박자와 같은 화살표가 세 번 넘게 이어지지 않아요)
+export function danceSteps(no) {
+  let s = (no * 2654435761) >>> 0 || 1; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const out = [];
+  for (let i = 0; i < DANCE.steps; i++) {
+    let a = Math.floor(r() * 4);
+    if (i >= 2 && out[i - 1].a === a && out[i - 2].a === a) a = (a + 1) % 4;
+    out.push({ i, a, t: i * DANCE.beat });
+  }
+  return out;
+}
+// 누른 때(판 시작부터 ms)와 화살표 → 맞힌 박자(없으면 null)
+export function danceHit(steps, a, ms, used = new Set()) {
+  let best = null;
+  for (const st of steps) {
+    if (used.has(st.i) || st.a !== a) continue;
+    const d = Math.abs(ms - st.t);
+    if (d <= DANCE.window && (!best || d < best.d)) best = { step: st, d, grade: d <= DANCE.perfect ? 'perfect' : 'good' };
+  }
+  return best;
+}
+export const dancePass = (hits) => hits >= Math.ceil(DANCE.steps * DANCE.pass);
+
+// 🎆 불꽃놀이: 12×10 칸에 점을 찍어 그림 → 10초마다 「3·2·1」 다 같이 쏘아 올려요.
+export const FW = { cols: 12, rows: 10, every: 10000, min: 6, colors: ['#FFD34E', '#FF7A6B', '#7FD4FF', '#9BE36D', '#F27BA6', '#FFFFFF'] };
+export function fireworkClock(now = Date.now()) {
+  const next = Math.ceil(now / FW.every) * FW.every;
+  return { next, left: next - now, count: Math.ceil((next - now) / 1000) };
+}
+// 그림: [[칸 번호, 색 번호], …] — 칸 안·색 안만, 같은 칸은 하나
+export function cleanFirework(cells) {
+  const out = new Map();
+  for (const c of Array.isArray(cells) ? cells : []) {
+    const i = Math.floor(Number(c?.[0])), k = Math.floor(Number(c?.[1]));
+    if (i >= 0 && i < FW.cols * FW.rows && k >= 0 && k < FW.colors.length) out.set(i, k);
+  }
+  return [...out].sort((a, b) => a[0] - b[0]);
+}
+export function classFireworks(cls) { return readJSON(wkey(cls, 'fireworks'), []).map((f) => ({ id: safe(f?.id), cells: cleanFirework(f?.cells) })).filter((f) => f.cells.length); }
+export function saveFirework(who, cells) {
+  const one = { id: who.id, cells: cleanFirework(cells) };
+  const list = classFireworks(who.cls).filter((f) => f.id !== one.id); list.push(one);
+  writeJSON(wkey(who.cls, 'fireworks'), list.slice(-SNOWMAN_MAX)); return list;
+}
+
+// 🎁 선물 집: 올해 잘한 일 한 마디(2~40자) → 선물 상자. 안에는 아직 안 열린 겨울 꾸미기(없으면 ★ 보너스)
+export const GIFT_TEXT = { min: 2, max: 40 };
+export function cleanGiftText(t) { return String(t || '').replace(/[^A-Za-z0-9가-힣ㄱ-ㅎㅏ-ㅣ .,!?~♥♡^]/g, '').replace(/\s+/g, ' ').trim().slice(0, GIFT_TEXT.max); }
+export const giftTextOk = (t) => cleanGiftText(t).length >= GIFT_TEXT.min;
+export function loadGifts(who) { const v = readJSON(wkey(who.cls, 'gifts', who.id), []); return Array.isArray(v) ? v.filter((k) => WEAR.some((w) => w.k === k)) : []; }
+// 다음 선물: 별로 아직 안 열린 것 중 가장 먼저 열릴 것
+export function nextGift(stars, gifts = []) { return WEAR.find((w) => !wearOpen(w, stars, gifts)) || null; }
+export function openGift(who, stars) {
+  const gifts = loadGifts(who), w = nextGift(stars, gifts);
+  if (w) { gifts.push(w.k); writeJSON(wkey(who.cls, 'gifts', who.id), gifts); }
+  return w;   // null 이면 이미 다 열려 있어요(★ 보너스)
+}
+// 우리 반 선물 벽(이 기기): 한 사람은 마지막 한 마디
+export function classGiftWall(cls) { return readJSON(wkey(cls, 'giftwall'), []).map((g) => ({ id: safe(g?.id), name: String(g?.name || '').replace(/[^A-Za-z0-9가-힣 ]/g, '').trim().slice(0, 8), text: cleanGiftText(g?.text) })).filter((g) => g.text); }
+export function saveGiftWall(who, text) {
+  const one = { id: who.id, name: who.nick || '', text: cleanGiftText(text) };
+  const list = classGiftWall(who.cls).filter((g) => g.id !== one.id); list.push(one);
+  writeJSON(wkey(who.cls, 'giftwall'), list.slice(-SNOWMAN_MAX)); return list;
+}
+
+// ❓ 겨울 퀴즈: 배움 게이트 문제 카드(수업 문제 그대로) 5개 중 3개 맞히면 완료
+export const WQUIZ = { n: 5, need: 3 };

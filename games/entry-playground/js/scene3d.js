@@ -347,7 +347,7 @@ export function createWorld(canvas, { onPick } = {}) {
   // 건물
   const buildings = new Map();
   for (const p of PLACES) {
-    const b = WINTER && ['snowman', 'cocoa', 'rink', 'sledhill', 'fort', 'campfire', 'topyard'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
+    const b = WINTER && ['snowman', 'cocoa', 'rink', 'sledhill', 'fort', 'campfire', 'topyard', 'gifthouse', 'quizgate'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
     b.position.set(p.x, 0, p.z); b.rotation.y = p.rot;
     b.traverse((o) => { o.userData.placeId = p.id; });
     scene.add(b); buildings.set(p.id, b);

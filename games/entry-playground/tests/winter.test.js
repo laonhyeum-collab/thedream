@@ -15,9 +15,9 @@ test('겨울은 12~2월에 저절로 켜지고 주소로 켜고 끌 수 있어�
   assert.equal(W.isWinter(new Date(2026, 11, 5), '?season=off'), false);
 });
 
-test('놀이 12가지, 1·2단계(눈사람·스케이트·코코아·별 조각 + 썰매·눈싸움·마시멜로·팽이)가 열림', () => {
+test('놀이 12가지가 모두 열림(1·2·3단계)', () => {
   assert.equal(W.PLAYS.length, 12);
-  assert.deepEqual(W.PLAYS.filter(W.playOpen).map((p) => p.id).sort(), ['cocoa', 'marshmallow', 'skate', 'sled', 'snowball', 'snowman', 'starpiece', 'top']);
+  assert.equal(W.PLAYS.filter(W.playOpen).length, 12);
   for (const p of W.PLAYS.filter(W.playOpen)) assert.ok(p.star > 0, `${p.name} 별`);
 });
 
@@ -121,4 +121,42 @@ test('2단계 ❄ 눈싸움·🔥 마시멜로·🌀 팽이 계산', () => {
   assert.deepEqual(W.topWhip(50, 0.8), { power: 50 + W.TOP.good, good: true });
   assert.deepEqual(W.topWhip(95, 0.1), { power: 100, good: false });
   assert.equal(W.topDecay(5, 1), 0);
+});
+
+test('3단계 💃 댄스: 30초마다 새 판, 같은 판은 같은 화살표, 박자 맞게 누르면 맞힘', () => {
+  const r = W.danceRound(65000); assert.equal(r.no, 2); assert.equal(r.start, 60000); assert.equal(r.play, 70000); assert.equal(r.end, 90000);
+  const a = W.danceSteps(7), b = W.danceSteps(7);
+  assert.deepEqual(a, b); assert.equal(a.length, W.DANCE.steps);
+  assert.ok(a[a.length - 1].t + W.DANCE.window < W.DANCE.round - W.DANCE.wait, '판 안에 끝나요');
+  for (let i = 2; i < a.length; i++) assert.ok(!(a[i].a === a[i - 1].a && a[i].a === a[i - 2].a), '같은 화살표 세 번 연속 없음');
+  const s0 = a[3];
+  assert.equal(W.danceHit(a, s0.a, s0.t + 50).grade, 'perfect');
+  assert.equal(W.danceHit(a, s0.a, s0.t + 200).grade, 'good');
+  assert.equal(W.danceHit(a, (s0.a + 1) % 4, s0.t, new Set()) ?.step?.i === 3, false, '다른 화살표는 그 박자 아님');
+  assert.equal(W.danceHit(a, s0.a, s0.t, new Set([3]))?.step?.i === 3, false, '한 박자는 한 번만');
+  assert.ok(W.dancePass(14) && !W.dancePass(12));
+});
+
+test('3단계 🎆 불꽃놀이: 10초마다 3·2·1, 그림은 칸·색 안만', () => {
+  assert.deepEqual(W.fireworkClock(12500), { next: 20000, left: 7500, count: 8 });
+  assert.deepEqual(W.cleanFirework([[0, 1], [0, 2], [119, 5], [120, 0], [-1, 0], [5, 9], ['3', '1']]), [[0, 2], [3, 1], [119, 5]]);
+  const who = { cls: 'c1', id: 'kid' };
+  W.saveFirework(who, [[1, 0], [2, 0]]); W.saveFirework(who, [[5, 1]]);
+  assert.deepEqual(W.classFireworks('c1'), [{ id: 'kid', cells: [[5, 1]] }]);
+  assert.deepEqual(W.classFireworks('c2'), [], '다른 반과 안 섞여요');
+});
+
+test('3단계 🎁 선물 집: 한 마디 2~40자, 안 열린 꾸미기부터 선물', () => {
+  assert.equal(W.cleanGiftText('  <b>줄넘기</b> 100번!  '), 'b줄넘기b 100번!');
+  assert.ok(!W.giftTextOk(' a ')); assert.ok(W.giftTextOk('발표 잘함'));
+  assert.equal(W.cleanGiftText('가'.repeat(60)).length, 40);
+  const who = { cls: 'g1', id: 'kid' };
+  assert.equal(W.openGift(who, 6).k, 'muffs', '별 6개면 털모자는 이미 열려 있어 귀마개');
+  assert.deepEqual(W.loadGifts(who), ['muffs']);
+  assert.ok(W.wearOpen(W.WEAR[2], 0, W.loadGifts(who)));
+  assert.equal(W.cleanWear({ muffs: true }, 0, W.loadGifts(who)).muffs, true);
+  assert.equal(W.openGift(who, 6).k, 'gloves');
+  assert.equal(W.openGift(who, 6), null, '다 열리면 ★ 보너스');
+  W.saveGiftWall({ ...who, nick: '눈꽃' }, '받아쓰기 100점'); W.saveGiftWall({ ...who, nick: '눈꽃' }, '친구 도와주기');
+  assert.deepEqual(W.classGiftWall('g1'), [{ id: 'kid', name: '눈꽃', text: '친구 도와주기' }]);
 });
