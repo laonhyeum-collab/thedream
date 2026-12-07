@@ -34,13 +34,13 @@ if (SHOT) await page.screenshot({ path: `${SHOT}/winter-sled.png` });
 await page.waitForSelector('button:has-text("한 번 더")', { timeout: 30000 });
 ok((await done()).includes('sled'), '썰매 완료 기록'); ok((await stars()) >= 2, '썰매 ★2');
 
-// 🔥 마시멜로: 노릇할 때 꺼내기 2번
+// 🔥 마시멜로: 꾹 누르고 있다가 노릇할 때 손 떼기 2번
 await page.goto(URL0 + 'marshmallow'); await page.waitForSelector('svg');
 for (let k = 0; k < 2; k++) {
   const hold = page.locator('.wp-big'); const box = await hold.boundingBox();
-  await page.mouse.move(box.x + 20, box.y + 20); await page.mouse.down(); await page.waitForTimeout(2400); await page.mouse.up();
+  await page.mouse.move(box.x + 20, box.y + 20); await page.mouse.down(); await page.waitForTimeout(3300);
   if (SHOT && k === 0) await page.screenshot({ path: `${SHOT}/winter-marshmallow.png` });
-  await page.click('button:has-text("꺼내기")');
+  await page.mouse.up();
   await page.waitForTimeout(300);
 }
 await page.waitForSelector('button:has-text("한 번 더")', { timeout: 5000 });

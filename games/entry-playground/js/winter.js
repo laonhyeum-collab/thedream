@@ -215,8 +215,8 @@ export function snowballEnd(hits, ouch, timeLeft) {
   return null;
 }
 
-// 🔥 모닥불 마시멜로: 불 가까이 대고 있는 동안 익어요(0 하양 → 1 까맣게). 노릇할 때 꺼내요.
-export const MALLOW = { golden: [0.55, 0.8], speed: 0.28, tries: 3, need: 2 };
+// 🔥 모닥불 마시멜로: 꾹 누르고 있는 동안 익어요(0 하양 → 1 까맣게). 노릇할 때(초록) 손을 떼면 꺼내요.
+export const MALLOW = { golden: [0.5, 0.82], speed: 0.2, tries: 3, need: 2 };
 export function mallowCook(level, dt, near) { return Math.min(1, level + (near ? MALLOW.speed : 0) * dt); }
 export function mallowGrade(level) {
   if (level < 0.25) return 'raw';
