@@ -1,4 +1,5 @@
 // 게임관에 연결하는 우리 앱(앱 모음 사이트에 배포된 것).
+import { WINTER } from './winter.js';
 // hall: adventure(지식 레이스) · quiz(보물 탐험) · coding(미션 배틀) · create(탈출 게임)
 // 배움섬 게이트(1차: 레이스·탐험. 미션 배틀·탈출 게임은 2차)
 export const APPS = [
@@ -9,7 +10,7 @@ export const APPS = [
 export const PLACE_APPS = {
   board: { id: 'island-board', icon: '📋', name: '오늘의 수업', path: 'games/learning-island/plaza.html?show=board' },
   podium: { id: 'island-podium', icon: '🏆', name: '오늘의 시상대', path: 'games/learning-island/plaza.html?show=podium' },
-  cookie: { id: 'island-cookie', icon: '🥠', name: '포춘쿠키 가게', path: 'games/learning-island/plaza.html?show=cookie' },
+  cookie: { id: 'island-cookie', icon: WINTER ? '❄️' : '🥠', name: WINTER ? '눈송이 쿠키 가게' : '포춘쿠키 가게', path: 'games/learning-island/plaza.html?show=cookie' },
   // ❄ 겨울 시즌: 눈사람 마당
   snowman: { id: 'island-snowman', icon: '⛄', name: '눈사람 만들기', path: 'games/learning-island/snowman.html' },
   // ❄ 겨울 시즌 2단계: 썰매 언덕 · 눈싸움 마당 · 모닥불 · 팽이 마당
