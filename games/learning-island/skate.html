@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울 스케이트장 · 배움섬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css?v=1206s">
+</head>
+<body class="skate">
+<canvas id="c" tabindex="0" aria-label="스케이트장 얼음판. 화살표 키나 화면을 누르고 있는 쪽으로 미끄러져요"></canvas>
+<div class="top" id="top"></div>
+<button type="button" class="btn out sk-home" id="home">🏝 광장으로</button>
+<div class="toast" id="toast" hidden aria-live="assertive"></div>
+<div class="intro" id="intro" style="--g:#2E8FD0">
+  <div class="panel">
+    <h1>⛸️ 겨울 스케이트장</h1>
+    <p>60초 동안 얼음 위를 미끄러지며 <b>❄ 눈송이</b>(1점)와 <b>⭐ 황금 별</b>(3점)을 모아요.<br>15점을 모으면 오늘 스케이트 완료! 🐧 펭귄과 부딪히면 빙글 돌아요.</p>
+    <p class="sk-how">⌨️ 화살표 키 · 👆 화면을 누르고 있으면 그쪽으로</p>
+    <button type="button" class="btn go" id="introGo">출발!</button>
+    <p class="who" id="who"></p>
+  </div>
+</div>
+<div class="intro" id="result" hidden style="--g:#2E8FD0"></div>
+<script type="module" src="js/skate.js?v=1206s"></script>
+</body>
+</html>

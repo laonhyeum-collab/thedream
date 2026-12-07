@@ -43,12 +43,12 @@
       <section class="mapwrap" aria-label="게임 월드">
         <div class="mapbox">
           <canvas id="map" tabindex="0" aria-label="게임 월드. 길이나 건물을 누르면 걸어가요. 화살표 키로도 걸을 수 있어요"></canvas>
-          <p class="nogl" id="nogl" hidden>이 기기에서는 3D 월드를 그릴 수 없어요. 오른쪽 「바로 가기」로 들어가요.</p>
+          <p class="nogl" id="nogl" hidden>이 기기에서는 3D 월드를 그릴 수 없어요. 위 「🗺 지도」에서 가고 싶은 곳을 눌러 들어가요.</p>
           <button type="button" class="enter" id="enter" hidden>들어가기</button>
-          <!-- ❄ 겨울 시즌(12월~2월): 위 할 일 막대 · 별 · 지도 -->
+          <!-- 위 막대: 🗺 지도(언제나) · 겨울(12월~2월)에는 할 일 막대·별도 -->
           <div class="wbar" id="wbar" hidden>
-            <button type="button" class="wtodo" id="wTodo" aria-label="오늘의 겨울 놀이 보기">❄ 오늘 놀이 <b id="wCount">0/12</b><span class="wtrack" aria-hidden="true"><i id="wFill"></i></span></button>
-            <span class="wstars" id="wStars">⭐ 0</span>
+            <button type="button" class="wtodo" id="wTodo" hidden aria-label="오늘의 겨울 놀이 보기">❄ 오늘 놀이 <b id="wCount">0/12</b><span class="wtrack" aria-hidden="true"><i id="wFill"></i></span></button>
+            <span class="wstars" id="wStars" hidden>⭐ 0</span>
             <button type="button" class="wmapbtn" id="wMapBtn" aria-label="섬 지도 열기">🗺 지도</button>
           </div>
           <p class="wtoast" id="wtoast" role="status" hidden></p>
@@ -66,10 +66,6 @@
       </section>
 
       <aside class="side">
-        <section class="card">
-          <h2>바로 가기</h2>
-          <div class="quick" id="quick"></div>
-        </section>
         <section class="card">
           <h2>오늘 인기 작품</h2>
           <ol class="top" id="top"><li class="muted">아직 👍가 없어요</li></ol>
@@ -107,7 +103,7 @@
     <div class="hall wdlg" id="wDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
       <div class="hall-box">
         <header class="hall-head">
-          <p class="hall-icon">❄</p>
+          <p class="hall-icon" id="wIcon">🗺</p>
           <h2 id="wTitle">오늘의 겨울 놀이</h2>
           <button type="button" class="btn out" id="wClose">닫기</button>
         </header>
