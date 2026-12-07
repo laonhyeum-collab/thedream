@@ -159,15 +159,24 @@ const snowball = {
 };
 
 // ---------- 🔥 모닥불 마시멜로 ----------
+// 꾹 누르고 있으면 불에 대고, 손을 떼면 꺼내요(버튼 하나). 노릇할 때(초록) 떼면 성공
 const GRADE = { raw: ['⚪', '아직 하얘요'], light: ['🟡', '조금 덜 익었어요'], golden: ['🟤', '노릇노릇 완벽해요!'], burnt: ['⚫', '앗, 탔어요'] };
+const HINT = { raw: '아직 하얘요… 계속 꾹!', light: '조금만 더…', golden: '지금 손 떼요!', burnt: '앗, 타요!' };
 const mallowColor = (lv) => { const a = [[255, 255, 255], [242, 196, 110], [176, 112, 52], [50, 40, 36]]; const f = Math.min(2.999, lv * 3), i = Math.floor(f), k = f - i; return `rgb(${a[i].map((c, j) => Math.round(c + (a[i + 1][j] - c) * k)).join(',')})`; };
 const marshmallow = {
   start() {
     stop(); field.onpointerdown = null; onkeydown = null;
-    const st = { lv: 0, near: false, tries: [], rot: 0 };
-    const Wd = 800, H = 420;
+    const st = { lv: 0, near: false, tries: [], rot: 0, done: false };
+    const Wd = 800, H = 420, MX = 200, MW = 400;
     field.replaceChildren(); const s = svg(Wd, H); field.append(s);
     el(s, 'rect', { x: 0, y: 0, width: Wd, height: H, fill: '#2B2F55' });
+    // 익은 정도 막대: 맨 위 가운데, 크게
+    const meter = el(s, 'g', { transform: `translate(${MX} 26)` });
+    el(meter, 'rect', { x: 0, y: 0, width: MW, height: 34, rx: 17, fill: '#fff' });
+    el(meter, 'rect', { x: MW * W.MALLOW.golden[0], y: 0, width: MW * (W.MALLOW.golden[1] - W.MALLOW.golden[0]), height: 34, fill: '#5FBF57' });
+    el(meter, 'text', { x: MW * (W.MALLOW.golden[0] + W.MALLOW.golden[1]) / 2, y: 60, 'text-anchor': 'middle', 'font-size': 18, fill: '#8EF07F' }, '▲ 여기서 떼요');
+    const mk = el(meter, 'rect', { x: -5, y: -8, width: 10, height: 50, rx: 5, fill: '#E5534B', stroke: '#fff', 'stroke-width': 2 });
+    const hint = el(s, 'text', { x: Wd / 2, y: 108, 'text-anchor': 'middle', 'font-size': 30, fill: '#FFD34E' }, '');
     el(s, 'ellipse', { cx: 300, cy: 380, rx: 140, ry: 26, fill: '#3A3F6B' });
     for (let i = 0; i < 3; i++) el(s, 'rect', { x: 210 + i * 10, y: 350, width: 170, height: 22, rx: 10, fill: '#7A4A2A', transform: `rotate(${-14 + i * 14} 300 360)` });
     const fire = el(s, 'g', {});
@@ -176,35 +185,33 @@ const marshmallow = {
     const stick = el(s, 'g', {});
     el(stick, 'line', { x1: 780, y1: 120, x2: 300, y2: 0, stroke: '#8A5A2E', 'stroke-width': 9, 'stroke-linecap': 'round' });
     const mm = el(stick, 'rect', { x: 270, y: -26, width: 60, height: 52, rx: 16, fill: '#fff', stroke: '#E0D2C0', 'stroke-width': 3 });
-    const meter = el(s, 'g', { transform: 'translate(560 330)' });
-    el(meter, 'rect', { x: 0, y: 0, width: 220, height: 24, rx: 12, fill: '#fff' });
-    el(meter, 'rect', { x: 220 * W.MALLOW.golden[0], y: 0, width: 220 * (W.MALLOW.golden[1] - W.MALLOW.golden[0]), height: 24, fill: '#8ED081' });
-    const mk = el(meter, 'rect', { x: 0, y: -6, width: 6, height: 36, rx: 3, fill: '#E5534B' });
-    el(meter, 'text', { x: 110, y: 56, 'text-anchor': 'middle', 'font-size': 20, fill: '#fff' }, '초록 칸에서 꺼내요');
     const paint = () => {
-      const y = st.near ? 200 : 110;
-      stick.setAttribute('transform', `translate(0 ${y})`);
+      stick.setAttribute('transform', `translate(0 ${st.near ? 200 : 140})`);
       mm.setAttribute('fill', mallowColor(st.lv)); mm.setAttribute('transform', `rotate(${st.rot} 300 0)`);
-      mk.setAttribute('x', 214 * st.lv);
-      info(`🍡 ${st.tries.length + 1}/${W.MALLOW.tries} · 노릇 ${st.tries.filter((g) => g === 'golden').length}/${W.MALLOW.need}`);
+      mk.setAttribute('x', MW * st.lv - 5);
+      const g = W.mallowGrade(st.lv);
+      hint.textContent = st.near ? HINT[g] : (st.lv > 0.02 ? '' : '아래 단추를 꾹 눌러요');
+      hint.setAttribute('fill', g === 'golden' ? '#8EF07F' : g === 'burnt' ? '#FF8A80' : '#FFD34E');
+      info(`🍡 ${Math.min(st.tries.length + 1, W.MALLOW.tries)}/${W.MALLOW.tries} · 노릇 ${st.tries.filter((x) => x === 'golden').length}/${W.MALLOW.need}`);
     };
     const take = () => {
-      if (st.lv <= 0.02) { toast('먼저 불에 대요', 700); return; }
-      const g = W.mallowGrade(st.lv); st.tries.push(g); st.near = false;
-      toast(`${GRADE[g][0]} ${GRADE[g][1]}`, 1100);
-      const golden = st.tries.filter((x) => x === 'golden').length;
+      if (st.done) return;
+      if (st.lv <= 0.05) { st.lv = 0; paint(); toast('손을 떼지 말고 꾹 누르고 있어요', 1200); return; }
+      const g = W.mallowGrade(st.lv); st.tries.push(g);
+      toast(`${GRADE[g][0]} ${GRADE[g][1]}`, 1300);
       row.textContent = st.tries.map((x) => GRADE[x][0]).join(' ');
-      if (golden >= W.MALLOW.need) { finish(true, `🍡 노릇노릇 ${golden}개! 맛있게 구웠어요`); return; }
-      if (st.tries.length >= W.MALLOW.tries) { finish(false, `노릇한 마시멜로 ${golden}개예요. ${W.MALLOW.need}개를 노릇하게 구워 봐요`); return; }
-      st.lv = 0; paint(); say('새 마시멜로! 다시 불에 대요');
+      const golden = st.tries.filter((x) => x === 'golden').length;
+      if (golden >= W.MALLOW.need) { st.done = true; finish(true, `🍡 노릇노릇 ${golden}개! 맛있게 구웠어요`); return; }
+      if (st.tries.length >= W.MALLOW.tries) { st.done = true; finish(false, `노릇한 마시멜로 ${golden}개예요. ${W.MALLOW.need}개를 노릇하게 구워 봐요`); return; }
+      st.lv = 0; st.rot = 0; paint(); say(`새 마시멜로! ${g === 'golden' ? '잘했어요. ' : ''}다시 꾹 눌러 불에 대요`);
     };
-    say(`「불에 대기」를 누르고 있으면 익어요. 노릇할 때(초록 칸) 「꺼내기」! ${W.MALLOW.tries}개 중 ${W.MALLOW.need}개를 노릇하게`);
-    const hold = holdBtn('🔥 꾹 눌러 불에 대기', () => { st.near = true; }, () => { st.near = false; });
-    const out = btn('🍡 꺼내기', 'go', take);
+    say(`단추를 꾹 누르고 있으면 불에 대고, 손을 떼면 꺼내요. 막대가 초록일 때 떼요! ${W.MALLOW.tries}개 중 ${W.MALLOW.need}개를 노릇하게`);
+    const hold = holdBtn('🔥 꾹 누르기 · 노릇하면 손 떼기', () => { st.near = true; }, () => { st.near = false; take(); });
+    hold.classList.add('wp-wide');
     const row = document.createElement('div'); row.className = 'wp-row'; row.setAttribute('aria-label', '구운 마시멜로');
-    ctrl.replaceChildren(hold, out, row); hold.focus();
+    ctrl.replaceChildren(hold, row); hold.focus();
     paint();
-    loop((dt) => { st.lv = W.mallowCook(st.lv, dt, st.near); if (st.near && !reduce) st.rot = (st.rot + dt * 90) % 360; paint(); return true; });
+    loop((dt) => { if (st.done) return false; st.lv = W.mallowCook(st.lv, dt, st.near); if (st.near && !reduce) st.rot = (st.rot + dt * 90) % 360; paint(); return true; });
   },
 };
 

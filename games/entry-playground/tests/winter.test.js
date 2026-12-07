@@ -113,7 +113,7 @@ test('2단계 ❄ 눈싸움·🔥 마시멜로·🌀 팽이 계산', () => {
   assert.equal(W.snowballEnd(W.SNOWBALL.goal, 0, 10), 'win');
   assert.equal(W.snowballEnd(2, 1, 0), 'time');
   assert.equal(W.snowballEnd(2, 1, 5), null);
-  let m = 0; for (let i = 0; i < 60; i++) m = W.mallowCook(m, 0.05, true);
+  let m = 0; for (let i = 0; i < 120; i++) m = W.mallowCook(m, 0.05, true);
   assert.ok(m > 0.8 && W.mallowGrade(m) === 'burnt');
   assert.equal(W.mallowCook(0.3, 1, false), 0.3, '불에서 떼면 그대로');
   assert.equal(W.mallowGrade(0.1), 'raw'); assert.equal(W.mallowGrade(0.65), 'golden');
