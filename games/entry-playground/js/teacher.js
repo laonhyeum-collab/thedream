@@ -126,7 +126,17 @@ $('#uploadAll').onclick = async () => {
   for (const p of todo) {
     $('#upState').textContent = `올리는 중… ${done + 1}/${todo.length} (${p.no}번 ${p.title})`;
     try {
-      const r = await store.upload(teacherKey, { no: p.no, title: p.title.trim() || `${p.no}번 작품`, bytes: p.bytes }); done++; pending.splice(pending.indexOf(p), 1);
+      // 아이들이 접속해 붐비면 잠깐 거절될 수 있어요 → 3번까지 쉬었다가 다시 올려요
+      let r = null;
+      for (let k = 1; ; k++) {
+        try { r = await store.upload(teacherKey, { no: p.no, title: p.title.trim() || `${p.no}번 작품`, bytes: p.bytes }); break; }
+        catch (e) {
+          if (k >= 4 || !/붐벼|늦어|연결하지/.test(e.message)) throw e;
+          $('#upState').textContent = `붐벼서 잠깐 쉬었다가 다시 올려요… (${p.no}번 ${p.title}, ${k + 1}번째)`;
+          await new Promise((ok) => setTimeout(ok, 3000 * k));
+        }
+      }
+      done++; pending.splice(pending.indexOf(p), 1);
       // 게임 선택 카드에 보일 시작 화면 찍기(안 되면 처음 연 아이가 찍어요)
       $('#upState').textContent = `시작 화면 찍는 중… (${p.no}번 ${p.title})`;
       try {
