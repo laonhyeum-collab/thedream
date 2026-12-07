@@ -11,16 +11,25 @@ h1, h2, .btn, .title, .online, .pill, .room-no, .hall-icon { font-family: "Jua",
 [hidden] { display: none !important; }
 
 /* 첫 화면 */
-.lobby { position: fixed; inset: 0; z-index: 80; background: #BDE8F7 url(./img/island.jpg) center / cover no-repeat; display: grid; align-items: end; justify-items: center; padding: 0 16px 6vh; }
-.lobby-card { display: grid; justify-items: center; gap: 10px; padding: 18px 26px; border-radius: 28px; background: rgba(255,255,255,.82); backdrop-filter: blur(6px); box-shadow: 0 16px 40px rgba(60,40,140,.25); text-align: center; }
-.lobby-title { margin: 0 0 4px; font-family: "Jua", sans-serif; font-weight: 400; font-size: 44px; color: #2E5E8C; }
-.lobby-class { margin: -6px 0 2px; font-family: "Jua", sans-serif; font-size: 22px; color: #6B4FD8; overflow-wrap: anywhere; }
+.lobby { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: linear-gradient(180deg, #FFD84D 0%, #FFE27A 30%, #FFEDA8 60%, #FFF5D2 85%, #FBF0DC 100%); display: grid; align-items: end; justify-items: center; padding: 0 16px 6vh; }
+.lobby-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lobby-art .tw { animation: lbtw 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes lbtw { 50% { opacity: .35; transform: scale(.7); } }
+.lobby-kid { position: absolute; bottom: 5vh; height: clamp(120px, 26vh, 250px); width: auto; filter: drop-shadow(0 8px 10px rgba(120,100,30,.2)); animation: lbhop 2.4s ease-in-out infinite; }
+.lobby-kid.kid-l { left: max(10px, calc(50% - 640px)); }
+.lobby-kid.kid-r { right: max(10px, calc(50% - 640px)); animation-delay: 1.2s; }
+@keyframes lbhop { 50% { transform: translateY(-8px); } }
+@media (max-width: 900px) { .lobby-kid { bottom: auto; top: 8vh; height: clamp(90px, 18vh, 150px); } }
+@media (prefers-reduced-motion: reduce) { .lobby-kid, .lobby-art .tw { animation: none; } }
+.lobby-card { position: relative; display: grid; justify-items: center; gap: 10px; padding: 20px 30px; border-radius: 32px; background: #FBF4E4; border: 4px solid #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.5), 0 18px 40px rgba(150,120,40,.25); text-align: center; color: #5E4A28; }
+.lobby-title { margin: 0 0 4px; font-family: "Jua", sans-serif; font-weight: 400; font-size: 48px; color: #4E8F3A; text-shadow: 0 3px 0 #FFE27A; }
+.lobby-class { margin: -6px 0 2px; font-family: "Jua", sans-serif; font-size: 22px; color: #8A6A2A; overflow-wrap: anywhere; }
 .title-class { margin-left: 8px; font-size: .72em; opacity: .9; }
 .thumb-box { position: fixed; left: -10000px; top: 0; width: 480px; height: 270px; overflow: hidden; }
 .hall-banner { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 18px; margin-top: 12px; }
 .lobby-me { margin: 0; font-size: 18px; color: var(--ink); }
-.lobby-me b { color: var(--brand); font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; }
-.lobby-sub { margin: 0; color: var(--muted); font-size: 15px; }
+.lobby-me b { color: #4E8F3A; font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; }
+.lobby-sub { margin: 0; color: #6B5A2E; font-size: 16px; }
 .btn.big { min-height: 64px; padding: 8px 40px; font-size: 28px; border-radius: 999px; background: linear-gradient(180deg, #8E78E8, #6C5BD6); box-shadow: 0 6px 0 #4A3FA0, 0 12px 26px rgba(74,63,160,.35); animation: pulse 1.4s ease-in-out infinite; }
 .btn.big:active { transform: translateY(3px); box-shadow: 0 3px 0 #4A3FA0; }
 
@@ -242,3 +251,11 @@ button.me:hover { border-color: #6C5BD6; }
 .vemo { display: flex; gap: 6px; margin-top: 8px; }
 .vemo button { flex: 1; font-size: 24px; }
 @media (max-width: 640px) { .vtitle { display: none; } .vlog { width: 55vw; } .vlog li { font-size: 13px; } .vhint { top: 62px; font-size: 12px; } }
+
+/* 첫 화면(노랑·초록) 단추·입력칸 */
+.lobby .btn.big { background: linear-gradient(180deg, #FFE27A, #FFC23D); color: #5A3D00; box-shadow: 0 6px 0 #E0A21E, 0 0 26px rgba(255,220,120,.8); }
+.lobby .btn.big:active { box-shadow: 0 3px 0 #E0A21E; }
+.lobby .login label { color: #5E4A28; }
+.lobby .login input { background: #FFFDF6; border: 3px solid #E6D6B0; color: #5E4A28; }
+.lobby .login input:focus { border-color: #7CBF5A; }
+.lobby .btn.ghost { border-color: #E6D6B0; color: #5E4A28; }
