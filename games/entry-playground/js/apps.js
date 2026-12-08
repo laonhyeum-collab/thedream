@@ -18,6 +18,9 @@ export const PLACE_APPS = {
   snowball: { id: 'island-snowball', icon: '❄️', name: '눈싸움', path: 'games/learning-island/winter-play.html?play=snowball' },
   fire: { id: 'island-marshmallow', icon: '🔥', name: '모닥불 마시멜로', path: 'games/learning-island/winter-play.html?play=marshmallow' },
   topyard: { id: 'island-top', icon: '🌀', name: '팽이치기', path: 'games/learning-island/winter-play.html?play=top' },
+  // ❄ 겨울 시즌 3단계: 선물 집 · 겨울 퀴즈 (댄스 파티·불꽃놀이는 축제 무대 — app.js)
+  gift: { id: 'island-gift', icon: '🎁', name: '선물 집', path: 'games/learning-island/winter-play.html?play=gift' },
+  wquiz: { id: 'island-wquiz', icon: '❓', name: '겨울 퀴즈', path: 'games/learning-island/winter-play.html?play=quiz' },
   rink: { id: 'island-skate', icon: '⛸️', name: '겨울 스케이트장', path: 'games/learning-island/skate.html' },
   stage: { id: 'random-race', icon: '🎪', name: '축제 무대 · 랜덤뽑기 경주장', path: 'games/random-race/' },
 };

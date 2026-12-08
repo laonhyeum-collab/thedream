@@ -1,10 +1,12 @@
-// ❄ 배움섬 겨울 시즌 2단계 놀이: ?play=sled | snowball | marshmallow | top
+// ❄ 배움섬 겨울 시즌 2·3단계 놀이: ?play=sled | snowball | marshmallow | top | stage(축제 무대) | dance | firework | gift | quiz
 // 게임 월드의 썰매 언덕·눈싸움 마당·모닥불·팽이 마당을 누르면 창 안에서 열려요. 계산은 ../../entry-playground/js/winter.js
 // 눈싸움은 기획의 '한계'대로 컴퓨터 친구와 해요(지금 저장소는 3초마다 새로고침이라 여러 명이 동시에 던지기엔 느려요).
 import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
 import { whoAmI, getStars, addStars } from './progress.js';
 import { backToPlaza, toast } from './hud.js';
 import * as W from '../../entry-playground/js/winter.js';
+import { loadBank, pickRound } from './bank.js';
+import { showCard } from './card.js';
 
 const $ = (s) => document.querySelector(s);
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
@@ -282,8 +284,227 @@ const top = {
   },
 };
 
-const GAMES = { sled, snowball, marshmallow, top };
-const P = W.PLAYS.find((x) => x.id === PLAY);
+// ========== 3단계 ==========
+const goPlay = (id) => { const q = new URLSearchParams(location.search); q.set('play', id); location.search = q.toString(); };
+const josa = (w) => ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이' : '가');
+const hdiv = (cls, txt) => { const d = document.createElement('div'); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; };
+
+// ---------- 🎪 축제 무대(선생님이 열면 들어와요): 댄스 파티 · 불꽃놀이 · 랜덤뽑기 경주장 ----------
+const stage = {
+  start() {
+    stop(); info('');
+    say('선생님이 축제 무대를 열었어요! 무엇을 할까요?');
+    const box = hdiv('wp-menu');
+    const done = W.donePlays(who);
+    for (const [id, text] of [['dance', '💃 반 전체 댄스 파티'], ['firework', '🎆 불꽃놀이']]) box.append(btn(text + (done.includes(id) ? ' ✓' : ''), 'go', () => goPlay(id)));
+    box.append(btn('🎲 랜덤뽑기 경주장', 'out', () => { const u = new URL('../random-race/', location.href); location.href = u.toString(); }));
+    field.replaceChildren(box); ctrl.replaceChildren(); box.firstChild.focus();
+  },
+};
+
+// ---------- 💃 반 전체 댄스 파티: 모두 같은 시계 → 같은 반은 같은 때 같은 화살표 ----------
+const dance = {
+  start() {
+    stop(); field.onpointerdown = null; onkeydown = null;
+    const Wd = 800, H = 440, LX = (a) => 190 + a * 140, TY = 80, SPD = 0.32;   // 화살표가 아래에서 올라와요(1ms = 0.32px)
+    field.replaceChildren(); const s = svg(Wd, H); field.append(s);
+    el(s, 'rect', { x: 0, y: 0, width: Wd, height: H, fill: '#262338' });
+    for (let i = 0; i < 14; i++) el(s, 'circle', { cx: 40 + i * 57, cy: H - 14, r: 7, fill: ['#FFD34E', '#FF7A6B', '#7FD4FF', '#9BE36D'][i % 4], class: 'wp-bulb' });
+    const targets = W.ARROWS.map((t, a) => { const g = el(s, 'g', { transform: `translate(${LX(a)} ${TY})` }); el(g, 'circle', { r: 40, fill: 'none', stroke: '#fff', 'stroke-width': 4, opacity: 0.6 }); el(g, 'text', { 'text-anchor': 'middle', y: 16, 'font-size': 44, fill: '#fff', opacity: 0.6 }, t); return g; });
+    const kid = el(s, 'text', { x: 80, y: 260, 'text-anchor': 'middle', 'font-size': 70 }, '🧒');
+    const big = el(s, 'text', { x: Wd / 2, y: 260, 'text-anchor': 'middle', 'font-size': 60, fill: '#FFD34E' }, '');
+    const notes = el(s, 'g', {});
+    let r = W.danceRound(Date.now());
+    if (Date.now() > r.play - 1500) r = W.danceRound(r.end);   // 늦게 왔으면 다음 판
+    const steps = W.danceSteps(r.no);
+    const st = { hits: 0, perfect: 0, used: new Set(), missed: new Set(), run: false };
+    const ng = steps.map((x) => { const g = el(notes, 'g', {}); el(g, 'circle', { r: 36, fill: ['#FF7A6B', '#7FD4FF', '#9BE36D', '#FFD34E'][x.a] }); el(g, 'text', { 'text-anchor': 'middle', y: 15, 'font-size': 40, fill: '#262338' }, W.ARROWS[x.a]); g.style.display = 'none'; return g; });
+    const press = (a) => {
+      if (!st.run) return;
+      const ms = Date.now() - r.play, h = W.danceHit(steps, a, ms, st.used);
+      targets[a].firstChild.setAttribute('stroke', h ? '#9BE36D' : '#FF7A6B');
+      setTimeout(() => targets[a].firstChild.setAttribute('stroke', '#fff'), 150);
+      if (!h) return;
+      st.used.add(h.step.i); st.hits++; if (h.grade === 'perfect') st.perfect++;
+      ng[h.step.i].style.display = 'none'; big.textContent = h.grade === 'perfect' ? '딱 맞아요! ✨' : '좋아요!';
+      kid.setAttribute('transform', `rotate(${a % 2 ? 12 : -12} 80 230)`);
+    };
+    const btns = W.ARROWS.map((t, a) => { const b = btn(t, 'wp-arrow'); b.setAttribute('aria-label', ['왼쪽', '위', '아래', '오른쪽'][a]); b.addEventListener('pointerdown', (e) => { e.preventDefault(); press(a); }); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(a); } }); return b; });
+    ctrl.replaceChildren(...btns);
+    onkeydown = (e) => { const a = W.ARROW_KEYS.indexOf(e.key); if (a >= 0) { e.preventDefault(); if (!e.repeat) press(a); } };
+    say('화살표가 위 동그라미에 닿을 때 같은 화살표를 눌러요(키보드 ⬅⬆⬇➡도 돼요). 우리 반 친구들도 지금 같은 춤을 춰요!');
+    const need = Math.ceil(W.DANCE.steps * W.DANCE.pass);
+    loop(() => {
+      const now = Date.now(), ms = now - r.play;
+      if (ms < 0) { big.textContent = `🪩 ${Math.ceil(-ms / 1000)}초 뒤에 다 같이 시작!`; info(`${need}개 맞히면 성공`); return true; }
+      if (!st.run) { st.run = true; big.textContent = ''; btns[0].focus(); }
+      for (const x of steps) {
+        const y = TY + (x.t - ms) * SPD, g = ng[x.i];
+        if (st.used.has(x.i)) continue;
+        if (y < TY - 60) { if (!st.missed.has(x.i)) { st.missed.add(x.i); g.style.display = 'none'; } continue; }
+        g.style.display = y > H + 40 ? 'none' : ''; g.setAttribute('transform', `translate(${LX(x.a)} ${y})`);
+      }
+      kid.setAttribute('y', 260 - Math.abs(Math.sin((ms / W.DANCE.beat) * Math.PI)) * (reduce ? 0 : 18));
+      info(`💃 ${st.hits}/${W.DANCE.steps} · 목표 ${need}`);
+      if (now >= r.end) {
+        st.run = false;
+        if (W.dancePass(st.hits)) finish(true, `💃 신나는 춤! ${st.hits}개 맞혔어요(딱 맞게 ${st.perfect}개)`);
+        else finish(false, `${st.hits}개 맞혔어요. ${need}개면 성공! 다음 판에 다시 춰요`);
+        return false;
+      }
+      return true;
+    });
+  },
+};
+
+// ---------- 🎆 불꽃놀이: 점으로 그림 그리기 → 10초마다 3·2·1 다 같이 쏘아 올리기 ----------
+const firework = {
+  start() {
+    stop(); field.onpointerdown = null; onkeydown = null; info('');
+    const cells = new Map(); let color = 0;
+    const wrap = hdiv('wp-fw'), grid = hdiv('wp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', '불꽃 그림 칸');
+    grid.style.gridTemplateColumns = `repeat(${W.FW.cols}, 1fr)`;
+    const mine = W.classFireworks(who.cls).find((f) => f.id === who.id);
+    if (mine) for (const [i, k] of mine.cells) cells.set(i, k);
+    const paintCell = (b, i) => { const k = cells.get(i); b.style.background = k == null ? '' : W.FW.colors[k]; b.setAttribute('aria-pressed', String(k != null)); };
+    const cbs = [];
+    let drawing = false, mode = true;
+    for (let i = 0; i < W.FW.cols * W.FW.rows; i++) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'wp-cell'; b.setAttribute('aria-label', `${Math.floor(i / W.FW.cols) + 1}줄 ${(i % W.FW.cols) + 1}칸`);
+      const set = () => { if (mode) cells.set(i, color); else cells.delete(i); paintCell(b, i); count(); };
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); drawing = true; mode = cells.get(i) !== color; set(); b.releasePointerCapture?.(e.pointerId); });
+      b.addEventListener('pointerenter', () => { if (drawing) set(); });
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mode = cells.get(i) !== color; set(); } });
+      paintCell(b, i); grid.append(b); cbs.push(b);
+    }
+    addEventListener('pointerup', () => { drawing = false; });
+    const pal = hdiv('wp-pal'); pal.setAttribute('role', 'radiogroup'); pal.setAttribute('aria-label', '불빛 색');
+    const pbs = W.FW.colors.map((c, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'wp-sw'; b.style.background = c; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', ['노랑', '빨강', '하늘', '초록', '분홍', '흰색'][k]); b.onclick = () => { color = k; pbs.forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); }; return b; });
+    pbs[0].setAttribute('aria-checked', 'true'); pal.append(...pbs);
+    wrap.append(grid, pal); field.replaceChildren(wrap);
+    const count = () => { info(`✨ 불빛 ${cells.size}개${cells.size < W.FW.min ? ` · ${W.FW.min}개부터 쏠 수 있어요` : ''}`); shoot.disabled = cells.size < W.FW.min; };
+    const clear = btn('🧽 다 지우기', 'out', () => { if (!cells.size || !confirm('그린 불빛을 모두 지울까요?')) return; cells.clear(); cbs.forEach(paintCell); count(); });
+    const shoot = btn('🚀 하늘에 올리기', 'go', () => { W.saveFirework(who, [...cells]); launch(); });
+    ctrl.replaceChildren(clear, shoot); count();
+    say('칸을 눌러(쓱 그어도 돼요) 불빛 점으로 그림을 그려요. 다 그리면 「하늘에 올리기」! 10초마다 다 같이 3·2·1 하고 쏘아 올려요');
+  },
+};
+function launch() {
+  const Wd = 800, H = 480, list = W.classFireworks(who.cls).slice(-5);
+  const meI = list.findIndex((f) => f.id === who.id); if (meI > 0) list.push(...list.splice(meI, 1));
+  field.replaceChildren(); const s = svg(Wd, H); field.append(s); ctrl.replaceChildren();
+  el(s, 'rect', { x: 0, y: 0, width: Wd, height: H, fill: '#141B3A' });
+  for (let i = 0; i < 40; i++) el(s, 'circle', { cx: (i * 97) % Wd, cy: (i * 53) % (H - 120), r: 1.5, fill: '#fff', opacity: 0.6 });
+  el(s, 'rect', { x: 0, y: H - 50, width: Wd, height: 50, fill: '#F4F8FF' });
+  const big = el(s, 'text', { x: Wd / 2, y: H / 2, 'text-anchor': 'middle', 'font-size': 120, fill: '#FFD34E' }, '');
+  const n = list.length, CW = 12, slots = list.map((f, j) => ({ f, cx: n === 1 ? Wd / 2 : 120 + (j * (Wd - 240)) / Math.max(1, n - 1), cy: 150 + (j % 2) * 60, sc: f.id === who.id ? 1 : 0.7 }));
+  say(`🎆 우리 반 불꽃 ${n}개가 함께 올라가요! (내 불꽃은 맨 가운데쯤 크게)`);
+  const t0 = W.fireworkClock(Date.now()).next; let phase = 'wait', shotAt = 0;
+  const rockets = [], dots = [];
+  loop(() => {
+    const now = Date.now();
+    if (phase === 'wait') {
+      const left = t0 - now;
+      big.textContent = left > 3000 ? `🎇 ${Math.ceil(left / 1000)}초` : String(Math.max(1, Math.ceil(left / 1000)));
+      info(left > 3000 ? '다 같이 3·2·1 기다려요' : '3 · 2 · 1 !');
+      if (left <= 0) {
+        phase = 'up'; shotAt = now; big.textContent = '';
+        for (const sl of slots) rockets.push({ sl, c: el(s, 'circle', { cx: sl.cx, cy: H - 50, r: 6, fill: '#FFE9A8' }) });
+      }
+      return true;
+    }
+    const t = (now - shotAt) / 1000;
+    if (phase === 'up') {
+      const k = Math.min(1, t / (reduce ? 0.2 : 1.1));
+      for (const r of rockets) r.c.setAttribute('cy', H - 50 - (H - 50 - r.sl.cy) * (1 - (1 - k) * (1 - k)));
+      if (k >= 1) {
+        phase = 'boom';
+        for (const r of rockets) {
+          r.c.remove();
+          for (const [i, kk] of r.sl.f.cells) {
+            const x = (i % W.FW.cols) - (W.FW.cols - 1) / 2, y = Math.floor(i / W.FW.cols) - (W.FW.rows - 1) / 2;
+            dots.push({ c: el(s, 'circle', { cx: r.sl.cx, cy: r.sl.cy, r: 5 * r.sl.sc, fill: W.FW.colors[kk] }), x: r.sl.cx + x * CW * r.sl.sc * 1.6, y: r.sl.cy + y * CW * r.sl.sc * 1.6 });
+          }
+        }
+        shotAt = now;
+      }
+      return true;
+    }
+    const k = Math.min(1, t / (reduce ? 0.1 : 0.6));
+    for (const d of dots) { const sx = +d.c.getAttribute('data-sx') || +d.c.getAttribute('cx'), sy = +d.c.getAttribute('data-sy') || +d.c.getAttribute('cy'); if (!d.c.hasAttribute('data-sx')) { d.c.setAttribute('data-sx', sx); d.c.setAttribute('data-sy', sy); } d.c.setAttribute('cx', sx + (d.x - sx) * k); d.c.setAttribute('cy', sy + (d.y - sy) * k + (t > 1.6 ? (t - 1.6) * 30 : 0)); d.c.setAttribute('opacity', t > 2.2 ? Math.max(0.15, 1 - (t - 2.2)) : 1); }
+    if (t > 3.2) { finish(true, '🎆 펑! 내 그림이 하늘에 피었어요'); ctrl.prepend(btn('✏️ 다시 그리기', 'out', () => firework.start())); return false; }
+    return true;
+  });
+}
+
+// ---------- 🎁 선물 집: 올해 잘한 일 한 마디 → 선물 상자(겨울 꾸미기) ----------
+const gift = {
+  start() {
+    stop(); field.onpointerdown = null; onkeydown = null; info('');
+    const wrap = hdiv('wp-gift');
+    const f = document.createElement('form'); f.className = 'wp-gform';
+    const lab = document.createElement('label'); lab.textContent = '🎄 올해 내가 잘한 일 한 마디'; lab.htmlFor = 'giftTxt';
+    const inp = document.createElement('input'); inp.id = 'giftTxt'; inp.type = 'text'; inp.maxLength = W.GIFT_TEXT.max; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = '예) 줄넘기 100번 넘었어요';
+    const ok = btn('🎁 선물 상자 받기', 'go'); ok.type = 'submit';
+    f.append(lab, inp, ok);
+    const wall = hdiv('wp-wall');
+    const paintWall = () => {
+      wall.replaceChildren(hdiv('wp-wh', '🧦 우리 반 선물 벽'));
+      const list = W.classGiftWall(who.cls);
+      if (!list.length) wall.append(hdiv('wp-wn', '아직 비어 있어요. 첫 한 마디를 걸어 봐요!'));
+      for (const g of list.slice(-12).reverse()) { const d = hdiv('wp-note'); d.append(hdiv('wp-nt', g.text), hdiv('wp-nn', g.name || '친구')); wall.append(d); }
+    };
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      if (!W.giftTextOk(inp.value)) { toast(`${W.GIFT_TEXT.min}글자 넘게 써 줘요`, 1400); inp.focus(); return; }
+      W.saveGiftWall(who, inp.value); paintWall();
+      const box = btn('🎁', 'wp-box'); box.setAttribute('aria-label', '선물 상자 열기');
+      f.replaceWith(box); box.focus(); say('선물 상자를 눌러 열어 봐요!');
+      box.onclick = () => {
+        box.disabled = true;
+        if (W.donePlays(who).includes('gift')) { box.textContent = '💌'; finish(true, '오늘 선물은 벌써 받았어요. 내 한 마디는 선물 벽에 걸었어요! 선물은 내일 또 받아요'); return; }
+        const w = W.openGift(who, getStars(who));
+        box.textContent = w ? w.icon : '⭐';
+        if (w) finish(true, `🎁 ${w.icon} ${w.ko}${josa(w.ko)} 나왔어요! 게임 월드 🎨 꾸미기에서 입을 수 있어요`);
+        else { addStars(who, 1); finish(true, '🎁 꾸미기는 벌써 다 열렸네요! 보너스 ★ +1'); }
+      };
+    };
+    wrap.append(f, wall); field.replaceChildren(wrap); paintWall();
+    ctrl.replaceChildren(); inp.focus();
+    say('올해 잘한 일을 한 마디 쓰면 선물 상자를 받아요. 상자 안에는 아직 안 열린 겨울 꾸미기가 들어 있어요');
+  },
+};
+
+// ---------- ❓ 겨울 퀴즈: 배움 게이트 문제 카드(수업 문제 그대로)를 눈 테마로 ----------
+const quiz = {
+  async start() {
+    stop(); field.onpointerdown = null; onkeydown = null; info('');
+    field.replaceChildren(hdiv('wp-wn', '❄ 문제를 불러오는 중…')); ctrl.replaceChildren();
+    const all = await loadBank();
+    const qs = pickRound(all, W.WQUIZ.n);
+    if (!qs.length) { say('문제를 불러오지 못했어요. 잠시 뒤에 다시 해 봐요'); ctrl.replaceChildren(btn('🔁 다시', 'out', () => quiz.start())); return; }
+    let i = 0, right = 0;
+    const box = hdiv('wp-quiz'); field.replaceChildren(box);
+    say(`수업 문제 ${qs.length}개 중 ${Math.min(W.WQUIZ.need, qs.length)}개를 맞히면 눈꽃 완성! ❄`);
+    const flakes = () => info('❄'.repeat(right) + '·'.repeat(qs.length - i) + ` ${right}/${qs.length}`);
+    const next = () => {
+      flakes();
+      if (i >= qs.length) {
+        const need = Math.min(W.WQUIZ.need, qs.length);
+        box.replaceChildren();
+        if (right >= need) finish(true, `❄ ${qs.length}문제 중 ${right}개 맞혔어요! 눈꽃 완성`);
+        else finish(false, `${right}개 맞혔어요. ${need}개면 완성! 다시 해 봐요`);
+        return;
+      }
+      const q = qs[i++];
+      showCard(box, q, { no: i, total: qs.length, onAnswer: ({ right: ok }) => { if (ok) right++; next(); } });
+    };
+    next();
+  },
+};
+
+const GAMES = { sled, snowball, marshmallow, top, stage, dance, firework, gift, quiz };
+const P = PLAY === 'stage' ? { icon: '🎪', name: '축제 무대' } : W.PLAYS.find((x) => x.id === PLAY);
 if (!GAMES[PLAY] || !P) { say('이 놀이는 아직 없어요'); }
 else {
   document.title = `${P.name} · 배움섬`;
