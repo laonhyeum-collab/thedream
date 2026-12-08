@@ -1,5 +1,5 @@
-// 에듀랜드 — 숫자 버블팡(수학) · 로봇 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
-import { BANDS, bubbleQ, bubbleStars, ROBOT_STAGES, parseMap, run, shortest, robotStars } from './logic.js';
+// 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+import { BANDS, bubbleQ, bubbleStars, CODE_LEVELS, CODE_GROUPS, parseMap, run, shortest, robotStars } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== '') e.textContent = text; return e; };
@@ -7,7 +7,7 @@ const bt = (text, cls = 'btn ghost', label = '') => { const b = el('button', cls
 
 // ---------- 기기 저장 ----------
 const KEY = 'play-yard.v1';
-const load = () => { try { return { band: 1, bubble: {}, robot: {}, sound: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { band: 1, bubble: {}, robot: {}, sound: true }; } };
+const load = () => { try { return { band: 1, bubble: {}, code: {}, sound: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { band: 1, bubble: {}, code: {}, sound: true }; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 놀 수 있어요 */ } };
 const st = load();
 const bandName = () => BANDS.find((b) => b.id === st.band).name;
@@ -50,7 +50,7 @@ $('#back').onclick = () => { if (screen === 'robot') openStages(); else goHome()
 
 const GAMES = [
   { id: 'bubble', area: '수학', icon: '🫧', name: '숫자 버블팡', desc: '정답 방울을 톡! 터뜨려요', color: '#FF7A6B', open: () => startBubble() },
-  { id: 'robot', area: '코딩', icon: '🤖', name: '로봇 길 찾기', desc: '명령 블록으로 로봇을 깃발까지!', color: '#4F7BE8', open: () => openStages() },
+  { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#4F7BE8', open: () => openStages() },
 ];
 function goHome() {
   show('home', '에듀랜드');
@@ -63,8 +63,8 @@ function goHome() {
   const cards = $('#cards'); cards.replaceChildren();
   for (const g of GAMES) {
     const c = bt('', 'card', `${g.area} ${g.name}`); c.style.setProperty('--g', g.color);
-    const best = g.id === 'bubble' ? (st.bubble[st.band] || 0) : ROBOT_STAGES[st.band].reduce((n, _, i) => n + (st.robot[`${st.band}-${i}`] || 0), 0);
-    const total = g.id === 'bubble' ? 3 : ROBOT_STAGES[st.band].length * 3;
+    const best = g.id === 'bubble' ? (st.bubble[st.band] || 0) : CODE_LEVELS.reduce((n, _, i) => n + (st.code[i] || 0), 0);
+    const total = g.id === 'bubble' ? 3 : CODE_LEVELS.length * 3;
     c.append(el('span', 'tag', g.area), el('span', 'icon', g.icon), el('b', '', g.name), el('span', 'desc', g.desc), el('span', 'mine', `★ ${best} / ${total}`));
     c.onclick = g.open;
     cards.append(c);
@@ -107,7 +107,7 @@ function startBubble() {
       return;
     }
     q = bubbleQ(st.band); curAns = q.ans; locked = false; paintBar();
-    $('#bQ').textContent = q.text.includes('□') ? q.text : `${q.text} = ?`;
+    setQ(q.text.includes('□') ? q.text : `${q.text} = ?`);
     sea.replaceChildren(); bubbles = [];
     q.opts.forEach((v, i) => {
       const b = { v, lane: i, el: bt(v, 'bub', `${v}`) };
@@ -139,48 +139,65 @@ function startBubble() {
   stop = () => cancelAnimationFrame(raf);
   next();
 }
+// 문제 글자 속 3/4 같은 분수를 세로 분수로(나누기 표시처럼 보이지 않게)
+function setQ(text) {
+  const box = $('#bQ'); box.replaceChildren();
+  text.split(/(\d+\/\d+)/).forEach((t) => {
+    if (/^\d+\/\d+$/.test(t)) { const [n, d] = t.split('/'); box.append(fracEl(n, d)); } else if (t) box.append(t);
+  });
+}
 function fracEl(n, d) { const f = el('span', 'frac'); f.append(el('span', '', n), el('span', 'line'), el('span', '', d)); f.setAttribute('aria-label', `${d}분의 ${n}`); return f; }
 
-// ---------- 🤖 로봇 길 찾기 ----------
+// ---------- 🐢 거북이 길 찾기 (학년 상관없이 1단계부터 차례로) ----------
 const CMD = {
-  1: [['up', '⬆️', '위로'], ['down', '⬇️', '아래로'], ['left', '⬅️', '왼쪽으로'], ['right', '➡️', '오른쪽으로']],
-  2: [['fwd', '⬆️', '앞으로'], ['turnL', '↶', '왼쪽 돌기'], ['turnR', '↷', '오른쪽 돌기']],
+  arrow: [['up', '⬆️', '위로'], ['down', '⬇️', '아래로'], ['left', '⬅️', '왼쪽으로'], ['right', '➡️', '오른쪽으로']],
+  turn: [['fwd', '⬆️', '앞으로'], ['turnL', '↶', '왼쪽 돌기'], ['turnR', '↷', '오른쪽 돌기']],
 };
-CMD[3] = CMD[2];
-const CMD_INFO = Object.fromEntries([...CMD[1], ...CMD[2]].map(([id, icon, name]) => [id, { icon, name }]));
+const CMD_INFO = Object.fromEntries([...CMD.arrow, ...CMD.turn].map(([id, icon, name]) => [id, { icon, name }]));
 const MAX_CMDS = 30;
-const stageKey = (i) => `${st.band}-${i}`;
-const unlocked = (i) => i === 0 || (st.robot[stageKey(i - 1)] || 0) > 0;
+const codeStars = (i) => st.code[i] || 0;
+const unlocked = (i) => i === 0 || codeStars(i - 1) > 0;
 
 function openStages() {
-  show('stages', '🤖 로봇 길 찾기');
-  $('#stTitle').textContent = `${bandName()} · 판을 골라요`;
-  $('#stHint').textContent = st.band === 1 ? '화살표 블록으로 로봇을 한 칸씩 움직여요' : st.band === 2 ? '「앞으로」와 「돌기」 블록으로 로봇을 움직여요. 로봇은 처음에 오른쪽을 봐요' : '🔑 열쇠를 먼저 주워야 🚪 문을 지나갈 수 있어요';
+  show('stages', '🐢 거북이 길 찾기');
+  $('#stTitle').textContent = '단계를 골라요 · 1단계부터 차례로 열려요';
+  $('#stHint').textContent = '코딩은 학년과 상관없이 1단계부터 해요. 도착하면 다음 단계가 열려요';
   const g = $('#stageGrid'); g.replaceChildren();
-  ROBOT_STAGES[st.band].forEach((_, i) => {
-    const s = st.robot[stageKey(i)] || 0, open = unlocked(i);
-    const b = bt('', 'stage' + (open ? '' : ' lock'), open ? `${i + 1}판` : `${i + 1}판 잠김`);
+  CODE_LEVELS.forEach((lv, i) => {
+    const grp = CODE_GROUPS[lv.group];
+    if (i + 1 === grp.from) g.append(el('h3', 'grp', `${grp.name} (${grp.from}~${grp.to}단계)`));
+    const s = codeStars(i), open = unlocked(i);
+    const b = bt('', 'stage' + (open ? '' : ' lock'), open ? `${i + 1}단계` : `${i + 1}단계 잠김`);
     b.append(el('b', '', `${i + 1}`), el('span', 'st', open ? '★'.repeat(s) + '☆'.repeat(3 - s) : '🔒'));
     b.disabled = !open; b.onclick = () => startRobot(i);
     g.append(b);
   });
 }
 
-function robotSvg() {
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="4" x2="32" y2="13" stroke="#5A6B8C" stroke-width="3"/><circle cx="32" cy="5" r="4" fill="#FF7A6B"/>
-<rect x="12" y="12" width="40" height="30" rx="12" fill="#8FD3F4" stroke="#3F6EA8" stroke-width="3"/><rect x="18" y="19" width="28" height="15" rx="7" fill="#2E3A59"/>
-<circle cx="26" cy="26.5" r="3.6" fill="#7CF5E0"/><circle cx="38" cy="26.5" r="3.6" fill="#7CF5E0"/><path d="M27 37 q5 3 10 0" stroke="#3F6EA8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<rect x="18" y="43" width="28" height="15" rx="6" fill="#FFD34E" stroke="#C99A00" stroke-width="3"/><circle cx="32" cy="50.5" r="3" fill="#FF7A6B"/>
-<rect x="6" y="22" width="6" height="12" rx="3" fill="#8FD3F4" stroke="#3F6EA8" stroke-width="2.5"/><rect x="52" y="22" width="6" height="12" rx="3" fill="#8FD3F4" stroke="#3F6EA8" stroke-width="2.5"/></svg>`;
+// 위에서 본 거북이(머리가 오른쪽) — 보는 방향대로 통째로 돌아요
+function turtleSvg() {
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">
+<ellipse cx="17" cy="15" rx="7" ry="5" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2.5" transform="rotate(-30 17 15)"/>
+<ellipse cx="17" cy="49" rx="7" ry="5" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2.5" transform="rotate(30 17 49)"/>
+<ellipse cx="42" cy="14" rx="7" ry="5" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2.5" transform="rotate(30 42 14)"/>
+<ellipse cx="42" cy="50" rx="7" ry="5" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2.5" transform="rotate(-30 42 50)"/>
+<path d="M9 32 L3 29 L4 35 Z" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="52" cy="32" r="9" fill="#8ED47A" stroke="#3F8A3A" stroke-width="2.5"/>
+<circle cx="55" cy="27.5" r="2.4" fill="#2E3A59"/><circle cx="55" cy="36.5" r="2.4" fill="#2E3A59"/>
+<circle cx="55.8" cy="26.8" r="0.8" fill="#fff"/><circle cx="55.8" cy="35.8" r="0.8" fill="#fff"/>
+<ellipse cx="29" cy="32" rx="20" ry="17" fill="#F2A64B" stroke="#B8641E" stroke-width="3"/>
+<path d="M29 21 l7 5 v8 l-7 5 l-7-5 v-8 z" fill="#FFC870" stroke="#B8641E" stroke-width="2" stroke-linejoin="round"/>
+<path d="M22 26 L13 22 M36 26 L45 22 M22 34 L13 40 M36 34 L45 40 M29 21 V15.5 M29 39 V48.5" stroke="#B8641E" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
 }
 
 function startRobot(i) {
-  const rows = ROBOT_STAGES[st.band][i], map = parseMap(rows), best = shortest(map, st.band);
-  show('robot', '🤖 로봇 길 찾기', '판 고르기');
-  $('#rStage').textContent = `${bandName()} · ${i + 1}판`;
+  const lv = CODE_LEVELS[i], grp = CODE_GROUPS[lv.group], map = parseMap(lv.rows), best = shortest(map, lv.mode === 'arrow' ? 1 : 2);
+  show('robot', '🐢 거북이 길 찾기', '단계 고르기');
+  $('#rStage').textContent = `${i + 1}단계 · ${grp.name}`;
   $('#rBest').textContent = `🎯 ${best}개 안에 도착하면 ★★★`;
   const board = $('#board'), prog = $('#program'), say = $('#say');
-  let cmds = [], running = false, timers = [];
+  let cmds = [], running = false, timers = [], angle = 0, dirNow = 0;
   board.style.setProperty('--w', map.w); board.style.setProperty('--h', map.h);
   board.replaceChildren();
   const cells = [];
@@ -189,14 +206,13 @@ function startRobot(i) {
     d.textContent = c === '#' ? '🌳' : c === 'G' ? '🚩' : c === 'K' ? '🔑' : c === 'D' ? '🚪' : '';
     board.append(d); cells.push(d);
   }
-  const bot = el('div', 'bot'); bot.innerHTML = robotSvg();
-  const arrow = el('span', 'face'); arrow.textContent = '➤'; if (st.band > 1) bot.append(arrow);
+  const bot = el('div', 'bot'), spin = el('span', 'spin'); spin.innerHTML = turtleSvg(); bot.append(spin);
   board.append(bot);
   const cellAt = (x, y) => cells[y * map.w + x];
   const put = (s, bump = false) => {
     bot.style.setProperty('--x', s.x); bot.style.setProperty('--y', s.y);
-    arrow.style.transform = `rotate(${s.dir * 90}deg)`;
-    bot.classList.toggle('flip', st.band === 1 && s.dir === 2);
+    let d = s.dir - dirNow; if (d === 3) d = -1; if (d === -3) d = 1; if (d === 2 || d === -2) d = 2;   // 가까운 쪽으로 돌아요
+    angle += d * 90; dirNow = s.dir; spin.style.transform = `rotate(${angle}deg)`;
     if (bump) { bot.classList.remove('bump'); void bot.offsetWidth; bot.classList.add('bump'); }
   };
   const reset = () => {
@@ -220,7 +236,7 @@ function startRobot(i) {
     prog.scrollTop = prog.scrollHeight;
   };
   const pal = $('#palette'); pal.replaceChildren();
-  for (const [id, icon, name] of CMD[st.band]) {
+  for (const [id, icon, name] of CMD[lv.mode]) {
     const b = bt('', 'blk big', name); b.append(el('span', 'ic', icon), el('span', 'nm', name));
     b.onclick = () => { if (running) return; if (cmds.length >= MAX_CMDS) { say.textContent = `명령은 ${MAX_CMDS}개까지 넣을 수 있어요`; return; } cmds.push(id); sfx.step(); reset(); paintProg(); say.textContent = ''; };
     pal.append(b);
@@ -230,7 +246,7 @@ function startRobot(i) {
   $('#runBtn').onclick = () => {
     if (running) return;
     if (!cmds.length) { say.textContent = '먼저 명령 블록을 넣어요'; return; }
-    reset(); running = true; $('#runBtn').disabled = true; say.textContent = '로봇이 움직여요…';
+    reset(); running = true; $('#runBtn').disabled = true; say.textContent = '거북이가 움직여요…';
     const res = run(map, cmds), lis = prog.querySelectorAll('li');
     res.trail.slice(1).forEach((s, k) => {
       timers.push(setTimeout(() => {
@@ -241,18 +257,19 @@ function startRobot(i) {
           say.textContent = s.ev === 'wall' ? `쿵! ${k + 1}번째 명령에서 나무에 부딪혔어요. 그 블록을 바꿔 봐요` : `잠겨 있어요! 🔑 열쇠를 먼저 주워요`;
           running = false; $('#runBtn').disabled = false; return;
         }
-        cellAt(s.x, s.y).classList.add('path'); put(s); sfx.step();
+        if (s.ev !== 'turn') cellAt(s.x, s.y).classList.add('path');
+        put(s); sfx.step();
         if (s.ev === 'key') { cellAt(s.x, s.y).textContent = ''; sfx.key(); say.textContent = '🔑 열쇠를 주웠어요!'; }
         if (map.at(s.x, s.y) === 'D') { cellAt(s.x, s.y).classList.add('open'); cellAt(s.x, s.y).textContent = ''; }
         if (s.ev === 'goal') {
           bot.classList.add('win'); running = false;
-          const stars = robotStars(cmds.length, best), k2 = stageKey(i);
-          st.robot[k2] = Math.max(st.robot[k2] || 0, stars); save();
-          const last = i + 1 >= ROBOT_STAGES[st.band].length;
+          const stars = robotStars(cmds.length, best);
+          st.code[i] = Math.max(codeStars(i), stars); save();
+          const last = i + 1 >= CODE_LEVELS.length;
           timers.push(setTimeout(() => done({
             title: '🚩 도착했어요!', stars,
             text: stars === 3 ? `명령 ${cmds.length}개 — 가장 짧은 길이에요!` : `명령 ${cmds.length}개로 도착 · ${best}개로도 갈 수 있어요`,
-            next: last ? '🎡 판 고르기' : '다음 판 ▶', onNext: last ? openStages : () => startRobot(i + 1), onAgain: () => startRobot(i),
+            next: last ? '🎡 단계 고르기' : '다음 단계 ▶', onNext: last ? openStages : () => startRobot(i + 1), onAgain: () => startRobot(i),
           }), 500));
           return;
         }
@@ -261,7 +278,7 @@ function startRobot(i) {
     });
   };
   stop = () => { timers.forEach(clearTimeout); timers = []; };
-  reset(); paintProg(); say.textContent = '';
+  reset(); paintProg(); say.textContent = (i + 1 === grp.from) ? `💡 ${grp.hint}` : '';
 }
 
 paintSound(); goHome();

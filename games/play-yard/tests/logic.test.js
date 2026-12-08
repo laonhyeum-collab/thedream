@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bubbleQ, bubbleStars, rng, ROBOT_STAGES, parseMap, run, shortest, robotStars } from '../js/logic.js';
+import { CODE_LEVELS, bubbleQ, bubbleStars, rng, ROBOT_STAGES, parseMap, run, shortest, robotStars } from '../js/logic.js';
 
 const solve = (text) => {
   const t = text.replace('−', '-').replace('×', '*').replace('÷', '/');
@@ -43,4 +43,9 @@ test('로봇: 벽·잠긴 문·도착', () => {
   assert.equal(shortest(k, 2), 8);
   assert.equal(run(parseMap(['S.G']), ['right']).end, 'short');
   assert.deepEqual([robotStars(5, 5), robotStars(7, 5), robotStars(8, 5)], [3, 2, 1]);
+});
+
+test('코딩: 학년 없이 15단계(화살표 5 · 돌기 5 · 열쇠 5)', () => {
+  assert.equal(CODE_LEVELS.length, 15);
+  assert.deepEqual(CODE_LEVELS.map((l) => l.mode).join(','), 'arrow,arrow,arrow,arrow,arrow,' + 'turn,'.repeat(10).slice(0, -1));
 });
