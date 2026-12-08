@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 이 앱은 자기 파일 말고는 아무 곳에도 연결하지 않아요. 기록은 이 기기에만 저장해요. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>생각놀이터</title>
+<title>에듀랜드</title>
 <meta name="description" content="수학·코딩 놀이 게임 — 숫자 버블팡 · 로봇 길 찾기 (1~2 · 3~4 · 5~6학년)">
 <meta name="theme-color" content="#7EC8F2">
-<link rel="stylesheet" href="style.css?v=1208a">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1208b">
 </head>
 <body>
 <header class="head">
   <button type="button" class="btn ghost" id="back" hidden>⬅️ <span id="backText">처음으로</span></button>
-  <h1 id="title">🎡 생각놀이터</h1>
+  <h1 class="brand"><svg class="mark" viewBox="0 0 136 136" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="10" fill="#1F2A44"/><rect x="72" y="0" width="28" height="28" rx="6" fill="#14B3AC"/><rect x="108" y="0" width="28" height="28" rx="6" fill="#8FDCD7"/><rect x="72" y="36" width="28" height="28" rx="6" fill="#14B3AC"/><rect x="0" y="72" width="64" height="64" rx="10" fill="#1F2A44"/><rect x="72" y="72" width="64" height="64" rx="10" fill="#1F2A44"/></svg><span class="bt"><small id="brandSub">Block &amp; Bit</small><span id="title">에듀랜드</span></span></h1>
   <button type="button" class="btn ghost" id="sound" aria-pressed="true">🔊</button>
 </header>
 
@@ -73,6 +75,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/app.js?v=1208a"></script>
+<script type="module" src="js/app.js?v=1208b"></script>
 </body>
 </html>

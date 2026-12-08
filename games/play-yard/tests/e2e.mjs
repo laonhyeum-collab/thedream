@@ -1,11 +1,11 @@
-// 생각놀이터 브라우저 시험: node games/play-yard/tests/e2e.mjs  (SHOT=폴더 로 화면 사진)
+// 에듀랜드 브라우저 시험: node games/play-yard/tests/e2e.mjs  (SHOT=폴더 로 화면 사진)
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const SHOT = process.env.SHOT || '/tmp';
 const ROOT = new URL('../', import.meta.url);
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' };
 const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✔', m); };
 const b = await chromium.launch(); const errors = [];
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {

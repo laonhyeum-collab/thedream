@@ -1,4 +1,4 @@
-// 생각놀이터 — 숫자 버블팡(수학) · 로봇 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+// 에듀랜드 — 숫자 버블팡(수학) · 로봇 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
 import { BANDS, bubbleQ, bubbleStars, ROBOT_STAGES, parseMap, run, shortest, robotStars } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
@@ -43,7 +43,7 @@ function show(id, title, back = '') {
   screen = id;
   for (const s of ['home', 'bubble', 'stages', 'robot']) $('#' + s).hidden = s !== id;
   $('#done').hidden = true;
-  $('#title').textContent = title;
+  $('#title').textContent = title; $('#brandSub').hidden = id !== 'home';
   $('#back').hidden = id === 'home'; $('#backText').textContent = back || '처음으로';
 }
 $('#back').onclick = () => { if (screen === 'robot') openStages(); else goHome(); };
@@ -53,7 +53,7 @@ const GAMES = [
   { id: 'robot', area: '코딩', icon: '🤖', name: '로봇 길 찾기', desc: '명령 블록으로 로봇을 깃발까지!', color: '#4F7BE8', open: () => openStages() },
 ];
 function goHome() {
-  show('home', '🎡 생각놀이터');
+  show('home', '에듀랜드');
   const bands = $('#bands'); bands.replaceChildren();
   for (const b of BANDS) {
     const x = bt(b.name, 'band' + (st.band === b.id ? ' on' : '')); x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', String(st.band === b.id));
