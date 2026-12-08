@@ -1,4 +1,4 @@
-/* 생각놀이터 — 색: 하늘 #7EC8F2 · 잔디 #8ED081 · 크림 #FFF6E6 · 별 #FFD34E · 코랄 #FF7A6B */
+/* 에듀랜드 — 색: 하늘 #7EC8F2 · 잔디 #8ED081 · 크림 #FFF6E6 · 별 #FFD34E · 코랄 #FF7A6B */
 [hidden] { display: none !important; }
 :root { --sky: #7EC8F2; --grass: #8ED081; --cream: #FFF6E6; --star: #FFD34E; --coral: #FF7A6B; --ink: #2E3A59; color-scheme: light; }
 * { box-sizing: border-box; }
@@ -7,7 +7,11 @@ html, body { margin: 0; min-height: 100vh; background: linear-gradient(#7EC8F2, 
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 4px solid #2E3A59; outline-offset: 3px; }
 .head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,.6); backdrop-filter: blur(6px); }
-.head h1 { flex: 1; margin: 0; text-align: center; font-size: clamp(22px, 3.6vw, 34px); }
+.head h1 { flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(22px, 3.6vw, 34px); min-width: 0; }
+.head .mark { width: 1.3em; height: 1.3em; flex: none; }
+.head .bt { display: grid; line-height: 1.1; text-align: left; min-width: 0; }
+.head .bt small { font-size: 13px; font-weight: 700; color: #1F2A44; letter-spacing: .5px; }
+.head #title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn { border: 0; border-radius: 18px; padding: 12px 18px; font-size: 19px; font-weight: 700; box-shadow: 0 5px 0 rgba(0,0,0,.12); min-height: 50px; }
 .btn.ghost { background: #fff; }
 .btn.go { background: var(--coral); color: #fff; box-shadow: 0 5px 0 #d95a4c; }
