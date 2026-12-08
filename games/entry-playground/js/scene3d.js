@@ -1,8 +1,8 @@
 // 엔트리 게임 월드 3D 장면 — 파스텔 떠 있는 섬, 메인 광장, 게임관, 캐릭터(도형으로만 만들어요: 그림 파일 없음)
 import * as THREE from '../vendor/three/three.module.min.js';
-import { PLACES, HALLS, ISLAND_R, PLAZA_R, GATE, ENTRY_PATH, EMOTES } from './world.js';
+import { PLACES, HALLS, ISLAND_R, PLAZA_R, GATE, ENTRY_PATH, EMOTES, SPAWN } from './world.js';
 import { makeExplorer } from '../../learning-island/js/explorer.js';
-import { WINTER, XMAS, STAR_SPOTS } from './winter.js';
+import { WINTER, XMAS, XSTYLE, STAR_SPOTS } from './winter.js';
 import { dressWinter, winterBuilding, setSnowmenShow, snowCap, setupWinter } from './winter3d.js';
 
 const FONT = 'Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
@@ -278,6 +278,22 @@ function firTree(r) {
   for (let i = 0; i < 6; i++) { const a = r() * Math.PI * 2, h = 0.9 + r() * 1.3, rad = (1.05 - (h - 0.9) * 0.45) * s; g.add(mesh(new THREE.SphereGeometry(0.09 * s, 8, 6), glow(ORN[i % 4], 0.35), { x: Math.sin(a) * rad, y: h * s, z: Math.cos(a) * rad, cast: false })); }
   return g;
 }
+function giftBox(w, c1, c2) {
+  const b = new THREE.Group();
+  b.add(mesh(new THREE.BoxGeometry(w, w, w), mat(c1), { y: w / 2 }));
+  b.add(mesh(new THREE.BoxGeometry(w + 0.02, w + 0.02, 0.1), mat(c2), { y: w / 2, cast: false }));
+  b.add(mesh(new THREE.BoxGeometry(0.1, w + 0.02, w + 0.02), mat(c2), { y: w / 2, cast: false }));
+  for (const s of [-1, 1]) b.add(mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 12), mat(c2), { x: s * 0.09, y: w + 0.06, rz: s * 0.6, cast: false }));
+  return b;
+}
+const GIFT_COL = [[0xE5534B, 0xFFD34E], [0x2E8B57, 0xFFFFFF], [0xF08A24, 0xE5534B], [0xFFFFFF, 0xE5534B], [0xF5C531, 0x2E8B57]];
+// 🍬 사탕 지팡이
+function candyCane(h = 1.4) {
+  const g = new THREE.Group(), red = mat(0xD9382E), white = mat(0xFFFFFF);
+  for (let i = 0; i < 6; i++) g.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, h / 6, 8), i % 2 ? white : red, { y: (h / 6) * (i + 0.5) }));
+  g.add(mesh(new THREE.TorusGeometry(0.2, 0.07, 8, 12, Math.PI), red, { x: 0.2, y: h }));
+  return g;
+}
 // 🎄 광장 가운데 큰 트리(별·방울·전구·선물 상자)
 function bigTree() {
   const g = new THREE.Group(); const R = rand(1225);
@@ -378,11 +394,21 @@ export function createWorld(canvas, { onPick } = {}) {
   // 광장 → 건물 길, 입구 다리
   const pathM = mat(XMAS ? 0xF6EEE2 : 0xEEE8FB, { roughness: 0.5 });
   // 🎄 크리스마스: 길을 빨강·초록 카펫으로 번갈아
-  const carpet = XMAS ? [mat(0xC8392B, { roughness: 0.85 }), mat(0x2E8B57, { roughness: 0.85 })] : null;
+  const carpet = XMAS && XSTYLE === 'carpet' ? [mat(0xC8392B, { roughness: 0.85 }), mat(0x2E8B57, { roughness: 0.85 })] : null;
+  const deco = XMAS && XSTYLE === 'deco';
+  const trimM = deco ? [mat(0xD9382E), mat(0x2E8B57)] : null;
   let pathI = 0;
   for (const p of PLACES) {
     const a = Math.atan2(p.x, -p.z), len = Math.hypot(p.door.x, p.door.z) - PLAZA_R + 2.4, mid = PLAZA_R - 1 + len / 2;
     scene.add(mesh(new THREE.BoxGeometry(p.kind === 'gallery' ? 4.4 : 3.2, 0.06, len), carpet ? carpet[pathI++ % 2] : pathM, { x: Math.sin(a) * mid, y: 0.03, z: -Math.cos(a) * mid, ry: -a, cast: false, recv: true }));
+    if (deco) {   // 눈길 양쪽: 빨강·초록 테두리 + 사탕 지팡이
+      const hw = (p.kind === 'gallery' ? 4.4 : 3.2) / 2, ca = Math.cos(a), sa = Math.sin(a);
+      [-1, 1].forEach((sd, k) => {
+        const ox = ca * hw * sd, oz = sa * hw * sd;
+        scene.add(mesh(new THREE.BoxGeometry(0.22, 0.08, len), trimM[k], { x: Math.sin(a) * mid + ox, y: 0.05, z: -Math.cos(a) * mid + oz, ry: -a, cast: false }));
+        if (k === 0) for (let d = PLAZA_R + 2.5; d < PLAZA_R - 1 + len - 1; d += 7) { const c = candyCane(1.2); c.position.set(Math.sin(a) * d + ox * 1.25, 0, -Math.cos(a) * d + oz * 1.25); c.rotation.y = -a + (sd > 0 ? Math.PI : 0); scene.add(c); }
+      });
+    }
   }
   scene.add(mesh(new THREE.BoxGeometry(ENTRY_PATH.halfW * 2, 0.06, ENTRY_PATH.z1 - PLAZA_R + 1), carpet ? carpet[0] : pathM, { y: 0.03, z: (PLAZA_R - 1 + ENTRY_PATH.z1) / 2, cast: false, recv: true }));
   scene.add(mesh(new THREE.BoxGeometry(ENTRY_PATH.halfW * 2 + 0.6, 1.2, ENTRY_PATH.z1 - ISLAND_R + 1), mat(XMAS ? 0xF6EEE2 : 0xF4F0FF), { y: -0.6, z: (ISLAND_R + ENTRY_PATH.z1) / 2, recv: true }));
@@ -447,6 +473,26 @@ export function createWorld(canvas, { onPick } = {}) {
     scene.add(mesh(new THREE.SphereGeometry(0.12, 6, 4), flowerM[i % 4], { x, y: 0.12, z, cast: false }));
   }
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + 0.31, l = lamp(); l.position.set(Math.sin(a) * (PLAZA_R + 0.7), 0, -Math.cos(a) * (PLAZA_R + 0.7)); scene.add(l); }
+  if (XMAS && XSTYLE === 'deco') {
+    // 가로등 사이 초록 갈런드(방울 달린 줄)
+    const leafM = mat(0x2E8B57, { roughness: 0.9 });
+    for (let i = 0; i < 10; i++) {
+      const a0 = (i / 10) * Math.PI * 2 + 0.31, a1 = ((i + 1) / 10) * Math.PI * 2 + 0.31, r = PLAZA_R + 0.7;
+      for (let k = 1; k < 14; k++) {
+        const u = k / 14, a = a0 + (a1 - a0) * u, y = 2.45 - Math.sin(u * Math.PI) * 0.7;
+        scene.add(mesh(new THREE.SphereGeometry(0.16, 6, 5), k % 4 === 2 ? glow(ORN[(i + k) % 4], 0.5) : leafM, { x: Math.sin(a) * r, y, z: -Math.cos(a) * r, cast: false }));
+      }
+    }
+    // 광장 안쪽 선물 더미·작은 트리
+    const RG = rand(2412);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.31 + Math.PI / 10, r = PLAZA_R - 2.0;
+      const x = Math.sin(a) * r, z = -Math.cos(a) * r;
+      if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 3) continue;
+      if (i % 2) { const t = firTree(RG); t.scale.setScalar(0.7); t.position.set(x, 0, z); scene.add(t); }
+      else for (let k = 0; k < 3; k++) { const [c1, c2] = GIFT_COL[(i + k) % 5], w = 0.4 + RG() * 0.3, b = giftBox(w, c1, c2); b.position.set(x + (RG() - 0.5) * 1.2, 0, z + (RG() - 0.5) * 1.2); b.rotation.y = RG() * 3; scene.add(b); }
+    }
+  }
   // 둥근 의자
   for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.52; scene.add(mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.5, 20), mat(i % 2 ? 0xFFE59A : 0xD8C8FA), { x: Math.sin(a) * 6.6, y: 0.25, z: -Math.cos(a) * 6.6 })); }
   // 둘레의 작은 섬과 구름

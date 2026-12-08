@@ -19,6 +19,8 @@ export function isXmas(date = new Date(), search = globalThis.location?.search |
   return isWinter(date, search) && date.getMonth() === 11 && date.getDate() <= 25;
 }
 export const XMAS = isXmas();
+// 꾸미기 방식: carpet(빨강·초록 길) | deco(눈길 + 장식 더). 주소 ?xstyle=deco 로 바꿔 봐요
+export const XSTYLE = new URLSearchParams(globalThis.location?.search || '').get('xstyle') === 'deco' ? 'deco' : 'carpet';
 
 // 겨울 놀이 12가지(기획 순서 그대로). stage = 만드는 단계(1단계만 지금 열려요)
 export const PLAYS = [
