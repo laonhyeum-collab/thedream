@@ -75,6 +75,20 @@ function emojiSprite(emoji) {
   s.scale.set(0.95, 0.95, 1); s.renderOrder = 11; return s;
 }
 
+// 고르는 말 말풍선
+function bubbleSprite(text) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), size = 46;
+  g.font = `${size}px ${FONT}`; const tw = Math.min(700, g.measureText(text).width);
+  c.width = Math.ceil(tw + 56); c.height = size + 56;
+  g.font = `${size}px ${FONT}`;
+  rr(g, 3, 3, c.width - 6, c.height - 26, 26); g.fillStyle = '#FFFFFF'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#E5534B'; g.stroke();
+  g.beginPath(); g.moveTo(c.width / 2 - 14, c.height - 24); g.lineTo(c.width / 2, c.height - 4); g.lineTo(c.width / 2 + 14, c.height - 24); g.fillStyle = '#FFFFFF'; g.fill();
+  g.fillStyle = '#2E2A3B'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, (c.height - 22) / 2 + 3, tw);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+  const h = 0.78; s.scale.set((h * c.width) / c.height, h, 1); s.renderOrder = 12; return s;
+}
+
 // ---------- 캐릭터: 배움섬 탐험대원 (../../learning-island/js/explorer.js) ----------
 // look: { hair, style, skin, hat } (js/look.js). 없으면 seed 로 아무렇게나(NPC)
 export function makeKid(shirtHex, seed = 1, look = null) {
@@ -408,8 +422,14 @@ export function createWorld(canvas, { onPick } = {}) {
     name.position.y = 3.45; kid.add(name);
     if (mine) kid.add(mesh(new THREE.RingGeometry(0.62, 0.78, 32), new THREE.MeshBasicMaterial({ color: 0x6C5BD6, transparent: true, opacity: 0.8, depthWrite: false }), { rx: -Math.PI / 2, y: 0.03, cast: false }));
     scene.add(kid);
-    p = { kid, shirt, nick, lk, emo: null, emoK: '' };
+    p = { kid, shirt, nick, lk, emo: null, emoK: '', say: null, sayK: '' };
     people.set(key, p); return p;
+  }
+  function setSay(p, text) {
+    if (p.sayK === (text || '')) return;
+    if (p.say) { p.kid.remove(p.say); p.say = null; }
+    p.sayK = text || '';
+    if (text) { p.say = bubbleSprite(text); p.say.position.set(0, 4.35, 0); p.kid.add(p.say); }
   }
   function setEmo(p, k) {
     if (p.emoK === k) return;
@@ -462,7 +482,7 @@ export function createWorld(canvas, { onPick } = {}) {
       p.kid.visible = !me.hidden;
       p.kid.position.set(me.x, 0, me.z);
       p.kid.rotation.y = lerpAngle(p.kid.rotation.y, me.heading, Math.min(1, dt * 12));
-      setEmo(p, me.emo); animateKid(p.kid, dt, me.moving, me.emo === 'dance');
+      setEmo(p, me.emo); setSay(p, me.say); animateKid(p.kid, dt, me.moving, me.emo === 'dance');
       camT.lerp(new THREE.Vector3(me.x, 0, me.z), Math.min(1, dt * 5));
     }
     const seen = new Set(['me']);
@@ -471,7 +491,7 @@ export function createWorld(canvas, { onPick } = {}) {
       p.kid.visible = !o.booth;
       p.kid.position.set(o.x, 0, o.z);
       p.kid.rotation.y = lerpAngle(p.kid.rotation.y, o.heading || 0, Math.min(1, dt * 10));
-      setEmo(p, o.emo); animateKid(p.kid, dt, o.moving, o.emo === 'dance');
+      setEmo(p, o.emo); setSay(p, o.say); animateKid(p.kid, dt, o.moving, o.emo === 'dance');
     }
     for (const [k, p] of people) if (!seen.has(k)) { scene.remove(p.kid); people.delete(k); }
     // 건물: 가까우면 바닥 불빛, 노는 사람 수
@@ -504,4 +524,4 @@ export function createWorld(canvas, { onPick } = {}) {
 }
 function lerpAngle(a, b, k) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; }
 export { HALLS };
-export { mat, glow, mesh, rand, canvasTex, plane, labelSprite, emojiSprite, animateKid, lerpAngle, signTex, rr, FONT };
+export { mat, glow, mesh, rand, canvasTex, plane, labelSprite, emojiSprite, bubbleSprite, animateKid, lerpAngle, signTex, rr, FONT };

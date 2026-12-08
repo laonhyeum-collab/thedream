@@ -1,6 +1,6 @@
 // 🎄 크리스마스 엔트리 마을(3D): 눈 덮인 광장, 큰 트리, 작품 부스, 불빛·가로등·썰매·순록, 따뜻한 창문
 import * as THREE from '../vendor/three/three.module.min.js';
-import { makeKid, mat, glow, mesh, rand, canvasTex, plane, labelSprite, emojiSprite, animateKid, lerpAngle, rr, FONT } from './scene3d.js';
+import { makeKid, mat, glow, mesh, rand, canvasTex, plane, labelSprite, emojiSprite, bubbleSprite, animateKid, lerpAngle, rr, FONT } from './scene3d.js';
 import { EMOTES } from './world.js';
 import { villageR } from './village.js';
 
@@ -151,18 +151,6 @@ function sled() {
   g.add(mesh(new THREE.SphereGeometry(0.5, 12, 10), mat(0x8A5A3B), { x: -0.3, y: 1.3 }));   // 선물 자루
   for (let k = 0; k < 3; k++) g.add(mesh(new THREE.BoxGeometry(0.35, 0.35, 0.35), mat(BULB[k]), { x: 0.3 + k * 0.25, y: 1.25, z: (k - 1) * 0.3 }));
   return g;
-}
-function bubbleSprite(text) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), size = 46;
-  g.font = `${size}px ${FONT}`; const tw = Math.min(700, g.measureText(text).width);
-  c.width = Math.ceil(tw + 56); c.height = size + 56;
-  g.font = `${size}px ${FONT}`;
-  rr(g, 3, 3, c.width - 6, c.height - 26, 26); g.fillStyle = '#FFFFFF'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#E5534B'; g.stroke();
-  g.beginPath(); g.moveTo(c.width / 2 - 14, c.height - 24); g.lineTo(c.width / 2, c.height - 4); g.lineTo(c.width / 2 + 14, c.height - 24); g.fillStyle = '#FFFFFF'; g.fill();
-  g.fillStyle = '#2E2A3B'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, (c.height - 22) / 2 + 3, tw);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
-  const h = 0.78; s.scale.set((h * c.width) / c.height, h, 1); s.renderOrder = 12; return s;
 }
 
 export function createVillage(canvas, { onPick } = {}) {

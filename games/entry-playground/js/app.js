@@ -8,7 +8,7 @@ import * as player from './player.js';
 import { entryLinkToEmbed, docKind, DOC_TYPE } from './ent.js';
 import { howToPlay } from './howto.js';
 import * as W from './winter.js';
-import { toVNet, fromVNet, isVNet, encodeChat, decodeChat } from './village.js';
+import { toVNet, fromVNet, isVNet, encodeChat, decodeChat, PHRASES, PLAZA_PHR } from './village.js';
 import { initVillage } from './village-ui.js';
 import { getStars, addStars } from '../../learning-island/js/progress.js';
 import { cloudReady, cloudReset } from '../../learning-island/js/cloud.js';
@@ -48,6 +48,21 @@ const village = initVillage({
 });
 function leaveVillage() { village.close(); map.focus(); syncPresence(true); }
 let pos = { ...SPAWN }, target = null, pendingPlace = null, myHeading = Math.PI, myEmo = null;
+// 💬 광장 고르는 말(글자 입력 없음): 마을과 같은 방식으로 머리 위 말풍선
+const SAY_MS = 7000;
+let myChat = null, chatSeq = 0, lastSay = 0;
+const plazaChat = () => (myChat && myChat.until > Date.now() ? myChat : null);
+function setTalk(on) { $('#pPanel').hidden = !on; $('#pTalk').setAttribute('aria-expanded', String(on)); }
+PLAZA_PHR.forEach((i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = PHRASES[i];
+  b.onclick = () => {
+    const now = Date.now(); if (now - lastSay < 1500) return;
+    lastSay = now; chatSeq = (chatSeq + 1) % 26; myChat = { i, s: chatSeq, until: now + SAY_MS };
+    setTalk(false); syncPresence(true); map.focus();
+  };
+  $('#pPhr').append(b);
+});
+$('#pTalk').onclick = () => setTalk($('#pPanel').hidden);
 const keys = new Set();
 const LIKED_KEY = 'entry-playground.liked';
 const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKED_KEY) || '[]'); } catch { return []; } })());
@@ -123,8 +138,8 @@ function frame(now) {
   const hc = placeCounts([...state.others.values()], { booth: state.myBooth });
   if (world) {
     world.render(now / 1000, {
-      me: { x: pos.x, z: pos.z, heading: myHeading, moving: moving && !(W.WINTER && W.onRink(pos)), shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' },
-      others: [...state.others.values()].filter((o) => !o.inV).map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '' })),
+      me: { x: pos.x, z: pos.z, heading: myHeading, moving: moving && !(W.WINTER && W.onRink(pos)), shirt: shirtOf(me.color), look: me.look, nick: me.nick, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '', say: plazaChat() ? PHRASES[myChat.i] : '' },
+      others: [...state.others.values()].filter((o) => !o.inV).map((o) => ({ ...o, shirt: shirtOf(o.color), emo: o.emo && o.emo.until > Date.now() ? o.emo.k : '', say: o.say && o.say.until > Date.now() ? o.say.text : '' })),
       counts: hc, highlight: near ? near.id : null, festival: state.festival !== false,
     });
   }
@@ -153,6 +168,7 @@ const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w
 window.addEventListener('keydown', (ev) => {
   if (!$('#lookDlg').hidden) { if (ev.key === 'Escape') closeLook(false); return; }
   if (!$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
+  if (!$('#pPanel').hidden && ev.key === 'Escape') { setTalk(false); return; }
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
   if (state.place) { if (ev.key === 'Escape') closePlace(); return; }
   if (state.village) { village.key(ev, true); return; }
@@ -443,7 +459,7 @@ async function syncPresence(force = false) {
   busy = true;
   try {
     const net = state.village ? toVNet(village.pos) : toNet(pos);
-    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: state.village ? encodeChat(me.color, village.chat) : me.color, x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
+    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: encodeChat(me.color, state.village ? village.chat : plazaChat()), x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
@@ -460,7 +476,7 @@ async function syncPresence(force = false) {
       if (cur) { if (cur.inV !== inV) Object.assign(cur, { x: p.x, z: p.z }); Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, inV, place: inV ? 'entry' : '' }); }
       else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, look, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0, inV, place: inV ? 'entry' : '', chatK });
       const oo = state.others.get(o.sid);
-      if (chatK && oo.chatK !== chatK && inV) village.heard(oo, dc.chat.i);
+      if (chatK && oo.chatK !== chatK) { if (inV) village.heard(oo, dc.chat.i); else oo.say = { text: PHRASES[dc.chat.i], until: Date.now() + SAY_MS }; }
       oo.chatK = chatK;
     }
     for (const k of [...state.others.keys()]) if (!seen.has(k)) state.others.delete(k);
