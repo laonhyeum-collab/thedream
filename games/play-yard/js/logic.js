@@ -52,7 +52,7 @@ export function bubbleQ(band, r = Math.random) {
 // 한 판 별: 틀린 수가 적을수록(0~1개 ★3, 2~3개 ★2, 그 밖 ★1)
 export const bubbleStars = (wrong) => (wrong <= 1 ? 3 : wrong <= 3 ? 2 : 1);
 
-// ---------- 🤖 로봇 길 찾기 ----------
+// ---------- 🐢 거북이 길 찾기 ----------
 // 지도 글자: S 출발 · G 도착 · # 나무(못 지나가요) · K 열쇠 · D 잠긴 문(열쇠가 있어야 지나가요) · . 길
 // 1~2학년: 화살표(위·아래·왼쪽·오른쪽으로 한 칸) · 3~4학년부터: 앞으로·왼쪽 돌기·오른쪽 돌기(로봇은 처음에 오른쪽을 봐요)
 export const ROBOT_STAGES = {
@@ -127,5 +127,12 @@ export function shortest(map, band) {
   }
   return Infinity;
 }
+// 코딩은 학년과 상관없이 1단계부터 차례로: 1~5 화살표 · 6~10 앞으로·돌기 · 11~15 열쇠와 문
+export const CODE_GROUPS = [
+  { from: 1, to: 5, mode: 'arrow', name: '➡️ 화살표로 움직이기', hint: '화살표 블록으로 거북이를 한 칸씩 움직여요' },
+  { from: 6, to: 10, mode: 'turn', name: '🔄 앞으로 · 돌기', hint: '「앞으로」는 거북이가 보는 쪽으로 한 칸! 처음에는 오른쪽을 봐요' },
+  { from: 11, to: 15, mode: 'turn', name: '🔑 열쇠와 문', hint: '🔑 열쇠를 먼저 주워야 🚪 문을 지나갈 수 있어요' },
+];
+export const CODE_LEVELS = [1, 2, 3].flatMap((b, gi) => ROBOT_STAGES[b].map((rows) => ({ rows, mode: CODE_GROUPS[gi].mode, group: gi })));
 // 별: 가장 짧은 수와 같으면 ★3, 2개 더까지 ★2, 그 밖 ★1
 export const robotStars = (used, best) => (used <= best ? 3 : used <= best + 2 ? 2 : 1);

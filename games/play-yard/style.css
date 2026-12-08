@@ -48,6 +48,10 @@ button:focus-visible { outline: 4px solid #2E3A59; outline-offset: 3px; }
 @keyframes pop { 50% { scale: 1.35; } 100% { scale: .1; opacity: 0; } }
 @keyframes shake { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
 .frac { display: inline-grid; justify-items: center; line-height: 1; font-size: .85em; }
+#bQ { display: flex; align-items: center; justify-content: center; gap: .15em; flex-wrap: wrap; }
+#bQ .frac { font-size: .55em; margin: 0 .12em; }
+#bQ .frac .line { height: 5px; width: 1.4em; }
+.stage-grid .grp { grid-column: 1 / -1; margin: 10px 0 0; font-size: 18px; color: #2E3A59; }
 .frac .line { width: 1.2em; height: 3px; background: currentColor; margin: 3px 0; border-radius: 2px; }
 /* 로봇 길 찾기: 판 고르기 */
 .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
@@ -63,9 +67,8 @@ button:focus-visible { outline: 4px solid #2E3A59; outline-offset: 3px; }
 .cell.path { background: #FFE9A6; }
 .cell.open { background: #F4E3B5; }
 .bot { position: absolute; left: 8px; top: 8px; width: calc((100% - 16px - (var(--w) - 1) * 4px) / var(--w)); aspect-ratio: 1; transform: translate(calc(var(--x) * (100% + 4px)), calc(var(--y) * (100% + 4px))); transition: transform .35s ease; pointer-events: none; display: grid; place-items: center; }
-.bot svg { width: 86%; height: 86%; filter: drop-shadow(0 3px 0 rgba(0,0,0,.2)); transition: transform .2s; }
-.bot.flip svg { transform: scaleX(-1); }
-.bot .face { position: absolute; right: -6px; top: 50%; width: 100%; margin-top: -14px; text-align: right; font-size: 22px; color: #D8443A; transition: transform .25s; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.bot .spin { width: 90%; height: 90%; display: grid; transition: transform .3s ease; }
+.bot svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(0,0,0,.2)); }
 .bot.bump svg { animation: bump .4s; }
 .bot.win svg { animation: hop .5s 3; }
 @keyframes bump { 30% { transform: rotate(-16deg) translateX(-4px); } 60% { transform: rotate(10deg); } }
@@ -90,5 +93,5 @@ button:focus-visible { outline: 4px solid #2E3A59; outline-offset: 3px; }
 .panel .stars { font-size: 54px; color: #F2B400; margin: 6px 0; letter-spacing: 4px; }
 .panel p { font-size: 20px; }
 @media (max-width: 760px) { .robot-wrap { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .bub, .bot, .bot svg { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .bub, .bot, .bot svg, .bot .spin { transition: none !important; animation: none !important; } }
 @media (max-width: 480px) { .head h1 { font-size: 21px; } .head .btn { padding: 10px 12px; font-size: 16px; } }

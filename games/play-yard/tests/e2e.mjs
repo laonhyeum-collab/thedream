@@ -39,24 +39,36 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     }
     // 로봇: 1-1 정답(오른쪽 3) → ★3, 2-1 벽 부딪힘
     await s.click('.band:nth-child(1)'); await s.click('.card:nth-child(2)');
-    await s.click('.stage:nth-child(1)');
+    await s.locator('.stage').first().click();
     for (let i = 0; i < 3; i++) await s.click('.palette .blk:nth-child(4)');
     await s.screenshot({ path: `${SHOT}/yard-robot.png` });
     await s.click('#runBtn');
     await s.waitForSelector('#done:not([hidden])', { timeout: 5000 });
-    ok((await s.textContent('#dStars')) === '★★★', '로봇 1-1: 가장 짧은 길 ★3');
+    ok((await s.textContent('#dStars')) === '★★★', '코딩 1단계: 가장 짧은 길 ★3');
     await s.click('#dNext');
-    ok(/2/.test(await s.textContent('#rStage')), '다음 판으로');
+    ok(/2/.test(await s.textContent('#rStage')), '다음 단계로');
     await s.click('.palette .blk:nth-child(4)'); await s.click('#runBtn');   // 2판: 오른쪽은 나무
     await s.waitForFunction(() => /부딪/.test(document.querySelector('#say').textContent), null, { timeout: 4000 });
     ok(await s.locator('.program li.err').count() === 1, '벽에 부딪히면 그 블록이 빨갛게');
-    await s.goto('http://yard.test/index.html'); await s.click('.band:nth-child(3)'); await s.click('.card:nth-child(2)'); await s.click('.stage:nth-child(1)');
+    ok(JSON.parse(await s.evaluate(() => localStorage.getItem('play-yard.v1'))).code['0'] === 3, '기록은 기기에 저장');
+    // 학년을 바꿔도 코딩은 같은 단계(1단계 깼으니 2단계 열림, 3단계 잠김)
+    await s.goto('http://yard.test/index.html'); await s.click('.band:nth-child(3)'); await s.click('.card:nth-child(2)');
+    ok(!(await s.locator('.stage').nth(1).isDisabled()) && await s.locator('.stage').nth(2).isDisabled(), '코딩은 학년 상관없이 단계로');
+    await s.screenshot({ path: `${SHOT}/yard-stages.png`, fullPage: true });
+    // 6단계(앞으로·돌기): 오른쪽 돌기하면 거북이도 돌아요
+    await s.evaluate(() => window.__yard.startRobot(5));
+    await s.click('.palette .blk:nth-child(3)'); await s.click('#runBtn'); await s.waitForTimeout(900);
+    ok(/rotate\(90deg\)/.test(await s.getAttribute('.bot .spin', 'style')), '돌기 하면 거북이 몸도 돌아요');
     await s.screenshot({ path: `${SHOT}/yard-robot3.png` });
-    ok(JSON.parse(await s.evaluate(() => localStorage.getItem('play-yard.v1'))).robot['1-0'] === 3, '기록은 기기에 저장');
+    // 5~6학년 분수 문제는 세로 분수로
+    await s.evaluate(() => { window.__yard.st.band = 3; });
+    for (let k = 0; k < 6; k++) { await s.evaluate(() => window.__yard.startBubble()); if (await s.locator('#bQ .frac').count()) break; }
+    ok(await s.locator('#bQ .frac').count() > 0, '분수 문제는 세로 분수로 보여요');
+    await s.screenshot({ path: `${SHOT}/yard-frac.png` });
   } else {
     await s.click('.card:nth-child(1)'); await s.waitForSelector('.bub'); await s.waitForTimeout(1000);
     await s.screenshot({ path: `${SHOT}/yard-phone-bubble.png` });
-    await s.goto('http://yard.test/index.html'); await s.click('.card:nth-child(2)'); await s.click('.stage:nth-child(1)');
+    await s.goto('http://yard.test/index.html'); await s.click('.card:nth-child(2)'); await s.locator('.stage').first().click();
     await s.screenshot({ path: `${SHOT}/yard-phone-robot.png`, fullPage: true });
   }
   await c.close();
