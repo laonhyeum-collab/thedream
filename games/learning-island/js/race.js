@@ -10,9 +10,11 @@ import { whoAmI, addStars, getStars, starsFor, savePodium, dailyCookie } from '.
 import { hud, toast } from './hud.js';
 import { showResult, shirtOf } from './result.js';
 import { raceStep, LEN, BOOST, SLIP_S } from './race-logic.js';
+import { cloudReady } from './cloud.js';
 
 const $ = (s) => document.querySelector(s);
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
+await cloudReady(who);   // ☁ 계정의 별·기록을 먼저 받아요(어느 기기에서도 같게)
 const look = loadLook(who.id);
 const N = 10;
 const H = hud({ gate: '지식 레이스', icon: '🏁', color: '#FF7A6B' });

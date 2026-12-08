@@ -65,7 +65,46 @@ function route_(p) {
   if (a === 'work') return work_(p);
   if (a === 'presence') return presence_(p, me);
   if (a === 'like') return like_(p, me);
+  if (a === 'kvLoad') return kvLoad_(me);
+  if (a === 'kvSet') return kvSet_(p, me);
+  if (a === 'kvShare') return kvShare_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
+}
+
+// ⭐ 배움섬 기록(별·쿠키·겨울 놀이·꾸미기·시상대 …): 아이 계정에 저장 — 어느 기기로 들어와도 이어져요
+// 내 것: 키 안에 내 아이디가 있는 것만(예 stars.magok01, winter.done.magok01.2026-12-08)
+// 반이 같이 보는 것: 아래 목록의 키에 한 사람당 한 칸(키@아이디) — 서로 덮어쓰지 않아요
+var KV_SHARED_ = /^(podium\.(race|treasure)\.\d{4}-\d{2}-\d{2}|winter\.(snowmen|fireworks|giftwall))$/;
+var KV_DATE_ = /\d{4}-\d{2}-\d{2}/;
+function kvKey_(k) { k = String(k || ''); if (!/^[A-Za-z0-9가-힣_.-]{1,90}$/.test(k)) throw new Error('기록 이름이 올바르지 않아요'); return k; }
+function kvVal_(v) { v = String(v == null ? '' : v); if (v.length > 8000) throw new Error('기록이 너무 커요'); try { JSON.parse(v); } catch (e) { throw new Error('기록이 올바르지 않아요'); } return v; }
+function kvOld_(k) { var m = KV_DATE_.exec(k); return !!m && m[0] !== today_(); }
+function kvMine_(k, id) { return k.split('.').indexOf(id) >= 0; }
+function kvLoad_(me) {
+  var all = props_().getProperties(), mine = {}, shared = {}, old = [];
+  Object.keys(all).forEach(function (pk) {
+    if (pk.indexOf('kv_') !== 0) return;
+    var k = pk.slice(3), at = k.lastIndexOf('@');
+    if (kvOld_(k)) { old.push(pk); return; }
+    if (at > 0) { var lk = k.slice(0, at); try { (shared[lk] = shared[lk] || []).push(JSON.parse(all[pk])); } catch (e) { /* 건너뛰어요 */ } }
+    else if (kvMine_(k, me.id)) mine[k] = all[pk];
+  });
+  old.slice(0, 50).forEach(function (pk) { props_().deleteProperty(pk); });   // 지난 날 기록은 조금씩 치워요
+  return { mine: mine, shared: shared, today: today_() };
+}
+function kvSet_(p, me) {
+  var k = kvKey_(p.key);
+  if (!kvMine_(k, me.id)) throw new Error('내 기록만 저장할 수 있어요');
+  if (kvOld_(k)) return { saved: false };
+  if (p.value == null) props_().deleteProperty('kv_' + k); else props_().setProperty('kv_' + k, kvVal_(p.value));
+  return { saved: true };
+}
+function kvShare_(p, me) {
+  var k = kvKey_(p.key);
+  if (!KV_SHARED_.test(k)) throw new Error('반 기록 이름이 올바르지 않아요');
+  if (kvOld_(k)) return { saved: false };
+  props_().setProperty('kv_' + k + '@' + me.id, kvVal_(p.value));
+  return { saved: true };
 }
 
 // 🏫 우리 반 이름: 선생님이 정해요(예: 마곡초 5학년 3반). 배움섬 로그인 화면·제목·시상대에 나와요

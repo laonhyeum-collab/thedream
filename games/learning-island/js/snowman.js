@@ -4,9 +4,11 @@ import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
 import { whoAmI, getStars, addStars } from './progress.js';
 import { backToPlaza, toast } from './hud.js';
 import { WEAR_COLORS, ROLL_TARGET, rollFit, fitSize, stackOk, saveSnowman, classSnowmen, markDone, PLAYS } from '../../entry-playground/js/winter.js';
+import { cloudReady } from './cloud.js';
 
 const $ = (s) => document.querySelector(s);
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
+await cloudReady(who);   // ☁ 계정의 별·기록을 먼저 받아요(어느 기기에서도 같게)
 const NS = 'http://www.w3.org/2000/svg';
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const BIG = 74;   // 큰 공 테두리 반지름(그림 단위)

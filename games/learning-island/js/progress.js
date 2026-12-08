@@ -1,10 +1,11 @@
 // 배움섬 기록 — 반별로 따로(저장 키 앞에 반 코드). 다른 반 기록은 절대 섞이지 않아요.
 // 지금은 이 기기에 저장(나중에 반 저장소·파이어베이스 rooms/{반코드}로 옮겨요).
 // ⭐ 별: 맞힌 문제 1개 = 1개, 완주 +2. 누적 순위는 보여 주지 않아요(그 판 등수만).
+import { put } from './cloud.js';
 const WORLD_CFG = 'entry-playground.config', WORLD_AUTH = 'entry-playground.auth';
 const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 function readJSON(k, d) { try { const v = JSON.parse(ls()?.getItem(k) || 'null'); return v ?? d; } catch { return d; } }
-function writeJSON(k, v) { try { ls()?.setItem(k, JSON.stringify(v)); } catch { /* 괜찮아요 */ } }
+function writeJSON(k, v) { const j = JSON.stringify(v); try { ls()?.setItem(k, j); } catch { /* 괜찮아요 */ } put(k, j); }   // ☁ 계정에도
 
 export const safe = (s) => String(s || '').replace(/[^A-Za-z0-9가-힣_-]/g, '').slice(0, 40);
 // 반 코드·아이디: 주소(?class=) → 게임 월드에서 들어온 값 → 기본값

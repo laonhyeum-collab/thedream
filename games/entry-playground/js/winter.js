@@ -1,6 +1,7 @@
 // ❄ 배움섬 겨울 시즌 — 눈 내리는 섬 (기획: 사무실 docs d-20261203-winter-season)
 // 계산만 모아 둔 곳(그림 없음 → 시험하기 쉽게). 그리는 건 winter3d.js, 화면 흐름은 app.js.
 // 12월~2월에 저절로 켜져요. 주소 ?season=winter 로 언제든 켜고, ?season=off 로 꺼요.
+import { put } from '../../learning-island/js/cloud.js';
 
 export function isWinter(date = new Date(), search = globalThis.location?.search || '') {
   const q = new URLSearchParams(search).get('season');
@@ -137,7 +138,7 @@ export const baseLook = (s) => String(s || '').replace(/w[a-p]{2}$/, '');
 // ---------- 기록(반별·아이별, 이 기기) — 배움섬 별과 같은 키 규칙 island.<반코드>.… ----------
 const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 function readJSON(k, d) { try { const v = JSON.parse(ls()?.getItem(k) || 'null'); return v ?? d; } catch { return d; } }
-function writeJSON(k, v) { try { ls()?.setItem(k, JSON.stringify(v)); } catch { /* 괜찮아요 */ } }
+function writeJSON(k, v) { const j = JSON.stringify(v); try { ls()?.setItem(k, j); } catch { /* 괜찮아요 */ } put(k, j); }   // ☁ 계정에도
 const safe = (s) => String(s || '').replace(/[^A-Za-z0-9가-힣_-]/g, '').slice(0, 40);
 export const wkey = (cls, ...parts) => ['island', safe(cls) || 'local', 'winter', ...parts].join('.');
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
