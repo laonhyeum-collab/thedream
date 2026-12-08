@@ -137,7 +137,38 @@ body.snowman { overflow: auto; touch-action: manipulation; background: linear-gr
 .wp-pop:focus-visible { outline: 3px solid #FFD34E; }
 .wp-row { display: flex; gap: 8px; justify-content: center; font-size: 22px; margin-top: 8px; }
 .wp-row span { background: #fff; border-radius: 14px; padding: 4px 12px; box-shadow: 0 4px 0 #d7e7f3; }
-@media (prefers-reduced-motion: reduce) { .wp-hide.warn { animation: none; } .wp-big.on { transform: none; } }
+/* 3단계 */
+.wp-menu { display: grid; gap: 14px; justify-items: center; padding: 30px 12px; }
+.wp-menu .btn { min-width: min(100%, 360px); font-size: 24px; padding: 16px 20px; }
+.wp-arrow { background: #fff; font-size: 40px !important; min-width: 84px !important; min-height: 76px; box-shadow: 0 5px 0 #d7e7f3; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wp-arrow:active { transform: translateY(3px); }
+.wp-bulb { animation: wpblink 1s ease-in-out infinite alternate; }
+.wp-bulb:nth-child(odd) { animation-delay: .5s; }
+@keyframes wpblink { from { opacity: .35; } to { opacity: 1; } }
+.wp-fw { display: grid; gap: 10px; justify-items: center; padding: 10px; background: #141B3A; border-radius: 20px; }
+.wp-grid { display: grid; gap: 3px; width: min(100%, 520px); touch-action: none; }
+.wp-cell { touch-action: none; aspect-ratio: 1; border: 0; border-radius: 50%; background: #2A3263; padding: 0; min-width: 0; cursor: pointer; }
+.wp-cell[aria-pressed="true"] { box-shadow: 0 0 10px currentColor; }
+.wp-cell:focus-visible, .wp-sw:focus-visible { outline: 3px solid #FFD34E; }
+.wp-pal { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.wp-sw { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #141B3A; cursor: pointer; }
+.wp-sw[aria-checked="true"] { border-color: #fff; transform: scale(1.12); }
+.wp-gift { display: grid; gap: 16px; padding: 12px; }
+.wp-gform { display: grid; gap: 10px; justify-items: center; background: #fff; border-radius: 20px; padding: 18px; box-shadow: 0 5px 0 #d7e7f3; }
+.wp-gform label { font-size: 22px; }
+.wp-gform input { width: min(100%, 460px); font: inherit; font-size: 20px; padding: 10px 14px; border: 3px solid #C9DDF2; border-radius: 14px; }
+.wp-box { font-size: 110px !important; background: none !important; box-shadow: none !important; border: 0; cursor: pointer; justify-self: center; animation: pop .5s ease-out 8 alternate; }
+.wp-box:disabled { animation: none; cursor: default; }
+.wp-wall { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.wp-wh { width: 100%; text-align: center; font-size: 20px; color: #2E5F96; }
+.wp-wn { text-align: center; color: #5b6b80; padding: 20px; }
+.wp-note { background: #FFF6D8; border-radius: 12px; padding: 8px 12px; max-width: 220px; overflow-wrap: anywhere; box-shadow: 0 3px 0 #ecdca6; }
+.wp-nt { font-size: 18px; }
+.wp-nn { font-size: 14px; color: #8A6A2A; text-align: right; }
+.wp-quiz { padding: 8px; }
+.wp-quiz .card { background: #F2F8FF; border-color: #CDE6FF; }
+.wp-quiz .qh { color: #2E6FB0; }
+@media (prefers-reduced-motion: reduce) { .wp-hide.warn { animation: none; } .wp-big.on { transform: none; } .wp-bulb, .wp-box { animation: none; } }
 /* ⛸ 겨울 스케이트장 */
 body.skate { background: #EAF4FF; touch-action: none; }
 body.skate canvas#c { touch-action: none; outline: none; }

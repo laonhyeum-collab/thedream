@@ -146,8 +146,24 @@ export function winterBuilding(p) {
     top.add(mesh(new THREE.ConeGeometry(0.55, 0.7, 16), mat(0xE5534B), { y: 0.35, rx: Math.PI }));
     top.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.18, 16), mat(0x4FA8E8), { y: 0.78 }));
     top.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 8), mat(0x6B4430), { y: 1.05 }));
+  } else if (p.kind === 'gifthouse') {   // 🎁 선물 집: 작은 집 + 눈 지붕 + 앞에 선물 상자
+    g.add(mesh(new THREE.BoxGeometry(2.4, 1.6, 2.0), mat(0xE5534B), { y: 0.8 }));
+    const roof = mesh(new THREE.ConeGeometry(1.95, 1.1, 4), white, { y: 2.15, ry: Math.PI / 4 }); roof.scale.set(1, 1, 0.85); g.add(roof);
+    g.add(mesh(new THREE.BoxGeometry(0.7, 1.0, 0.06), mat(0x7A4A2A), { y: 0.5, z: 1.02 }));
+    g.add(mesh(new THREE.BoxGeometry(0.12, 1.62, 2.04), mat(0x4FB477), { y: 0.8 }));
+    for (const [x, c, sz] of [[-0.75, 0x4FA8E8, 0.45], [0.8, 0xF5C531, 0.38], [0.15, 0xF27BA6, 0.3]]) {
+      g.add(mesh(new THREE.BoxGeometry(sz, sz, sz), mat(c), { x, y: sz / 2, z: 1.45 }));
+      g.add(mesh(new THREE.BoxGeometry(sz + 0.02, sz + 0.02, 0.07), mat(0xFFFFFF), { x, y: sz / 2, z: 1.45 }));
+    }
+  } else if (p.kind === 'quizgate') {   // ❓ 겨울 퀴즈: 얼음 아치 + 물음표 판
+    const ice = mat(0x9FD3F5, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.9 });
+    for (const x of [-1.1, 1.1]) g.add(mesh(new THREE.BoxGeometry(0.45, 2.2, 0.45), ice, { x, y: 1.1 }));
+    g.add(mesh(new THREE.BoxGeometry(2.8, 0.45, 0.55), ice, { y: 2.4 }));
+    g.add(mesh(new THREE.BoxGeometry(2.9, 0.14, 0.6), white, { y: 2.68, cast: false }));
+    g.add(mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 16, Math.PI * 1.4), mat(0x2E6FB0), { y: 3.35, rz: -0.6 }));
+    g.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(0x2E6FB0), { y: 2.9 }));
   }
-  const lb = label(p.name, p.css); lb.position.set(0, p.kind === 'cocoa' ? 4.9 : p.kind === 'rink' ? 1.6 : p.kind === 'campfire' || p.kind === 'topyard' ? 2.6 : p.kind === 'fort' ? 2.4 : 3.7, 0); g.add(lb);
+  const lb = label(p.name, p.css); lb.position.set(0, p.kind === 'cocoa' ? 4.9 : p.kind === 'rink' ? 1.6 : p.kind === 'campfire' || p.kind === 'topyard' ? 2.6 : p.kind === 'fort' ? 2.4 : p.kind === 'quizgate' ? 4.0 : 3.7, 0); g.add(lb);
   const doorZ = p.size + 1.2;
   const ring = mesh(new THREE.RingGeometry(0.75, 1.0, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: doorZ, cast: false });
   g.add(ring); g.userData.ring = ring;

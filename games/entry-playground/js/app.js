@@ -260,11 +260,14 @@ function paintSide() {
 
 // ---------- 게임관 안 ----------
 const hallEl = $('#hall');
+const WINTER_STAGE_APP = { id: 'island-festival', icon: '🎪', name: '축제 무대', path: 'games/learning-island/winter-play.html?play=stage' };
 async function openPlace(id, { list = false } = {}) {
   const p = placeById(id); if (!p) return;
   if (p.kind === 'entry' && !list && world && !state.village) { keys.clear(); target = null; if (await village.open()) return; }
   if (W.WINTER && p.id === 'cocoa') { drinkCocoa(); return; }
   if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
+  // ❄ 겨울 3단계: 축제 무대(선생님이 열면) = 댄스 파티 · 불꽃놀이 · 랜덤뽑기 경주장 고르기
+  if (W.WINTER && p.id === 'stage') { keys.clear(); target = null; openApp(WINTER_STAGE_APP); return; }
   if (PLACE_APPS[p.id]) { keys.clear(); target = null; openApp(PLACE_APPS[p.id]); return; }
   if (p.kind === 'admin') {
     if (confirm('선생님 공간은 작품을 올리고 고치는 곳이에요(선생님 열쇠가 필요해요). 선생님 화면으로 갈까요?')) location.href = './teacher.html';
@@ -514,7 +517,7 @@ async function closeLook(save) {
       catch (e) { $('#lookNickMsg').textContent = e.message; $('#lookNickMsg').hidden = false; $('#lookNick').focus(); return; }
       finally { $('#lookSave').disabled = false; }
     }
-    saveLook(me.id, draft); if (W.WINTER && wdraft) W.saveWear(winWho(), W.cleanWear(wdraft, getStars(winWho()))); setMe(me.id, nick); syncPresence(true);
+    saveLook(me.id, draft); if (W.WINTER && wdraft) W.saveWear(winWho(), W.cleanWear(wdraft, getStars(winWho()), W.loadGifts(winWho()))); setMe(me.id, nick); syncPresence(true);
     if (store.saveLook) store.saveLook(`${me.look.color}:${encodeLook(me.look)}`).catch((e) => notice('꾸민 모습을 내 계정에 저장하지 못했어요: ' + e.message));
   }
   $('#lookDlg').hidden = true; if (preview) preview.stop(); draft = null;
@@ -570,7 +573,7 @@ function paintWinter() {
   if (!$('#wDlg').hidden) paintWinDlg();
 }
 // 놀이 → 가는 곳
-const PLAY_PLACE = { snowman: 'snowman', skate: 'rink', cocoa: 'cocoa', sled: 'sled', snowball: 'snowball', marshmallow: 'fire', top: 'topyard' };
+const PLAY_PLACE = { snowman: 'snowman', skate: 'rink', cocoa: 'cocoa', sled: 'sled', snowball: 'snowball', marshmallow: 'fire', top: 'topyard', gift: 'gift', dance: 'stage', firework: 'stage', quiz: 'wquiz' };
 function teleport(id) {
   const p = placeById(id); if (!p) return;
   pos = { ...p.door }; target = null; pendingPlace = null; skateVel = { x: 0, z: 0 };
@@ -617,6 +620,7 @@ function mapSvg() {
     const n = document.createElementNS(NS, 'text'); n.setAttribute('font-size', 2.5); n.setAttribute('class', 'wlbl'); n.textContent = p.short;
     const rr = Math.hypot(p.x, p.z);
     if (p.kind === 'spot' || rr < 14) { n.setAttribute('y', 4.6); n.setAttribute('text-anchor', 'middle'); }
+    else if (p.kind === 'gifthouse' || p.kind === 'quizgate') { n.setAttribute('y', -3.9); n.setAttribute('text-anchor', 'middle'); }   // 입구 다리 양쪽: 이름은 위(바깥 건물 이름과 겹치지 않게)
     else {
       const ux = p.x / rr, uz = p.z / rr;
       n.setAttribute('x', (ux * 5).toFixed(1)); n.setAttribute('y', (uz * 5 + 0.75).toFixed(1));
@@ -632,13 +636,13 @@ function mapSvg() {
 }
 // 꾸미기 창: 겨울 꾸미기(별로 열기) + 색 8가지
 function paintWinterLook(box) {
-  const stars = getStars(winWho());
+  const stars = getStars(winWho()), gifts = W.loadGifts(winWho());
   const row = document.createElement('div'); row.className = 'look-row';
   const h = document.createElement('p'); h.className = 'look-h'; h.textContent = `❄ 겨울 꾸미기 (내 별 ⭐ ${stars})`; row.append(h);
   for (const w of W.WEAR) {
-    const open = W.wearOpen(w, stars), on = !!wdraft[w.k];
+    const open = W.wearOpen(w, stars, gifts), on = !!wdraft[w.k];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (open ? '' : ' locked');
-    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', open ? `${w.ko} ${on ? '벗기' : '입기'}` : `${w.ko}: 별 ${w.need}개 모으면 열려요`);
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', open ? `${w.ko} ${on ? '벗기' : '입기'}` : `${w.ko}: 별 ${w.need}개 모으거나 선물 집에서 받으면 열려요`);
     b.textContent = open ? `${w.icon} ${w.ko}` : `🔒 ${w.ko} ⭐${w.need}`;
     b.disabled = !open; b.onclick = () => { wdraft[w.k] = !wdraft[w.k]; paintLook(); };
     row.append(b);
