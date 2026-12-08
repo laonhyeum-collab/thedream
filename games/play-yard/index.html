@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 이 앱은 자기 파일 말고는 아무 곳에도 연결하지 않아요. 기록은 이 기기에만 저장해요. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>배움 놀이터</title>
+<meta name="description" content="수학·코딩 놀이 게임 — 숫자 버블팡 · 로봇 길 찾기 (1~2 · 3~4 · 5~6학년)">
+<meta name="theme-color" content="#7EC8F2">
+<link rel="stylesheet" href="style.css?v=1208a">
+</head>
+<body>
+<header class="head">
+  <button type="button" class="btn ghost" id="back" hidden>⬅️ <span id="backText">처음으로</span></button>
+  <h1 id="title">🎡 배움 놀이터</h1>
+  <button type="button" class="btn ghost" id="sound" aria-pressed="true">🔊</button>
+</header>
+
+<!-- 처음: 학년 고르기 + 게임 고르기 -->
+<main id="home" class="screen">
+  <section class="band-pick" aria-labelledby="bandH">
+    <h2 id="bandH">몇 학년이에요?</h2>
+    <div class="bands" id="bands" role="radiogroup" aria-labelledby="bandH"></div>
+  </section>
+  <div class="cards" id="cards"></div>
+</main>
+
+<!-- 🫧 숫자 버블팡 -->
+<main id="bubble" class="screen" hidden>
+  <div class="bar"><span class="pill" id="bNo">1 / 10</span><span class="pill" id="bBand"></span><span class="pill" id="bMiss">❌ 0</span></div>
+  <div class="question" id="bQ" aria-live="polite"></div>
+  <p class="hint">정답이 적힌 방울을 눌러 터뜨려요</p>
+  <div class="sea" id="sea"></div>
+</main>
+
+<!-- 🤖 로봇 길 찾기: 판 고르기 -->
+<main id="stages" class="screen" hidden>
+  <h2 class="sub" id="stTitle"></h2>
+  <div class="stage-grid" id="stageGrid"></div>
+  <p class="hint" id="stHint"></p>
+</main>
+
+<!-- 🤖 로봇 길 찾기: 한 판 -->
+<main id="robot" class="screen" hidden>
+  <div class="bar"><span class="pill" id="rStage"></span><span class="pill" id="rBest"></span></div>
+  <div class="robot-wrap">
+    <div class="board" id="board" aria-label="지도"></div>
+    <div class="code">
+      <p class="label">명령 블록 <small>(눌러서 넣어요)</small></p>
+      <div class="palette" id="palette"></div>
+      <p class="label">내 명령 <small id="cmdCount">0개</small></p>
+      <ol class="program" id="program" aria-label="내 명령 줄"></ol>
+      <div class="row">
+        <button type="button" class="btn ghost" id="undo">↩️ 하나 빼기</button>
+        <button type="button" class="btn ghost" id="clear">🧽 모두 지우기</button>
+      </div>
+      <button type="button" class="btn go big" id="runBtn">▶ 실행!</button>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+  </div>
+</main>
+
+<!-- 끝 -->
+<div class="done" id="done" hidden>
+  <div class="panel">
+    <h2 id="dTitle"></h2>
+    <p class="stars" id="dStars"></p>
+    <p id="dText"></p>
+    <div class="row">
+      <button type="button" class="btn go" id="dNext"></button>
+      <button type="button" class="btn ghost" id="dAgain">🔁 다시 하기</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/app.js?v=1208a"></script>
+</body>
+</html>
