@@ -7,9 +7,11 @@ import { backToPlaza, toast } from './hud.js';
 import * as W from '../../entry-playground/js/winter.js';
 import { loadBank, pickRound } from './bank.js';
 import { showCard } from './card.js';
+import { cloudReady } from './cloud.js';
 
 const $ = (s) => document.querySelector(s);
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
+await cloudReady(who);   // ☁ 계정의 별·기록을 먼저 받아요(어느 기기에서도 같게)
 const NS = 'http://www.w3.org/2000/svg';
 const field = $('#field'), ctrl = $('#ctrl');
 const say = (t) => { $('#say').textContent = t; };

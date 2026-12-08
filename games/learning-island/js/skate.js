@@ -4,10 +4,12 @@ import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
 import { whoAmI, getStars, addStars } from './progress.js';
 import { hud, toast, backToPlaza } from './hud.js';
 import { WEAR_COLORS, markDone, PLAYS, loadWear } from '../../entry-playground/js/winter.js';
+import { put, cloudReady } from './cloud.js';
 import { RINK, TIME_MS, GOAL, glide, spawnSpot, collect, hitPenguin, inside, bestKey } from './skate-logic.js';
 
 const $ = (s) => document.querySelector(s);
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
+await cloudReady(who);   // ☁ 계정의 별·기록을 먼저 받아요(어느 기기에서도 같게)
 const wear = loadWear(who);
 const scarf = '#' + WEAR_COLORS[wear.color || 0].hex.toString(16).padStart(6, '0');
 const H = hud({ gate: '스케이트장', icon: '⛸️', color: '#2E8FD0' });
@@ -221,7 +223,7 @@ function reachGoal() {
 }
 function end() {
   running = false; done = true; keys.clear(); pointer = null;
-  let best = 0; try { best = Number(localStorage.getItem(bestKey(who))) || 0; if (score > best) localStorage.setItem(bestKey(who), String(score)); } catch { /* 괜찮아요 */ }
+  let best = 0; try { best = Number(localStorage.getItem(bestKey(who))) || 0; if (score > best) { localStorage.setItem(bestKey(who), String(score)); put(bestKey(who), String(score)); } } catch { /* 괜찮아요 */ }
   const box = $('#result'); box.replaceChildren();
   const p = document.createElement('div'); p.className = 'panel';
   const h = document.createElement('h1'); h.textContent = score >= GOAL ? '⛸️ 멋진 스케이트!' : '⛸️ 끝!';

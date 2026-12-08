@@ -6,6 +6,7 @@ import { whoAmI, getPodium, getStars, addStars, cookieCount, crackCookie, dailyC
 import { backToPlaza } from './hud.js';
 import { GATES, pickShow, boardLines, top3 } from './plaza-logic.js';
 import { WINTER } from '../../entry-playground/js/winter.js';
+import { cloudReady } from './cloud.js';
 // 겨울(12~2월)에는 ‘눈송이 쿠키’
 const CK = WINTER ? { icon: '❄️', name: '눈송이 쿠키' } : { icon: '🥠', name: '포춘쿠키' };
 const ckTab = document.querySelector('[data-show="cookie"]'); if (ckTab) ckTab.textContent = `${CK.icon} ${CK.name} 가게`;
@@ -13,6 +14,7 @@ const ckTab = document.querySelector('[data-show="cookie"]'); if (ckTab) ckTab.t
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const who = whoAmI(location.search, CLASS_CONFIG.classCode);
+await cloudReady(who);   // ☁ 계정의 별·기록을 먼저 받아요(어느 기기에서도 같게)
 const view = $('#view');
 let bank = [], bankLoaded = false;
 let show = pickShow(location.search);

@@ -225,3 +225,21 @@ test('여러 반: 반 추가 · 반마다 계정·작품·👍·별명·꾸미�
   assert.deepEqual(list.map((c) => [c.code, c.accounts, c.works]), [['c1', 3, 1], ['class-2', 2, 1]]);
   assert.equal(call({ action: 'classes', teacherKey: 'no' }).ok, false);
 });
+
+test('⭐ 배움섬 기록은 아이 계정에: 내 것만 쓰고, 반 기록은 한 사람 한 칸', () => {
+  const { call, kid } = load();
+  const a = kid('01'), b = kid('02');
+  assert.ok(call({ ...a, action: 'kvSet', key: 'stars.01', value: '7' }).ok);
+  assert.equal(call({ ...a, action: 'kvSet', key: 'stars.02', value: '99' }).ok, false, '친구 별은 못 고쳐요');
+  assert.equal(call({ ...a, action: 'kvSet', key: 'stars.01', value: 'x{' }).ok, false, 'JSON 만');
+  assert.ok(call({ ...a, action: 'kvSet', key: 'winter.done.01.2026-11-29', value: '["cocoa"]' }).ok);
+  assert.equal(call({ ...a, action: 'kvSet', key: 'winter.done.01.2026-11-28', value: '[]' }).saved, false, '지난 날은 안 받아요');
+  assert.ok(call({ ...a, action: 'kvShare', key: 'podium.race.2026-11-29', value: JSON.stringify({ id: '01', right: 8, total: 10, ms: 9000 }) }).ok);
+  assert.ok(call({ ...b, action: 'kvShare', key: 'podium.race.2026-11-29', value: JSON.stringify({ id: '02', right: 9, total: 10, ms: 9500 }) }).ok);
+  assert.equal(call({ ...a, action: 'kvShare', key: 'stars.01', value: '1' }).ok, false, '반 기록 이름만');
+  const la = call({ ...a, action: 'kvLoad' });
+  assert.deepEqual(la.mine, { 'stars.01': '7', 'winter.done.01.2026-11-29': '["cocoa"]' });
+  assert.equal(la.shared['podium.race.2026-11-29'].length, 2);
+  assert.deepEqual(call({ ...b, action: 'kvLoad' }).mine, {}, '친구 기록은 안 보여요');
+  assert.equal(call({ action: 'kvLoad', loginId: '01', token: 'bad' }).ok, false, '로그인해야 해요');
+});

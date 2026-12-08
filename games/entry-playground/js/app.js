@@ -11,6 +11,7 @@ import * as W from './winter.js';
 import { toVNet, fromVNet, isVNet, encodeChat, decodeChat } from './village.js';
 import { initVillage } from './village-ui.js';
 import { getStars, addStars } from '../../learning-island/js/progress.js';
+import { cloudReady, cloudReset } from '../../learning-island/js/cloud.js';
 
 const $ = (s) => document.querySelector(s);
 const cfg = loadConfig();
@@ -185,13 +186,13 @@ async function initLobby() {
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
-    try { const r = await store.me(); useServerLook(auth.loginId, r); setMe(auth.loginId, r && r.nick); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
+    try { const r = await store.me(); useServerLook(auth.loginId, r); setMe(auth.loginId, r && r.nick); await cloudReady(winWho()); setMe(auth.loginId, r && r.nick); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
     catch { logout(); return; }
   }
   showLogin();
 }
 function logout(msg) {
-  auth = null; saveAuth(null); if (store.setAuth) store.setAuth(null);
+  auth = null; saveAuth(null); cloudReset(); if (store.setAuth) store.setAuth(null);
   lobbyGone = false; $('#lobby').hidden = false; closeRoom(); closePlace(); if (state.village) village.close();
   showLogin(msg);
 }
@@ -205,7 +206,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
     auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth);
     let nick = '';
     try { const m = await store.me(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 처음 모습으로 */ }
-    setMe(r.loginId, nick);
+    setMe(r.loginId, nick); await cloudReady(winWho()); setMe(r.loginId, nick);   // ☁ 별·겨울 기록은 계정에서
     $('#loginPin').value = '';
     enterWorld();
   } catch (err) { lobbyMsg(err.message, true); }
