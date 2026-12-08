@@ -1,4 +1,4 @@
-/* 배움 놀이터 — 색: 하늘 #7EC8F2 · 잔디 #8ED081 · 크림 #FFF6E6 · 별 #FFD34E · 코랄 #FF7A6B */
+/* 생각놀이터 — 색: 하늘 #7EC8F2 · 잔디 #8ED081 · 크림 #FFF6E6 · 별 #FFD34E · 코랄 #FF7A6B */
 [hidden] { display: none !important; }
 :root { --sky: #7EC8F2; --grass: #8ED081; --cream: #FFF6E6; --star: #FFD34E; --coral: #FF7A6B; --ink: #2E3A59; color-scheme: light; }
 * { box-sizing: border-box; }

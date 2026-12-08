@@ -79,7 +79,7 @@ jobs:
         working-directory: games/random-race
         run: npm test
 
-      - name: 배움 놀이터 테스트
+      - name: 생각놀이터 테스트
         working-directory: games/play-yard
         run: npm test
 

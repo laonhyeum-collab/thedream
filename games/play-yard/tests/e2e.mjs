@@ -1,4 +1,4 @@
-// 배움 놀이터 브라우저 시험: node games/play-yard/tests/e2e.mjs  (SHOT=폴더 로 화면 사진)
+// 생각놀이터 브라우저 시험: node games/play-yard/tests/e2e.mjs  (SHOT=폴더 로 화면 사진)
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);

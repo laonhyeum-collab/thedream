@@ -1,4 +1,4 @@
-// 배움 놀이터 — 숫자 버블팡(수학) · 로봇 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+// 생각놀이터 — 숫자 버블팡(수학) · 로봇 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
 import { BANDS, bubbleQ, bubbleStars, ROBOT_STAGES, parseMap, run, shortest, robotStars } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
@@ -53,7 +53,7 @@ const GAMES = [
   { id: 'robot', area: '코딩', icon: '🤖', name: '로봇 길 찾기', desc: '명령 블록으로 로봇을 깃발까지!', color: '#4F7BE8', open: () => openStages() },
 ];
 function goHome() {
-  show('home', '🎡 배움 놀이터');
+  show('home', '🎡 생각놀이터');
   const bands = $('#bands'); bands.replaceChildren();
   for (const b of BANDS) {
     const x = bt(b.name, 'band' + (st.band === b.id ? ' on' : '')); x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', String(st.band === b.id));
