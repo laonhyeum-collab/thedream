@@ -1,7 +1,7 @@
 // ❄ 배움섬 겨울 시즌 3D — 눈 내리는 섬(눈·낮밤·오로라·장식 불빛), 겨울 꾸미기, 눈사람·코코아 가게·스케이트장, 별 조각
 // 도형으로만 그려요(그림 파일 없음). 계산은 winter.js
 import * as THREE from '../vendor/three/three.module.min.js';
-import { WEAR_COLORS, STAR_SPOTS, nightAmount } from './winter.js';
+import { WEAR_COLORS, STAR_SPOTS, nightAmount, XMAS } from './winter.js';
 
 const FONT = 'Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.02, ...o });
@@ -226,7 +226,7 @@ export function setupWinter(scene, { hemi, sun, plazaR = 13 } = {}) {
   // 움직임 줄이기를 켠 기기에서는 눈이 내리지 않아요
   const still = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; snow.visible = !still;
   // 장식 불빛: 광장 둘레 전구 줄
-  const bulbs = [], bulbCols = [0xFF6B6B, 0xFFD34E, 0x6BE3A2, 0x7FB8FF, 0xF7A8E0];
+  const bulbs = [], bulbCols = XMAS ? [0xE5534B, 0xFFD34E, 0x3FBF6F, 0xFFFFFF, 0xF08A24] : [0xFF6B6B, 0xFFD34E, 0x6BE3A2, 0x7FB8FF, 0xF7A8E0];
   for (let i = 0; i < 64; i++) {
     const a = (i / 64) * Math.PI * 2, r = plazaR + 0.7, sag = Math.abs(Math.sin(i * Math.PI / 6.4)) * 0.35;
     const b = mesh(new THREE.SphereGeometry(0.11, 8, 6), glow(bulbCols[i % 5], 0.2), { x: Math.sin(a) * r, y: 2.6 - sag, z: -Math.cos(a) * r, cast: false });

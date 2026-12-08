@@ -15,6 +15,7 @@ import { cloudReady, cloudReset } from '../../learning-island/js/cloud.js';
 
 const $ = (s) => document.querySelector(s);
 const cfg = loadConfig();
+if (W.XMAS) document.body.classList.add('xmas');   // 🎄 12월 1~25일: 빨강·초록 화면
 const store = withExamples(openStore(cfg));
 const shirtOf = (c) => (COLORS[c] || COLORS.orange).hex;
 
@@ -48,21 +49,33 @@ const village = initVillage({
 });
 function leaveVillage() { village.close(); map.focus(); syncPresence(true); }
 let pos = { ...SPAWN }, target = null, pendingPlace = null, myHeading = Math.PI, myEmo = null;
-// 💬 광장 고르는 말(글자 입력 없음): 마을과 같은 방식으로 머리 위 말풍선
+// 💬 어디서든 고르는 말(글자 입력 없음): 광장에서는 머리 위 말풍선, 어디서나 오른쪽 아래 말 목록
 const SAY_MS = 7000;
 let myChat = null, chatSeq = 0, lastSay = 0;
 const plazaChat = () => (myChat && myChat.until > Date.now() ? myChat : null);
 function setTalk(on) { $('#pPanel').hidden = !on; $('#pTalk').setAttribute('aria-expanded', String(on)); }
+function chatLog(nick, text, mine = false) {
+  const li = document.createElement('li'); if (mine) li.className = 'me';
+  const b = document.createElement('b'); b.textContent = nick; li.append(b, text);
+  const log = $('#gLog'); log.append(li);
+  while (log.children.length > 3) log.firstChild.remove();
+  setTimeout(() => li.remove(), SAY_MS);
+}
 PLAZA_PHR.forEach((i) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = PHRASES[i];
   b.onclick = () => {
     const now = Date.now(); if (now - lastSay < 1500) return;
     lastSay = now; chatSeq = (chatSeq + 1) % 26; myChat = { i, s: chatSeq, until: now + SAY_MS };
-    setTalk(false); syncPresence(true); map.focus();
+    chatLog('나', PHRASES[i], true); setTalk(false); syncPresence(true);
+    if (!state.place && !state.room) map.focus();
   };
   $('#pPhr').append(b);
 });
 $('#pTalk').onclick = () => setTalk($('#pPanel').hidden);
+function paintChat() {
+  const show = lobbyGone && (!state.village || !!state.room);
+  if ($('#gChat').hidden === show) { $('#gChat').hidden = !show; if (!show) setTalk(false); }
+}
 const keys = new Set();
 const LIKED_KEY = 'entry-playground.liked';
 const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKED_KEY) || '[]'); } catch { return []; } })());
@@ -98,6 +111,7 @@ function walkTo(p) { target = { x: p.x, z: p.z }; pendingPlace = null; }
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  paintChat();
   if (state.village) { village.frame(now / 1000, dt); requestAnimationFrame(frame); return; }
   let moving = false;
   if (!state.room && !state.place && lobbyGone && $('#wDlg').hidden) {
@@ -459,7 +473,7 @@ async function syncPresence(force = false) {
   busy = true;
   try {
     const net = state.village ? toVNet(village.pos) : toNet(pos);
-    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: encodeChat(me.color, state.village ? village.chat : plazaChat()), x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
+    const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: encodeChat(me.color, (state.village && village.chat) || plazaChat()), x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     const seen = new Set();
     for (const o of r.others || []) {
@@ -476,7 +490,7 @@ async function syncPresence(force = false) {
       if (cur) { if (cur.inV !== inV) Object.assign(cur, { x: p.x, z: p.z }); Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, inV, place: inV ? 'entry' : '' }); }
       else state.others.set(o.sid, { sid: o.sid, nick: o.nick, color, look, x: p.x, z: p.z, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, heading: 0, inV, place: inV ? 'entry' : '', chatK });
       const oo = state.others.get(o.sid);
-      if (chatK && oo.chatK !== chatK) { if (inV) village.heard(oo, dc.chat.i); else oo.say = { text: PHRASES[dc.chat.i], until: Date.now() + SAY_MS }; }
+      if (chatK && oo.chatK !== chatK) { if (inV) village.heard(oo, dc.chat.i); else oo.say = { text: PHRASES[dc.chat.i], until: Date.now() + SAY_MS }; chatLog(o.nick, PHRASES[dc.chat.i]); }
       oo.chatK = chatK;
     }
     for (const k of [...state.others.keys()]) if (!seen.has(k)) state.others.delete(k);
