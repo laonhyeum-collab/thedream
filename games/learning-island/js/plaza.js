@@ -27,7 +27,9 @@ function paintBoard() {
   const b = boardLines(bank);
   view.append(el('h2', '', '📋 오늘의 수업'));
   view.append(list('오늘 배우는 것', b.topics, bankLoaded ? `📭 ${NO_QUESTIONS}` : '문제를 불러오는 중이에요…'));
-  view.append(list('열린 게이트', b.open, ''));
+  // 이 반 과목 문제가 없으면 레이스·탐험도 못 해요 → 열린 게이트 없음
+  const none = bankLoaded && !b.topics.length;
+  view.append(list('열린 게이트', none ? [] : b.open, '🔒 오늘은 문제가 없어서 게이트가 쉬어요'));
   view.append(list('곧 열려요', b.soon, ''));
 }
 function paintPodium() {
