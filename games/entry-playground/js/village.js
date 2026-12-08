@@ -69,7 +69,12 @@ export const fromVNet = (o) => ({ x: (Number(o.x) - 800 - V_OFF) / 10, z: (Numbe
 export const PHRASES = [
   '안녕! 👋', '이 게임 재미있어! 😆', '같이 하자!', '몇 점 나왔어?', '나 이겼다! 🏆', '너무 어려워 😵',
   '이거 해 봐!', '대단하다! 👏', '메리 크리스마스! 🎄', '고마워! 💖', '여기로 와!', '한 번 더 할래!',
+  // 12~: 광장 말
+  '같이 놀자!', '어디 가?', '나 따라와!', '꾸미기 예쁘다! ✨', '오늘 문제 풀었어?', '잘 가! 👋',
 ];
+export const VILLAGE_PHR = PHRASES.slice(0, 12).map((_, i) => i);
+// 광장에서 고를 수 있는 말(번호)
+export const PLAZA_PHR = [0, 12, 13, 14, 10, 15, 16, 7, 9, 8, 17];
 const L = 'abcdefghijklmnopqrstuvwxyz';
 export function encodeChat(color, chat) {
   if (!chat || !(chat.i >= 0 && chat.i < PHRASES.length)) return color;

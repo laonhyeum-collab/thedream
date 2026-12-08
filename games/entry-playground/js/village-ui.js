@@ -1,5 +1,5 @@
 // 🎄 크리스마스 엔트리 마을 화면: 걷기·부스 열기·고르는 말
-import { boothSpots, makeStepper, V_SPAWN, PHRASES } from './village.js';
+import { boothSpots, makeStepper, V_SPAWN, PHRASES, VILLAGE_PHR } from './village.js';
 import { EMOTES, heading as headingOf, boothCounts } from './world.js';
 
 const $ = (s) => document.querySelector(s);
@@ -70,7 +70,7 @@ export function initVillage(d) {
     log('나', PHRASES[i], 'me'); setPanel(false); d.sync(); canvas.focus();
   }
   function setPanel(on) { $('#vPanel').hidden = !on; $('#vTalk').setAttribute('aria-expanded', String(on)); }
-  PHRASES.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => say(i); $('#vPhr').append(b); });
+  VILLAGE_PHR.forEach((i) => { const t = PHRASES[i]; const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => say(i); $('#vPhr').append(b); });
   for (const [k, e] of Object.entries(EMOTES)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', `${e} 보내기`); b.onclick = () => { d.emote(k); setPanel(false); canvas.focus(); }; $('#vEmo').append(b); }
   $('#vTalk').onclick = () => setPanel($('#vPanel').hidden);
   $('#vExit').onclick = () => d.leave();

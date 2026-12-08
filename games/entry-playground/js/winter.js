@@ -11,6 +11,16 @@ export function isWinter(date = new Date(), search = globalThis.location?.search
   return m === 12 || m === 1 || m === 2;
 }
 export const WINTER = isWinter();
+// 🎄 크리스마스 꾸미기: 12월 1일~25일(겨울 안에서). 주소 ?xmas=1 로 켜고 ?xmas=0 으로 꺼요
+export function isXmas(date = new Date(), search = globalThis.location?.search || '') {
+  const q = new URLSearchParams(search).get('xmas');
+  if (q === '1') return true;
+  if (q === '0') return false;
+  return isWinter(date, search) && date.getMonth() === 11 && date.getDate() <= 25;
+}
+export const XMAS = isXmas();
+// 꾸미기 방식: deco(눈길 + 장식 더, 기본) | carpet(빨강·초록 길, 주소 ?xstyle=carpet)
+export const XSTYLE = new URLSearchParams(globalThis.location?.search || '').get('xstyle') === 'carpet' ? 'carpet' : 'deco';
 
 // 겨울 놀이 12가지(기획 순서 그대로). stage = 만드는 단계(1단계만 지금 열려요)
 export const PLAYS = [

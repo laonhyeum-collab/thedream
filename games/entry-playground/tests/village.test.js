@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boothSpots, makeStepper, V_SPAWN, toVNet, fromVNet, isVNet, encodeChat, decodeChat, PHRASES } from '../js/village.js';
+import { boothSpots, makeStepper, V_SPAWN, toVNet, fromVNet, isVNet, encodeChat, decodeChat, PHRASES, PLAZA_PHR, VILLAGE_PHR } from '../js/village.js';
 import { COLORS } from '../js/animals.js';
 import { toNet } from '../js/world.js';
 
@@ -35,4 +35,13 @@ test('고르는 말은 색 값에 숨겨서 보내요(소문자 12자 안)', () 
   assert.deepEqual(decodeChat('sky', COLORS), { color: 'sky', chat: null });
   assert.equal(encodeChat('red', null), 'red');
   assert.deepEqual(decodeChat('zzzqab', COLORS).chat, null);
+});
+
+test('광장 고르는 말: 번호가 모두 있고 마을 말과 함께 보내져요', () => {
+  assert.ok(PHRASES.length <= 26);
+  assert.equal(VILLAGE_PHR.length, 12);
+  for (const i of PLAZA_PHR) {
+    assert.ok(PHRASES[i]);
+    assert.deepEqual(decodeChat(encodeChat('orange', { i, s: 3 }), COLORS).chat, { i, s: 3 });
+  }
 });
