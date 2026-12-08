@@ -79,7 +79,7 @@ function emojiSprite(emoji) {
 // look: { hair, style, skin, hat } (js/look.js). 없으면 seed 로 아무렇게나(NPC)
 export function makeKid(shirtHex, seed = 1, look = null) {
   const w = look && look.w;   // ❄ 겨울 꾸미기(털모자를 쓰면 원래 모자는 벗어요)
-  const k = makeExplorer(shirtHex, seed, w && w.beanie ? { ...look, hat: -1 } : look);
+  const k = makeExplorer(shirtHex, seed, w && w.beanie ? { ...look, hat: -1, beanie: true } : look);
   if (w) dressWinter(k, w);
   const r = rand(seed * 31 + 7);
   Object.assign(k.userData, { t: r() * 10, headY: k.userData.head.position.y, armZ: Math.abs(k.userData.armL.rotation.z) });
