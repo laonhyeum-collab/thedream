@@ -57,10 +57,13 @@ export function makeExplorer(colorHex, seed = 1, look = null) {
   head.add(M(new THREE.SphereGeometry(0.66, 32, 24), skinM, { s: [1.05, 0.95, 1] }));
   // 머리카락: 뒤통수 + 앞머리
   head.add(M(new THREE.SphereGeometry(0.69, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), hairM, { y: 0.02, rx: -0.5, s: [1.05, 0.95, 1] }));
-  for (const [x, rz] of [[-0.32, 0.5], [0, 0], [0.32, -0.5]]) head.add(M(new THREE.SphereGeometry(0.2, 14, 10), hairM, { x, y: 0.34, z: 0.46, rz, s: [1.3, 0.7, 0.6] }));
+  // 뒷머리: 뒤통수 아래(목덜미)까지 덮어요
+  head.add(M(new THREE.SphereGeometry(0.69, 32, 16, Math.PI, Math.PI, 0.3 * Math.PI, 0.42 * Math.PI), hairM, { s: [1.05, 0.95, 1] }));
+  // 앞머리: 털모자를 쓰면 모자 안으로 들어가요(밖으로 삐져나오면 눈썹처럼 보여요)
+  if (!lk.beanie) for (const [x, rz] of [[-0.32, 0.5], [0, 0], [0.32, -0.5]]) head.add(M(new THREE.SphereGeometry(0.2, 14, 10), hairM, { x, y: 0.34, z: 0.46, rz, s: [1.3, 0.7, 0.6] }));
   if (lk.style === 1) for (const x of [-0.66, 0.66]) head.add(M(new THREE.SphereGeometry(0.2, 14, 10), hairM, { x, y: -0.1, z: -0.1 }));
   if (lk.style === 2) head.add(M(new THREE.CapsuleGeometry(0.52, 0.4, 6, 16), hairM, { y: -0.38, z: -0.22, s: [1.15, 1, 0.6] }));
-  if (lk.style === 3) for (const [x, rz] of [[-0.3, 0.6], [0, 0], [0.3, -0.6]]) head.add(M(new THREE.ConeGeometry(0.14, 0.34, 8), hairM, { x, y: 0.66, z: -0.05, rz }));
+  if (lk.style === 3 && !lk.beanie) for (const [x, rz] of [[-0.3, 0.6], [0, 0], [0.3, -0.6]]) head.add(M(new THREE.ConeGeometry(0.14, 0.34, 8), hairM, { x, y: 0.66, z: -0.05, rz }));
   // 눈: 세로 타원 + 반짝이 두 점
   for (const x of [-0.24, 0.24]) {
     head.add(M(new THREE.SphereGeometry(0.11, 16, 12), ink, { x, y: -0.02, z: 0.6, s: [0.85, 1.2, 0.5], cast: false }));
