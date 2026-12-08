@@ -367,18 +367,24 @@ export function createWorld(canvas, { onPick } = {}) {
   // 섬
   scene.add(mesh(new THREE.CylinderGeometry(ISLAND_R + 1, ISLAND_R + 0.5, 1.4, 64), mat(WINTER ? 0xF2F7FD : 0x9BD67E), { y: -0.7, recv: true, cast: false }));
   scene.add(mesh(new THREE.ConeGeometry(ISLAND_R + 0.5, 16, 40), mat(0xCDB89C, { flatShading: true }), { y: -9.4, rx: Math.PI, cast: false }));
-  scene.add(mesh(new THREE.TorusGeometry(ISLAND_R + 0.6, 0.35, 8, 80), mat(0xFFFFFF), { y: 0.05, rx: Math.PI / 2, cast: false }));
+  if (XMAS) {   // 🍬 섬 테두리: 빨강·흰 사탕 줄무늬
+    const red = mat(0xD9382E), white = mat(0xFFFFFF);
+    for (let i = 0; i < 48; i++) { const m = mesh(new THREE.TorusGeometry(ISLAND_R + 0.6, 0.38, 8, 4, (Math.PI * 2) / 48), i % 2 ? white : red, { y: 0.05, rx: Math.PI / 2, cast: false }); m.rotation.z = (i / 48) * Math.PI * 2; scene.add(m); }
+  } else scene.add(mesh(new THREE.TorusGeometry(ISLAND_R + 0.6, 0.35, 8, 80), mat(0xFFFFFF), { y: 0.05, rx: Math.PI / 2, cast: false }));
   // 광장 바닥
   const floor = (r0, r1, color, y, o = {}) => scene.add(mesh(new THREE.RingGeometry(r0, r1, 72), mat(color, { roughness: 0.4, ...o }), { rx: -Math.PI / 2, y, cast: false, recv: true }));
   if (XMAS) { floor(0, PLAZA_R, 0xFFFBF3, 0.02); floor(PLAZA_R - 0.9, PLAZA_R, 0xFFD34E, 0.03); floor(8.6, 9.4, 0xD9382E, 0.03); floor(3.6, 4.4, 0x2E8B57, 0.03, { emissive: 0x2E8B57, emissiveIntensity: 0.25 }); }
   else { floor(0, PLAZA_R, 0xF4F0FF, 0.02); floor(PLAZA_R - 0.9, PLAZA_R, 0xFFE59A, 0.03); floor(8.6, 9.4, 0xC9B6F7, 0.03); floor(3.6, 4.4, 0xB7C6FF, 0.03, { emissive: 0x9FB2FF, emissiveIntensity: 0.4 }); }
   // 광장 → 건물 길, 입구 다리
   const pathM = mat(XMAS ? 0xF6EEE2 : 0xEEE8FB, { roughness: 0.5 });
+  // 🎄 크리스마스: 길을 빨강·초록 카펫으로 번갈아
+  const carpet = XMAS ? [mat(0xC8392B, { roughness: 0.85 }), mat(0x2E8B57, { roughness: 0.85 })] : null;
+  let pathI = 0;
   for (const p of PLACES) {
     const a = Math.atan2(p.x, -p.z), len = Math.hypot(p.door.x, p.door.z) - PLAZA_R + 2.4, mid = PLAZA_R - 1 + len / 2;
-    scene.add(mesh(new THREE.BoxGeometry(p.kind === 'gallery' ? 4.4 : 3.2, 0.06, len), pathM, { x: Math.sin(a) * mid, y: 0.03, z: -Math.cos(a) * mid, ry: -a, cast: false, recv: true }));
+    scene.add(mesh(new THREE.BoxGeometry(p.kind === 'gallery' ? 4.4 : 3.2, 0.06, len), carpet ? carpet[pathI++ % 2] : pathM, { x: Math.sin(a) * mid, y: 0.03, z: -Math.cos(a) * mid, ry: -a, cast: false, recv: true }));
   }
-  scene.add(mesh(new THREE.BoxGeometry(ENTRY_PATH.halfW * 2, 0.06, ENTRY_PATH.z1 - PLAZA_R + 1), pathM, { y: 0.03, z: (PLAZA_R - 1 + ENTRY_PATH.z1) / 2, cast: false, recv: true }));
+  scene.add(mesh(new THREE.BoxGeometry(ENTRY_PATH.halfW * 2, 0.06, ENTRY_PATH.z1 - PLAZA_R + 1), carpet ? carpet[0] : pathM, { y: 0.03, z: (PLAZA_R - 1 + ENTRY_PATH.z1) / 2, cast: false, recv: true }));
   scene.add(mesh(new THREE.BoxGeometry(ENTRY_PATH.halfW * 2 + 0.6, 1.2, ENTRY_PATH.z1 - ISLAND_R + 1), mat(XMAS ? 0xF6EEE2 : 0xF4F0FF), { y: -0.6, z: (ISLAND_R + ENTRY_PATH.z1) / 2, recv: true }));
   for (const x of [-ENTRY_PATH.halfW - 0.1, ENTRY_PATH.halfW + 0.1]) scene.add(mesh(new THREE.BoxGeometry(0.22, 0.9, ENTRY_PATH.z1 - ISLAND_R + 1), mat(0xFFFFFF), { x, y: 0.45, z: (ISLAND_R + ENTRY_PATH.z1) / 2 }));
   // 월드 입구 아치

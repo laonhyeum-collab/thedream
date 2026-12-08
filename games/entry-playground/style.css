@@ -276,7 +276,8 @@ button.me:hover { border-color: #6C5BD6; }
 @keyframes gpop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 /* 🎄 크리스마스(12/1~25): 보라 대신 빨강·초록 */
 body.xmas { --brand: #C8392B; --brand2: #E2574C; --night: #1F5C3A; --night2: #2E7D4F; --line: #F0E2D8; --soft: #FFF3EA; }
-body.xmas.world { background: linear-gradient(180deg, #FFF6EC, #F3FAF2); }
+body.xmas.world { background: radial-gradient(circle at 20px 20px, rgba(217,56,46,.22) 0 5px, transparent 6px) 0 0 / 80px 80px, radial-gradient(circle at 60px 60px, rgba(46,139,87,.22) 0 5px, transparent 6px) 0 0 / 80px 80px, linear-gradient(180deg, #FCE9E4 0%, #FFF8EE 45%, #E6F4E8 100%); background-attachment: fixed; }
+body.xmas #map { box-shadow: 0 0 0 5px #C8392B, 0 0 0 10px #2E8B57, 0 14px 34px rgba(0,0,0,.18); }
 body.xmas .topbar { background: linear-gradient(90deg, #B8322A, #D9483A 45%, #2E8B57); }
 body.xmas .btn.big, body.xmas .enter { background: linear-gradient(180deg, #E2574C, #C8392B); box-shadow: 0 6px 0 #8E2219, 0 10px 24px rgba(0,0,0,.25); }
 body.xmas .emotes button:hover, body.xmas .emotes button:focus-visible { background: #FFE3D6; }
