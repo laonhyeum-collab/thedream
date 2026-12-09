@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배움광장 · 배움섬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css?v=1209a">
+<style>
+  /* 🎪 배움광장: 따뜻한 크림 · 잔디 초록 · 주황 (파랑·보라 없이) */
+  html, body { background: #FFF3DC; overflow: auto; }
+  body { min-height: 100%; background: radial-gradient(circle at 50% -20%, #FFE2A8 0, #FFF3DC 55%) fixed; }
+  .tg { max-width: 1040px; margin: 0 auto; padding: 14px 16px 40px; display: grid; gap: 14px; }
+  .tgtop { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .tgtop h1 { margin: 0; font-weight: normal; font-size: clamp(24px, 3.6vw, 34px); color: #2F7A3F; flex: 1; }
+  .tgtop .pill { box-shadow: 0 5px 0 #EBD9B4; }
+  .stage { background: #fff; border: 5px solid #FFE6B8; border-radius: 30px; padding: 22px; box-shadow: 0 8px 0 #EBD9B4; text-align: center; }
+  .stage h2 { margin: 0 0 8px; font-weight: normal; font-size: clamp(24px, 3.6vw, 36px); color: #D2691E; }
+  .stage p { font-size: 21px; margin: 8px 0; line-height: 1.5; word-break: keep-all; }
+  .big-ico { font-size: 64px; line-height: 1.1; }
+  .tbar { height: 16px; border-radius: 8px; background: #F3E6CC; overflow: hidden; margin: 8px 0 12px; }
+  .tbar i { display: block; height: 100%; background: #F2A93B; transition: width .25s linear; }
+  .sent { font-size: 22px; color: #2F7A3F; margin-top: 12px; }
+  .track { display: grid; grid-template-columns: repeat(var(--n, 10), 1fr); gap: 5px; margin: 6px 0 2px; }
+  .track span { height: 40px; border-radius: 10px; background: #F3E6CC; display: grid; place-items: center; font-size: 24px; }
+  .track span.done { background: #9BD18B; }
+  .track span.me { background: #FFD34E; }
+  .board { display: grid; gap: 6px; margin-top: 10px; text-align: left; }
+  .board div { display: flex; justify-content: space-between; gap: 8px; background: #FFF8EA; border-radius: 14px; padding: 6px 12px; font-size: 18px; }
+  .board .me { background: #FFE9A8; }
+  .cheers { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .cheers .btn { background: #FFF1D0; font-size: 18px; padding: 8px 14px; }
+  .pen { font-size: 26px; color: #D2691E; margin: 10px 0; }
+  .podium3 { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 10px; margin: 10px auto 6px; max-width: 520px; }
+  .podium3 div { background: #FFD34E; border-radius: 16px 16px 6px 6px; padding: 8px 4px; font-size: 18px; word-break: keep-all; }
+  .podium3 .p1 { min-height: 130px; } .podium3 .p2 { min-height: 100px; background: #E8E1D3; } .podium3 .p3 { min-height: 80px; background: #EBC59A; }
+  .podium3 b { display: block; font-size: 32px; }
+  .btn.green { background: #2F7A3F; color: #fff; }
+  .card { text-align: left; }
+  .pause { position: fixed; inset: 0; background: rgba(255, 243, 220, .86); display: grid; place-items: center; z-index: 20; font-size: 34px; color: #D2691E; }
+  @media (max-width: 760px) { .stage { padding: 14px; } .track span { height: 30px; font-size: 18px; } .big-ico { font-size: 48px; } }
+</style>
+</head>
+<body>
+<main class="tg">
+  <div class="tgtop">
+    <h1>🎪 배움광장</h1>
+    <span class="pill" id="who"></span>
+    <span class="pill"><span class="star">★</span> <span id="stars">0</span></span>
+    <button type="button" class="btn out" id="back">↩ 광장으로</button>
+  </div>
+  <section class="stage" id="stage" aria-live="polite"><p>배움광장에 연결하는 중…</p></section>
+</main>
+<div class="pause" id="pause" hidden>⏸ 선생님이 잠깐 멈췄어요</div>
+<div class="toast" id="toast" hidden aria-live="assertive"></div>
+<script type="module" src="js/together.js?v=1209a"></script>
+</body>
+</html>

@@ -296,6 +296,7 @@ async function openPlace(id, { list = false } = {}) {
   const p = placeById(id); if (!p) return;
   if (p.kind === 'entry' && !list && world && !state.village) { keys.clear(); target = null; if (await village.open()) return; }
   if (W.WINTER && p.id === 'cocoa') { drinkCocoa(); return; }
+  if (p.id === 'together' && !state.plaza) { notice('🎪 배움광장은 선생님이 열면 반 친구들과 같이 놀 수 있어요'); return; }
   if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
   // ❄ 겨울 3단계: 축제 무대(선생님이 열면) = 댄스 파티 · 불꽃놀이 · 랜덤뽑기 경주장 고르기
   if (W.WINTER && p.id === 'stage') { keys.clear(); target = null; openApp(WINTER_STAGE_APP); return; }
@@ -475,6 +476,7 @@ async function syncPresence(force = false) {
     const net = state.village ? toVNet(village.pos) : toNet(pos);
     const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: encodeChat(me.color, (state.village && village.chat) || plazaChat()), x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
+    plazaCall(r.plaza);
     const seen = new Set();
     for (const o of r.others || []) {
       seen.add(o.sid);
@@ -500,6 +502,21 @@ async function syncPresence(force = false) {
   } finally { busy = false; paintSide(); paintRoomCount(); if (state.place) paintPlace(); }
 }
 setInterval(syncPresence, 3000);
+// 🎪 선생님이 배움광장을 열면: 어디에 있든 알림 + 「배움광장으로 가기」
+function plazaCall(open) {
+  const was = !!state.plaza; state.plaza = !!open;
+  const box = $('#plazaCall');
+  if (state.plaza && !was) box.hidden = state.room && state.room.id === 'app:island-together';
+  if (!state.plaza) box.hidden = true;
+}
+$('#plazaGo').onclick = () => {
+  $('#plazaCall').hidden = true;
+  if (state.room) closeRoom();
+  if (state.place) closePlace();
+  if (state.village) village.close();
+  openPlace('together');
+};
+$('#plazaLater').onclick = () => { $('#plazaCall').hidden = true; };
 setInterval(() => { if (!document.hidden && lobbyGone) loadWorks(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPresence(); });
 window.addEventListener('pagehide', () => store.leave(SID));

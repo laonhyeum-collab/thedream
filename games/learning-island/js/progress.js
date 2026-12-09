@@ -58,3 +58,18 @@ export function dailyCookie(who, date = today()) {
   if (readJSON(k, '') === date) return false;
   writeJSON(k, date); addCookie(who, 1); return true;
 }
+
+// 🎪 배움광장 별: 한 판(gid)에 한 번만 받아요(계정에 기록)
+export function claimOnce(who, tag) {
+  const k = key(who.cls, 'claim', who.id), list = readJSON(k, []);
+  if (!Array.isArray(list) || list.includes(tag)) return false;
+  writeJSON(k, [...list, tag].slice(-30)); return true;
+}
+// 💡 도움방: 틀린 문제를 계정에 모아 둬요(같은 문제는 한 번, 최근 25개)
+export function addHelp(who, qs, date = today()) {
+  const k = key(who.cls, 'help', who.id), list = readJSON(k, []), have = new Set((Array.isArray(list) ? list : []).map((x) => x.id));
+  const add = qs.filter((q) => q && q.id && !have.has(q.id)).map((q) => ({ id: q.id, q: String(q.q).slice(0, 80), a: String(q.a || '').slice(0, 40), why: String(q.why || '').slice(0, 80), tag: q.tag || '', d: date }));
+  const next = [...(Array.isArray(list) ? list : []), ...add].slice(-25);   // 계정 기록 한 칸(8천 자) 안에
+  writeJSON(k, next); return next;
+}
+export const getHelp = (who) => { const v = readJSON(key(who.cls, 'help', who.id), []); return Array.isArray(v) ? v : []; };

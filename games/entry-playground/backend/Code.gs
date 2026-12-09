@@ -47,7 +47,8 @@ function route_(p) {
   if (!CUR_) throw new Error('반 코드가 맞지 않아요');
   if (a === 'ping') return { time: new Date().toISOString(), className: className_(), subject: subject_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
-    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); } };
+    accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); },
+    roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; } };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
@@ -68,6 +69,9 @@ function route_(p) {
   if (a === 'kvLoad') return kvLoad_(me);
   if (a === 'kvSet') return kvSet_(p, me);
   if (a === 'kvShare') return kvShare_(p, me);
+  if (a === 'roomPoll') return roomPoll_(p, me);
+  if (a === 'roomAnswer') return roomAnswer_(p, me);
+  if (a === 'roomCheer') return roomCheer_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
 
@@ -360,7 +364,7 @@ function presence_(p, me) {
   var others = Object.keys(all).filter(function (k) { return k !== sid; }).map(function (k) {
     var o = all[k]; return { sid: k, nick: o.n, animal: o.a, color: o.c, x: o.x, y: o.y, booth: o.b, emo: o.e || '', age: now - o.t };
   });
-  return { others: others, interval: 3000 };
+  return { others: others, interval: 3000, plaza: roomOpen_() };
 }
 
 // ---------- 아이들 계정: 선생님이 아이디·4자리 비밀번호를 만들어 줘요 ----------
@@ -435,4 +439,208 @@ function removeAccount_(p) {
     accSave_(keep);
     return { loginId: id };
   });
+}
+
+// ---------- 🎪 배움광장: 수업 끝에 반 전체가 같이 하는 놀이(선생님이 열고 진행) ----------
+// 진행 상태·참가자는 캐시에만(한 판 동안), 수업 리포트는 최근 5개만 스크립트 속성에 둬요. 반마다 따로예요.
+// game: quiz(🎤 선생님 퀴즈쇼) · race(🏁 함께 지식 레이스)
+// phase: wait(열림·놀이 고르는 중) → ready(놀이 정함) → ask/reveal(퀴즈쇼) · run(레이스) → end(결과) → solo(개인 활동, 광장 닫힘)
+var ROOM_TTL = 21600, ROOM_MAX = 30, ROOM_QS = 12, ROOM_PEN = 3000, ROOM_REPORTS = 5;
+function roomKey_(k) { return prefixOf_(CUR_) + 'pg_room' + (k || ''); }
+function roomRead_(k, dflt) { try { return JSON.parse(CacheService.getScriptCache().get(roomKey_(k)) || '') || dflt; } catch (e) { return dflt; } }
+function roomWrite_(k, v) { CacheService.getScriptCache().put(roomKey_(k), JSON.stringify(v), ROOM_TTL); }
+function roomOpen_() { var s = roomRead_('', null); return !!(s && s.open); }
+function roomClean_(v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, 200); }
+// 선생님이 고른 문제(배움섬 문제 은행 형식)만 받아요
+function roomQ_(q) {
+  q = q || {};
+  var o = { id: roomClean_(q.id).slice(0, 40), tag: roomClean_(q.tag).slice(0, 30), q: roomClean_(q.q), why: roomClean_(q.why), type: String(q.type || '') };
+  if (o.type === 'choice' && Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 6) { o.options = q.options.map(roomClean_); o.answer = Math.floor(Number(q.answer)); if (!(o.answer >= 0 && o.answer < o.options.length)) return null; }
+  else if (o.type === 'ox' && typeof q.answer === 'boolean') o.answer = q.answer;
+  else if (o.type === 'blank' && Array.isArray(q.answer) && q.answer.length) o.answer = q.answer.slice(0, 5).map(roomClean_);
+  else if (o.type === 'order' && Array.isArray(q.items) && q.items.length > 1 && q.items.length <= 8) o.items = q.items.map(roomClean_);
+  else return null;
+  if (Array.isArray(q.map) && q.map.length <= 8) o.map = q.map.map(function (r) { return String(r).slice(0, 8); });
+  return o.q ? o : null;
+}
+function roomRight_(q, v) {
+  var c = function (s) { return String(s).replace(/\s+/g, '').toLowerCase(); };
+  if (q.type === 'choice') return Number(v) === q.answer;
+  if (q.type === 'ox') return v === q.answer;
+  if (q.type === 'blank') return q.answer.some(function (a) { return c(a) === c(v); });
+  if (q.type === 'order') return Array.isArray(v) && v.length === q.items.length && v.every(function (x, i) { return String(x) === q.items[i]; });
+  return false;
+}
+function roomNow_(s) { return s.paused || Date.now(); }   // 일시정지 동안은 시간이 멈춰요
+// 순위: 퀴즈쇼는 점수, 레이스는 먼저 들어온 순 → 많이 간 순
+function roomRank_(s, ps) {
+  var ids = Object.keys(ps).filter(function (k) { return ps[k].g === s.gid; });
+  ids.sort(function (a, b) {
+    var x = ps[a], y = ps[b];
+    if (s.game === 'race') return (x.fin ? 0 : 1) - (y.fin ? 0 : 1) || (x.fin && y.fin ? x.fin - y.fin : 0) || y.pos - x.pos || (x.last || 0) - (y.last || 0);
+    return y.score - x.score || (x.ms || 0) - (y.ms || 0);
+  });
+  return ids.map(function (k, i) { var x = ps[k]; return { id: k, n: x.n, rank: i + 1, score: x.score || 0, pos: x.pos || 0, fin: x.fin || 0, right: x.right || 0, cheer: x.cheer || 0, look: x.look || '' }; });
+}
+function roomPublic_(s) {
+  var out = { open: !!s.open, gid: s.gid || '', game: s.game || '', phase: s.phase || 'wait', paused: !!s.paused, n: (s.qs || []).length, qi: s.qi, secs: s.secs || 15 };
+  if (s.phase === 'ask' || s.phase === 'reveal') {
+    var q = s.qs[s.qi], pub = { id: q.id, tag: q.tag, q: q.q, type: q.type, options: q.options, map: q.map };
+    if (s.phase === 'reveal') { pub.answer = q.answer; pub.why = q.why; }
+    out.q = pub; out.left = Math.max(0, s.secs * 1000 - (roomNow_(s) - s.qAt));
+  }
+  if (s.phase === 'run' || s.phase === 'ready' && s.game === 'race') out.qs = s.qs;   // 레이스: 같은 문제 묶음을 각자 속도로
+  if (s.phase === 'run') out.ms = roomNow_(s) - s.startAt;
+  return out;
+}
+function roomPlayer_(ps, me) {
+  var x = ps[me.id];
+  if (!x) x = ps[me.id] = { n: nickOf_(me.id) || me.id, g: '', score: 0, pos: 0, right: 0, ans: {}, wrong: [], cheer: 0, cheered: [] };
+  return x;
+}
+function roomJoin_(s, x) { if (x.g !== s.gid) { x.g = s.gid; x.score = 0; x.pos = 0; x.right = 0; x.ans = {}; x.wrong = []; x.cheer = 0; x.cheered = []; x.fin = 0; x.pen = 0; x.ms = 0; } }
+function roomPoll_(p, me) {
+  var s = roomRead_('', null);
+  if (!s) return { room: { open: false, phase: 'closed' } };
+  var ps = roomRead_('_p', {}), x = ps[me.id], now = Date.now();
+  if (!x || now - (x.t || 0) > 6000 || p.look && x.look !== String(p.look).slice(0, 40)) {   // 6초마다 한 번만 「왔어요」를 적어요(서버 부담 줄이기)
+    withLock_(function () {
+      ps = roomRead_('_p', {});
+      if (!ps[me.id] && Object.keys(ps).length >= ROOM_MAX) throw new Error('배움광장이 꽉 찼어요');
+      x = roomPlayer_(ps, me); x.t = now; if (p.look) x.look = str_(p.look, 40);
+      if (s.gid && s.phase !== 'end' && s.phase !== 'solo') roomJoin_(s, x);
+      roomWrite_('_p', ps);
+    });
+  }
+  var out = { room: roomPublic_(s), now: now };
+  if (x && x.g === s.gid) {
+    out.mine = { score: x.score, pos: x.pos, right: x.right, pen: Math.max(0, (x.pen || 0) - now), fin: x.fin || 0, wrong: x.wrong, cheer: x.cheer, cheered: x.cheered, ans: s.phase === 'ask' || s.phase === 'reveal' ? x.ans[s.qi] || null : null };
+  }
+  if (s.game === 'race' && (s.phase === 'run' || s.phase === 'end')) out.board = roomRank_(s, ps).map(function (r) { return { id: r.id, n: r.n, pos: r.pos, fin: r.fin, rank: r.rank, cheer: r.cheer, look: r.look }; });
+  if (s.phase === 'end' || s.phase === 'solo') out.result = roomRank_(s, ps).slice(0, 25);
+  return out;
+}
+function roomAnswer_(p, me) {
+  return withLock_(function () {
+    var s = roomRead_('', null), ps = roomRead_('_p', {}), now = Date.now();
+    if (!s || String(p.gid) !== s.gid) throw new Error('지금 하는 놀이가 아니에요');
+    if (s.paused) return { wait: true };
+    var x = roomPlayer_(ps, me); roomJoin_(s, x); x.t = now;
+    var qi = Math.floor(Number(p.qi)), out;
+    if (s.game === 'quiz') {
+      if (s.phase !== 'ask' || qi !== s.qi) return { late: true };
+      if (x.ans[qi]) return { already: true };
+      var ms = now - s.qAt; if (ms > s.secs * 1000 + 1500) return { late: true };
+      var q = s.qs[qi], r = roomRight_(q, p.v);
+      x.ans[qi] = { v: q.type === 'choice' ? Math.floor(Number(p.v)) : !!p.v, r: r ? 1 : 0, ms: ms };
+      if (r) { x.score += 100 + Math.round(50 * Math.max(0, 1 - ms / (s.secs * 1000))); x.right++; x.ms = (x.ms || 0) + ms; } else if (x.wrong.indexOf(q.id) < 0) x.wrong.push(q.id);
+      out = { got: true };
+    } else if (s.game === 'race') {
+      if (s.phase !== 'run') return { late: true };
+      if (x.fin || qi !== x.pos) return { already: true, pos: x.pos };
+      if (now < (x.pen || 0)) return { pen: x.pen - now, pos: x.pos };
+      var rq = s.qs[qi], ok = roomRight_(rq, p.v);
+      x.ans[qi] = x.ans[qi] || { tries: 0 }; x.ans[qi].tries++;
+      if (ok) { x.ans[qi].r = x.ans[qi].tries === 1 ? 1 : 0; x.pos++; x.right++; x.last = now; if (x.pos >= s.qs.length) x.fin = Math.max(1, now - s.startAt); }
+      else { x.pen = now + ROOM_PEN; if (x.ans[qi].r == null) x.ans[qi].r = 0; if (x.wrong.indexOf(rq.id) < 0) x.wrong.push(rq.id); }   // 처음에 틀리면 리포트에선 「틀림」
+      out = { right: ok, pos: x.pos, fin: x.fin || 0, pen: ok ? 0 : ROOM_PEN };
+    } else return { late: true };
+    roomWrite_('_p', ps);
+    return out;
+  });
+}
+// 👏 응원: 결승에 들어온 아이가 아직 달리는 친구에게(친구마다 한 번)
+function roomCheer_(p, me) {
+  return withLock_(function () {
+    var s = roomRead_('', null), ps = roomRead_('_p', {}), to = normId_(p.to), x = ps[me.id], y = ps[to];
+    if (!s || !x || !y || x.g !== s.gid || y.g !== s.gid || to === me.id) return { cheered: false };
+    if (!x.fin) throw new Error('결승에 들어오면 응원할 수 있어요');
+    if (x.cheered.indexOf(to) >= 0) return { cheered: false };
+    x.cheered.push(to); y.cheer = (y.cheer || 0) + 1;
+    roomWrite_('_p', ps);
+    return { cheered: true };
+  });
+}
+// 선생님 화면: 지금 상태 + 참가자 전부(이름은 선생님 화면에만)
+function roomState_() {
+  var s = roomRead_('', null), ps = roomRead_('_p', {}), now = Date.now();
+  if (!s) return { room: { open: false, phase: 'closed' }, players: [] };
+  var players = Object.keys(ps).map(function (k) {
+    var x = ps[k], cur = s.qi >= 0 && x.g === s.gid ? x.ans[s.qi] || null : null;
+    return { id: k, n: x.n, on: now - (x.t || 0) < 12000, inGame: x.g === s.gid, score: x.score || 0, pos: x.pos || 0, right: x.right || 0, fin: x.fin || 0, pen: Math.max(0, (x.pen || 0) - now), ans: cur, look: x.look || '', cheer: x.cheer || 0 };
+  });
+  var out = { room: roomPublic_(s), players: players, now: now };
+  if (s.qs) out.qs = s.qs;
+  if (s.gid) out.rank = roomRank_(s, ps);
+  if (s.report) out.report = s.report;
+  return out;
+}
+function roomCmd_(p) {
+  return withLock_(function () {
+    var s = roomRead_('', null), ps = roomRead_('_p', {}), cmd = String(p.cmd || ''), now = Date.now();
+    if (cmd === 'open') { s = { open: true, phase: 'wait', game: '', gid: '', qi: -1, at: now }; roomWrite_('', s); return roomState_(); }
+    if (cmd === 'close') { roomWrite_('', null); roomWrite_('_p', null); return roomState_(); }
+    if (!s) throw new Error('배움광장을 먼저 열어 주세요');
+    if (cmd === 'setup') {
+      var game = String(p.game || ''); if (['quiz', 'race'].indexOf(game) < 0) throw new Error('놀이를 골라 주세요');
+      var qs = (Array.isArray(p.qs) ? p.qs : []).slice(0, ROOM_QS).map(roomQ_).filter(Boolean);
+      if (game === 'quiz') qs = qs.filter(function (q) { return q.type === 'choice' || q.type === 'ox'; });
+      if (qs.length < 3) throw new Error('문제를 3개 이상 골라 주세요');
+      var secs = Math.floor(Number(p.secs) || 15); secs = Math.max(5, Math.min(60, secs));
+      s = { open: true, phase: 'ready', game: game, gid: 'g' + now.toString(36), qs: qs, qi: -1, secs: secs, at: now };
+    } else if (cmd === 'start') {
+      if (s.phase !== 'ready') throw new Error('놀이를 먼저 골라 주세요');
+      s.paused = 0;
+      if (s.game === 'quiz') { s.phase = 'ask'; s.qi = 0; s.qAt = now; } else { s.phase = 'run'; s.startAt = now; }
+    } else if (cmd === 'next') {
+      if (s.game !== 'quiz' || ['ask', 'reveal'].indexOf(s.phase) < 0) throw new Error('퀴즈쇼에서만 써요');
+      if (s.qi + 1 >= s.qs.length) return roomEnd_(s, ps);
+      s.qi++; s.phase = 'ask'; s.qAt = now; s.paused = 0;
+    } else if (cmd === 'reveal') {
+      if (s.game !== 'quiz' || s.phase !== 'ask') throw new Error('문제를 내는 중에만 써요');
+      s.phase = 'reveal'; s.paused = 0;
+    } else if (cmd === 'again') {   // 🔁 다시 묻기: 이번 문제 답을 지우고 처음부터
+      if (s.game !== 'quiz' || s.qi < 0) throw new Error('퀴즈쇼에서만 써요');
+      var q = s.qs[s.qi];
+      Object.keys(ps).forEach(function (k) {
+        var x = ps[k], a = x.g === s.gid && x.ans[s.qi]; if (!a) return;
+        if (a.r) { x.right--; x.score -= 100 + Math.round(50 * Math.max(0, 1 - a.ms / (s.secs * 1000))); x.ms -= a.ms; }
+        delete x.ans[s.qi];
+      });
+      s.phase = 'ask'; s.qAt = now; s.paused = 0;
+      roomWrite_('_p', ps);
+    } else if (cmd === 'pause') {
+      if (s.paused) { var d = now - s.paused; if (s.qAt) s.qAt += d; if (s.startAt) s.startAt += d; s.paused = 0; }
+      else if (['ask', 'run'].indexOf(s.phase) >= 0) s.paused = now;
+    } else if (cmd === 'end') {
+      if (!s.gid || s.phase === 'end' || s.phase === 'solo') throw new Error('지금 하는 놀이가 없어요');
+      return roomEnd_(s, ps);
+    } else if (cmd === 'again-game') {   // 같은 놀이 한 번 더 / 다른 놀이 고르기
+      s = { open: true, phase: 'wait', game: '', gid: '', qi: -1, at: now };
+    } else if (cmd === 'solo') {   // 🎒 개인 활동 시작: 광장을 닫고, 아이들에게 틀린 문제 수를 알려요
+      s.phase = 'solo'; s.open = false; s.paused = 0;
+    } else throw new Error('모르는 명령이에요');
+    roomWrite_('', s);
+    return roomState_();
+  });
+}
+// 끝내기: 결과 + 수업 리포트(문제별 정답률, 많이 틀린 문제, 도움이 필요한 친구 수)를 남겨요
+function roomEnd_(s, ps) {
+  var ids = Object.keys(ps).filter(function (k) { return ps[k].g === s.gid; });
+  var perQ = s.qs.map(function (q, i) {
+    var tot = 0, ok = 0;
+    ids.forEach(function (k) { var a = ps[k].ans[i]; if (a && (a.r != null)) { tot++; if (a.r) ok++; } });
+    return { q: q.q.slice(0, 60), tag: q.tag, right: ok, total: tot };
+  });
+  var weak = ids.filter(function (k) {
+    var x = ps[k], tried = Object.keys(x.ans).filter(function (i) { return x.ans[i].r != null; }).length;
+    return tried >= 2 && x.right / Math.max(1, s.game === 'race' ? x.right + x.wrong.length : tried) < 0.5;
+  }).map(function (k) { return ps[k].n; });
+  var rep = { at: new Date().toISOString(), game: s.game, players: ids.length, perQ: perQ, weak: weak };
+  s.phase = 'end'; s.paused = 0; s.report = rep; s.endAt = Date.now();
+  roomWrite_('', s);
+  var list = readJson_('pg_room_reports', []); list.unshift(rep);
+  while (list.length > ROOM_REPORTS || JSON.stringify(list).length > 8500 && list.length > 1) list.pop();
+  writeJson_('pg_room_reports', list);
+  return roomState_();
 }

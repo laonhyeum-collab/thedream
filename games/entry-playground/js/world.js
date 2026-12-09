@@ -29,6 +29,8 @@ export const PLACES = [
   { id: 'podium', kind: 'spot', name: '오늘의 시상대', short: '시상대', icon: '🏆', color: 0xF2D45C, css: '#D99A12', deg: 0, r: 9.6, size: 1.6 },
   // 겨울에는 ‘눈송이 쿠키’ 가게(기획: 겨울 시즌 보상)
   { id: 'cookie', kind: 'spot', name: WINTER ? '눈송이 쿠키 가게' : '포춘쿠키 가게', short: '쿠키', icon: WINTER ? '❄️' : '🥠', color: 0xFF9F7A, css: '#E07B39', deg: -60, r: 9.6, size: 1.6 },
+  // 🎪 배움광장: 선생님이 열면 반 전체가 같이 하는 놀이(퀴즈쇼·함께 지식 레이스)
+  { id: 'together', kind: 'spot', name: '배움광장', short: '배움광장', icon: '🎪', color: 0xF2A93B, css: '#2F7A3F', deg: 120, r: 9.6, size: 1.6 },
   { id: 'board', kind: 'spot', name: '오늘의 수업', short: '수업', icon: '📋', color: 0xB98A5E, css: '#8A5A2E', deg: 60, r: 9.6, size: 1.6 },
   // ❄ 겨울 시즌(12월~2월): 눈사람 마당 · 코코아 가게 · 스케이트장
   ...(WINTER ? WINTER_PLACES : []),

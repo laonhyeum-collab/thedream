@@ -9,6 +9,7 @@ export const APPS = [
 // 광장 세 곳과 축제 무대: 누르면 바로 이 앱이 창 안에서 열려요
 export const PLACE_APPS = {
   board: { id: 'island-board', icon: '📋', name: '오늘의 수업', path: 'games/learning-island/plaza.html?show=board' },
+  together: { id: 'island-together', icon: '🎪', name: '배움광장', path: 'games/learning-island/together.html' },
   podium: { id: 'island-podium', icon: '🏆', name: '오늘의 시상대', path: 'games/learning-island/plaza.html?show=podium' },
   cookie: { id: 'island-cookie', icon: WINTER ? '❄️' : '🥠', name: WINTER ? '눈송이 쿠키 가게' : '포춘쿠키 가게', path: 'games/learning-island/plaza.html?show=cookie' },
   // ❄ 겨울 시즌: 눈사람 마당
