@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2F7A3F">
+<title>배움광장 진행 (선생님)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+  /* 🎪 배움광장 진행 화면 — 따뜻한 크림·초록·주황 (파랑·보라 없이) */
+  [hidden] { display: none !important; }
+  :root { --cream: #FFF3DC; --green: #2F7A3F; --orange: #F2A93B; --brown: #5a3d00; --line: #EBD9B4; --coral: #E8664F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--brown); font-family: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 18px; background: var(--green); color: #fff; }
+  header h1 { margin: 0; font-weight: normal; font-size: 26px; }
+  header .sub { opacity: .9; }
+  header a { margin-left: auto; color: #fff; }
+  main { max-width: 1280px; margin: 0 auto; padding: 14px 16px 40px; display: grid; gap: 14px; }
+  .btn { font: inherit; font-size: 19px; border: 0; border-radius: 14px; padding: 10px 18px; min-height: 46px; cursor: pointer; background: #fff; color: var(--brown); box-shadow: 0 4px 0 var(--line); }
+  .btn.go { background: var(--green); color: #fff; box-shadow: 0 4px 0 #1E5A2B; }
+  .btn.warm { background: var(--orange); color: #fff; box-shadow: 0 4px 0 #C9831F; }
+  .btn.stop { background: var(--coral); color: #fff; box-shadow: 0 4px 0 #B74A37; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.big { font-size: 26px; padding: 14px 34px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .panel { background: #fff; border-radius: 22px; padding: 14px 18px; box-shadow: 0 6px 0 var(--line); }
+  .panel h2 { margin: 0 0 8px; font-weight: normal; color: var(--green); font-size: 22px; }
+  .muted { opacity: .75; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .steps span { padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--line); font-size: 16px; }
+  .steps span.on { background: var(--orange); color: #fff; }
+  /* 📺 TV */
+  #tv { background: radial-gradient(circle at 50% -10%, #FFE2A8, #FFF8EA 60%); border: 8px solid #3A2A1A; border-radius: 26px; min-height: 420px; padding: 22px 28px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+  #tv:fullscreen { border: 0; border-radius: 0; padding: 4vh 5vw; font-size: 1.5em; }
+  #tv.big { position: fixed; inset: 0; z-index: 50; border: 0; border-radius: 0; padding: 4vh 5vw; font-size: 1.5em; }
+  .tvh { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 1.2em; color: var(--green); }
+  .tvq { font-size: 2em; line-height: 1.3; word-break: keep-all; }
+  .tvbig { font-size: 3.2em; text-align: center; margin: auto 0; line-height: 1.25; word-break: keep-all; }
+  .tvsmall { font-size: 1.3em; text-align: center; word-break: keep-all; }
+  .timer { font-size: 2.4em; white-space: nowrap; color: var(--coral); min-width: 2.4em; text-align: right; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt { background: #fff; border-radius: 18px; padding: 12px 16px; font-size: 1.4em; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 0 var(--line); position: relative; overflow: hidden; }
+  .opt b { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; color: #fff; flex: none; }
+  .opt i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(242, 169, 59, .28); z-index: 0; transition: width .6s; }
+  .opt > * { position: relative; z-index: 1; }
+  .opt .n { margin-left: auto; font-size: .9em; }
+  .opt.right { outline: 5px solid var(--green); }
+  .opt.right i { background: rgba(47, 122, 63, .3); }
+  .qmap { display: inline-grid; gap: 4px; background: #fff; padding: 6px; border-radius: 12px; align-self: flex-start; }
+  .qmap .cell { width: 1.9em; height: 1.9em; display: grid; place-items: center; font-size: 1.3em; background: #F3E6CC; border-radius: 8px; }
+  .why { background: #fff; border-radius: 16px; padding: 10px 14px; font-size: 1.2em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chips span { background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 1.1em; box-shadow: 0 3px 0 var(--line); }
+  .chips span.off { opacity: .4; }
+  .lanes { display: grid; gap: 6px; }
+  .lane { display: grid; grid-template-columns: 7.5em 1fr 3em; gap: 8px; align-items: center; font-size: 1.05em; }
+  .lane .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .road { position: relative; height: 2em; background: repeating-linear-gradient(90deg, #E9D3A6 0 calc(10% - 3px), #FFF8EA calc(10% - 3px) 10%); border-radius: 10px; }
+  .road .who { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 1.4em; transition: left .6s; }
+  .road .who.pen { filter: grayscale(1); }
+  .lane .flag { font-size: 1.4em; text-align: center; }
+  .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: end; max-width: 760px; margin: 10px auto 0; width: 100%; }
+  .podium div { border-radius: 18px 18px 6px 6px; text-align: center; padding: 10px 6px; font-size: 1.5em; word-break: keep-all; }
+  .podium b { display: block; font-size: 1.6em; }
+  .podium .p1 { background: #FFD34E; min-height: 220px; } .podium .p2 { background: #E8E1D3; min-height: 170px; } .podium .p3 { background: #EBC59A; min-height: 130px; }
+  /* 놀이 고르기 */
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .game { text-align: left; background: var(--cream); border: 3px solid transparent; border-radius: 18px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 4px; }
+  .game strong { font-size: 21px; font-weight: normal; color: var(--green); }
+  .game.on { border-color: var(--orange); background: #FFE9C2; }
+  .game:disabled { opacity: .5; cursor: default; }
+  label { display: grid; gap: 4px; font-size: 16px; }
+  select, input { font: inherit; font-size: 17px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--brown); }
+  .qlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .qlist li { display: flex; gap: 8px; align-items: center; background: var(--cream); border-radius: 12px; padding: 6px 10px; }
+  .qlist li span { flex: 1; word-break: keep-all; }
+  .qlist .mini { min-height: 34px; padding: 2px 10px; font-size: 16px; }
+  .tag { font-size: 14px; opacity: .7; }
+  /* 리포트 */
+  .rep { display: grid; gap: 6px; }
+  .rq { display: grid; grid-template-columns: 2.4em 1fr 6em; gap: 8px; align-items: center; }
+  .rq .rb { height: 16px; border-radius: 8px; background: #F3E6CC; overflow: hidden; }
+  .rq .rb i { display: block; height: 100%; background: var(--green); }
+  .rq.low .rb i { background: var(--coral); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .grid2, .opts { grid-template-columns: 1fr; } .lane { grid-template-columns: 5em 1fr 2.4em; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎪 배움광장 진행</h1>
+  <span class="sub" id="cls"></span>
+  <a href="./teacher.html">↩ 선생님 화면</a>
+</header>
+<main>
+  <p id="err" class="panel" role="alert" hidden></p>
+  <div class="steps" id="steps" aria-label="진행 단계"><span data-s="open">① 열기</span><span data-s="pick">② 놀이 고르기</span><span data-s="run">③ 진행</span><span data-s="end">④ 결과</span><span data-s="rep">⑤ 수업 리포트</span><span data-s="solo">⑥ 개인 활동</span></div>
+  <section id="tv" aria-live="polite" aria-label="TV 화면"></section>
+  <div class="bar" id="ctl"></div>
+  <section class="panel" id="pick" hidden>
+    <h2>② 놀이 고르기</h2>
+    <div class="games" id="games"></div>
+    <div class="bar" style="margin-top:12px; align-items:end">
+      <label>문제 범위<select id="range"></select></label>
+      <label>문제 수<select id="count"></select></label>
+      <label id="secsBox">한 문제 시간<select id="secs"><option value="10">10초</option><option value="15" selected>15초</option><option value="20">20초</option><option value="30">30초</option></select></label>
+      <button type="button" class="btn" id="reroll">🔀 다시 뽑기</button>
+    </div>
+    <p class="muted" id="pickNote"></p>
+    <ol class="qlist" id="qlist"></ol>
+    <details style="margin-top:8px"><summary id="moreSum">문제 더 고르기</summary><ul class="qlist" id="pool"></ul></details>
+    <div class="bar" style="margin-top:12px"><button type="button" class="btn go big" id="setup">이 놀이로 정하기</button></div>
+  </section>
+  <section class="panel" id="report" hidden>
+    <h2>⑤ 수업 리포트 <span class="tag">(선생님 화면에만 보여요)</span></h2>
+    <div class="grid2"><div><h3 style="margin:4px 0;font-weight:normal">문제별 정답률</h3><div class="rep" id="repQ"></div></div>
+    <div><h3 style="margin:4px 0;font-weight:normal">가장 많이 틀린 문제 TOP 3</h3><ol id="repTop"></ol>
+    <p id="repWeak"></p><button type="button" class="btn" id="weakBtn" hidden>이름 보기</button> <span id="weakNames"></span></div></div>
+  </section>
+  <section class="panel">
+    <details id="pastBox"><summary>지난 수업 리포트</summary><div id="past"></div></details>
+  </section>
+</main>
+<script type="module" src="./js/together-teacher.js?v=1209a"></script>
+</body>
+</html>

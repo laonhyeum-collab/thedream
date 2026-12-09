@@ -50,7 +50,7 @@ $('#back').onclick = () => { if (screen === 'robot') openStages(); else goHome()
 
 const GAMES = [
   { id: 'bubble', area: '수학', icon: '🫧', name: '숫자 버블팡', desc: '정답 방울을 톡! 터뜨려요', color: '#FF7A6B', open: () => startBubble() },
-  { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#4F7BE8', open: () => openStages() },
+  { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#2F7A3F', open: () => openStages() },
 ];
 function goHome() {
   show('home', '에듀랜드');
@@ -84,7 +84,7 @@ function done({ title, stars, text, next, onNext, onAgain }) {
 
 // ---------- 🫧 숫자 버블팡 ----------
 let curAns = '';
-const ROUND = 10, COLORS = ['#FF8A80', '#80B8FF', '#FFD166', '#7ED9A8', '#C9A7FF'];
+const ROUND = 10, COLORS = ['#FF8A80', '#F2B45B', '#FFD166', '#7ED9A8', '#E8A07A'];
 function startBubble() {
   show('bubble', '🫧 숫자 버블팡');
   $('#bBand').textContent = bandName();
@@ -183,7 +183,7 @@ function turtleSvg() {
 <ellipse cx="42" cy="50" rx="7" ry="5" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2.5" transform="rotate(-30 42 50)"/>
 <path d="M9 32 L3 29 L4 35 Z" fill="#7FCB6A" stroke="#3F8A3A" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="52" cy="32" r="9" fill="#8ED47A" stroke="#3F8A3A" stroke-width="2.5"/>
-<circle cx="55" cy="27.5" r="2.4" fill="#2E3A59"/><circle cx="55" cy="36.5" r="2.4" fill="#2E3A59"/>
+<circle cx="55" cy="27.5" r="2.4" fill="#4A3420"/><circle cx="55" cy="36.5" r="2.4" fill="#4A3420"/>
 <circle cx="55.8" cy="26.8" r="0.8" fill="#fff"/><circle cx="55.8" cy="35.8" r="0.8" fill="#fff"/>
 <ellipse cx="29" cy="32" rx="20" ry="17" fill="#F2A64B" stroke="#B8641E" stroke-width="3"/>
 <path d="M29 21 l7 5 v8 l-7 5 l-7-5 v-8 z" fill="#FFC870" stroke="#B8641E" stroke-width="2" stroke-linejoin="round"/>

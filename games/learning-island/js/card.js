@@ -1,6 +1,12 @@
 // 공통 문제 카드 — 어느 게이트든 같은 모양(고르기·OX·빈칸·순서)
 import { TYPE_KO, isRight, answerText, shuffle } from './bank.js';
-const MAP_EMOJI = { S: '🤖', G: '🚩', '*': '⭐', D: '🪑', L: '🗄️', '.': '' };
+export const MAP_EMOJI = { S: '🤖', G: '🚩', '*': '⭐', D: '🪑', L: '🗄️', '.': '' };
+// 지도 문제 그림 칸(배움광장 퀴즈쇼 TV·아이 화면도 같이 써요)
+export function mapGrid(map) {
+  const m = el('div', 'qmap'); m.style.gridTemplateColumns = `repeat(${map[0].length}, 1fr)`;
+  for (const row of map) for (const ch of row) m.append(el('span', ch === '.' ? 'cell' : 'cell on', MAP_EMOJI[ch] ?? ch));
+  return m;
+}
 const CHIP = ['#FF7A6B', '#5DBB63', '#9B7BEA', '#34407A'];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -11,11 +17,7 @@ export function showCard(box, q, { no, total, onAnswer, delay = 1100 }) {
   const head = el('div', 'qh'); head.append(el('span', '', `문제 ${no}${total ? ` / ${total}` : ''} · ${TYPE_KO[q.type]}`), el('span', '', q.tag));
   const qt = el('div', 'q', q.q);
   card.append(head, qt);
-  if (q.map) {
-    const m = el('div', 'qmap'); m.style.gridTemplateColumns = `repeat(${q.map[0].length}, 1fr)`;
-    for (const row of q.map) for (const ch of row) m.append(el('span', ch === '.' ? 'cell' : 'cell on', MAP_EMOJI[ch] ?? ch));
-    card.append(m);
-  }
+  if (q.map) card.append(mapGrid(q.map));
   let done = false;
   const finish = (value, btn) => {
     if (done) return; done = true;

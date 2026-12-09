@@ -67,3 +67,7 @@ export function put(k, v) {
 export const cloudOn = () => !!cur;
 // 로그아웃하면 다음 아이 것으로 다시 받아요
 export function cloudReset() { ready = null; cur = null; }
+
+// 🎪 배움광장: 반 저장소에 바로 묻기(로그인한 아이만). 연결이 없으면 null
+export function roomCall(params, ms = 8000) { const c = conn(); return c ? call(c, params, ms) : Promise.resolve(null); }
+export const roomConnected = () => !!conn();

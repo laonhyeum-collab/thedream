@@ -243,3 +243,78 @@ test('⭐ 배움섬 기록은 아이 계정에: 내 것만 쓰고, 반 기록은
   assert.deepEqual(call({ ...b, action: 'kvLoad' }).mine, {}, '친구 기록은 안 보여요');
   assert.equal(call({ action: 'kvLoad', loginId: '01', token: 'bad' }).ok, false, '로그인해야 해요');
 });
+
+test('🎪 배움광장: 열기 → 퀴즈쇼(점수·다시 묻기·리포트) → 레이스(3초 멈춤·결승·응원) → 개인 활동', () => {
+  const { call, kid } = load();
+  const k1 = kid('01'), k2 = kid('02');
+  const T = (cmd, more = {}) => call({ action: 'roomCmd', teacherKey: 't1', cmd, ...more });
+  assert.equal(call({ action: 'roomCmd', teacherKey: 'no', cmd: 'open' }).ok, false);
+  assert.equal(call({ ...k1, action: 'roomPoll' }).room.phase, 'closed');
+  assert.equal(call({ ...k1, action: 'presence', sid: 's1' }).plaza, false);
+  assert.ok(T('open').ok);
+  assert.equal(call({ ...k1, action: 'presence', sid: 's1' }).plaza, true, '열면 아이들 월드에 알림');
+  const qs = [
+    { id: 'a-1', q: '1+1?', type: 'choice', options: ['1', '2', '3'], answer: 1, why: '하나 더하기 하나' },
+    { id: 'a-2', q: '해는 동쪽?', type: 'ox', answer: true },
+    { id: 'a-3', q: '빈칸', type: 'blank', answer: ['반복'] },
+    { id: 'a-4', q: '<b>3</b>', type: 'choice', options: ['x', 'y'], answer: 0 },
+  ];
+  assert.equal(T('setup', { game: 'quiz', qs: qs.slice(0, 2) }).ok, false, '퀴즈쇼는 고르기·OX 3개 이상');
+  let st = T('setup', { game: 'quiz', qs, secs: 15 });
+  assert.ok(st.ok, st.error);
+  assert.equal(st.qs.length, 3, '빈칸 문제는 퀴즈쇼에서 빠져요');
+  assert.ok(!st.qs[2].q.includes('<'));
+  call({ ...k1, action: 'roomPoll' }); call({ ...k2, action: 'roomPoll' });
+  T('start');
+  let p1 = call({ ...k1, action: 'roomPoll' });
+  assert.equal(p1.room.phase, 'ask'); assert.equal(p1.room.q.answer, undefined, '정답은 설명 때만');
+  const gid = p1.room.gid;
+  assert.ok(call({ ...k1, action: 'roomAnswer', gid, qi: 0, v: 1 }).got);
+  assert.ok(call({ ...k1, action: 'roomAnswer', gid, qi: 0, v: 0 }).already, '한 번만');
+  call({ ...k2, action: 'roomAnswer', gid, qi: 0, v: 2 });
+  st = call({ action: 'roomState', teacherKey: 't1' });
+  assert.deepEqual(st.players.map((x) => x.ans && x.ans.v).sort(), [1, 2]);
+  T('reveal');
+  assert.equal(call({ ...k2, action: 'roomPoll' }).room.q.answer, 1);
+  T('again');   // 🔁 다시 묻기
+  assert.equal(call({ ...k2, action: 'roomPoll' }).mine.ans, null);
+  call({ ...k2, action: 'roomAnswer', gid, qi: 0, v: 1 }); call({ ...k1, action: 'roomAnswer', gid, qi: 0, v: 0 });
+  T('next'); call({ ...k1, action: 'roomAnswer', gid, qi: 1, v: true }); call({ ...k2, action: 'roomAnswer', gid, qi: 1, v: false });
+  T('next'); T('next');
+  st = call({ action: 'roomState', teacherKey: 't1' });
+  assert.equal(st.room.phase, 'end');
+  assert.equal(st.report.perQ.length, 3);
+  assert.deepEqual(st.report.perQ.slice(0, 2).map((x) => [x.right, x.total]), [[1, 2], [1, 2]]);
+  const r1 = call({ ...k1, action: 'roomPoll' });
+  assert.equal(r1.result.length, 2); assert.ok(r1.result[0].score >= 100);
+  assert.equal(call({ action: 'roomReports', teacherKey: 't1' }).reports.length, 1);
+
+  // 🏁 함께 지식 레이스
+  T('again-game');
+  st = T('setup', { game: 'race', qs });
+  assert.equal(st.qs.length, 4);
+  T('start');
+  let g = call({ ...k1, action: 'roomPoll' }).room;
+  assert.equal(g.phase, 'run'); assert.equal(g.qs.length, 4);
+  const wrong = call({ ...k1, action: 'roomAnswer', gid: g.gid, qi: 0, v: 0 });
+  assert.equal(wrong.right, false); assert.equal(wrong.pen, 3000);
+  assert.ok(call({ ...k1, action: 'roomAnswer', gid: g.gid, qi: 0, v: 1 }).pen > 0, '틀리면 3초 멈춤');
+  const ans = [1, true, '반 복', 0];
+  ans.forEach((v, i) => assert.equal(call({ ...k2, action: 'roomAnswer', gid: g.gid, qi: i, v }).right, true));
+  const b = call({ ...k2, action: 'roomPoll' });
+  assert.ok(b.mine.fin > 0); assert.equal(b.board[0].id, '02');
+  assert.equal(call({ ...k1, action: 'roomCheer', to: '02' }).ok, false, '결승 전엔 응원 못 해요(오류)');
+  assert.equal(call({ ...k2, action: 'roomCheer', to: '01' }).cheered, true);
+  assert.equal(call({ ...k2, action: 'roomCheer', to: '01' }).cheered, false, '친구마다 한 번');
+  assert.equal(call({ ...k1, action: 'roomPoll' }).mine.cheer, 1);
+  T('end');
+  T('solo');
+  const s1 = call({ ...k1, action: 'roomPoll' });
+  assert.equal(s1.room.phase, 'solo'); assert.deepEqual(s1.mine.wrong, ['a-1']);
+  assert.equal(call({ ...k1, action: 'presence', sid: 's1' }).plaza, false, '개인 활동이면 광장이 닫혀요');
+  const rr = call({ action: 'roomReports', teacherKey: 't1' }).reports[0];
+  assert.equal(rr.game, 'race');
+  assert.deepEqual([rr.perQ[0].right, rr.perQ[0].total], [1, 2], '레이스에서 처음 틀린 문제도 리포트에');
+  T('close');
+  assert.equal(call({ ...k1, action: 'roomPoll' }).room.phase, 'closed');
+});

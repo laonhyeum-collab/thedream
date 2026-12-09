@@ -104,6 +104,10 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async createAccounts(teacherKey, { prefix, from, count }) { return call({ action: 'createAccounts', teacherKey, prefix, from, count }); },
     async resetPin(teacherKey, loginId) { return call({ action: 'resetPin', teacherKey, loginId }); },
     async removeAccount(teacherKey, loginId) { return call({ action: 'removeAccount', teacherKey, loginId }); },
+    // 🎪 배움광장(선생님이 진행)
+    async roomState(teacherKey) { return call({ action: 'roomState', teacherKey }, 10000); },
+    async roomCmd(teacherKey, cmd, more = {}) { return call({ action: 'roomCmd', teacherKey, cmd, ...more }); },
+    async roomReports(teacherKey) { return (await call({ action: 'roomReports', teacherKey })).reports || []; },
   };
 }
 

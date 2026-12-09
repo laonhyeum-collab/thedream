@@ -213,6 +213,17 @@ function spotProp(p) {
     for (let i = 0; i < 6; i++) g.add(mesh(new THREE.BoxGeometry(0.46, 0.08, 1.6), mat(i % 2 ? 0xFFFFFF : 0xFF7A6B), { x: -1.15 + i * 0.46, y: 2.35, z: 0.1, rx: 0.25 }));
     for (const x of [-1.2, 1.2]) g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), white, { x, y: 1.7, z: 0.55 }));
     for (let i = 0; i < 5; i++) g.add(mesh(new THREE.SphereGeometry(0.2, 12, 8), mat(0xF2B544), { x: -0.9 + i * 0.45, y: 1.2, z: 0.25, cast: false }));
+  } else if (p.id === 'together') {
+    // 🎪 배움광장: 주황·크림 줄무늬 천막 + 앞에 큰 TV
+    const stripes = 10;
+    for (let i = 0; i < stripes; i++) {
+      const a0 = (i / stripes) * Math.PI * 2;
+      g.add(mesh(new THREE.ConeGeometry(1.7, 1.3, 3, 1, true, a0, (Math.PI * 2) / stripes), mat(i % 2 ? 0xFFF3DC : 0xF2A93B, { side: THREE.DoubleSide }), { y: 2.35, cast: false }));
+    }
+    g.add(mesh(new THREE.CylinderGeometry(1.55, 1.55, 1.7, 24, 1, true), mat(0x2F7A3F, { side: THREE.DoubleSide }), { y: 0.85 }));
+    g.add(mesh(new THREE.SphereGeometry(0.14, 12, 8), mat(0xFFD34E), { y: 3.1 }));
+    g.add(mesh(new THREE.BoxGeometry(1.5, 0.95, 0.1), mat(0x3A2A1A), { y: 1.05, z: 1.62 }));
+    g.add(mesh(new THREE.BoxGeometry(1.32, 0.78, 0.02), new THREE.MeshBasicMaterial({ color: 0xFFE27A }), { y: 1.05, z: 1.68, cast: false }));
   } else {
     for (const x of [-1.1, 1.1]) g.add(mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.0, 8), mat(0x8A5A2E), { x, y: 1.0 }));
     g.add(mesh(new THREE.BoxGeometry(2.5, 1.65, 0.12), mat(0xB98A5E), { y: 1.75 }));
@@ -488,7 +499,7 @@ export function createWorld(canvas, { onPick } = {}) {
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2 + 0.31 + Math.PI / 10, r = PLAZA_R - 2.0;
       const x = Math.sin(a) * r, z = -Math.cos(a) * r;
-      if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 3) continue;
+      if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 3 || PLACES.some((p) => p.kind === 'spot' && Math.hypot(x - p.x, z - p.z) < 3.4)) continue;   // 광장 안 가게(배움광장 등) 옆은 비워요
       if (i % 2) { const t = firTree(RG); t.scale.setScalar(0.7); t.position.set(x, 0, z); scene.add(t); }
       else for (let k = 0; k < 3; k++) { const [c1, c2] = GIFT_COL[(i + k) % 5], w = 0.4 + RG() * 0.3, b = giftBox(w, c1, c2); b.position.set(x + (RG() - 0.5) * 1.2, 0, z + (RG() - 0.5) * 1.2); b.rotation.y = RG() * 3; scene.add(b); }
     }

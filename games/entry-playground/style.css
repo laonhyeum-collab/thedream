@@ -281,3 +281,12 @@ body.xmas #map { box-shadow: 0 0 0 5px #C8392B, 0 0 0 10px #2E8B57, 0 14px 34px 
 body.xmas .topbar { background: linear-gradient(90deg, #B8322A, #D9483A 45%, #2E8B57); }
 body.xmas .btn.big, body.xmas .enter { background: linear-gradient(180deg, #E2574C, #C8392B); box-shadow: 0 6px 0 #8E2219, 0 10px 24px rgba(0,0,0,.25); }
 body.xmas .emotes button:hover, body.xmas .emotes button:focus-visible { background: #FFE3D6; }
+
+/* 🎪 배움광장 알림(선생님이 열면) — 따뜻한 크림·초록 */
+.plaza-call { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 90; background: #FFF3DC; border: 5px solid #F2A93B; border-radius: 26px; padding: 14px 20px; box-shadow: 0 10px 0 rgba(0,0,0,.12); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 24px); animation: plazaPop .4s ease-out; }
+.plaza-call p { margin: 0; font-size: 20px; color: #5a3d00; text-align: center; }
+.plaza-call small { font-size: 15px; opacity: .8; }
+.plaza-call #plazaGo { background: #2F7A3F; color: #fff; box-shadow: 0 6px 0 #1E5A2B; font-size: 24px; padding: 8px 28px; }
+.plaza-call #plazaLater { background: #fff; color: #5a3d00; border: 2px solid #EBD9B4; }
+@keyframes plazaPop { from { transform: translateX(-50%) scale(.7); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .plaza-call { animation: none; } }
