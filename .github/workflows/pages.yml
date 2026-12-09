@@ -87,6 +87,14 @@ jobs:
         working-directory: math-drill
         run: npm test
 
+      - name: 모든 앱 QR 있는지 확인
+        run: |
+          miss=0
+          for id in $(grep -o "{ id: '[a-z0-9-]*'" site/index.html | cut -d"'" -f2); do
+            [ -f "site/qr/$id-qr.png" ] || { echo "QR 없음: site/qr/$id-qr.png"; miss=1; }
+          done
+          exit $miss
+
       - name: 배포할 파일 모으기
         run: |
           mkdir -p _site
