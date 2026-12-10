@@ -1,13 +1,13 @@
 // 🍳 냉장고 셰프 — 화면
 import { ENDPOINT } from './config.js';
-import { QUICK, DISHES, splitItems, markHave, findSample, sampleRecipe, same, norm } from './logic.js';
+import { QUICK, CATS, SAMPLES, splitItems, markHave, findSample, sampleRecipe, same, norm } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const EP_KEY = 'recipe-chef.endpoint';
 const endpoint = () => (localStorage.getItem(EP_KEY) || ENDPOINT || '').trim();
 
-const st = { have: [], servings: 2, busy: false, token: 0 };
+const st = { have: [], servings: 2, busy: false, token: 0, cat: 'lunch' };
 
 // ---------- AI 연결 ----------
 async function api(params, ms = 60000) {
@@ -42,7 +42,7 @@ function addItems(text) {
   paintMine();
 }
 function setup() {
-  for (const d of DISHES) { const b = el('button', '', d); b.type = 'button'; b.onclick = () => { $('#dish').value = d; $('#dish').focus(); }; $('#dishChips').append(b); }
+  paintRec();
   for (const q of QUICK) {
     const b = el('button', '', q); b.type = 'button'; b.dataset.v = q;
     b.onclick = () => { const i = st.have.findIndex((h) => same(h, q)); if (i >= 0) st.have.splice(i, 1); else addItems(q); paintMine(); };
@@ -76,6 +76,32 @@ function setup() {
   paintMine(); paintMode();
 }
 
+// ---------- ⭐ 추천 레시피(미리 넣어 둔 레시피 — AI 없이 바로) ----------
+function paintRec() {
+  const tabs = $('#recTabs'), cards = $('#recCards'); tabs.replaceChildren(); cards.replaceChildren();
+  for (const [id, name] of CATS) {
+    const b = el('button', id === st.cat ? 'on' : '', name); b.type = 'button';
+    b.onclick = () => { st.cat = id; paintRec(); };
+    tabs.append(b);
+  }
+  const ORDER = ['꼬마 김밥', '유부초밥', '참치마요 주먹밥', '계란말이', '소시지 야채볶음', '햄치즈 토스트', '에그마요 샌드위치', '프렌치토스트', '떡볶이', '바나나 팬케이크', '과일 꼬치', '콘치즈'];
+  const rank = (t) => { const i = ORDER.indexOf(t); return i < 0 ? 99 : i; };
+  for (const r of SAMPLES.filter((x) => x.cat === st.cat).sort((a, b) => rank(a.title) - rank(b.title))) {
+    const c = el('button', 'rcard'); c.type = 'button';
+    c.append(el('span', 'em', r.emoji), el('b', '', r.title), el('span', 'meta', `⏱ ${r.minutes}분 · ${r.level}`));
+    c.onclick = () => openPreset(r);
+    cards.append(c);
+  }
+}
+function openPreset(s) {
+  addItems($('#ing').value); $('#ing').value = '';
+  $('#dish').value = s.title; $('#msg').textContent = '';
+  const have = [...st.have], token = ++st.token;
+  const r = markHave(sampleRecipe(s, st.servings, have), have);
+  show(r, have, token);
+  if (endpoint()) loadPhoto(r, token);   // AI가 연결돼 있으면 실제 같은 사진도 만들어요
+}
+
 // ---------- 만들기 ----------
 async function make() {
   if (st.busy) return;
@@ -86,8 +112,9 @@ async function make() {
   const have = [...st.have], servings = st.servings, token = ++st.token;
   const sample = findSample(dish);
   if (!endpoint()) {
-    if (sample) return show(markHave(sampleRecipe(sample, servings, have), have), have, token);
-    $('#msg').textContent = `📘 예시 모드에서는 ${DISHES.join(', ')}만 알려 줄 수 있어요. (선생님이 ⚙에서 AI를 연결하면 어떤 요리든 돼요)`;
+    if (sample) return openPreset(sample);
+    $('#msg').textContent = '📘 아직 AI가 연결되지 않아서 아래 ⭐ 추천 레시피에 있는 요리만 알려 줄 수 있어요. (선생님이 ⚙에서 AI를 연결하면 어떤 요리든 돼요)';
+    $('#rec').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
   busy(true);
@@ -125,7 +152,7 @@ async function loadPhoto(r, token) {
     ph.classList.remove('load'); ph.replaceChildren(img, el('span', 'ai', '🤖 AI가 만든 사진'));
   } catch {
     if (token !== st.token) return;
-    ph.classList.remove('load'); ph.replaceChildren(plate('🍽️'));
+    ph.classList.remove('load'); ph.replaceChildren(plate(r.emoji || '🍽️'));
   }
 }
 const plate = (emoji) => { const p = el('div', 'plate', emoji); return p; };
@@ -135,14 +162,14 @@ function show(r, have, token, note = '') {
   const box = $('#result'); box.hidden = false; box.replaceChildren();
   // 사진 + 이름
   const hero = el('div', 'card hero'), ph = el('div', 'photo'), info = el('div', 'info');
-  if (r.sample) ph.append(plate(r.emoji || '🍽️'));
+  if (r.sample && !endpoint()) ph.append(plate(r.emoji || '🍽️'));
   else { ph.classList.add('load'); const w = el('div', 'wait'); w.append(el('i', '', '📸'), document.createTextNode('요리 사진을 만들고 있어요…')); ph.append(w); }
   info.append(el('h2', '', r.title), el('p', 'intro', r.intro || ''));
   const bd = el('div', 'badges');
   bd.append(el('span', '', `⏱ ${r.minutes || '?'}분`), el('span', '', `⭐ ${r.level || '보통이에요'}`), el('span', '', `🍽 ${r.servings}인분`));
   bd.append(r.need ? el('span', 'need', `🛒 더 필요한 재료 ${r.need}개`) : el('span', 'ok', '✅ 재료가 다 있어요!'));
   info.append(bd);
-  if (r.sample || note) info.append(el('p', 'samplenote', note || '📘 예시 레시피예요. (AI를 연결하면 어떤 요리든 만들 수 있어요)'));
+  if (r.sample || note) info.append(el('p', 'samplenote', note || '⭐ 냉장고 셰프 추천 레시피예요.'));
   hero.append(ph, info);
 
   // 재료 · 양념

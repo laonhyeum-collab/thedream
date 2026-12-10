@@ -43,6 +43,18 @@ input:focus { outline: none; border-color: var(--org); box-shadow: 0 0 0 4px #FF
 .btn:disabled { opacity: .55; cursor: wait; }
 .msg { margin: 0; min-height: 1.5em; color: var(--org2); font-weight: 700; text-align: center; }
 
+/* ---------- 추천 레시피 ---------- */
+.rec h3 small { font-family: 'Noto Sans KR'; font-size: 14px; color: var(--sub); font-weight: 500; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tabs button { font-family: 'Jua'; font-size: 18px; padding: 7px 16px; border-radius: 99px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.tabs button.on { background: var(--yel); border-color: #F2C531; }
+.rcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.rcard { display: grid; justify-items: center; gap: 2px; padding: 14px 8px 12px; border-radius: 18px; border: 2px solid #F6DDB3; background: #FFF8EC; cursor: pointer; font: inherit; color: var(--ink); transition: transform .15s; }
+.rcard:hover { transform: translateY(-3px); background: #FFF0D9; }
+.rcard .em { font-size: 44px; line-height: 1.15; }
+.rcard b { font-family: 'Jua'; font-weight: 400; font-size: 19px; }
+.rcard .meta { font-size: 13px; color: var(--sub); }
+
 /* ---------- 결과 ---------- */
 .result { display: grid; gap: 18px; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }

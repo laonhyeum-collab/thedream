@@ -17,8 +17,7 @@
   <main>
     <section class="card form" id="form">
       <label class="q" for="dish"><b>1</b> 무엇을 만들고 싶어요?</label>
-      <input id="dish" maxlength="40" placeholder="예) 김치볶음밥, 계란말이, 떡볶이" autocomplete="off">
-      <div class="chips soft" id="dishChips"></div>
+      <input id="dish" maxlength="40" placeholder="예) 김치볶음밥, 김밥, 프렌치토스트 (아래 ⭐ 추천 레시피도 있어요)" autocomplete="off">
 
       <label class="q" for="ing"><b>2</b> 가지고 있는 재료를 넣어요</label>
       <div class="row">
@@ -35,13 +34,19 @@
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="card rec" id="rec">
+      <h3>⭐ 추천 레시피 <small>누르면 바로 레시피가 나와요</small></h3>
+      <div class="tabs" id="recTabs"></div>
+      <div class="rcards" id="recCards"></div>
+    </section>
+
     <section class="result" id="result" hidden></section>
   </main>
 
   <dialog id="setup">
     <form method="dialog" class="setbox">
       <h2>🤖 AI 연결 (선생님)</h2>
-      <p>Apps Script 웹 앱 주소를 넣으면 어떤 요리든 AI가 레시피와 사진을 만들어요.<br>비워 두면 예시 레시피 6개만 써요.</p>
+      <p>Apps Script 웹 앱 주소를 넣으면 어떤 요리든 AI가 레시피와 사진을 만들어요.<br>비워 두면 ⭐ 추천 레시피만 써요.</p>
       <input id="ep" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
       <p class="small" id="epMsg"></p>
       <div class="row end">
