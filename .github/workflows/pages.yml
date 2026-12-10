@@ -87,6 +87,10 @@ jobs:
         working-directory: math-drill
         run: npm test
 
+      - name: 냉장고 셰프 테스트
+        working-directory: recipe-chef
+        run: npm test
+
       - name: 모든 앱 QR 있는지 확인
         run: |
           miss=0
@@ -121,6 +125,7 @@ jobs:
           mkdir -p _site/games/music-street && cp -r games/music-street/index.html games/music-street/style.css games/music-street/js _site/games/music-street/
           mkdir -p _site/games/play-yard && cp -r games/play-yard/index.html games/play-yard/style.css games/play-yard/js games/play-yard/img _site/games/play-yard/
           mkdir -p _site/math-drill && cp -r math-drill/*.html math-drill/style.css math-drill/js _site/math-drill/
+          mkdir -p _site/recipe-chef && cp -r recipe-chef/index.html recipe-chef/style.css recipe-chef/js _site/recipe-chef/
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
           for f in index.html concept.html; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done
           touch _site/.nojekyll

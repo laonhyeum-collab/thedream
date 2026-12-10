@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>냉장고 셰프 🍳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="logo"><span class="pan">🍳</span><div><h1>냉장고 셰프</h1><p>가진 재료로 오늘의 요리 레시피를 알려 줘요</p></div></div>
+    <button class="mode" id="mode" type="button" title="AI 연결 설정">📘 예시 레시피 모드</button>
+  </header>
+
+  <main>
+    <section class="card form" id="form">
+      <label class="q" for="dish"><b>1</b> 무엇을 만들고 싶어요?</label>
+      <input id="dish" maxlength="40" placeholder="예) 김치볶음밥, 김밥, 프렌치토스트 (아래 ⭐ 추천 레시피도 있어요)" autocomplete="off">
+
+      <label class="q" for="ing"><b>2</b> 가지고 있는 재료를 넣어요</label>
+      <div class="row">
+        <input id="ing" maxlength="60" placeholder="재료를 적고 Enter (쉼표로 여러 개)" autocomplete="off">
+        <button class="btn sub" id="addIng" type="button">＋ 넣기</button>
+      </div>
+      <div class="chips mine" id="mine"><span class="empty">아직 넣은 재료가 없어요</span></div>
+      <div class="chips quick" id="quick"></div>
+
+      <div class="q"><b>3</b> 몇 인분?</div>
+      <div class="seg" id="serv"></div>
+
+      <button class="btn go" id="make" type="button">👩‍🍳 레시피 만들기</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card rec" id="rec">
+      <h3>⭐ 추천 레시피 <small>누르면 바로 레시피가 나와요</small></h3>
+      <div class="tabs" id="recTabs"></div>
+      <div class="rcards" id="recCards"></div>
+    </section>
+
+    <section class="result" id="result" hidden></section>
+  </main>
+
+  <dialog id="setup">
+    <form method="dialog" class="setbox">
+      <h2>🤖 AI 연결 (선생님)</h2>
+      <p>Apps Script 웹 앱 주소를 넣으면 어떤 요리든 AI가 레시피를 만들어요.<br>비워 두면 ⭐ 추천 레시피만 써요.</p>
+      <input id="ep" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <p class="small" id="epMsg"></p>
+      <div class="row end">
+        <button class="btn sub" id="epTest" type="button">연결 확인</button>
+        <button class="btn sub" value="cancel">닫기</button>
+        <button class="btn go small" id="epSave" type="button">저장</button>
+      </div>
+      <p class="small">주소는 이 기기에만 저장돼요. API 키는 앱에 넣지 않아요(Apps Script 스크립트 속성에만).</p>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

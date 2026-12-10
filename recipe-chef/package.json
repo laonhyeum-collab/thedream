@@ -1,0 +1,7 @@
+{
+  "name": "recipe-chef",
+  "private": true,
+  "type": "module",
+  "description": "냉장고 셰프: 가진 재료와 만들고 싶은 요리로 레시피·재료 추천·요리 사진(AI)",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}
