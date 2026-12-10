@@ -88,7 +88,8 @@ function paintRec() {
   const rank = (t) => { const i = ORDER.indexOf(t); return i < 0 ? 99 : i; };
   for (const r of SAMPLES.filter((x) => x.cat === st.cat).sort((a, b) => rank(a.title) - rank(b.title))) {
     const c = el('button', 'rcard'); c.type = 'button';
-    c.append(el('span', 'em', r.emoji), el('b', '', r.title), el('span', 'meta', `⏱ ${r.minutes}분 · ${r.level}`));
+    const pic = r.img ? Object.assign(new Image(), { src: `img/${r.img}`, alt: '', className: 'pic' }) : el('span', 'em', r.emoji);
+    c.append(pic, el('b', '', r.title), el('span', 'meta', `⏱ ${r.minutes}분 · ${r.level}`));
     c.onclick = () => openPreset(r);
     cards.append(c);
   }
@@ -123,6 +124,8 @@ async function make() {
     if (token !== st.token) return;
     const r = d.recipe;
     if (!r || r.ok === false) { $('#result').hidden = true; $('#msg').textContent = `🙅 ${(r && r.message) || '이 요리는 레시피를 만들 수 없어요'}`; return; }
+    const like = findSample(r.title || dish); if (like && like.img && !r.img) r.img = `img/${like.img}`;
+    if (!r.emoji) r.emoji = like ? like.emoji : '🍽️';
     show(markHave(r, have), have, token);
   } catch (e) {
     if (token !== st.token) return;

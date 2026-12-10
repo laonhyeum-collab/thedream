@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { splitItems, same, markHave, findSample, sampleRecipe, fmtQty, SAMPLES } from '../js/logic.js';
 
 test('재료 나누기·겹침 빼기', () => {
@@ -40,7 +41,7 @@ test('AI 레시피 바로잡기: AI가 틀리게 표시해도 내 재료 기준'
 });
 test('추천 레시피 14개 모두 순서·재료가 있어요', () => {
   assert.equal(SAMPLES.length, 14);
-  for (const s of SAMPLES) assert.ok(['lunch', 'toast', 'snack', 'meal'].includes(s.cat) && s.photo, s.title);
+  for (const s of SAMPLES) assert.ok(['lunch', 'toast', 'snack', 'meal'].includes(s.cat) && s.img && existsSync(new URL(`../img/${s.img}`, import.meta.url)), s.title);
   for (const s of SAMPLES) { assert.ok(s.steps.length >= 4); assert.ok(s.ingredients.length >= 2); }
 });
 test('도시락·간식 별명으로 찾기', () => {

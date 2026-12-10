@@ -52,6 +52,8 @@ input:focus { outline: none; border-color: var(--org); box-shadow: 0 0 0 4px #FF
 .rcard { display: grid; justify-items: center; gap: 2px; padding: 14px 8px 12px; border-radius: 18px; border: 2px solid #F6DDB3; background: #FFF8EC; cursor: pointer; font: inherit; color: var(--ink); transition: transform .15s; }
 .rcard:hover { transform: translateY(-3px); background: #FFF0D9; }
 .rcard .em { font-size: 44px; line-height: 1.15; }
+.rcard .pic { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; margin-bottom: 4px; }
+.rcard { padding-top: 8px; }
 .rcard b { font-family: 'Jua'; font-weight: 400; font-size: 19px; }
 .rcard .meta { font-size: 13px; color: var(--sub); }
 
