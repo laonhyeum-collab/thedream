@@ -1,5 +1,5 @@
 /**
- * 🍳 냉장고 셰프 — 레시피·요리 사진 만들기 (Google Apps Script + Gemini)
+ * 🍳 냉장고 셰프 — AI 레시피 만들기 (Google Apps Script + Gemini, 무료 키로 돼요)
  *
  * 준비(한 번만):
  *  1) Google AI Studio에서 Gemini API 키를 만들어요.
@@ -8,11 +8,9 @@
  *  3) 배포 → 새 배포 → 웹 앱 · 실행: 나 · 액세스: 모든 사용자 → 웹 앱 주소를 앱의 ⚙ 설정에 붙여 넣어요.
  *
  * 앱이 보내는 값: { action: 'recipe', dish, have: [재료...], servings }  → 레시피
- *                { action: 'photo', title, prompt }                     → 요리 사진(base64)
  */
 
 var TEXT_MODEL = 'gemini-2.5-flash';         // 레시피 글
-var IMAGE_MODEL = 'gemini-2.5-flash-image';  // 요리 사진
 var PER_MINUTE = 30;                         // 1분에 받을 수 있는 요청 수(수업 한 반 기준)
 var PER_DAY = 600;                           // 하루 최대 요청 수(키 사용량 보호)
 
@@ -24,7 +22,6 @@ function doPost(e) {
     if (!key_()) return out_({ ok: false, error: '선생님이 스크립트 속성에 GEMINI_API_KEY를 아직 넣지 않았어요' });
     limit_();
     if (p.action === 'recipe') return out_(recipe_(p));
-    if (p.action === 'photo') return out_(photo_(p));
     if (p.action === 'ping') return out_({ ok: true, ready: true });
     return out_({ ok: false, error: '모르는 요청이에요' });
   } catch (err) {
@@ -72,7 +69,7 @@ var SCHEMA = {
     steps: { type: 'ARRAY', items: { type: 'OBJECT', properties: { text: { type: 'STRING' }, tip: { type: 'STRING' }, adult: { type: 'BOOLEAN' }, minutes: { type: 'INTEGER' } }, required: ['text', 'adult'] } },
     remove: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, reason: { type: 'STRING' } }, required: ['name', 'reason'] } },
     add: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, reason: { type: 'STRING' } }, required: ['name', 'reason'] } },
-    photo: { type: 'STRING' },
+    emoji: { type: 'STRING' },
   },
   required: ['ok'],
 };
@@ -95,7 +92,7 @@ function recipe_(p) {
     '- remove: 가진 재료 중 이 요리에 안 어울려서 빼는 게 좋은 재료와 이유(없으면 빈 배열). 가진 재료 목록에 없는 것은 넣지 마.',
     '- add: 더 넣으면 맛있어지는 재료 1~3개와 이유.',
     '- title은 요리 이름, intro는 한 문장 소개, minutes는 전체 시간, level은 「쉬워요」「보통이에요」「도전!」 중 하나.',
-    '- photo: 완성된 요리 사진을 만들기 위한 영어 묘사 한 문장(그릇, 담음새, 재료가 보이게).',
+    '- emoji: 이 요리를 가장 잘 나타내는 음식 이모지 1개.',
   ].join('\n');
   var d = gemini_(TEXT_MODEL, {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -106,21 +103,4 @@ function recipe_(p) {
   var r = JSON.parse(t);
   r.servings = servings;
   return { ok: true, recipe: r };
-}
-
-function photo_(p) {
-  var title = str_(p.title, 40), desc = str_(p.prompt, 300);
-  var prompt = 'A realistic, appetizing food photograph of ' + (desc || title) + ' (Korean name: ' + title + '). '
-    + 'Served on a plate on a warm wooden table, soft natural daylight, top-down 45 degree angle, shallow depth of field, '
-    + 'no people, no hands, no text, no logos, no watermark.';
-  var d = gemini_(IMAGE_MODEL, {
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { responseModalities: ['IMAGE'] },
-  });
-  var parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-  for (var i = 0; i < parts.length; i++) {
-    var x = parts[i].inlineData || parts[i].inline_data;
-    if (x && x.data) return { ok: true, mime: x.mimeType || x.mime_type || 'image/png', data: x.data };
-  }
-  return { ok: false, error: '사진을 만들지 못했어요' };
 }

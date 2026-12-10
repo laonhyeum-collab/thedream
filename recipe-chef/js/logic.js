@@ -219,7 +219,7 @@ export function sampleRecipe(s, servings, have) {
   // 레시피에 없지만 잘 어울리는 재료를 가지고 있으면 「넣어도 좋아요」
   for (const g of s.good) if (have.some((h) => same(h, g)) && !s.ingredients.some((x) => same(x.name, g)) && !add.some((a) => same(a.name, g))) add.unshift({ name: g, reason: '가지고 있는 재료예요. 넣으면 더 맛있어요', mine: true });
   return {
-    ok: true, title: s.title, intro: s.intro, photo: s.photo, minutes: s.minutes, level: s.level, servings: n, emoji: s.emoji, sample: true,
+    ok: true, title: s.title, intro: s.intro, img: s.img ? `img/${s.img}` : '', minutes: s.minutes, level: s.level, servings: n, emoji: s.emoji, sample: true,
     ingredients: s.ingredients.map((x) => ({ name: x.name, amount: amount(x, n), have: false })),
     sauces: s.sauces.map((x) => ({ name: x.name, amount: amount(x, n) })),
     steps: s.steps.map((x) => ({ ...x })), remove, add: add.slice(0, 3),

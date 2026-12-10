@@ -99,7 +99,6 @@ function openPreset(s) {
   const have = [...st.have], token = ++st.token;
   const r = markHave(sampleRecipe(s, st.servings, have), have);
   show(r, have, token);
-  if (endpoint()) loadPhoto(r, token);   // AI가 연결돼 있으면 실제 같은 사진도 만들어요
 }
 
 // ---------- 만들기 ----------
@@ -125,7 +124,6 @@ async function make() {
     const r = d.recipe;
     if (!r || r.ok === false) { $('#result').hidden = true; $('#msg').textContent = `🙅 ${(r && r.message) || '이 요리는 레시피를 만들 수 없어요'}`; return; }
     show(markHave(r, have), have, token);
-    loadPhoto(r, token);
   } catch (e) {
     if (token !== st.token) return;
     if (sample) { show(markHave(sampleRecipe(sample, servings, have), have), have, token, `AI 연결이 안 돼서 예시 레시피를 보여 줘요 (${e.message})`); }
@@ -143,18 +141,6 @@ function showLoading(dish) {
   r.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-async function loadPhoto(r, token) {
-  const ph = $('#result .photo'); if (!ph) return;
-  try {
-    const d = await api({ action: 'photo', title: r.title, prompt: r.photo || '' }, 90000);
-    if (token !== st.token) return;
-    const img = new Image(); img.alt = `${r.title} 완성 사진(AI가 만든 그림)`; img.src = `data:${d.mime};base64,${d.data}`;
-    ph.classList.remove('load'); ph.replaceChildren(img, el('span', 'ai', '🤖 AI가 만든 사진'));
-  } catch {
-    if (token !== st.token) return;
-    ph.classList.remove('load'); ph.replaceChildren(plate(r.emoji || '🍽️'));
-  }
-}
 const plate = (emoji) => { const p = el('div', 'plate', emoji); return p; };
 
 function show(r, have, token, note = '') {
@@ -162,8 +148,9 @@ function show(r, have, token, note = '') {
   const box = $('#result'); box.hidden = false; box.replaceChildren();
   // 사진 + 이름
   const hero = el('div', 'card hero'), ph = el('div', 'photo'), info = el('div', 'info');
-  if (r.sample && !endpoint()) ph.append(plate(r.emoji || '🍽️'));
-  else { ph.classList.add('load'); const w = el('div', 'wait'); w.append(el('i', '', '📸'), document.createTextNode('요리 사진을 만들고 있어요…')); ph.append(w); }
+  // 사진이 있는 추천 레시피는 사진, 나머지는 요리 이모지 접시
+  if (r.img) { const img = new Image(); img.alt = `${r.title} 완성 사진`; img.src = r.img; img.onerror = () => ph.replaceChildren(plate(r.emoji || '🍽️')); ph.append(img); }
+  else ph.append(plate(r.emoji || '🍽️'));
   info.append(el('h2', '', r.title), el('p', 'intro', r.intro || ''));
   const bd = el('div', 'badges');
   bd.append(el('span', '', `⏱ ${r.minutes || '?'}분`), el('span', '', `⭐ ${r.level || '보통이에요'}`), el('span', '', `🍽 ${r.servings}인분`));
