@@ -258,3 +258,29 @@ button { font: inherit; cursor: pointer; }
 .oven .slot[data-state="golden"] .cake { transform: scale(1) rotate(-12deg); background: radial-gradient(circle at 45% 40%, #ffcf6a, #8b3a2a 70%); }
 .oven .slot[data-state="burnt"] .cake { transform: scale(1) rotate(-12deg); background: radial-gradient(circle at 40% 35%, #3a2a24, #0f0a08); }
 .oven .slot[data-state="cooking"]::after { border-top-color: #ff8a3d; }
+
+/* 가로 화면(PC·노트북·TV): 가게 화면이 화면 높이에 맞춰 줄어서 스크롤 없이 한 화면에 (12/10) */
+@media (min-width: 900px) and (orientation: landscape) {
+  #play { padding-top: clamp(4px, 1vh, 16px); padding-bottom: 4px; }
+  .round { width: 44px; height: 44px; }
+  .timebar { margin: clamp(4px, 1vh, 10px) 0 clamp(4px, 1.2vh, 12px); }
+  .stall { gap: clamp(6px, 1.4vh, 14px); }
+  .queue { min-height: clamp(70px, 17vh, 140px); padding-top: clamp(4px, 2vh, 30px); }
+  .order { padding: clamp(6px, 1.2vh, 12px) 14px clamp(6px, 1.2vh, 14px); }
+  .staff { max-height: clamp(80px, 22vh, 200px); width: auto; max-width: 100%; }
+  .griddle { grid-template-columns: repeat(4, clamp(48px, 13vh, 120px)); justify-content: center; align-content: center; padding: clamp(6px, 1.2vh, 12px); gap: clamp(5px, 1vh, 8px); }
+  .slot { min-width: 0; }
+  .toast { margin: clamp(2px, .8vh, 10px) 0 clamp(2px, .6vh, 6px); }
+  .key { min-height: clamp(50px, 10vh, 66px); }
+  /* 가게 고르기 + 단계 고르기도 한 화면에 */
+  #shops { padding-top: clamp(4px, 1vh, 16px); padding-bottom: 0; }
+  .street-head { padding: 0 0 clamp(2px, 1vh, 12px); }
+  .street-head h1 { margin: 0 0 2px; font-size: clamp(1.4rem, 5vh, 2.6rem); }
+  .shop-grid { margin-top: clamp(4px, 1.4vh, 14px); gap: clamp(8px, 1.4vh, 14px); }
+  .shop { min-height: clamp(96px, 25vh, 210px); padding: clamp(30px, 7vh, 54px) 10px clamp(6px, 1.6vh, 16px); }
+  .shop-icon { font-size: clamp(2rem, 7vh, 3.2rem); }
+  .level-panel { margin-top: clamp(8px, 1.6vh, 16px) !important; padding-top: clamp(8px, 1.6vh, 16px) !important; padding-bottom: clamp(8px, 1.6vh, 16px) !important; }
+  .level-panel h2 { margin-bottom: clamp(4px, 1vh, 10px); }
+  .level-grid { gap: clamp(6px, 1vh, 10px); }
+  .lv { min-height: clamp(48px, 9vh, 88px); padding: clamp(2px, .6vh, 10px) 4px; gap: 0; }
+}

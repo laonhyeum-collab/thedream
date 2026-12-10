@@ -260,3 +260,16 @@ footer {
   }
   .card:hover:not(.up) { transform: none; }
 }
+
+/* 가로 화면(PC·노트북·TV): 카드 판이 화면 높이에 맞춰 줄어서 스크롤 없이 한 화면에 (12/10) */
+@media (min-width: 900px) and (orientation: landscape) {
+  .top { padding-top: clamp(4px, 1.4vh, 16px); }
+  h1 { font-size: clamp(20px, 4vh, 26px); }
+  main { padding-top: clamp(4px, 1vh, 12px); padding-bottom: 8px; max-width: min(760px, calc((100dvh - 230px) * 1.9)); min-width: 560px; }
+  .board { --rows: 3; }
+  .board:has(.card:nth-child(13)) { --rows: 4; }
+  .board:has(.card:nth-child(17)) { --rows: 5; }
+  .card { min-height: 52px; height: clamp(52px, calc((100dvh - 250px) / var(--rows) - 10px), 150px); }
+  .card .face.emoji { font-size: clamp(30px, 7vh, 60px); }
+  .card .back { font-size: clamp(28px, 6vh, 52px); }
+}
