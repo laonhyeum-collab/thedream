@@ -166,6 +166,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 // ---------- 화면 이동 ----------
 const SCREENS = ['home', 'topics', 'plan', 'prompts', 'myapp', 'submit'];
+// 맨 위로: PC 가로 화면에서는 페이지 대신 내용 칸(main)이 스크롤돼서 둘 다 올려요
+function toTop() { window.scrollTo({ top: 0 }); const m = document.querySelector('main'); if (m) m.scrollTop = 0; }
 function go(name) { if (location.hash !== `#${name}`) location.hash = name; else route(); }
 function route() {
   const needLogin = api.enabled && !session;
@@ -194,7 +196,7 @@ function route() {
     a.classList.toggle('done', i < idx);
   });
   ({ home: renderHome, topics: renderTopics, plan: renderPlan, prompts: renderPrompts, myapp: renderMyApp, submit: renderSubmit })[name]();
-  window.scrollTo({ top: 0 });
+  toTop();
 }
 window.addEventListener('hashchange', route);
 document.addEventListener('click', (e) => {
@@ -399,11 +401,11 @@ function renderPlan() {
   $('#nextPart').textContent = part === 4 ? '3. 프롬프트 받기 ▶' : '다음 ▶';
   updateProgress();
 }
-$('#prevPart').onclick = () => { part = Math.max(1, part - 1); renderPlan(); window.scrollTo({ top: 0 }); };
+$('#prevPart').onclick = () => { part = Math.max(1, part - 1); renderPlan(); toTop(); };
 $('#nextPart').onclick = () => {
   saveNow();
   if (part === 4) { go('prompts'); return; }
-  part += 1; renderPlan(); window.scrollTo({ top: 0 });
+  part += 1; renderPlan(); toTop();
 };
 
 function renderForm(form, p, t) {
