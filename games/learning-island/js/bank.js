@@ -7,7 +7,7 @@ export const SOURCES = [
   { id: 'snow-match', label: '코딩 ② 반복', subject: 'coding' },
   { id: 'signal-tap', label: '코딩 ③ 조건', subject: 'coding' },
   // 레고 사이언스(교안 마무리 활동지): 새 차시는 lessons/에 파일을 넣고 한 줄 추가. 맨 아래가 「오늘 수업」
-  { id: 'lego-31', label: '레고 31차시 깃털·모피·가족', subject: 'lego', file: 'learning-island/lessons/lego-31.json' },
+  { id: 'lego-31', label: '레고 깃털·모피·가족', subject: 'lego', file: 'learning-island/lessons/lego-31.json' },
 ];
 export const fileOf = (s) => s.file || `${s.id}/data/worksheet.json`;
 export const NO_QUESTIONS = '오늘의 문제 없음';
