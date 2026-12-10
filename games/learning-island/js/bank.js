@@ -1,11 +1,15 @@
-// 배움섬 공통 문제 은행 — 수업 게임 활동지(games/*/data/worksheet.json) 문제를 그대로 써요(새 내용 추가 없음)
+// 배움섬 공통 문제 은행 — 수업 활동지 문제를 그대로 써요(새 내용 추가 없음)
+// 파일: 수업 게임은 games/<id>/data/worksheet.json, 교안 활동지는 file(games/ 기준 경로)
 // 문제 형식: choice(고르기) · ox · blank(빈칸) · order(순서). 활동지의 write(글쓰기)는 게임에서 빼요.
 // subject: 반 수업 과목(선생님 페이지에서 반마다 정해요). 그 과목 묶음만 문제로 나와요
 export const SOURCES = [
   { id: 'robot-maze', label: '코딩 ① 순차', subject: 'coding' },
   { id: 'snow-match', label: '코딩 ② 반복', subject: 'coding' },
   { id: 'signal-tap', label: '코딩 ③ 조건', subject: 'coding' },
+  // 레고 사이언스(교안 마무리 활동지): 새 차시는 lessons/에 파일을 넣고 한 줄 추가. 맨 아래가 「오늘 수업」
+  { id: 'lego-31', label: '레고 31차시 깃털·모피·가족', subject: 'lego', file: 'learning-island/lessons/lego-31.json' },
 ];
+export const fileOf = (s) => s.file || `${s.id}/data/worksheet.json`;
 export const NO_QUESTIONS = '오늘의 문제 없음';
 // 주소의 subj(배움섬이 넘겨줘요). 없으면 코딩
 export function subjectOf(search = globalThis.location?.search || '') {
@@ -57,7 +61,7 @@ export function pickRound(all, n = 10, r = Math.random, types = null) {
 export async function loadBank(base = new URL('../../', import.meta.url), fetchImpl = globalThis.fetch, subject = subjectOf()) {
   const all = [];
   for (const s of SOURCES.filter((x) => x.subject === subject)) {
-    try { const res = await fetchImpl(new URL(`${s.id}/data/worksheet.json`, base)); if (res.ok) all.push(...normalize(await res.json(), s)); } catch { /* 그 묶음은 건너뛰어요 */ }
+    try { const res = await fetchImpl(new URL(fileOf(s), base)); if (res.ok) all.push(...normalize(await res.json(), s)); } catch { /* 그 묶음은 건너뛰어요 */ }
   }
   return all;
 }

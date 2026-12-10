@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { normalize, isRight, pickRound, rng, SOURCES, answerText } from '../js/bank.js';
+import { normalize, isRight, pickRound, rng, SOURCES, answerText, fileOf } from '../js/bank.js';
 import { key, safe, rankPodium, starsFor, whoAmI } from '../js/progress.js';
 import { raceStep, LEN, SLIP_S } from '../js/race-logic.js';
 import { chestSpots, walk, inIsland } from '../js/treasure-logic.js';
 
-const all = SOURCES.flatMap((s) => normalize(JSON.parse(readFileSync(new URL(`../../${s.id}/data/worksheet.json`, import.meta.url))), s));
+const all = SOURCES.flatMap((s) => normalize(JSON.parse(readFileSync(new URL(`../../${fileOf(s)}`, import.meta.url))), s));
 
 test('문제 은행: 활동지 문제만 그대로(글쓰기 문제는 빼요)', () => {
   assert.ok(all.length >= 10);
