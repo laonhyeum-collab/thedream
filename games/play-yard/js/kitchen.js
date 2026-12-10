@@ -39,7 +39,11 @@ export function openKitchen() {
     const b = bt(`${m}분`, 'band' + (K().min === m ? ' on' : '')); b.setAttribute('aria-pressed', String(K().min === m));
     b.onclick = () => { K().min = m; A.save(); openKitchen(); }; mins.append(b);
   }
-  box.append(el('h2', 'sub', '가게를 골라요'), shops, kinds, mins);
+  const hero = el('div', 'khero'), pic = el('div', 'pic'), txt = el('div', 'txt');
+  pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', '접시 위 버거와 감자튀김, 음료가 있는 가게 그림');
+  txt.append(el('b', '', '🍔 냠냠 주문 키친'), el('p', 'kh1', '오늘도 손님이 기다려요! 주문서를 읽고 굽고 쌓아서 맛있게 만들어요'));
+  hero.append(pic, txt);
+  box.append(hero, el('h2', 'sub', '가게를 골라요'), shops, kinds, mins);
   if (K().kind === 'code') {
     box.append(el('p', 'hint', `주문서가 코딩이 돼요 · 1단계부터 차례로 열려요 · ${K().min}분 동안 ${shiftGoal(K().min)}개를 내보내면 다음 단계가 열려요`));
     const g = el('div', 'stage-grid');

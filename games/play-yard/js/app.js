@@ -44,6 +44,7 @@ function show(id, title, back = '') {
   screen = id;
   for (const s of ['home', 'bubble', 'stages', 'robot', 'kpick', 'kplay']) $('#' + s).hidden = s !== id;
   $('#done').hidden = true;
+  document.body.classList.toggle('kbg', id === 'kplay');   // 냠냠 주문 키친 근무 중에는 가게 배경 그림
   $('#title').textContent = title; $('#brandSub').hidden = id !== 'home';
   $('#back').hidden = id === 'home'; $('#backText').textContent = back || '처음으로';
 }

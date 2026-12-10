@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const SHOT = (process.env.SHOT || '/tmp') + '/';
 const ROOT = new URL('../', import.meta.url).pathname;
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg' };
 const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✔', m); };
 const b = await chromium.launch(); const errors = [];
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {

@@ -177,3 +177,16 @@ button:focus-visible { outline: 4px solid #4A3420; outline-offset: 3px; }
   .kslot { min-height: 70px; }
 }
 @media (prefers-reduced-motion: reduce) { .kslot.cooked, .point, .point::after { animation: none; } }
+/* 냠냠 주문 키친 그림(Canva로 그림): 표지 img/kitchen/cover.jpg · 버거 가게 배경 img/kitchen/bg-burger.jpg */
+.khero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 0; border-radius: 28px; border: 5px solid #fff; background: #FFF3DC; box-shadow: 0 8px 0 rgba(0,0,0,.1); overflow: hidden; }
+.khero .pic { height: 260px; background: #F6DFAE url(img/kitchen/cover.jpg) center 70% / cover no-repeat; }
+.khero .txt { padding: 16px 22px; text-align: center; }
+.khero .txt b { display: block; font-size: clamp(28px, 4vw, 40px); color: #D2553F; }
+.khero .kh1 { margin: 6px 0 0; font-size: clamp(17px, 2.2vw, 21px); font-weight: 700; }
+body.kbg { background: transparent; }
+html:has(body.kbg) { background: #E9C48F; }
+body.kbg::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url(img/kitchen/bg-burger.jpg) center top / cover no-repeat; }
+body.kbg .kwait { background: rgba(255,255,255,.85); border-radius: 16px; padding: 8px 16px; opacity: 1; justify-self: center; }
+body.kbg .ksay { background: rgba(255,255,255,.88); border-radius: 14px; padding: 4px 12px; width: fit-content; max-width: 100%; margin: 8px auto; }
+body.kbg .ksay:empty { visibility: hidden; }
+@media (max-width: 760px) { .khero { grid-template-columns: 1fr; } .khero .pic { height: 220px; } body.kbg::before { background-position: 30% top; } }
