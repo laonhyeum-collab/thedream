@@ -349,6 +349,8 @@ test('이번 주 수업: 고른 반에만, 고른 순서대로, 과목 폴더 �
   assert.deepEqual(l.lessons.map((x) => x.title), ['깃털·모피·가족', '트롤이 내 수프를 훔쳤다']);
   assert.equal(call({ ...T, action: 'lessonPick', id: 'X9', on: true }).ok, false, '폴더 밖 파일');
   assert.equal(call({ action: 'lessonPick', id: 'L32', on: true }).ok, false, '선생님 열쇠 필요');
+  assert.equal(call({ ...T, action: 'lessonView', id: 'L31' }).questions.length, 1);
+  assert.equal(call({ ...T, action: 'lessonView', id: 'X9' }).ok, false);
   call({ ...T, action: 'lessonPick', id: 'L32', on: true });
   call({ ...T, action: 'lessonPick', id: 'L31', on: true });
   assert.deepEqual(call({ ...T, action: 'lessonBank' }).lessons.map((x) => x.title), ['트롤이 내 수프를 훔쳤다', '깃털·모피·가족'], '고른 순서, 맨 끝 = 오늘');

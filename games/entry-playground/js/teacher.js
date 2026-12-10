@@ -62,9 +62,39 @@ async function paintLessons() {
       try { await store.lessonPick(teacherKey, l.id, !on); $('#lessonState').textContent = on ? `「${l.title}」을 뺐어요` : `✅ 「${l.title}」을 이 반 이번 주 수업으로 골랐어요`; await paintLessons(); }
       catch (e) { $('#lessonState').textContent = '저장하지 못했어요: ' + e.message; b.disabled = false; }
     };
-    c.append(b);
+    const v = document.createElement('button'); v.type = 'button'; v.className = 'btn ghost'; v.textContent = '👀 문제 보기';
+    const row = tb.insertRow(); row.hidden = true; const cell = row.insertCell(); cell.colSpan = 3;
+    v.onclick = async () => {
+      if (!row.hidden) { row.hidden = true; v.textContent = '👀 문제 보기'; return; }
+      v.disabled = true;
+      try { cell.replaceChildren(lessonPreview(await store.lessonView(teacherKey, l.id))); row.hidden = false; v.textContent = '접기'; }
+      catch (e) { alert('문제를 불러오지 못했어요: ' + e.message); }
+      finally { v.disabled = false; }
+    };
+    c.append(v, ' ', b);
   }
   box.append(tb);
+}
+// 미리 보기: 아이들이 보는 문제 + 정답·해설(선생님만)
+function lessonPreview(d) {
+  const ol = document.createElement('ol'); ol.className = 'lprev';
+  const KO = { choice: '고르기', ox: 'OX', blank: '빈칸', order: '순서' };
+  for (const q of d.questions || []) {
+    const li = document.createElement('li');
+    const h = document.createElement('p'); h.innerHTML = '<b></b> '; h.firstChild.textContent = `[${KO[q.type] || q.type}]`; h.append(String(q.q || '')); li.append(h);
+    if (q.type === 'choice' && Array.isArray(q.options)) {
+      const ul = document.createElement('ul');
+      q.options.forEach((o, i) => { const x = document.createElement('li'); x.textContent = `${i + 1}. ${o}${i === q.answer ? '  ✅' : ''}`; if (i === q.answer) x.className = 'ans'; ul.append(x); });
+      li.append(ul);
+    } else {
+      const a = document.createElement('p'); a.className = 'ans';
+      a.textContent = '정답: ' + (q.type === 'ox' ? (q.answer ? 'O' : 'X') : q.type === 'order' ? (q.items || []).join(' → ') : [].concat(q.answer || []).join(' / '));
+      li.append(a);
+    }
+    if (q.why) { const w = document.createElement('p'); w.className = 'small muted'; w.textContent = '해설: ' + q.why; li.append(w); }
+    ol.append(li);
+  }
+  return ol;
 }
 async function refresh() {
   try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); $('#className').value = r.className; $('#classSubject').value = r.subject; if ($('#classSubject').selectedIndex < 0) $('#classSubject').value = ''; paintLessons(); } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }

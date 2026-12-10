@@ -295,3 +295,9 @@ body.xmas .emotes button:hover, body.xmas .emotes button:focus-visible { backgro
 .lessons { width: 100%; border-collapse: collapse; margin-top: 6px; }
 .lessons td { padding: 6px 4px; border-bottom: 1px solid #eee; vertical-align: middle; }
 .lessons td:last-child { text-align: right; }
+.lessons td[colspan] { text-align: left; }
+.lprev { margin: 4px 0 10px; padding-left: 22px; background: #FFF8EC; border-radius: 10px; padding: 10px 10px 10px 30px; }
+.lprev > li { margin: 0 0 10px; }
+.lprev p { margin: 2px 0; }
+.lprev ul { margin: 2px 0; padding-left: 16px; list-style: none; }
+.lprev .ans { color: #2F7A3F; font-weight: 700; }

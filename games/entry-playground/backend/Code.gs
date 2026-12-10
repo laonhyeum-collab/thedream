@@ -48,7 +48,7 @@ function route_(p) {
   if (a === 'ping') return { time: new Date().toISOString(), className: className_(), subject: subject_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
     accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); },
-    lessonList: lessonList_, lessonPick: lessonPick_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; } };
+    lessonList: lessonList_, lessonPick: lessonPick_, lessonView: lessonView_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; } };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
@@ -368,6 +368,12 @@ function lessonPick_(p) {
     writeJson_('pg_lessons', all);
     return { picked: lessonPicked_() };
   });
+}
+// 선생님 미리 보기: 이 반 과목 폴더에 있는 파일만
+function lessonView_(p) {
+  var id = String(p.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+  if (!lessonList_().lessons.some(function (l) { return l.id === id; })) throw new Error('이 반 과목 폴더에 없는 수업이에요');
+  return lessonRead_(id);
 }
 function lessonBank_() {
   var out = [];

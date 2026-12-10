@@ -87,6 +87,7 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
     async lessonList(teacherKey) { return call({ action: 'lessonList', teacherKey }, 40000); },
     async lessonPick(teacherKey, id, on) { return call({ action: 'lessonPick', teacherKey, id, on: !!on }, 40000); },
+    async lessonView(teacherKey, id) { return call({ action: 'lessonView', teacherKey, id }, 30000); },
     async lessonBank(teacherKey) { return call({ action: 'lessonBank', teacherKey }, 30000); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);
