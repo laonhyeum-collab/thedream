@@ -180,3 +180,15 @@ footer { text-align: center; padding: 12px; color: var(--muted); font-size: 14px
 @media (prefers-reduced-motion: reduce) {
   .dice.rolling #dice-face { animation: none; }
 }
+
+/* PC·노트북 가로 화면: 판·주사위·팀 목록을 화면 높이에 맞춰 한 화면에 */
+@media (min-width: 900px) and (orientation: landscape) {
+  .top { padding-top: clamp(4px, 1.2vh, 14px); }
+  main { padding-top: clamp(4px, 1vh, 12px); padding-bottom: clamp(4px, 1vh, 16px); }
+  .layout { margin-top: clamp(4px, 1vh, 10px); }
+  .cell { min-height: clamp(56px, calc((100dvh - 190px) / 4 - 8px), 140px); padding: 4px; }
+  .dice { min-height: clamp(84px, 18vh, 160px); font-size: clamp(48px, 10vh, 80px); }
+  .side { gap: clamp(4px, 1vh, 10px); }
+  .teams li { padding: clamp(4px, .8vh, 8px) 10px; margin-bottom: clamp(3px, .6vh, 6px); }
+  footer { padding: clamp(2px, .8vh, 12px); }
+}

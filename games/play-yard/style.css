@@ -226,3 +226,41 @@ body.kbg .ksay:empty { visibility: hidden; }
   .kplay .kticket:not(.sel) { padding-bottom: 16px; }
   .kplay .kticket:not(.sel) .kh::after { content: '눌러서 보기'; margin-left: auto; font-size: 15px; font-weight: 700; color: #7A6450; }
 }
+/* 가로 화면(PC·노트북·TV)은 모든 화면을 스크롤 없이 한 화면에: 화면 높이(vh)에 맞춰 크기 조절 (12/10) */
+@media (min-width: 900px) and (orientation: landscape) {
+  body { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .head { flex: none; padding: clamp(4px, 1vh, 10px) 14px; }
+  .head h1 { font-size: clamp(20px, 4.2vh, 34px); }
+  .head .btn { min-height: 44px; padding: 6px 14px; font-size: clamp(16px, 2.6vh, 19px); }
+  .screen:not([hidden]) { flex: 1; min-height: 0; width: 100%; overflow-y: auto; }
+  .pill { font-size: clamp(15px, 2.6vh, 19px); padding: clamp(3px, .7vh, 8px) 14px; }
+  /* 처음 */
+  .band-pick h2 { font-size: clamp(20px, 3.8vh, 26px); margin: 4px 0 6px; }
+  .cards { margin-top: clamp(8px, 2vh, 20px); }
+  .card { padding: clamp(12px, 3vh, 26px) 16px clamp(10px, 2.4vh, 20px); }
+  .card .icon { font-size: clamp(44px, 10vh, 76px); }
+  .card b { font-size: clamp(22px, 4.4vh, 30px); }
+  /* 숫자 버블팡: 바다가 남은 높이를 다 써요 */
+  #bubble:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+  #bubble .question { flex: none; margin-top: clamp(4px, 1.4vh, 14px); font-size: clamp(30px, 9vh, 72px); padding: 2px 26px; }
+  #bubble .hint { margin: clamp(2px, .8vh, 8px) 0; font-size: clamp(16px, 2.6vh, 19px); }
+  #bubble .sea { flex: 1; height: auto; min-height: 0; }
+  /* 거북이 길 찾기: 단계 고르기 */
+  .sub { font-size: clamp(19px, 3.6vh, 26px); margin: 4px 0 clamp(6px, 1.6vh, 16px); }
+  .stage-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: clamp(6px, 1.4vh, 14px); }
+  .stage { padding: clamp(4px, 1.2vh, 16px) 8px; }
+  .stage b { font-size: clamp(24px, 5vh, 40px); line-height: 1.1; }
+  .stage .st { font-size: clamp(16px, 2.8vh, 22px); }
+  .stage-grid .grp { margin: 2px 0 0; font-size: clamp(15px, 2.5vh, 18px); }
+  /* 거북이 길 찾기: 판은 화면 높이에 맞춰 줄고, 명령 칸은 옆에 */
+  #robot:not([hidden]) { overflow: hidden; display: flex; flex-direction: column; }
+  #robot .robot-wrap { flex: 1; min-height: 0; margin-top: clamp(4px, 1vh, 10px); grid-template-columns: auto minmax(300px, 1fr); }
+  #robot .board { width: min(calc((100dvh - clamp(52px, 9vh, 78px) - 90px) * var(--w) / var(--h)), 62vw); }   /* 칸 사이·테두리(4px·8px)는 거북이 위치 계산과 같아야 해서 그대로 */
+  #robot .cell { font-size: clamp(16px, 4.5vh, 40px); border-radius: 8px; }
+  #robot .code { max-height: 100%; overflow-y: auto; gap: clamp(4px, 1vh, 8px); padding: clamp(6px, 1.4vh, 12px); }
+  #robot .blk.big { padding: 4px; min-height: 48px; }
+  #robot .blk .ic { font-size: clamp(20px, 4vh, 30px); }
+  #robot .program { min-height: 52px; max-height: clamp(60px, 20vh, 210px); }
+  #robot .btn.big { font-size: clamp(20px, 4vh, 26px); padding: clamp(6px, 1.4vh, 14px); }
+  #robot .label { font-size: clamp(16px, 2.6vh, 19px); }
+}

@@ -98,6 +98,8 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   await s2.click('#emotes button[data-k="wave"]');
   await s1.waitForFunction(() => [...window.__pg.state.others.values()].some((o) => o.emo && o.emo.k === 'wave'), null, { timeout: 10000 });
   ok(true, '이모션 👋가 다른 기기에 보임');
+  await s1.waitForFunction(() => document.querySelector('#gLog').textContent.includes('👋 안녕'), null, { timeout: 8000 });
+  ok(true, '이모션도 친구 말 목록(오른쪽 아래)에 보임');
   await s1.screenshot({ path: SHOT + '/pg-emote.png' });
   await s2.evaluate(() => window.__pg.openRoom(1));
   await s1.waitForFunction(() => document.querySelector('#friends').textContent.includes('엔트리 놀이관 1번'), null, { timeout: 10000 });

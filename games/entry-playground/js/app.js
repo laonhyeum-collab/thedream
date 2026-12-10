@@ -25,7 +25,11 @@ let me = null;
 try { me = cleanMe(JSON.parse(localStorage.getItem(ME_KEY) || 'null')); } catch { /* 처음 */ }
 if (!me) { me = makeNick(); try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* 괜찮아요 */ } }
 // 기기(창) 구분 값: 창을 열 때마다 새로 — 탭 복제나 같은 브라우저 두 창도 서로 다른 친구로 보여요
-const SID = (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
+// 새로고침해도 같은 탭이면 같은 값(친구 목록에 내가 두 번 뜨지 않게)
+const SID = (() => {
+  const make = () => (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
+  try { const k = 'entry-playground.sid', v = sessionStorage.getItem(k); if (v && /^[A-Za-z0-9]{8,40}$/.test(v)) return v; const n = make(); sessionStorage.setItem(k, n); return n; } catch { return make(); }
+})();
 // ❄ 겨울 시즌 기록 주인(반 코드 + 아이디) — 배움섬 별과 같은 키
 const winWho = () => ({ cls: cfg.classCode || 'local', id: me.id || '나' });
 function setMe(loginId, nick = '') { me.id = loginId; me.nick = nick || loginId; me.look = loadLook(loginId); if (W.WINTER) me.look.w = W.loadWear(winWho()); me.color = me.look.color; $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick; $('#meDot').style.background = shirtOf(me.color); }
@@ -54,6 +58,9 @@ const SAY_MS = 7000;
 let myChat = null, chatSeq = 0, lastSay = 0;
 const plazaChat = () => (myChat && myChat.until > Date.now() ? myChat : null);
 function setTalk(on) { $('#pPanel').hidden = !on; $('#pTalk').setAttribute('aria-expanded', String(on)); }
+// 이모션도 말 목록(오른쪽 아래)에 보여요: 캐릭터를 못 봐도 누가 뭐라 했는지 알게
+const EMO_KO = { wave: '안녕', laugh: '하하', good: '최고', dance: '신나', here: '여기 모여' };
+const emoText = (k) => `${EMOTES[k]} ${EMO_KO[k] || ''}`.trim();
 function chatLog(nick, text, mine = false) {
   const li = document.createElement('li'); if (mine) li.className = 'me';
   const b = document.createElement('b'); b.textContent = nick; li.append(b, text);
@@ -176,6 +183,7 @@ $('#enter').addEventListener('click', () => { const id = $('#enter').dataset.id;
 document.querySelectorAll('#emotes button[data-k]').forEach((btn) => btn.addEventListener('click', () => {
   const k = btn.dataset.k; if (!EMOTES[k]) return;
   myEmo = { k, since: Date.now(), until: Date.now() + EMOTE_MS };
+  chatLog('나', emoText(k), true);
   syncPresence(true); map.focus();
 }));
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
@@ -296,7 +304,6 @@ async function openPlace(id, { list = false } = {}) {
   const p = placeById(id); if (!p) return;
   if (p.kind === 'entry' && !list && world && !state.village) { keys.clear(); target = null; if (await village.open()) return; }
   if (W.WINTER && p.id === 'cocoa') { drinkCocoa(); return; }
-  if (p.id === 'together' && !state.plaza) { notice('🎪 배움광장은 선생님이 열면 반 친구들과 같이 놀 수 있어요'); return; }
   if (p.id === 'stage' && state.festival === false) { notice('🎪 축제 무대는 선생님이 열면 불이 켜지고 들어갈 수 있어요'); return; }
   // ❄ 겨울 3단계: 축제 무대(선생님이 열면) = 댄스 파티 · 불꽃놀이 · 랜덤뽑기 경주장 고르기
   if (W.WINTER && p.id === 'stage') { keys.clear(); target = null; openApp(WINTER_STAGE_APP); return; }
@@ -478,7 +485,11 @@ async function syncPresence(force = false) {
     fails = 0;
     plazaCall(r.plaza);
     const seen = new Set();
-    for (const o of r.others || []) {
+    // 같은 아이가 탭·기기 두 곳에 있으면(별명은 반에서 하나뿐) 가장 최근 것 하나만
+    const one = new Map();
+    for (const o of r.others || []) { const k = o.nick || o.sid, b = one.get(k); if (!b || (o.age || 0) < (b.age || 0)) one.set(k, o); }
+    for (const o of one.values()) {
+      if (o.nick && o.nick === me.nick) continue;   // 다른 탭의 나
       seen.add(o.sid);
       const cur = state.others.get(o.sid);
       const inV = isVNet(o), p = inV ? fromVNet(o) : fromNet(o);
@@ -487,6 +498,7 @@ async function syncPresence(force = false) {
       const emo = EMOTES[o.emo] ? o.emo : '';
       const keep = cur && cur.emo && cur.emo.k === emo && cur.emo.until > Date.now();
       const em = emo ? (keep ? cur.emo : { k: emo, since: Date.now(), until: Date.now() + EMOTE_MS }) : null;
+      if (emo && !keep && !(cur && cur.emo && cur.emo.k === emo && Date.now() - cur.emo.since < EMOTE_MS + 4000)) chatLog(o.nick, emoText(emo));
       const look = decodeLook(W.baseLook(o.animal), color, o.nick);
       if (W.WINTER) { const w = W.decodeWear(o.animal); if (w) look.w = w; }
       if (cur) { if (cur.inV !== inV) Object.assign(cur, { x: p.x, z: p.z }); Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, inV, place: inV ? 'entry' : '' }); }

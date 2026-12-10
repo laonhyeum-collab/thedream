@@ -118,3 +118,14 @@ footer { text-align: center; padding: 12px; color: var(--muted); font-size: 14px
   .rule.pop { animation: none; }
   #bar-fill { transition: none; }
 }
+
+/* 가로 화면(PC·노트북·TV): 신호 칸이 화면 높이에 맞춰 줄어서 스크롤 없이 한 화면에 (12/10) */
+@media (min-width: 900px) and (orientation: landscape) {
+  .top { padding-top: clamp(4px, 1.4vh, 16px); }
+  h1 { font-size: clamp(20px, 4vh, 26px); }
+  main { padding-top: clamp(4px, 1vh, 12px); padding-bottom: 8px; }
+  .rule { margin: clamp(2px, .8vh, 8px) 0; font-size: clamp(16px, 3vh, 20px); }
+  .signal { min-height: clamp(160px, calc(100dvh - 300px), 420px); }
+  .lamp { width: clamp(70px, 15vh, 120px); height: clamp(70px, 15vh, 120px); }
+  .feedback { margin-top: clamp(2px, 1vh, 10px); font-size: clamp(17px, 3.4vh, 22px); }
+}
