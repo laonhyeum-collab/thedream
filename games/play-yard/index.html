@@ -6,11 +6,11 @@
 <!-- 이 앱은 자기 파일 말고는 아무 곳에도 연결하지 않아요. 기록은 이 기기에만 저장해요. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>에듀랜드</title>
-<meta name="description" content="수학·코딩 놀이 게임 — 숫자 버블팡(1~2 · 3~4 · 5~6학년) · 거북이 길 찾기(1~15단계)">
+<meta name="description" content="수학·코딩 놀이 게임 — 숫자 버블팡(1~2 · 3~4 · 5~6학년) · 거북이 길 찾기(1~15단계) · 냠냠 주문 키친(코딩·수학 요리 가게)">
 <meta name="theme-color" content="#F2C46B">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1209a">
+<link rel="stylesheet" href="style.css?v=1210a">
 </head>
 <body>
 <header class="head">
@@ -63,6 +63,10 @@
   </div>
 </main>
 
+<!-- 🍔 냠냠 주문 키친: 고르기 · 근무 (화면은 js/kitchen.js가 그려요) -->
+<main id="kpick" class="screen" hidden></main>
+<main id="kplay" class="screen kplay" hidden></main>
+
 <!-- 끝 -->
 <div class="done" id="done" hidden>
   <div class="panel">
@@ -75,6 +79,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/app.js?v=1209a"></script>
+<script type="module" src="js/app.js?v=1210a"></script>
 </body>
 </html>

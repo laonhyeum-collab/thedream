@@ -18,7 +18,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   await s.goto('http://yard.test/index.html');
   await s.waitForSelector('.card');
   if (vp.name === 'tab') {
-    ok((await s.$$('.card')).length === 2 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 2개');
+    ok((await s.$$('.card')).length === 3 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 3개');
     await s.screenshot({ path: `${SHOT}/yard-home.png` });
     // 버블팡: 정답만 눌러 10문제
     for (const band of [1, 2, 3]) {

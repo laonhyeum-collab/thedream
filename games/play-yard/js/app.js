@@ -1,4 +1,5 @@
-// 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+// 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(js/kitchen.js). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+import { initKitchen, openKitchen, kitchenStars, kitchenTotal } from './kitchen.js';
 import { BANDS, bubbleQ, bubbleStars, CODE_LEVELS, CODE_GROUPS, parseMap, run, shortest, robotStars } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
@@ -41,16 +42,17 @@ let screen = 'home', stop = null;
 function show(id, title, back = '') {
   if (stop) { stop(); stop = null; }
   screen = id;
-  for (const s of ['home', 'bubble', 'stages', 'robot']) $('#' + s).hidden = s !== id;
+  for (const s of ['home', 'bubble', 'stages', 'robot', 'kpick', 'kplay']) $('#' + s).hidden = s !== id;
   $('#done').hidden = true;
   $('#title').textContent = title; $('#brandSub').hidden = id !== 'home';
   $('#back').hidden = id === 'home'; $('#backText').textContent = back || '처음으로';
 }
-$('#back').onclick = () => { if (screen === 'robot') openStages(); else goHome(); };
+$('#back').onclick = () => { if (screen === 'robot') openStages(); else if (screen === 'kplay') openKitchen(); else goHome(); };
 
 const GAMES = [
   { id: 'bubble', area: '수학', icon: '🫧', name: '숫자 버블팡', desc: '정답 방울을 톡! 터뜨려요', color: '#FF7A6B', open: () => startBubble() },
   { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#2F7A3F', open: () => openStages() },
+  { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '주문서를 읽고 굽고 쌓아서 내보내요!', color: '#D2553F', open: () => openKitchen() },
 ];
 function goHome() {
   show('home', '에듀랜드');
@@ -63,8 +65,8 @@ function goHome() {
   const cards = $('#cards'); cards.replaceChildren();
   for (const g of GAMES) {
     const c = bt('', 'card', `${g.area} ${g.name}`); c.style.setProperty('--g', g.color);
-    const best = g.id === 'bubble' ? (st.bubble[st.band] || 0) : CODE_LEVELS.reduce((n, _, i) => n + (st.code[i] || 0), 0);
-    const total = g.id === 'bubble' ? 3 : CODE_LEVELS.length * 3;
+    const best = g.id === 'bubble' ? (st.bubble[st.band] || 0) : g.id === 'kitchen' ? kitchenStars() : CODE_LEVELS.reduce((n, _, i) => n + (st.code[i] || 0), 0);
+    const total = g.id === 'bubble' ? 3 : g.id === 'kitchen' ? kitchenTotal : CODE_LEVELS.length * 3;
     c.append(el('span', 'tag', g.area), el('span', 'icon', g.icon), el('b', '', g.name), el('span', 'desc', g.desc), el('span', 'mine', `★ ${best} / ${total}`));
     c.onclick = g.open;
     cards.append(c);
@@ -281,5 +283,6 @@ function startRobot(i) {
   reset(); paintProg(); say.textContent = (i + 1 === grp.from) ? `💡 ${grp.hint}` : '';
 }
 
+initKitchen({ $, el, bt, st, save, show, sfx, tone, done, goHome, setStop: (f) => { stop = f; } });
 paintSound(); goHome();
-window.__yard = { get ans() { return curAns; }, st, startBubble, startRobot, openStages, goHome };   // 시험용
+window.__yard = { get ans() { return curAns; }, st, startBubble, startRobot, openStages, goHome, openKitchen };   // 시험용
