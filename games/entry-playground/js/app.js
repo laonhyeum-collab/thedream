@@ -58,6 +58,9 @@ const SAY_MS = 7000;
 let myChat = null, chatSeq = 0, lastSay = 0;
 const plazaChat = () => (myChat && myChat.until > Date.now() ? myChat : null);
 function setTalk(on) { $('#pPanel').hidden = !on; $('#pTalk').setAttribute('aria-expanded', String(on)); }
+// 이모션도 말 목록(오른쪽 아래)에 보여요: 캐릭터를 못 봐도 누가 뭐라 했는지 알게
+const EMO_KO = { wave: '안녕', laugh: '하하', good: '최고', dance: '신나', here: '여기 모여' };
+const emoText = (k) => `${EMOTES[k]} ${EMO_KO[k] || ''}`.trim();
 function chatLog(nick, text, mine = false) {
   const li = document.createElement('li'); if (mine) li.className = 'me';
   const b = document.createElement('b'); b.textContent = nick; li.append(b, text);
@@ -180,6 +183,7 @@ $('#enter').addEventListener('click', () => { const id = $('#enter').dataset.id;
 document.querySelectorAll('#emotes button[data-k]').forEach((btn) => btn.addEventListener('click', () => {
   const k = btn.dataset.k; if (!EMOTES[k]) return;
   myEmo = { k, since: Date.now(), until: Date.now() + EMOTE_MS };
+  chatLog('나', emoText(k), true);
   syncPresence(true); map.focus();
 }));
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
@@ -494,6 +498,7 @@ async function syncPresence(force = false) {
       const emo = EMOTES[o.emo] ? o.emo : '';
       const keep = cur && cur.emo && cur.emo.k === emo && cur.emo.until > Date.now();
       const em = emo ? (keep ? cur.emo : { k: emo, since: Date.now(), until: Date.now() + EMOTE_MS }) : null;
+      if (emo && !keep && !(cur && cur.emo && cur.emo.k === emo && Date.now() - cur.emo.since < EMOTE_MS + 4000)) chatLog(o.nick, emoText(emo));
       const look = decodeLook(W.baseLook(o.animal), color, o.nick);
       if (W.WINTER) { const w = W.decodeWear(o.animal); if (w) look.w = w; }
       if (cur) { if (cur.inV !== inV) Object.assign(cur, { x: p.x, z: p.z }); Object.assign(cur, { nick: o.nick, color, look, tx: p.x, tz: p.z, booth: o.booth || 0, emo: em, inV, place: inV ? 'entry' : '' }); }
