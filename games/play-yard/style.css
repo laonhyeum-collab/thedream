@@ -95,3 +95,98 @@ button:focus-visible { outline: 4px solid #4A3420; outline-offset: 3px; }
 @media (max-width: 760px) { .robot-wrap { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .bub, .bot, .bot svg, .bot .spin { transition: none !important; animation: none !important; } }
 @media (max-width: 480px) { .head h1 { font-size: 21px; } .head .btn { padding: 10px 12px; font-size: 16px; } }
+/* 🍔 냠냠 주문 키친 — 크림 · 토마토 빨강 · 머스터드 · 양상추 초록 · 빵 갈색 */
+.kshops { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kshop { display: grid; justify-items: center; gap: 2px; border: 5px solid #fff; border-radius: 24px; background: var(--cream); padding: 12px 8px; box-shadow: 0 7px 0 rgba(0,0,0,.1); }
+.kshop .ic { font-size: 46px; line-height: 1.1; }
+.kshop b { font-size: 21px; }
+.kshop small { font-size: 16px; font-weight: 700; color: #2F7A3F; }
+.kshop.on { border-color: #F2A93B; }
+.kshop.lock { opacity: .55; }
+.kshop.lock small { color: #7A6450; }
+.ktabs { display: flex; gap: 10px; justify-content: center; margin: 18px 0 10px; flex-wrap: wrap; }
+.ktab { border: 0; border-radius: 20px; padding: 12px 22px; font-size: 22px; font-weight: 800; background: #fff; box-shadow: 0 5px 0 #EBD9B4; min-height: 54px; }
+.ktab.on { background: #D2553F; color: #fff; box-shadow: 0 5px 0 #A33C2A; }
+.kmins { display: flex; gap: 8px; justify-content: center; align-items: center; font-size: 19px; font-weight: 700; }
+.kmins .band { padding: 8px 18px; min-height: 48px; font-size: 19px; }
+.hint.note { background: #FFF0C9; border-radius: 16px; padding: 8px 12px; max-width: 760px; margin: 8px auto; }
+.kgo { display: block; max-width: 520px; margin: 12px auto; }
+.kgo .st { color: #FFE27A; }
+.kplay { max-width: 1240px; padding-top: 8px; }
+.ktop .hot { background: #D2553F; color: #fff; box-shadow: 0 4px 0 #A33C2A; }
+.kqueue { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; min-height: 120px; align-items: start; }
+.kwait { grid-column: 1 / -1; text-align: center; font-size: 20px; align-self: center; opacity: .7; }
+.kticket { position: relative; text-align: left; background: #fff; border-radius: 18px; padding: 8px 12px 14px; box-shadow: 0 5px 0 #EBD9B4; border: 4px solid transparent; cursor: pointer; }
+.kticket.sel { border-color: #D2553F; box-shadow: 0 5px 0 #A33C2A; }
+.kticket:focus-visible { outline: 4px solid #4A3420; outline-offset: 2px; }
+.kticket .kh { display: flex; align-items: center; gap: 6px; }
+.kticket .face { font-size: 34px; line-height: 1; }
+.kticket b { font-size: 18px; color: #B0412F; }
+.kticket .bubble { display: block; margin: 4px 0; background: #FFF0C9; border-radius: 12px; padding: 4px 10px; font-size: 18px; font-weight: 700; }
+.kticket { display: block; width: 100%; }
+.kticket .kh, .kticket .lines, .kticket .li { display: flex; }
+.kticket .kh { align-items: center; }
+.kticket .lines { flex-direction: column; margin-top: 2px; font-size: 17px; line-height: 1.35; }
+.kticket .li { overflow-wrap: anywhere; }
+.kticket .li.ok { color: #2F7A3F; font-weight: 700; }
+.pat { display: block; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 6px; background: #F1E6D2; border-radius: 4px; overflow: hidden; }
+.pat i { display: block; height: 100%; background: #6DBE5F; border-radius: 4px; }
+.pat i.mid { background: #F2A93B; }
+.pat i.low { background: #D2553F; }
+.kmid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(150px, .6fr); gap: 12px; margin-top: 12px; align-items: stretch; background: linear-gradient(#D9A46E, #C98F58); border-radius: 22px; padding: 12px; box-shadow: inset 0 -10px 0 #A8743F; }
+.kgrill { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #3A2A1A; border-radius: 16px; padding: 10px; }
+.kslot { position: relative; border: 0; border-radius: 12px; background: #57412C; min-height: 66px; display: grid; place-items: center; padding: 6px 6px 18px; color: #F6E7CF; }
+.kslot svg { width: 92%; max-height: 54px; }
+.kslot .empty { font-size: 16px; opacity: .55; white-space: nowrap; }
+.kslot .gl { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font-size: 16px; font-weight: 800; }
+.kslot .gbar { display: block; position: absolute; left: 10px; right: 10px; bottom: 7px; height: 7px; background: #241810; border-radius: 4px; overflow: hidden; }
+.kslot .gbar i { display: block; height: 100%; background: #F2A93B; }
+.kslot.cooked { background: #6E5A2C; box-shadow: 0 0 0 4px #FFD34E inset; animation: ready 1s infinite; }
+.kslot.cooked .gbar i { background: #D2553F; }
+.kslot.cooked .gl { color: #FFE27A; }
+.kslot.burnt { background: #2A1E14; }
+@keyframes ready { 50% { box-shadow: 0 0 0 4px #FFF3B0 inset; } }
+.kplate { background: rgba(255,255,255,.35); border-radius: 18px; display: grid; justify-items: center; align-content: end; padding: 6px; }
+.kplate .art { width: 100%; max-width: 200px; }
+.kplate svg { width: 100%; max-height: 190px; display: block; }
+.kplate .pn { margin: 0; font-size: 16px; font-weight: 700; color: #4A3420; }
+.kacts { display: grid; gap: 10px; align-content: center; }
+.btn.kserve { font-size: 24px; background: #2F7A3F; box-shadow: 0 5px 0 #1E5A2B; min-height: 76px; }
+.ksay { min-height: 30px; margin: 8px 0; color: #2F7A3F; }
+.ksay.bad { color: #B0412F; }
+.kbtns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.king { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 5px 0 #EBD9B4; padding: 6px 4px 4px; display: grid; justify-items: center; gap: 2px; min-height: 76px; }
+.king svg { width: 84%; height: 36px; }
+.king .nm { font-size: 17px; font-weight: 800; }
+.king:active, .kslot:active { transform: translateY(3px); }
+.point { position: relative; z-index: 2; animation: point 1s infinite; outline: 5px solid #D2553F !important; outline-offset: 3px; }
+.point::after { content: '👆'; position: absolute; right: -6px; bottom: -22px; font-size: 38px; pointer-events: none; animation: tap 1s infinite; }
+@keyframes point { 50% { outline-color: #FFD34E; } }
+@keyframes tap { 50% { translate: 0 -8px; } }
+.kmoney .mq { font-size: 22px; font-weight: 700; }
+.kmoney .mh { font-size: 18px; min-height: 24px; color: #B0412F; }
+.kmoney .btn { font-size: 24px; min-width: 120px; }
+@media (max-width: 760px) {
+  .kqueue { grid-template-columns: 1fr; min-height: 0; }
+  .kqueue .kticket:not(.sel) .lines, .kqueue .kticket:not(.sel) .bubble { display: none; }
+  .kmid { grid-template-columns: 1fr 1fr; }
+  .kacts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn.kserve { grid-column: 1 / -1; min-height: 56px; font-size: 22px; }
+  .kacts .btn { font-size: 16px; padding: 8px; min-height: 44px; white-space: nowrap; }
+  .kbtns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kslot { min-height: 70px; }
+}
+@media (prefers-reduced-motion: reduce) { .kslot.cooked, .point, .point::after { animation: none; } }
+/* 냠냠 주문 키친 그림(Canva로 그림): 표지 img/kitchen/cover.jpg · 버거 가게 배경 img/kitchen/bg-burger.jpg */
+.khero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 0; border-radius: 28px; border: 5px solid #fff; background: #FFF3DC; box-shadow: 0 8px 0 rgba(0,0,0,.1); overflow: hidden; }
+.khero .pic { height: 260px; background: #F6DFAE url(img/kitchen/cover.jpg) center 70% / cover no-repeat; }
+.khero .txt { padding: 16px 22px; text-align: center; }
+.khero .txt b { display: block; font-size: clamp(28px, 4vw, 40px); color: #D2553F; }
+.khero .kh1 { margin: 6px 0 0; font-size: clamp(17px, 2.2vw, 21px); font-weight: 700; }
+body.kbg { background: transparent; }
+html:has(body.kbg) { background: #E9C48F; }
+body.kbg::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url(img/kitchen/bg-burger.jpg) center top / cover no-repeat; }
+body.kbg .kwait { background: rgba(255,255,255,.85); border-radius: 16px; padding: 8px 16px; opacity: 1; justify-self: center; }
+body.kbg .ksay { background: rgba(255,255,255,.88); border-radius: 14px; padding: 4px 12px; width: fit-content; max-width: 100%; margin: 8px auto; }
+body.kbg .ksay:empty { visibility: hidden; }
+@media (max-width: 760px) { .khero { grid-template-columns: 1fr; } .khero .pic { height: 220px; } body.kbg::before { background-position: 30% top; } }

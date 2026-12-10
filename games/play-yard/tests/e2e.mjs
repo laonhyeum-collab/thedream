@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const SHOT = process.env.SHOT || '/tmp';
 const ROOT = new URL('../', import.meta.url);
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg' };
 const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✔', m); };
 const b = await chromium.launch(); const errors = [];
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {
@@ -18,7 +18,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   await s.goto('http://yard.test/index.html');
   await s.waitForSelector('.card');
   if (vp.name === 'tab') {
-    ok((await s.$$('.card')).length === 2 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 2개');
+    ok((await s.$$('.card')).length === 3 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 3개');
     await s.screenshot({ path: `${SHOT}/yard-home.png` });
     // 버블팡: 정답만 눌러 10문제
     for (const band of [1, 2, 3]) {

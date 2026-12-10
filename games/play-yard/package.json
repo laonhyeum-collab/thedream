@@ -2,7 +2,7 @@
   "name": "play-yard",
   "private": true,
   "type": "module",
-  "description": "에듀랜드: 숫자 버블팡(수학) · 로봇 길 찾기(코딩) — 학년 3단계, 기록은 이 기기에 저장",
+  "description": "에듀랜드: 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(코딩·수학) — 학년 3단계, 기록은 이 기기에 저장",
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node --test tests/*.test.js"
