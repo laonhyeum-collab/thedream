@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { splitItems, same, markHave, findSample, sampleRecipe, fmtQty, SAMPLES } from '../js/logic.js';
+
+test('재료 나누기·겹침 빼기', () => {
+  assert.deepEqual(splitItems('계란, 밥\n김치, 계란 '), ['계란', '밥', '김치']);
+});
+test('이름 비교: 띄어쓰기·포함', () => {
+  assert.ok(same('대파', '대 파')); assert.ok(same('참치', '참치 통조림')); assert.ok(!same('파', '양파'));
+});
+test('예시 레시피 찾기', () => {
+  assert.equal(findSample('김치 볶음밥').title, '김치볶음밥');
+  assert.equal(findSample('카레').title, '카레라이스');
+  assert.equal(findSample('주먹밥').title, '참치마요 주먹밥');
+  assert.equal(findSample('스테이크'), null);
+});
+test('분수 표시', () => {
+  assert.equal(fmtQty(0.25), '1/4'); assert.equal(fmtQty(1.5), '1과 1/2'); assert.equal(fmtQty(2), '2'); assert.equal(fmtQty(0.75), '3/4');
+});
+test('인분 곱하기', () => {
+  const r = sampleRecipe(findSample('김치볶음밥'), 2, []);
+  assert.equal(r.ingredients.find((x) => x.name === '밥').amount, '2 공기');
+  assert.equal(r.ingredients.find((x) => x.name === '김치').amount, '160g');
+  assert.equal(r.ingredients.find((x) => x.name === '양파').amount, '1/2 개');
+});
+test('있어요/필요해요 · 빼기 · 넣어도 좋아요 · 안 쓰는 재료', () => {
+  const have = ['밥', '김치', '햄', '우유', '두부'];
+  const r = markHave(sampleRecipe(findSample('김치볶음밥'), 1, have), have);
+  assert.ok(r.ingredients.find((x) => x.name === '밥').have);
+  assert.ok(!r.ingredients.find((x) => x.name === '계란').have);
+  assert.deepEqual(r.remove.map((x) => x.name), ['우유']);
+  assert.equal(r.add[0].name, '햄');
+  assert.deepEqual(r.unused, ['두부']);
+  assert.equal(r.need, 3);
+});
+test('AI 레시피 바로잡기: AI가 틀리게 표시해도 내 재료 기준', () => {
+  const r = markHave({ ingredients: [{ name: '계란', amount: '2개', have: false }, { name: '양파', amount: '1개', have: true }], sauces: [], remove: [{ name: '사과', reason: 'x' }], add: [{ name: '계란', reason: 'x' }, { name: '치즈', reason: 'y' }] }, ['계란']);
+  assert.ok(r.ingredients[0].have); assert.ok(!r.ingredients[1].have);
+  assert.equal(r.remove.length, 0); assert.deepEqual(r.add.map((x) => x.name), ['치즈']);
+});
+test('예시 6개 모두 순서·재료가 있어요', () => {
+  assert.equal(SAMPLES.length, 6);
+  for (const s of SAMPLES) { assert.ok(s.steps.length >= 4); assert.ok(s.ingredients.length >= 3); }
+});
