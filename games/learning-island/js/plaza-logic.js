@@ -1,5 +1,5 @@
 // 광장 세 곳(오늘의 수업 게시판 · 오늘의 시상대 · 포춘쿠키 가게)에 보여 줄 내용 — 계산만(시험하기 쉽게)
-import { SOURCES } from './bank.js';
+import { sourcesOf } from './bank.js';
 export const GATES = [
   { id: 'race', name: '지식 레이스', icon: '🏁', open: true },
   { id: 'treasure', name: '보물 탐험', icon: '🗺', open: true },
@@ -10,7 +10,7 @@ export const SHOWS = ['board', 'podium', 'cookie'];
 export const pickShow = (search = '') => { const s = new URLSearchParams(search).get('show'); return SHOWS.includes(s) ? s : 'board'; };
 // 오늘의 수업: 문제 은행에 실제로 들어온 묶음만 + 열린 게이트
 export function boardLines(bank) {
-  const have = SOURCES.filter((s) => bank.some((q) => q.src === s.id));
+  const have = sourcesOf(bank);
   return {
     topics: have.map((s) => `${s.label} (${bank.filter((q) => q.src === s.id).length}문제)`),
     open: GATES.filter((g) => g.open).map((g) => `${g.icon} ${g.name}`),

@@ -318,3 +318,43 @@ test('🎪 배움광장: 열기 → 퀴즈쇼(점수·다시 묻기·리포트) 
   T('close');
   assert.equal(call({ ...k1, action: 'roomPoll' }).room.phase, 'closed');
 });
+
+// 📖 이번 주 수업: 드라이브 「배움섬 교안/레고」의 문제 파일을 반마다 골라요
+test('이번 주 수업: 고른 반에만, 고른 순서대로, 과목 폴더 밖 파일은 못 골라요', () => {
+  const props = new Map(), cache = new Map();
+  const lesson = (id, name, title) => ({ id, name, text: JSON.stringify({ title, questions: [{ type: 'ox', q: title, answer: true }] }) });
+  const lego = [lesson('L31', '31차시_깃털, 모피, 가족_배움섬문제.json', '깃털·모피·가족'), lesson('L32', '32차시_트롤이 내 수프를 훔쳤다_배움섬문제.json', '트롤이 내 수프를 훔쳤다')];
+  const all = [...lego, lesson('X9', 'x.json', '다른 폴더')];
+  const iter = (arr) => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
+  const file = (f) => ({ getId: () => f.id, getName: () => f.name });
+  const ctx = {
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k), getProperties: () => Object.fromEntries(props) }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+    DriveApp: {
+      getFoldersByName: (n) => iter(n === '배움섬 교안' ? [{ getFoldersByName: (s) => iter(s === '레고' ? [{ getFiles: () => iter(lego.map(file)) }] : []) }] : []),
+      getFileById: (id) => ({ getBlob: () => ({ getDataAsString: () => all.find((f) => f.id === id).text }) }),
+    },
+    Utilities: { formatDate: () => '2026-12-10', getUuid: () => 'u' + Math.random().toString(36).slice(2), base64Encode: (b) => Buffer.from(b).toString('base64') },
+    ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../backend/Code.gs', import.meta.url), 'utf8').replace("'CHANGE-ME-CLASS'", "'c1'").replace("'CHANGE-ME-TEACHER'", "'t1'"), ctx);
+  const call = (p) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ classCode: 'c1', ...p }) } }));
+  const T = { teacherKey: 't1' };
+  assert.equal(call({ ...T, action: 'lessonList' }).lessons.length, 0, '코딩 반은 레고 폴더를 안 봐요');
+  call({ ...T, action: 'setSubject', subject: 'lego' });
+  call({ ...T, action: 'addClass', newCode: 'cls2', name: '2반', subject: 'lego' });
+  const l = call({ ...T, action: 'lessonList' });
+  assert.deepEqual(l.lessons.map((x) => x.title), ['깃털·모피·가족', '트롤이 내 수프를 훔쳤다']);
+  assert.equal(call({ ...T, action: 'lessonPick', id: 'X9', on: true }).ok, false, '폴더 밖 파일');
+  assert.equal(call({ action: 'lessonPick', id: 'L32', on: true }).ok, false, '선생님 열쇠 필요');
+  call({ ...T, action: 'lessonPick', id: 'L32', on: true });
+  call({ ...T, action: 'lessonPick', id: 'L31', on: true });
+  assert.deepEqual(call({ ...T, action: 'lessonBank' }).lessons.map((x) => x.title), ['트롤이 내 수프를 훔쳤다', '깃털·모피·가족'], '고른 순서, 맨 끝 = 오늘');
+  const r2 = call({ ...T, classCode: 'cls2', action: 'lessonBank' }); assert.ok(r2.ok, r2.error); assert.equal(r2.lessons.length, 0, '다른 반은 그대로');
+  call({ ...T, action: 'lessonPick', id: 'L32', on: false });
+  assert.deepEqual(call({ ...T, action: 'lessonBank' }).lessons.map((x) => x.id), ['L31']);
+  call({ ...T, action: 'setSubject', subject: '' });
+  assert.equal(call({ ...T, action: 'lessonBank' }).lessons.length, 0, '과목을 바꾸면 그 과목 것만');
+});

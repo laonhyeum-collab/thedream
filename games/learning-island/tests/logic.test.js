@@ -60,7 +60,7 @@ import { pickShow, boardLines, top3 } from '../js/plaza-logic.js';
 test('광장: 보여 줄 곳 · 오늘의 수업 · 시상대 1~3등', () => {
   assert.equal(pickShow('?show=cookie'), 'cookie');
   assert.equal(pickShow('?show=<x>'), 'board');
-  const b = boardLines([{ src: 'robot-maze' }, { src: 'robot-maze' }, { src: 'signal-tap' }]);
+  const b = boardLines([{ src: 'robot-maze', tag: '코딩 ① 순차' }, { src: 'robot-maze', tag: '코딩 ① 순차' }, { src: 'signal-tap', tag: '코딩 ③ 조건' }]);
   assert.deepEqual(b.topics, ['코딩 ① 순차 (2문제)', '코딩 ③ 조건 (1문제)']);
   assert.ok(b.open.some((t) => t.includes('지식 레이스')) && b.soon.some((t) => t.includes('탈출 게임')));
   const t = top3([{ id: 'a', right: 9, total: 10 }, { id: 'b', right: 8, total: 10 }, { id: 'c', right: 7, total: 10 }, { id: 'd', right: 1, total: 10 }]);
@@ -95,4 +95,15 @@ test('과목에 맞는 문제만 불러와요', async () => {
   assert.equal((await loadBank(new URL('http://x/'), fake, 'itq-ppt')).length, 0);
   assert.equal(asked.length, 3);
   assert.ok(hasSubject('coding') && !hasSubject('itq-ppt'));
+});
+// 📖 이번 주 수업: 선생님이 이 반에 고른 수업이 있으면 그것만, 고른 순서대로(맨 끝 = 오늘 수업)
+test('반에 고른 수업 문제가 먼저, 없으면 앱에 든 문제', async () => {
+  const { loadBank, sourcesOf } = await import('../js/bank.js');
+  const fake = async () => ({ ok: true, json: async () => ({ questions: [{ type: 'ox', q: 'q', answer: true }] }) });
+  const remote = async () => ({ subject: 'lego', lessons: [{ id: 'a1', title: '깃털·모피·가족', questions: [{ type: 'ox', q: '1', answer: true }, { type: 'write', q: 'x' }] }, { id: 'b2', title: '트롤이 내 수프를 훔쳤다', questions: [{ type: 'ox', q: '2', answer: false }] }] });
+  const b = await loadBank(new URL('http://x/'), fake, 'lego', remote);
+  assert.equal(b.length, 2);
+  assert.deepEqual(sourcesOf(b).map((s) => s.label), ['레고 깃털·모피·가족', '레고 트롤이 내 수프를 훔쳤다']);
+  assert.equal((await loadBank(new URL('http://x/'), fake, 'lego', async () => ({ lessons: [] }))).length, 1);
+  assert.equal((await loadBank(new URL('http://x/'), fake, 'coding', async () => { throw new Error('old'); })).length, 3);
 });

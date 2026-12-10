@@ -85,6 +85,9 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
     async classes(teacherKey) { return (await call({ action: 'classes', teacherKey })).classes || []; },
     async addClass(teacherKey, newCode, name, subject) { return (await call({ action: 'addClass', teacherKey, newCode, name, subject })).classes || []; },
     async setFestival(teacherKey, on) { return call({ action: 'setFestival', teacherKey, on: !!on }); },
+    async lessonList(teacherKey) { return call({ action: 'lessonList', teacherKey }, 40000); },
+    async lessonPick(teacherKey, id, on) { return call({ action: 'lessonPick', teacherKey, id, on: !!on }, 40000); },
+    async lessonBank(teacherKey) { return call({ action: 'lessonBank', teacherKey }, 30000); },
     async work(id) {
       const r = await call({ action: 'work', id }, 90000);
       return r.kind === 'link' ? { kind: 'link', link: r.link } : { kind: 'file', bytes: b64ToBytes(r.data) };

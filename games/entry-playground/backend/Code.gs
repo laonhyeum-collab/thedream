@@ -48,12 +48,13 @@ function route_(p) {
   if (a === 'ping') return { time: new Date().toISOString(), className: className_(), subject: subject_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
     accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); },
-    roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; } };
+    lessonList: lessonList_, lessonPick: lessonPick_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; } };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
   }
   if (a === 'login') return login_(p);
+  if (a === 'lessonBank' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return lessonBank_();
   // 선생님 화면 ④ 목록
   if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_(), subject: subject_() };
   // 여기부터는 선생님이 만든 계정으로 로그인한 아이만
@@ -69,6 +70,7 @@ function route_(p) {
   if (a === 'kvLoad') return kvLoad_(me);
   if (a === 'kvSet') return kvSet_(p, me);
   if (a === 'kvShare') return kvShare_(p, me);
+  if (a === 'lessonBank') return lessonBank_();
   if (a === 'roomPoll') return roomPoll_(p, me);
   if (a === 'roomAnswer') return roomAnswer_(p, me);
   if (a === 'roomCheer') return roomCheer_(p, me);
@@ -319,6 +321,58 @@ function work_(p) {
   if (w.kind === 'link') return { kind: 'link', link: w.link, title: w.title };
   var blob = DriveApp.getFileById(w.fileId).getBlob();
   return { kind: 'file', title: w.title, data: Utilities.base64Encode(blob.getBytes()) };
+}
+
+// ---------- 📖 이번 주 수업: 드라이브 「배움섬 교안」/<과목 폴더>/ 의 문제 파일(.json)을 반마다 골라요 ----------
+// 선생님이 고른 수업만 그 반에 하나씩 쌓여요(다른 반은 그대로). 배움섬 게이트·오늘의 수업·배움광장이 이 문제를 써요.
+var LESSON_ROOT = '배움섬 교안';
+var LESSON_DIRS = { '': '코딩', coding: '코딩', lego: '레고', itq: 'ITQ', vibe: '바이브코딩', etc: '기타' };
+var LESSON_MAX = 40;
+function lessonDir_() {
+  var name = LESSON_DIRS[subject_()]; if (!name) return null;
+  var roots = DriveApp.getFoldersByName(LESSON_ROOT);
+  while (roots.hasNext()) { var sub = roots.next().getFoldersByName(name); if (sub.hasNext()) return sub.next(); }
+  return null;
+}
+function lessonRead_(id) {
+  var cache = CacheService.getScriptCache(), ck = 'lsn_' + id, hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  var txt = DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8'), d = JSON.parse(txt);
+  if (!d || !Array.isArray(d.questions)) throw new Error('문제 파일이 올바르지 않아요');
+  var out = { title: String(d.title || '').slice(0, 40), questions: d.questions.slice(0, 30) }, s = JSON.stringify(out);
+  if (s.length < 90000) cache.put(ck, s, 1800);
+  return out;
+}
+function lessonPicked_() { var sub = subject_() || 'coding'; return readJson_('pg_lessons', []).filter(function (l) { return (l.subject || 'coding') === sub; }); }
+function lessonList_() {
+  var dir = lessonDir_(), out = [];
+  if (dir) {
+    var fs = dir.getFiles();
+    while (fs.hasNext()) {
+      var f = fs.next(); if (!/\.json$/i.test(f.getName())) continue;
+      try { var d = lessonRead_(f.getId()); out.push({ id: f.getId(), name: f.getName(), title: d.title, n: d.questions.length }); } catch (e) { /* 읽을 수 없는 파일은 건너뛰어요 */ }
+    }
+  }
+  out.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko', { numeric: true }); });
+  return { lessons: out, picked: lessonPicked_(), folder: LESSON_ROOT + ' / ' + (LESSON_DIRS[subject_()] || '?'), found: !!dir };
+}
+function lessonPick_(p) {
+  var id = String(p.id || '').replace(/[^A-Za-z0-9_-]/g, ''), sub = subject_() || 'coding';
+  return withLock_(function () {
+    var all = readJson_('pg_lessons', []).filter(function (l) { return l.id !== id; });
+    if (p.on !== false) {
+      if (!lessonList_().lessons.some(function (l) { return l.id === id; })) throw new Error('이 반 과목 폴더에 없는 수업이에요');
+      if (all.length >= LESSON_MAX) all.shift();
+      all.push({ id: id, title: lessonRead_(id).title, subject: sub, at: today_() });
+    }
+    writeJson_('pg_lessons', all);
+    return { picked: lessonPicked_() };
+  });
+}
+function lessonBank_() {
+  var out = [];
+  lessonPicked_().forEach(function (l) { try { var d = lessonRead_(l.id); out.push({ id: l.id, title: d.title, questions: d.questions }); } catch (e) { /* 지워진 파일은 건너뛰어요 */ } });
+  return { lessons: out, subject: subject_() || 'coding' };
 }
 
 // ---------- 👍 재미있어요: 아이 한 명이 작품 하나에 한 번 ----------
