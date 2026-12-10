@@ -81,6 +81,7 @@ function paintRec() {
   const tabs = $('#recTabs'), cards = $('#recCards'); tabs.replaceChildren(); cards.replaceChildren();
   for (const [id, name] of CATS) {
     const b = el('button', id === st.cat ? 'on' : '', name); b.type = 'button';
+    b.append(el('span', 'n', String(SAMPLES.filter((x) => x.cat === id).length)));
     b.onclick = () => { st.cat = id; paintRec(); };
     tabs.append(b);
   }
@@ -88,8 +89,8 @@ function paintRec() {
   const rank = (t) => { const i = ORDER.indexOf(t); return i < 0 ? 99 : i; };
   for (const r of SAMPLES.filter((x) => x.cat === st.cat).sort((a, b) => rank(a.title) - rank(b.title))) {
     const c = el('button', 'rcard'); c.type = 'button';
-    const pic = r.img ? Object.assign(new Image(), { src: `img/${r.img}`, alt: '', className: 'pic' }) : el('span', 'em', r.emoji);
-    c.append(pic, el('b', '', r.title), el('span', 'meta', `⏱ ${r.minutes}분 · ${r.level}`));
+    c.classList.add(`c-${r.cat}`);
+    c.append(el('span', 'em', r.emoji), el('b', '', r.title), el('span', 'meta', `⏱ ${r.minutes}분 · ${r.level}`));
     c.onclick = () => openPreset(r);
     cards.append(c);
   }
@@ -124,8 +125,7 @@ async function make() {
     if (token !== st.token) return;
     const r = d.recipe;
     if (!r || r.ok === false) { $('#result').hidden = true; $('#msg').textContent = `🙅 ${(r && r.message) || '이 요리는 레시피를 만들 수 없어요'}`; return; }
-    const like = findSample(r.title || dish); if (like && like.img && !r.img) r.img = `img/${like.img}`;
-    if (!r.emoji) r.emoji = like ? like.emoji : '🍽️';
+    if (!r.emoji) { const like = findSample(r.title || dish); r.emoji = like ? like.emoji : '🍽️'; }
     show(markHave(r, have), have, token);
   } catch (e) {
     if (token !== st.token) return;
@@ -144,16 +144,14 @@ function showLoading(dish) {
   r.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-const plate = (emoji) => { const p = el('div', 'plate', emoji); return p; };
+const plate = (emoji) => { const f = document.createDocumentFragment(); f.append(el('span', 'fork l', '🥢'), el('div', 'plate', emoji), el('span', 'fork r', '🥄')); return f; };
 
 function show(r, have, token, note = '') {
   if (token !== st.token) return;
   const box = $('#result'); box.hidden = false; box.replaceChildren();
   // 사진 + 이름
   const hero = el('div', 'card hero'), ph = el('div', 'photo'), info = el('div', 'info');
-  // 사진이 있는 추천 레시피는 사진, 나머지는 요리 이모지 접시
-  if (r.img) { const img = new Image(); img.alt = `${r.title} 완성 사진`; img.src = r.img; img.onerror = () => ph.replaceChildren(plate(r.emoji || '🍽️')); ph.append(img); }
-  else ph.append(plate(r.emoji || '🍽️'));
+  ph.append(plate(r.emoji || '🍽️'));
   info.append(el('h2', '', r.title), el('p', 'intro', r.intro || ''));
   const bd = el('div', 'badges');
   bd.append(el('span', '', `⏱ ${r.minutes || '?'}분`), el('span', '', `⭐ ${r.level || '보통이에요'}`), el('span', '', `🍽 ${r.servings}인분`));

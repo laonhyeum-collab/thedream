@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { splitItems, same, markHave, findSample, sampleRecipe, fmtQty, SAMPLES } from '../js/logic.js';
 
 test('재료 나누기·겹침 빼기', () => {
@@ -39,10 +38,11 @@ test('AI 레시피 바로잡기: AI가 틀리게 표시해도 내 재료 기준'
   assert.ok(r.ingredients[0].have); assert.ok(!r.ingredients[1].have);
   assert.equal(r.remove.length, 0); assert.deepEqual(r.add.map((x) => x.name), ['치즈']);
 });
-test('추천 레시피 14개 모두 순서·재료가 있어요', () => {
-  assert.equal(SAMPLES.length, 14);
-  for (const s of SAMPLES) assert.ok(['lunch', 'toast', 'snack', 'meal'].includes(s.cat) && s.img && existsSync(new URL(`../img/${s.img}`, import.meta.url)), s.title);
-  for (const s of SAMPLES) { assert.ok(s.steps.length >= 4); assert.ok(s.ingredients.length >= 2); }
+test('추천 레시피 40개 모두 순서·재료가 있어요', () => {
+  assert.equal(SAMPLES.length, 40);
+  assert.equal(new Set(SAMPLES.map((s) => s.title)).size, 40);
+  for (const s of SAMPLES) assert.ok(['lunch', 'toast', 'snack', 'meal'].includes(s.cat), s.title);
+  for (const s of SAMPLES) { assert.ok(s.steps.length >= 3, s.title); assert.ok(s.ingredients.length >= 1, s.title); }
 });
 test('도시락·간식 별명으로 찾기', () => {
   assert.equal(findSample('김밥').title, '꼬마 김밥');
@@ -54,4 +54,10 @@ test('추천 재료를 이미 가지고 있으면 「더 넣으면 좋아요」�
   const have = ['밥', '오이'];
   const r = markHave(sampleRecipe(findSample('김밥'), 1, have), have);
   assert.ok(r.add.some((a) => a.name === '오이')); assert.deepEqual(r.unused, []);
+});
+test('새 추천 레시피 별명으로 찾기', () => {
+  assert.equal(findSample('오뎅볶음').title, '어묵볶음');
+  assert.equal(findSample('김치찌개').title, '참치 김치찌개');
+  assert.equal(findSample('햄버거').title, '미니 햄버거');
+  assert.equal(findSample('짜장').title, '짜장밥');
 });

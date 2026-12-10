@@ -1,4 +1,5 @@
 // 냉장고 셰프 — 화면과 상관없는 계산(테스트로 확인해요)
+import { MORE } from './more.js';
 // 미리 넣어 둔 추천 레시피(도시락·토스트·간식·한 그릇)도 여기 있어요(1인분 기준 → 인분만큼 곱해요).
 
 export const QUICK = ['밥', '계란', '김치', '양파', '대파', '당근', '감자', '햄', '참치', '치즈', '우유', '식빵', '떡', '어묵', '버섯', '두부', '소시지', '오이'];
@@ -31,8 +32,8 @@ export function markHave(recipe, have) {
 // ---------- 예시 레시피(1인분) ----------
 const S = (name, q, unit) => ({ name, q, unit });
 export const CATS = [['lunch', '🍱 도시락'], ['toast', '🍞 토스트·샌드위치'], ['snack', '🍪 간단 간식'], ['meal', '🍚 한 그릇']];
-export const SAMPLES = [
-  { title: '김치볶음밥', img: 'kimchirice.svg', cat: 'meal', photo: 'kimchi fried rice topped with a sunny-side-up egg and seaweed flakes in a bowl', alias: ['김볶', '김치밥'], emoji: '🍳', minutes: 15, level: '쉬워요', intro: '새콤한 김치와 밥을 볶아 계란을 올린 든든한 한 그릇이에요.',
+const BASE = [
+  { title: '김치볶음밥', cat: 'meal', alias: ['김볶', '김치밥'], emoji: '🍳', minutes: 15, level: '쉬워요', intro: '새콤한 김치와 밥을 볶아 계란을 올린 든든한 한 그릇이에요.',
     ingredients: [S('밥', 1, '공기'), S('김치', 80, 'g'), S('계란', 1, '개'), S('양파', 0.25, '개'), S('대파', 5, 'cm')],
     sauces: [S('식용유', 1, '큰술'), S('고추장', 0.5, '큰술'), S('설탕', 0.5, '작은술'), S('참기름', 1, '작은술'), S('김가루', 1, '줌')],
     steps: [
@@ -44,7 +45,7 @@ export const SAMPLES = [
     ],
     good: ['햄', '참치', '치즈', '소시지', '스팸', '버섯'], bad: [['우유', '김치의 신맛과 섞이면 맛이 어색해요'], ['오이', '볶으면 물이 많이 나와 밥이 질척해져요'], ['식빵', '밥 요리에는 잘 안 어울려요']],
     add: [['치즈', '마지막에 올리면 매운맛이 부드러워져요'], ['참치', '고소한 맛과 단백질이 더해져요']] },
-  { title: '계란말이', img: 'eggroll.svg', cat: 'lunch', photo: 'sliced Korean rolled omelette (gyeran-mari) with tiny carrot and green onion bits on a plate', alias: ['달걀말이'], emoji: '🥚', minutes: 15, level: '보통이에요', intro: '계란을 얇게 부쳐 돌돌 말아 만든 폭신한 반찬이에요.',
+  { title: '계란말이', cat: 'lunch', alias: ['달걀말이'], emoji: '🥚', minutes: 15, level: '보통이에요', intro: '계란을 얇게 부쳐 돌돌 말아 만든 폭신한 반찬이에요.',
     ingredients: [S('계란', 2, '개'), S('당근', 10, 'g'), S('대파', 5, 'cm'), S('양파', 0.1, '개')],
     sauces: [S('소금', 0.25, '작은술'), S('우유', 1, '큰술'), S('식용유', 1, '큰술')],
     steps: [
@@ -56,7 +57,7 @@ export const SAMPLES = [
     ],
     good: ['치즈', '햄', '김', '참치'], bad: [['김치', '계란말이 안에서 물이 생겨 잘 안 말려요'], ['떡', '계란말이와 익는 시간이 달라요'], ['감자', '날감자는 익지 않아요']],
     add: [['치즈', '가운데 넣고 말면 치즈 계란말이가 돼요'], ['김', '계란 위에 한 장 깔고 말면 무늬가 예뻐요']] },
-  { title: '떡볶이', img: 'tteok.svg', cat: 'snack', photo: 'Korean tteokbokki rice cakes and fish cakes in glossy red sauce in a shallow pan', alias: ['떡뽁이'], emoji: '🌶️', minutes: 20, level: '쉬워요', intro: '쫄깃한 떡과 어묵을 달콤 매콤한 양념에 졸인 간식이에요.',
+  { title: '떡볶이', cat: 'snack', alias: ['떡뽁이'], emoji: '🌶️', minutes: 20, level: '쉬워요', intro: '쫄깃한 떡과 어묵을 달콤 매콤한 양념에 졸인 간식이에요.',
     ingredients: [S('떡볶이 떡', 150, 'g'), S('어묵', 1, '장'), S('대파', 10, 'cm'), S('양배추', 30, 'g'), S('물', 1, '컵')],
     sauces: [S('고추장', 1, '큰술'), S('설탕', 1, '큰술'), S('간장', 0.5, '큰술'), S('고춧가루', 0.5, '작은술'), S('다진 마늘', 0.5, '작은술')],
     steps: [
@@ -67,7 +68,7 @@ export const SAMPLES = [
     ],
     good: ['계란', '치즈', '소시지', '라면', '양파', '만두'], bad: [['우유', '양념과 섞이면 맛이 흐려져요'], ['식빵', '떡볶이 국물에 넣으면 풀어져요'], ['오이', '익히면 물러지고 맛이 안 어울려요']],
     add: [['삶은 계란', '양념에 굴리면 맛있어요'], ['치즈', '마지막에 올리면 덜 매워요']] },
-  { title: '카레라이스', img: 'curry.svg', cat: 'meal', photo: 'Japanese-style curry with potato, carrot and pork over white rice on a plate', alias: ['카레', '커리'], emoji: '🍛', minutes: 30, level: '보통이에요', intro: '채소와 고기를 부드럽게 끓인 카레를 밥에 얹어 먹어요.',
+  { title: '카레라이스', cat: 'meal', alias: ['카레', '커리'], emoji: '🍛', minutes: 30, level: '보통이에요', intro: '채소와 고기를 부드럽게 끓인 카레를 밥에 얹어 먹어요.',
     ingredients: [S('밥', 1, '공기'), S('감자', 0.5, '개'), S('당근', 0.25, '개'), S('양파', 0.5, '개'), S('돼지고기(카레용)', 50, 'g'), S('물', 1, '컵')],
     sauces: [S('카레 가루', 25, 'g'), S('식용유', 1, '큰술')],
     steps: [
@@ -79,7 +80,7 @@ export const SAMPLES = [
     ],
     good: ['버섯', '소시지', '햄', '계란', '치즈', '브로콜리'], bad: [['김치', '카레 맛을 덮어 버려요 — 따로 곁들여 먹어요'], ['떡', '카레 국물에 퍼져서 질척해져요'], ['오이', '익히면 물러져요 — 따로 반찬으로 좋아요']],
     add: [['버섯', '쫄깃한 식감이 좋아요'], ['계란 프라이', '위에 올리면 더 든든해요']] },
-  { title: '참치마요 주먹밥', img: 'onigiri.svg', cat: 'lunch', photo: 'round tuna mayo rice balls wrapped with seaweed strips on a plate', alias: ['주먹밥', '참치주먹밥', '삼각김밥'], emoji: '🍙', minutes: 10, level: '쉬워요', intro: '고소한 참치마요를 밥에 넣어 동글동글 뭉친 주먹밥이에요.',
+  { title: '참치마요 주먹밥', cat: 'lunch', alias: ['주먹밥', '참치주먹밥', '삼각김밥'], emoji: '🍙', minutes: 10, level: '쉬워요', intro: '고소한 참치마요를 밥에 넣어 동글동글 뭉친 주먹밥이에요.',
     ingredients: [S('밥', 1, '공기'), S('참치 통조림', 0.5, '캔'), S('김', 1, '장')],
     sauces: [S('마요네즈', 1, '큰술'), S('참기름', 1, '작은술'), S('소금', 1, '꼬집'), S('깨', 1, '작은술')],
     steps: [
@@ -90,7 +91,7 @@ export const SAMPLES = [
     ],
     good: ['김치', '치즈', '오이', '햄', '계란', '단무지'], bad: [['우유', '주먹밥 재료로는 안 어울려요'], ['떡', '밥과 함께 뭉치면 식감이 이상해요'], ['감자', '날것으로는 넣을 수 없어요']],
     add: [['잘게 썬 김치', '새콤해서 느끼한 맛을 잡아 줘요'], ['다진 오이', '아삭한 식감이 더해져요']] },
-  { title: '햄치즈 토스트', img: 'toast.svg', cat: 'toast', photo: 'Korean street toast sandwich with ham, cheese, egg and cabbage, cut in half', alias: ['토스트', '샌드위치', '햄치즈샌드위치'], emoji: '🥪', minutes: 10, level: '쉬워요', intro: '식빵 사이에 햄과 치즈, 계란을 넣어 노릇하게 구운 토스트예요.',
+  { title: '햄치즈 토스트', cat: 'toast', alias: ['토스트', '샌드위치', '햄치즈샌드위치'], emoji: '🥪', minutes: 10, level: '쉬워요', intro: '식빵 사이에 햄과 치즈, 계란을 넣어 노릇하게 구운 토스트예요.',
     ingredients: [S('식빵', 2, '장'), S('햄', 1, '장'), S('슬라이스 치즈', 1, '장'), S('계란', 1, '개'), S('양배추', 20, 'g')],
     sauces: [S('버터', 1, '작은술'), S('케첩', 1, '큰술'), S('설탕', 0.5, '작은술')],
     steps: [
@@ -101,7 +102,7 @@ export const SAMPLES = [
     ],
     good: ['오이', '토마토', '양상추', '감자'], bad: [['김치', '빵과는 맛이 잘 안 어울려요'], ['떡', '토스트 재료로는 안 어울려요'], ['어묵', '빵 사이에 넣기엔 어색해요']],
     add: [['토마토', '상큼한 맛이 더해져요'], ['양상추', '아삭해서 식감이 좋아요']] },
-  { title: '꼬마 김밥', img: 'gimbap.svg', cat: 'lunch', alias: ['김밥', '꼬마김밥', '도시락김밥'], emoji: '🍱', minutes: 30, level: '보통이에요', photo: 'sliced Korean gimbap rolls with egg, ham, spinach, carrot and pickled radish in a lunch box', intro: '알록달록 재료를 김과 밥으로 돌돌 만 도시락 단골 메뉴예요.',
+  { title: '꼬마 김밥', cat: 'lunch', alias: ['김밥', '꼬마김밥', '도시락김밥'], emoji: '🍱', minutes: 30, level: '보통이에요', intro: '알록달록 재료를 김과 밥으로 돌돌 만 도시락 단골 메뉴예요.',
     ingredients: [S('밥', 1, '공기'), S('김밥용 김', 2, '장'), S('단무지', 2, '줄'), S('햄', 2, '줄'), S('계란', 1, '개'), S('시금치', 30, 'g'), S('당근', 20, 'g')],
     sauces: [S('참기름', 1, '작은술'), S('소금', 2, '꼬집'), S('깨', 0.5, '작은술'), S('식용유', 0.5, '큰술')],
     steps: [
@@ -113,7 +114,7 @@ export const SAMPLES = [
     ],
     good: ['참치', '치즈', '오이', '어묵', '맛살', '우엉'], bad: [['우유', '김밥 재료로는 안 어울려요'], ['떡', '밥과 함께 말면 너무 딱딱해져요'], ['식빵', '김밥에는 안 어울려요']],
     add: [['치즈', '햄과 같이 넣으면 고소해요'], ['오이', '시금치 대신 넣으면 아삭해요']] },
-  { title: '유부초밥', img: 'yubu.svg', cat: 'lunch', alias: ['유부밥'], emoji: '🍣', minutes: 15, level: '쉬워요', photo: 'Korean inari sushi (yubu-chobap) neatly packed in a lunch box', intro: '달콤한 유부 주머니에 새콤한 밥을 꼭꼭 채운 도시락이에요.',
+  { title: '유부초밥', cat: 'lunch', alias: ['유부밥'], emoji: '🍣', minutes: 15, level: '쉬워요', intro: '달콤한 유부 주머니에 새콤한 밥을 꼭꼭 채운 도시락이에요.',
     ingredients: [S('밥', 1, '공기'), S('조미 유부', 6, '장'), S('당근', 10, 'g')],
     sauces: [S('유부초밥 소스(동봉)', 1, '봉'), S('후리카케(밥 가루)', 1, '큰술')],
     steps: [
@@ -124,7 +125,7 @@ export const SAMPLES = [
     ],
     good: ['참치', '계란', '햄', '옥수수', '김치'], bad: [['우유', '밥과 섞으면 어색해요'], ['떡', '유부 안에 넣기 어려워요'], ['식빵', '유부초밥 재료가 아니에요']],
     add: [['참치마요', '위에 올리면 참치 유부초밥이 돼요'], ['스크램블 에그', '노란 고명이 예뻐요']] },
-  { title: '소시지 야채볶음', img: 'sausage.svg', cat: 'lunch', alias: ['쏘야', '소시지볶음', '비엔나볶음'], emoji: '🌭', minutes: 15, level: '쉬워요', photo: 'Korean stir-fried vienna sausages with onion, carrot and bell pepper in ketchup glaze', intro: '케첩 양념에 볶은 소시지와 채소, 도시락 반찬 1등이에요.',
+  { title: '소시지 야채볶음', cat: 'lunch', alias: ['쏘야', '소시지볶음', '비엔나볶음'], emoji: '🌭', minutes: 15, level: '쉬워요', intro: '케첩 양념에 볶은 소시지와 채소, 도시락 반찬 1등이에요.',
     ingredients: [S('비엔나 소시지', 80, 'g'), S('양파', 0.25, '개'), S('파프리카', 0.25, '개'), S('당근', 15, 'g')],
     sauces: [S('케첩', 1.5, '큰술'), S('올리고당', 0.5, '큰술'), S('간장', 0.5, '작은술'), S('식용유', 1, '작은술')],
     steps: [
@@ -135,7 +136,7 @@ export const SAMPLES = [
     ],
     good: ['양배추', '버섯', '감자', '떡', '옥수수'], bad: [['우유', '양념과 안 어울려요'], ['김치', '케첩 맛과 부딪혀요'], ['두부', '볶으면 부서져요']],
     add: [['떡', '조금 넣으면 쫄깃해요'], ['옥수수', '톡톡 씹혀서 재미있어요']] },
-  { title: '에그마요 샌드위치', img: 'eggsand.svg', cat: 'toast', alias: ['에그샌드위치', '계란샌드위치', '에그마요'], emoji: '🥚', minutes: 20, level: '쉬워요', photo: 'egg mayo sandwich cut into triangles showing creamy egg filling', intro: '부드러운 삶은 계란과 마요네즈를 듬뿍 넣은 샌드위치예요.',
+  { title: '에그마요 샌드위치', cat: 'toast', alias: ['에그샌드위치', '계란샌드위치', '에그마요'], emoji: '🥚', minutes: 20, level: '쉬워요', intro: '부드러운 삶은 계란과 마요네즈를 듬뿍 넣은 샌드위치예요.',
     ingredients: [S('식빵', 2, '장'), S('계란', 2, '개'), S('오이', 20, 'g')],
     sauces: [S('마요네즈', 1.5, '큰술'), S('설탕', 0.5, '작은술'), S('소금', 1, '꼬집'), S('버터', 1, '작은술')],
     steps: [
@@ -146,7 +147,7 @@ export const SAMPLES = [
     ],
     good: ['햄', '치즈', '양상추', '옥수수', '토마토'], bad: [['김치', '빵과 맛이 안 어울려요'], ['떡', '샌드위치 재료가 아니에요'], ['어묵', '빵 사이에 넣기엔 어색해요']],
     add: [['햄', '한 장 깔면 더 든든해요'], ['옥수수', '달콤하고 톡톡 씹혀요']] },
-  { title: '프렌치토스트', img: 'french.svg', cat: 'toast', alias: ['프렌치 토스트', '계란빵토스트'], emoji: '🍞', minutes: 10, level: '쉬워요', photo: 'golden French toast slices dusted with sugar with a few berries', intro: '계란물에 적신 식빵을 버터에 노릇하게 구운 달콤한 토스트예요.',
+  { title: '프렌치토스트', cat: 'toast', alias: ['프렌치 토스트', '계란빵토스트'], emoji: '🍞', minutes: 10, level: '쉬워요', intro: '계란물에 적신 식빵을 버터에 노릇하게 구운 달콤한 토스트예요.',
     ingredients: [S('식빵', 2, '장'), S('계란', 1, '개'), S('우유', 0.25, '컵')],
     sauces: [S('설탕', 1, '큰술'), S('버터', 1, '작은술'), S('꿀', 1, '큰술')],
     steps: [
@@ -157,7 +158,7 @@ export const SAMPLES = [
     ],
     good: ['바나나', '딸기', '치즈'], bad: [['김치', '달콤한 맛과 안 어울려요'], ['참치', '달콤한 토스트와 안 어울려요'], ['양파', '달콤한 맛을 방해해요']],
     add: [['바나나', '잘라 올리면 디저트 같아요'], ['딸기', '상큼해서 잘 어울려요']] },
-  { title: '바나나 팬케이크', img: 'pancake.svg', cat: 'snack', alias: ['팬케이크', '핫케이크', '바나나핫케이크'], emoji: '🥞', minutes: 15, level: '쉬워요', photo: 'small stack of banana pancakes topped with banana slices and honey', intro: '으깬 바나나를 넣어 달콤하고 촉촉한 작은 팬케이크예요.',
+  { title: '바나나 팬케이크', cat: 'snack', alias: ['팬케이크', '핫케이크', '바나나핫케이크'], emoji: '🥞', minutes: 15, level: '쉬워요', intro: '으깬 바나나를 넣어 달콤하고 촉촉한 작은 팬케이크예요.',
     ingredients: [S('핫케이크 가루', 50, 'g'), S('바나나', 0.5, '개'), S('계란', 0.5, '개'), S('우유', 0.25, '컵')],
     sauces: [S('식용유', 1, '작은술'), S('꿀', 1, '큰술')],
     steps: [
@@ -169,7 +170,7 @@ export const SAMPLES = [
     ],
     good: ['딸기', '블루베리', '치즈', '요거트'], bad: [['김치', '달콤한 반죽과 안 어울려요'], ['참치', '팬케이크와 안 어울려요'], ['햄', '달콤한 맛과 부딪혀요']],
     add: [['요거트', '곁들이면 상큼해요'], ['딸기', '올리면 예쁘고 맛있어요']] },
-  { title: '과일 꼬치', img: 'skewer.svg', cat: 'snack', alias: ['과일꼬치', '과일 샐러드꼬치'], emoji: '🍓', minutes: 10, level: '쉬워요', photo: 'colorful fruit skewers with strawberry, banana, grape and tangerine with a small bowl of yogurt dip', intro: '불 없이 만드는 알록달록 과일 꼬치, 요거트에 콕 찍어 먹어요.',
+  { title: '과일 꼬치', cat: 'snack', alias: ['과일꼬치', '과일 샐러드꼬치'], emoji: '🍓', minutes: 10, level: '쉬워요', intro: '불 없이 만드는 알록달록 과일 꼬치, 요거트에 콕 찍어 먹어요.',
     ingredients: [S('딸기', 3, '개'), S('바나나', 0.5, '개'), S('포도', 6, '알'), S('귤', 1, '개'), S('나무 꼬치', 2, '개')],
     sauces: [S('플레인 요거트', 3, '큰술'), S('꿀', 1, '작은술')],
     steps: [
@@ -180,7 +181,7 @@ export const SAMPLES = [
     ],
     good: ['사과', '키위', '블루베리', '방울토마토', '치즈'], bad: [['김치', '과일 꼬치와 안 어울려요'], ['양파', '날양파는 맵고 안 어울려요'], ['참치', '과일과 안 어울려요']],
     add: [['키위', '초록색이 들어가면 더 알록달록해요'], ['치즈', '깍둑 썰어 끼우면 달콤짭짤해요']] },
-  { title: '콘치즈', img: 'corn.svg', cat: 'snack', alias: ['콘 치즈', '옥수수치즈'], emoji: '🌽', minutes: 10, level: '쉬워요', photo: 'Korean corn cheese with melted stretchy mozzarella in a small cast iron pan', intro: '달콤한 옥수수에 치즈를 쭉 녹인 고소한 간식이에요.',
+  { title: '콘치즈', cat: 'snack', alias: ['콘 치즈', '옥수수치즈'], emoji: '🌽', minutes: 10, level: '쉬워요', intro: '달콤한 옥수수에 치즈를 쭉 녹인 고소한 간식이에요.',
     ingredients: [S('옥수수 통조림', 0.5, '캔'), S('모짜렐라 치즈', 30, 'g')],
     sauces: [S('마요네즈', 1, '큰술'), S('설탕', 0.5, '작은술'), S('버터', 1, '작은술')],
     steps: [
@@ -192,6 +193,7 @@ export const SAMPLES = [
     good: ['햄', '양파', '파프리카', '베이컨'], bad: [['김치', '달콤한 맛과 부딪혀요'], ['딸기', '치즈와 안 어울려요'], ['떡', '같이 굽기 어려워요']],
     add: [['파프리카', '다져 넣으면 색이 예뻐요'], ['햄', '잘게 썰어 넣으면 든든해요']] },
 ];
+export const SAMPLES = [...BASE, ...MORE];
 
 export function findSample(dish) {
   const d = norm(dish);
@@ -219,7 +221,7 @@ export function sampleRecipe(s, servings, have) {
   // 레시피에 없지만 잘 어울리는 재료를 가지고 있으면 「넣어도 좋아요」
   for (const g of s.good) if (have.some((h) => same(h, g)) && !s.ingredients.some((x) => same(x.name, g)) && !add.some((a) => same(a.name, g))) add.unshift({ name: g, reason: '가지고 있는 재료예요. 넣으면 더 맛있어요', mine: true });
   return {
-    ok: true, title: s.title, intro: s.intro, img: s.img ? `img/${s.img}` : '', minutes: s.minutes, level: s.level, servings: n, emoji: s.emoji, sample: true,
+    ok: true, title: s.title, intro: s.intro, minutes: s.minutes, level: s.level, servings: n, emoji: s.emoji, sample: true,
     ingredients: s.ingredients.map((x) => ({ name: x.name, amount: amount(x, n), have: false })),
     sauces: s.sauces.map((x) => ({ name: x.name, amount: amount(x, n) })),
     steps: s.steps.map((x) => ({ ...x })), remove, add: add.slice(0, 3),
