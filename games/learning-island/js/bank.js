@@ -17,6 +17,11 @@ export function subjectOf(search = globalThis.location?.search || '') {
   return /^[a-z0-9-]{1,20}$/.test(v) ? v : 'coding';
 }
 export const hasSubject = (subject) => SOURCES.some((s) => s.subject === subject);
+export const SUBJ_KO = { coding: '코딩', lego: '레고', itq: 'ITQ', vibe: '바이브코딩', etc: '기타' };
+// 문제 은행에 들어온 묶음(들어온 순서 = 고른 순서, 맨 끝이 오늘 수업)
+export function sourcesOf(bank) { const m = new Map(); for (const q of bank) if (!m.has(q.src)) m.set(q.src, { id: q.src, label: q.tag }); return [...m.values()]; }
+// 반 저장소에 묻기(배움섬에서 로그인한 아이). 연결이 없으면 null
+const cloudAsk = (p) => import('./cloud.js').then((m) => m.roomCall(p, 10000)).catch(() => null);
 export const TYPE_KO = { choice: '고르기', ox: 'OX', blank: '빈칸', order: '순서' };
 
 export function normalize(raw, src) {
@@ -58,7 +63,19 @@ export function pickRound(all, n = 10, r = Math.random, types = null) {
   return out;
 }
 // 브라우저: 이 반 과목의 활동지를 불러와요
-export async function loadBank(base = new URL('../../', import.meta.url), fetchImpl = globalThis.fetch, subject = subjectOf()) {
+// 1) 선생님이 이 반에 고른 「이번 주 수업」(드라이브 문제 파일) → 2) 없으면 앱에 들어 있는 문제
+export async function loadBank(base = new URL('../../', import.meta.url), fetchImpl = globalThis.fetch, subject = subjectOf(), remote = cloudAsk) {
+  if (remote) {
+    try {
+      const r = await remote({ action: 'lessonBank' });
+      const all = [];
+      for (const l of (r && Array.isArray(r.lessons) ? r.lessons : [])) {
+        const id = 'L-' + String(l.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+        all.push(...normalize(l, { id, label: `${SUBJ_KO[r.subject || subject] || ''} ${String(l.title || '')}`.trim(), subject }));
+      }
+      if (all.length) return all;
+    } catch { /* 앱에 든 문제로 */ }
+  }
   const all = [];
   for (const s of SOURCES.filter((x) => x.subject === subject)) {
     try { const res = await fetchImpl(new URL(fileOf(s), base)); if (res.ok) all.push(...normalize(await res.json(), s)); } catch { /* 그 묶음은 건너뛰어요 */ }

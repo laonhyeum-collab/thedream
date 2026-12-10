@@ -26,7 +26,7 @@ $('#teacherKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('
 const subjectName = (v) => [...$('#classSubject').options].find((o) => o.value === (v || ''))?.textContent || v;
 $('#subjectSave').onclick = async () => {
   $('#subjectSave').disabled = true; $('#subjectState').textContent = '저장하는 중…';
-  try { const r = await store.setSubject(teacherKey, $('#classSubject').value); $('#classSubject').value = r.subject; $('#subjectState').textContent = `✅ 「${subjectName(r.subject)}」(으)로 저장했어요`; paintClasses(); }
+  try { const r = await store.setSubject(teacherKey, $('#classSubject').value); $('#classSubject').value = r.subject; $('#subjectState').textContent = `✅ 「${subjectName(r.subject)}」(으)로 저장했어요`; paintClasses(); paintLessons(); }
   catch (e) { $('#subjectState').textContent = '저장하지 못했어요(Code.gs 를 새 버전으로 배포했는지 확인): ' + e.message; }
   finally { $('#subjectSave').disabled = false; }
 };
@@ -39,8 +39,65 @@ $('#classNameSave').onclick = async () => {
 let festival = false;
 function paintFest() { $('#festBtn').textContent = festival ? '축제 무대 닫기' : '축제 무대 열기'; $('#festState').textContent = festival ? '🟢 지금 열려 있어요' : '닫혀 있어요'; }
 $('#festBtn').onclick = async () => { try { festival = !!(await store.setFestival(teacherKey, !festival)).festival; paintFest(); } catch (e) { alert(e.message); } };
+// ---------- 📖 이번 주 수업(반마다 고르기) ----------
+async function paintLessons() {
+  const box = $('#lessonBox'); if (!box) return;
+  let r;
+  try { r = await store.lessonList(teacherKey); }
+  catch (e) { box.replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: /모르는 요청/.test(e.message) ? '저장소(Code.gs)를 새 버전으로 배포하면 쓸 수 있어요.' : '수업 목록을 불러오지 못했어요: ' + e.message })); return; }
+  const picked = r.picked || [], last = picked.length ? picked[picked.length - 1].id : '';
+  box.replaceChildren();
+  if (!r.lessons.length) { box.append(Object.assign(document.createElement('p'), { className: 'muted', textContent: r.found ? `「${r.folder}」 폴더에 아직 문제 파일이 없어요.` : `드라이브에 「${r.folder}」 폴더가 없어요.` })); return; }
+  const tb = document.createElement('table'); tb.className = 'lessons';
+  for (const l of r.lessons) {
+    const on = picked.some((x) => x.id === l.id);
+    const tr = tb.insertRow();
+    const t = tr.insertCell(); t.textContent = `${l.title} (${l.n}문제)`;
+    const st = tr.insertCell(); st.className = 'small'; st.textContent = l.id === last ? '⭐ 오늘의 수업' : on ? '✅ 골랐어요' : '';
+    const c = tr.insertCell(); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (on ? ' ghost' : '');
+    b.textContent = on ? '빼기' : '이번 주 수업으로 고르기';
+    b.onclick = async () => {
+      if (on && !confirm(`「${l.title}」을 이 반 수업에서 뺄까요?`)) return;
+      b.disabled = true; $('#lessonState').textContent = '저장하는 중…';
+      try { await store.lessonPick(teacherKey, l.id, !on); $('#lessonState').textContent = on ? `「${l.title}」을 뺐어요` : `✅ 「${l.title}」을 이 반 이번 주 수업으로 골랐어요`; await paintLessons(); }
+      catch (e) { $('#lessonState').textContent = '저장하지 못했어요: ' + e.message; b.disabled = false; }
+    };
+    const v = document.createElement('button'); v.type = 'button'; v.className = 'btn ghost'; v.textContent = '👀 문제 보기';
+    const row = tb.insertRow(); row.hidden = true; const cell = row.insertCell(); cell.colSpan = 3;
+    v.onclick = async () => {
+      if (!row.hidden) { row.hidden = true; v.textContent = '👀 문제 보기'; return; }
+      v.disabled = true;
+      try { cell.replaceChildren(lessonPreview(await store.lessonView(teacherKey, l.id))); row.hidden = false; v.textContent = '접기'; }
+      catch (e) { alert('문제를 불러오지 못했어요: ' + e.message); }
+      finally { v.disabled = false; }
+    };
+    c.append(v, ' ', b);
+  }
+  box.append(tb);
+}
+// 미리 보기: 아이들이 보는 문제 + 정답·해설(선생님만)
+function lessonPreview(d) {
+  const ol = document.createElement('ol'); ol.className = 'lprev';
+  const KO = { choice: '고르기', ox: 'OX', blank: '빈칸', order: '순서' };
+  for (const q of d.questions || []) {
+    const li = document.createElement('li');
+    const h = document.createElement('p'); h.innerHTML = '<b></b> '; h.firstChild.textContent = `[${KO[q.type] || q.type}]`; h.append(String(q.q || '')); li.append(h);
+    if (q.type === 'choice' && Array.isArray(q.options)) {
+      const ul = document.createElement('ul');
+      q.options.forEach((o, i) => { const x = document.createElement('li'); x.textContent = `${i + 1}. ${o}${i === q.answer ? '  ✅' : ''}`; if (i === q.answer) x.className = 'ans'; ul.append(x); });
+      li.append(ul);
+    } else {
+      const a = document.createElement('p'); a.className = 'ans';
+      a.textContent = '정답: ' + (q.type === 'ox' ? (q.answer ? 'O' : 'X') : q.type === 'order' ? (q.items || []).join(' → ') : [].concat(q.answer || []).join(' / '));
+      li.append(a);
+    }
+    if (q.why) { const w = document.createElement('p'); w.className = 'small muted'; w.textContent = '해설: ' + q.why; li.append(w); }
+    ol.append(li);
+  }
+  return ol;
+}
 async function refresh() {
-  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); $('#className').value = r.className; $('#classSubject').value = r.subject; if ($('#classSubject').selectedIndex < 0) $('#classSubject').value = ''; } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
+  try { const r = await store.works(teacherKey); current = r.works; festival = !!r.festival; paintFest(); $('#className').value = r.className; $('#classSubject').value = r.subject; if ($('#classSubject').selectedIndex < 0) $('#classSubject').value = ''; paintLessons(); } catch (e) { $('#upState').textContent = '목록을 불러오지 못했어요: ' + e.message; current = []; }
   const tb = $('#current tbody'); tb.replaceChildren();
   if (!current.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td colspan="5" class="muted">아직 걸린 작품이 없어요</td>'; tb.append(tr); }
   for (const w of current) {

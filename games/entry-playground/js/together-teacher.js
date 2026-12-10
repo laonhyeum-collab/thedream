@@ -1,7 +1,7 @@
 // 🎪 배움광장 진행(선생님): ① 열기 → ② 놀이 고르기 → ③ 진행(TV) → ④ 결과 → ⑤ 수업 리포트 → ⑥ 개인 활동 시작
 // 선생님 화면에서 연결한 반(저장소 주소·반 코드·선생님 열쇠)을 그대로 써요. 열쇠는 이 탭에만 있어요.
 import { loadConfig, openStore } from './store.js';
-import { SOURCES, loadBank, pickRound, answerText, TYPE_KO } from '../../learning-island/js/bank.js';
+import { sourcesOf, loadBank, pickRound, answerText, TYPE_KO } from '../../learning-island/js/bank.js';
 import { mapGrid } from '../../learning-island/js/card.js';
 
 const $ = (s) => document.querySelector(s);
@@ -129,7 +129,7 @@ function paintCtl() {
 }
 
 // ---------- ② 놀이 고르기 ----------
-function lessons() { return SOURCES.filter((s) => s.subject === subject); }
+function lessons() { return sourcesOf(bank); }
 function pool() {
   const g = GAMES.find((x) => x.id === pick.game);
   return bank.filter((q) => (pick.range === 'all' || q.src === pick.range) && (!g.types || g.types.includes(q.type)));
@@ -234,7 +234,7 @@ async function start() {
     return;
   }
   try { const info = await store.info(); subject = String(info.subject || '') || 'coding'; $('#cls').textContent = `${info.className || cfg.classCode} · 반 코드 ${cfg.classCode}`; } catch { /* 이름 없이 */ }
-  bank = await loadBank(undefined, undefined, subject);
+  bank = await loadBank(undefined, undefined, subject, (p) => store.lessonBank(key));
   pick.range = lessons().length ? 'all' : 'all';
   paintGames(); paintOpts(); reroll();
   await poll(); loadPast();
