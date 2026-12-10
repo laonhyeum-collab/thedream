@@ -61,3 +61,14 @@ test('새 추천 레시피 별명으로 찾기', () => {
   assert.equal(findSample('햄버거').title, '미니 햄버거');
   assert.equal(findSample('짜장').title, '짜장밥');
 });
+test('비슷한 재료는 같은 재료로 보고 레시피를 내 재료로 바꿔요', () => {
+  const have = ['모닝빵', '슬라이스햄', '치즈', '토마토', '달걀후라이', '로메인'];
+  const r = markHave(sampleRecipe(findSample('햄치즈 토스트'), 1, have), have);
+  const names = r.ingredients.map((x) => `${x.have ? 'O' : 'X'}${x.name}`);
+  assert.deepEqual(names, ['O모닝빵', 'O슬라이스햄', 'O슬라이스 치즈', 'O달걀후라이', 'X양배추']);
+  assert.equal(r.ingredients[0].was, '식빵');
+  assert.ok(r.steps.some((s) => s.text.includes('모닝빵')) && !r.steps.some((s) => s.text.includes('식빵')));
+  assert.ok(r.add.some((a) => a.name === '토마토'));
+  assert.ok(r.add.some((a) => a.name === '로메인')); assert.deepEqual(r.unused, []);
+});
+test('파·양파는 다른 재료', () => { assert.ok(!same('파', '양파')); assert.ok(same('쪽파', '대파')); });
