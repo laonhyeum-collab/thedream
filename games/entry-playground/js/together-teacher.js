@@ -3,6 +3,7 @@
 import { loadConfig, openStore } from './store.js';
 import { sourcesOf, loadBank, pickRound, answerText, TYPE_KO } from '../../learning-island/js/bank.js';
 import { mapGrid } from '../../learning-island/js/card.js';
+import { paintRace, leaveRace } from './race-tv.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -56,7 +57,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#tv')
 
 function paintTv() {
   const tv = $('#tv'), r = S.room, on = online();
-  tv.replaceChildren();
+  if (r.phase === 'run') { paintRace(tv, r, S); return; }
+  leaveRace(); tv.replaceChildren();
   const g = GAMES.find((x) => x.id === r.game);
   if (r.phase === 'closed') { tv.append(el('div', 'tvbig', '🎪 배움광장'), el('p', 'tvsmall', '아래 「배움광장 열기」를 누르면 아이들 화면에 알림이 가요')); return; }
   if (r.phase === 'wait') { tv.append(tvHead('🎪 배움광장', `🟢 ${on.length}명 모였어요`), el('div', 'tvbig', '배움광장에 모여요!'), el('p', 'tvsmall', '배움섬 광장의 「🎪 배움광장」으로 들어와요'), chips(S.players)); return; }
@@ -84,21 +86,6 @@ function paintTv() {
     tv.append(box);
     if (reveal) { if (q.why) tv.append(el('div', 'why', `💡 ${q.why}`)); tv.append(el('p', 'tvsmall', `정답 「${answerText(q)}」 · ${got.filter((p) => p.ans.r).length} / ${got.length}명 정답`)); }
     else tv.append(el('p', 'tvsmall', `✋ 답한 친구 ${got.length} / ${inGame.length || on.length}명`));
-    return;
-  }
-  if (r.phase === 'run') {
-    const n = r.qs ? r.qs.length : (S.qs || []).length, rank = S.rank || [], fin = rank.filter((x) => x.fin).length;
-    tv.append(tvHead('🏁 함께 지식 레이스', `🏁 도착 ${fin} / ${rank.length}명`));
-    const lanes = el('div', 'lanes');
-    const pen = new Map(S.players.map((p) => [p.id, p.pen]));
-    for (const x of rank) {
-      const lane = el('div', 'lane'), road = el('div', 'road'), me = el('span', 'who' + (pen.get(x.id) ? ' pen' : ''), x.fin ? '🎉' : '🧭');
-      me.style.left = `${Math.min(97, 3 + (x.pos / n) * 94)}%`; road.append(me);
-      lane.append(el('span', 'nm', x.n), road, el('span', 'flag', x.fin ? (['🥇', '🥈', '🥉'][x.rank - 1] || '🏁') : `${x.pos}`));
-      lanes.append(lane);
-    }
-    if (!rank.length) lanes.append(el('p', 'tvsmall', '아이들이 들어오면 여기에 달리는 모습이 보여요'));
-    tv.append(lanes);
     return;
   }
   if (r.phase === 'end') {

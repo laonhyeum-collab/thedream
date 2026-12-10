@@ -7,6 +7,8 @@ import { showCard, mapGrid } from './card.js';
 import { whoAmI, addStars, getStars, savePodium, claimOnce, addHelp } from './progress.js';
 import { toast, backToPlaza } from './hud.js';
 import { cloudReady, roomCall, roomConnected } from './cloud.js';
+import { kidSvg, lookFrom } from '../../entry-playground/js/kid-svg.js';
+import { loadLook, encodeLook } from '../../entry-playground/js/look.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -82,9 +84,16 @@ function quizReveal(room, mine) {
 }
 
 // ---------- 🏁 레이스 ----------
+// 내 캐릭터(계정에 저장된 꾸미기 → 없으면 이 기기 꾸미기) — 선생님 TV 레이스에도 이 모습으로 나와요
+let myLook = '';
+async function loadMyLook() {
+  try { const r = await roomCall({ action: 'me' }); if (r && /^[a-z]{1,12}:l[a-j]{4}$/.test(r.look || '')) { myLook = r.look; return; } } catch { /* 이 기기 값으로 */ }
+  const l = loadLook(who.id); myLook = `${l.color}:${encodeLook(l)}`;
+}
+const myKid = () => { const s = el('span', 'mykid'); s.innerHTML = kidSvg(lookFrom(myLook, who.id)); return s; };
 function raceTrack(n, pos) {
   const t = el('div', 'track'); t.style.setProperty('--n', n);
-  for (let i = 0; i < n; i++) t.append(el('span', i < pos ? 'done' : i === pos ? 'me' : '', i === pos && pos < n ? '🧭' : i === n - 1 ? '🚩' : ''));
+  for (let i = 0; i < n; i++) { const c = el('span', i < pos ? 'done' : i === pos ? 'me' : '', i === pos && pos < n ? '' : i === n - 1 ? '🚩' : ''); if (i === pos && pos < n) c.append(myKid()); t.append(c); }
   return t;
 }
 function raceBoard(board) {
@@ -205,7 +214,7 @@ function soloView(room, mine, result) {
 async function tick(now = false) {
   if (document.hidden && !now) return;
   let r;
-  try { r = await roomCall({ action: 'roomPoll' }); fails = 0; }
+  try { if (!myLook) await loadMyLook(); r = await roomCall({ action: 'roomPoll', look: myLook }); fails = 0; }
   catch (e) {
     if (++fails === 3) msg('📡', '배움광장 연결이 잠깐 안 돼요', [e.message, '잠시 뒤 저절로 다시 이어져요']);
     if (/다시 로그인/.test(e.message)) msg('🔑', '다시 로그인해 주세요', ['배움섬 첫 화면에서 아이디·비밀번호로 들어와요'], [backBtn()]);
