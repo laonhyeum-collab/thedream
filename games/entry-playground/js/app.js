@@ -32,7 +32,13 @@ const SID = (() => {
 })();
 // ❄ 겨울 시즌 기록 주인(반 코드 + 아이디) — 배움섬 별과 같은 키
 const winWho = () => ({ cls: cfg.classCode || 'local', id: me.id || '나' });
-function setMe(loginId, nick = '') { me.id = loginId; me.nick = nick || loginId; me.look = loadLook(loginId); if (W.WINTER) me.look.w = W.loadWear(winWho()); me.color = me.look.color; $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick; $('#meDot').style.background = shirtOf(me.color); }
+// 별명: 계정(저장소)이 기준. 저장소가 잠깐 늦어 못 받아 오면(undefined) 이 기기에 남은 마지막 별명을 써요
+const NICK_KEY = (id) => 'entry-playground.nick.' + id;
+function keepNick(id, nick) { try { if (nick) localStorage.setItem(NICK_KEY(id), nick); else localStorage.removeItem(NICK_KEY(id)); } catch { /* 괜찮아요 */ } }
+function lastNick(id) { try { return localStorage.getItem(NICK_KEY(id)) || ''; } catch { return ''; } }
+// 저장소가 바쁠 때(반 전체가 한꺼번에 들어올 때) 내 정보를 3번까지 다시 물어요
+async function meRetry() { for (let i = 0; i < 3; i++) { try { return await store.me(); } catch (e) { if (/다시 로그인/.test(e.message) || i === 2) throw e; await new Promise((ok) => setTimeout(ok, 1500 * (i + 1))); } } return null; }
+function setMe(loginId, nick) { if (nick === undefined) nick = lastNick(loginId); else keepNick(loginId, nick); me.id = loginId; me.nick = nick || loginId; me.look = loadLook(loginId); if (W.WINTER) me.look.w = W.loadWear(winWho()); me.color = me.look.color; $('#meNick').textContent = me.nick; $('#lobbyNick').textContent = me.nick; $('#meDot').style.background = shirtOf(me.color); }
 setMe('');
 // 🎨 캐릭터는 아이 계정(반 저장소)에 저장돼요 — 기기가 바뀌어도 같은 모습. 이 기기 저장은 빨리 보이게 하는 복사본
 function useServerLook(id, r) {
@@ -224,7 +230,7 @@ async function initLobby() {
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
   if (auth) {
     store.setAuth(auth);
-    try { const r = await store.me(); useServerLook(auth.loginId, r); setMe(auth.loginId, r && r.nick); await cloudReady(winWho()); setMe(auth.loginId, r && r.nick); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
+    try { const r = await meRetry(); useServerLook(auth.loginId, r); setMe(auth.loginId, r ? r.nick || '' : undefined); await cloudReady(winWho()); setMe(auth.loginId, r ? r.nick || '' : undefined); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
     catch { logout(); return; }
   }
   showLogin();
@@ -242,8 +248,8 @@ $('#loginForm').addEventListener('submit', async (e) => {
   try {
     const r = await store.login(id, pin);
     auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth);
-    let nick = '';
-    try { const m = await store.me(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 처음 모습으로 */ }
+    let nick;   // 못 받아 오면 undefined → 이 기기에 남은 마지막 별명
+    try { const m = await meRetry(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 이 기기 값으로 */ }
     setMe(r.loginId, nick); await cloudReady(winWho()); setMe(r.loginId, nick);   // ☁ 별·겨울 기록은 계정에서
     $('#loginPin').value = '';
     enterWorld();
