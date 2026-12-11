@@ -112,6 +112,7 @@ function paintCtl() {
   else if (r.phase === 'run') add(btn(r.paused ? '▶ 계속' : '⏸ 일시정지', '', () => cmd('pause')), btn('🏆 끝내기·결과 보기', 'stop big', () => cmd('end')));
   else if (r.phase === 'end') add(btn('🎒 개인 활동 시작', 'go big', () => confirm('배움광장을 닫고 개인 활동으로 넘어갈까요? 아이들 화면에 틀린 문제 수가 나와요.') && cmd('solo')), btn('🔁 한 판 더 · 다른 놀이', '', () => cmd('again-game')));
   else if (r.phase === 'solo') add(btn('🎪 배움광장 다시 열기', '', () => cmd('open')), btn('배움광장 정리하기', '', () => cmd('close')));
+  if (r.phase !== 'closed' && r.phase !== 'solo') add(btn('↺ 처음부터 다시', 'ghost', () => confirm('배움광장을 닫고 처음부터 다시 할까요? 지금 놀이와 참가 기록이 지워져요.') && cmd('close')));
   if (r.phase !== 'closed') add(tvBtn());
 }
 
