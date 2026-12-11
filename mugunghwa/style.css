@@ -267,3 +267,19 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .banner.freeze, .big-text.pop span { animation: none; }
 }
+
+/* 가로 화면(PC·노트북·TV): 첫 화면만 스크롤 없이 한 화면에 (12/11)
+   카드를 넓혀 고르기 세 줄(누구랑·술래 눈치·목소리)을 한 줄에 나란히, 그림·제목은 화면 높이에 맞춰 줄여요.
+   카메라 놀이 화면은 그대로. */
+@media (min-width: 900px) and (orientation: landscape) {
+  #home { padding-top: clamp(8px, 2vh, 16px); padding-bottom: clamp(8px, 2vh, 16px); }
+  #home .card { max-width: 940px; padding: clamp(12px, 2.6vh, 24px) 28px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; column-gap: 18px; align-items: start; }
+  #home .card > * { grid-column: 1 / -1; }
+  #home .card > .choice { grid-column: auto; margin-bottom: clamp(6px, 1.6vh, 14px); }
+  #home .choice button { min-width: 0; min-height: 48px; padding: clamp(6px, 1.4vh, 12px) 6px; font-size: clamp(16px, 2.6vh, 18px); }
+  #home .logo img { width: clamp(44px, 10vh, 84px); height: clamp(44px, 10vh, 84px); border-radius: 14px; }
+  #home h1 { font-size: clamp(26px, 6vh, 40px); margin: clamp(2px, 1vh, 8px) 0; }
+  #home .lead { margin: 4px 0 clamp(8px, 2vh, 16px); }
+  #home .big { justify-self: center; padding: clamp(10px, 2vh, 16px) 48px; }
+  #home .privacy { margin-top: clamp(6px, 1.6vh, 16px); }
+}

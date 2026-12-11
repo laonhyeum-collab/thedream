@@ -175,3 +175,10 @@ body.skate canvas#c { touch-action: none; outline: none; }
 body.skate .intro { background: rgba(214, 236, 252, .6); }
 .sk-home { position: fixed; right: 16px; bottom: 16px; z-index: 5; }
 .sk-how { font-size: 17px !important; opacity: .8; }
+
+/* 가로 화면(PC·노트북·TV): 광장은 탭 줄은 그대로, 내용 칸만 스크롤해서 한 화면에 (12/11) */
+@media (min-width: 900px) and (orientation: landscape) {
+  .plaza-wrap { height: 100dvh; display: flex; flex-direction: column; padding-top: clamp(8px, 2vh, 16px); padding-bottom: clamp(10px, 2.4vh, 18px); }
+  .plaza-tabs { flex: none; margin-bottom: clamp(8px, 1.6vh, 14px); }
+  .plaza-wrap > #view { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+}

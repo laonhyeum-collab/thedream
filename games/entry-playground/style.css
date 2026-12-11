@@ -301,3 +301,24 @@ body.xmas .emotes button:hover, body.xmas .emotes button:focus-visible { backgro
 .lprev p { margin: 2px 0; }
 .lprev ul { margin: 2px 0; padding-left: 16px; list-style: none; }
 .lprev .ans { color: #2F7A3F; font-weight: 700; }
+
+/* 가로 화면(PC·노트북·TV): 월드 지도·작품 방이 화면 높이에 맞춰 줄어서 스크롤 없이 한 화면에 (12/11)
+   지도 = 화면 높이 - 윗줄·이모션 줄, 오른쪽 목록은 자기 칸 안에서 스크롤,
+   작품 방은 16:9 무대를 화면 높이에 맞춰 좁혀서 시작·나가기 버튼까지 한눈에 */
+@media (min-width: 900px) and (orientation: landscape) {
+  .topbar { padding-top: clamp(4px, 1vh, 10px); padding-bottom: clamp(4px, 1vh, 10px); }
+  .layout { padding-top: clamp(6px, 1.4vh, 14px); padding-bottom: 8px; }
+  #map { height: clamp(240px, calc(100dvh - 200px), 760px); min-height: 0; }
+  .emotes { margin-top: clamp(4px, 1vh, 12px); padding: clamp(2px, .6vh, 8px) 8px; }
+  .emotes button { min-height: 48px; }
+  .hint { margin-top: 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side { max-height: calc(100dvh - 90px); overflow-y: auto; }
+  .hall-banner { max-height: clamp(70px, 20vh, 240px); }
+  .room-box { padding-top: clamp(8px, 1.6vh, 14px); padding-bottom: clamp(6px, 1.2vh, 12px); }
+  .room-head { margin-bottom: clamp(4px, 1vh, 10px); }
+  .room .stage { width: min(100%, calc((100dvh - 200px) * 16 / 9)); margin: 0 auto; }
+  #hallBox { display: flex; flex-direction: column; }
+  #hallBox > * { flex: none; }
+  #hallBox > .frames { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 4px 8px; }
+  .room-btns { margin: clamp(6px, 1.2vh, 12px) 0 4px; justify-content: center; }
+}

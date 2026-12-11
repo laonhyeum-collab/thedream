@@ -923,3 +923,38 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .player-chip button { border: none; background: none; font: inherit; color: var(--ink); padding: 8px 12px; cursor: pointer; min-height: 40px; }
 .player-chip .del { color: var(--ink-soft); padding: 8px 10px 8px 4px; }
 .player-hint { margin: 16px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* 가로 화면(PC·노트북·TV): 첫 화면과 목록 화면이 스크롤 없이 한 화면에 (12/11)
+   첫 화면은 그림·글씨·메뉴가 화면 높이에 맞춰 줄고(메뉴 3칸 × 2줄),
+   목록 화면은 제목 줄은 그대로 두고 목록만 자기 칸 안에서 스크롤해요. */
+@media (min-width: 900px) and (orientation: landscape) {
+  #home { padding: clamp(8px, 2vh, 24px); }
+  .home-card { width: min(860px, 100%); padding: clamp(10px, 2.4vh, 32px) clamp(20px, 3vw, 40px); }
+  .logo img { width: clamp(56px, 13vh, 160px); height: clamp(56px, 13vh, 160px); }
+  .logo-emoji { font-size: clamp(2rem, 7vh, 4rem); }
+  h1 { font-size: clamp(1.6rem, 6vh, 3rem); margin: 2px 0; }
+  .slogan { margin-bottom: clamp(8px, 2.4vh, 24px); font-size: clamp(1rem, 2.6vh, 1.25rem); }
+  .player-bar { margin: clamp(-12px, -1vh, -4px) 0 clamp(8px, 2vh, 18px); }
+  .menu { grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.6vh, 16px); }
+  .menu-btn, .m5, .m6 { min-height: clamp(56px, 13vh, 120px); padding: clamp(6px, 1.4vh, 22px) 10px; gap: 4px; font-size: clamp(1.05rem, 2.8vh, 1.35rem); flex-direction: column; justify-content: center; }
+  .menu-btn .mi, .m5 .mi, .m6 .mi { font-size: clamp(1.6rem, 5vh, 2.6rem); }
+  .next-step { margin-top: clamp(8px, 1.8vh, 16px); padding: clamp(6px, 1.2vh, 14px) 16px; }
+  .next-step small { display: inline; margin-left: 8px; }
+  .qr-dl { margin-top: clamp(4px, 1.4vh, 16px); }
+
+  .page:not([hidden]) { height: 100dvh; min-height: 0; display: flex; flex-direction: column; padding-top: clamp(10px, 2vh, 20px); padding-bottom: clamp(10px, 2vh, 24px); }
+  .page .pagebar { flex: none; margin-bottom: clamp(8px, 2vh, 20px); }
+  .page .page-lead { flex: none; margin: -4px 0 clamp(8px, 1.6vh, 20px); }
+  .page > .theme-grid, .page > .work-list, .page > .mission-list, .page > .song-list, .page > .inst-grid {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding: 6px 6px 12px; margin: -6px -6px 0;
+  }
+  .theme-card { min-height: 0; padding: clamp(10px, 2vh, 20px) 12px; }
+  .theme-pic { width: clamp(64px, 13vh, 110px); height: clamp(64px, 13vh, 110px); }
+  .theme-pic .emo { font-size: clamp(2.6rem, 8vh, 4.2rem); }
+  /* 단계별 도전: 단계 목록과 열리는 카드가 나란히, 각자 칸 안에서 스크롤 */
+  #levels:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 18px; }
+  #levels .pagebar, #levels .page-lead { grid-column: 1 / -1; }
+  #levels .level-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  #levels .unlock-cards { grid-template-columns: 1fr; margin-top: 0; min-height: 0; overflow-y: auto; align-content: start; padding: 6px 6px 12px; margin-right: -6px; }
+  #instruments .ens-tabs, #instruments .len-pick { flex: none; }
+}
