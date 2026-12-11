@@ -283,9 +283,17 @@ async function paintAccounts(made = []) {
     const last = a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
     const re = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '비밀번호 새로' });
     const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '삭제' });
-    re.onclick = async () => { if (!confirm(`${a.loginId}의 비밀번호를 새로 만들까요?`)) return; try { await store.resetPin(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
+    const set = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '✏️ 비밀번호 바꾸기' });
+    re.onclick = async () => { if (!confirm(`${a.loginId}의 비밀번호를 아무 숫자로 새로 만들까요?`)) return; try { await store.resetPin(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
+    set.onclick = async () => {
+      const v = prompt(`${a.loginId}의 새 비밀번호를 숫자 4~8자리로 써 주세요\n(바꾸면 다른 기기의 로그인은 끝나요)`, a.pin || '');
+      if (v == null) return;
+      const pinNew = v.trim();
+      if (!/^[0-9]{4,8}$/.test(pinNew)) { alert('비밀번호는 숫자 4~8자리로 써 주세요'); return; }
+      try { await store.resetPin(teacherKey, a.loginId, pinNew); await paintAccounts(); } catch (e) { alert(e.message); }
+    };
     del.onclick = async () => { if (!confirm(`${a.loginId} 계정을 지울까요?`)) return; try { await store.removeAccount(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
-    tr.append(td(a.loginId), td(pin), td(a.nick || '—'), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(re, ' ', del));
+    tr.append(td(a.loginId), td(pin), td(a.nick || '—'), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(set, ' ', re, ' ', del));
     tb.append(tr);
   }
 }

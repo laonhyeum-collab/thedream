@@ -481,13 +481,15 @@ function createAccounts_(p) {
     return { made: made, skipped: skipped };
   });
 }
-// 비밀번호 새로 만들기: 그 아이의 다른 기기 로그인도 끝나요
+// 비밀번호 바꾸기: pin을 주면 선생님이 정한 숫자로(4~8자리), 없으면 새로 만들어요. 그 아이의 다른 기기 로그인도 끝나요
 function resetPin_(p) {
+  var want = p.pin == null ? '' : String(p.pin).trim();
+  if (want && !/^[0-9]{4,8}$/.test(want)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
   return withLock_(function () {
     var list = accList_(), a = null, id = normId_(p.loginId);
     list.forEach(function (x) { if (x.id === id) a = x; });
     if (!a) throw new Error('없는 아이디예요');
-    a.pin = newPin_(); a.tok = newTok_(); a.fails = 0; a.lock = 0;
+    a.pin = want || newPin_(); a.tok = newTok_(); a.fails = 0; a.lock = 0;
     accSave_(list);
     return { loginId: a.id, pin: a.pin };
   });

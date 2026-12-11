@@ -139,6 +139,11 @@ test('계정: 선생님이 만든 아이디·비밀번호로만 들어오고, �
   assert.ok(call({ action: 'accounts', teacherKey: 't1' }).accounts.find((x) => x.loginId === '02').locked);
   assert.ok(call({ action: 'resetPin', teacherKey: 't1', loginId: '01' }).ok);
   assert.equal(call({ action: 'works', loginId: '01', token: r.token }).ok, false, '비밀번호를 바꾸면 예전 로그인은 끝나요');
+  assert.equal(call({ action: 'resetPin', teacherKey: 't1', loginId: '01', pin: '12a4' }).ok, false, '숫자만');
+  assert.equal(call({ action: 'resetPin', teacherKey: 't1', loginId: '01', pin: '123' }).ok, false, '4자리 이상');
+  assert.equal(call({ action: 'resetPin', teacherKey: 't1', loginId: '01', pin: '2580' }).pin, '2580');
+  assert.ok(call({ action: 'login', loginId: '01', pin: '2580' }).token, '선생님이 정한 비밀번호로 로그인');
+  assert.equal(call({ action: 'resetPin', loginId: '01', pin: '1111' }).ok, false, '선생님 키 없이는 못 바꿔요');
   assert.ok(call({ action: 'removeAccount', teacherKey: 't1', loginId: '03' }).ok);
   assert.equal(call({ action: 'accounts', teacherKey: 't1' }).accounts.length, 3);
   assert.equal(call({ action: 'createAccounts', teacherKey: 't1', from: 1, count: 61 }).ok, false);
