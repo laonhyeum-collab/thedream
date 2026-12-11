@@ -228,11 +228,8 @@ function showClassName(n) {
 async function initLobby() {
   if (store.mode === 'server') store.info().then((r) => { subject = String(r.subject || ''); showClassName(r.className); }).catch(() => {});
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
-  if (auth) {
-    store.setAuth(auth);
-    try { const r = await meRetry(); useServerLook(auth.loginId, r); setMe(auth.loginId, r ? r.nick || '' : undefined); await cloudReady(winWho()); setMe(auth.loginId, r ? r.nick || '' : undefined); $('#welcome').hidden = false; lobbyMsg('배움섬을 돌아다니며 배우고 놀아요'); return; }
-    catch { logout(); return; }
-  }
+  // 같은 기기를 여러 친구가 써요: 페이지를 새로 열면 지난 친구 로그인은 지우고 늘 아이디·비밀번호로 들어와요
+  if (auth) { auth = null; saveAuth(null); cloudReset(); if (store.setAuth) store.setAuth(null); }
   showLogin();
 }
 function logout(msg) {
