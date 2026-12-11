@@ -264,3 +264,17 @@ body.kbg .ksay:empty { visibility: hidden; }
   #robot .btn.big { font-size: clamp(20px, 4vh, 26px); padding: clamp(6px, 1.4vh, 14px); }
   #robot .label { font-size: clamp(16px, 2.6vh, 19px); }
 }
+/* ☕ 카페 가게: 고른 가게 표시 · 근무 배경(민트 벽 + 나무 카운터, 코드로 그림) */
+.kshop.on { background: #FFE9C2; box-shadow: 0 7px 0 #E0B560; }
+.kshop.on small { color: #B0412F; }
+body.kbg.kcafe::before { background:
+  radial-gradient(circle at 20px 20px, rgba(255,255,255,.35) 3px, transparent 4px) 0 0 / 40px 40px,
+  linear-gradient(#8FD3BE 0 62%, #C98F58 62% 64%, #E2B07A 64%); }
+html:has(body.kbg.kcafe) { background: #8FD3BE; }
+body.kcafe .kmid { background: linear-gradient(#F3D7AE, #E6BE87); box-shadow: inset 0 -10px 0 #C99A5C; }
+body.kcafe .kgrill { background: #4A4038; }
+body.kcafe .kslot { background: #6A5D52; }
+body.kcafe .kslot svg { height: 48px; }
+body.kcafe .king svg { height: 40px; }
+body.kcafe .kplate svg { max-height: 210px; }
+@media (min-width: 761px) { body.kcafe .kbtns { grid-template-columns: repeat(7, minmax(0, 1fr)); } }

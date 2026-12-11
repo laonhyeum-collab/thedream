@@ -7,7 +7,28 @@ export const QUICK = ['밥', '계란', '김치', '양파', '대파', '당근', '
 
 // 이름 비교용: 띄어쓰기·괄호 설명 빼기
 export const norm = (s) => String(s || '').replace(/\(.*?\)/g, '').replace(/\s+/g, '').toLowerCase();
-export const same = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 2 && (x.includes(y) || y.includes(x)))); };
+// 같은 재료로 보는 이름들(맨 앞이 대표 이름). swap: 레시피 글에서도 내 재료 이름으로 바꿔 써요
+export const GROUPS = [
+  { swap: false, names: ['계란', '달걀', '계란후라이', '달걀후라이', '계란프라이', '달걀프라이', '삶은계란', '삶은달걀', '계란말이용계란'] },
+  { swap: true, names: ['햄', '슬라이스햄', '샌드위치햄', '통조림햄', '스팸', '런천미트', '로스햄'] },
+  { swap: true, names: ['식빵', '모닝빵', '바게트', '베이글', '햄버거빵', '핫도그빵', '토르티야', '또띠아', '잡곡식빵', '우유식빵'] },
+  { swap: true, names: ['양상추', '로메인', '상추', '청상추', '적상추', '양배추잎'] },
+  { swap: true, names: ['슬라이스치즈', '치즈', '체다치즈', '모짜렐라', '모짜렐라치즈', '피자치즈', '스트링치즈'] },
+  { swap: true, names: ['대파', '쪽파', '파'] },
+  { swap: true, names: ['비엔나소시지', '소시지', '비엔나', '핫도그소시지'] },
+  { swap: false, names: ['참치통조림', '참치', '참치캔'] },
+  { swap: false, names: ['밥', '쌀밥', '흰밥', '즉석밥', '햇반', '잡곡밥'] },
+  { swap: true, names: ['토마토', '방울토마토'] },
+  { swap: true, names: ['파프리카', '피망'] },
+];
+const groupOf = (s) => { const x = norm(s); return GROUPS.find((g) => g.names.some((n) => n === x)) || null; };
+export const same = (a, b) => {
+  const x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const ga = groupOf(a); if (ga && ga === groupOf(b)) return true;
+  return Math.min(x.length, y.length) >= 2 && (x.includes(y) || y.includes(x));
+};
 
 // 재료 목록 정리: 쉼표·줄바꿈으로 나누고 겹치는 것 빼기
 export function splitItems(text) {
@@ -18,7 +39,18 @@ export function splitItems(text) {
 
 // 레시피 재료에 「있어요/필요해요」를 내 재료 목록으로 다시 맞춰요(AI 표시가 틀려도 바로잡아요)
 export function markHave(recipe, have) {
-  const ings = (recipe.ingredients || []).map((x) => ({ ...x, have: have.some((h) => same(h, x.name)) }));
+  // 내 재료로 바꿀 수 있으면 바꿔요(예: 식빵 → 모닝빵, 햄 → 슬라이스햄)
+  let steps = (recipe.steps || []).map((x) => ({ ...x }));
+  const ings = (recipe.ingredients || []).map((x) => {
+    const mine = have.find((h) => same(h, x.name));
+    if (!mine) return { ...x, have: false };
+    const g = groupOf(x.name) || groupOf(mine);
+    if (norm(mine) !== norm(x.name) && g && g === groupOf(mine) && !norm(x.name).includes(norm(mine))) {
+      if (g.swap) steps = steps.map((st) => ({ ...st, text: st.text.split(x.name).join(mine) }));
+      return { ...x, name: mine, was: x.name, have: true };
+    }
+    return { ...x, have: true };
+  });
   const used = new Set();
   for (const x of ings) for (const h of have) if (same(h, x.name)) used.add(norm(h));
   for (const s of recipe.sauces || []) for (const h of have) if (same(h, s.name)) used.add(norm(h));
@@ -26,7 +58,7 @@ export function markHave(recipe, have) {
   const add = (recipe.add || []).filter((a) => a.mine || !have.some((h) => same(h, a.name)));
   // AI가 언급하지 않았는데 안 쓰이는 재료는 「이번 요리엔 안 써요」로 알려요
   const unused = have.filter((h) => !used.has(norm(h)) && !remove.some((r) => same(r.name, h)) && !add.some((a) => same(a.name, h)));
-  return { ...recipe, ingredients: ings, remove, add, unused, need: ings.filter((x) => !x.have).length };
+  return { ...recipe, ingredients: ings, steps, remove, add, unused, need: ings.filter((x) => !x.have).length };
 }
 
 // ---------- 예시 레시피(1인분) ----------
@@ -217,9 +249,9 @@ const amount = (x, n) => `${fmtQty(x.q * n)}${x.unit === 'g' || x.unit === 'cm' 
 export function sampleRecipe(s, servings, have) {
   const n = Math.max(1, Math.min(6, servings | 0 || 1));
   const remove = s.bad.filter(([b]) => have.some((h) => same(h, b))).map(([name, reason]) => ({ name, reason }));
-  const add = s.add.map(([name, reason]) => ({ name, reason, mine: have.some((h) => same(h, name)) }));
+  const add = s.add.map(([name, reason]) => { const m = have.find((h) => same(h, name)); return { name: m || name, reason, mine: !!m }; });
   // 레시피에 없지만 잘 어울리는 재료를 가지고 있으면 「넣어도 좋아요」
-  for (const g of s.good) if (have.some((h) => same(h, g)) && !s.ingredients.some((x) => same(x.name, g)) && !add.some((a) => same(a.name, g))) add.unshift({ name: g, reason: '가지고 있는 재료예요. 넣으면 더 맛있어요', mine: true });
+  for (const g of s.good) if (have.some((h) => same(h, g)) && !s.ingredients.some((x) => same(x.name, g)) && !add.some((a) => same(a.name, g))) add.unshift({ name: have.find((h) => same(h, g)), reason: '가지고 있는 재료예요. 넣으면 더 맛있어요', mine: true });
   return {
     ok: true, title: s.title, intro: s.intro, minutes: s.minutes, level: s.level, servings: n, emoji: s.emoji, sample: true,
     ingredients: s.ingredients.map((x) => ({ name: x.name, amount: amount(x, n), have: false })),

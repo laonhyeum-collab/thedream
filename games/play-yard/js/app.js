@@ -53,7 +53,7 @@ $('#back').onclick = () => { if (screen === 'robot') openStages(); else if (scre
 const GAMES = [
   { id: 'bubble', area: '수학', icon: '🫧', name: '숫자 버블팡', desc: '정답 방울을 톡! 터뜨려요', color: '#FF7A6B', open: () => startBubble() },
   { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#2F7A3F', open: () => openStages() },
-  { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '주문서를 읽고 굽고 쌓아서 내보내요!', color: '#D2553F', open: () => openKitchen() },
+  { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '버거 가게 · 카페! 주문서대로 만들어 내보내요', color: '#D2553F', open: () => openKitchen() },
 ];
 function goHome() {
   show('home', '에듀랜드');

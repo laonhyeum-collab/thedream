@@ -23,7 +23,7 @@ async function api(params, ms = 60000) {
 }
 function paintMode() {
   const on = !!endpoint(), b = $('#mode');
-  b.classList.toggle('on', on); b.textContent = on ? '🤖 AI 셰프 연결됨' : '📘 예시 레시피 모드';
+  b.classList.toggle('on', on); b.textContent = on ? '🤖 AI 셰프 연결됨' : '⭐ 추천 레시피 모드';
 }
 
 // ---------- 입력 ----------
@@ -166,6 +166,7 @@ function show(r, have, token, note = '') {
   const ul = el('ul', 'list');
   for (const x of r.ingredients || []) {
     const li = el('li', x.have ? 'have' : 'need'); li.append(el('span', '', x.have ? '✅' : '🛒'), el('span', '', x.name), el('span', 'amt', x.amount || ''));
+    if (x.was) li.append(el('span', 'tag', `🔄 ${x.was} 대신 내 재료로 바꿨어요`));
     ul.append(li);
   }
   ing.append(ul, el('p', 'legend', '✅ 가지고 있어요 · 🛒 더 필요해요'));

@@ -1,33 +1,47 @@
 // 🍔 냠냠 주문 키친 — 주문서를 읽고 재료를 굽고 쌓아서 내보내는 요리 가게(코딩 키친 · 수학 키친)
-import { ING, BUTTONS, BURN, KLEVELS, kGroup, codeOrder, mathOrder, doneLines, judge, orderScore, patience, shiftGoal, shiftStars, maxCustomers } from './kitchen-logic.js';
+import { ING, BUTTONS, BURN, jo, KLEVELS, kGroup, codeOrder, mathOrder, doneLines, judge, orderScore, patience, shiftGoal, shiftStars, maxCustomers } from './kitchen-logic.js';
 import { icon, layer, H, plateSvg } from './kitchen-art.js';
+import { CAFE_ING, CAFE_BUTTONS, cafeCode, cafeMath } from './cafe-logic.js';
+import { cafeIcon, cupSvg } from './cafe-art.js';
 
 let A;   // app.js에서 받은 도구들 { $, el, bt, st, save, show, sfx, tone, done, goHome, setStop }
 const SHOPS = [
-  { id: 'burger', icon: '🍔', name: '버거 가게', open: true },
+  { id: 'burger', icon: '🍔', name: '버거 가게', open: true, word: '버거', unit: '인분', ING, BUTTONS, code: codeOrder, math: mathOrder,
+    pic: icon, slot: (id, st) => `<svg viewBox="18 -4 164 ${H[id] + 8}" aria-hidden="true">${layer(id, 0, st)}</svg>`, plate: plateSvg,
+    machine: '철판', put: '쌓', cookTxt: ['굽는 중', '건지기!', '탔어요 🗑'], cookMark: ' 🔥', cookAria: ' (철판에 굽기)',
+    tut: ['bunB', 'patty', 'bunT'], tutTitle: '첫 버거', hint: '아래 빵부터 쌓아요', layerWord: '층', bad: '타서', reg: (k) => k },
+  { id: 'cafe', icon: '☕', name: '카페', open: true, word: '음료', unit: '잔', ING: CAFE_ING, BUTTONS: CAFE_BUTTONS, code: cafeCode, math: cafeMath,
+    pic: cafeIcon, slot: cafeIcon, plate: cupSvg,
+    machine: '커피 기계', put: '담', cookTxt: ['만드는 중', '꺼내기!', '식었어요 🗑'], cookMark: ' ⚙️', cookAria: ' (기계로 만들기)',
+    tut: ['cup', 'shot', 'lid'], tutTitle: '첫 커피', hint: '컵부터 놓고 순서대로 담아요', layerWord: '번 담음', bad: '식어서', needFirst: 'cup',
+    reg: (k) => (k.cafe ||= { code: {}, math: {}, tut: false }) },
   { id: 'pizza', icon: '🍕', name: '피자 가게' },
   { id: 'pasta', icon: '🍝', name: '스파게티 가게' },
   { id: 'kimbap', icon: '🍙', name: '김밥 가게' },
 ];
 const K = () => A.st.kitchen;
+const shop = () => SHOPS.find((x) => x.id === K().shop && x.open) || SHOPS[0];
+const rec = (sh = shop()) => sh.reg(K());   // 가게마다 별 기록 { code, math, tut }
 
 export function initKitchen(tools) {
   A = tools;
   A.st.kitchen = { code: {}, math: {}, tut: false, min: 3, kind: 'code', ...(A.st.kitchen || {}) };
 }
-export const kitchenStars = () => Object.values(K().code).reduce((n, s) => n + s, 0) + (K().math[1] || 0);
-export const kitchenTotal = KLEVELS * 3 + 3;
+export const kitchenStars = () => SHOPS.filter((x) => x.open).reduce((t, sh) => { const r = rec(sh); return t + Object.values(r.code).reduce((n, s) => n + s, 0) + (r.math[1] || 0); }, 0);
+export const kitchenTotal = (KLEVELS * 3 + 3) * SHOPS.filter((x) => x.open).length;
 
 // ---------- 고르기 ----------
 export function openKitchen() {
   const { $, el, bt } = A;
   A.show('kpick', '🍔 냠냠 주문 키친');
   const box = $('#kpick'); box.replaceChildren();
+  const SH = shop(), R = rec(SH);
   const shops = el('div', 'kshops');
   for (const s of SHOPS) {
-    const b = bt('', 'kshop' + (s.open ? ' on' : ' lock'), s.open ? s.name : `${s.name} 곧 열려요`);
-    b.append(el('span', 'ic', s.icon), el('b', '', s.name), el('small', '', s.open ? '영업 중' : '🔒 곧 열려요'));
-    b.disabled = !s.open; shops.append(b);
+    const b = bt('', 'kshop' + (s.open ? ' open' : ' lock') + (s === SH ? ' on' : ''), s.open ? s.name : `${s.name} 곧 열려요`);
+    b.append(el('span', 'ic', s.icon), el('b', '', s.name), el('small', '', s === SH ? '✔ 골랐어요' : s.open ? '영업 중' : '🔒 곧 열려요'));
+    if (s.open) b.setAttribute('aria-pressed', String(s === SH));
+    b.disabled = !s.open; b.onclick = () => { K().shop = s.id; A.save(); openKitchen(); }; shops.append(b);
   }
   const kinds = el('div', 'ktabs'); kinds.setAttribute('role', 'tablist');
   for (const [id, name] of [['code', '💻 코딩 키친'], ['math', '➕ 수학 키친']]) {
@@ -41,24 +55,24 @@ export function openKitchen() {
   }
   const hero = el('div', 'khero'), pic = el('div', 'pic'), txt = el('div', 'txt');
   pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', '접시 위 버거와 감자튀김, 음료가 있는 가게 그림');
-  txt.append(el('b', '', '🍔 냠냠 주문 키친'), el('p', 'kh1', '오늘도 손님이 기다려요! 주문서를 읽고 굽고 쌓아서 맛있게 만들어요'));
+  txt.append(el('b', '', '🍔 냠냠 주문 키친'), el('p', 'kh1', '오늘도 손님이 기다려요! 버거 가게와 카페에서 주문서를 읽고 맛있게 만들어요'));
   hero.append(pic, txt);
   box.append(hero, el('h2', 'sub', '가게를 골라요'), shops, kinds, mins);
   if (K().kind === 'code') {
-    box.append(el('p', 'hint', `주문서가 코딩이 돼요 · 1단계부터 차례로 열려요 · ${K().min}분 동안 ${shiftGoal(K().min)}개를 내보내면 다음 단계가 열려요`));
+    box.append(el('p', 'hint', `${SH.icon} ${SH.name} · 주문서가 코딩이 돼요 · 1단계부터 차례로 열려요 · ${K().min}분 동안 ${shiftGoal(K().min)}개를 내보내면 다음 단계가 열려요`));
     const g = el('div', 'stage-grid');
     for (let i = 0; i < KLEVELS; i++) {
       const grp = kGroup(i);
       if (i + 1 === grp.from) g.append(el('h3', 'grp', `${grp.name} (${grp.from}~${grp.to}단계)`));
-      const s = K().code[i] || 0, open = i === 0 || (K().code[i - 1] || 0) > 0;
+      const s = R.code[i] || 0, open = i === 0 || (R.code[i - 1] || 0) > 0;
       const b = bt('', 'stage' + (open ? '' : ' lock'), open ? `${i + 1}단계` : `${i + 1}단계 잠김`);
       b.append(el('b', '', `${i + 1}`), el('span', 'st', open ? '★'.repeat(s) + '☆'.repeat(3 - s) : '🔒'));
       b.disabled = !open; b.onclick = () => startShift('code', i); g.append(b);
     }
     box.append(g, el('p', 'hint', '10~15단계(섞어서 · 내가 고치기)는 다음에 열려요'));
   } else {
-    const band = A.st.band, s = K().math[1] || 0;
-    box.append(el('p', 'hint', `주문서가 수학 문제가 돼요 · 1~2학년: 10 안의 덧셈·뺄셈, 거스름돈 · ${K().min}분 동안 ${shiftGoal(K().min)}개를 내보내면 ★`));
+    const band = A.st.band, s = R.math[1] || 0;
+    box.append(el('p', 'hint', `${SH.icon} ${SH.name} · 주문서가 수학 문제가 돼요 · 1~2학년: 10 안의 덧셈·뺄셈, 거스름돈 · ${K().min}분 동안 ${shiftGoal(K().min)}개를 내보내면 ★`));
     if (band !== 1) box.append(el('p', 'hint note', '3~4 · 5~6학년 문제(곱셈·나눗셈·분수·소수·비율)는 다음에 열려요. 지금은 1~2학년 문제로 할 수 있어요'));
     const go = bt('', 'btn go big kgo', '수학 키친 시작'); go.append(`➕ 1~2학년 시작  `, el('span', 'st', '★'.repeat(s) + '☆'.repeat(3 - s)));
     go.onclick = () => startShift('math', 1); box.append(go);
@@ -68,8 +82,10 @@ export function openKitchen() {
 // ---------- 근무 ----------
 export function startShift(mode, lv) {
   const { $, el, bt, sfx } = A;
-  const tut = mode === 'code' && lv === 0 && !K().tut;
-  const title = mode === 'code' ? '🍔 코딩 키친' : '🍔 수학 키친';
+  const SH = shop(), R = rec(SH), ING = SH.ING;
+  const tut = mode === 'code' && lv === 0 && !R.tut;
+  const title = `${SH.icon} ${mode === 'code' ? '코딩' : '수학'} 키친`;
+  document.body.classList.toggle('kcafe', SH.id === 'cafe');
   A.show('kplay', title, '가게 고르기');
   const box = $('#kplay'); box.replaceChildren();
   const min = K().min;
@@ -81,7 +97,7 @@ export function startShift(mode, lv) {
   top.append(pTime, pName, pStreak, pScore);
   const queue = el('div', 'kqueue'); queue.setAttribute('aria-label', '손님 주문서');
   const mid = el('div', 'kmid');
-  const grill = el('div', 'kgrill'); grill.setAttribute('aria-label', '철판');
+  const grill = el('div', 'kgrill'); grill.setAttribute('aria-label', SH.machine);
   const plateBox = el('div', 'kplate'); const plateArt = el('div', 'art'); const plateNote = el('p', 'pn'); plateBox.append(plateArt, plateNote);
   const acts = el('div', 'kacts');
   const serve = bt('🛎 내보내기', 'btn go kserve'), undo = bt('↩️ 맨 위 빼기', 'btn ghost'), trash = bt('🗑 접시 비우기', 'btn ghost');
@@ -91,10 +107,10 @@ export function startShift(mode, lv) {
   const btns = el('div', 'kbtns');
   box.append(top, queue, mid, say, btns);
 
-  const slots = S.grill.map((_, k) => { const b = bt('', 'kslot', `철판 ${k + 1}번 칸`); b.onclick = () => takeGrill(k); grill.append(b); return b; });
+  const slots = S.grill.map((_, k) => { const b = bt('', 'kslot', `${SH.machine} ${k + 1}번 칸`); b.onclick = () => takeGrill(k); grill.append(b); return b; });
   const ingBtn = {};
-  for (const id of BUTTONS) {
-    const b = bt('', 'king', ING[id].name + (ING[id].cook ? ' (철판에 굽기)' : '')); b.innerHTML = icon(id, ING[id].cook ? 'raw' : 'cooked'); b.append(el('span', 'nm', ING[id].name + (ING[id].cook ? ' 🔥' : '')));
+  for (const id of SH.BUTTONS) {
+    const b = bt('', 'king', ING[id].name + (ING[id].cook ? SH.cookAria : '')); b.innerHTML = SH.pic(id, ING[id].cook ? 'raw' : 'cooked'); b.append(el('span', 'nm', ING[id].name + (ING[id].cook ? SH.cookMark : '')));
     b.onclick = () => addIng(id); btns.append(b); ingBtn[id] = b;
   }
   const tell = (t, bad = false) => { say.textContent = t; say.classList.toggle('bad', bad); };
@@ -102,9 +118,9 @@ export function startShift(mode, lv) {
   // 손님
   const newCustomer = () => {
     let o;
-    if (S.tut === 1 && !S.seq) o = { title: '첫 버거', cust: '🧒', say: '', ordered: true, stack: ['bunB', 'patty', 'bunT'], lines: [{ text: '아래 빵', from: 0, to: 1 }, { text: '패티 (굽기)', from: 1, to: 2 }, { text: '위 빵', from: 2, to: 3 }] };
-    else o = mode === 'code' ? codeOrder(lv) : mathOrder(1);
-    const p = patience(o) + (mode === 'math' ? 15 : 0);
+    if (S.tut === 1 && !S.seq) o = { title: SH.tutTitle, cust: '🧒', say: '', ordered: true, stack: SH.tut, lines: SH.tut.map((id, i) => ({ text: ING[id].name + (ING[id].cook ? (SH.id === 'cafe' ? ' (기계)' : ' (굽기)') : ''), from: i, to: i + 1 })) };
+    else o = mode === 'code' ? SH.code(lv) : SH.math(1);
+    const p = patience(o, ING) + (mode === 'math' ? 15 : 0);
     S.cust.push({ o, left: p, total: p, no: ++S.seq }); S.since = 0;
     paintQueue();
   };
@@ -132,24 +148,24 @@ export function startShift(mode, lv) {
     pStreak.textContent = `연속 ${S.streak}`; pScore.textContent = `★ ${S.score.toLocaleString()}점`;
   };
   const paintPlate = () => {
-    plateArt.innerHTML = plateSvg(S.plate);
-    plateNote.textContent = S.plate.length ? `${S.plate.length}층` : '접시가 비었어요';
+    plateArt.innerHTML = SH.plate(S.plate);
+    plateNote.textContent = S.plate.length ? `${S.plate.length}${SH.layerWord}` : SH.id === 'cafe' ? '컵을 먼저 놓아요' : '접시가 비었어요';
     if (cur()) paintQueue();
   };
   const paintGrill = () => {
     S.grill.forEach((g, k) => {
       const b = slots[k];
-      if (!g) { b.innerHTML = ''; b.append(A.el('span', 'empty', '빈 칸')); b.className = 'kslot'; b.setAttribute('aria-label', `철판 ${k + 1}번 칸 비었어요`); return; }
+      if (!g) { b.innerHTML = ''; b.append(A.el('span', 'empty', '빈 칸')); b.className = 'kslot'; b.setAttribute('aria-label', `${SH.machine} ${k + 1}번 칸 비었어요`); return; }
       const st = g.t >= ING[g.id].cook + BURN ? 'burnt' : g.t >= ING[g.id].cook ? 'cooked' : 'raw';
       if (b.dataset.st !== st || b.dataset.id !== g.id || !b.querySelector('svg')) {
-        b.innerHTML = `<svg viewBox="18 -4 164 ${H[g.id] + 8}" aria-hidden="true">${layer(g.id, 0, st)}</svg><span class="gbar"><i></i></span><span class="gl"></span>`;
+        b.innerHTML = `${SH.slot(g.id, st)}<span class="gbar"><i></i></span><span class="gl"></span>`;
         b.dataset.st = st; b.dataset.id = g.id;
       }
       b.className = 'kslot ' + st;
-      const gl = b.querySelector('.gl'); gl.textContent = st === 'raw' ? '굽는 중' : st === 'cooked' ? '건지기!' : '탔어요 🗑';
+      const gl = b.querySelector('.gl'); gl.textContent = SH.cookTxt[st === 'raw' ? 0 : st === 'cooked' ? 1 : 2];
       const f = st === 'raw' ? g.t / ING[g.id].cook : st === 'cooked' ? 1 - (g.t - ING[g.id].cook) / BURN : 0;
       b.querySelector('.gbar i').style.width = `${Math.max(0, Math.min(1, f)) * 100}%`;
-      b.setAttribute('aria-label', `철판 ${k + 1}번 칸: ${ING[g.id].name} ${gl.textContent}`);
+      b.setAttribute('aria-label', `${SH.machine} ${k + 1}번 칸: ${ING[g.id].name} ${gl.textContent}`);
     });
   };
 
@@ -158,19 +174,22 @@ export function startShift(mode, lv) {
     if (S.over || S.paused) return;
     if (ING[id].cook) {
       const k = S.grill.indexOf(null);
-      if (k < 0) { tell('철판이 꽉 찼어요. 익은 재료를 먼저 건져요', true); sfx.miss(); return; }
-      S.grill[k] = { id, t: 0 }; A.tone(240, 160, 0.12, 'sawtooth'); paintGrill(); tell(`${ING[id].name}를 철판에 올렸어요. 다 익으면 눌러서 건져요`);
+      if (k < 0) { tell(`${SH.machine} 칸이 꽉 찼어요. 다 된 것을 먼저 꺼내요`, true); sfx.miss(); return; }
+      S.grill[k] = { id, t: 0 }; A.tone(240, 160, 0.12, 'sawtooth'); paintGrill();
+      tell(SH.id === 'cafe' ? `${jo(ING[id].name, '을를')} 기계에 넣었어요. 다 되면 눌러서 꺼내요` : `${jo(ING[id].name, '을를')} 철판에 올렸어요. 다 익으면 눌러서 건져요`);
       tutNext(); return;
     }
-    if (S.plate.length >= 12) { tell('접시가 꽉 찼어요', true); return; }
+    if (SH.needFirst && !S.plate.length && id !== SH.needFirst) { tell(`먼저 ${jo(ING[SH.needFirst].name, '을를')} 놓아요`, true); sfx.miss(); return; }
+    if (S.plate.length >= 12) { tell(SH.id === 'cafe' ? '컵이 꽉 찼어요' : '접시가 꽉 찼어요', true); return; }
     S.plate.push(id); sfx.step(); tell(''); paintPlate(); tutNext();
   };
   const takeGrill = (k) => {
     const g = S.grill[k]; if (!g || S.over || S.paused) return;
-    if (g.t < ING[g.id].cook) { tell('아직 익는 중이에요. 막대가 다 차면 건져요'); return; }
+    if (g.t < ING[g.id].cook) { tell(`아직 ${SH.cookTxt[0]}이에요. 막대가 다 차면 꺼내요`); return; }
     S.grill[k] = null;
-    if (g.t >= ING[g.id].cook + BURN) { S.burnt++; S.mistakes++; sfx.bump(); tell(`앗, ${ING[g.id].name}가 타서 버렸어요. 익으면 바로 건져요`, true); paintGrill(); return; }
-    if (S.plate.length >= 12) { S.grill[k] = g; tell('접시가 꽉 찼어요', true); return; }
+    if (g.t >= ING[g.id].cook + BURN) { S.burnt++; S.mistakes++; sfx.bump(); tell(`앗, ${jo(ING[g.id].name, '이가')} ${SH.bad} 버렸어요. 다 되면 바로 꺼내요`, true); paintGrill(); return; }
+    if (SH.needFirst && !S.plate.length) { S.grill[k] = g; tell(`먼저 ${jo(ING[SH.needFirst].name, '을를')} 놓아요`, true); return; }
+    if (S.plate.length >= 12) { S.grill[k] = g; tell('꽉 찼어요', true); return; }
     S.plate.push(g.id); sfx.pop(); tell(''); paintGrill(); paintPlate(); tutNext();
   };
   undo.onclick = () => { if (S.over || S.paused || !S.plate.length) return; S.plate.pop(); paintPlate(); tell('맨 위 한 층을 덜어 냈어요'); };
@@ -178,14 +197,14 @@ export function startShift(mode, lv) {
   serve.onclick = () => {
     if (S.over || S.paused) return;
     const c = cur(); if (!c) { tell('아직 손님이 없어요'); return; }
-    const res = judge(c.o, S.plate);
+    const res = judge(c.o, S.plate, ING);
     if (!res.ok) { S.wrong++; S.mistakes++; S.streak = 0; sfx.miss(); tell(res.msg, true); paintBars(); return; }
     const pts = orderScore(c.left, S.streak + 1);
     S.streak++; S.best = Math.max(S.best, S.streak); S.served++; S.score += pts;
     S.cust.splice(S.sel, 1); S.sel = 0; S.plate = [];
     sfx.win(); tell(`${c.o.cust} 감사합니다! +${pts}점`);
     paintPlate(); paintQueue();
-    if (S.tut) { S.tut = 0; K().tut = true; A.save(); hand(null); tell('잘했어요! 이제 손님이 계속 와요. 시간 안에 많이 만들어요 ⏱'); }
+    if (S.tut) { S.tut = 0; R.tut = true; A.save(); hand(null); tell('잘했어요! 이제 손님이 계속 와요. 시간 안에 많이 만들어요 ⏱'); }
     if (c.o.money) askMoney(c.o.money);
   };
 
@@ -193,7 +212,7 @@ export function startShift(mode, lv) {
   const askMoney = (m) => {
     S.paused = true;
     const ov = el('div', 'done kmoney'); const p = el('div', 'panel');
-    p.append(el('h2', '', '💰 거스름돈'), el('p', 'mq', `버거는 ${m.price.toLocaleString()}원이에요. 손님이 ${m.paid.toLocaleString()}원을 냈어요. 거스름돈은 얼마일까요?`));
+    p.append(el('h2', '', '💰 거스름돈'), el('p', 'mq', `${SH.word}는 ${m.price.toLocaleString()}원이에요. 손님이 ${m.paid.toLocaleString()}원을 냈어요. 거스름돈은 얼마일까요?`));
     const hint = el('p', 'mh'); const row = el('div', 'row');
     for (const v of m.opts) {
       const b = bt(`${v.toLocaleString()}원`, 'btn ghost big-ish');
@@ -214,12 +233,13 @@ export function startShift(mode, lv) {
   };
   const tutNext = () => {
     if (!S.tut) return;
-    const p = S.plate, g = S.grill.find(Boolean), want = ['bunB', 'patty', 'bunT'];
+    const p = S.plate, g = S.grill.find(Boolean), want = SH.tut, [a, c, z] = want.map((id) => ING[id].name);
+    const cafe = SH.id === 'cafe';
     if (p.some((id, i) => id !== want[i])) hand(undo, '주문서와 달라요. ↩️ 맨 위 빼기로 덜어 내요');
-    else if (!p.length) hand(ingBtn.bunB, '주문서 1번부터! 아래 빵을 눌러요');
-    else if (p.length === 1 && !g) hand(ingBtn.patty, '패티는 굽는 재료예요. 눌러서 철판에 올려요');
-    else if (p.length === 1 && g) hand(slots[S.grill.indexOf(g)], '막대가 다 차면 「건지기!」 — 철판을 눌러 접시에 올려요');
-    else if (p.length === 2) hand(ingBtn.bunT, '마지막은 위 빵!');
+    else if (!p.length) hand(ingBtn[want[0]], `주문서 1번부터! ${jo(a, '을를')} 눌러요`);
+    else if (p.length === 1 && !g) hand(ingBtn[want[1]], cafe ? `${c}은 기계로 만드는 재료예요. 눌러서 기계에 넣어요` : `${c}는 굽는 재료예요. 눌러서 철판에 올려요`);
+    else if (p.length === 1 && g) hand(slots[S.grill.indexOf(g)], cafe ? '막대가 다 차면 「꺼내기!」 — 기계 칸을 눌러 컵에 담아요' : '막대가 다 차면 「건지기!」 — 철판을 눌러 접시에 올려요');
+    else if (p.length === 2) hand(ingBtn[want[2]], `마지막은 ${z}!`);
     else hand(serve, '주문서대로 다 쌓았어요. 🛎 내보내기를 눌러요');
   };
 
@@ -245,20 +265,20 @@ export function startShift(mode, lv) {
   const finish = () => {
     S.over = true; clearInterval(iv); S.closeMoney?.();
     const stars = shiftStars(S.served, min, S.mistakes);
-    if (mode === 'code') K().code[lv] = Math.max(K().code[lv] || 0, stars); else K().math[1] = Math.max(K().math[1] || 0, stars);
+    if (mode === 'code') R.code[lv] = Math.max(R.code[lv] || 0, stars); else R.math[1] = Math.max(R.math[1] || 0, stars);
     A.save();
     const last = mode === 'code' && lv + 1 >= KLEVELS;
-    const text = `버거 ${S.served}인분을 만들었어요! · 점수 ${S.score.toLocaleString()} · 가장 긴 연속 ${S.best} · 태운 음식 ${S.burnt} · 다시 만든 주문 ${S.wrong} · 놓친 손님 ${S.lost}`;
+    const text = `${SH.word} ${S.served}${SH.unit}을 만들었어요! · 점수 ${S.score.toLocaleString()} · 가장 긴 연속 ${S.best} · ${SH.id === 'cafe' ? '식어서 버린 것' : '태운 음식'} ${S.burnt} · 다시 만든 주문 ${S.wrong} · 놓친 손님 ${S.lost}`;
     A.done({
-      title: stars ? '🍔 근무 끝! 수고했어요' : `조금만 더! ${shiftGoal(min)}개를 내보내면 ★`,
+      title: stars ? `${SH.icon} 근무 끝! 수고했어요` : `조금만 더! ${shiftGoal(min)}개를 내보내면 ★`,
       stars, text,
-      next: mode === 'code' && stars && !last ? '다음 단계 ▶' : '🍔 가게 고르기',
+      next: mode === 'code' && stars && !last ? '다음 단계 ▶' : `${SH.icon} 가게 고르기`,
       onNext: mode === 'code' && stars && !last ? () => startShift('code', lv + 1) : openKitchen,
       onAgain: () => startShift(mode, lv),
     });
   };
 
   paintPlate(); paintGrill(); paintQueue();
-  if (tut) { newCustomer(); tutNext(); } else { tell(mode === 'code' && lv + 1 === kGroup(lv).from ? `💡 ${kGroup(lv).hint}` : '손님이 와요! 주문서를 읽고 만들어요'); newCustomer(); }
+  if (tut) { newCustomer(); tutNext(); } else { tell(mode === 'code' && lv + 1 === kGroup(lv).from ? `💡 ${SH.id === 'cafe' ? kGroup(lv).hint.replace('아래 빵부터 쌓아요', SH.hint).replace('쌓으라는', '담으라는') : kGroup(lv).hint}` : '손님이 와요! 주문서를 읽고 만들어요'); newCustomer(); }
   window.__kitchen = S;   // 시험용
 }
