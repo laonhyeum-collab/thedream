@@ -61,10 +61,10 @@ function paintTv() {
   leaveRace(); tv.replaceChildren();
   const g = GAMES.find((x) => x.id === r.game);
   if (r.phase === 'closed') { tv.append(el('div', 'tvbig', '🎪 배움광장'), el('p', 'tvsmall', '아래 「배움광장 열기」를 누르면 아이들 화면에 알림이 가요')); return; }
-  if (r.phase === 'wait') { tv.append(tvHead('🎪 배움광장', `🟢 ${on.length}명 모였어요`), el('div', 'tvbig', '배움광장에 모여요!'), el('p', 'tvsmall', '배움섬 광장의 「🎪 배움광장」으로 들어와요'), chips(S.players)); return; }
+  if (r.phase === 'wait') { tv.append(tvHead('🎪 배움광장', `🟢 ${on.length}명 모였어요`), el('div', 'tvbig', '배움광장에 모여요!'), el('p', 'tvsmall', '배움섬 광장의 「🎪 배움광장」으로 들어와요'), chips(on)); return; }
   if (r.phase === 'ready') {
     tv.append(tvHead(`${g.icon} ${g.name}`, `🟢 ${on.length}명`), el('div', 'tvbig', `${g.icon} ${g.name}`));
-    tv.append(el('p', 'tvsmall', r.game === 'quiz' ? `TV 문제를 보고 내 화면에서 골라요 · 한 문제 ${r.secs}초 · 빨리 맞히면 점수 UP!` : '같은 문제를 각자 속도로! 맞히면 한 칸, 틀리면 3초 쉬어요 · 먼저 결승!'), chips(S.players));
+    tv.append(el('p', 'tvsmall', r.game === 'quiz' ? `TV 문제를 보고 내 화면에서 골라요 · 한 문제 ${r.secs}초 · 빨리 맞히면 점수 UP!` : '같은 문제를 각자 속도로! 맞히면 한 칸, 틀리면 3초 쉬어요 · 먼저 결승!'), chips(on));
     return;
   }
   if (r.phase === 'ask' || r.phase === 'reveal') {
