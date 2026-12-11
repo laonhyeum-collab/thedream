@@ -10,7 +10,8 @@
  * 앱이 보내는 값: { action: 'recipe', dish, have: [재료...], servings }  → 레시피
  */
 
-var TEXT_MODEL = 'gemini-2.5-flash';         // 레시피 글
+// 레시피 글: 앞에서부터 써 보고, 구글이 그 모델을 없앴으면(404) 다음 모델로 넘어가요
+var TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
 var PER_MINUTE = 30;                         // 1분에 받을 수 있는 요청 수(수업 한 반 기준)
 var PER_DAY = 600;                           // 하루 최대 요청 수(키 사용량 보호)
 
@@ -44,14 +45,22 @@ function limit_() {
   c.put(m, String(nm), 120); pr.setProperty('day', today + ':' + nd);
 }
 
-function gemini_(model, body) {
+function gemini_(models, body) {
+  var last;
+  for (var i = 0; i < models.length; i++) {
+    try { return geminiOne_(models[i], body); } catch (err) { last = err; if (!err.gone) throw err; }
+  }
+  throw last;
+}
+
+function geminiOne_(model, body) {
   var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { 'x-goog-api-key': key_() }, payload: JSON.stringify(body),
   });
   var code = res.getResponseCode(), d = JSON.parse(res.getContentText() || '{}');
   if (code === 429) throw new Error('AI가 잠깐 바빠요. 조금 뒤에 다시 해 주세요');
-  if (code >= 300) throw new Error('AI 연결 오류(' + code + '): ' + (d.error && d.error.message || ''));
+  if (code >= 300) { var e = new Error('AI 연결 오류(' + code + '): ' + (d.error && d.error.message || '')); e.gone = (code === 404); throw e; }
   return d;
 }
 
@@ -94,7 +103,7 @@ function recipe_(p) {
     '- title은 요리 이름, intro는 한 문장 소개, minutes는 전체 시간, level은 「쉬워요」「보통이에요」「도전!」 중 하나.',
     '- emoji: 이 요리를 가장 잘 나타내는 음식 이모지 1개.',
   ].join('\n');
-  var d = gemini_(TEXT_MODEL, {
+  var d = gemini_(TEXT_MODELS, {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.6 },
   });
