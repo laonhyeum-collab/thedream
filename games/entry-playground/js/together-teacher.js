@@ -111,8 +111,8 @@ function paintCtl() {
   else if (r.phase === 'reveal') add(btn(r.qi + 1 >= r.n ? '🏆 결과 보기' : '➡ 다음 문제', 'go big', () => cmd('next')), btn('🔁 다시 묻기', '', () => cmd('again')), btn('■ 끝내기', 'stop', () => confirm('지금 끝내고 결과를 볼까요?') && cmd('end')));
   else if (r.phase === 'run') add(btn(r.paused ? '▶ 계속' : '⏸ 일시정지', '', () => cmd('pause')), btn('🏆 끝내기·결과 보기', 'stop big', () => cmd('end')));
   else if (r.phase === 'end') add(btn('🎒 개인 활동 시작', 'go big', () => confirm('배움광장을 닫고 개인 활동으로 넘어갈까요? 아이들 화면에 틀린 문제 수가 나와요.') && cmd('solo')), btn('🔁 한 판 더 · 다른 놀이', '', () => cmd('again-game')));
-  else if (r.phase === 'solo') add(btn('🎪 배움광장 다시 열기', '', () => cmd('open')), btn('배움광장 정리하기', '', () => cmd('close')));
-  if (r.phase !== 'closed' && r.phase !== 'solo') add(btn('↺ 처음부터 다시', 'ghost', () => confirm('배움광장을 닫고 처음부터 다시 할까요? 지금 놀이와 참가 기록이 지워져요.') && cmd('close')));
+  else if (r.phase === 'solo') add(btn('🎪 배움광장 다시 열기', '', () => cmd('open')), btn('🚪 배움광장 닫기', '', () => cmd('close')));
+  if (r.phase !== 'closed' && r.phase !== 'solo') add(btn('🚪 배움광장 닫기', 'ghost', () => confirm('배움광장을 닫을까요? 아이들 화면의 알림이 사라지고, 지금 놀이와 참가 기록이 지워져요. 다시 하려면 「배움광장 열기」를 누르면 돼요.') && cmd('close')));
   if (r.phase !== 'closed') add(tvBtn());
 }
 
