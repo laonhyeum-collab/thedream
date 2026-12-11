@@ -20,6 +20,7 @@ export const ING = {
   hot: { name: '핫소스' },
   bunT: { name: '위 빵' },
 };
+const BURGER_ING = ING;
 export const BUTTONS = ['bunB', 'patty', 'cheese', 'lettuce', 'tomato', 'onion', 'pickle', 'bacon', 'egg', 'ketchup', 'hot', 'bunT'];
 export const BURN = 4500;   // 다 익고 나서 이만큼 더 두면 타요(ms)
 const VEG = ['lettuce', 'tomato', 'onion', 'pickle'];
@@ -108,44 +109,49 @@ export function doneLines(o, plate) {
   }
   const cnt = count(plate.slice(1));
   return o.lines.map((l, i) => {
-    if (i === 0) return plate[0] === 'bunB';
-    if (i === o.lines.length - 1) return plate.length > 1 && plate[plate.length - 1] === 'bunT';
+    if (i === 0) return plate[0] === o.stack[0];
+    if (i === o.lines.length - 1) return plate.length > 1 && plate[plate.length - 1] === o.stack.at(-1);
     const id = o.stack[l.from]; return (cnt[id] || 0) >= l.to - l.from && l.to > l.from;
   });
 }
 const count = (a) => a.reduce((m, id) => ((m[id] = (m[id] || 0) + 1), m), {});
 
-// 내보낼 때 확인: { ok, msg }
-export function judge(o, plate) {
+// 받침(은/는 · 이/가 · 을/를 · 으로/로)
+export const jo = (w, pair) => { const c = w.charCodeAt(w.length - 1) - 0xAC00, has = c >= 0 && c <= 11171 && c % 28 !== 0;
+  return w + (pair === '으로' ? (has && c % 28 !== 8 ? '으로' : '로') : has ? pair[0] : pair[1]); };
+
+// 내보낼 때 확인: { ok, msg } · ing: 가게 재료표(버거 가게 ING · 카페 CAFE_ING)
+export function judge(o, plate, ING = BURGER_ING) {
   if (!plate.length) return { ok: false, msg: '접시가 비었어요. 재료를 쌓아요' };
   if (o.ordered) {
     for (let k = 0; k < Math.max(plate.length, o.stack.length); k++) {
       if (plate[k] === o.stack[k]) continue;
-      if (k >= plate.length) return { ok: false, msg: `아직 덜 쌓았어요. ${k + 1}번째에 ${ING[o.stack[k]].name}가 와야 해요` };
-      if (k >= o.stack.length) return { ok: false, msg: `너무 많이 쌓았어요. ${ING[plate[k]].name}는 주문서에 없어요` };
+      if (k >= plate.length) return { ok: false, msg: `아직 덜 쌓았어요. ${k + 1}번째에 ${jo(ING[o.stack[k]].name, '이가')} 와야 해요` };
+      if (k >= o.stack.length) return { ok: false, msg: `너무 많이 쌓았어요. ${jo(ING[plate[k]].name, '은는')} 주문서에 없어요` };
       return { ok: false, msg: `${k + 1}번째가 달라요. 주문서를 다시 읽어 봐요` };
     }
     return { ok: true };
   }
-  if (plate[0] !== 'bunB') return { ok: false, msg: '맨 아래에는 아래 빵이 와야 해요' };
-  if (plate[plate.length - 1] !== 'bunT' || plate.length < 2) return { ok: false, msg: '맨 위에는 위 빵이 와야 해요' };
+  const first = o.stack[0], end = o.stack.at(-1);
+  if (plate[0] !== first) return { ok: false, msg: `맨 처음에는 ${jo(ING[first].name, '이가')} 와야 해요` };
+  if (plate[plate.length - 1] !== end || plate.length < 2) return { ok: false, msg: `맨 끝에는 ${jo(ING[end].name, '이가')} 와야 해요` };
   const want = count(o.stack), got = count(plate);
   for (const l of o.lines) {
-    const id = o.stack[l.from]; if (!id || id === 'bunB' || id === 'bunT') continue;
+    const id = o.stack[l.from]; if (!id || id === first || id === end) continue;
     if ((got[id] || 0) !== want[id]) {
       const hint = l.math ? `${'●'.repeat(l.math.a)} ${l.math.op} ${'●'.repeat(l.math.b)} 를 세어 봐요` : '주문서를 다시 읽어 봐요';
       return { ok: false, msg: `${ING[id].name} 수가 달라요. ${hint}` };
     }
   }
-  for (const id of Object.keys(got)) if (!want[id]) return { ok: false, msg: `${ING[id].name}는 주문서에 없어요` };
-  if ((got.bunB || 0) > 1 || (got.bunT || 0) > 1) return { ok: false, msg: '빵이 너무 많아요' };
+  for (const id of Object.keys(got)) if (!want[id]) return { ok: false, msg: `${jo(ING[id].name, '은는')} 주문서에 없어요` };
+  if ((got[first] || 0) > 1 || (got[end] || 0) > 1) return { ok: false, msg: `${ING[first].name}, ${jo(ING[end].name, '은는')} 하나씩만 놓아요` };
   return { ok: true };
 }
 
 // 점수: 100 + 남은 기다림 시간(초) + 연속 5번마다 10%
 export const orderScore = (leftSec, streak) => Math.round((100 + Math.max(0, Math.floor(leftSec))) * (1 + 0.1 * Math.floor(streak / 5)));
 // 기다릴 수 있는 시간(초): 쌓을 게 많을수록 길게
-export const patience = (o) => 30 + o.stack.length * 6 + o.stack.filter((id) => ING[id].cook).length * 6;
+export const patience = (o, ING = BURGER_ING) => 30 + o.stack.length * 6 + o.stack.filter((id) => ING[id].cook).length * 6;
 // 근무가 끝나면 별: 목표만큼 내보내면 ★, 실수(틀리게 낸 것·태운 것·놓친 손님)가 2번 이하면 ★★, 0번이면 ★★★
 export const shiftGoal = (min) => (min >= 5 ? 7 : 4);
 export function shiftStars(served, min, mistakes) {

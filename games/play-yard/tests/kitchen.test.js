@@ -73,3 +73,45 @@ test('주문 이름에 「버거」가 한 번만', () => {
   const r = rng(5);
   for (let lv = 0; lv < KLEVELS; lv++) for (let k = 0; k < 20; k++) assert.equal(codeOrder(lv, r).title.split('버거').length, 2);
 });
+
+import { CAFE_ING, CAFE_BUTTONS, cafeCode, cafeMath } from '../js/cafe-logic.js';
+import { cupSvg, cafeIcon } from '../js/cafe-art.js';
+
+test('카페: 모든 주문은 컵 ~ 뚜껑, 단추가 있고, 주문서대로 담으면 통과', () => {
+  const r = rng(9);
+  for (let lv = 0; lv < KLEVELS; lv++) for (let k = 0; k < 40; k++) {
+    const o = cafeCode(lv, r);
+    assert.equal(o.stack[0], 'cup'); assert.equal(o.stack.at(-1), 'lid');
+    assert.ok(o.stack.every((id) => CAFE_BUTTONS.includes(id)), `${lv}: ${o.stack}`);
+    assert.ok(o.stack.length >= 4 && o.stack.length <= 9, `${lv}: ${o.stack.length}`);
+    assert.ok(o.stack.filter((id) => CAFE_ING[id].cook).length <= 4, '기계 4칸 안');
+    assert.ok(judge(o, o.stack, CAFE_ING).ok);
+    assert.ok(doneLines(o, o.stack).every(Boolean));
+    if (lv >= 6) assert.ok(o.say);
+    if (lv >= 3 && lv <= 5) assert.ok(o.lines.some((l) => l.text.includes('×')));
+    assert.ok(cupSvg(o.stack).includes('<svg'));
+  }
+  const o = cafeCode(0, rng(2));
+  assert.match(judge(o, ['cup', 'lid'], CAFE_ING).msg, /2번째/);
+  assert.match(judge(o, ['cup', ...o.stack.slice(1), 'ice'], CAFE_ING).msg, /얼음은 주문서에 없어요/);
+  for (const id of CAFE_BUTTONS) assert.ok(cafeIcon(id).startsWith('<svg'));
+});
+
+test('카페 조건: 따뜻하게면 스팀 우유, 시원하게면 얼음', () => {
+  const r = rng(4); const seen = new Set();
+  for (let k = 0; k < 60; k++) { const o = cafeCode(6, r); seen.add(o.stack.includes('foam') + ':' + /따뜻/.test(o.say)); }
+  assert.deepEqual([...seen].sort(), ['false:false', 'true:true']);
+});
+
+test('수학 카페: 센 만큼 담으면 통과, 틀리면 ● 힌트', () => {
+  const r = rng(12);
+  for (let k = 0; k < 200; k++) {
+    const o = cafeMath(1, r);
+    assert.ok(judge(o, o.stack, CAFE_ING).ok);
+    assert.ok(judge(o, ['cup', ...o.stack.slice(1, -1).reverse(), 'lid'], CAFE_ING).ok);
+    assert.ok(o.stack.length <= 10);
+    const ml = o.lines.find((l) => l.math); const less = [...o.stack]; less.splice(ml.from, 1);
+    assert.match(judge(o, less, CAFE_ING).msg, /수가 달라요.*●/);
+    assert.match(judge(o, o.stack.slice(1), CAFE_ING).msg, /맨 처음에는 컵이 와야/);
+  }
+});
