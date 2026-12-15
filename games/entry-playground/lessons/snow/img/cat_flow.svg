@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="46 26 147 42" width="147" height="42"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="tyfa" class="block" transform="translate(50,30)"><g><path d="M 0 0
+        l 6 6
+        l 6 -6
+        h 113
+        a 14 14 0 0 1 0 28
+        h -113
+        l -6 6
+        l -6 -6
+        z" fill="#19baea" class="blockPath" blockId="njy4" stroke="#1498c0" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(0,28)"></g><g transform="translate(14,14)"><g transform="translate(0,-10)"><g id="jw2i" class="block"><g><path d="m 10 0
+                h 0
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="tnwy" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="7" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">1</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(29,0)"><tspan dy="0px">초 기다리기</tspan></text><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjMTQ5OEMwIi8+PHBhdGggZmlsbD0iIzZERERGRSIgZD0iTTExIDVjMS4xMDUgMCAyIC44OTUgMiAyIDAgLjQ0Ni0uMTQ2Ljg1OC0uMzkzIDEuMTlsMi4yMTYgMy40ODRjLjA1OS0uMDA1LjExOC0uMDA3LjE3Ny0uMDA3IDEuMTA1IDAgMiAuODk1IDIgMiAwIDEuMTA0LS44OTUgMi0yIDJzLTItLjg5Ni0yLTJjMC0uNjM2LjI5Ny0xLjIwMy43Ni0xLjU3bC0yLjA1My0zLjIyNWMtLjIyLjA4My0uNDU4LjEyOC0uNzA3LjEyOC0uMjQ5IDAtLjQ4Ny0uMDQ1LS43MDctLjEyOEw4LjI0IDEyLjA5N2MuNDYzLjM2Ny43Ni45MzQuNzYgMS41NyAwIDEuMTA0LS44OTUgMi0yIDJzLTItLjg5Ni0yLTJjMC0xLjEwNS44OTUtMiAyLTIgLjA2IDAgLjExOC4wMDIuMTc3LjAwN2wyLjIxNi0zLjQ4M0M5LjE0NiA3Ljg1OCA5IDcuNDQ2IDkgN2MwLTEuMTA1Ljg5NS0yIDItMnoiLz48L2c+PC9zdmc+" x="0" y="-11" width="22" height="22" transform="translate(99,0)"></image></g></g></g></svg>

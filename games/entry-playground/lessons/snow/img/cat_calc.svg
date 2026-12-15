@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="46 26 185 28" width="185" height="28"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="gvz1" class="block" transform="translate(50,30)"><g><path d="m 10 0
+                h 157
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#f4af18" class="blockPath" blockId="okm7" stroke="#ff7f00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><text xml:space="preserve" style="white-space: pre;" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="#FFF" x="0" y="-2.5" transform="translate(0,0)"></text><g transform="translate(0,-10)"><g id="95pd" class="block"><g><path d="m 10 0
+                h 0
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="bgtg" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="7" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">1</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="#FFF" x="0" y="1.9450000000000003" transform="translate(29,0)"><tspan dy="0px">부터</tspan></text><g transform="translate(56,-10)"><g id="ozry" class="block"><g><path d="m 10 0
+                h 4
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="xbul" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="10" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">10</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="#FFF" x="0" y="1.9450000000000003" transform="translate(88,0)"><tspan dy="0px">사이의 무작위 수</tspan></text></g></g></g></svg>

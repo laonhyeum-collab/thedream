@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="47 27 209 47" width="209" height="47"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="r485" class="block" transform="translate(50,30)"><g><path d="m 24 34
+        h 164
+        a 14 14 0 0 0 0 -28
+        H 30
+        A 17 17 0 0 0 18 1
+        C 8.611 1 1 8.611 1 18
+        c 0 7.2 4.5 13.5 11 16
+        l 6 6
+        l 6 -6
+        z" fill="#00b400" class="blockPath" blockId="f26v" stroke="#009400" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(12,34)"></g><g transform="translate(18,20)"><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgdmlld0JveD0iMCAwIDMwIDMwIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjE1IiBjeT0iMTUiIHI9IjE0LjUiIGZpbGw9IiNGRkYiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSIjRjJGMkYyIi8+PHBhdGggZmlsbD0iIzAwQjQwMCIgZD0iTTExIDkuNjd2MTAuNjZhMSAxIDAgMCAwIDEuNTM5Ljg0M2w4LjMzOS01LjMzYTEgMSAwIDAgMCAwLTEuNjg2bC04LjM0LTUuMzNBMSAxIDAgMCAwIDExIDkuNjd6Ii8+PC9nPjwvc3ZnPg==" x="-14" y="-14" width="28" height="28" transform="translate(0,-2)"></image><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(21,0)"><tspan dy="0px">시작하기 버튼을 클릭했을 때</tspan></text></g></g></g></svg>
