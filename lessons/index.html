@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 교안</title>
+<link rel="stylesheet" href="common/pages.css">
+</head>
+<body>
+<main>
+  <h1>📺 수업 교안</h1>
+  <p class="sub">선생님 TV로 띄우는 교안 · 아이들은 「자료 받기」 QR로 파일을 받아요</p>
+  <div class="list" id="list">불러오는 중…</div>
+  <a class="back" href="../">← 처음 화면</a>
+</main>
+<script type="module">
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const box = document.getElementById('list');
+fetch('catalog.json', { cache: 'no-cache' }).then((r) => r.json()).then((list) => {
+  const groups = {};
+  list.forEach((l) => { const k = `${l.school || ''} · ${l.course} (${l.grade})`; (groups[k] = groups[k] || []).push(l); });
+  box.innerHTML = Object.entries(groups).map(([k, ls]) => `<h2>${esc(k)}</h2>${ls.map((l) => `<div class="row"><span class="t">${l.n}차시 · ${esc(l.title)}</span>
+    <a href="${esc(l.id)}/">📺 교안 열기</a><a class="g" href="get.html?${l.code ? 'c=' + l.code : 'id=' + l.id}">📂 자료 받기</a></div>`).join('')}`).join('');
+}).catch(() => { box.textContent = '수업 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
+</script>
+</body>
+</html>

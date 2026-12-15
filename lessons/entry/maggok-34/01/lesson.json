@@ -1,0 +1,18 @@
+{
+  "id": "entry/maggok-34/01",
+  "code": "m34-1",
+  "version": 1,
+  "course": "엔트리 게임 메이커 캠프",
+  "school": "마곡초 겨울방학 특강",
+  "grade": "3~4학년",
+  "n": 1,
+  "title": "눈썰매 씽씽!",
+  "sub": "키보드로 눈썰매를 움직여요",
+  "scene": "img/bg.png",
+  "files": [
+    { "file": "ent/snow_start.ent", "label": "시작 파일", "main": true, "how": "엔트리 → 작품 불러오기 → 내 컴퓨터 → 이 파일" },
+    { "file": "img/sled.png", "label": "눈썰매 그림", "spare": true, "how": "시작 파일이 안 열릴 때: 오브젝트 추가 → 파일 올리기" },
+    { "file": "img/bg.png", "label": "눈밭 배경 그림", "spare": true, "how": "시작 파일이 안 열릴 때: 오브젝트 추가 → 파일 올리기" }
+  ],
+  "play": ["ent/snow.ent", "ent/snow_challenge.ent"]
+}

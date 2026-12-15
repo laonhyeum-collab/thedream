@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 자료 받기</title>
+<link rel="stylesheet" href="common/pages.css">
+</head>
+<body>
+<main id="app"><p class="sub">자료를 불러오는 중…</p></main>
+<script type="module">
+// 수업 자료 받기: 차시 폴더의 lesson.json 에 적힌 파일만 보여 줘요(로그인·서버 없이 사이트에서 바로 받아요)
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const qs = new URLSearchParams(location.search);
+let id = qs.get('id');
+const code = qs.get('c');
+const safe = (x) => /^[a-z0-9-]+(\/[a-z0-9-]+)+$/.test(x || '');
+const icon = (f) => (/\.ent$/.test(f) ? '📂' : /\.png$/.test(f) ? '🖼️' : '📄');
+
+async function json(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+async function showLesson() {
+  let m;
+  try { if (!safe(id)) throw new Error('bad'); m = await json(`${id}/lesson.json`); }
+  catch { app.innerHTML = `<div class="err">이 수업 자료를 찾지 못했어요. 주소를 다시 확인하거나 선생님께 알려 주세요.</div><a class="back" href="get.html">← 모든 수업 자료 보기</a>`; return; }
+  document.title = `수업 자료 받기 · ${m.title}`;
+  const link = (f, cls) => {
+    const name = f.file.split('/').pop();
+    return `<a class="dl ${cls}" href="${esc(id)}/${esc(f.file)}?v=${m.version || 1}" download="${esc(name)}">
+      <span class="ic">${icon(f.file)}</span><span><b>${esc(f.label)}</b><small>${esc(name)}${f.how ? ' · ' + esc(f.how) : ''}</small></span><span class="go">받기</span></a>`;
+  };
+  const main = m.files.filter((f) => !f.spare), spare = m.files.filter((f) => f.spare);
+  app.innerHTML = `
+    <span class="tag">${esc(m.school || '')} · ${esc(m.grade || '')}</span>
+    <h1>📂 ${esc(m.title)}</h1>
+    <p class="sub">${esc(m.course || '')}${m.n ? ` ${m.n}차시` : ''} · 수업 자료 받기</p>
+    ${main.map((f) => link(f, 'main')).join('')}
+    <div class="how">① <b>받기</b>를 눌러요<br>② 엔트리에서 <b>작품 불러오기 → 내 컴퓨터</b><br>③ 방금 받은 파일(다운로드 폴더)을 골라요</div>
+    ${spare.length ? `<div class="spare">시작 파일이 안 열릴 때만 받아요</div>${spare.map((f) => link(f, 'sp')).join('')}` : ''}
+    <a class="back" href="get.html">← 모든 수업 자료 보기</a>`;
+}
+
+async function showAll() {
+  let list = [];
+  try { list = await json('catalog.json'); } catch { app.innerHTML = '<div class="err">수업 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>'; return; }
+  const groups = {};
+  list.forEach((l) => { const k = `${l.school || ''} · ${l.course} (${l.grade})`; (groups[k] = groups[k] || []).push(l); });
+  app.innerHTML = `<h1>📂 수업 자료 받기</h1><p class="sub">우리 반 수업을 골라요</p><div class="list">${Object.entries(groups).map(([k, ls]) =>
+    `<h2>${esc(k)}</h2>${ls.map((l) => `<div class="row"><span class="t">${l.n}차시 · ${esc(l.title)}</span><a href="get.html?${l.code ? 'c=' + l.code : 'id=' + l.id}">자료 받기</a></div>`).join('')}`).join('')}</div>`;
+}
+// 짧은 코드(?c=m34-1) → 목록에서 차시 찾기
+async function boot() {
+  if (!id && code) { try { const l = (await json('catalog.json')).find((x) => x.code === code.trim().toLowerCase()); if (l) id = l.id; else id = '-'; } catch { id = '-'; } }
+  if (id) showLesson(); else showAll();
+}
+boot();
+</script>
+</body>
+</html>

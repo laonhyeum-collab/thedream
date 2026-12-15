@@ -42,7 +42,7 @@ p.lead { font-size: 30px; color: var(--soft); margin: 0 0 18px; line-height: 1.5
 .hint { position: absolute; right: 28px; top: 22px; background: var(--yellow-l); border: 2px solid var(--yellow); border-radius: 14px; padding: 6px 14px; font-size: 20px; font-weight: 700; }
 
 /* 표지 */
-.cover { background: url(img/bg.png) center/cover; padding: 0; }
+.cover { background: var(--scene) center/cover; padding: 0; }
 .cover .in { position: absolute; left: 70px; top: 70px; background: rgba(255,248,238,.92); border-radius: 32px; padding: 32px 48px 36px; box-shadow: 0 10px 30px rgba(120,70,30,.15); }
 .cover h1 { font-size: 96px; margin: 18px 0; color: var(--ink); text-shadow: 0 4px 0 #fff; }
 .cover .sub { font-size: 36px; font-weight: 800; color: var(--coral-d); }
@@ -90,7 +90,7 @@ p.lead { font-size: 30px; color: var(--soft); margin: 0 0 18px; line-height: 1.5
 .cats small { font-size: 22px; color: var(--soft); }
 
 /* 좌표 */
-.coord { width: 960px; height: 540px; position: relative; background: url(img/bg.png) center/cover; border: 4px solid var(--ink); border-radius: 18px; overflow: hidden; flex: none; }
+.coord { width: 960px; height: 540px; position: relative; background: var(--scene) center/cover; border: 4px solid var(--ink); border-radius: 18px; overflow: hidden; flex: none; }
 .coord .ax { position: absolute; background: rgba(74,52,38,.55); }
 .coord .ax.x { left: 0; right: 0; top: 50%; height: 3px; } .coord .ax.y { top: 0; bottom: 0; left: 50%; width: 3px; }
 .coord .lb { position: absolute; font-size: 22px; font-weight: 800; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 8px; }
@@ -109,7 +109,7 @@ p.lead { font-size: 30px; color: var(--soft); margin: 0 0 18px; line-height: 1.5
 .check li::before { content: ''; position: absolute; left: 16px; top: 50%; margin-top: -17px; width: 34px; height: 34px; border-radius: 10px; border: 3px solid var(--soft); box-sizing: border-box; }
 .check li.ok { background: var(--green-l); border-color: var(--green); }
 .check li.ok::before { content: '✔'; color: #fff; background: var(--green); border-color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-.mini { position: relative; height: 190px; border-radius: 18px; background: url(img/bg.png) center 70%/cover; border: 3px solid var(--line); overflow: hidden; }
+.mini { position: relative; height: 190px; border-radius: 18px; background: var(--scene) center 70%/cover; border: 3px solid var(--line); overflow: hidden; }
 .mini img { position: absolute; width: 110px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .mini .lbl { position: absolute; left: 12px; top: 10px; background: #fff; border-radius: 10px; padding: 3px 12px; font-size: 20px; font-weight: 800; }
 .mini.go-r img { animation: gr 2.4s ease-in-out infinite; } @keyframes gr { 0%,15% { left: 30%; } 70%,100% { left: 70%; } }
@@ -177,3 +177,9 @@ p.lead { font-size: 30px; color: var(--soft); margin: 0 0 18px; line-height: 1.5
 #attn .attnT { font-size: 120px; font-weight: 900; color: var(--yellow); }
 #attn .attnS { font-size: 48px; margin-top: 10px; }
 [hidden] { display: none !important; }
+
+/* 자료 받기 QR */
+.getcard { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.getcard .qr { width: 300px; height: 300px; background: #fff; }
+.getcard .qr svg { width: 100%; height: 100%; display: block; }
+.getcard .url { font-size: 22px; font-weight: 800; color: var(--coral-d); word-break: break-all; line-height: 1.35; }

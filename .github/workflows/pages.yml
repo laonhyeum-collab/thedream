@@ -91,6 +91,10 @@ jobs:
         working-directory: recipe-chef
         run: npm test
 
+      - name: 수업 교안 검사
+        working-directory: lessons
+        run: npm test
+
       - name: 모든 앱 QR 있는지 확인
         run: |
           miss=0
@@ -118,6 +122,7 @@ jobs:
           mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
           mkdir -p _site/games/signal-tap && cp -r games/signal-tap/index.html games/signal-tap/style.css games/signal-tap/js games/signal-tap/data _site/games/signal-tap/
           mkdir -p _site/guide && cp -r guide/index.html guide/style.css guide/js guide/lessons _site/guide/
+          cp -r lessons _site/lessons && rm -rf _site/lessons/tests _site/lessons/package.json
           mkdir -p _site/games/entry-playground && cp -r games/entry-playground/index.html games/entry-playground/teacher.html games/entry-playground/together.html games/entry-playground/style.css games/entry-playground/js games/entry-playground/vendor games/entry-playground/samples games/entry-playground/img games/entry-playground/lessons _site/games/entry-playground/
           mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/js games/brain-board/data _site/games/brain-board/
           mkdir -p _site/games/random-race && cp -r games/random-race/index.html games/random-race/style.css games/random-race/js _site/games/random-race/
