@@ -1,12 +1,7 @@
-// 엔트리 게임 메이커 캠프 1차시 「눈썰매 씽씽!」 — 선생님 TV 화면용 교안 앱
-// 블록 그림은 엔트리 엔진으로 그린 진짜 블록이에요(img/*.svg). 「해 보기」 쪽은 진짜 엔트리 작품이 돌아가요.
-import { play, start, stop } from '../../js/player.js';
+// 엔트리 게임 메이커 캠프 1차시 「눈썰매 씽씽!」 — 쪽 내용
+// 블록 그림은 엔트리 엔진으로 그린 진짜 블록(img/*.svg), 「해 보기」 쪽은 진짜 엔트리 작품(ent/*.ent)이에요.
+import { runLesson, IMG, keypad, stepPage, getUrl, drawQrs } from '../../../common/shell.js';
 
-const $ = (s, el = document) => el.querySelector(s);
-const IMG = (n) => `img/${n}`;
-const LS = 'lesson-snow-1:';
-
-// ───────── 쪽 내용 ─────────
 const pages = [
   { id: 'cover', html: () => `
     <section class="pg cover"><div class="in">
@@ -65,21 +60,22 @@ const pages = [
           .map(([n, c, f, s]) => `<div class="card"><div class="nm"><i style="background:${c}"></i>${n}</div><img src="${IMG(f)}" alt=""><small>${s}</small></div>`).join('')}
       </div></section>` },
 
-  { id: 'ready', html: () => `
-    <section class="pg"><span class="tag">단계 0 · 준비</span><h2>시작 파일을 열어요</h2>
+  { id: 'ready', onShow: (root) => drawQrs(root), html: (m) => `
+    <section class="pg"><span class="tag">단계 0 · 준비</span><h2>시작 파일을 받아서 열어요</h2>
       <div class="row">
         <div class="col">
           <ul class="check">
-            <li>엔트리 만들기 화면을 열어요</li>
-            <li>왼쪽 위 <b>작품 불러오기</b>(내 컴퓨터)를 눌러요</li>
-            <li><b>snow_start.ent</b> 파일을 골라요</li>
+            <li>오른쪽 <b>QR</b>을 찍거나 <b>주소</b>를 입력해 「수업 자료 받기」를 열어요</li>
+            <li><b>시작 파일 받기</b>를 눌러요</li>
+            <li>엔트리에서 <b>작품 불러오기 → 내 컴퓨터</b>로 받은 파일을 열어요</li>
             <li>무대에 눈썰매와 눈밭이 보이면 준비 끝!</li>
           </ul>
           <div class="tip">💡 눈썰매는 아직 코드가 없어서 움직이지 않아요. 지금부터 코드를 넣어 줄 거예요.</div>
         </div>
-        <div class="col card" style="align-items:center;justify-content:center;gap:14px">
-          <img src="${IMG('bg.png')}" style="width:100%;border-radius:14px" alt="">
-          <a href="ent/snow_start.ent" download class="mid" style="color:var(--coral-d);font-weight:900">⬇ 시작 파일 받기 (snow_start.ent)</a>
+        <div class="col card getcard">
+          <b class="big">📂 수업 자료 받기</b>
+          <div class="qr" data-qr="${getUrl(m)}"></div>
+          <div class="url">${getUrl(m).replace(/^https?:\/\//, '')}</div>
         </div>
       </div></section>` },
 
@@ -170,195 +166,10 @@ const pages = [
     </section>` },
 ];
 
-function stepPage(tag, title, img, anim, lbl, finds, checks, tip, say) {
-  const imgs = Array.isArray(img) ? img : [img];
-  return { id: tag, html: () => `
-    <section class="pg"><span class="tag">${tag}</span><h2>${title}</h2>
-      <div class="row">
-        <div class="col" style="flex:1.15">
-          <div class="blk" style="flex-direction:column;gap:16px">${imgs.map((f) => `<img src="${IMG(f)}" alt="">`).join('')}</div>
-          <div class="find">🔎 찾는 곳: ${finds.map(([k, n, b]) => `<em class="${k}">${n}</em> ${b}`).join('<br>🔎 찾는 곳: ')}</div>
-        </div>
-        <div class="col">
-          <div class="mini ${anim}"><span class="lbl">${lbl}</span><img src="${IMG('sled.png')}" alt="">${say ? '<span class="say">출발!</span>' : ''}</div>
-          <ul class="check">${checks.map((c) => `<li>${c}</li>`).join('')}</ul>
-          <div class="tip">💡 ${tip}</div>
-        </div>
-      </div></section>` };
-}
-
-function keypad(space) {
-  return `<div class="keys" style="${space ? 'grid-template-rows:repeat(3,auto)' : ''}">
-    <button class="up" data-k="38">↑</button><button class="lf" data-k="37">←</button><button class="dn" data-k="40">↓</button><button class="rt" data-k="39">→</button>
-    ${space ? '<button class="sp" data-k="32">스페이스</button>' : ''}</div>`;
-}
-
-// ───────── 퀴즈 ─────────
 const QUIZ = [
   { q: '눈썰매를 오른쪽으로 움직이는 블록은?', opts: [['q_mxm.svg'], ['q_mx.svg'], ['q_my.svg']], a: 1, why: 'x 좌표를 +10 바꾸면 오른쪽으로 가요. y는 위아래예요.' },
   { q: '눈썰매를 위로 올리려면 y 좌표를?', opts: [[null, '10 만큼 바꾸기'], [null, '-10 만큼 바꾸기'], [null, '그대로 두기']], a: 0, why: 'y가 커지면 위로, 작아지면 아래로 가요.' },
   { q: '▶ 시작할 때마다 같은 자리에서 출발하게 하는 블록은?', opts: [[null, '말하기'], [null, '위치로 이동하기'], [null, '기다리기']], a: 1, why: '「x: -150 y: -60 위치로 이동하기」가 출발 자리를 정해요.' },
 ];
-function drawQuiz(i = 0) {
-  const box = $('#quiz'); if (!box) return;
-  const it = QUIZ[i];
-  box.className = 'quiz';
-  box.innerHTML = `
-    <div class="qnav">${QUIZ.map((_, j) => `<button data-q="${j}" class="${j === i ? 'on' : ''}">문제 ${j + 1}</button>`).join('')}</div>
-    <div class="q">Q${i + 1}. ${it.q}</div>
-    <div class="opts">${it.opts.map(([img, t], j) => `<button class="opt" data-o="${j}"><span class="no">${j + 1}</span>${img ? `<img src="${IMG(img)}" alt="">` : ''}${t ? `<span>${t}</span>` : ''}</button>`).join('')}</div>
-    <div class="why">✅ 정답은 ${it.a + 1}번! ${it.why}</div>`;
-  box.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => drawQuiz(+b.dataset.q));
-  box.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
-    box.classList.add('shown');
-    box.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === it.a ? 'right' : 'wrong'));
-    if (+b.dataset.o === it.a) chime([660, 880]); else chime([300]);
-  });
-}
 
-// ───────── 쪽 넘기기 ─────────
-let cur = Math.min(Math.max(0, +(new URLSearchParams(location.search).get('p') || 1) - 1), pages.length - 1);
-const stage = $('#stage');
-const isInteractive = () => !!(pages[cur].play || pages[cur].keys);
-
-function go(n) {
-  n = Math.max(0, Math.min(pages.length - 1, n));
-  if (pages[cur].play) stop();
-  saveMemo();
-  cur = n;
-  stage.innerHTML = pages[cur].html();
-  history.replaceState(null, '', `?p=${cur + 1}`);
-  $('#count').textContent = `${cur + 1} / ${pages.length}`;
-  $('#dots').innerHTML = pages.map((_, i) => `<i class="${i === cur ? 'on' : i < cur ? 'done' : ''}" data-i="${i}" title="${i + 1}쪽"></i>`).join('');
-  $('#prev').disabled = cur === 0; $('#next').disabled = cur === pages.length - 1;
-  loadMemo();
-  wire();
-}
-
-function wire() {
-  stage.querySelectorAll('.check li').forEach((li) => li.onclick = () => li.classList.toggle('ok'));
-  stage.querySelectorAll('.chal .card').forEach((c) => c.onclick = () => c.classList.toggle('open'));
-  stage.querySelectorAll('.keys button').forEach((b) => {
-    const k = +b.dataset.k;
-    const down = (e) => { e.preventDefault(); b.classList.add('on'); press(k, true); };
-    const up = () => { b.classList.remove('on'); press(k, false); };
-    b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up);
-  });
-  const st = $('#stars5');
-  if (st) st.onclick = (e) => { const r = st.getBoundingClientRect(); const n = Math.ceil(((e.clientX - r.left) / r.width) * 5); st.textContent = '★'.repeat(n) + '☆'.repeat(5 - n); chime([523, 659, 784].slice(0, Math.min(3, n))); };
-  if (pages[cur].id === 'quiz') drawQuiz(0);
-  if (pages[cur].id === 'xy') coordInit();
-  if (pages[cur].play) loadPlay(pages[cur].play);
-}
-
-// 화면 버튼 → 키보드 (엔트리 무대와 좌표 연습에 같이 보내요)
-const KEYNAME = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 32: ' ' };
-const held = new Map();
-function press(k, isDown) {
-  if (pages[cur].id === 'xy') { if (isDown) coordMove(k); return; }
-  clearInterval(held.get(k)); held.delete(k);
-  const fire = (type) => {
-    const ev = new KeyboardEvent(type, { key: KEYNAME[k], code: k === 32 ? 'Space' : KEYNAME[k], bubbles: true });
-    Object.defineProperty(ev, 'keyCode', { get: () => k }); Object.defineProperty(ev, 'which', { get: () => k });
-    ev.fromPad = true;
-    document.dispatchEvent(ev);
-  };
-  if (isDown) { fire('keydown'); held.set(k, setInterval(() => fire('keydown'), 90)); } else fire('keyup');
-}
-
-// ───────── 좌표 연습 ─────────
-let cx = 0, cy = 0;
-function coordInit() { cx = 0; cy = 0; coordDraw(); }
-function coordMove(k) {
-  if (k === 39) cx += 20; if (k === 37) cx -= 20; if (k === 38) cy += 15; if (k === 40) cy -= 15;
-  cx = Math.max(-240, Math.min(240, cx)); cy = Math.max(-135, Math.min(135, cy)); coordDraw();
-}
-function coordDraw() {
-  const s = $('#cs'); if (!s) return;
-  s.style.left = `${((cx + 240) / 480) * 100}%`; s.style.top = `${((135 - cy) / 270) * 100}%`;
-  $('#coord .xv').textContent = cx; $('#coord .yv').textContent = cy;
-}
-
-// ───────── 진짜 엔트리 무대 ─────────
-const entCache = {};
-async function loadPlay(url) {
-  const box = $('#pbox'); const myPage = cur;
-  try {
-    entCache[url] = entCache[url] || new Uint8Array(await (await fetch(url)).arrayBuffer());
-    await play(box, entCache[url]);
-    if (cur !== myPage) return;
-    box.querySelector('.loading')?.remove();
-    const btn = document.createElement('button');
-    btn.className = 'startBtn'; btn.innerHTML = '<span>▶ 시작</span>';
-    btn.onclick = () => { btn.remove(); start(); };
-    box.appendChild(btn);
-  } catch (e) {
-    const l = box.querySelector('.loading'); if (l) l.textContent = '작품을 열지 못했어요: ' + e.message;
-  }
-}
-
-// ───────── 키보드·리모컨 ─────────
-document.addEventListener('keydown', (e) => {
-  if (e.fromPad || e.target.closest?.('textarea,input')) return;
-  const k = e.key;
-  if (k === 'PageDown') { e.preventDefault(); go(cur + 1); return; }
-  if (k === 'PageUp') { e.preventDefault(); go(cur - 1); return; }
-  if (k === 'b' || k === 'B' || k === 'ㅠ') { toggleAttn(); return; }
-  if (k === 'f' || k === 'F' || k === 'ㄹ') { toggleFull(); return; }
-  if (k === 'Escape') { $('#attn').hidden = true; return; }
-  if (pages[cur].id === 'xy' && [37, 38, 39, 40].includes(e.keyCode)) { e.preventDefault(); coordMove(e.keyCode); return; }
-  if (isInteractive()) return; // 엔트리 무대 쪽: 화살표·스페이스는 게임에 써요
-  if (k === 'ArrowRight' || k === ' ') { e.preventDefault(); go(cur + 1); }
-  if (k === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
-}, true);
-$('#prev').onclick = () => go(cur - 1);
-$('#next').onclick = () => go(cur + 1);
-$('#dots').onclick = (e) => { const i = e.target.dataset?.i; if (i != null) go(+i); };
-
-// ───────── 주목 ─────────
-let ac;
-function chime(freqs = [880, 660]) {
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    freqs.forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain(); const t = ac.currentTime + i * 0.22;
-      o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.65);
-    });
-  } catch { /* 소리 없이 */ }
-}
-function toggleAttn() { const a = $('#attn'); a.hidden = !a.hidden; if (!a.hidden) chime([988, 784, 988]); }
-$('#bell').onclick = toggleAttn; $('#attn').onclick = () => { $('#attn').hidden = true; };
-function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
-$('#full').onclick = toggleFull;
-
-// ───────── 타이머 ─────────
-let tEnd = 0, tTick = 0;
-$('#timerBtn').onclick = () => { $('#timerBox').hidden = !$('#timerBox').hidden; $('#memoBox').hidden = true; };
-$('#timerBox').addEventListener('click', (e) => {
-  const m = e.target.dataset?.min;
-  if (m) { tEnd = Date.now() + m * 60000; clearInterval(tTick); tTick = setInterval(tDraw, 250); tDraw(); $('#timerShow').hidden = false; $('#timerBox').hidden = true; }
-});
-$('#timerStop').onclick = () => { clearInterval(tTick); $('#timerShow').hidden = true; $('#timerBox').hidden = true; };
-function tDraw() {
-  const left = Math.max(0, Math.ceil((tEnd - Date.now()) / 1000));
-  $('#timerNum').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  $('#timerShow').classList.toggle('low', left <= 10);
-  if (left === 0) { clearInterval(tTick); chime([784, 659, 523, 784]); setTimeout(() => { $('#timerShow').hidden = true; }, 4000); }
-}
-
-// ───────── 선생님 메모 (이 컴퓨터에만) ─────────
-$('#memoBtn').onclick = () => { $('#memoBox').hidden = !$('#memoBox').hidden; $('#timerBox').hidden = true; if (!$('#memoBox').hidden) $('#memoText').focus(); };
-$('#memoClose').onclick = () => { saveMemo(); $('#memoBox').hidden = true; };
-$('#memoText').addEventListener('input', saveMemo);
-let memoReady = false;
-function saveMemo() { if (!memoReady) return; try { localStorage.setItem(LS + pages[cur].id, $('#memoText').value); } catch { /* 저장 못 함 */ } }
-function loadMemo() { let v = ''; try { v = localStorage.getItem(LS + pages[cur].id) || ''; } catch { /* */ } $('#memoText').value = v; memoReady = true; $('#memoBtn').textContent = v.trim() ? '📝 메모 ●' : '📝 메모'; }
-
-// ───────── 화면 크기 맞추기 ─────────
-function fit() {
-  const f = $('#fit'); const s = Math.min(f.clientWidth / 1600, f.clientHeight / 900) * 0.98;
-  stage.style.transform = `scale(${s})`;
-}
-addEventListener('resize', fit); fit();
-go(cur);
+runLesson({ pages, quiz: QUIZ });
