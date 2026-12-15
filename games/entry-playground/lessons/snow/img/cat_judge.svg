@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="48 26 116.94000244140625 28" width="116.94000244140625" height="28"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="124z" class="block" transform="translate(50,30)"><g><path d="m 10 0
+                l -8 10
+                l 8 10
+                h 92.94
+                l 8 -10
+                l -8 -10
+                z" fill="#4562f5" class="blockPath" blockId="6bpn" stroke="#1b3ad8" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(10,10)"><text xml:space="preserve" style="white-space: pre;" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="#FFF" x="0" y="-2.5" transform="translate(0,0)"></text><g class="entry-field-dropdown" transform="translate(0,0)"><rect height="20" y="-10" rx="3" ry="3" fill="#1b3ad8" width="30"></rect><text x="5" style="white-space: pre;" fill="#FFFFFF" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve" y="2.4003">벽</text><path d="M 5.79 0.818
+                L 3.339 3.8
+                a 0.5 0.5 0 0 1 -0.772 0
+                L 0.114 0.818
+                A 0.5 0.5 0 0 1 0.5 0
+                h 4.904
+                a 0.5 0.5 0 0 1 0.387 0.818
+                z
+                " fill="#FFFFFF" stroke="#FFFFFF" transform="translate(18.6,-2.1)"></path></g><text xml:space="preserve" style="white-space: pre;" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="#FFF" x="0" y="1.9450000000000003" transform="translate(37,0)"><tspan dy="0px">에 닿았는가?</tspan></text></g></g></g></svg>

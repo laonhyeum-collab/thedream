@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="47 27 216.33001708984375 131" width="216.33001708984375" height="131"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="who5" class="block" transform="translate(50,30)"><g><path d="m 24 34
+        h 156
+        a 14 14 0 0 0 0 -28
+        H 30
+        A 17 17 0 0 0 18 1
+        C 8.611 1 1 8.611 1 18
+        c 0 7.2 4.5 13.5 11 16
+        l 6 6
+        l 6 -6
+        z" fill="#00b400" class="blockPath" blockId="l0hy" stroke="#009400" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(12,34)"><g id="j57b" class="block"><g><path d="M 0 0
+        l 6 6
+        l 6 -6
+        h 168
+        a 14 14 0 0 1 0 28
+        h -168
+        l -6 6
+        l -6 -6
+        z" fill="#ad3efb" class="blockPath" blockId="h4fl" stroke="#8b19db" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(0,28)"><g id="p0me" class="block"><g><path d="M 0 0
+        l 6 6
+        l 6 -6
+        h 118.5
+        a 14 14 0 0 1 0 28
+        h -118.5
+        l -6 6
+        l -6 -6
+        z" fill="#19baea" class="blockPath" blockId="g86e" stroke="#1498c0" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(0,28)"><g id="iil5" class="block"><g><path d="M 0 0
+        l 6 6
+        l 6 -6
+        h 171.32999999999998
+        a 14 14 0 0 1 0 28
+        h -171.32999999999998
+        l -6 6
+        l -6 -6
+        z" fill="#ad3efb" class="blockPath" blockId="vtkq" stroke="#8b19db" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(0,28)"></g><g transform="translate(14,14)"><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(0,0)"><tspan dy="0px">y 좌표를</tspan></text><g transform="translate(52,-10)"><g id="jbgy" class="block"><g><path d="m 10 0
+                h 7.33
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="93j2" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="13.33" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">-40</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(87.33,0)"><tspan dy="0px">만큼 바꾸기</tspan></text><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjOEIxOURCIi8+PHBhdGggZmlsbD0iI0JENjVGQiIgZD0iTTcuOTcyIDEzLjMxbDQuMjAyLS41NmExIDEgMCAwIDEgMS4xMzIuOTkydi45MDhhMSAxIDAgMCAxLTEuMTMyLjk5bC00LjIwMi0uNTU4LjI2MyAxLjA1YS41LjUgMCAwIDEtLjc2My41MzhsLTMuMDg3LTIuMDU4YS41LjUgMCAwIDEgMC0uODMybDMuMDg3LTIuMDU4YS41LjUgMCAwIDEgLjc2My41MzdsLS4yNjMgMS4wNXptNi4wNTYtMy42MWwtNC4yMDIuNTZhMSAxIDAgMCAxLTEuMTMyLS45OTJWOC4zNmExIDEgMCAwIDEgMS4xMzItLjk5bDQuMjAyLjU1OC0uMjYzLTEuMDVhLjUuNSAwIDAgMSAuNzYzLS41MzhsMy4wODcgMi4wNThhLjUuNSAwIDAgMSAwIC44MzJsLTMuMDg3IDIuMDU4YS41LjUgMCAwIDEtLjc2My0uNTM3bC4yNjMtMS4wNXoiLz48L2c+PC9zdmc+" x="0" y="-11" width="22" height="22" transform="translate(157.32999999999998,0)"></image></g></g></g><g transform="translate(14,14)"><g transform="translate(0,-10)"><g id="8sqp" class="block"><g><path d="m 10 0
+                h 6.5
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="x8wz" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="12.5" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">0.3</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(34.5,0)"><tspan dy="0px">초 기다리기</tspan></text><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjMTQ5OEMwIi8+PHBhdGggZmlsbD0iIzZERERGRSIgZD0iTTExIDVjMS4xMDUgMCAyIC44OTUgMiAyIDAgLjQ0Ni0uMTQ2Ljg1OC0uMzkzIDEuMTlsMi4yMTYgMy40ODRjLjA1OS0uMDA1LjExOC0uMDA3LjE3Ny0uMDA3IDEuMTA1IDAgMiAuODk1IDIgMiAwIDEuMTA0LS44OTUgMi0yIDJzLTItLjg5Ni0yLTJjMC0uNjM2LjI5Ny0xLjIwMy43Ni0xLjU3bC0yLjA1My0zLjIyNWMtLjIyLjA4My0uNDU4LjEyOC0uNzA3LjEyOC0uMjQ5IDAtLjQ4Ny0uMDQ1LS43MDctLjEyOEw4LjI0IDEyLjA5N2MuNDYzLjM2Ny43Ni45MzQuNzYgMS41NyAwIDEuMTA0LS44OTUgMi0yIDJzLTItLjg5Ni0yLTJjMC0xLjEwNS44OTUtMiAyLTIgLjA2IDAgLjExOC4wMDIuMTc3LjAwN2wyLjIxNi0zLjQ4M0M5LjE0NiA3Ljg1OCA5IDcuNDQ2IDkgN2MwLTEuMTA1Ljg5NS0yIDItMnoiLz48L2c+PC9zdmc+" x="0" y="-11" width="22" height="22" transform="translate(104.5,0)"></image></g></g></g><g transform="translate(14,14)"><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(0,0)"><tspan dy="0px">y 좌표를</tspan></text><g transform="translate(52,-10)"><g id="cbad" class="block"><g><path d="m 10 0
+                h 4
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="8oxx" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="10" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">40</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(84,0)"><tspan dy="0px">만큼 바꾸기</tspan></text><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjOEIxOURCIi8+PHBhdGggZmlsbD0iI0JENjVGQiIgZD0iTTcuOTcyIDEzLjMxbDQuMjAyLS41NmExIDEgMCAwIDEgMS4xMzIuOTkydi45MDhhMSAxIDAgMCAxLTEuMTMyLjk5bC00LjIwMi0uNTU4LjI2MyAxLjA1YS41LjUgMCAwIDEtLjc2My41MzhsLTMuMDg3LTIuMDU4YS41LjUgMCAwIDEgMC0uODMybDMuMDg3LTIuMDU4YS41LjUgMCAwIDEgLjc2My41MzdsLS4yNjMgMS4wNXptNi4wNTYtMy42MWwtNC4yMDIuNTZhMSAxIDAgMCAxLTEuMTMyLS45OTJWOC4zNmExIDEgMCAwIDEgMS4xMzItLjk5bDQuMjAyLjU1OC0uMjYzLTEuMDVhLjUuNSAwIDAgMSAuNzYzLS41MzhsMy4wODcgMi4wNThhLjUuNSAwIDAgMSAwIC44MzJsLTMuMDg3IDIuMDU4YS41LjUgMCAwIDEtLjc2My0uNTM3bC4yNjMtMS4wNXoiLz48L2c+PC9zdmc+" x="0" y="-11" width="22" height="22" transform="translate(154,0)"></image></g></g></g><g transform="translate(18,20)"><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgdmlld0JveD0iMCAwIDMwIDMwIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjE1IiBjeT0iMTUiIHI9IjE0LjUiIGZpbGw9IiNGRkYiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSIjRjJGMkYyIi8+PHBhdGggZmlsbD0iIzAwQjQwMCIgZD0iTTEwIDEwaDEyLjVhMS41IDEuNSAwIDAgMSAxLjUgMS41djlhMS41IDEuNSAwIDAgMS0xLjUgMS41aC0xNUExLjUgMS41IDAgMCAxIDYgMjAuNXYtOUExLjUgMS41IDAgMCAxIDcuNSAxMEg5VjcuNUEyLjUgMi41IDAgMCAxIDExLjUgNWg2QTEuNSAxLjUgMCAwIDAgMTkgMy41di0yaDF2MkEyLjUgMi41IDAgMCAxIDE3LjUgNmgtNkExLjUgMS41IDAgMCAwIDEwIDcuNVYxMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik05IDE0YTEgMSAwIDEgMSAwLTIgMSAxIDAgMCAxIDAgMnptNCAwYTEgMSAwIDEgMSAwLTIgMSAxIDAgMCAxIDAgMnptMiAzYTEgMSAwIDEgMSAwLTIgMSAxIDAgMCAxIDAgMnptNCAwYTEgMSAwIDEgMSAwLTIgMSAxIDAgMCAxIDAgMnptLTggMGExIDEgMCAxIDEgMC0yIDEgMSAwIDAgMSAwIDJ6bTYtM2ExIDEgMCAxIDEgMC0yIDEgMSAwIDAgMSAwIDJ6bTQgMGExIDEgMCAxIDEgMC0yIDEgMSAwIDAgMSAwIDJ6TTkuNSAxOWgxMWEuNS41IDAgMSAxIDAgMWgtMTFhLjUuNSAwIDEgMSAwLTF6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9IiNGMkYyRjIiIGQ9Ik0xNSAyOS41YzguMDA4IDAgMTQuNS02LjQ5MiAxNC41LTE0LjVTMjMuMDA4LjUgMTUgLjUuNSA2Ljk5Mi41IDE1IDYuOTkyIDI5LjUgMTUgMjkuNXptMCAwQzYuOTkyIDI5LjUuNSAyMy4wMDguNSAxNVM2Ljk5Mi41IDE1IC41IDI5LjUgNi45OTIgMjkuNSAxNSAyMy4wMDggMjkuNSAxNSAyOS41eiIvPjwvZz48L3N2Zz4=" x="-14" y="-14" width="28" height="28" transform="translate(0,-2)"></image><g class="entry-field-dropdown" transform="translate(21,0)"><rect height="20" y="-10" rx="2" ry="2" fill="#009400" width="60"></rect><text x="5" style="white-space: pre;" fill="#FFFFFF" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve" y="2.4003">스페이스</text><path d="M 5.79 0.818
+                L 3.339 3.8
+                a 0.5 0.5 0 0 1 -0.772 0
+                L 0.114 0.818
+                A 0.5 0.5 0 0 1 0.5 0
+                h 4.904
+                a 0.5 0.5 0 0 1 0.387 0.818
+                z
+                " fill="#FFFFFF" stroke="#FFFFFF" transform="translate(48.6,-2.1)"></path></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(88,0)"><tspan dy="0px">키를 눌렀을 때</tspan></text></g></g></g></svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="46 26 264.32000732421875 42" width="264.32000732421875" height="42"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="a5si" class="block" transform="translate(50,30)"><g><path d="M 0 0
+        l 6 6
+        l 6 -6
+        h 230.32
+        a 14 14 0 0 1 0 28
+        h -230.32
+        l -6 6
+        l -6 -6
+        z" fill="#ff3a61" class="blockPath" blockId="tlvh" stroke="#c72042" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(0,28)"></g><g transform="translate(14,14)"><g transform="translate(0,-10)"><g id="ig2b" class="block"><g><path d="m 10 0
+                h 17.33
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="bioq" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="23.33" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">출발!</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(45.33,0)"><tspan dy="0px">을(를)</tspan></text><g transform="translate(84.32,-10)"><g id="9hzc" class="block"><g><path d="m 10 0
+                h 0
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="ixjk" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="7" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">1</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(113.32,0)"><tspan dy="0px">초 동안</tspan></text><g class="entry-field-dropdown" transform="translate(159.32,0)"><rect height="20" y="-10" rx="2" ry="2" fill="#c72042" width="50"></rect><text x="5" style="white-space: pre;" fill="#FFFFFF" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve" y="2.4003">말하기</text><path d="M 5.79 0.818
+                L 3.339 3.8
+                a 0.5 0.5 0 0 1 -0.772 0
+                L 0.114 0.818
+                A 0.5 0.5 0 0 1 0.5 0
+                h 4.904
+                a 0.5 0.5 0 0 1 0.387 0.818
+                z
+                " fill="#FFFFFF" stroke="#FFFFFF" transform="translate(38.6,-2.1)"></path></g><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjQzcyMDQyIi8+PHBhdGggZmlsbD0iI0Y1NyIgZD0iTTcuNzU0IDZsMi43NTQgMS41OXYzLjE4bC0yLjc1NCAxLjU5TDUgMTAuNzdWNy41OUw3Ljc1NCA2em03LjA2NiAwTDE4IDkuMThsLTMuMTggMy4xOC0zLjE4LTMuMThMMTQuODIgNnptLTMuNDYgMTEuMzA2YTIuODI3IDIuODI3IDAgMSAxIDAtNS42NTMgMi44MjcgMi44MjcgMCAwIDEgMCA1LjY1M3oiLz48L2c+PC9zdmc+" x="0" y="-11" width="22" height="22" transform="translate(216.32,0)"></image></g></g></g></svg>

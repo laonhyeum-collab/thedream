@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="46 26 202 42" width="202" height="42"><style>text{font-family:'NanumGothic','Nanum Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif}</style><g class="svgBlockGroup"><g id="d6x4" class="block" transform="translate(50,30)"><g><path d="M 0 0
+        l 6 6
+        l 6 -6
+        h 168
+        a 14 14 0 0 1 0 28
+        h -168
+        l -6 6
+        l -6 -6
+        z" fill="#ad3efb" class="blockPath" blockId="fsjs" stroke="#8b19db" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(0,28)"></g><g transform="translate(14,14)"><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(0,0)"><tspan dy="0px">y 좌표를</tspan></text><g transform="translate(52,-10)"><g id="qntp" class="block"><g><path d="m 10 0
+                h 4
+                a 10 10 0 1 1 0 20
+                H 10
+                a 10 10 0 0 1 0 -20
+                z" fill="#ffde82" class="blockPath" blockId="qf9e" stroke="#FF9C00" stroke-linejoin="round" stroke-linecap="round"></path></g><g transform="translate(7,10)"><g class="entry-input-field" transform="translate(0,0)"><rect width="10" x="0" y="-10" height="20" rx="0" ry="3" fill="#fff" fill-opacity="0"></rect><text x="0" y="3" fill="black" font-size="10px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" xml:space="preserve">10</text></g></g></g></g><text xml:space="preserve" style="white-space: pre;" font-size="12px" font-weight="bold" font-family="NanumGothic, 'Nanum Gothic'" class="dragNone" fill="white" x="0" y="2.835" transform="translate(84,0)"><tspan dy="0px">만큼 바꾸기</tspan></text><image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjOEIxOURCIi8+PHBhdGggZmlsbD0iI0JENjVGQiIgZD0iTTcuOTcyIDEzLjMxbDQuMjAyLS41NmExIDEgMCAwIDEgMS4xMzIuOTkydi45MDhhMSAxIDAgMCAxLTEuMTMyLjk5bC00LjIwMi0uNTU4LjI2MyAxLjA1YS41LjUgMCAwIDEtLjc2My41MzhsLTMuMDg3LTIuMDU4YS41LjUgMCAwIDEgMC0uODMybDMuMDg3LTIuMDU4YS41LjUgMCAwIDEgLjc2My41MzdsLS4yNjMgMS4wNXptNi4wNTYtMy42MWwtNC4yMDIuNTZhMSAxIDAgMCAxLTEuMTMyLS45OTJWOC4zNmExIDEgMCAwIDEgMS4xMzItLjk5bDQuMjAyLjU1OC0uMjYzLTEuMDVhLjUuNSAwIDAgMSAuNzYzLS41MzhsMy4wODcgMi4wNThhLjUuNSAwIDAgMSAwIC44MzJsLTMuMDg3IDIuMDU4YS41LjUgMCAwIDEtLjc2My0uNTM3bC4yNjMtMS4wNXoiLz48L2c+PC9zdmc+" x="0" y="-11" width="22" height="22" transform="translate(154,0)"></image></g></g></g></svg>
