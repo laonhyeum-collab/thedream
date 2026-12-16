@@ -40,6 +40,13 @@
   .mine svg { width: 42px; height: 42px; flex: none; }
   .mine input { width: 100%; min-width: 0; font-size: 24px; padding: 6px 8px; border: 3px solid var(--line); border-radius: 12px; text-align: center; }
   .side p { font-size: 15px; color: var(--soft); line-height: 1.45; margin: 10px 0 0; }
+  .others { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 10px 12px; margin-bottom: 12px; }
+  .others h2 { margin: 0 0 6px; font-size: 22px; }
+  .others .tg { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
+  .others .tm { display: flex; align-items: center; gap: 4px; background: #fff8ee; border-radius: 14px; padding: 4px 8px; }
+  .others .tm b { font-size: 19px; width: 92px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .others .tm.me { background: #ffe9d6; outline: 3px dashed var(--coral); }
+  .others .tm svg { width: 44px; height: 48px; flex: none; }
   @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } td button { height: 42px; font-size: 20px; } }
   @media print {
     body { background: #fff; padding: 0; } .tools, .team { display: none; }
@@ -59,12 +66,13 @@
   <button id="print">🖨 인쇄</button>
   <button id="reset" class="reset">🧽 새 판</button>
 </div>
+<section id="others" class="others" hidden></section>
 <div class="wrap">
   <table id="grid"></table>
   <div class="side">
     <h2>🔍 우리 젤리 추리</h2>
     <div class="mine" id="mine"></div>
-    <p>TV에 나온 젤리 숫자는 바로 ✕로 지워요.<br>「줄 세우기」·「별 비교」 단서로 맞지 않는 숫자도 지워요.<br>칸마다 하나만 남으면 「알았다!」</p>
+    <p>다른 모둠 젤리 숫자와 TV에 나온 젤리 숫자는 ✕로 지워요. (연결하면 다른 모둠 숫자는 저절로 지워져요)<br>「줄 세우기」·「별 비교」 단서로 맞지 않는 숫자도 지워요.<br>칸마다 하나만 남으면 「알았다!」</p>
   </div>
 </div>
 <script type="module" src="./js/board.js"></script>

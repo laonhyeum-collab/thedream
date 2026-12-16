@@ -38,14 +38,11 @@ function setupInit() {
   $('#start').onclick = () => {
     const list = [...document.querySelectorAll('#names input')].map((i, k) => i.value.trim() || `${k + 1}모둠`);
     try { localStorage.setItem(NAMES_KEY, JSON.stringify(list)); } catch { /* */ }
-    g = newGame(list); hist = []; save(); chime([523, 659, 784]); showGame();
+    g = newGame(list); g.id = newId(); hist = []; save(); chime([523, 659, 784]); showGame(); openLink(0);
   };
   const old = load();
   $('#resume').hidden = !(old && old.g.winner == null);
-  $('#resume').onclick = () => { ({ g, hist } = old); hist = hist || []; showGame(); };
-  const url = new URL('board.html', location.href).href;
-  $('#boardUrl').textContent = url.replace(/^https?:\/\//, '');
-  if (typeof window.qrcode === 'function') { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+  $('#resume').onclick = () => { ({ g, hist } = old); hist = hist || []; if (!g.id) { g.id = newId(); save(); } showGame(); };
 }
 function drawNames() {
   document.querySelectorAll('#counts button').forEach((b) => b.classList.toggle('on', +b.dataset.n === teamCount));
@@ -127,6 +124,34 @@ $('#undo').onclick = () => { if (!hist.length) return; g = JSON.parse(hist.pop()
 $('#newBtn').onclick = () => { if (confirm('지금 게임을 끝내고 새 게임을 할까요?')) { $('#game').hidden = true; $('#setup').hidden = false; setupInit(); fit(); } };
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 
+// ───────── 모둠 태블릿 연결 ─────────
+// 모둠마다 QR이 달라요: 그 모둠 태블릿에는 다른 모둠 젤리 숫자만 담기고, 자기 모둠은 맛(색)만 담겨요.
+const newId = () => Math.random().toString(36).slice(2, 8);
+function linkUrl(t) {
+  const r = g.teams.map((tm, i) => (i === t ? tm.rack.map((n) => -(flavorOf(n) + 1)) : tm.rack));
+  const o = { v: 1, id: g.id, t, n: g.teams.map((x) => x.name), r };
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return new URL(`board.html#k=${code}`, location.href).href;
+}
+let lt = 0;
+function openLink(t) {
+  lt = (t + g.teams.length) % g.teams.length;
+  $('#linkTitle').innerHTML = `${TEAM_EMO[lt]} ${esc(g.teams[lt].name)} 태블릿 <small class="muted">(${lt + 1}/${g.teams.length})</small>`;
+  $('#linkQr').innerHTML = '<div class="qrhide">🙈<br>준비되면 「QR 보이기」</div>';
+  $('#linkShow').hidden = false;
+  $('#linkBox').hidden = false;
+}
+$('#linkBtn').onclick = () => openLink(g.turn);
+$('#linkShow').onclick = () => {
+  if (typeof window.qrcode !== 'function') return;
+  const q = window.qrcode(0, 'L'); q.addData(linkUrl(lt)); q.make();
+  $('#linkQr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  $('#linkShow').hidden = true;
+};
+$('#linkPrev').onclick = () => openLink(lt - 1);
+$('#linkNext').onclick = () => openLink(lt + 1);
+$('#linkClose').onclick = () => { $('#linkBox').hidden = true; $('#linkQr').innerHTML = ''; };
+
 // ───────── 알았다! ─────────
 let gTeam = 0, gNums = [], gAt = 0;
 function openGuess(i) {
@@ -181,6 +206,7 @@ $('#rulesBody').innerHTML = `
   <p>젤리는 1~60까지 60개. <b>맛(색)</b>과 <b>별 개수</b>는 숫자마다 정해져 있어요 → 기록판 표를 보세요.</p></div>
   <ol>
     <li><b>준비</b>: 모둠마다 맛별로 1개씩 젤리 5개를 숨겨 받아요. 작은 수 → 큰 수 순서로 놓여요. 가운데에 맛별 1개씩 5개를 펼쳐요.</li>
+    <li><b>태블릿</b>: 시작할 때 모둠마다 QR을 찍어요. 태블릿에는 다른 모둠 젤리만 보여요. 우리 모둠 젤리는 아무 화면에도 안 나와요.</li>
     <li><b>① 뒤집기</b>: 원하는 맛 바구니를 눌러 젤리 1개를 뒤집어요. 숫자를 크게 읽고, 모두 기록판에서 지워요.</li>
     <li><b>② 단서</b>: 가운데 젤리 6개 중 하나를 골라
       <br>↕ <b>줄 세우기</b> — 우리 젤리 5개 사이 어디에 들어가는지 알려 줘요.
