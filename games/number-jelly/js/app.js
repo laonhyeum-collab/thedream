@@ -1,6 +1,6 @@
 // 숫자 콩콩이 — 선생님 TV 화면
 // 게임 상태는 이 컴퓨터(localStorage)에만 저장해요. 새로 고침해도 이어서 할 수 있어요.
-import { FLAVORS, flavorOf, starsOf, newGame, reveal, clueSort, clueCompare, guess, supplyLeft } from './rules.js';
+import { FLAVORS, flavorOf, starsOf, newGame, reveal, clueSort, clueCompare, guess, supplyLeft, useHint, HINTS } from './rules.js';
 import { jelly, mascot } from './art.js';
 
 const $ = (s) => document.querySelector(s);
@@ -81,14 +81,16 @@ function draw() {
     for (let k = 0; k <= 5; k++) {
       slots.push(`<div class="notch">${tm.sorts[k].map((n) => chip(n)).join('')}</div>`);
       if (k < 5) slots.push(`<div class="slot"><button class="mine ${i === g.turn && mode === 'cmp' ? 'pick' : ''}" data-t="${i}" data-k="${k}">${jelly(showNums ? tm.rack[k] : null, { flavor: flavorOf(tm.rack[k]), size: 70 })}</button>
+        ${(tm.hints || []).filter((h) => h.k === k).map((h) => `<span class="hintag">💡${h.lo}~${h.hi}</span>`).join('')}
         <div class="cmps">${tm.cmps[k].map((c) => chip(c.n, c.same ? 'yes' : 'no')).join('')}</div></div>`);
     }
     return `<div class="team ${i === g.turn && g.winner == null ? 'now' : ''} ${tm.out ? 'out' : ''} ${g.winner === i ? 'win' : ''}">
-      <div class="th"><span class="tn">${TEAM_EMO[i]} ${esc(tm.name)}</span>${tm.out ? '<span class="tag">탈락</span>' : g.winner === i ? '<span class="tag w">👑 승리</span>' : g.winner == null ? `<button class="got" data-t="${i}">알았다!</button>` : ''}</div>
+      <div class="th"><span class="tn">${TEAM_EMO[i]} ${esc(tm.name)}</span>${tm.out ? '<span class="tag">탈락</span>' : g.winner === i ? '<span class="tag w">👑 승리</span>' : g.winner == null ? `<button class="hintb" data-t="${i}" ${(tm.hints || []).length >= HINTS ? 'disabled' : ''}>💡 힌트 ${HINTS - (tm.hints || []).length}</button><button class="got" data-t="${i}">알았다!</button>` : ''}</div>
       <div class="rack">${slots.join('')}</div></div>`;
   }).join('');
   document.querySelectorAll('.mine').forEach((b) => b.onclick = () => { if (mode === 'cmp' && +b.dataset.t === g.turn) doCompare(+b.dataset.k); });
   document.querySelectorAll('.got').forEach((b) => b.onclick = () => openGuess(+b.dataset.t));
+  document.querySelectorAll('.hintb').forEach((b) => b.onclick = () => doHint(+b.dataset.t));
   fit();
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -104,6 +106,14 @@ function doReveal(f) {
   if (g.phase !== 'reveal') return toast(g.phase === 'clue' ? '이번 차례에는 이미 뒤집었어요 — 단서를 받아요' : '뒤집을 젤리가 없어요');
   const n = act(() => reveal(g, f));
   if (n != null) { chime([523, 784]); sel = n; mode = null; draw(); toast(`${chip(n)} 젤리가 나왔어요! 모두 기록판에서 <b>${n}번</b>을 지워요`); }
+}
+function doHint(i) {
+  const tm = g.teams[i];
+  if (!confirm(`${tm.name}: 힌트를 쓸까요? (남은 힌트 ${HINTS - (tm.hints || []).length}번)`)) return;
+  const h = act(() => useHint(g, i));
+  if (!h) return;
+  chime([988, 1319]); draw();
+  toast(`💡 <b>${esc(tm.name)}</b>의 <b>${h.k + 1}번째</b> 젤리(${FLAVORS[flavorOf(tm.rack[h.k])].name})는 <b>${h.lo}~${h.hi}</b> 사이에 있어요!`, 6000);
 }
 $('#askSort').onclick = () => {
   const n = sel, team = g.turn, name = g.teams[team].name;
@@ -212,6 +222,7 @@ $('#rulesBody').innerHTML = `
       <br>↕ <b>줄 세우기</b> — 우리 젤리 5개 사이 어디에 들어가는지 알려 줘요.
       <br>⭐ <b>별 비교</b> — 우리 젤리 하나와 별 개수가 같은지(⭕/❌) 알려 줘요.
       <br>쓴 젤리는 우리 모둠 줄에 남아서 모두가 볼 수 있어요.</li>
+    <li><b>💡 힌트</b>: 모둠마다 2번, 아무 때나 쓸 수 있어요. 우리 젤리 하나가 1~20, 21~40, 41~60 중 어디에 있는지 알려 줘요.</li>
     <li><b>알았다!</b>: 아무 때나, 차례가 아니어도 외칠 수 있어요. 작은 수부터 5개를 말해 <b>다 맞히면 승리</b>, 하나라도 틀리면 <b>탈락</b>(기회 한 번). 마지막까지 남은 모둠도 승리!</li>
   </ol>`;
 $('#rulesBtn').onclick = () => { $('#rulesBox').hidden = false; };

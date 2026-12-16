@@ -11,70 +11,38 @@
 <style>
   :root { --ink: #4a3426; --soft: #8a6f5c; --line: #f2dcc2; --coral: #ff7a59; --coral-d: #e85d3c; --green: #2e9e5b; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: #fff6e8; color: var(--ink); font-family: 'Jua', 'Noto Sans KR', sans-serif; padding: 12px 14px 30px; }
-  button, input { font-family: inherit; color: inherit; }
-  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  h1 { margin: 0; font-size: 28px; color: var(--coral-d); flex: 1; white-space: nowrap; }
-  .team { display: flex; gap: 6px; }
-  .team button { width: 54px; height: 54px; border-radius: 16px; border: 3px solid var(--line); background: #fff; padding: 2px; }
-  .team button.on { border-color: var(--coral); background: #fff1e8; }
-  .team svg { width: 100%; height: 100%; }
-  .tools { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
-  .tools button { min-height: 54px; font-size: 21px; padding: 0 16px; border-radius: 14px; border: 3px solid var(--line); background: #fff; }
-  .tools button.on { background: #ffc845; border-color: #e0a800; }
-  .tools .reset { margin-left: auto; }
-  .wrap { display: grid; grid-template-columns: 1fr minmax(200px, 300px); gap: 14px; align-items: start; }
-  table { border-collapse: separate; border-spacing: 5px; width: 100%; }
-  th { font-size: 18px; font-weight: normal; }
-  th svg { width: 46px; height: 46px; display: block; margin: 0 auto; }
-  td.st { font-size: 13px; color: #c99a00; white-space: nowrap; text-align: right; width: 34px; }
-  td button { width: 100%; height: clamp(36px, calc((100vh - 250px) / 12.5), 56px); font-size: 24px; border-radius: 12px; border: 3px solid; position: relative; }
-  td button.x { opacity: .35; text-decoration: line-through; }
-  td button.x::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: #c0392b; opacity: .9; }
-  td button.o { box-shadow: 0 0 0 4px #2e9e5b; }
-  td button.o::before { content: '○'; position: absolute; right: 3px; top: -3px; font-size: 16px; color: var(--green); }
-  .side { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 12px; }
-  .side h2 { margin: 0 0 6px; font-size: 22px; }
-  .mine { display: flex; flex-direction: column; gap: 8px; }
-  .mine label { display: flex; align-items: center; gap: 8px; font-size: 18px; }
-  .mine svg { width: 42px; height: 42px; flex: none; }
-  .mine input { width: 100%; min-width: 0; font-size: 24px; padding: 6px 8px; border: 3px solid var(--line); border-radius: 12px; text-align: center; }
-  .side p { font-size: 15px; color: var(--soft); line-height: 1.45; margin: 10px 0 0; }
-  .others { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 10px 12px; margin-bottom: 12px; }
-  .others h2 { margin: 0 0 6px; font-size: 22px; }
-  .others .tg { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
-  .others .tm { display: flex; align-items: center; gap: 4px; background: #fff8ee; border-radius: 14px; padding: 4px 8px; }
-  .others .tm b { font-size: 19px; width: 92px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .others .tm.me { background: #ffe9d6; outline: 3px dashed var(--coral); }
-  .others .tm svg { width: 44px; height: 48px; flex: none; }
-  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } td button { height: 42px; font-size: 20px; } }
-  @media print {
-    body { background: #fff; padding: 0; } .tools, .team { display: none; }
-    td button { height: 34px; font-size: 18px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
+  body { margin: 0; background: #fff6e8; color: var(--ink); font-family: 'Jua', 'Noto Sans KR', sans-serif; padding: 10px 14px 24px; }
+  button { font-family: inherit; color: inherit; }
+  header { display: flex; align-items: center; gap: 10px; }
+  h1 { margin: 0; font-size: 30px; color: var(--coral-d); flex: 1; }
+  header button { min-height: 52px; font-size: 20px; padding: 0 14px; border-radius: 14px; border: 3px solid var(--line); background: #fff; }
+  .tip { font-size: 21px; margin: 8px 0 10px; background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 8px 14px; }
+  .cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .col { background: #fff; border: 4px solid var(--line); border-radius: 22px; padding: 6px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .col.done { border-color: var(--green); background: #e3f4e8; }
+  .col .k { font-size: 18px; color: var(--soft); }
+  .col svg { width: 74px; height: 81px; }
+  .col .ans { font-size: 20px; color: var(--green); min-height: 26px; }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .nums button { height: clamp(42px, 6.2vh, 60px); font-size: 26px; border-radius: 14px; border: 3px solid; position: relative; }
+  .nums button.x { opacity: .3; }
+  .nums button.x::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 38px; color: #c0392b; }
+  details { margin-top: 12px; background: #fff; border: 3px solid var(--line); border-radius: 18px; padding: 8px 12px; }
+  summary { font-size: 22px; cursor: pointer; }
+  .tm { display: flex; align-items: center; gap: 4px; padding: 3px 0; }
+  .tm b { font-size: 19px; width: 100px; }
+  .tm svg { width: 46px; height: 50px; }
+  .empty { text-align: center; font-size: 26px; padding: 60px 10px; }
+  .empty div { font-size: 80px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
 <body>
 <header>
-  <h1>📝 <span id="title">모둠 기록판</span></h1>
-  <div class="team" id="team" aria-label="우리 모둠 고르기"></div>
-</header>
-<div class="tools">
-  <button id="mX" class="on">✕ 아닌 숫자 지우기</button>
-  <button id="mO">○ 후보 표시</button>
+  <h1 id="title">📝 모둠 기록판</h1>
   <button id="undo">↶ 되돌리기</button>
-  <button id="print">🖨 인쇄</button>
-  <button id="reset" class="reset">🧽 새 판</button>
-</div>
-<section id="others" class="others" hidden></section>
-<div class="wrap">
-  <table id="grid"></table>
-  <div class="side">
-    <h2>🔍 우리 젤리 추리</h2>
-    <div class="mine" id="mine"></div>
-    <p>다른 모둠 젤리 숫자와 TV에 나온 젤리 숫자는 ✕로 지워요. (연결하면 다른 모둠 숫자는 저절로 지워져요)<br>「줄 세우기」·「별 비교」 단서로 맞지 않는 숫자도 지워요.<br>칸마다 하나만 남으면 「알았다!」</p>
-  </div>
-</div>
+</header>
+<div id="main"></div>
 <script type="module" src="./js/board.js"></script>
 </body>
 </html>

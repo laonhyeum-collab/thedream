@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, reveal, clueSort, clueCompare, guess, flavorOf, starsOf, sortPos, supplyLeft, alive } from '../js/rules.js';
+import { newGame, reveal, clueSort, clueCompare, guess, flavorOf, starsOf, sortPos, supplyLeft, alive, useHint } from '../js/rules.js';
 
 const seeded = (s = 7) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
@@ -63,4 +63,13 @@ test('젤리가 다 떨어지면 단서 없이 맞히기만', () => {
   assert.equal(g.phase, 'done'); assert.equal(supplyLeft(g), 0); assert.equal(g.center.length, 0);
   const total = g.teams.reduce((a, t) => a + t.sorts.flat().length, 0);
   assert.equal(total, 60 - 10);
+});
+
+test('힌트: 모둠마다 2번, 서로 다른 젤리, 범위 안에 진짜 숫자', () => {
+  const g = newGame(['가', '나'], seeded(3));
+  const a = useHint(g, 0, seeded(5)), b = useHint(g, 0, seeded(9));
+  assert.notEqual(a.k, b.k);
+  for (const h of [a, b]) { const n = g.teams[0].rack[h.k]; assert.ok(n >= h.lo && n <= h.hi); assert.equal(h.hi - h.lo, 19); }
+  assert.throws(() => useHint(g, 0), /2번까지/);
+  assert.equal(useHint(g, 1).k >= 0, true);
 });

@@ -30,6 +30,7 @@ export function newGame(names, rng = Math.random) {
     sorts: [[], [], [], [], [], []], // 칸 사이 6곳(맨 앞, 1과 2 사이, …, 맨 뒤)
     cmps: [[], [], [], [], []],       // 젤리 아래: { n, same }
     out: false,
+    hints: [],                        // 힌트: { k, lo, hi } — k번째 젤리는 lo~hi 사이
   }));
   const center = supply.map((s) => s.pop());
   return { teams, supply, center, turn: 0, phase: 'reveal', winner: null, log: [], round: 1 };
@@ -111,4 +112,21 @@ export function guess(g, team, nums) {
   if (live.length === 1) { g.winner = live[0]; return { ok, winner: live[0], last: true }; }
   if (g.turn === team) nextTurn(g);
   return { ok, winner: null };
+}
+
+// 💡 힌트 — 모둠마다 2번. 아직 힌트 받지 않은 젤리 하나가 어느 범위(1~20, 21~40, 41~60)에 있는지 알려 줘요.
+export const HINTS = 2;
+export function useHint(g, team, rng = Math.random) {
+  if (g.winner != null) throw new Error('게임이 끝났어요');
+  const t = g.teams[team];
+  if (!t || t.out) throw new Error('이미 탈락한 모둠이에요');
+  t.hints = t.hints || [];
+  if (t.hints.length >= HINTS) throw new Error(`힌트는 ${HINTS}번까지예요`);
+  const left = [0, 1, 2, 3, 4].filter((k) => !t.hints.some((h) => h.k === k));
+  const k = left[Math.floor(rng() * left.length)];
+  const lo = Math.floor((t.rack[k] - 1) / 20) * 20 + 1;
+  const h = { k, lo, hi: lo + 19 };
+  t.hints.push(h);
+  g.log.push({ t: 'hint', team, ...h });
+  return h;
 }
