@@ -1,0 +1,10 @@
+{
+  "name": "number-jelly",
+  "private": true,
+  "type": "module",
+  "description": "숫자 콩콩이: 숨겨진 내 젤리 숫자 5개를 단서로 추리하는 모둠 대항 TV 게임",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}
