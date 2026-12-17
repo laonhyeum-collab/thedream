@@ -529,7 +529,7 @@ function accounts_() {
   return { accounts: accRows_().map(function (a) {
     var s = subs[studentKeyOf_(a.loginId)];
     return { loginId: a.loginId, pin: a.pin, createdAt: a.createdAt, lastLoginAt: a.lastLoginAt, draftAt: a.draftAt,
-      locked: Number(a.lockedUntil) > Date.now(), app: s ? { id: s.id, appName: s.appName, developer: s.developer, status: s.status, booth: s.booth === '' ? null : Number(s.booth) } : null };
+      locked: false, app: s ? { id: s.id, appName: s.appName, developer: s.developer, status: s.status, booth: s.booth === '' ? null : Number(s.booth) } : null };
   }) };
 }
 // 한꺼번에 만들기: prefix + 번호(두 자리). 예) prefix '' · 1~25 → 01, 02, … 25
@@ -576,13 +576,8 @@ function studentLogin_(p) {
   return withLock_(function () {
     var a = accFind_(id);
     if (!a) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
-    if (Number(a.lockedUntil) > Date.now()) throw new Error('비밀번호를 여러 번 틀려서 잠시 잠겼어요. ' + LOCK_MINUTES + '분 뒤에 다시 하거나 선생님께 말해요');
-    if (a.pin !== pin) {
-      a.fails = (Number(a.fails) || 0) + 1;
-      if (a.fails >= MAX_FAILS) { a.fails = 0; a.lockedUntil = Date.now() + LOCK_MINUTES * 60000; }
-      accWrite_(a);
-      throw new Error('아이디 또는 비밀번호가 맞지 않아요');
-    }
+    // 학생 계정은 비밀번호를 여러 번 틀려도 잠그지 않아요(선생님 요청 2026-12-17). 선생님(관리자) 로그인만 잠금이 있어요
+    if (a.pin !== pin) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
     a.fails = 0; a.lockedUntil = 0; a.lastLoginAt = new Date().toISOString();
     accWrite_(a);
     return { loginId: a.loginId, token: makeToken_('s', a.loginId, Number(a.ver) || 1), draftAt: a.draftAt || '' };

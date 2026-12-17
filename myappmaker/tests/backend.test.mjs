@@ -224,9 +224,9 @@ test('학생 계정: 선생님이 만들고, 학생은 아이디·비밀번호�
   const np = g.post({ action: 'resetPin', teacherKey: T, loginId: '01' }).pin;
   assert.equal(g.post({ action: 'loadDraft', classCode: C, token: s2.token }).ok, false);
   assert.ok(g.post({ action: 'studentLogin', classCode: C, loginId: '01', pin: np }).token);
-  // 10번 틀리면 잠김
-  for (let i = 0; i < 10; i++) g.post({ action: 'studentLogin', classCode: C, loginId: '03', pin: '0000' });
-  assert.match(g.post({ action: 'studentLogin', classCode: C, loginId: '03', pin: made.made[2].pin }).error, /잠겼/);
+  // 여러 번 틀려도 잠기지 않아요: 맞는 비밀번호면 바로 들어와요
+  for (let i = 0; i < 10; i++) g.post({ action: 'studentLogin', classCode: C, loginId: '03', pin: made.made[2].pin === '0000' ? '1111' : '0000' });
+  assert.ok(g.post({ action: 'studentLogin', classCode: C, loginId: '03', pin: made.made[2].pin }).token);
   // 계정 지우기 → 저장 파일도 휴지통
   g.post({ action: 'removeAccount', teacherKey: T, loginId: '01' });
   assert.equal(g.post({ action: 'loadDraft', classCode: C, token: g.post({ action: 'studentLogin', classCode: C, loginId: '01', pin: np }).token }).ok, false);

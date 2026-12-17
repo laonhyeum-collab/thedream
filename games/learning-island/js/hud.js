@@ -17,5 +17,7 @@ export function toast(text, ms = 1300) {
 // 게임 월드 창 안에서 열렸으면 창을 닫고, 아니면 월드로
 export function backToPlaza() {
   if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'island-close' }, location.origin); return; }
-  location.href = '../entry-playground/';
+  // 새 탭으로 연 놀이: 이 탭을 닫으면 원래 배움섬 탭(로그인 그대로)으로 돌아가요. 닫히지 않으면 배움섬으로 이동
+  if (window.opener || history.length <= 1) { try { window.close(); } catch { /* 닫기 막힘 */ } }
+  setTimeout(() => { location.href = '../entry-playground/'; }, 250);
 }

@@ -25,7 +25,21 @@ function setTab(names) {
   $('#numBox').hidden = names; $('#nameBox').hidden = !names;
 }
 $('#tabNum').onclick = () => setTab(false);
-$('#tabName').onclick = () => setTab(true);
+$('#tabName').onclick = () => { setTab(true); $('#tabOnline').classList.remove('on'); $('#onlineNote').hidden = true; };
+// 👥 배움섬 안에서 열면: 지금 섬에 들어와 있는 우리 반 친구 별명을 불러와 별명 칸에 넣어요(빼고 싶은 줄은 지우면 돼요)
+const inIsland = window.parent && window.parent !== window;
+if (inIsland) {
+  $('#tabOnline').hidden = false;
+  $('#tabOnline').onclick = () => { window.parent.postMessage({ type: 'island-online' }, location.origin); };
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'island-online-list') return;
+    const names = [...new Set((e.data.names || []).map((n) => String(n).trim()).filter(Boolean))].slice(0, MAX_RUNNERS);
+    setTab(true); $('#tabOnline').classList.add('on'); $('#tabName').classList.remove('on');
+    $('#names').value = names.join('\n'); $('#names').oninput();
+    const note = $('#onlineNote'); note.hidden = false;
+    note.textContent = names.length >= 2 ? `지금 섬에 들어와 있는 친구 ${names.length}명을 넣었어요. 빼고 싶은 친구는 그 줄을 지워요.` : '지금 섬에 들어와 있는 친구가 2명보다 적어요. 친구들이 들어온 뒤 다시 눌러요.';
+  });
+}
 const clampCount = (v) => Math.max(2, Math.min(MAX_RUNNERS, Math.floor(Number(v) || 25)));
 $('#minus').onclick = () => { $('#count').value = clampCount(Number($('#count').value) - 1); };
 $('#plus').onclick = () => { $('#count').value = clampCount(Number($('#count').value) + 1); };

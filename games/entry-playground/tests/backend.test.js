@@ -116,7 +116,7 @@ test('👍는 아이 한 명당 한 번(창을 여러 개 열어도), 오늘 인
   assert.deepEqual(top.map((x) => [x.no, x.today]), [[2, 2], [3, 2], [1, 1]]);
 });
 
-test('계정: 선생님이 만든 아이디·비밀번호로만 들어오고, 틀리면 잠기고, 새 비밀번호면 다시 로그인', () => {
+test('계정: 선생님이 만든 아이디·비밀번호로만 들어오고, 여러 번 틀려도 잠기지 않고, 새 비밀번호면 다시 로그인', () => {
   const { call } = load();
   assert.equal(call({ action: 'works' }).ok, false, '로그인 없이는 못 봐요');
   assert.ok(call({ action: 'works', teacherKey: 't1' }).ok, '선생님 화면 목록은 열쇠로');
@@ -134,9 +134,9 @@ test('계정: 선생님이 만든 아이디·비밀번호로만 들어오고, �
   assert.equal(call({ action: 'me', loginId: '01', token: r.token }).loginId, '01');
   assert.equal(call({ action: 'works', loginId: '01', token: 'fake' }).ok, false, '가짜 표는 안 돼요');
   for (let i = 0; i < 5; i++) call({ action: 'login', loginId: '02', pin: bad === list[1].pin ? '2222' : bad });
-  const locked = call({ action: 'login', loginId: '02', pin: list[1].pin });
-  assert.equal(locked.ok, false); assert.match(locked.error, /잠/);
-  assert.ok(call({ action: 'accounts', teacherKey: 't1' }).accounts.find((x) => x.loginId === '02').locked);
+  const after = call({ action: 'login', loginId: '02', pin: list[1].pin });
+  assert.ok(after.ok && after.token, '5번 틀린 뒤에도 맞는 비밀번호면 바로 들어와요');
+  assert.equal(call({ action: 'accounts', teacherKey: 't1' }).accounts.find((x) => x.loginId === '02').locked, false);
   assert.ok(call({ action: 'resetPin', teacherKey: 't1', loginId: '01' }).ok);
   assert.equal(call({ action: 'works', loginId: '01', token: r.token }).ok, false, '비밀번호를 바꾸면 예전 로그인은 끝나요');
   assert.equal(call({ action: 'resetPin', teacherKey: 't1', loginId: '01', pin: '12a4' }).ok, false, '숫자만');

@@ -293,7 +293,7 @@ async function paintAccounts(made = []) {
       try { await store.resetPin(teacherKey, a.loginId, pinNew); await paintAccounts(); } catch (e) { alert(e.message); }
     };
     del.onclick = async () => { if (!confirm(`${a.loginId} 계정을 지울까요?`)) return; try { await store.removeAccount(teacherKey, a.loginId); await paintAccounts(); } catch (e) { alert(e.message); } };
-    tr.append(td(a.loginId), td(pin), td(a.nick || '—'), td(last), td(a.locked ? '🔒 잠김(5분)' : ''), td(set, ' ', re, ' ', del));
+    tr.append(td(a.loginId), td(pin), td(a.nick || '—'), td(last), td(set, ' ', re, ' ', del));
     tb.append(tr);
   }
 }
