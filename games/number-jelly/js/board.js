@@ -31,20 +31,24 @@ function draw() {
     return;
   }
   $('#title').textContent = `${TEAM_EMO[L.t]} ${L.n[L.t]} 기록판`;
-  const seen = new Set(L.r.flatMap((rack, i) => (i === L.t ? [] : rack)));
+  const owner = new Map(L.r.flatMap((rack, i) => (i === L.t ? [] : rack.map((n) => [n, i]))));   // 다른 모둠 숫자 → 그 모둠
+  const seen = owner;
   const mine = L.r[L.t].map((x) => -x - 1); // 우리 젤리 맛 순서
   const cols = mine.map((f, k) => {
-    const cand = Array.from({ length: MAX }, (_, i) => i + 1).filter((n) => flavorOf(n) === f && !seen.has(n));
+    const all = Array.from({ length: MAX }, (_, i) => i + 1).filter((n) => flavorOf(n) === f);
+    const cand = all.filter((n) => !seen.has(n));
     const left = cand.filter((n) => !st.marks[n]);
     const c = FLAVORS[f];
     return `<div class="col ${left.length === 1 ? 'done' : ''}"><span class="k">${k + 1}번째</span>${jelly(left.length === 1 ? left[0] : null, { flavor: f, size: 74 })}
       <span class="ans">${left.length === 1 ? '이거다! 🎉' : `남은 숫자 ${left.length}개`}</span>
-      <div class="nums">${cand.map((n) => `<button data-n="${n}" class="${st.marks[n] ? 'x' : ''}" style="background:${c.light};border-color:${c.color}">${n}<small style="display:block;font-size:10px;color:#b07800;line-height:1;margin-top:-4px">${'★'.repeat(starsOf(n))}</small></button>`).join('')}</div></div>`;
+      <div class="nums">${all.map((n) => seen.has(n)
+        ? `<button disabled class="seen" title="${esc(L.n[owner.get(n)])} 젤리">${n}<small class="who">${TEAM_EMO[owner.get(n)]}</small></button>`
+        : `<button data-n="${n}" class="${st.marks[n] ? 'x' : ''}" style="background:${c.light};border-color:${c.color}">${n}<small style="display:block;font-size:10px;color:#b07800;line-height:1;margin-top:-4px">${'★'.repeat(starsOf(n))}</small></button>`).join('')}</div></div>`;
   }).join('');
-  const others = L.r.map((rack, i) => (i === L.t ? '' : `<div class="tm"><b>${TEAM_EMO[i]} ${esc(L.n[i])}</b>${rack.map((n) => jelly(n, { size: 46 })).join('')}</div>`)).join('');
-  $('#main').innerHTML = `<div class="tip">TV에 나온 숫자, 단서로 아닌 숫자를 <b>눌러서 ✕</b> 해요. 칸마다 하나만 남으면 「알았다!」 🎉</div>
-    <div class="cols">${cols}</div>
-    <details><summary>👀 다른 모둠 젤리 보기 (이 숫자들은 미리 빼 두었어요)</summary>${others}</details>`;
+  const others = L.r.map((rack, i) => (i === L.t ? '' : `<div class="tm"><b>${TEAM_EMO[i]} ${esc(L.n[i])}</b><span class="tj">${rack.map((n) => jelly(n, { size: 54 })).join('')}</span></div>`)).join('');
+  $('#main').innerHTML = `<section class="others"><h2>👀 다른 모둠 젤리 <small>우리는 다 보여요 · 이 숫자들은 우리 젤리가 아니에요</small></h2><div class="tms">${others}</div></section>
+    <h2 class="mineh">🙈 우리 모둠 젤리 <small>숫자는 안 보여요 · 다른 모둠 숫자는 벌써 ✕ · 아닌 숫자를 <b>눌러서 ✕</b> → 칸마다 하나 남으면 「알았다!」 🎉</small></h2>
+    <div class="cols">${cols}</div>`;
 }
 
 $('#main').onclick = (e) => {
