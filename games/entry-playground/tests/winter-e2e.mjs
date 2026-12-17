@@ -106,7 +106,7 @@ await fr.waitForSelector('.sm-card');
 await s.screenshot({ path: SHOT + '/winter-snowman-done.png' });
 await f.locator('text=🏝 광장으로').last().click();
 await s.waitForTimeout(500);
-ok(await s.locator('#room').isHidden(), '광장으로 → 창 닫힘');
+ok(await s.locator('#room').isHidden(), '광장으로 → 창 닫힘'); await s.waitForTimeout(3000); ok(await s.locator('#lobby').isHidden(), '로그인 화면으로 안 나가요');
 ok(/3\/12/.test(await s.textContent('#wCount')), '눈사람 → 3/12');
 const stars = await s.textContent('#wStars');
 ok(/⭐ (\d+)/.exec(stars)[1] === '6', `별 6개(코코아1+스케이트2+눈사람3): ${stars}`);

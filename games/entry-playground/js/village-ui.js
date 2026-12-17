@@ -4,7 +4,10 @@ import { EMOTES, heading as headingOf, boothCounts } from './world.js';
 
 const $ = (s) => document.querySelector(s);
 const SAY_MS = 7000;   // 말풍선이 떠 있는 시간
-const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
+// 자판 자리(ev.code)로 기억: 한/영·Shift가 바뀌어도 누른 키와 뗀 키가 같아요(혼자 계속 걷지 않게)
+const CODE_KEY = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' };
+const KEY_KEY = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', w: 'w', a: 'a', s: 's', d: 'd' };
+const moveKey = (ev) => CODE_KEY[ev.code] || (!ev.code ? KEY_KEY[ev.key] || KEY_KEY[String(ev.key).toLowerCase()] : null) || null;
 
 // d: { state, me(), shirtOf, openRoom, showList, emote(k), myEmo(), sync() }
 export function initVillage(d) {
@@ -13,6 +16,8 @@ export function initVillage(d) {
   let v3 = null, spots = [], stepper = null, works = [], key = '';
   let pos = { ...V_SPAWN }, target = null, pending = 0, hd = Math.PI, seq = 0, lastSay = 0, myChat = null, checkT = 0;
   const keys = new Set();
+  window.addEventListener('blur', () => keys.clear());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
 
   function rebuild() {
     works = [...state.byNo.values()].sort((a, b) => a.no - b.no);
@@ -81,11 +86,11 @@ export function initVillage(d) {
   function heard(o, i) { o.say = { text: PHRASES[i], until: Date.now() + SAY_MS }; if (state.village) log(o.nick, PHRASES[i]); }
 
   function key_(ev, down) {
-    const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
-    if (!down) { keys.delete(k); return; }
+    const k = moveKey(ev);
+    if (!down) { if (k) keys.delete(k); return; }
     if (ev.key === 'Escape') { if (!$('#vPanel').hidden) setPanel(false); else d.leave(); return; }
     if (ev.target && /INPUT|TEXTAREA|BUTTON|^A$/.test(ev.target.tagName)) return;
-    if (MOVE_KEYS.has(k)) { keys.add(k); ev.preventDefault(); }
+    if (k) { keys.add(k); ev.preventDefault(); }
     if ((ev.key === 'Enter' || ev.key === ' ') && !enter.hidden) { ev.preventDefault(); enter.click(); }
   }
 

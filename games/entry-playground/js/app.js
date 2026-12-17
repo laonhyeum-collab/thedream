@@ -58,6 +58,7 @@ const village = initVillage({
   leave: () => leaveVillage(),
 });
 function leaveVillage() { village.close(); map.focus(); syncPresence(true); }
+let tgtWatch = null;
 let pos = { ...SPAWN }, target = null, pendingPlace = null, myHeading = Math.PI, myEmo = null;
 // 💬 어디서든 고르는 말(글자 입력 없음): 광장에서는 머리 위 말풍선, 어디서나 오른쪽 아래 말 목록
 const SAY_MS = 7000;
@@ -167,6 +168,13 @@ function frame(now) {
       r = { x: sk.x, z: sk.z, moved: sk.moved > 0.002, arrived: false, stuck: false };
       if (r.moved) { onSkate(sk.moved); r.skate = true; }
     } else { skateVel = { x: 0, z: 0 }; r = step(pos, { target, dir }, dt); }
+    // 막힌 곳을 눌러 제자리에서 왔다 갔다만 하면(1.2초 동안 0.3칸도 못 다가가면) 멈춰요
+    if (target && !dir) {
+      const d = Math.hypot(target.x - r.x, target.z - r.z);
+      if (!tgtWatch || tgtWatch.t !== target) tgtWatch = { t: target, best: d, since: now };
+      else if (d < tgtWatch.best - 0.3) { tgtWatch.best = d; tgtWatch.since = now; }
+      else if (now - tgtWatch.since > 1200) { tgtWatch = null; r = { ...pos, moved: false, stuck: true }; }
+    } else tgtWatch = null;
     if (r.moved) { myHeading = heading(r.x - pos.x, r.z - pos.z, myHeading); moving = !r.skate || !!dir || !!target; }
     pos = { x: r.x, z: r.z };
     if (W.WINTER) checkStar();
@@ -212,7 +220,11 @@ document.querySelectorAll('#emotes button[data-k]').forEach((btn) => btn.addEven
   chatLog('나', emoText(k), true);
   syncPresence(true); map.focus();
 }));
-const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd']);
+// 키는 글자(ev.key)가 아니라 자판 자리(ev.code)로 기억해요: 한/영이 바뀌거나 Shift를 같이 눌러도 누른 키와 뗀 키가 같아야
+// 「손을 뗐는데 혼자 계속 걷는」 일이 없어요(한글 자판일 때 WASD도 돼요)
+const CODE_KEY = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' };
+const KEY_KEY = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', w: 'w', a: 'a', s: 's', d: 'd' };
+const moveKey = (ev) => CODE_KEY[ev.code] || (!ev.code ? KEY_KEY[String(ev.key).toLowerCase()] || KEY_KEY[ev.key] : null) || null;
 window.addEventListener('keydown', (ev) => {
   if (!$('#lookDlg').hidden) { if (ev.key === 'Escape') closeLook(false); return; }
   if (!$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
@@ -222,12 +234,15 @@ window.addEventListener('keydown', (ev) => {
   if (state.village) { village.key(ev, true); return; }
   if (!lobbyGone) return;
   if (ev.target && /INPUT|TEXTAREA|BUTTON|^A$/.test(ev.target.tagName)) return;
-  const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
-  if (MOVE_KEYS.has(k)) { keys.add(k); ev.preventDefault(); }
+  const k = moveKey(ev);
+  if (k) { keys.add(k); ev.preventDefault(); }
   if (ev.key === 'Enter' || ev.key === ' ') { const d = nearDoor(pos); if (d) { ev.preventDefault(); openPlace(d.id); } }
 });
-window.addEventListener('keyup', (ev) => { keys.delete(ev.key.length === 1 ? ev.key.toLowerCase() : ev.key); village.key(ev, false); });
+window.addEventListener('keyup', (ev) => { const k = moveKey(ev); if (k) keys.delete(k); village.key(ev, false); });
+// 손을 뗀 걸 놓치면 캐릭터가 혼자 계속 걸어요: 창을 벗어나거나 메뉴가 뜨면 누른 키를 모두 놓아요
 window.addEventListener('blur', () => keys.clear());
+document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
+window.addEventListener('contextmenu', () => keys.clear());
 
 // ---------- 첫 화면 ----------
 // 선생님이 만든 아이디·비밀번호로만 들어와요. 한 번 들어오면 이 기기가 기억해요.
@@ -248,11 +263,26 @@ function showClassName(n) {
 async function initLobby() {
   if (store.mode === 'server') store.info().then((r) => { subject = String(r.subject || ''); showClassName(r.className); }).catch(() => {});
   if (store.mode !== 'server') { $('#loginForm').hidden = true; lobbyMsg('우리 반 연결 정보가 없어요. 선생님이 준 주소(QR)로 들어와요', true); return; }
-  // 같은 기기를 여러 친구가 써요: 페이지를 새로 열면 지난 친구 로그인은 지우고 늘 아이디·비밀번호로 들어와요
+  // 같은 기기를 여러 친구가 써요: 새로 연 창(탭)에서는 지난 친구 로그인을 지우고 늘 아이디·비밀번호로 들어와요.
+  // 단, 이 탭에서 로그인한 뒤 배움섬 놀이(눈사람 등)에서 「광장으로」 돌아온 거면 로그인을 그대로 이어요(탭을 닫으면 사라지는 표시)
+  if (auth && tabLogin() === auth.loginId) {
+    store.setAuth(auth);
+    try {
+      let nick; try { const m = await meRetry(); useServerLook(auth.loginId, m); nick = (m && m.nick) || ''; } catch (e) { if (/다시 로그인/.test(e.message)) throw e; }
+      setMe(auth.loginId, nick); await cloudReady(winWho()); setMe(auth.loginId, nick);
+      enterWorld(); return;
+    } catch { /* 아래에서 다시 로그인 */ }
+  }
   if (auth) { auth = null; saveAuth(null); cloudReset(); if (store.setAuth) store.setAuth(null); }
+  tabLogin(null);
   showLogin();
 }
+function tabLogin(v) {   // 이 탭에서 로그인한 아이디(sessionStorage: 탭을 닫으면 사라져요)
+  try { if (v === undefined) return sessionStorage.getItem('island-tab-login') || ''; if (v) sessionStorage.setItem('island-tab-login', v); else sessionStorage.removeItem('island-tab-login'); } catch { /* 저장 못 하면 늘 로그인 */ }
+  return '';
+}
 function logout(msg) {
+  tabLogin(null);
   auth = null; saveAuth(null); cloudReset(); if (store.setAuth) store.setAuth(null);
   lobbyGone = false; $('#lobby').hidden = false; closeRoom(); closePlace(); if (state.village) village.close();
   showLogin(msg);
@@ -264,7 +294,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   $('#btnLogin').disabled = true; lobbyMsg('확인하는 중…');
   try {
     const r = await store.login(id, pin);
-    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth);
+    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth); tabLogin(r.loginId);
     let nick;   // 못 받아 오면 undefined → 이 기기에 남은 마지막 별명
     try { const m = await meRetry(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 이 기기 값으로 */ }
     setMe(r.loginId, nick); await cloudReady(winWho()); setMe(r.loginId, nick);   // ☁ 별·겨울 기록은 계정에서
@@ -486,6 +516,12 @@ function closeRoom() {
 $('#btnExit').onclick = closeRoom;
 // 배움섬 게이트 앱이 「광장으로」를 누르면 창을 닫아요(같은 사이트에서 온 알림만)
 addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'island-close' && state.room && state.room.app) closeRoom(); });
+// 🎲 랜덤뽑기 경주장(창 안)이 「지금 들어온 친구」를 물으면: 나 + 지금 섬에 있는 우리 반 친구 별명
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'island-online' || !e.source) return;
+  const names = [me.nick || me.id, ...[...state.others.values()].map((o) => o.nick || '')].filter(Boolean);
+  e.source.postMessage({ type: 'island-online-list', names }, location.origin);
+});
 $('#howtoGo').onclick = () => { hideHowto(); if (state.room && !state.room.app && !$('#btnStart').disabled && $('#howtoGo').textContent.includes('시작')) $('#btnStart').click(); };
 $('#btnStart').onclick = () => { hideHowto(); player.start(); const c = stageBox.querySelector('canvas'); if (c) { c.tabIndex = 0; c.focus(); } };
 $('#btnStop').onclick = () => player.stop();

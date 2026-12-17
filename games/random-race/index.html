@@ -24,6 +24,7 @@
         <div class="tabs" role="tablist" aria-label="참가자 넣는 방법">
           <button type="button" role="tab" id="tabNum" aria-selected="true" class="on">번호로</button>
           <button type="button" role="tab" id="tabName" aria-selected="false">별명으로</button>
+          <button type="button" role="tab" id="tabOnline" aria-selected="false" hidden>👥 지금 들어온 친구</button>
         </div>
         <div id="numBox" class="field">
           <label for="count">몇 명? <span class="muted">(2~40)</span></label>
@@ -37,6 +38,7 @@
           <label for="names">별명을 한 줄에 하나씩 <span class="muted">(최대 40명 · 어디에도 저장하지 않아요)</span></label>
           <textarea id="names" rows="6" placeholder="예)&#10;햇살&#10;도토리&#10;번개"></textarea>
           <p class="muted small" id="nameCount">0명</p>
+          <p class="muted small" id="onlineNote" hidden></p>
         </div>
 
         <h3>어떻게 뽑을까요?</h3>

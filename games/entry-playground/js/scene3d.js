@@ -585,12 +585,14 @@ export function createWorld(canvas, { onPick } = {}) {
   let yaw = 0, drag = null;
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw, moved: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return; const dx = e.clientX - drag.x;
+    if (!drag) return; if (e.pointerType === 'mouse' && e.buttons === 0) { drag = null; return; }   // 손을 뗐는데 놓친 경우: 혼자 돌지 않게
+    const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 8) drag.moved = true;
     if (drag.moved) yaw = drag.yaw - dx * 0.013;   // 화면 반쯤 끌면 한 바퀴(360°)
   });
   canvas.addEventListener('pointerup', (e) => { const d = drag; drag = null; if (d && !d.moved && onPick) { const r = pick(e.clientX, e.clientY); if (r) onPick(r); } });
   canvas.addEventListener('pointercancel', () => { drag = null; });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; });
 
   // ---------- 매 장면 ----------
   let lastT = 0;
