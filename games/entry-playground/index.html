@@ -16,7 +16,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
-    <link rel="stylesheet" href="./style.css?v=1209a" />
+    <link rel="stylesheet" href="./style.css?v=1217a" />
   </head>
   <body class="world">
     <!-- 첫 화면: 월드 입장 -->
@@ -100,6 +100,7 @@
     <header class="topbar">
       <h1 class="title">🏝️ 배움섬<span class="title-class" id="topClass"></span></h1>
       <p class="online" id="online" aria-live="polite">🟢 지금 1명 함께</p>
+      <button type="button" class="btn ghost note-btn" id="noteBtn" hidden title="선생님이 보낸 쪽지">📨 쪽지 <b class="note-badge" id="noteBadge" hidden>0</b></button>
       <button type="button" class="me" id="meBox" title="내 별명·캐릭터 꾸미기"><span class="dot" id="meDot" aria-hidden="true"></span><span id="meNick">별명</span> <span aria-hidden="true">🎨</span></button>
       <a class="btn ghost" href="./teacher.html" title="선생님: 작품 올리기·학생 주소">선생님</a>
     </header>
@@ -168,6 +169,24 @@
           <button type="button" class="btn go" id="lookSave">이대로 할래요</button>
           <button type="button" class="btn out" id="lookCancel">그만두기</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 📨 선생님 쪽지: 새 쪽지 알림 카드 · 받은 쪽지함 -->
+    <div class="note-pop" id="notePop" hidden role="alertdialog" aria-labelledby="notePopTitle">
+      <p class="note-from">📨 선생님 쪽지가 왔어요</p>
+      <p class="note-title" id="notePopTitle"></p>
+      <p class="note-host" id="notePopHost"></p>
+      <div class="note-btns"><button type="button" class="btn go" id="notePopOpen">열기</button><button type="button" class="btn out" id="notePopLater">나중에</button></div>
+    </div>
+    <div class="hall ndlg" id="nDlg" hidden role="dialog" aria-modal="true" aria-labelledby="nTitle">
+      <div class="hall-box">
+        <header class="hall-head">
+          <p class="hall-icon">📨</p>
+          <h2 id="nTitle">받은 쪽지</h2>
+          <button type="button" class="btn out" id="nClose">닫기</button>
+        </header>
+        <ul class="note-list" id="nList"></ul>
       </div>
     </div>
 
@@ -246,6 +265,6 @@
       </div>
     </div>
 
-    <script type="module" src="./js/app.js?v=1210b"></script>
+    <script type="module" src="./js/app.js?v=1217a"></script>
   </body>
 </html>

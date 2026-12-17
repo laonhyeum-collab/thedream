@@ -310,6 +310,59 @@ $('#accMake').onclick = async () => {
 };
 $('#accPrint').onclick = () => { document.body.classList.add('print-acc'); window.print(); document.body.classList.remove('print-acc'); };
 
+// ---------- 📨 쪽지(링크) 보내기 ----------
+let noteAccs = [];
+const noteWhen = (t) => (t ? new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+async function paintNotePick() {
+  const box = $('#notePick');
+  try { noteAccs = ((await store.accounts(teacherKey)).accounts || []).sort((a, b) => a.loginId.localeCompare(b.loginId, 'ko', { numeric: true })); } catch { noteAccs = []; }
+  box.replaceChildren();
+  if (!noteAccs.length) { box.textContent = '아직 아이 계정이 없어요(⑥에서 만들어요)'; return; }
+  for (const a of noteAccs) {
+    const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.value = a.loginId;
+    l.append(c, ` ${a.loginId}${a.nick ? ' · ' + a.nick : ''}`); box.append(l);
+  }
+}
+document.querySelectorAll('input[name="noteTo"]').forEach((r) => r.addEventListener('change', () => {
+  const pick = document.querySelector('input[name="noteTo"]:checked').value === 'pick';
+  $('#notePick').hidden = !pick; if (pick && !$('#notePick').children.length) paintNotePick();
+}));
+function noteRows(list) {
+  const tb = $('#noteTable tbody'); tb.replaceChildren();
+  if (!list.length) { const tr = document.createElement('tr'); const c = document.createElement('td'); c.colSpan = 5; c.className = 'muted'; c.textContent = '보낸 쪽지가 없어요'; tr.append(c); tb.append(tr); return; }
+  const total = noteAccs.length;
+  for (const n of list) {
+    const tr = document.createElement('tr'); const td = (...k) => { const c = document.createElement('td'); c.append(...k); return c; };
+    const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = n.title;
+    const a = document.createElement('a'); a.href = n.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n.url.length > 60 ? n.url.slice(0, 60) + '…' : n.url; a.className = 'small';
+    t.append(b, document.createElement('br'), a);
+    const to = n.to && n.to.length ? n.to.join(', ') : '우리 반 전체';
+    const want = n.to && n.to.length ? n.to.length : total;
+    const rd = document.createElement('span'); rd.textContent = `✓ ${n.reads.length}${want ? ' / ' + want : ''}`; rd.title = n.reads.length ? '읽은 아이: ' + n.reads.join(', ') : '아직 아무도 안 열었어요';
+    const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '지우기' });
+    del.onclick = async () => { if (!confirm(`「${n.title}」 쪽지를 지울까요? 아이들 쪽지함에서도 사라져요`)) return; try { noteRows((await store.noteDelete(teacherKey, n.id)).notes || []); } catch (e) { alert(e.message); } };
+    tr.append(td(noteWhen(n.at)), td(t), td(to), td(rd), td(del)); tb.append(tr);
+  }
+}
+async function paintNotes() {
+  if (!noteAccs.length) await paintNotePick();
+  try { noteRows((await store.noteList(teacherKey)).notes || []); }
+  catch (e) { $('#noteState').textContent = '쪽지 목록을 불러오지 못했어요(Code.gs 를 새 버전으로 배포했는지 확인): ' + e.message; }
+}
+$('#noteSend').onclick = async () => {
+  const title = $('#noteTitle').value.trim(), url = $('#noteUrl').value.trim();
+  if (!/^https?:\/\/\S+$/i.test(url)) { $('#noteState').textContent = '링크는 http:// 또는 https:// 로 시작해야 해요'; $('#noteUrl').focus(); return; }
+  const pick = document.querySelector('input[name="noteTo"]:checked').value === 'pick';
+  const to = pick ? [...$('#notePick').querySelectorAll('input:checked')].map((c) => c.value) : [];
+  if (pick && !to.length) { $('#noteState').textContent = '받을 아이를 골라 주세요'; return; }
+  $('#noteSend').disabled = true; $('#noteState').textContent = '보내는 중…';
+  try {
+    noteRows((await store.noteSend(teacherKey, { title, url, to })).notes || []);
+    $('#noteState').textContent = `✅ ${pick ? to.length + '명에게' : '우리 반 전체에'} 보냈어요`; $('#noteTitle').value = ''; $('#noteUrl').value = '';
+  } catch (e) { $('#noteState').textContent = '보내지 못했어요: ' + e.message; }
+  $('#noteSend').disabled = false;
+};
+
 // 잠금: 저장소에서 선생님 열쇠가 맞다고 해야 열려요
 async function unlock(quiet = false) {
   if (!cfg.endpoint || !isValidEndpoint(cfg.endpoint) || !teacherKey) { if (!quiet) $('#connState').textContent = '저장소 주소(…/exec)·반 코드·선생님 열쇠를 모두 넣어 주세요'; return; }
@@ -320,7 +373,7 @@ async function unlock(quiet = false) {
   try { sessionStorage.setItem('entry-playground.tkey', teacherKey); } catch { /* 괜찮아요 */ }
   $('#connState').textContent = '🟢 선생님 확인 완료 · 우리 반 저장소에 연결돼 있어요';
   $('#unlocked').hidden = false;
-  await refresh(); paintLink(); paintAccounts(); paintClasses();
+  await refresh(); paintLink(); paintAccounts(); paintClasses(); paintNotes();
 }
 
 // ---------- 🏫 반 고르기 · 반 추가 ----------
