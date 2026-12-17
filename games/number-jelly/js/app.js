@@ -79,7 +79,7 @@ function draw() {
     const showNums = tm.out || g.winner != null;
     const slots = [];
     for (let k = 0; k <= 5; k++) {
-      slots.push(`<div class="notch">${tm.sorts[k].map((n) => chip(n)).join('')}</div>`);
+      slots.push(`<div class="notch">${[...tm.sorts[k]].sort((a, b) => a - b).map((n) => chip(n)).join('')}</div>`);
       if (k < 5) slots.push(`<div class="slot"><button class="mine ${i === g.turn && mode === 'cmp' ? 'pick' : ''}" data-t="${i}" data-k="${k}">${jelly(showNums ? tm.rack[k] : null, { flavor: flavorOf(tm.rack[k]), size: 70 })}</button>
         ${(tm.hints || []).filter((h) => h.k === k).map((h) => `<span class="hintag">💡${h.lo}~${h.hi}</span>`).join('')}
         <div class="cmps">${tm.cmps[k].map((c) => chip(c.n, c.same ? 'yes' : 'no')).join('')}</div></div>`);
