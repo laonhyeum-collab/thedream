@@ -21,7 +21,7 @@ var PRESENCE_KEY = 'pg_presence';
 var PRESENCE_TTL = 20000;
 var PRESENCE_MAX = 60;
 var MAX_ACCOUNTS = 60;   // 아이들 계정 수
-var MAX_FAILS = 5, LOCK_MINUTES = 5;   // 비밀번호를 5번 틀리면 5분 잠금
+// 비밀번호를 여러 번 틀려도 잠그지 않아요(선생님 요청 2026-12-17: 아이들이 자주 틀려요)
 var MAX_CLASSES = 10;   // 저장소 하나에 넣을 반 수
 var CLASSES_KEY = 'pg_classes';   // 더한 반 목록 [{code}] — 반에 속하지 않은 저장소 전체 값
 var CUR_ = null;   // 이번 요청의 반 { code, first }
@@ -446,20 +446,14 @@ function login_(p) {
     var list = accList_(), a = null;
     list.forEach(function (x) { if (x.id === id) a = x; });
     if (!a) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
-    if (Number(a.lock) > Date.now()) throw new Error('비밀번호를 여러 번 틀려서 잠시 잠겼어요. ' + LOCK_MINUTES + '분 뒤에 다시 하거나 선생님께 말해요');
-    if (a.pin !== pin) {
-      a.fails = (Number(a.fails) || 0) + 1;
-      if (a.fails >= MAX_FAILS) { a.fails = 0; a.lock = Date.now() + LOCK_MINUTES * 60000; }
-      accSave_(list);
-      throw new Error('아이디 또는 비밀번호가 맞지 않아요');
-    }
+    if (a.pin !== pin) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
     a.fails = 0; a.lock = 0; a.last = new Date().toISOString();
     accSave_(list);
     return { loginId: a.id, token: a.tok };
   });
 }
 function accounts_() {
-  return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, nick: nickOf_(a.id), lastLoginAt: a.last || '', locked: Number(a.lock) > Date.now() }; }) };
+  return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, nick: nickOf_(a.id), lastLoginAt: a.last || '', locked: false }; }) };
 }
 // 한꺼번에 만들기: 앞글자 + 번호(두 자리). 예) 앞글자 없음 · 1부터 25개 → 01 … 25
 function createAccounts_(p) {
