@@ -148,7 +148,7 @@ function openLink(t) {
   lt = (t + g.teams.length) % g.teams.length;
   $('#linkTitle').innerHTML = `${TEAM_EMO[lt]} ${esc(g.teams[lt].name)} 태블릿 <small class="muted">(${lt + 1}/${g.teams.length})</small>`;
   $('#linkQr').innerHTML = '<div class="qrhide">🙈<br>준비되면 「QR 보이기」</div>';
-  $('#linkShow').hidden = false;
+  $('#linkShow').hidden = false; $('#linkText').hidden = true; $('#linkText').value = '';
   $('#linkBox').hidden = false;
 }
 $('#linkBtn').onclick = () => openLink(g.turn);
@@ -158,9 +158,16 @@ $('#linkShow').onclick = () => {
   $('#linkQr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   $('#linkShow').hidden = true;
 };
+// QR을 못 찍는 모둠: 링크를 복사해 그 모둠에만 보내요(메신저·배움섬 쪽지 등). 복사가 막히면 칸에 보여 주고 골라 복사
+$('#linkCopy').onclick = async () => {
+  const url = linkUrl(lt), box = $('#linkText');
+  box.value = url;
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toast(`🔗 <b>${esc(g.teams[lt].name)}</b> 태블릿 링크를 복사했어요. 그 모둠에만 보내 주세요`); }
+  catch { box.hidden = false; box.focus(); box.select(); toast('아래 칸의 링크를 복사(Ctrl+C)해서 그 모둠에만 보내 주세요'); }
+};
 $('#linkPrev').onclick = () => openLink(lt - 1);
 $('#linkNext').onclick = () => openLink(lt + 1);
-$('#linkClose').onclick = () => { $('#linkBox').hidden = true; $('#linkQr').innerHTML = ''; };
+$('#linkClose').onclick = () => { $('#linkBox').hidden = true; $('#linkQr').innerHTML = ''; $('#linkText').value = ''; };
 
 // ───────── 알았다! ─────────
 let gTeam = 0, gNums = [], gAt = 0;
