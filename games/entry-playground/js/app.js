@@ -108,8 +108,28 @@ async function startWorld() {
     window.addEventListener('resize', () => world.resize());
   } catch (e) {
     console.warn(e);
-    $('#nogl').hidden = false; map.hidden = true;
+    showNoGl(e);
   }
+}
+// 3D가 안 될 때: 왜 안 되는지와 고치는 방법을 보여 주고, 🗺 지도로는 계속 다닐 수 있어요
+function glSupport() {
+  const c = document.createElement('canvas');
+  const has = (t) => { try { return !!c.getContext(t); } catch { return false; } };
+  return { gl2: has('webgl2'), gl1: has('webgl') || has('experimental-webgl') };
+}
+function showNoGl(e) {
+  const g = glSupport();
+  const why = !g.gl1 && !g.gl2
+    ? '이 크롬에서 3D 그래픽(WebGL)이 꺼져 있어요.'
+    : !g.gl2 ? '이 컴퓨터의 그래픽이 배움섬 3D(WebGL 2)를 지원하지 않아요.' : '3D 그래픽을 준비하다 멈췄어요.';
+  const box = $('#nogl');
+  box.innerHTML = `<b>이 기기에서는 3D 섬을 그릴 수 없어요.</b> ${why}<br>
+    <span class="nogl-fix">고치는 방법: 크롬 오른쪽 위 ⋮ → 설정 → 시스템 → 「가능한 경우 그래픽 가속 사용」 켜기 → 크롬을 모두 닫았다가 다시 열기</span><br>
+    그동안은 위 「🗺 지도」에서 가고 싶은 곳을 눌러 들어가요.
+    <button type="button" class="btn nogl-retry" id="noglRetry">🔄 다시 해 보기</button>
+    <small class="nogl-code">${String(e && e.message || e || '').replace(/[<>&]/g, '').slice(0, 120)}</small>`;
+  box.hidden = false; map.hidden = true;
+  $('#noglRetry').onclick = () => location.reload();
 }
 function onPick(r) {
   if (state.room || state.place) return;

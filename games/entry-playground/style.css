@@ -47,7 +47,11 @@ body.world { background: linear-gradient(180deg, #F1ECFF, #E7F3FF); min-height: 
 .mapbox { position: relative; }
 #map { width: 100%; height: min(72vh, 760px); min-height: 380px; display: block; border-radius: 24px; background: #CFE3FF; touch-action: none; outline: none; box-shadow: 0 12px 34px rgba(60,40,140,.2); }
 @media (max-width: 700px) { #map { height: 64vh; } }
-.nogl { padding: 40px 20px; border-radius: 24px; background: #fff; text-align: center; font-size: 18px; }
+.nogl { padding: 96px 24px 40px; border-radius: 24px; background: #fff; text-align: center; font-size: 18px; line-height: 1.8; min-height: 380px; }
+.nogl b { font-size: 22px; }
+.nogl .nogl-fix { display: inline-block; margin: 10px 0; padding: 10px 16px; border-radius: 14px; background: #FFF4D6; font-weight: 700; }
+.nogl .nogl-retry { margin: 14px auto 0; display: block; }
+.nogl .nogl-code { display: block; margin-top: 12px; color: #9A8B80; font-size: 13px; }
 .enter { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); min-height: 58px; padding: 8px 26px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #8E78E8, #6C5BD6); color: #fff; font-family: "Jua", sans-serif; font-size: clamp(17px, 2.4vw, 24px); box-shadow: 0 6px 0 #4A3FA0, 0 10px 24px rgba(0,0,0,.25); cursor: pointer; animation: pulse 1.4s ease-in-out infinite; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
 .enter:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 3px 0 #4A3FA0; }
 @keyframes pulse { 50% { filter: brightness(1.1); } }

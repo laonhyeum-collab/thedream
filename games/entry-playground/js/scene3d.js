@@ -374,9 +374,15 @@ export function createPreview(canvas) {
 }
 
 export function createWorld(canvas, { onPick } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // 그래픽이 약하거나 크롬 설정이 까다로운 컴퓨터: 고급 설정이 안 되면 가벼운 설정(그림자·부드러운 테두리 끔)으로 한 번 더
+  let renderer, lite = false;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) {
+    console.warn('3D 고급 설정 실패, 가벼운 설정으로 다시', e);
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false });
+    lite = true;
+  }
+  renderer.setPixelRatio(lite ? 1 : Math.min(window.devicePixelRatio || 1, 1.6));
+  renderer.shadowMap.enabled = !lite; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
