@@ -48,7 +48,8 @@ function route_(p) {
   if (a === 'ping') return { time: new Date().toISOString(), className: className_(), subject: subject_() };
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
     accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); },
-    lessonList: lessonList_, lessonPick: lessonPick_, lessonView: lessonView_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; } };
+    lessonList: lessonList_, lessonPick: lessonPick_, lessonView: lessonView_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; },
+    noteSend: noteSend_, noteList: noteList_, noteDelete: noteDelete_ };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
@@ -74,6 +75,7 @@ function route_(p) {
   if (a === 'roomPoll') return roomPoll_(p, me);
   if (a === 'roomAnswer') return roomAnswer_(p, me);
   if (a === 'roomCheer') return roomCheer_(p, me);
+  if (a === 'noteRead') return noteRead_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
 
@@ -424,7 +426,51 @@ function presence_(p, me) {
   var others = Object.keys(all).filter(function (k) { return k !== sid; }).map(function (k) {
     var o = all[k]; return { sid: k, nick: o.n, animal: o.a, color: o.c, x: o.x, y: o.y, booth: o.b, emo: o.e || '', age: now - o.t };
   });
-  return { others: others, interval: 3000, plaza: roomOpen_() };
+  return { others: others, interval: 3000, plaza: roomOpen_(), notes: notesFor_(me.id) };
+}
+
+// ---------- 📨 쪽지: 선생님이 아이들에게 링크를 보내요(반마다 따로, 최근 NOTE_MAX개) ----------
+// pg_notes = [{ id, title, url, to:[아이디…](비면 반 전체), at }], 읽음은 쪽지마다 pg_note_r_<id> = [아이디…]
+var NOTE_MAX = 10;
+function noteList_() {
+  var notes = readJson_('pg_notes', []);
+  return { notes: notes.map(function (n) { return { id: n.id, title: n.title, url: n.url, to: n.to || [], at: n.at, reads: readJson_('pg_note_r_' + n.id, []) }; }) };
+}
+function notesFor_(id) {
+  return readJson_('pg_notes', []).filter(function (n) { return !n.to || !n.to.length || n.to.indexOf(id) >= 0; })
+    .map(function (n) { return { id: n.id, title: n.title, url: n.url, at: n.at }; });
+}
+function noteSend_(p) {
+  var title = str_(p.title, 40).trim(), url = str_(p.url, 500).trim();
+  if (!/^https?:\/\/[^\s<>"']+$/i.test(url)) throw new Error('링크는 http:// 또는 https:// 로 시작해야 해요');
+  if (!title) title = '선생님 쪽지';
+  var ids = {}; accList_().forEach(function (a) { ids[a.id] = 1; });
+  var to = (Array.isArray(p.to) ? p.to : []).map(normId_).filter(function (x) { return ids[x]; });
+  return withLock_(function () {
+    var notes = readJson_('pg_notes', []);
+    var n = { id: newTok_().slice(0, 10), title: title, url: url, to: to, at: new Date().toISOString() };
+    notes.unshift(n);
+    notes.slice(NOTE_MAX).forEach(function (o) { props_().deleteProperty('pg_note_r_' + o.id); });
+    writeJson_('pg_notes', notes.slice(0, NOTE_MAX));
+    return noteList_();
+  });
+}
+function noteDelete_(p) {
+  var id = str_(p.id, 20);
+  return withLock_(function () {
+    writeJson_('pg_notes', readJson_('pg_notes', []).filter(function (n) { return n.id !== id; }));
+    props_().deleteProperty('pg_note_r_' + id);
+    return noteList_();
+  });
+}
+function noteRead_(p, me) {
+  var id = str_(p.id, 20);
+  if (!notesFor_(me.id).some(function (n) { return n.id === id; })) return { read: false };
+  return withLock_(function () {
+    var r = readJson_('pg_note_r_' + id, []);
+    if (r.indexOf(me.id) < 0) { r.push(me.id); writeJson_('pg_note_r_' + id, r); }
+    return { read: true };
+  });
 }
 
 // ---------- 아이들 계정: 선생님이 아이디·4자리 비밀번호를 만들어 줘요 ----------

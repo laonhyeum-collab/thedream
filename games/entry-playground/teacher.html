@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#F08A24" />
     <title>우리 반 게임 월드 작품 올리기 (선생님)</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
-    <link rel="stylesheet" href="./style.css?v=1210n" />
+    <link rel="stylesheet" href="./style.css?v=1217a" />
   </head>
   <body class="teacher">
     <header class="topbar">
@@ -114,6 +114,26 @@
         <div class="qr"><div id="qr"></div><div style="flex:1 1 300px"><p class="linkbox" id="studentLink"></p><button type="button" class="btn ghost" id="copy">주소 복사</button></div></div>
       </section>
 
+      <section class="card" id="noteSec">
+        <h2>📨 아이들에게 쪽지(링크) 보내기</h2>
+        <p class="muted small">배움섬에 들어와 있는 아이에게는 몇 초 안에 알림 카드가 떠요. 나중에 들어온 아이도 로그인하면 받아요. 쪽지는 최근 10개까지 남아요.</p>
+        <div class="row">
+          <label>제목 <input type="text" id="noteTitle" maxlength="40" placeholder="예: 오늘 활동지" /></label>
+          <label style="flex:2 1 320px">링크 <input type="url" id="noteUrl" maxlength="500" placeholder="https://…" /></label>
+        </div>
+        <div class="row note-to">
+          <label class="chk"><input type="radio" name="noteTo" value="all" checked /> 우리 반 전체</label>
+          <label class="chk"><input type="radio" name="noteTo" value="pick" /> 골라서 보내기</label>
+          <button type="button" class="btn go" id="noteSend">📨 보내기</button>
+        </div>
+        <div class="note-pick" id="notePick" hidden></div>
+        <p class="muted small" id="noteState"></p>
+        <table class="list" id="noteTable">
+          <thead><tr><th>보낸 때</th><th>제목 · 링크</th><th>받는 아이</th><th>읽음</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
       <section class="card" id="accSec">
         <h2>⑥ 아이들 계정</h2>
         <p class="muted small">선생님이 만든 아이디·비밀번호로만 게임 월드에 들어와요. 아이디는 이름 대신 <b>번호</b>로 만들어요(예: 01, 02 … 또는 앞글자 5-3 → 5-301).</p>
@@ -129,11 +149,11 @@
           <thead><tr><th>아이디</th><th>비밀번호</th><th>별명</th><th>마지막 접속</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
-        <p class="muted small">비밀번호를 잊었거나 다섯 번 틀려 잠기면 「비밀번호 새로」를 눌러요. 새 비밀번호를 알려 주면 바로 들어올 수 있어요(예전 기기는 로그아웃돼요).</p>
+        <p class="muted small">비밀번호를 잊었으면 「비밀번호 새로」나 「✏️ 비밀번호 바꾸기」를 눌러요. 새 비밀번호를 알려 주면 바로 들어올 수 있어요(예전 기기는 로그아웃돼요).</p>
       </section>
       </div>
     </main>
     <div id="thumbBox" class="thumb-box" aria-hidden="true"></div>
-    <script type="module" src="./js/teacher.js?v=1210m"></script>
+    <script type="module" src="./js/teacher.js?v=1217a"></script>
   </body>
 </html>

@@ -326,3 +326,26 @@ body.xmas .emotes button:hover, body.xmas .emotes button:focus-visible { backgro
   #hallBox > .frames { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 4px 8px; }
   .room-btns { margin: clamp(6px, 1.2vh, 12px) 0 4px; justify-content: center; }
 }
+
+/* 📨 선생님 쪽지 */
+.note-btn { position: relative; }
+.note-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #FFC845; color: #4a3426; font-size: 14px; }
+.note-pop { position: fixed; right: 18px; bottom: 90px; z-index: 70; width: min(360px, calc(100vw - 36px)); background: #fff; border: 4px solid #FFC845; border-radius: 22px; padding: 14px 18px 16px; box-shadow: 0 16px 40px rgba(60,40,20,.28); animation: notein .35s ease; }
+@keyframes notein { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+.note-pop .note-from { margin: 0; font-weight: 800; color: #C0392B; }
+.note-pop .note-title { margin: 6px 0 2px; font-size: 22px; font-weight: 800; word-break: break-all; }
+.note-pop .note-host, .note-list .note-host { margin: 0; color: #8a7f75; font-size: 14px; word-break: break-all; }
+.note-btns { display: flex; gap: 10px; margin-top: 12px; }
+.note-btns .btn { flex: 1; }
+.ndlg { --c: #E0A21B; z-index: 62; }
+.note-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.note-list li { display: flex; align-items: center; gap: 12px; background: #fff; border: 3px solid #F3E3C3; border-radius: 18px; padding: 10px 14px; }
+.note-list li.new { border-color: #FFC845; background: #FFF8E1; }
+.note-list .nt { flex: 1; min-width: 0; } .note-list .nt b { display: block; font-size: 19px; word-break: break-all; }
+.note-list .empty { justify-content: center; color: #8a7f75; }
+@media (prefers-reduced-motion: reduce) { .note-pop { animation: none; } }
+.teacher label.chk { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 15px; cursor: pointer; }
+.note-to { align-items: center; gap: 18px; }
+.note-to .btn { margin-left: auto; }
+.note-pick label { display: inline-flex; align-items: center; gap: 6px; }
+.note-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; padding: 10px 14px; border: 2px dashed #E6D7BF; border-radius: 14px; }

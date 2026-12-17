@@ -98,6 +98,55 @@ function notice(text) { const n = $('#notice'); n.textContent = text || ''; n.hi
 function hint(text) { $('#hint').textContent = text; }
 const DEFAULT_HINT = '길이나 건물을 누르면 걸어가요 · 화살표 키로도 걸어요 · 화면을 옆으로 끌면 둘러봐요';
 
+// ---------- 📨 선생님 쪽지 ----------
+// 함께 보기(presence) 응답에 내게 온 쪽지가 같이 와요. 처음 보는 쪽지는 알림 카드로, 받은 쪽지함은 위 「📨 쪽지」
+// 본 쪽지·연 쪽지 표시는 아이 계정별로 이 기기에(열면 선생님 화면에 ✓ 읽음)
+let notes = [], notePopId = '';
+const noteKey = (k) => `island.notes.${k}.${me.id}`;
+const noteSet = (k) => { try { return new Set(JSON.parse(localStorage.getItem(noteKey(k)) || '[]')); } catch { return new Set(); } };
+const noteAdd = (k, id) => { const s = noteSet(k); s.add(id); try { localStorage.setItem(noteKey(k), JSON.stringify([...s].slice(-60))); } catch { /* 저장 못 해도 계속 */ } };
+const noteHost = (u) => { try { return new URL(u).host; } catch { return ''; } };
+function gotNotes(list) {
+  notes = list.filter((n) => n && n.id && /^https?:\/\//i.test(n.url || ''));
+  const opened = noteSet('open'), seen = noteSet('seen');
+  const fresh = notes.filter((n) => !opened.has(n.id)).length;
+  $('#noteBtn').hidden = !notes.length;
+  $('#noteBadge').hidden = !fresh; $('#noteBadge').textContent = String(fresh);
+  if (!$('#nDlg').hidden) paintNotes();
+  if (notePopId && !notes.some((n) => n.id === notePopId)) { $('#notePop').hidden = true; notePopId = ''; }
+  const next = notes.find((n) => !seen.has(n.id) && !opened.has(n.id));
+  if (next && !notePopId) {
+    notePopId = next.id;
+    $('#notePopTitle').textContent = next.title || '선생님 쪽지'; $('#notePopHost').textContent = noteHost(next.url);
+    $('#notePop').hidden = false;
+  }
+}
+function openNote(id) {
+  const n = notes.find((x) => x.id === id); if (!n) return;
+  window.open(n.url, '_blank', 'noopener');
+  noteAdd('seen', id); noteAdd('open', id);
+  store.noteRead(id).catch(() => {});
+  gotNotes(notes);
+}
+function closePop() { if (notePopId) noteAdd('seen', notePopId); notePopId = ''; $('#notePop').hidden = true; gotNotes(notes); }
+$('#notePopOpen').onclick = () => { const id = notePopId; closePop(); openNote(id); };
+$('#notePopLater').onclick = closePop;
+function paintNotes() {
+  const ul = $('#nList'), opened = noteSet('open'); ul.replaceChildren();
+  if (!notes.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '받은 쪽지가 없어요'; ul.append(li); return; }
+  for (const n of notes) {
+    const li = document.createElement('li'); if (!opened.has(n.id)) li.className = 'new';
+    const t = document.createElement('div'); t.className = 'nt';
+    const b = document.createElement('b'); b.textContent = (opened.has(n.id) ? '' : '🆕 ') + (n.title || '선생님 쪽지');
+    const h = document.createElement('p'); h.className = 'note-host'; h.textContent = noteHost(n.url);
+    t.append(b, h);
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'btn go'; go.textContent = '열기'; go.onclick = () => openNote(n.id);
+    li.append(t, go); ul.append(li);
+  }
+}
+$('#noteBtn').onclick = () => { keys.clear(); target = null; paintNotes(); $('#nDlg').hidden = false; $('#nClose').focus(); };
+$('#nClose').onclick = () => { $('#nDlg').hidden = true; map.focus(); };
+
 // ---------- 3D 월드 ----------
 const map = $('#map');
 let world = null;
@@ -148,7 +197,7 @@ function frame(now) {
   paintChat();
   if (state.village) { village.frame(now / 1000, dt); requestAnimationFrame(frame); return; }
   let moving = false;
-  if (!state.room && !state.place && lobbyGone && $('#wDlg').hidden) {
+  if (!state.room && !state.place && lobbyGone && $('#wDlg').hidden && $('#nDlg').hidden) {
     const kx = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
     const kf = (keys.has('ArrowUp') || keys.has('w') ? 1 : 0) - (keys.has('ArrowDown') || keys.has('s') ? 1 : 0);
     let dir = null;
@@ -228,6 +277,7 @@ const moveKey = (ev) => CODE_KEY[ev.code] || (!ev.code ? KEY_KEY[String(ev.key).
 window.addEventListener('keydown', (ev) => {
   if (!$('#lookDlg').hidden) { if (ev.key === 'Escape') closeLook(false); return; }
   if (!$('#wDlg').hidden) { if (ev.key === 'Escape') closeWin(); return; }
+  if (!$('#nDlg').hidden) { if (ev.key === 'Escape') { $('#nDlg').hidden = true; map.focus(); } return; }
   if (!$('#pPanel').hidden && ev.key === 'Escape') { setTalk(false); return; }
   if (state.room) { if (ev.key === 'Escape') closeRoom(); return; }
   if (state.place) { if (ev.key === 'Escape') closePlace(); return; }
@@ -283,6 +333,7 @@ function tabLogin(v) {   // 이 탭에서 로그인한 아이디(sessionStorage:
 }
 function logout(msg) {
   tabLogin(null);
+  notes = []; notePopId = ''; $('#notePop').hidden = true; $('#nDlg').hidden = true; $('#noteBtn').hidden = true;
   auth = null; saveAuth(null); cloudReset(); if (store.setAuth) store.setAuth(null);
   lobbyGone = false; $('#lobby').hidden = false; closeRoom(); closePlace(); if (state.village) village.close();
   showLogin(msg);
@@ -543,6 +594,7 @@ async function syncPresence(force = false) {
     const r = await store.presence({ sid: SID, nick: me.nick, animal: encodeLook(me.look) + (W.WINTER ? W.encodeWear(me.look.w) : ''), color: encodeChat(me.color, (state.village && village.chat) || plazaChat()), x: net.x, y: net.y, booth: state.myBooth, emo: myEmo && myEmo.until > Date.now() ? myEmo.k : '' });
     fails = 0;
     plazaCall(r.plaza);
+    if (Array.isArray(r.notes)) gotNotes(r.notes);
     const seen = new Set();
     // 같은 아이가 탭·기기 두 곳에 있으면(별명은 반에서 하나뿐) 가장 최근 것 하나만
     const one = new Map();

@@ -365,3 +365,25 @@ test('이번 주 수업: 고른 반에만, 고른 순서대로, 과목 폴더 �
   call({ ...T, action: 'setSubject', subject: '' });
   assert.equal(call({ ...T, action: 'lessonBank' }).lessons.length, 0, '과목을 바꾸면 그 과목 것만');
 });
+
+test('📨 쪽지: 선생님이 반 전체·고른 아이에게 링크를 보내고, 받은 아이만 보고, 열면 읽음', () => {
+  const { call, kid } = load();
+  const a = kid('01'), b = kid('02');
+  assert.equal(call({ action: 'noteSend', teacherKey: 'no', url: 'https://a.kr' }).ok, false, '선생님 열쇠가 있어야');
+  assert.equal(call({ action: 'noteSend', teacherKey: 't1', title: 'x', url: 'javascript:alert(1)' }).ok, false, 'http/https 만');
+  const all = call({ action: 'noteSend', teacherKey: 't1', title: '오늘 활동지', url: 'https://example.com/a' });
+  assert.ok(all.ok, all.error); assert.equal(all.notes.length, 1);
+  const one = call({ action: 'noteSend', teacherKey: 't1', title: '2번만', url: 'https://example.com/b', to: ['02', 'nobody'] });
+  assert.deepEqual(one.notes[0].to, ['02'], '없는 아이디는 빼요');
+  const pa = call({ ...a, action: 'presence', sid: 'sa' }), pb = call({ ...b, action: 'presence', sid: 'sb' });
+  assert.deepEqual(pa.notes.map((n) => n.title), ['오늘 활동지'], '01은 반 전체 쪽지만');
+  assert.deepEqual(pb.notes.map((n) => n.title), ['2번만', '오늘 활동지']);
+  assert.equal(call({ ...a, action: 'noteRead', id: one.notes[0].id }).read, false, '내게 안 온 쪽지는 읽음 안 돼요');
+  assert.ok(call({ ...b, action: 'noteRead', id: one.notes[0].id }).read);
+  call({ ...b, action: 'noteRead', id: one.notes[0].id });
+  assert.deepEqual(call({ action: 'noteList', teacherKey: 't1' }).notes[0].reads, ['02'], '두 번 열어도 한 번');
+  for (let i = 0; i < 12; i++) call({ action: 'noteSend', teacherKey: 't1', title: 't' + i, url: 'https://example.com/' + i });
+  assert.equal(call({ action: 'noteList', teacherKey: 't1' }).notes.length, 10, '최근 10개만');
+  const left = call({ action: 'noteList', teacherKey: 't1' }).notes;
+  assert.equal(call({ action: 'noteDelete', teacherKey: 't1', id: left[0].id }).notes.length, 9);
+});
