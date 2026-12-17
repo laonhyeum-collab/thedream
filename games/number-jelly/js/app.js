@@ -141,7 +141,7 @@ function linkUrl(t) {
   const r = g.teams.map((tm, i) => (i === t ? tm.rack.map((n) => -(flavorOf(n) + 1)) : tm.rack));
   const o = { v: 1, id: g.id, t, n: g.teams.map((x) => x.name), r };
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return new URL(`board.html#k=${code}`, location.href).href;
+  return new URL(`board.html?k=${code}`, location.href).href;
 }
 let lt = 0;
 function openLink(t) {

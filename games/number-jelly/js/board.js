@@ -12,9 +12,9 @@ let st;
 try { st = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { st = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 계속 */ } };
 
-// TV의 모둠 QR로 들어오면(#k=…) 이 태블릿을 그 모둠에 연결해요. 새 게임이면 기록판도 새로.
+// TV의 모둠 QR·링크로 들어오면(?k=… 또는 예전 #k=…) 이 태블릿을 그 모둠에 연결해요. 새 게임이면 기록판도 새로.
 function readLink() {
-  const m = location.hash.match(/k=([\w-]+)/);
+  const m = (location.search + location.hash).match(/[?#&]k=([\w-]+)/);
   if (!m) return;
   try {
     const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
@@ -60,3 +60,5 @@ $('#main').onclick = (e) => {
 };
 $('#undo').onclick = () => { const n = st.hist.pop(); if (n == null) return; if (st.marks[n]) delete st.marks[n]; else st.marks[n] = 1; save(); draw(); };
 readLink(); save(); draw();
+// 기록판이 이미 열린 탭에서 다른 모둠 링크를 열어도(주소 # 부분만 바뀜) 그 모둠으로 바꿔요.
+addEventListener('hashchange', () => { readLink(); save(); draw(); });
