@@ -695,26 +695,49 @@ function mapSvg() {
   add('rect', { x: -3.2, y: 20, width: 6.4, height: 18, rx: 1, fill: '#EEE8FB' });
   add('circle', { r: 31, fill: '#F2F7FD', stroke: '#BFD8F2', 'stroke-width': 0.8 });
   add('circle', { r: 13, fill: '#F4F0FF', stroke: '#C9B6F7', 'stroke-width': 0.5 });
+  // 이름표 자리: 동그라미·다른 이름표와 겹치지 않는 자리를 후보(아래·위·바깥·옆·대각선) 중에서 골라요
+  const R0 = (p) => (p.kind === 'spot' ? 2.4 : 3.2);
+  const FS = 2.5, CH = FS * 0.98;                                 // 한글 한 글자 폭(대략)
+  const boxes = PLACES.map((p) => ({ x0: p.x - R0(p), x1: p.x + R0(p), y0: p.z - R0(p), y1: p.z + R0(p) }));
+  boxes.push({ x0: pos.x - 1.6, x1: pos.x + 1.6, y0: pos.z - 1.6, y1: pos.z + 1.6 });   // 내 자리 점
+  const hit = (a) => boxes.some((q) => a.x0 < q.x1 && a.x1 > q.x0 && a.y0 < q.y1 && a.y1 > q.y0);
+  function place(cx, cy, r, text, out) {
+    const w = text.length * CH + 0.6, h = FS + 0.4, gap = 0.7;
+    const cand = [];
+    const o = out || { x: 0, y: 1 };
+    // [가운데 x, 가운데 y]: 바깥 방향 → 아래 → 위 → 오른쪽 → 왼쪽 → 대각선 → 조금 더 멀리
+    for (const k of [1, 1.6]) {
+      cand.push([cx + o.x * (r + gap + w / 2) * k, cy + o.y * (r + gap + h / 2) * k]);
+      for (const a of [0.45, -0.45, 0.9, -0.9]) { const ox = o.x * Math.cos(a) - o.y * Math.sin(a), oy = o.x * Math.sin(a) + o.y * Math.cos(a); cand.push([cx + ox * (r + gap + w / 2) * k, cy + oy * (r + gap + h / 2) * k]); }
+      cand.push([cx, cy + (r + gap + h / 2) * k], [cx, cy - (r + gap + h / 2) * k]);
+      cand.push([cx + (r + gap + w / 2) * k, cy], [cx - (r + gap + w / 2) * k, cy]);
+      for (const sx of [1, -1]) for (const sy of [1, -1]) cand.push([cx + sx * (r * 0.7 + w / 2) * k, cy + sy * (r * 0.7 + h / 2 + gap) * k]);
+    }
+    let best = cand[0];
+    // 이름표가 다른 동그라미에 더 가까우면 헷갈려요: 내 동그라미가 가장 가까운 자리만
+    const mine = (c) => { const d = Math.hypot(c[0] - cx, c[1] - cy); return PLACES.every((q) => (q.x === cx && q.z === cy) || Math.hypot(c[0] - q.x, c[1] - q.z) > d + 0.5); };
+    let firstFree = null;
+    for (const c of cand) { const bx = { x0: c[0] - w / 2, x1: c[0] + w / 2, y0: c[1] - h / 2, y1: c[1] + h / 2 }; if (hit(bx)) continue; if (!firstFree) firstFree = c; if (mine(c)) { best = c; firstFree = null; break; } }
+    if (firstFree) best = firstFree;
+    boxes.push({ x0: best[0] - w / 2, x1: best[0] + w / 2, y0: best[1] - h / 2, y1: best[1] + h / 2 });
+    return best;
+  }
   for (const p of PLACES) {
     const g = add('g', { class: 'wpin', transform: `translate(${p.x.toFixed(1)} ${p.z.toFixed(1)})`, tabindex: '0', role: 'button', 'aria-label': `${p.name}(으)로 가기` });
-    const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', p.kind === 'spot' ? 2.4 : 3.2); c.setAttribute('fill', p.css); g.append(c);
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', R0(p)); c.setAttribute('fill', p.css); g.append(c);
     const t = document.createElementNS(NS, 'text'); t.setAttribute('y', 1.2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', p.kind === 'spot' ? 2.8 : 3.4); t.textContent = p.icon; g.append(t);
-    // 이름: 광장 안 세 곳은 아래, 둘레 건물은 바깥쪽에(옆 건물 이름과 겹치지 않게)
-    const n = document.createElementNS(NS, 'text'); n.setAttribute('font-size', 2.5); n.setAttribute('class', 'wlbl'); n.textContent = p.short;
-    const rr = Math.hypot(p.x, p.z);
-    if (p.kind === 'spot' || rr < 14) { n.setAttribute('y', 4.6); n.setAttribute('text-anchor', 'middle'); }
-    else if (p.kind === 'gifthouse' || p.kind === 'quizgate') { n.setAttribute('y', -3.9); n.setAttribute('text-anchor', 'middle'); }   // 입구 다리 양쪽: 이름은 위(바깥 건물 이름과 겹치지 않게)
-    else {
-      const ux = p.x / rr, uz = p.z / rr;
-      n.setAttribute('x', (ux * 5).toFixed(1)); n.setAttribute('y', (uz * 5 + 0.75).toFixed(1));
-      n.setAttribute('text-anchor', ux > 0.35 ? 'start' : ux < -0.35 ? 'end' : 'middle');
-    }
+    const rr = Math.hypot(p.x, p.z) || 1;
+    const out = rr < 14 ? { x: 0, y: 1 } : { x: p.x / rr, y: p.z / rr };
+    const [lx, ly] = place(p.x, p.z, R0(p), p.short, out);
+    const n = document.createElementNS(NS, 'text'); n.setAttribute('font-size', FS); n.setAttribute('class', 'wlbl'); n.textContent = p.short;
+    n.setAttribute('x', (lx - p.x).toFixed(2)); n.setAttribute('y', (ly - p.z + FS * 0.35).toFixed(2)); n.setAttribute('text-anchor', 'middle');
     g.append(n);
     const go = () => teleport(p.id);
     g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   }
   add('circle', { cx: pos.x.toFixed(1), cy: pos.z.toFixed(1), r: 1.4, fill: '#6C5BD6', stroke: '#fff', 'stroke-width': 0.6 });
-  add('text', { x: pos.x.toFixed(1), y: (pos.z - 2).toFixed(1), 'text-anchor': 'middle', 'font-size': 2.4, class: 'wme' }, '나');
+  const [mx, my] = place(pos.x, pos.z, 1.4, '나', { x: 0, y: -1 });
+  add('text', { x: mx.toFixed(1), y: (my + 0.85).toFixed(1), 'text-anchor': 'middle', 'font-size': 2.4, class: 'wme' }, '나');
   return svg;
 }
 // 꾸미기 창: 겨울 꾸미기(별로 열기) + 색 8가지
