@@ -121,7 +121,7 @@ function rebuild(first) {
   }
   const name = worldName(state.settings);
   $('#lobbyTitle').textContent = name;
-  document.title = `${name} · MY APP META WORLD`;
+  document.title = name === '마곡랜드' ? name : `${name} · 마곡랜드`;
   $('#friendCount').textContent = String(state.items.length);
   $('#noticeDot').hidden = !state.settings.notice;
   $('#sourceInfo').textContent = {
