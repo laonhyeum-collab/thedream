@@ -35,7 +35,7 @@ h2 { margin: 6px 0 4px; font-size: 26px; }
 .pix { display: grid; grid-template-columns: repeat(10, 34px); gap: 2px; background: #e6d7bf; padding: 2px; border-radius: 8px; touch-action: none; user-select: none;
   background-image: linear-gradient(45deg, #f3ece2 25%, transparent 25%, transparent 75%, #f3ece2 75%), linear-gradient(45deg, #f3ece2 25%, transparent 25%, transparent 75%, #f3ece2 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
 .pix div { width: 34px; height: 34px; border-radius: 3px; }
-.pal { display: grid; grid-template-columns: repeat(6, 40px); gap: 6px; margin: 10px 0; }
+.pal { display: grid; grid-template-columns: repeat(8, 40px); gap: 6px; margin: 10px 0; }
 .pal button { width: 40px; height: 40px; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); cursor: pointer; font-size: 18px; }
 .pal button.on { box-shadow: 0 0 0 4px var(--coral); }
 .presets { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -62,8 +62,17 @@ canvas { display: block; image-rendering: pixelated; border-radius: 14px; max-wi
 .over[hidden] { display: none; }
 .over div { background: #fff; border-radius: 24px; padding: 22px 30px; text-align: center; font-size: 22px; }
 .over b { display: block; font-size: 40px; margin-bottom: 8px; }
-.pad { display: flex; gap: 10px; margin-top: 12px; justify-content: center; user-select: none; }
+.pad { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; justify-content: center; user-select: none; }
 .pad button { font-size: 30px; width: 70px; height: 70px; border-radius: 18px; border: 3px solid var(--line); background: #fff; touch-action: none; }
+.pad.two button { width: 56px; height: 56px; font-size: 24px; }
+.pad .pl { align-self: center; font-size: 20px; background: #ffe9a8; border-radius: 10px; padding: 4px 8px; }
+.pad .gap { width: 24px; }
+.qrow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 18px; }
+.qrow .btn { min-height: 48px; min-width: 48px; }
+.qrow input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 6px 10px; border: 3px solid var(--line); border-radius: 12px; color: var(--ink); }
+.ox { min-height: 48px; min-width: 48px; font: inherit; font-size: 18px; border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 4px 10px; cursor: pointer; color: var(--ink); }
+.ox.on { border-color: var(--green); background: #dcf3e3; }
+.over .ox { font-size: 22px; padding: 10px 18px; margin: 4px; }
 .note { background: #fff7d6; border: 3px dashed #f2c94c; border-radius: 16px; padding: 10px 14px; font-size: 16px; margin-top: 14px; line-height: 1.5; }
 </style>
 </head>
@@ -77,7 +86,7 @@ canvas { display: block; image-rendering: pixelated; border-radius: 14px; max-wi
 <script>
 // ─────────── 기본 재료 ───────────
 const COLS = 16, ROWS = 10, TS = 40;
-const PAL = { '.': null, k: '#2b2420', w: '#ffffff', r: '#e53935', o: '#fb8c00', y: '#fdd835', g: '#43a047', l: '#9ccc65', b: '#8d6e63', p: '#f48fb1', s: '#ffcc99', e: '#9e9e9e' };
+const PAL = { '.': null, k: '#2b2420', w: '#ffffff', r: '#e53935', o: '#fb8c00', y: '#fdd835', g: '#43a047', l: '#9ccc65', b: '#8d6e63', p: '#f48fb1', s: '#ffcc99', e: '#9e9e9e', c: '#4fc3f7', n: '#1e63c8', v: '#8e5bd6', m: '#5d4037' };
 const PAL_KEYS = Object.keys(PAL);
 const SP = {
   펭귄: ['...kkkk...', '..kkkkkk..', '.kkwwwwkk.', '.kwkwwkwk.', '.kwwoowwk.', 'kkwwwwwwkk', 'kkwwwwwwkk', '.kwwwwwwk.', '..kwwwwk..', '..oo..oo..'],
@@ -88,33 +97,93 @@ const SP = {
   선물: ['..r....r..', '...r..r...', '...rrrr...', 'ggggrrgggg', 'ggggrrgggg', 'rrrrrrrrrr', 'ggggrrgggg', 'ggggrrgggg', 'ggggrrgggg', 'ggggrrgggg'],
   사과: ['....b.....', '....bl....', '..rrbrrr..', '.rrrrrrrr.', 'rrwrrrrrrr', 'rrwrrrrrrr', 'rrrrrrrrrr', '.rrrrrrrr.', '.rrrrrrrr.', '..rr..rr..'],
   불꽃: ['....o.....', '...oo..o..', '..ooo.oo..', '..oyooo...', '.ooyyooo..', '.oyyyyoo..', 'ooyyyyyoo.', 'ooyywyyoo.', '.oyyyyyo..', '..oooooo..'],
+  눈덩이: ['...eeee...', '..ewwwwe..', '.ewwwwcwe.', 'ewwcwwwwwe', 'ewwwwwwwwe', 'ewwwwwcwwe', 'ewcwwwwwwe', '.ewwwwwwe.', '..ewwwwe..', '...eeee...'],
+  보석: ['..........', '..cccccc..', '.cwccccnc.', 'cwccccccnc', 'nccccccccn', '.nccccccn.', '..nccccn..', '...nccn...', '....nn....', '..........'],
+  토끼: ['..w....w..', '..wp..pw..', '..wp..pw..', '..wwwwww..', '.wwkwwkww.', '.wwwwwwww.', '.wwwppwww.', '..wwwwww..', '.wwwwwwww.', '.ww....ww.'],
+  애벌레: ['..k....k..', '...k..k...', '..llllll..', '.llllllll.', '.lkwllkwl.', '.lkkllkkl.', '.llllllll.', '.llrrrrll.', '..llllll..', '...gggg...'],
 };
 const toArr = (rows) => rows.join('').split('');
 
+// 규칙 카드 재료: 종류마다 알맞은 카드만 보여 줘요
+const W_BASE = ['item', 'enemy', 'flag', 'allItems', 'score50', 'timeUp'];
+const T_BASE = ['score10', 'minus10', 'life', 'win', 'lose', 'start', 'faster', 'respawn'];
 const TYPES = {
-  collect: { em: '🎁', name: '모으기', desc: '적을 피해 다니며 아이템을 모두 모아요', view: 'top', move: 'patrol', time: 60,
+  collect: { em: '🎁', name: '모으기', desc: '적을 피해 다니며 아이템을 모두 모아요', mode: 'free', move: 'patrol', time: 60,
     map: ['################', '#S.....I.....I.#', '#.##.####.##...#', '#.#I...E....#I.#', '#.#.######..#..#', '#...I....#..E..#', '#.####.#.#.###.#', '#I.....#E....I.#', '#..I...#.......#', '################'],
     rules: [['item', 'score10'], ['enemy', 'life'], ['allItems', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '선물'] },
-  dodge: { em: '❄️', name: '피하기', desc: '하늘에서 떨어지는 적을 피해 끝까지 버텨요', view: 'top', move: 'fall', time: 30,
+  dodge: { em: '❄️', name: '피하기', desc: '하늘에서 떨어지는 적을 피해 끝까지 버텨요', mode: 'free', move: 'fall', time: 30,
     map: ['################', '#..E....E....E.#', '#..............#', '#.....E.....E..#', '#..............#', '#....I.....I...#', '#..............#', '#..............#', '#.......S......#', '################'],
     rules: [['enemy', 'life'], ['item', 'score10'], ['item', 'respawn'], ['timeUp', 'win']], sp: ['고양이', '눈사람', '사과'] },
-  maze: { em: '🌀', name: '미로 탈출', desc: '쫓아오는 적을 피해 깃발까지 가요', view: 'top', move: 'follow', time: 90,
+  maze: { em: '🌀', name: '미로 탈출', desc: '쫓아오는 적을 피해 깃발까지 가요', mode: 'free', move: 'follow', time: 90,
     map: ['################', '#S.#.....#....I#', '#..#.###.#.##..#', '#.##.#I..#..#.##', '#....#.###..#..#', '####.#...E..##.#', '#I...###.####..#', '#.##.....#....##', '#..#..#.....#.F#', '################'],
     rules: [['flag', 'win'], ['enemy', 'start'], ['item', 'score10'], ['timeUp', 'lose']], sp: ['펭귄', '눈사람', '별'] },
-  jump: { em: '🏃', name: '점프 달리기', desc: '발판을 뛰어넘으며 깃발까지 달려요', view: 'side', move: 'patrol', time: 90,
+  jump: { em: '🏃', name: '점프 달리기', desc: '발판을 뛰어넘으며 깃발까지 달려요', mode: 'side', move: 'patrol', time: 90,
     map: ['................', '................', '.............F..', '.......I....###.', '....I..###......', '...###.......E..', 'S.........######', '###..E..###.....', '....#####...I...', '################'],
-    rules: [['item', 'score10'], ['enemy', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['고양이', '불꽃', '별'] },
+    rules: [['item', 'score10'], ['enemy', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['고양이', '불꽃', '별'],
+    hint: '점프 게임은 옆에서 본 모습이라 발판(벽)을 밟고 올라가요.', keys: '화살표 또는 W A S D · 점프는 ↑ 또는 스페이스' },
+  shoot: { em: '🎯', name: '눈덩이 맞히기', desc: '스페이스로 눈덩이를 던져 적을 맞혀요', mode: 'shoot', move: 'patrol', time: 60,
+    map: ['################', '#..............#', '#..E.......E...#', '#....##..##....#', '#..............#', '#.E....##....E.#', '#..............#', '#....##..##....#', '#.......S......#', '################'],
+    rules: [['hit', 'score10'], ['hit', 'vanish'], ['allEnemies', 'win'], ['enemy', 'life'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '눈덩이'],
+    names: { hero: '😀 주인공', enemy: '🎯 과녁(적)', item: '⚪ 눈덩이' }, tools: ['#', 'S', 'E', 'F', '.'],
+    when: ['hit', 'allEnemies', 'enemy', 'flag', 'score50', 'timeUp'], then: [...T_BASE.filter((k) => k !== 'respawn'), 'vanish'],
+    hint: '주인공이 마지막으로 움직인 쪽으로 눈덩이가 날아가요.', keys: '화살표로 움직이고 스페이스로 눈덩이 던지기' },
+  quiz: { em: '❓', name: '퀴즈 모험', desc: '❓ 상자에 닿으면 내가 낸 O/X 문제가 나와요', mode: 'quiz', move: 'patrol', time: 90,
+    map: ['################', '#S...#.....Q...#', '#.##.#.###.###.#', '#.#Q.....#...#.#', '#.#.####.#.#.#.#', '#...#..E.#.#Q..#', '###.#.####.###.#', '#I..#....Q...#.#', '#.###.##.###..F#', '################'],
+    rules: [['right', 'score10'], ['wrong', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '별'],
+    tools: ['#', 'S', 'Q', 'E', 'I', 'F', '.'], when: ['right', 'wrong', ...W_BASE],
+    quiz: [{ q: '눈은 하늘에서 내리는 얼음 알갱이예요', a: 'O' }, { q: '펭귄은 하늘을 날 수 있어요', a: 'X' }, { q: '겨울에는 여름보다 낮이 길어요', a: 'X' }],
+    hint: '❓ 상자를 여러 개 놓아 보세요. 문제는 ④ 규칙 카드에서 써요.', keys: '화살표 또는 W A S D · 퀴즈는 O / X 키로도 답해요' },
+  push: { em: '📦', name: '상자 밀기 퍼즐', desc: '상자를 밀어서 ⭕ 목표 칸에 모두 넣어요', mode: 'push', move: 'still', time: 90,
+    map: ['################', '#..............#', '#..G........G..#', '#......##......#', '#....B....B....#', '#.......S......#', '#.......B......#', '#.......G......#', '#I............I#', '################'],
+    rules: [['boxIn', 'score10'], ['allBoxes', 'win'], ['item', 'score10'], ['timeUp', 'lose']], sp: ['고양이', '몬스터', '사과'],
+    tools: ['#', 'S', 'B', 'G', 'E', 'I', '.'], when: ['boxIn', 'allBoxes', 'item', 'enemy', 'score50', 'timeUp'],
+    hint: '주인공은 한 칸씩 움직여요. 상자는 밀 수만 있고 당길 수는 없어요.', keys: '화살표 또는 W A S D · 막히면 🔄 처음부터' },
+  brick: { em: '🧱', name: '벽돌 깨기', desc: '받침대로 공을 튕겨 벽돌을 모두 깨요', mode: 'brick', move: 'patrol', time: 90,
+    map: ['################', '#..RRRRRRRRRR..#', '#..RRRIRRIRRR..#', '#....RRRRRR....#', '#..............#', '#..............#', '#..............#', '#..............#', '#.......S......#', '#..............#'],
+    rules: [['brick', 'score10'], ['miss', 'life'], ['allBricks', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '별'],
+    names: { hero: '😀 받침대 주인공', enemy: '👾 적', item: '⭐ 보너스' }, tools: ['R', '#', 'S', 'I', 'E', '.'], toolNames: { S: '받침대 자리', '#': '⬛ 단단한 벽' },
+    when: ['brick', 'allBricks', 'miss', 'item', 'enemy', 'score50', 'timeUp'],
+    hint: '맨 아래 줄이 뚫려 있어야 공을 놓칠 수 있어요. 받침대는 출발 칸 줄에서 옆으로만 움직여요.', keys: '◀ ▶ 로 받침대 움직이기 · 스페이스(↑)로 공 쏘기' },
+  snake: { em: '🐛', name: '꼬리 길게', desc: '먹이를 먹을수록 꼬리가 길어져요. 내 꼬리를 조심!', mode: 'snake', move: 'still', time: 90,
+    map: ['################', '#..............#', '#..I.......I...#', '#..............#', '#.....####.....#', '#..S...........#', '#..........I...#', '#..I...........#', '#..............#', '################'],
+    rules: [['item', 'score10'], ['item', 'grow'], ['item', 'respawn'], ['tail', 'lose'], ['wall', 'lose'], ['score50', 'win']], sp: ['애벌레', '몬스터', '사과'],
+    names: { hero: '🐛 머리', enemy: '👾 적', item: '🍎 먹이' }, tools: ['#', 'S', 'I', 'E', '.'],
+    when: ['item', 'tail', 'wall', 'enemy', 'score50', 'timeUp'], then: [...T_BASE, 'grow'],
+    hint: '방향키를 누르면 출발하고, 멈추지 않고 계속 앞으로 가요.', keys: '화살표 또는 W A S D · 누르면 출발해요' },
+  dark: { em: '🔦', name: '어둠 속 보물찾기', desc: '손전등 불빛 둘레만 보여요. 어둠 속 보물을 찾아요', mode: 'dark', bg: 'night', move: 'patrol', time: 90,
+    map: ['################', '#S....#....I...#', '#.###.#.##.###.#', '#.#I..#..#...#.#', '#.#.####.###.#.#', '#...E....I#..E.#', '###.###.#.#.##.#', '#I..#...#...#I.#', '#..##.E.#.#....#', '################'],
+    rules: [['item', 'score10'], ['item', 'light'], ['enemy', 'life'], ['allItems', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '보석'],
+    names: { hero: '😀 주인공', enemy: '👾 적', item: '💎 보물' }, then: [...T_BASE, 'light'],
+    hint: '맵을 만들 때는 다 보이지만, 해 볼 때는 불빛 둘레만 보여요.' },
+  ice: { em: '🧊', name: '얼음 미끄럼', desc: '한 번 움직이면 벽에 닿을 때까지 쭉 미끄러져요', mode: 'ice', bg: 'ice', move: 'still', time: 90,
+    map: ['################', '#S.....#.......#', '#......N...#...#', '#.#..........#.#', '#....#.....N...#', '#.N.......#....#', '#.......#......#', '#..#.....N...#.#', '#.....#......F.#', '################'],
+    rules: [['flag', 'win'], ['item', 'score10'], ['enemy', 'start'], ['timeUp', 'lose']], sp: ['펭귄', '눈사람', '보석'],
+    tools: ['#', 'S', 'N', 'I', 'E', 'F', '.'],
+    hint: '⛄ 멈춤 눈 칸에 들어가면 미끄러지다 멈춰요. 깃발은 지나가기만 해도 돼요.', keys: '화살표 또는 W A S D · 벽까지 쭉 미끄러져요' },
+  tag: { em: '👥', name: '2인 술래잡기', desc: '두 명이 키보드 하나로! 방향키와 WASD로 쫓고 도망가요', mode: 'tag', move: 'still', time: 60,
+    map: ['################', '#S.............#', '#..##......##..#', '#..#........#..#', '#......##......#', '#......##......#', '#..#........#..#', '#..##......##..#', '#.............P#', '################'],
+    rules: [['caught', 'itWin'], ['timeUp', 'runnerWin']], sp: ['고양이', '몬스터', '별'],
+    names: { hero: '🏃 1P (방향키)', enemy: '👹 2P (W A S D)' }, tools: ['#', 'S', 'P', '.'], toolNames: { S: '1P 출발', P: '2P 출발' },
+    when: ['caught', 'timeUp'], then: ['swap', 'itWin', 'runnerWin', 'start'],
+    hint: '처음 술래는 2P예요. 1P는 방향키, 2P는 W A S D로 움직여요.', keys: '1P: 화살표 · 2P: W A S D' },
 };
-const WHEN = { item: '⭐ 아이템에 닿으면', enemy: '👾 적에 닿으면', flag: '🚩 깃발에 닿으면', allItems: '아이템을 다 모으면', score50: '점수가 50점이 되면', timeUp: '⏰ 시간이 다 되면' };
-const THEN = { score10: '점수 +10', minus10: '점수 -10', life: '목숨 -1 ❤️', win: '🎉 이겼다!', lose: '😢 졌다', start: '처음 자리로', faster: '적이 빨라져요', respawn: '아이템이 다른 곳에 다시 나와요' };
+const WHEN = { item: '⭐ 아이템에 닿으면', enemy: '👾 적에 닿으면', flag: '🚩 깃발에 닿으면', allItems: '아이템을 다 모으면', score50: '점수가 50점이 되면', timeUp: '⏰ 시간이 다 되면',
+  hit: '🎯 눈덩이가 적에 맞으면', allEnemies: '적을 모두 맞히면', right: '⭕ 퀴즈를 맞히면', wrong: '❌ 퀴즈를 틀리면', boxIn: '📦 상자가 목표 칸에 들어가면', allBoxes: '상자를 모두 넣으면',
+  brick: '🧱 벽돌을 깨면', allBricks: '벽돌을 모두 깨면', miss: '공을 놓치면', tail: '🐛 내 꼬리에 닿으면', wall: '🧱 벽에 부딪히면', caught: '👹 술래에게 잡히면' };
+const THEN = { score10: '점수 +10', minus10: '점수 -10', life: '목숨 -1 ❤️', win: '🎉 이겼다!', lose: '😢 졌다', start: '처음 자리로', faster: '적이 빨라져요', respawn: '아이템이 다른 곳에 다시 나와요',
+  vanish: '맞은 적이 사라져요', grow: '꼬리가 길어져요', light: '불빛이 커져요', swap: '술래가 바뀌어요', itWin: '👹 술래가 이겨요', runnerWin: '🏃 도망간 사람이 이겨요' };
+const TOOLN = { '#': '🧱 벽', S: '주인공 출발', E: '적', I: '아이템', F: '🚩 깃발', Q: '❓ 퀴즈 상자', B: '📦 상자', G: '⭕ 목표 칸', R: '🧱 벽돌', N: '⛄ 멈춤 눈', P: '2P 출발', '.': '🧽 지우개' };
 const BGS = {
   snow: { name: '❄️ 하얀 눈밭', bg: '#f6f1ea', wall: '#b9a48f', wall2: '#a08b77', snow: true },
   night: { name: '🌙 눈 오는 밤', bg: '#3a2e2a', wall: '#6d5a4c', wall2: '#5a4a3e', snow: true },
+  ice: { name: '🧊 얼음 호수', bg: '#e3f4fb', wall: '#7fb3d0', wall2: '#5f97b8', snow: true },
   forest: { name: '🌳 숲', bg: '#e3f1d4', wall: '#5b8c3a', wall2: '#4a7530', snow: false },
   desert: { name: '🏜️ 사막', bg: '#ffe7c2', wall: '#c98a4b', wall2: '#b0763f', snow: false },
   candy: { name: '🍬 사탕 나라', bg: '#ffe6ee', wall: '#f48fb1', wall2: '#e57399', snow: false },
 };
 const MOVES = { still: '가만히', patrol: '왔다 갔다', follow: '나를 쫓아와요', fall: '위에서 떨어져요' };
+const T = () => TYPES[G.type];
+const namesOf = () => T().names || { hero: '😀 주인공', enemy: '👾 적', item: '⭐ 아이템' };
 
 // ─────────── 내 게임 (이 기기에 저장) ───────────
 const KEY = 'game-workshop-sample';
@@ -122,10 +191,11 @@ let G = null;
 function fresh(type) {
   const t = TYPES[type];
   return { type, sp: { hero: toArr(SP[t.sp[0]]), enemy: toArr(SP[t.sp[1]]), item: toArr(SP[t.sp[2]]) }, map: t.map.join('').split(''),
-    rules: t.rules.map(([w, a]) => ({ w, a })), bg: 'snow', move: t.move, speed: 2, time: t.time, lives: 3, title: '나의 ' + t.name + ' 게임' };
+    rules: t.rules.map(([w, a]) => ({ w, a })), bg: t.bg || 'snow', move: t.move, speed: 2, time: t.time, lives: 3, title: '나의 ' + t.name + ' 게임',
+    quiz: (t.quiz || []).map((q) => ({ ...q })) };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} }
-try { G = JSON.parse(localStorage.getItem(KEY)); } catch {}
+try { G = JSON.parse(localStorage.getItem(KEY)); if (G && !TYPES[G.type]) G = null; } catch {}
 
 // ─────────── 그림 그리기 도우미 ───────────
 function drawSprite(ctx, arr, x, y, size) {
@@ -133,14 +203,23 @@ function drawSprite(ctx, arr, x, y, size) {
   for (let i = 0; i < 100; i++) { const c = PAL[arr[i]]; if (!c) continue; ctx.fillStyle = c; ctx.fillRect(Math.floor(x + (i % 10) * p), Math.floor(y + Math.floor(i / 10) * p), Math.ceil(p), Math.ceil(p)); }
 }
 function spriteCanvas(arr, size = 40) { const c = document.createElement('canvas'); c.width = c.height = size; drawSprite(c.getContext('2d'), arr, 0, 0, size); return c; }
-function drawTile(ctx, ch, x, y) {
-  const B = BGS[G.bg];
+function domColor(arr) { const n = {}; for (const c of arr) if (PAL[c] && c !== 'k' && c !== 'w' && c !== 'e') n[c] = (n[c] || 0) + 1; const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; return k ? PAL[k] : '#ff7a59'; }
+function drawTile(ctx, ch, x, y, on) {
+  const B = BGS[G.bg] || BGS.snow;
   if (ch === '#') { ctx.fillStyle = B.wall; ctx.fillRect(x, y, TS, TS); ctx.fillStyle = B.wall2; ctx.fillRect(x, y + TS / 2 - 2, TS, 3); ctx.fillRect(x + TS / 2 - 1, y, 3, TS / 2); ctx.fillRect(x + 8, y + TS / 2, 3, TS / 2);
     if (B.snow) { ctx.fillStyle = '#fff'; ctx.fillRect(x, y, TS, 6); } }
   else if (ch === 'F') { ctx.font = '32px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚩', x + TS / 2, y + TS / 2 + 2); }
+  else if (ch === 'R') { ctx.fillStyle = '#d9534f'; ctx.fillRect(x + 1, y + 3, TS - 2, TS - 6); ctx.fillStyle = '#b63c38'; ctx.fillRect(x + 1, y + TS / 2 - 1, TS - 2, 2); ctx.fillRect(x + TS / 2 - 1, y + 3, 2, TS / 2 - 4); ctx.fillRect(x + 9, y + TS / 2 + 1, 2, TS / 2 - 4);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + 3, y + 5, TS - 6, 3); }
+  else if (ch === 'B') { ctx.fillStyle = on ? '#f2b705' : '#c68a4e'; ctx.fillRect(x + 3, y + 3, TS - 6, TS - 6); ctx.strokeStyle = on ? '#a87900' : '#8a5a2b'; ctx.lineWidth = 3;
+    ctx.strokeRect(x + 4.5, y + 4.5, TS - 9, TS - 9); ctx.beginPath(); ctx.moveTo(x + 7, y + 7); ctx.lineTo(x + TS - 7, y + TS - 7); ctx.moveTo(x + TS - 7, y + 7); ctx.lineTo(x + 7, y + TS - 7); ctx.stroke(); ctx.lineWidth = 1; }
+  else if (ch === 'G') { ctx.strokeStyle = '#ff7a59'; ctx.lineWidth = 4; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(x + TS / 2, y + TS / 2, 13, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; }
+  else if (ch === 'N') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x + TS / 2, y + TS / 2 + 5, 17, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#c9dbe6'; ctx.beginPath(); ctx.ellipse(x + TS / 2 + 4, y + TS / 2 + 10, 11, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+  else if (ch === 'Q') { ctx.fillStyle = '#ffd54f'; ctx.fillRect(x + 4, y + 4, TS - 8, TS - 8); ctx.strokeStyle = '#e0a800'; ctx.lineWidth = 3; ctx.strokeRect(x + 5.5, y + 5.5, TS - 11, TS - 11); ctx.lineWidth = 1;
+    ctx.fillStyle = '#7a4a00'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', x + TS / 2, y + TS / 2 + 1); }
 }
 function drawBg(ctx, t) {
-  const B = BGS[G.bg]; ctx.fillStyle = B.bg; ctx.fillRect(0, 0, COLS * TS, ROWS * TS);
+  const B = BGS[G.bg] || BGS.snow; ctx.fillStyle = B.bg; ctx.fillRect(0, 0, COLS * TS, ROWS * TS);
   if (B.snow) { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = (i * 97 + t * 0.3 * (1 + i % 3)) % (COLS * TS), sy = (i * 53 + t * (0.6 + (i % 4) * 0.2)) % (ROWS * TS); ctx.fillRect(sx, sy, 3, 3); } }
 }
 
@@ -153,14 +232,14 @@ function go(s) { if (s !== 'type' && !G) s = 'type'; stopGame(); step = s; rende
 function render() {
   $('#steps').innerHTML = STEPS.map(([k, n]) => `<button class="${k === step ? 'on' : ''} ${k === 'play' ? 'play' : ''}" data-s="${k}">${n}</button>`).join('');
   $('#steps').onclick = (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
+  $('#main').onclick = null;
   ({ type: viewType, draw: viewDraw, map: viewMap, rules: viewRules, deco: viewDeco, play: viewPlay })[step]();
 }
 
 // ① 종류
 function viewType() {
   $('#main').innerHTML = `<h2>① 어떤 게임을 만들까요?</h2><p class="sub">카드를 하나 골라요. 고르면 기본 맵·그림·규칙이 들어가요. 나중에 다 바꿀 수 있어요!</p>
-  <div class="cards">${Object.entries(TYPES).map(([k, t]) => `<button class="tcard ${G && G.type === k ? 'on' : ''}" data-t="${k}"><span class="em">${t.em}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
-  <div class="note">💡 정식 버전에는 🎯 맞히기, ❓ 퀴즈 모험 카드도 들어가요.</div>`;
+  <div class="cards">${Object.entries(TYPES).map(([k, t]) => `<button class="tcard ${G && G.type === k ? 'on' : ''}" data-t="${k}"><span class="em">${t.em}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>`;
   $('#main').onclick = (e) => { const b = e.target.closest('.tcard'); if (!b) return;
     if (G && G.type !== b.dataset.t && !confirm('게임 종류를 바꾸면 지금 만든 그림·맵·규칙이 새로 시작돼요. 바꿀까요?')) return;
     if (!G || G.type !== b.dataset.t) { G = fresh(b.dataset.t); save(); } go('draw'); };
@@ -169,7 +248,8 @@ function viewType() {
 // ② 그리기
 let who = 'hero', color = 'k';
 function viewDraw() {
-  const names = { hero: '😀 주인공', enemy: '👾 적', item: '⭐ 아이템' };
+  const names = namesOf();
+  if (!names[who]) who = 'hero';
   $('#main').innerHTML = `<h2>② 내 캐릭터 그리기</h2><p class="sub">칸을 누르거나 끌어서 색칠해요. 예시를 불러와서 고쳐도 돼요.</p>
   <div class="row"><div class="panel"><div class="tabs">${Object.entries(names).map(([k, n]) => `<button data-w="${k}" class="${k === who ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="pix" id="pix"></div>
@@ -181,7 +261,7 @@ function viewDraw() {
   document.querySelectorAll('[data-cv]').forEach((s) => s.append(spriteCanvas(toArr(SP[s.dataset.cv]), 44)));
   const pix = $('#pix');
   const paintGrid = () => { pix.innerHTML = G.sp[who].map((c, i) => `<div data-i="${i}" style="background:${PAL[c] || 'transparent'}"></div>`).join('');
-    $('#mine').innerHTML = ''; for (const k of ['hero', 'enemy', 'item']) { const d = document.createElement('div'); d.style.textAlign = 'center'; d.append(spriteCanvas(G.sp[k], 60)); d.append(Object.assign(document.createElement('div'), { textContent: names[k] })); $('#mine').append(d); } };
+    $('#mine').innerHTML = ''; for (const k of Object.keys(names)) { const d = document.createElement('div'); d.style.textAlign = 'center'; d.append(spriteCanvas(G.sp[k], 60)); d.append(Object.assign(document.createElement('div'), { textContent: names[k] })); $('#mine').append(d); } };
   paintGrid();
   let down = false;
   const paint = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (!el || el.parentElement !== pix) return; const i = +el.dataset.i; if (G.sp[who][i] === color) return; G.sp[who][i] = color; el.style.background = PAL[color] || 'transparent'; save(); };
@@ -197,58 +277,81 @@ function viewDraw() {
 
 // ③ 맵
 let tool = '#';
+function drawMapCell(ctx, ch, x, y) {
+  drawTile(ctx, ch, x, y);
+  if (ch === 'S') drawSprite(ctx, G.sp.hero, x + 2, y + 2, TS - 4);
+  if (ch === 'E') drawSprite(ctx, G.sp.enemy, x + 2, y + 2, TS - 4);
+  if (ch === 'P') { drawSprite(ctx, G.sp.enemy, x + 2, y + 2, TS - 4); ctx.fillStyle = '#3b2a20'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('2P', x + TS - 1, y + TS); }
+  if (ch === 'I') drawSprite(ctx, G.sp.item, x + 6, y + 6, TS - 12);
+}
 function viewMap() {
-  const TOOLS = [['#', '🧱 벽'], ['S', '주인공 출발'], ['E', '적'], ['I', '아이템'], ['F', '🚩 깃발'], ['.', '🧽 지우개']];
-  $('#main').innerHTML = `<h2>③ 맵 만들기</h2><p class="sub">아래에서 고르고 맵 칸을 누르거나 끌어서 놓아요. ${TYPES[G.type].view === 'side' ? '점프 게임은 옆에서 본 모습이라 발판(벽)을 밟고 올라가요.' : '위에서 내려다본 맵이에요.'}</p>
-  <div class="tiles" id="tools">${TOOLS.map(([k, n]) => `<button data-k="${k}" class="${k === tool ? 'on' : ''}"><span data-tl="${k}"></span>${n}</button>`).join('')}</div>
+  const t = T(), list = t.tools || ['#', 'S', 'E', 'I', 'F', '.'];
+  if (!list.includes(tool)) tool = list[0];
+  const tn = (k) => (t.toolNames && t.toolNames[k]) || TOOLN[k];
+  $('#main').innerHTML = `<h2>③ 맵 만들기</h2><p class="sub">아래에서 고르고 맵 칸을 누르거나 끌어서 놓아요. ${t.hint || '위에서 내려다본 맵이에요.'}</p>
+  <div class="tiles" id="tools">${list.map((k) => `<button data-k="${k}" class="${k === tool ? 'on' : ''}"><span data-tl="${k}"></span>${tn(k)}</button>`).join('')}</div>
   <div class="panel" style="display:inline-block"><canvas id="mc" width="${COLS * TS}" height="${ROWS * TS}" style="touch-action:none;cursor:crosshair"></canvas></div>
   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="reset">↩️ 기본 맵으로</button><button class="btn" id="empty">🗑️ 테두리만 남기기</button><button class="btn go" id="next">다음: 규칙 카드 ▶</button></div>`;
   document.querySelectorAll('[data-tl]').forEach((s) => { const k = s.dataset.tl;
-    if (k === 'S') s.append(spriteCanvas(G.sp.hero, 28)); else if (k === 'E') s.append(spriteCanvas(G.sp.enemy, 28)); else if (k === 'I') s.append(spriteCanvas(G.sp.item, 28)); });
+    if (k === 'S') s.append(spriteCanvas(G.sp.hero, 28)); else if (k === 'E' || k === 'P') s.append(spriteCanvas(G.sp.enemy, 28)); else if (k === 'I') s.append(spriteCanvas(G.sp.item, 28)); });
   const cv = $('#mc'), ctx = cv.getContext('2d');
   const draw = () => { drawBg(ctx, 0); ctx.strokeStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i <= COLS; i++) { ctx.beginPath(); ctx.moveTo(i * TS, 0); ctx.lineTo(i * TS, ROWS * TS); ctx.stroke(); } for (let j = 0; j <= ROWS; j++) { ctx.beginPath(); ctx.moveTo(0, j * TS); ctx.lineTo(COLS * TS, j * TS); ctx.stroke(); }
-    G.map.forEach((ch, i) => { const x = (i % COLS) * TS, y = Math.floor(i / COLS) * TS; drawTile(ctx, ch, x, y);
-      if (ch === 'S') drawSprite(ctx, G.sp.hero, x + 2, y + 2, TS - 4); if (ch === 'E') drawSprite(ctx, G.sp.enemy, x + 2, y + 2, TS - 4); if (ch === 'I') drawSprite(ctx, G.sp.item, x + 6, y + 6, TS - 12); }); };
+    G.map.forEach((ch, i) => drawMapCell(ctx, ch, (i % COLS) * TS, Math.floor(i / COLS) * TS)); };
   draw();
   let down = false;
   const put = (e) => { const r = cv.getBoundingClientRect(); const cx = Math.floor((e.clientX - r.left) / r.width * COLS), cy = Math.floor((e.clientY - r.top) / r.height * ROWS);
     if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS) return; const i = cy * COLS + cx;
-    if (tool === 'S') G.map = G.map.map((c) => (c === 'S' ? '.' : c));
+    if (tool === 'S' || tool === 'P') G.map = G.map.map((c) => (c === tool ? '.' : c));
     G.map[i] = tool; save(); draw(); };
   cv.onpointerdown = (e) => { down = true; cv.setPointerCapture(e.pointerId); put(e); };
-  cv.onpointermove = (e) => { if (down && tool !== 'S') put(e); };
+  cv.onpointermove = (e) => { if (down && tool !== 'S' && tool !== 'P') put(e); };
   cv.onpointerup = cv.onpointercancel = () => { down = false; };
   $('#tools').onclick = (e) => { const b = e.target.closest('button'); if (b) { tool = b.dataset.k; document.querySelectorAll('#tools button').forEach((x) => x.classList.toggle('on', x === b)); } };
-  $('#reset').onclick = () => { G.map = TYPES[G.type].map.join('').split(''); save(); draw(); };
-  $('#empty').onclick = () => { G.map = G.map.map((c, i) => { const x = i % COLS, y = Math.floor(i / COLS); return x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? '#' : (c === 'S' ? 'S' : '.'); }); save(); draw(); };
+  $('#reset').onclick = () => { G.map = t.map.join('').split(''); save(); draw(); };
+  $('#empty').onclick = () => { const open = t.mode === 'brick'; G.map = G.map.map((c, i) => { const x = i % COLS, y = Math.floor(i / COLS);
+    if (c === 'S' || c === 'P') return c; return x === 0 || y === 0 || x === COLS - 1 || (y === ROWS - 1 && !open) ? '#' : '.'; }); save(); draw(); };
   $('#next').onclick = () => go('rules');
 }
 
 // ④ 규칙 카드
 function viewRules() {
-  const sel = (obj, v, cls) => `<select class="${cls}">${Object.entries(obj).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  const t = T(), wl = t.when || W_BASE, tl = t.then || T_BASE;
+  const sel = (obj, keys, v, cls) => { const ks = keys.includes(v) ? keys : [...keys, v]; return `<select class="${cls}">${ks.map((k) => `<option value="${k}" ${k === v ? 'selected' : ''}>${obj[k] || k}</option>`).join('')}</select>`; };
+  const isQuiz = t.mode === 'quiz';
+  if (isQuiz && !Array.isArray(G.quiz)) G.quiz = [];
   $('#main').innerHTML = `<h2>④ 규칙 카드</h2><p class="sub">「만약 ~하면 → ~해요」 카드로 게임 규칙을 정해요. 이게 바로 코딩이에요! (이벤트 · 조건 · 점수 변수)</p>
-  <div id="rl">${G.rules.map((r, i) => `<div class="rule" data-i="${i}"><span class="if">만약</span>${sel(WHEN, r.w, 'w')}<span>→</span><span class="then">그러면</span>${sel(THEN, r.a, 'a')}<button class="btn x" data-del="${i}">✕</button></div>`).join('')}</div>
+  <div id="rl">${G.rules.map((r, i) => `<div class="rule" data-i="${i}"><span class="if">만약</span>${sel(WHEN, wl, r.w, 'w')}<span>→</span><span class="then">그러면</span>${sel(THEN, tl, r.a, 'a')}<button class="btn x" data-del="${i}">✕</button></div>`).join('')}</div>
   <button class="btn coral" id="add">➕ 규칙 카드 더하기</button>
-  <div class="note">💡 같은 「만약」 카드를 여러 장 붙이면 한꺼번에 일어나요. 예) 아이템에 닿으면 → 점수 +10, 아이템이 다른 곳에 다시 나와요<br>💡 목숨이 0이 되면 저절로 졌어요. 시간 규칙이 없으면 시간이 끝날 때 점수만 보여 줘요.</div>
+  ${isQuiz ? `<div class="panel" style="margin-top:16px"><b style="font-size:20px">❓ 내가 내는 O/X 퀴즈</b><p class="sub" style="margin:4px 0 10px">❓ 상자에 닿으면 이 문제가 차례로 나와요. 문제를 쓰고 정답을 골라요. (10개까지)</p>
+    <div id="ql">${G.quiz.map((q, i) => `<div class="qrow" data-i="${i}"><span>${i + 1}.</span><input class="qq" aria-label="${i + 1}번 문제" spellcheck="false" autocomplete="off" maxlength="40" value="${esc(q.q)}" placeholder="예) 눈사람은 눈으로 만들어요"><button class="ox ${q.a === 'O' ? 'on' : ''}" data-a="O" aria-label="정답은 O">⭕</button><button class="ox ${q.a === 'X' ? 'on' : ''}" data-a="X" aria-label="정답은 X">❌</button><button class="btn" data-qdel="${i}" aria-label="${i + 1}번 문제 지우기">✕</button></div>`).join('')}</div>
+    ${G.quiz.length < 10 ? '<button class="btn" id="qadd">➕ 문제 더하기</button>' : ''}</div>` : ''}
+  <div class="note">💡 같은 「만약」 카드를 여러 장 붙이면 한꺼번에 일어나요. 예) 아이템에 닿으면 → 점수 +10, 아이템이 다른 곳에 다시 나와요<br>${t.mode === 'tag' ? '💡 「술래가 바뀌어요」 카드를 쓰면 잡힌 사람이 새 술래가 돼요.' : '💡 목숨이 0이 되면 저절로 졌어요.'} 시간 규칙이 없으면 시간이 끝날 때 점수만 보여 줘요.</div>
   <button class="btn go" style="margin-top:14px" id="next">다음: 꾸미기 ▶</button>`;
   $('#rl').onchange = (e) => { const d = e.target.closest('.rule'); const r = G.rules[+d.dataset.i]; if (e.target.classList.contains('w')) r.w = e.target.value; else r.a = e.target.value; save(); };
   $('#rl').onclick = (e) => { const b = e.target.closest('[data-del]'); if (b) { G.rules.splice(+b.dataset.del, 1); save(); viewRules(); } };
-  $('#add').onclick = () => { G.rules.push({ w: 'item', a: 'score10' }); save(); viewRules(); };
+  $('#add').onclick = () => { G.rules.push({ w: wl[0], a: tl[0] }); save(); viewRules(); };
+  if (isQuiz) {
+    $('#ql').oninput = (e) => { const d = e.target.closest('.qrow'); if (d && e.target.classList.contains('qq')) { G.quiz[+d.dataset.i].q = e.target.value; save(); } };
+    $('#ql').onclick = (e) => { const d = e.target.closest('.qrow'); if (!d) return; const i = +d.dataset.i;
+      const ox = e.target.closest('[data-a]'); if (ox) { G.quiz[i].a = ox.dataset.a; save(); viewRules(); }
+      if (e.target.closest('[data-qdel]')) { if (G.quiz[i].q.trim() && !confirm((i + 1) + '번 문제를 지울까요?')) return; G.quiz.splice(i, 1); save(); viewRules(); } };
+    if ($('#qadd')) $('#qadd').onclick = () => { G.quiz.push({ q: '', a: 'O' }); save(); viewRules(); const ins = document.querySelectorAll('.qq'); if (ins.length) ins[ins.length - 1].focus(); };
+  }
   $('#next').onclick = () => go('deco');
 }
 
 // ⑤ 꾸미기
 function viewDeco() {
+  const tag = T().mode === 'tag';
   const chips = (key, obj) => `<div class="chips" data-key="${key}">${Object.entries(obj).map(([k, n]) => `<button data-v="${k}" class="${String(G[key]) === String(k) ? 'on' : ''}">${typeof n === 'string' ? n : n.name}</button>`).join('')}</div>`;
-  $('#main').innerHTML = `<h2>⑤ 꾸미기</h2><p class="sub">배경, 적이 움직이는 방법, 빠르기, 시간, 목숨을 정해요.</p>
+  $('#main').innerHTML = `<h2>⑤ 꾸미기</h2><p class="sub">배경, ${tag ? '' : '적이 움직이는 방법, '}빠르기, 시간${tag ? '' : ', 목숨'}을 정해요.</p>
   <div class="panel" style="margin-bottom:14px"><b style="font-size:19px">게임 이름</b><br><input id="title" maxlength="20" value="${esc(G.title)}" style="font:inherit;font-size:20px;padding:6px 10px;border:3px solid var(--line);border-radius:12px;margin-top:6px;width:min(420px,100%)"></div>
   <div class="opts">
     <div class="panel"><b>배경</b>${chips('bg', BGS)}</div>
-    <div class="panel"><b>적은 어떻게 움직여요?</b>${chips('move', MOVES)}</div>
+    ${tag ? '' : `<div class="panel"><b>적은 어떻게 움직여요?</b>${chips('move', MOVES)}</div>`}
     <div class="panel"><b>빠르기</b>${chips('speed', { 1: '🐢 느리게', 2: '🐇 보통', 3: '🚀 빠르게' })}</div>
     <div class="panel"><b>시간</b>${chips('time', { 30: '30초', 60: '60초', 90: '90초' })}</div>
-    <div class="panel"><b>목숨</b>${chips('lives', { 1: '❤️', 3: '❤️❤️❤️', 5: '❤️×5' })}</div>
+    ${tag ? '' : `<div class="panel"><b>목숨</b>${chips('lives', { 1: '❤️', 3: '❤️❤️❤️', 5: '❤️×5' })}</div>`}
   </div>
   <button class="btn go" style="margin-top:16px" id="next">▶ 내 게임 해 보기</button>`;
   $('#main').onclick = (e) => { const b = e.target.closest('.chips button'); if (b) { const key = b.parentElement.dataset.key; G[key] = ['speed', 'time', 'lives'].includes(key) ? +b.dataset.v : b.dataset.v; save(); viewDeco(); } };
@@ -257,25 +360,39 @@ function viewDeco() {
 }
 
 // ─────────── ▶ 해 보기 (게임 엔진) ───────────
-let raf = 0, keys = {}, S = null, audio = null;
+let raf = 0, keys = {}, S = null, audio = null, darkCv = null;
 function beep(f, d = 0.08, type = 'square', v = 0.05) { try { audio = audio || new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(audio.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + d); o.stop(audio.currentTime + d); } catch {} }
 function stopGame() { cancelAnimationFrame(raf); raf = 0; S = null; }
 const wallAt = (cx, cy) => cx < 0 || cx >= COLS || cy >= ROWS || (cy >= 0 && G.map[cy * COLS + cx] === '#');
+const gridWall = (cx, cy) => cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS || G.map[cy * COLS + cx] === '#';
 function hitsWall(x, y, w, h) { for (let cy = Math.floor(y / TS); cy <= Math.floor((y + h - 1) / TS); cy++) for (let cx = Math.floor(x / TS); cx <= Math.floor((x + w - 1) / TS); cx++) if (wallAt(cx, cy)) return true; return false; }
 const over = (a, b, pad = 6) => a.x + pad < b.x + b.w - pad && a.x + a.w - pad > b.x + pad && a.y + pad < b.y + b.h - pad && a.y + a.h - pad > b.y + pad;
 function emptyCells() { const out = []; G.map.forEach((c, i) => { if (c !== '#') out.push(i); }); return out; }
+const isGrid = (m) => m === 'push' || m === 'snake' || m === 'ice';
+const cellXY = (i, size) => ({ x: (i % COLS) * TS + (TS - size) / 2, y: Math.floor(i / COLS) * TS + (TS - size) / 2, w: size, h: size });
 
 function newRun() {
-  const sf = [0, 0.75, 1, 1.35][G.speed];
+  const m = T().mode || 'free', sf = [0, 0.75, 1, 1.35][G.speed] || 1;
   let si = G.map.indexOf('S'); if (si < 0) si = emptyCells()[0] || 0;
-  const P = (i, size) => ({ x: (i % COLS) * TS + (TS - size) / 2, y: Math.floor(i / COLS) * TS + (TS - size) / 2, w: size, h: size });
-  const s = { sf, hero: { ...P(si, 30), vx: 0, vy: 0, ground: false }, start: P(si, 30), enemies: [], items: [], flags: [], score: 0, lives: G.lives, time: G.time, t: 0, inv: 0, fcool: 0, done: null, fired: {}, efac: 1, hadItems: false };
+  const s = { m, sf, si, hero: { ...cellXY(si, 30), vx: 0, vy: 0, ground: false, cx: si % COLS, cy: Math.floor(si / COLS) }, start: cellXY(si, 30),
+    enemies: [], items: [], flags: [], quizzes: [], boxes: [], goals: [], scored: new Set(), bricks: new Set(), shots: [],
+    score: 0, lives: G.lives, time: G.time, t: 0, inv: 0, fcool: 0, done: null, fired: {}, efac: 1, hadItems: false,
+    face: { x: 1, y: 0 }, cool: 0, scool: 0, light: 90, qn: 0, pause: null, msg: null };
   G.map.forEach((c, i) => {
-    if (c === 'E') s.enemies.push({ ...P(i, 32), dir: i % 2 ? 1 : -1 });
-    if (c === 'I') s.items.push(P(i, 26));
-    if (c === 'F') s.flags.push(P(i, 34));
+    if (c === 'E') s.enemies.push({ ...cellXY(i, 32), dir: i % 2 ? 1 : -1 });
+    if (c === 'I') s.items.push(cellXY(i, 26));
+    if (c === 'F') s.flags.push(cellXY(i, 34));
+    if (c === 'Q') s.quizzes.push({ ...cellXY(i, 34), i });
+    if (c === 'B') s.boxes.push(i);
+    if (c === 'G') s.goals.push(i);
+    if (c === 'R') s.bricks.add(i);
   });
-  s.hadItems = s.items.length > 0;
+  s.hadItems = s.items.length > 0; s.hadEnemies = s.enemies.length > 0; s.hadBricks = s.bricks.size > 0;
+  if (m === 'brick') { const h = s.hero; h.w = 96; h.h = 16; h.x = (si % COLS) * TS + TS / 2 - 48; h.y = Math.floor(si / COLS) * TS + 12; s.start = { x: h.x, y: h.y };
+    h.x = Math.max(TS, Math.min(COLS * TS - TS - h.w, h.x)); s.start.x = h.x; s.ball = { x: 0, y: 0, w: 14, h: 14, vx: 0, vy: 0, stuck: true }; }
+  if (m === 'snake') { s.body = [si, si, si]; s.dir = null; s.next = null; s.grow = 0; }
+  if (m === 'tag') { let pi = G.map.indexOf('P'); if (pi < 0) { const e = emptyCells().filter((c) => c !== si); pi = e[e.length - 1] || si; }
+    s.hero2 = { ...cellXY(pi, 30), vx: 0, vy: 0 }; s.start2 = cellXY(pi, 30); s.it = 2; s.frz = [0, 0, 0]; s.tcool = 30; }
   return s;
 }
 function fire(ev, ctx = {}) {
@@ -287,43 +404,183 @@ function act(a, ctx) {
   if (a === 'life') { S.lives -= 1; beep(160, 0.2, 'sawtooth'); if (S.lives <= 0) end('lose'); }
   if (a === 'win') end('win');
   if (a === 'lose') end('lose');
-  if (a === 'start') { Object.assign(S.hero, { x: S.start.x, y: S.start.y, vx: 0, vy: 0 }); beep(300, 0.12); }
-  if (a === 'faster') S.efac *= 1.25;
+  if (a === 'start') toStart();
+  if (a === 'faster') { S.efac *= 1.25; if (S.ball && !S.ball.stuck) { S.ball.vx *= 1.12; S.ball.vy *= 1.12; } }
+  if (a === 'vanish' && ctx.e) { const k = S.enemies.indexOf(ctx.e); if (k >= 0) { S.enemies.splice(k, 1); beep(1200, 0.06, 'triangle'); } }
+  if (a === 'grow' && S.body) S.grow += 2;
+  if (a === 'light') S.light = Math.min(240, S.light + 25);
+  if (a === 'swap' && S.m === 'tag') { S.it = 3 - S.it; S.frz[S.it] = 60; beep(520, 0.1, 'triangle'); S.msg = { text: `👹 이제 ${S.it}P가 술래!`, t: 80 }; }
+  if (a === 'itWin') end('itWin');
+  if (a === 'runnerWin') end('runnerWin');
 }
-function end(kind) { if (S.done) return; S.done = kind; if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'triangle', 0.08), i * 110)); else beep(196, 0.4, 'triangle', 0.08); showOver(); }
+function toStart() {
+  const h = S.hero; beep(300, 0.12);
+  if (S.m === 'brick') { h.x = S.start.x; S.ball.stuck = true; return; }
+  Object.assign(h, { x: S.start.x, y: S.start.y, vx: 0, vy: 0, cx: S.si % COLS, cy: Math.floor(S.si / COLS) });
+  if (S.m === 'snake') { S.body = [S.si, S.si, S.si]; S.dir = null; S.next = null; S.grow = 0; }
+  if (S.m === 'ice') S.sdir = null;
+  if (S.m === 'tag') { Object.assign(S.hero2, { x: S.start2.x, y: S.start2.y }); S.tcool = 30; }
+}
+function end(kind) { if (S.done) return; S.done = kind; if (kind !== 'lose') [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'triangle', 0.08), i * 110)); else beep(196, 0.4, 'triangle', 0.08); showOver(); }
 
+function padHtml(m) {
+  const LB = { ArrowLeft: '왼쪽', ArrowRight: '오른쪽', ArrowUp: m === 'side' ? '점프' : '위', ArrowDown: '아래', KeyA: '2P 왼쪽', KeyD: '2P 오른쪽', KeyW: '2P 위', KeyS: '2P 아래', Space: m === 'brick' ? '공 쏘기' : '눈덩이 던지기' };
+  const b = (k, t) => `<button data-k="${k}" aria-label="${(m === 'tag' && k.startsWith('Arrow') ? '1P ' : '') + LB[k]}">${t}</button>`;
+  if (m === 'tag') return `<div class="pad two" id="pad"><span class="pl">1P</span>${b('ArrowLeft', '◀')}${b('ArrowUp', '▲')}${b('ArrowDown', '▼')}${b('ArrowRight', '▶')}<span class="gap"></span><span class="pl">2P</span>${b('KeyA', '◀')}${b('KeyW', '▲')}${b('KeyS', '▼')}${b('KeyD', '▶')}</div>`;
+  if (m === 'side') return `<div class="pad" id="pad">${b('ArrowLeft', '◀')}${b('ArrowUp', '⤴️')}${b('ArrowRight', '▶')}</div>`;
+  if (m === 'brick') return `<div class="pad" id="pad">${b('ArrowLeft', '◀')}${b('Space', '🚀')}${b('ArrowRight', '▶')}</div>`;
+  return `<div class="pad" id="pad">${b('ArrowLeft', '◀')}${b('ArrowUp', '▲')}${b('ArrowDown', '▼')}${b('ArrowRight', '▶')}${m === 'shoot' ? b('Space', '⚪') : ''}</div>`;
+}
 function viewPlay() {
+  const t = T(), m = t.mode || 'free';
   $('#main').innerHTML = `<h2>▶ ${esc(G.title || '내 게임')}</h2>
   <div class="hud"><span id="hs">⭐ 0</span><span id="hl"></span><span id="ht">⏰</span><button class="btn" id="again">🔄 처음부터</button></div>
   <div class="stagebox"><canvas id="gc" width="${COLS * TS}" height="${ROWS * TS}"></canvas><div class="over" id="ov" hidden></div></div>
-  <div class="pad" id="pad"><button data-k="ArrowLeft">◀</button>${TYPES[G.type].view === 'side' ? '<button data-k="ArrowUp">⤴️</button>' : '<button data-k="ArrowUp">▲</button><button data-k="ArrowDown">▼</button>'}<button data-k="ArrowRight">▶</button></div>
-  <p class="sub" style="text-align:center">키보드: 화살표 또는 W A S D ${TYPES[G.type].view === 'side' ? '· 점프는 ↑ 또는 스페이스' : ''}</p>`;
+  ${padHtml(m)}
+  <p class="sub" style="text-align:center">키보드: ${t.keys || '화살표 또는 W A S D'}</p>`;
   $('#again').onclick = () => { stopGame(); viewPlay(); };
   $('#pad').onpointerdown = (e) => { const b = e.target.closest('button'); if (b) { keys[b.dataset.k] = true; b.setPointerCapture(e.pointerId); } };
   $('#pad').onpointerup = $('#pad').onpointercancel = (e) => { const b = e.target.closest('button'); if (b) keys[b.dataset.k] = false; };
   S = newRun(); keys = {};
+  if (m === 'tag') $('#hl').hidden = true;
   const ctx = $('#gc').getContext('2d');
   let last = performance.now(), acc = 0;
   const loop = (now) => { if (!S) return; acc += Math.min(100, now - last); last = now; while (acc >= 1000 / 60) { tick(); acc -= 1000 / 60; } paint(ctx); raf = requestAnimationFrame(loop); };
   raf = requestAnimationFrame(loop);
 }
 const K = (...ks) => ks.some((k) => keys[k]);
+function gridDir() {
+  if (K('ArrowLeft', 'KeyA')) return [-1, 0]; if (K('ArrowRight', 'KeyD')) return [1, 0];
+  if (K('ArrowUp', 'KeyW')) return [0, -1]; if (K('ArrowDown', 'KeyS')) return [0, 1]; return null;
+}
+function moveBox(o) {
+  o.x += o.vx; if (hitsWall(o.x, o.y, o.w, o.h)) { o.x -= o.vx; while (o.vx && !hitsWall(o.x + Math.sign(o.vx), o.y, o.w, o.h)) o.x += Math.sign(o.vx); }
+  o.ground = false;
+  o.y += o.vy; if (hitsWall(o.x, o.y, o.w, o.h)) { const s = Math.sign(o.vy); o.y -= o.vy; while (s && !hitsWall(o.x, o.y + s, o.w, o.h)) o.y += s; if (s > 0) o.ground = true; o.vy = 0; }
+}
+function glide(h, spd) {
+  const tx = h.cx * TS + 5, ty = h.cy * TS + 5, dx = tx - h.x, dy = ty - h.y;
+  h.x += Math.sign(dx) * Math.min(Math.abs(dx), spd); h.y += Math.sign(dy) * Math.min(Math.abs(dy), spd);
+}
+
+function pushStep() {
+  const h = S.hero; if (S.cool > 0) { S.cool--; return; }
+  const d = gridDir(); if (!d) return;
+  const nx = h.cx + d[0], ny = h.cy + d[1]; if (gridWall(nx, ny)) return;
+  const bi = S.boxes.indexOf(ny * COLS + nx);
+  if (bi >= 0) { const bx = nx + d[0], by = ny + d[1], ni = by * COLS + bx;
+    if (gridWall(bx, by) || S.boxes.includes(ni)) return;
+    S.boxes[bi] = ni; beep(260, 0.05);
+    if (S.goals.includes(ni) && !S.scored.has(ni)) { S.scored.add(ni); fire('boxIn'); if (S.done) return; }
+    const n = S.boxes.filter((b) => S.goals.includes(b)).length;
+    if (n > 0 && n === Math.min(S.boxes.length, S.goals.length) && !S.fired.allBoxes) { S.fired.allBoxes = 1; fire('allBoxes'); if (S.done) return; } }
+  h.cx = nx; h.cy = ny; S.cool = Math.round(8 / S.sf);
+}
+function snakeStep() {
+  const d = gridDir(); if (d && !(S.dir && d[0] === -S.dir[0] && d[1] === -S.dir[1])) S.next = d;
+  if (--S.cool > 0) return;
+  S.cool = Math.round(10 / S.sf); S.dir = S.next || S.dir; if (!S.dir) return;
+  const head = S.body[0], nx = head % COLS + S.dir[0], ny = Math.floor(head / COLS) + S.dir[1];
+  if (gridWall(nx, ny)) { fire('wall'); if (!S.done) { S.inv = 60; toStart(); } return; }
+  const ni = ny * COLS + nx, check = S.grow > 0 ? S.body : S.body.slice(0, -1);
+  if (check.includes(ni)) { fire('tail'); if (!S.done) { S.inv = 60; toStart(); } return; }
+  S.body.unshift(ni); if (S.grow > 0) S.grow--; else S.body.pop();
+  S.hero.cx = nx; S.hero.cy = ny;
+}
+function iceStep() {
+  const h = S.hero;
+  if (!S.sdir) { if (S.cool > 0) { S.cool--; return; } const d = gridDir(); if (d && !gridWall(h.cx + d[0], h.cy + d[1])) { S.sdir = d; S.scool = 0; } }
+  if (!S.sdir || --S.scool > 0) return;
+  const nx = h.cx + S.sdir[0], ny = h.cy + S.sdir[1];
+  if (gridWall(nx, ny)) { S.sdir = null; S.cool = 3; beep(200, 0.04); return; }
+  h.cx = nx; h.cy = ny; S.scool = Math.round(5 / S.sf);
+  if (G.map[ny * COLS + nx] === 'N') { S.sdir = null; S.cool = 6; beep(340, 0.05); }
+}
+function ballHit(b) {
+  for (let cy = Math.floor(b.y / TS); cy <= Math.floor((b.y + b.h - 1) / TS); cy++) for (let cx = Math.floor(b.x / TS); cx <= Math.floor((b.x + b.w - 1) / TS); cx++) {
+    if (cx < 0 || cx >= COLS || cy < 0) return { i: -1 };
+    if (cy >= ROWS) continue;
+    const i = cy * COLS + cx; if (G.map[i] === '#') return { i: -1 }; if (S.bricks.has(i)) return { i, brick: true };
+  }
+  return null;
+}
+function breakBrick(c) {
+  if (!c.brick) { beep(420, 0.03); return; }
+  S.bricks.delete(c.i); fire('brick'); if (S.done) return;
+  if (S.hadBricks && S.bricks.size === 0 && !S.fired.allBricks) { S.fired.allBricks = 1; fire('allBricks'); }
+}
+function ballStep() {
+  const b = S.ball, h = S.hero;
+  if (b.stuck) { b.x = h.x + h.w / 2 - b.w / 2; b.y = h.y - b.h - 1;
+    if (K('Space', 'ArrowUp', 'KeyW')) { b.stuck = false; const sp = 4.2 * S.sf; b.vx = sp * 0.6 * (Math.random() < 0.5 ? -1 : 1); b.vy = -sp * 0.8; beep(600, 0.06); } return; }
+  b.x += b.vx; let c = ballHit(b); if (c) { b.x -= b.vx; b.vx *= -1; breakBrick(c); if (S.done) return; }
+  b.y += b.vy; c = ballHit(b); if (c) { b.y -= b.vy; b.vy *= -1; breakBrick(c); if (S.done) return; }
+  if (b.vy > 0 && b.y + b.h >= h.y && b.y + b.h <= h.y + h.h + b.vy + 1 && b.x + b.w > h.x && b.x < h.x + h.w) {
+    const off = Math.max(-0.85, Math.min(0.85, ((b.x + b.w / 2) - (h.x + h.w / 2)) / (h.w / 2))), sp = Math.hypot(b.vx, b.vy);
+    b.vx = sp * off; b.vy = -Math.sqrt(sp * sp - b.vx * b.vx); b.y = h.y - b.h; beep(500, 0.04); }
+  if (b.y > ROWS * TS) { b.stuck = true; fire('miss'); }
+}
+function shootStep() {
+  const h = S.hero;
+  if (h.vx || h.vy) S.face = { x: Math.sign(h.vx), y: Math.sign(h.vy) };
+  if (S.cool > 0) S.cool--;
+  else if (K('Space') && S.shots.length < 3) { S.cool = 18; const d = Math.hypot(S.face.x, S.face.y) || 1;
+    S.shots.push({ x: h.x + h.w / 2 - 8, y: h.y + h.h / 2 - 8, w: 16, h: 16, vx: S.face.x / d * 7, vy: S.face.y / d * 7 }); beep(700, 0.05, 'triangle'); }
+  for (let i = S.shots.length - 1; i >= 0; i--) {
+    const s = S.shots[i]; s.x += s.vx; s.y += s.vy;
+    if (hitsWall(s.x + 2, s.y + 2, s.w - 4, s.h - 4) || s.y < -20) { S.shots.splice(i, 1); continue; }
+    const e = S.enemies.find((e) => over(s, e, 3)); if (!e) continue;
+    S.shots.splice(i, 1); e.hitT = 12; fire('hit', { e }); if (S.done) return;
+    if (S.hadEnemies && S.enemies.length === 0 && !S.fired.allEnemies) { S.fired.allEnemies = 1; fire('allEnemies'); if (S.done) return; }
+  }
+}
+function tagStep() {
+  const sp = 3 * S.sf, ps = [null, S.hero, S.hero2], ctl = [null, ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], ['KeyA', 'KeyD', 'KeyW', 'KeyS']];
+  for (const n of [1, 2]) { const p = ps[n], [l, r, u, d] = ctl[n], f = n === S.it ? 1.08 : 1;
+    if (S.frz[n] > 0) { S.frz[n]--; p.vx = p.vy = 0; } else { p.vx = (!!keys[r] - !!keys[l]) * sp * f; p.vy = (!!keys[d] - !!keys[u]) * sp * f; }
+    moveBox(p); }
+  if (S.tcool > 0) S.tcool--; else if (over(S.hero, S.hero2, 4)) { S.tcool = 60; fire('caught'); }
+}
+function askQuiz() {
+  const list = (G.quiz || []).filter((x) => x.q && x.q.trim());
+  if (!list.length) { S.msg = { text: '문제가 없어요! ④ 규칙에서 써 보세요', t: 120 }; fire('right'); return; }
+  const Q = list[S.qn++ % list.length]; S.pause = Q; keys = {};
+  const ov = $('#ov'); ov.hidden = false;
+  ov.innerHTML = `<div><b style="font-size:30px">❓ 퀴즈</b><p style="font-size:24px;margin:6px 0 16px;max-width:460px;overflow-wrap:anywhere">${esc(Q.q)}</p><button class="ox" data-ans="O">⭕ 맞아요</button><button class="ox" data-ans="X">❌ 아니에요</button><br><small>키보드: O 또는 X</small></div>`;
+  ov.onclick = (e) => { const b = e.target.closest('[data-ans]'); if (b) answerQuiz(b.dataset.ans); };
+}
+function answerQuiz(ans) {
+  if (!S || !S.pause) return;
+  const Q = S.pause, ok = ans === Q.a, ov = $('#ov'); S.pause = null; ov.hidden = true; ov.onclick = null; S.inv = 30;
+  S.msg = { text: ok ? '⭕ 정답이에요!' : `❌ 정답은 ${Q.a === 'O' ? '⭕' : '❌'} 였어요`, t: 90 };
+  if (ok) beep(990, 0.12, 'triangle'); else beep(180, 0.2, 'triangle');
+  fire(ok ? 'right' : 'wrong');
+}
+
 function tick() {
-  if (!S || S.done) return;
+  if (!S || S.done || S.pause) return;
+  const m = S.m, h = S.hero;
+  if (S.msg && --S.msg.t <= 0) S.msg = null;
+  if (m === 'snake' && !S.dir && !S.next) { const d = gridDir(); if (!d) return; S.next = d; S.cool = 0; }
   S.t++;
   if (S.t % 60 === 0) { S.time--; if (S.time <= 0) { S.time = 0; const has = G.rules.some((r) => r.w === 'timeUp'); fire('timeUp'); if (!S.done) end(has ? 'lose' : 'time'); return; } }
-  const h = S.hero, side = TYPES[G.type].view === 'side', sp = 3 * S.sf;
-  const L = K('ArrowLeft', 'KeyA'), R = K('ArrowRight', 'KeyD'), U = K('ArrowUp', 'KeyW', 'Space'), D = K('ArrowDown', 'KeyS');
-  if (side) {
-    h.vx = (R - L) * sp; if (U && h.ground) { h.vy = -10.5; beep(600, 0.06); }
-    h.vy = Math.min(h.vy + 0.55, 11);
-  } else { h.vx = (R - L) * sp; h.vy = (D - U) * sp; }
-  h.x += h.vx; if (hitsWall(h.x, h.y, h.w, h.h)) { h.x -= h.vx; while (!hitsWall(h.x + Math.sign(h.vx), h.y, h.w, h.h) && h.vx) h.x += Math.sign(h.vx); }
-  h.ground = false;
-  h.y += h.vy; if (hitsWall(h.x, h.y, h.w, h.h)) { const s = Math.sign(h.vy); h.y -= h.vy; while (!hitsWall(h.x, h.y + s, h.w, h.h) && s) h.y += s; if (s > 0) h.ground = true; h.vy = 0; }
-  if (h.y > ROWS * TS) { act('life', {}); if (!S.done) act('start', {}); }
+  const sp = 3 * S.sf;
+  const L = K('ArrowLeft', 'KeyA'), R = K('ArrowRight', 'KeyD'), U = K('ArrowUp', 'KeyW'), D = K('ArrowDown', 'KeyS');
+  if (m === 'side') {
+    h.vx = (R - L) * sp; if ((U || K('Space')) && h.ground) { h.vy = -10.5; beep(600, 0.06); }
+    h.vy = Math.min(h.vy + 0.55, 11); moveBox(h);
+    if (h.y > ROWS * TS) { act('life', {}); if (!S.done) act('start', {}); }
+  } else if (m === 'brick') { h.vx = (R - L) * 6 * S.sf; h.vy = 0; moveBox(h); ballStep(); }
+  else if (m === 'push') { pushStep(); glide(h, TS / Math.round(8 / S.sf) + 1); }
+  else if (m === 'snake') { snakeStep(); glide(h, TS / Math.round(10 / S.sf) + 0.5); }
+  else if (m === 'ice') { iceStep(); glide(h, TS / Math.round(5 / S.sf) + 1); }
+  else if (m === 'tag') { tagStep(); return; }
+  else { h.vx = (R - L) * sp; h.vy = (D - U) * sp; moveBox(h); }
+  if (S.done) return;
+  if (m === 'shoot') { shootStep(); if (S.done) return; }
   // 적 움직이기
   for (const e of S.enemies) {
+    if (e.hitT) e.hitT--;
     const es = 1.3 * S.sf * S.efac;
     if (G.move === 'patrol') { e.x += e.dir * es; if (hitsWall(e.x, e.y, e.w, e.h) || e.x < 0 || e.x + e.w > COLS * TS) { e.x -= e.dir * es; e.dir *= -1; } }
     if (G.move === 'follow') { const dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1, f = 0.75 * es;
@@ -334,33 +591,76 @@ function tick() {
   // 닿았는지 보기
   if (S.inv > 0) S.inv--;
   if (S.inv === 0) for (const e of S.enemies) if (over(h, e)) { S.inv = 60; fire('enemy'); if (S.done) return; break; }
+  const toucher = m === 'brick' ? S.ball : h;
   for (let i = S.items.length - 1; i >= 0; i--) {
-    const it = S.items[i]; if (!over(h, it, 2)) continue;
+    const it = S.items[i]; if (!over(toucher, it, 2)) continue;
     const re = G.rules.some((r) => r.w === 'item' && r.a === 'respawn');
-    if (re) { const cells = emptyCells().filter((c) => G.map[c] !== 'S'); const c = cells[Math.floor(Math.random() * cells.length)]; it.x = (c % COLS) * TS + 7; it.y = Math.floor(c / COLS) * TS + 7; } else S.items.splice(i, 1);
+    if (re) { const cells = emptyCells().filter((c) => '.IE'.includes(G.map[c]) && !(S.body && S.body.includes(c))); const c = cells[Math.floor(Math.random() * cells.length)]; if (c != null) { it.x = (c % COLS) * TS + 7; it.y = Math.floor(c / COLS) * TS + 7; } } else S.items.splice(i, 1);
     fire('item'); if (S.done) return;
   }
   if (S.hadItems && S.items.length === 0 && !S.fired.all) { S.fired.all = 1; fire('allItems'); if (S.done) return; }
   if (S.fcool > 0) S.fcool--; else for (const f of S.flags) if (over(h, f)) { S.fcool = 45; fire('flag'); if (S.done) return; }
+  for (let i = 0; i < S.quizzes.length; i++) if (over(h, S.quizzes[i], 4)) { S.quizzes.splice(i, 1); askQuiz(); return; }
+}
+function paintDark(ctx) {
+  if (!darkCv) { darkCv = document.createElement('canvas'); darkCv.width = COLS * TS; darkCv.height = ROWS * TS; }
+  const d = darkCv.getContext('2d'), h = S.hero, cx = h.x + h.w / 2, cy = h.y + h.h / 2, r = S.light;
+  d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, COLS * TS, ROWS * TS); d.fillStyle = 'rgba(12,10,24,0.96)'; d.fillRect(0, 0, COLS * TS, ROWS * TS);
+  d.globalCompositeOperation = 'destination-out'; const g = d.createRadialGradient(cx, cy, r * 0.45, cx, cy, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  d.fillStyle = g; d.beginPath(); d.arc(cx, cy, r, 0, Math.PI * 2); d.fill(); ctx.drawImage(darkCv, 0, 0);
+}
+function banner(ctx, text) {
+  ctx.font = '22px "Jua", sans-serif'; const w = ctx.measureText(text).width + 36; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(COLS * TS / 2 - w / 2, 12, w, 40);
+  ctx.fillStyle = '#3b2a20'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, COLS * TS / 2, 33);
 }
 function paint(ctx) {
   if (!S) return;
+  const m = S.m, h = S.hero;
   drawBg(ctx, S.t);
-  G.map.forEach((ch, i) => { if (ch === '#' || ch === 'F') drawTile(ctx, ch, (i % COLS) * TS, Math.floor(i / COLS) * TS); });
+  G.map.forEach((ch, i) => { if ('#FGN'.includes(ch)) drawTile(ctx, ch, (i % COLS) * TS, Math.floor(i / COLS) * TS); });
+  for (const i of S.bricks) drawTile(ctx, 'R', (i % COLS) * TS, Math.floor(i / COLS) * TS);
+  for (const q of S.quizzes) drawTile(ctx, 'Q', (q.i % COLS) * TS, Math.floor(q.i / COLS) * TS);
+  for (const b of S.boxes) drawTile(ctx, 'B', (b % COLS) * TS, Math.floor(b / COLS) * TS, S.goals.includes(b));
   const bob = Math.sin(S.t / 8) * 2;
   for (const it of S.items) drawSprite(ctx, G.sp.item, it.x, it.y + bob, it.w);
-  for (const e of S.enemies) drawSprite(ctx, G.sp.enemy, e.x, e.y, e.w);
-  if (!(S.inv > 0 && Math.floor(S.inv / 5) % 2)) drawSprite(ctx, G.sp.hero, S.hero.x - 2, S.hero.y - 2, S.hero.w + 4);
-  $('#hs').textContent = '⭐ ' + S.score; $('#hl').textContent = '❤️'.repeat(Math.max(0, S.lives)) || '💔'; $('#ht').textContent = '⏰ ' + S.time;
+  for (const e of S.enemies) { if (e.hitT) ctx.globalAlpha = 0.45; drawSprite(ctx, G.sp.enemy, e.x, e.y, e.w); ctx.globalAlpha = 1; }
+  for (const s of S.shots) drawSprite(ctx, G.sp.item, s.x, s.y, s.w);
+  const blink = S.inv > 0 && Math.floor(S.inv / 5) % 2;
+  if (m === 'brick') {
+    ctx.fillStyle = domColor(G.sp.hero); ctx.fillRect(h.x, h.y, h.w, h.h); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(h.x + 4, h.y + 3, h.w - 8, 4);
+    drawSprite(ctx, G.sp.hero, h.x + h.w / 2 - 15, h.y - 30, 30);
+    const b = S.ball; ctx.fillStyle = '#1e63c8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
+  } else if (m === 'snake') {
+    const col = domColor(G.sp.hero);
+    for (let k = S.body.length - 1; k >= 1; k--) { const c = S.body[k]; if (c === S.body[0]) continue; ctx.fillStyle = col; ctx.beginPath(); ctx.arc((c % COLS) * TS + TS / 2, Math.floor(c / COLS) * TS + TS / 2, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc((c % COLS) * TS + TS / 2 - 4, Math.floor(c / COLS) * TS + TS / 2 - 4, 4, 0, Math.PI * 2); ctx.fill(); }
+    if (!blink) drawSprite(ctx, G.sp.hero, h.x - 2, h.y - 2, h.w + 4);
+  } else if (m === 'tag') {
+    const ps = [null, [h, G.sp.hero], [S.hero2, G.sp.enemy]];
+    for (const n of [1, 2]) { const [p, spr] = ps[n]; drawSprite(ctx, spr, p.x - 2, p.y - 2, p.w + 4);
+      ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#3b2a20';
+      ctx.fillText((n === S.it ? '👹' : '') + n + 'P' + (S.frz[n] > 0 ? ' ❄️' : ''), p.x + p.w / 2, p.y - 3); }
+  } else if (!blink) drawSprite(ctx, G.sp.hero, h.x - 2, h.y - 2, h.w + 4);
+  if (m === 'dark') paintDark(ctx);
+  if (S.msg) banner(ctx, S.msg.text);
+  else if (m === 'snake' && !S.dir && !S.next && !S.done) banner(ctx, '방향키를 누르면 출발!');
+  else if (m === 'brick' && S.ball.stuck && !S.done) banner(ctx, '스페이스(🚀)를 누르면 공이 날아가요');
+  if (m === 'tag') $('#hs').textContent = `👹 술래: ${S.it}P`; else $('#hs').textContent = '⭐ ' + S.score;
+  $('#hl').textContent = '❤️'.repeat(Math.max(0, S.lives)) || '💔'; $('#ht').textContent = '⏰ ' + S.time;
 }
 function showOver() {
-  const m = { win: ['🎉 이겼다!', '정말 잘했어요!'], lose: ['😢 아쉬워요', '다시 해 볼까요?'], time: ['⏰ 시간 끝!', '얼마나 모았나요?'] }[S.done];
-  const ov = $('#ov'); ov.hidden = false;
-  ov.innerHTML = `<div><b>${m[0]}</b>${m[1]}<br>점수 ⭐ ${S.score}<br><br><button class="btn go" id="ov1">🔄 다시 하기</button> <button class="btn" id="ov2">🛠️ 고치러 가기</button></div>`;
+  const it = S.it, m = { win: ['🎉 이겼다!', '정말 잘했어요!'], lose: ['😢 아쉬워요', '다시 해 볼까요?'], time: ['⏰ 시간 끝!', S.m === 'tag' ? '둘 다 잘했어요!' : '얼마나 모았나요?'],
+    itWin: [`👹 술래 ${it}P 승리!`, '잡았다!'], runnerWin: [`🏃 ${3 - it}P 승리!`, '끝까지 도망쳤어요!'] }[S.done];
+  const ov = $('#ov'); ov.hidden = false; ov.onclick = null;
+  ov.innerHTML = `<div><b>${m[0]}</b>${m[1]}<br>${S.m === 'tag' ? '' : '점수 ⭐ ' + S.score + '<br>'}<br><button class="btn go" id="ov1">🔄 다시 하기</button> <button class="btn" id="ov2">🛠️ 고치러 가기</button></div>`;
   $('#ov1').onclick = () => { stopGame(); viewPlay(); };
   $('#ov2').onclick = () => go('rules');
 }
-addEventListener('keydown', (e) => { if (step !== 'play') return; keys[e.code] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
+addEventListener('keydown', (e) => {
+  if (step !== 'play' || (e.target.closest && e.target.closest('input, select'))) return;
+  if (S && S.pause) { if (e.code === 'KeyO') answerQuiz('O'); if (e.code === 'KeyX') answerQuiz('X'); return; }
+  keys[e.code] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+});
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 addEventListener('blur', () => { keys = {}; });
 
