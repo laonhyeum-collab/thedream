@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎮 우리 게임 공방 (샘플)</title>
+<meta name="claude:search" content="초등학생이 직접 게임을 만드는 게임 공방 샘플이에요. 게임 종류 12가지 중 하나를 고르고, 픽셀 그림판으로 캐릭터를 그리고, 맵과 '만약 ~하면' 규칙 카드를 정해 바로 해 볼 수 있어요. 모으기, 미로, 점프, 벽돌 깨기, 꼬리 길게, 상자 밀기, O/X 퀴즈, 2인 술래잡기 등이 있는 밝은 파스텔 화면의 블록 없는 게임 만들기 도구예요.">
 <style>
 :root { --ink: #3b2a20; --line: #ecd9c0; --coral: #ff7a59; --green: #2f9e5b; --yellow: #ffd54f; --bg: #fff8ee; }
 * { box-sizing: border-box; }
@@ -73,6 +74,10 @@ canvas { display: block; image-rendering: pixelated; border-radius: 14px; max-wi
 .ox { min-height: 48px; min-width: 48px; font: inherit; font-size: 18px; border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 4px 10px; cursor: pointer; color: var(--ink); }
 .ox.on { border-color: var(--green); background: #dcf3e3; }
 .over .ox { font-size: 22px; padding: 10px 18px; margin: 4px; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(59, 42, 32, .55); z-index: 10; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal div { background: #fff; border-radius: 24px; padding: 22px 26px; text-align: center; font-size: 20px; max-width: 440px; line-height: 1.5; }
+.modal .btn { min-height: 48px; margin: 12px 4px 0; }
 .note { background: #fff7d6; border: 3px dashed #f2c94c; border-radius: 16px; padding: 10px 14px; font-size: 16px; margin-top: 14px; line-height: 1.5; }
 </style>
 </head>
@@ -82,6 +87,7 @@ canvas { display: block; image-rendering: pixelated; border-radius: 14px; max-wi
   <nav class="steps" id="steps"></nav>
 </header>
 <main id="main"></main>
+<div class="modal" id="ask" hidden></div>
 
 <script>
 // ─────────── 기본 재료 ───────────
@@ -228,6 +234,12 @@ const STEPS = [['type', '① 종류'], ['draw', '② 그리기'], ['map', '③ �
 let step = G ? 'draw' : 'type';
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function ask(msg, yes, onYes) {
+  const m = $('#ask'); m.hidden = false;
+  m.innerHTML = `<div role="dialog" aria-modal="true"><p style="margin:0">${esc(msg)}</p><button class="btn coral" id="askY">${esc(yes)}</button><button class="btn" id="askN">그대로 둘게요</button></div>`;
+  const close = () => { m.hidden = true; m.innerHTML = ''; };
+  $('#askY').onclick = () => { close(); onYes(); }; $('#askN').onclick = close; $('#askN').focus();
+}
 function go(s) { if (s !== 'type' && !G) s = 'type'; stopGame(); step = s; render(); window.scrollTo(0, 0); }
 function render() {
   $('#steps').innerHTML = STEPS.map(([k, n]) => `<button class="${k === step ? 'on' : ''} ${k === 'play' ? 'play' : ''}" data-s="${k}">${n}</button>`).join('');
@@ -241,8 +253,9 @@ function viewType() {
   $('#main').innerHTML = `<h2>① 어떤 게임을 만들까요?</h2><p class="sub">카드를 하나 골라요. 고르면 기본 맵·그림·규칙이 들어가요. 나중에 다 바꿀 수 있어요!</p>
   <div class="cards">${Object.entries(TYPES).map(([k, t]) => `<button class="tcard ${G && G.type === k ? 'on' : ''}" data-t="${k}"><span class="em">${t.em}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>`;
   $('#main').onclick = (e) => { const b = e.target.closest('.tcard'); if (!b) return;
-    if (G && G.type !== b.dataset.t && !confirm('게임 종류를 바꾸면 지금 만든 그림·맵·규칙이 새로 시작돼요. 바꿀까요?')) return;
-    if (!G || G.type !== b.dataset.t) { G = fresh(b.dataset.t); save(); } go('draw'); };
+    const pick = () => { G = fresh(b.dataset.t); save(); go('draw'); };
+    if (!G) pick(); else if (G.type === b.dataset.t) go('draw');
+    else ask('게임 종류를 바꾸면 지금 만든 그림·맵·규칙이 새로 시작돼요. 바꿀까요?', '바꿀게요', pick); };
 }
 
 // ② 그리기
@@ -334,7 +347,7 @@ function viewRules() {
     $('#ql').oninput = (e) => { const d = e.target.closest('.qrow'); if (d && e.target.classList.contains('qq')) { G.quiz[+d.dataset.i].q = e.target.value; save(); } };
     $('#ql').onclick = (e) => { const d = e.target.closest('.qrow'); if (!d) return; const i = +d.dataset.i;
       const ox = e.target.closest('[data-a]'); if (ox) { G.quiz[i].a = ox.dataset.a; save(); viewRules(); }
-      if (e.target.closest('[data-qdel]')) { if (G.quiz[i].q.trim() && !confirm((i + 1) + '번 문제를 지울까요?')) return; G.quiz.splice(i, 1); save(); viewRules(); } };
+      if (e.target.closest('[data-qdel]')) { const del = () => { G.quiz.splice(i, 1); save(); viewRules(); }; if (G.quiz[i].q.trim()) ask((i + 1) + '번 문제를 지울까요?', '지울게요', del); else del(); } };
     if ($('#qadd')) $('#qadd').onclick = () => { G.quiz.push({ q: '', a: 'O' }); save(); viewRules(); const ins = document.querySelectorAll('.qq'); if (ins.length) ins[ins.length - 1].focus(); };
   }
   $('#next').onclick = () => go('deco');
