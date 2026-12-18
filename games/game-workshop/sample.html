@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎮 우리 게임 공방 (샘플)</title>
-<meta name="claude:search" content="초등학생이 게임을 기획하고 직접 만들어 보는 게임 공방 샘플이에요. 게임 12가지 중 하나를 골라 먼저 해 보고, 그림 카드로 기획서(주인공·적·장소·이기는 법·지는 법·어렵기)를 채운 뒤 도전 1~4(그리기, 맵, 만약-그러면 규칙 블록, 해 보기)로 기획서대로 만들어요. 밝은 파스텔 화면의 블록 없는 게임 만들기 도구예요.">
+<title>🏢 우리 게임 회사 (샘플)</title>
+<meta name="claude:search" content="초등학생이 게임 회사의 신입 게임 개발자가 되어 손님(요리사, 소방관, 의사 등 사람 의뢰인)의 의뢰서를 받고 게임을 고쳐 납품하며 도장을 모으는 수업용 샘플이에요. 의뢰서의 할 일 체크리스트를 따라 그림, 맵, 만약-그러면 규칙, 설정을 바꾸고 직접 해 본 뒤 납품해요. 마지막에는 그림 카드로 기획서를 써서 내 게임을 만들어 출시해요. 눈 내리는 밝은 화면의 게임 만들기 도구예요.">
 <style>
 :root { --ink: #3b2a20; --line: #ecd9c0; --coral: #ff7a59; --green: #2f9e5b; --yellow: #ffd54f; --bg: #fff8ee; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Jua", "Pretendard", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+body { margin: 0; font-family: "Jua", "Pretendard", system-ui, sans-serif; color: var(--ink); background: var(--bg) radial-gradient(#fff 2px, transparent 2.5px) 0 0 / 46px 46px; }
 header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: #fff; border-bottom: 3px solid var(--line); flex-wrap: wrap; }
 header h1 { margin: 0; font-size: 24px; color: var(--coral); }
 header .tag { font-size: 13px; background: #ffe9a8; padding: 3px 10px; border-radius: 99px; }
@@ -81,7 +81,7 @@ canvas { display: block; image-rendering: pixelated; border-radius: 14px; max-wi
 .btn { min-height: 48px; }
 nav.steps button, .tiles button { min-height: 48px; }
 button { touch-action: manipulation; }
-:focus-visible { outline: 3px solid #1e63c8; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #e65100; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tcard:hover { transform: none; } }
 .btn.big { font-size: 22px; padding: 12px 24px; }
 .btn[aria-disabled=true] { opacity: .6; }
@@ -130,12 +130,55 @@ details.plan summary { cursor: pointer; font-size: 18px; min-height: 32px; }
 .pick button.on { border-color: var(--coral); background: #fff1e8; }
 .donehead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
 @media (max-width: 440px) { main { padding: 12px; } .pix { grid-template-columns: repeat(10, 30px); } .pix div { width: 30px; height: 30px; } .pal { grid-template-columns: repeat(8, 36px); gap: 4px; } .pal button { width: 36px; height: 36px; } .mission { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stamps { align-self: center; font-size: 18px; background: #ffe9a8; border-radius: 99px; padding: 6px 14px; }
+header { box-shadow: 0 5px 0 #fff, 0 8px 0 var(--line); }
+.welcome { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: #fff; border: 4px solid var(--line); border-radius: 24px; padding: 16px 20px; margin-top: 8px; }
+.welcome > div:first-child { flex: 1; min-width: 260px; }
+.welcome h2 { margin: 0 0 6px; }
+.welcome p { margin: 0; font-size: 18px; }
+.crowd { display: flex; gap: 4px; flex-wrap: wrap; }
+h3.sec { font-size: 22px; margin: 22px 0 10px; }
+h3.sec small { font-size: 15px; color: #7a5a3a; font-weight: normal; margin-left: 6px; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.job { font: inherit; display: flex; gap: 12px; align-items: center; text-align: left; background: #fff; border: 4px solid var(--line); border-radius: 20px; padding: 10px 14px; cursor: pointer; color: var(--ink); font-size: 18px; position: relative; min-height: 84px; width: 100%; }
+.job:hover { border-color: var(--coral); }
+.job .jt small { display: block; font-size: 14px; color: #7a5a3a; margin-bottom: 2px; }
+.job.done { background: #eef8ef; }
+.job .st { position: absolute; top: 6px; right: 10px; font-size: 13px; background: #dcf3e3; border-radius: 99px; padding: 2px 8px; }
+.job.mine { background: #fff4d6; border-style: dashed; }
+.job.mine .em { font-size: 44px; }
+.work { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
+@media (max-width: 900px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.paper { background: #fffdf7; border: 4px solid var(--line); border-radius: 20px; padding: 14px 16px; box-shadow: 0 4px 0 var(--line); }
+.paper .ttl { margin: 0 0 8px; font-size: 22px; }
+.client { display: flex; gap: 10px; align-items: flex-start; }
+.client small { font-size: 15px; color: #7a5a3a; }
+.bubble { margin: 4px 0 0; background: #fff1e8; border-radius: 4px 16px 16px 16px; padding: 8px 12px; font-size: 19px; overflow-wrap: anywhere; }
+.todo { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 8px; }
+.todo li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fff; border: 3px solid var(--line); border-radius: 14px; padding: 8px 10px; font-size: 17px; transition: background-color .3s; }
+.todo li.ok { background: #eef8ef; border-color: #bfe3c8; }
+.todo li.flash { background: #fff3c4; }
+.todo .ck { font-size: 22px; }
+.todo .tx { flex: 1; min-width: 140px; }
+.todo .tx small { display: block; font-size: 14px; color: #7a5a3a; }
+.btn.sm { font-size: 15px; padding: 4px 10px; }
+.okmsg { background: #dcf3e3; border-radius: 12px; padding: 8px 12px; }
+.tabs2 { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs2 button { font: inherit; font-size: 18px; min-height: 52px; border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
+.tabs2 button.on { background: var(--coral); border-color: var(--coral); color: #fff; }
+.modal .big { display: block; font-size: 34px; margin: 6px 0; }
+.stamp { display: inline-block; margin: 10px 0 4px; border: 5px solid #e53935; color: #e53935; border-radius: 50%; padding: 18px 12px; font-size: 18px; transform: rotate(-12deg); }
+.poster { text-align: center; background: #fff; border: 4px solid var(--line); border-radius: 24px; padding: 16px; margin: 8px 0 14px; }
+.poster h2 { font-size: 36px; margin: 4px 0 10px; color: var(--coral); }
+@media (prefers-reduced-motion: reduce) { .stamp { transform: none; } }
+.job .who canvas, .crowd canvas, #cface canvas, #tface canvas, .opts2 .sp canvas, .presets canvas, #chars canvas, #mine canvas { background: #ffe3cf; border-radius: 14px; }
+.chips button { min-height: 48px; }
 .note { background: #fff7d6; border: 3px dashed #f2c94c; border-radius: 16px; padding: 10px 14px; font-size: 16px; margin-top: 14px; line-height: 1.5; }
 </style>
 </head>
 <body>
 <header>
-  <h1>🎮 우리 게임 공방</h1><span class="tag">샘플 2 · 3~4학년</span>
+  <h1>🏢 우리 게임 회사</h1><span class="tag">샘플 3 · 3~4학년</span>
   <nav class="steps" id="steps"></nav>
 </header>
 <main id="main"></main>
@@ -144,21 +187,28 @@ details.plan summary { cursor: pointer; font-size: 18px; min-height: 32px; }
 <script>
 // ─────────── 기본 재료 ───────────
 const COLS = 16, ROWS = 10, TS = 40;
-const PAL = { '.': null, k: '#2b2420', w: '#ffffff', r: '#e53935', o: '#fb8c00', y: '#fdd835', g: '#43a047', l: '#9ccc65', b: '#8d6e63', p: '#f48fb1', s: '#ffcc99', e: '#9e9e9e', c: '#4fc3f7', n: '#1e63c8', v: '#8e5bd6', m: '#5d4037' };
+const PAL = { '.': null, k: '#2b2420', w: '#ffffff', r: '#e53935', o: '#fb8c00', y: '#fdd835', g: '#43a047', l: '#9ccc65', b: '#8d6e63', p: '#f48fb1', s: '#ffcc99', e: '#9e9e9e', c: '#ff8a65', n: '#c62828', v: '#ff80ab', m: '#5d4037' };
 const PAL_KEYS = Object.keys(PAL);
 const SP = {
-  펭귄: ['...kkkk...', '..kkkkkk..', '.kkwwwwkk.', '.kwkwwkwk.', '.kwwoowwk.', 'kkwwwwwwkk', 'kkwwwwwwkk', '.kwwwwwwk.', '..kwwwwk..', '..oo..oo..'],
-  고양이: ['.o......o.', '.oo....oo.', '.oooooooo.', 'ookooookoo', 'oooooooooo', 'ooooppoooo', '.oooooooo.', '.oowwwwoo.', '.oooooooo.', '.oo....oo.'],
+  남자아이: ['...mmmm...', '..mmmmmm..', '..skssks..', '..ssssss..', '..ssrrss..', '.rrrrrrrr.', 's.rrrrrr.s', '..rrrrrr..', '..bbbbbb..', '..bb..bb..'],
+  여자아이: ['..mmmmmm..', '.mmmmmmmm.', '.mskssksm.', '.mssssssm.', '.mssrrssm.', '..pppppp..', '.spppppps.', '.pppppppp.', 'pppppppppp', '...s..s...'],
+  요리사: ['..wwwwww..', '.wwwwwwww.', '..eeeeee..', '..skssks..', '..ssrrss..', '.wwwrrwww.', 's.wwwwww.s', '..wwwwww..', '..wwwwww..', '..kk..kk..'],
+  소방관: ['...rrrr...', '.rrrrrrrr.', '..ssssss..', '..skssks..', '..ssrrss..', '.oooooooo.', 's.oyyyyo.s', '..oooooo..', '..oooooo..', '..kk..kk..'],
+  의사: ['...kkkk...', '..kkkkkk..', '..skssks..', '..ssssss..', '..ssrrss..', '.wwkwwkww.', 's.wwkkww.s', '..wwwwww..', '..wwwwww..', '..ee..ee..'],
+  경찰관: ['..kkkkkk..', '.kkkyykkk.', '..ssssss..', '..skssks..', '..ssrrss..', '.eeeeeeee.', 's.eeyeee.s', '..eeeeee..', '..kkkkkk..', '..kk..kk..'],
+  우주비행사: ['..wwwwww..', '.weeeeeew.', '.wskssksw.', '.wssrrssw.', '..wwwwww..', '.wwwrrwww.', 'w.wwwwww.w', '..wwwwww..', '..ww..ww..', '..ee..ee..'],
+  축구선수: ['...kkkk...', '..kkkkkk..', '..skssks..', '..ssssss..', '..ssrrss..', '.yyyyyyyy.', 's.yykkyy.s', '..yyyyyy..', '..kkkkkk..', '..ss..ss..'],
+  할머니: ['....ee....', '..eeeeee..', '.eessssee.', '..skssks..', '..ssrrss..', '.gggggggg.', 's.gggggg.s', '.gggggggg.', '..gggggg..', '..bb..bb..'],
+  로봇: ['....ee....', '..eeeeee..', '..ekeeke..', '..eeeeee..', '..ekkkke..', '.oeeeeeeo.', '.eeeyyeee.', '.eeeeeeee.', '..eeeeee..', '..ee..ee..'],
   몬스터: ['..........', '...rrrr...', '..rrrrrr..', '.rrwrrwrr.', '.rrkrrkrr.', '.rrrrrrrr.', '.rrkkkkrr.', '.rrrrrrrr.', '.rr.rr.rr.', '.r..r...r.'],
   눈사람: ['...kkkk...', '...kkkk...', '..kkkkkk..', '..ewwwwe..', '..wkwwkw..', '..wwooww..', '..ewwwwe..', '.wwwkwwww.', '.wwwwkwww.', '..eeeeee..'],
+  불꽃: ['....o.....', '...oo..o..', '..ooo.oo..', '..oyooo...', '.ooyyooo..', '.oyyyyoo..', 'ooyyyyyoo.', 'ooyywyyoo.', '.oyyyyyo..', '..oooooo..'],
+  눈덩이: ['...eeee...', '..ewwwwe..', '.ewwwwewe.', 'ewwewwwwwe', 'ewwwwwwwwe', 'ewwwwwewwe', 'ewewwwwwwe', '.ewwwwwwe.', '..ewwwwe..', '...eeee...'],
   별: ['....yy....', '....yy....', '...yyyy...', 'yyyyyyyyyy', '.yyyyyyyy.', '..yyyyyy..', '..yyyyyy..', '.yyy..yyy.', '.yy....yy.', 'y........y'],
   선물: ['..r....r..', '...r..r...', '...rrrr...', 'ggggrrgggg', 'ggggrrgggg', 'rrrrrrrrrr', 'ggggrrgggg', 'ggggrrgggg', 'ggggrrgggg', 'ggggrrgggg'],
+  동전: ['..........', '...yyyy...', '..yooooy..', '.yoyyyyoy.', '.yoyyyyoy.', '.yoyyyyoy.', '.yoyyyyoy.', '..yooooy..', '...yyyy...', '..........'],
   사과: ['....b.....', '....bl....', '..rrbrrr..', '.rrrrrrrr.', 'rrwrrrrrrr', 'rrwrrrrrrr', 'rrrrrrrrrr', '.rrrrrrrr.', '.rrrrrrrr.', '..rr..rr..'],
-  불꽃: ['....o.....', '...oo..o..', '..ooo.oo..', '..oyooo...', '.ooyyooo..', '.oyyyyoo..', 'ooyyyyyoo.', 'ooyywyyoo.', '.oyyyyyo..', '..oooooo..'],
-  눈덩이: ['...eeee...', '..ewwwwe..', '.ewwwwcwe.', 'ewwcwwwwwe', 'ewwwwwwwwe', 'ewwwwwcwwe', 'ewcwwwwwwe', '.ewwwwwwe.', '..ewwwwe..', '...eeee...'],
-  보석: ['..........', '..cccccc..', '.cwccccnc.', 'cwccccccnc', 'nccccccccn', '.nccccccn.', '..nccccn..', '...nccn...', '....nn....', '..........'],
-  토끼: ['..w....w..', '..wp..pw..', '..wp..pw..', '..wwwwww..', '.wwkwwkww.', '.wwwwwwww.', '.wwwppwww.', '..wwwwww..', '.wwwwwwww.', '.ww....ww.'],
-  애벌레: ['..k....k..', '...k..k...', '..llllll..', '.llllllll.', '.lkwllkwl.', '.lkkllkkl.', '.llllllll.', '.llrrrrll.', '..llllll..', '...gggg...'],
+  보석: ['..........', '..pppppp..', '.pwppppnp.', 'pwppppppnp', 'nppppppppn', '.nppppppn.', '..nppppn..', '...nppn...', '....nn....', '..........'],
 };
 const toArr = (rows) => rows.join('').split('');
 
@@ -168,59 +218,59 @@ const T_BASE = ['score10', 'minus10', 'life', 'win', 'lose', 'start', 'faster', 
 const TYPES = {
   collect: { em: '🎁', name: '모으기', desc: '적을 피해 다니며 아이템을 모두 모아요', mode: 'free', move: 'patrol', time: 60,
     map: ['################', '#S.....I.....I.#', '#.##.####.##...#', '#.#I...E....#I.#', '#.#.######..#..#', '#...I....#..E..#', '#.####.#.#.###.#', '#I.....#E....I.#', '#..I...#.......#', '################'],
-    rules: [['item', 'score10'], ['enemy', 'life'], ['allItems', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '선물'] },
+    rules: [['item', 'score10'], ['enemy', 'life'], ['allItems', 'win'], ['timeUp', 'lose']], sp: ['여자아이', '로봇', '선물'] },
   dodge: { em: '❄️', name: '피하기', desc: '하늘에서 떨어지는 적을 피해 끝까지 버텨요', mode: 'free', move: 'fall', time: 30,
     map: ['################', '#..E....E....E.#', '#..............#', '#.....E.....E..#', '#..............#', '#....I.....I...#', '#..............#', '#..............#', '#.......S......#', '################'],
-    rules: [['enemy', 'life'], ['item', 'score10'], ['item', 'respawn'], ['timeUp', 'win']], sp: ['고양이', '눈사람', '사과'] },
+    rules: [['enemy', 'life'], ['item', 'score10'], ['item', 'respawn'], ['timeUp', 'win']], sp: ['남자아이', '눈덩이', '동전'] },
   maze: { em: '🌀', name: '미로 탈출', desc: '쫓아오는 적을 피해 깃발까지 가요', mode: 'free', move: 'follow', time: 90,
     map: ['################', '#S.#.....#....I#', '#..#.###.#.##..#', '#.##.#I..#..#.##', '#....#.###..#..#', '####.#...E..##.#', '#I...###.####..#', '#.##.....#....##', '#..#..#.....#.F#', '################'],
-    rules: [['flag', 'win'], ['enemy', 'start'], ['item', 'score10'], ['timeUp', 'lose']], sp: ['펭귄', '눈사람', '별'] },
+    rules: [['flag', 'win'], ['enemy', 'start'], ['item', 'score10'], ['timeUp', 'lose']], sp: ['축구선수', '몬스터', '별'] },
   jump: { em: '🏃', name: '점프 달리기', desc: '발판을 뛰어넘으며 깃발까지 달려요', mode: 'side', move: 'patrol', time: 90,
     map: ['................', '................', '.............F..', '.......I....###.', '....I..###......', '...###.......E..', 'S.........######', '###..E..###.....', '....#####...I...', '################'],
-    rules: [['item', 'score10'], ['enemy', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['고양이', '불꽃', '별'],
+    rules: [['item', 'score10'], ['enemy', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['소방관', '불꽃', '동전'],
     hint: '점프 게임은 옆에서 본 모습이라 발판(벽)을 밟고 올라가요.', keys: '화살표 또는 W A S D · 점프는 ↑ 또는 스페이스' },
   shoot: { em: '🎯', name: '눈덩이 맞히기', desc: '스페이스로 눈덩이를 던져 적을 맞혀요', mode: 'shoot', move: 'patrol', time: 60,
     map: ['################', '#..............#', '#..E.......E...#', '#....##..##....#', '#..............#', '#.E....##....E.#', '#..............#', '#....##..##....#', '#.......S......#', '################'],
-    rules: [['hit', 'score10'], ['hit', 'vanish'], ['allEnemies', 'win'], ['enemy', 'life'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '눈덩이'],
+    rules: [['hit', 'score10'], ['hit', 'vanish'], ['allEnemies', 'win'], ['enemy', 'life'], ['timeUp', 'lose']], sp: ['남자아이', '로봇', '눈덩이'],
     names: { hero: '😀 주인공', enemy: '🎯 맞힐 적', item: '⚪ 던질 것' }, tools: ['#', 'S', 'E', 'F', '.'],
     when: ['hit', 'allEnemies', 'enemy', 'flag', 'score50', 'timeUp'], then: [...T_BASE.filter((k) => k !== 'respawn'), 'vanish'],
     hint: '주인공이 마지막으로 움직인 쪽으로 눈덩이가 날아가요.', keys: '화살표로 움직이고 스페이스로 눈덩이 던지기' },
   quiz: { em: '❓', name: '퀴즈 모험', desc: '❓ 상자에 닿으면 내가 낸 O/X 문제가 나와요', mode: 'quiz', move: 'patrol', time: 90,
     map: ['################', '#S...#.....Q...#', '#.##.#.###.###.#', '#.#Q.....#...#.#', '#.#.####.#.#.#.#', '#...#..E.#.#Q..#', '###.#.####.###.#', '#I..#....Q...#.#', '#.###.##.###..F#', '################'],
-    rules: [['right', 'score10'], ['wrong', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '별'],
+    rules: [['right', 'score10'], ['wrong', 'life'], ['flag', 'win'], ['timeUp', 'lose']], sp: ['의사', '몬스터', '별'],
     tools: ['#', 'S', 'Q', 'E', 'I', 'F', '.'], when: ['right', 'wrong', ...W_BASE],
-    quiz: [{ q: '눈은 하늘에서 내리는 얼음 알갱이예요', a: 'O' }, { q: '펭귄은 하늘을 날 수 있어요', a: 'X' }, { q: '겨울에는 여름보다 낮이 길어요', a: 'X' }],
+    quiz: [{ q: '눈은 하늘에서 내리는 얼음 알갱이예요', a: 'O' }, { q: '사람은 물속에서 숨을 쉴 수 있어요', a: 'X' }, { q: '겨울에는 여름보다 낮이 길어요', a: 'X' }],
     hint: '❓ 상자를 여러 개 놓아 보세요. 문제는 ④ 규칙 카드에서 써요.', keys: '화살표 또는 W A S D · 퀴즈는 O / X 키로도 답해요' },
   push: { em: '📦', name: '상자 밀기 퍼즐', desc: '상자를 밀어서 ⭕ 목표 칸에 모두 넣어요', mode: 'push', move: 'still', time: 90,
     map: ['################', '#..............#', '#..G........G..#', '#......##......#', '#....B....B....#', '#.......S......#', '#.......B......#', '#.......G......#', '#I............I#', '################'],
-    rules: [['boxIn', 'score10'], ['allBoxes', 'win'], ['item', 'score10'], ['timeUp', 'lose']], sp: ['고양이', '몬스터', '사과'],
+    rules: [['boxIn', 'score10'], ['allBoxes', 'win'], ['item', 'score10'], ['timeUp', 'lose']], sp: ['요리사', '로봇', '선물'],
     tools: ['#', 'S', 'B', 'G', 'E', 'I', '.'], when: ['boxIn', 'allBoxes', 'item', 'enemy', 'score50', 'timeUp'],
     hint: '주인공은 한 칸씩 움직여요. 상자는 밀 수만 있고 당길 수는 없어요.', keys: '화살표 또는 W A S D · 막히면 🔄 처음부터' },
   brick: { em: '🧱', name: '벽돌 깨기', desc: '받침대로 공을 튕겨 벽돌을 모두 깨요', mode: 'brick', move: 'patrol', time: 90,
     map: ['################', '#..RRRRRRRRRR..#', '#..RRRIRRIRRR..#', '#....RRRRRR....#', '#..............#', '#..............#', '#..............#', '#..............#', '#.......S......#', '#..............#'],
-    rules: [['brick', 'score10'], ['miss', 'life'], ['allBricks', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '별'],
+    rules: [['brick', 'score10'], ['miss', 'life'], ['allBricks', 'win'], ['timeUp', 'lose']], sp: ['우주비행사', '몬스터', '별'],
     names: { hero: '😀 주인공', enemy: '👾 적', item: '⭐ 보너스' }, tools: ['R', '#', 'S', 'I', 'E', '.'], toolNames: { S: '받침대 자리', '#': '⬛ 안 깨지는 벽' },
     when: ['brick', 'allBricks', 'miss', 'item', 'enemy', 'score50', 'timeUp'],
     hint: '맨 아래 줄이 뚫려 있어야 공을 놓칠 수 있어요. 받침대는 출발 칸 줄에서 옆으로만 움직여요.', keys: '◀ ▶ 로 받침대 움직이기 · 스페이스(↑)로 공 쏘기' },
   snake: { em: '🐛', name: '꼬리 길게', desc: '먹이를 먹을수록 꼬리가 길어져요. 내 꼬리를 조심!', mode: 'snake', move: 'still', time: 90,
     map: ['################', '#..............#', '#..I.......I...#', '#..............#', '#.....####.....#', '#..S...........#', '#..........I...#', '#..I...........#', '#..............#', '################'],
-    rules: [['item', 'score10'], ['item', 'grow'], ['item', 'respawn'], ['tail', 'lose'], ['wall', 'lose'], ['score50', 'win']], sp: ['애벌레', '몬스터', '사과'],
-    names: { hero: '🐛 머리', enemy: '👾 적', item: '🍎 먹이' }, tools: ['#', 'S', 'I', 'E', '.'],
+    rules: [['item', 'score10'], ['item', 'grow'], ['item', 'respawn'], ['tail', 'lose'], ['wall', 'lose'], ['score50', 'win']], sp: ['여자아이', '몬스터', '사과'],
+    names: { hero: '😀 주인공', enemy: '👾 적', item: '🍎 먹이' }, tools: ['#', 'S', 'I', 'E', '.'],
     when: ['item', 'tail', 'wall', 'enemy', 'score50', 'timeUp'], then: [...T_BASE, 'grow'],
     hint: '방향키를 누르면 출발하고, 멈추지 않고 계속 앞으로 가요.', keys: '화살표 또는 W A S D · 누르면 출발해요' },
   dark: { em: '🔦', name: '어둠 속 보물찾기', desc: '손전등 불빛 둘레만 보여요. 어둠 속 보물을 찾아요', mode: 'dark', bg: 'night', move: 'patrol', time: 90,
     map: ['################', '#S....#....I...#', '#.###.#.##.###.#', '#.#I..#..#...#.#', '#.#.####.###.#.#', '#...E....I#..E.#', '###.###.#.#.##.#', '#I..#...#...#I.#', '#..##.E.#.#....#', '################'],
-    rules: [['item', 'score10'], ['item', 'light'], ['enemy', 'life'], ['allItems', 'win'], ['timeUp', 'lose']], sp: ['펭귄', '몬스터', '보석'],
+    rules: [['item', 'score10'], ['item', 'light'], ['enemy', 'life'], ['allItems', 'win'], ['timeUp', 'lose']], sp: ['경찰관', '몬스터', '보석'],
     names: { hero: '😀 주인공', enemy: '👾 적', item: '💎 보물' }, then: [...T_BASE, 'light'],
     hint: '맵을 만들 때는 다 보이지만, 해 볼 때는 불빛 둘레만 보여요.' },
   ice: { em: '🧊', name: '얼음 미끄럼', desc: '한 번 움직이면 벽에 닿을 때까지 쭉 미끄러져요', mode: 'ice', bg: 'ice', move: 'still', time: 90,
     map: ['################', '#S.....#.......#', '#......N...#...#', '#.#..........#.#', '#....#.....N...#', '#.N.......#....#', '#.......#......#', '#..#.....N...#.#', '#.....#......F.#', '################'],
-    rules: [['flag', 'win'], ['item', 'score10'], ['enemy', 'start'], ['timeUp', 'lose']], sp: ['펭귄', '눈사람', '보석'],
+    rules: [['flag', 'win'], ['item', 'score10'], ['enemy', 'start'], ['timeUp', 'lose']], sp: ['남자아이', '눈사람', '보석'],
     tools: ['#', 'S', 'N', 'I', 'E', 'F', '.'],
     hint: '⛄ 멈춤 눈 칸에 들어가면 미끄러지다 멈춰요. 깃발은 지나가기만 해도 돼요.', keys: '화살표 또는 W A S D · 벽까지 쭉 미끄러져요' },
   tag: { em: '👥', name: '2인 술래잡기', desc: '두 명이 키보드 하나로! 방향키와 WASD로 쫓고 도망가요', mode: 'tag', move: 'still', time: 60,
     map: ['################', '#S.............#', '#..##......##..#', '#..#........#..#', '#......##......#', '#......##......#', '#..#........#..#', '#..##......##..#', '#.............P#', '################'],
-    rules: [['caught', 'itWin'], ['timeUp', 'runnerWin']], sp: ['고양이', '몬스터', '별'],
+    rules: [['caught', 'itWin'], ['timeUp', 'runnerWin']], sp: ['남자아이', '여자아이', '별'],
     names: { hero: '🏃 1P', enemy: '👹 2P' }, tools: ['#', 'S', 'P', '.'], toolNames: { S: '1P 자리', P: '2P 자리' },
     when: ['caught', 'timeUp'], then: ['swap', 'itWin', 'runnerWin', 'start'],
     hint: '처음 술래는 2P예요. 1P는 방향키, 2P는 W A S D로 움직여요.', keys: '1P: 화살표 · 2P: W A S D' },
@@ -234,7 +284,7 @@ const TOOLN = { '#': '🧱 벽', S: '출발 자리', E: '적', I: '아이템', F
 const BGS = {
   snow: { name: '❄️ 하얀 눈밭', bg: '#f6f1ea', wall: '#b9a48f', wall2: '#a08b77', snow: true },
   night: { name: '🌙 눈 오는 밤', bg: '#3a2e2a', wall: '#6d5a4c', wall2: '#5a4a3e', snow: true },
-  ice: { name: '🧊 얼음 호수', bg: '#e3f4fb', wall: '#7fb3d0', wall2: '#5f97b8', snow: true },
+  ice: { name: '🧊 얼음 호수', bg: '#f4f8f7', wall: '#b8c7c4', wall2: '#9fb1ad', snow: true },
   forest: { name: '🌳 숲', bg: '#e3f1d4', wall: '#5b8c3a', wall2: '#4a7530', snow: false },
   desert: { name: '🏜️ 사막', bg: '#ffe7c2', wall: '#c98a4b', wall2: '#b0763f', snow: false },
   candy: { name: '🍬 사탕 나라', bg: '#ffe6ee', wall: '#f48fb1', wall2: '#e57399', snow: false },
@@ -303,47 +353,68 @@ const PLANS = {
 };
 const LEVELS = { easy: ['🐢', '쉽게'], normal: ['🐇', '보통'], hard: ['🚀', '어렵게'] };
 
-// ─────────── 내 게임 (이 기기에 저장) ───────────
-const KEY = 'game-workshop-sample-v2';
-let G = null;
+// ─────────── 회사 저장소 (이 기기에 저장) ───────────
+const KEY = 'game-company-sample-3';
+let DB = { jobs: {}, stamps: {}, mine: null };
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.jobs) DB = d; } catch {}
+let JOB = null, G = null;
 function fresh(type) {
   const t = TYPES[type];
   return { type, sp: { hero: toArr(SP[t.sp[0]]), enemy: toArr(SP[t.sp[1]]), item: toArr(SP[t.sp[2]]) }, map: t.map.join('').split(''),
     rules: t.rules.map(([w, a]) => ({ w, a })), bg: t.bg || 'snow', move: t.move, speed: 2, time: t.time, lives: 3, title: t.name,
-    quiz: (t.quiz || []).map((q) => ({ ...q })), plan: null, made: {}, check: {} };
+    quiz: (t.quiz || []).map((q) => ({ ...q })) };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} }
-try { G = JSON.parse(localStorage.getItem(KEY)); if (G && !TYPES[G.type]) G = null; } catch {}
+const snap = () => ({ sp: JSON.parse(JSON.stringify(G.sp)), map: G.map.slice() });
+function save() {
+  if (JOB === 'mine') DB.mine = G; else if (JOB) DB.jobs[JOB] = G;
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch {}
+  refreshOrder();
+}
 
-function applyPlan() {
-  const p = G.plan, P = PLANS[G.type], add = [...P.base];
-  if (p.win != null && P.win[p.win]) add.push(...P.win[p.win].rules);
-  if (P.lose && p.lose != null && P.lose[p.lose]) add.push(...P.lose[p.lose].rules);
-  G.rules = [...add.map(([w, a]) => ({ w, a, plan: 1 })), ...G.rules.filter((r) => !r.plan)];
-  if (p.level) { G.speed = { easy: 1, normal: 2, hard: 3 }[p.level]; G.lives = { easy: 5, normal: 3, hard: 1 }[p.level]; G.time = p.level === 'easy' ? 90 : T().time; }
-  if (p.bg) G.bg = p.bg;
-  G.title = (p.title || '').trim() || T().name;
+// ─────────── 의뢰 ───────────
+const PEOPLE = ['남자아이', '여자아이', '요리사', '소방관', '의사', '경찰관', '우주비행사', '축구선수', '할머니'];
+const THINGS = ['로봇', '몬스터', '눈사람', '불꽃', '눈덩이', '별', '선물', '동전', '사과', '보석'];
+const WHO = { 요리사: '🍳 요리사', 우주비행사: '🚀 우주비행사', 경찰관: '👮 경찰관', 소방관: '🚒 소방관', 축구선수: '⚽ 축구 선수', 의사: '🩺 의사', 할머니: '👵 할머니', 남자아이: '🎒 학생', 여자아이: '🎒 학생' };
+const JOBS = [
+  { id: 't1', first: 1, who: '여자아이', type: 'collect', say: '주인공이 저처럼 생겼으면 좋겠어요!', tasks: [{ k: 'sp', who: 'hero', txt: '주인공 그림을 바꿔요' }] },
+  { id: 't2', first: 1, who: '할머니', type: 'collect', say: '모을 것이 너무 적어요. 3개 더 놓아 주세요.', tasks: [{ k: 'more', ch: 'I', n: 3, txt: '모을 것을 3개 더 놓아요' }] },
+  { id: 't3', first: 1, who: '축구선수', type: 'collect', say: '50점이 되면 이기는 게임으로 해 주세요!', tasks: [{ k: 'rule', w: 'score50', a: 'win', txt: '규칙 만들기: 💯 50점이 되면 ➜ 🎉 이겨요' }] },
+  { id: 'collect', who: '요리사', type: 'collect', say: '요리 재료를 모으는 게임이 필요해요!', tasks: [{ k: 'preset', who: 'item', v: '사과', txt: '모을 것을 사과로 바꿔요' }, { k: 'time', v: 90, txt: '시간을 90초로 해요' }] },
+  { id: 'dodge', who: '우주비행사', type: 'dodge', say: '우주에서 떨어지는 돌을 피하는 게임이요!', tasks: [{ k: 'bg', v: 'night', txt: '배경을 밤으로 바꿔요' }, { k: 'sp', who: 'enemy', txt: '떨어지는 것을 돌 그림으로 그려요' }] },
+  { id: 'maze', who: '경찰관', type: 'maze', say: '도둑을 피해 빠져나가는 미로 게임을 만들어 주세요!', tasks: [{ k: 'sp', who: 'enemy', txt: '적을 도둑 그림으로 그려요' }, { k: 'rule', w: 'enemy', a: 'life', txt: '규칙 바꾸기: 👾 적에 닿으면 ➜ 💔 목숨 -1' }] },
+  { id: 'jump', who: '소방관', type: 'jump', say: '불꽃을 뛰어넘으며 달리는 게임이 좋겠어요!', tasks: [{ k: 'lives', v: 5, txt: '목숨을 5개로 늘려요' }, { k: 'more', ch: 'I', n: 2, txt: '동전을 2개 더 놓아요' }] },
+  { id: 'shoot', who: '축구선수', type: 'shoot', say: '공을 차서 로봇을 맞히는 게임이요!', tasks: [{ k: 'sp', who: 'item', txt: '던질 것을 공 그림으로 그려요' }, { k: 'speed', v: 3, txt: '빠르기를 빠르게 해요' }] },
+  { id: 'quiz', who: '의사', type: 'quiz', say: '건강 퀴즈를 풀며 모험하는 게임을 만들어 주세요!', tasks: [{ k: 'quiz', min: 4, txt: 'O, X 퀴즈를 하나 더 써요 (모두 4개)' }, { k: 'bg', v: 'forest', txt: '배경을 숲으로 바꿔요' }] },
+  { id: 'push', who: '할머니', type: 'push', say: '창고 상자를 정리하는 퍼즐을 만들어 줄래요?', tasks: [{ k: 'more', ch: 'B', n: 1, txt: '📦 상자를 1개 더 놓아요' }, { k: 'more', ch: 'G', n: 1, txt: '⭕ 목표 칸도 1개 더 놓아요' }] },
+  { id: 'brick', who: '남자아이', type: 'brick', say: '벽돌을 와장창 깨는 게임이 하고 싶어요!', tasks: [{ k: 'more', ch: 'R', n: 5, txt: '🧱 벽돌을 5개 더 놓아요' }, { k: 'rule', w: 'miss', a: 'lose', txt: '규칙 바꾸기: ⚪ 공을 놓치면 ➜ 😢 져요' }] },
+  { id: 'snake', who: '여자아이', type: 'snake', say: '동전을 먹을수록 줄이 길어지는 게임이요!', tasks: [{ k: 'preset', who: 'item', v: '동전', txt: '먹이를 동전으로 바꿔요' }, { k: 'time', v: 60, txt: '시간을 60초로 해요' }] },
+  { id: 'dark', who: '경찰관', type: 'dark', say: '깜깜한 밤에 손전등으로 보석을 찾는 게임!', tasks: [{ k: 'more', ch: 'I', n: 2, txt: '보석을 2개 더 숨겨요' }, { k: 'speed', v: 1, txt: '빠르기를 느리게 해요' }] },
+  { id: 'ice', who: '남자아이', type: 'ice', say: '미끄러운 얼음판을 건너는 퍼즐을 만들어 주세요!', tasks: [{ k: 'more', ch: 'N', n: 2, txt: '⛄ 멈춤 눈을 2개 더 놓아요' }, { k: 'more', ch: 'I', n: 2, txt: '모을 것을 2개 놓아요' }] },
+  { id: 'tag', who: '여자아이', type: 'tag', say: '친구랑 둘이 하는 술래잡기가 있으면 좋겠어요!', tasks: [{ k: 'sp', who: 'enemy', txt: '2P를 친구 그림으로 그려요' }, { k: 'rule', w: 'caught', a: 'swap', txt: '규칙 바꾸기: 👹 잡히면 ➜ 🔄 술래가 바뀌어요' }] },
+];
+const TAB_OF = { sp: 'draw', preset: 'draw', bg: 'set', time: 'set', speed: 'set', lives: 'set', rule: 'rules', quiz: 'rules', more: 'map', mapEdit: 'map', play: 'play' };
+const MINE_TASKS = [{ k: 'sp', who: 'hero', txt: '기획서의 주인공을 내 그림으로 꾸며요' }, { k: 'mapEdit', txt: '맵을 내 생각대로 바꿔요' }];
+const cnt = (m, ch) => m.filter((c) => c === ch).length;
+function tasksOf() { const job = JOBS.find((j) => j.id === JOB); return [...(job ? job.tasks : MINE_TASKS), { k: 'play', txt: '직접 해 보고 확인해요' }]; }
+function taskDone(t) {
+  const B = G.base || snap();
+  switch (t.k) {
+    case 'sp': return G.sp[t.who].join('') !== B.sp[t.who].join('');
+    case 'preset': return G.sp[t.who].join('') === SP[t.v].join('');
+    case 'bg': return G.bg === t.v; case 'time': return G.time === t.v; case 'speed': return G.speed === t.v; case 'lives': return G.lives === t.v;
+    case 'rule': return G.rules.some((r) => r.w === t.w && r.a === t.a);
+    case 'more': return cnt(G.map, t.ch) >= cnt(B.map, t.ch) + t.n;
+    case 'quiz': return (G.quiz || []).filter((q) => q.q.trim()).length >= t.min;
+    case 'mapEdit': return G.map.join('') !== B.map.join('');
+    case 'play': return !!G.played;
+  }
 }
+const readyToPlay = () => tasksOf().filter((t) => t.k !== 'play').every(taskDone);
+
+// ─────────── 화면 안 창 ───────────
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = (s) => s.replace(/^\S+\s/, '');
-function planItems() {
-  const N = namesOf(), P = PLANS[G.type];
-  return [['title', '🏷️ 게임 이름'], ['hero', N.hero], ['enemy', N.enemy], N.item && ['item', N.item], ['bg', '🗺️ 놀이 장소'],
-    ['win', P.winQ || '🏆 이기는 법'], P.lose && ['lose', '💔 지는 법'], ['level', '🎚️ 어렵기']].filter(Boolean);
-}
-function planMissing() {
-  if (!G || !G.plan) return ['기획서'];
-  return planItems().filter(([k]) => (k === 'title' ? !(G.plan.title || '').trim() : G.plan[k] == null)).map(([, n]) => plain(n));
-}
-function planSummary() {
-  const p = G.plan, P = PLANS[G.type], sp = (k) => `<span data-sum="${k}"></span>`;
-  const val = { title: esc(p.title || ''), hero: sp('hero'), enemy: sp('enemy'), item: sp('item'), bg: BGS[p.bg] ? BGS[p.bg].name : '',
-    win: P.win[p.win] ? P.win[p.win].em + ' ' + P.win[p.win].label : '', lose: P.lose && P.lose[p.lose] ? P.lose[p.lose].em + ' ' + P.lose[p.lose].label : '',
-    level: LEVELS[p.level] ? LEVELS[p.level].join(' ') : '' };
-  return `<ul class="sum">${planItems().map(([k, n]) => `<li><b>${n}</b> ${val[k] || '—'}</li>`).join('')}</ul>`;
-}
-function fillSummary(root) { root.querySelectorAll('[data-sum]').forEach((s) => s.append(spriteCanvas(G.sp[s.dataset.sum], 32))); }
-
-// ─────────── 화면 안 묻기 창 ───────────
 function closeAsk() { const m = $('#ask'); m.hidden = true; m.innerHTML = ''; }
 function ask(msg, yes, onYes) {
   const m = $('#ask'); m.hidden = false;
@@ -357,93 +428,166 @@ function openPicker(title, list, cur, onPick) {
   m.querySelector('.pick').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { closeAsk(); onPick(b.dataset.k); } };
   $('#askN').onclick = closeAsk; const on = m.querySelector('.pick .on') || m.querySelector('.pick button'); if (on) on.focus();
 }
+function face(name, size) { return spriteCanvas(toArr(SP[name]), size); }
 
 // ─────────── 화면 이동 ───────────
-const STEPS = [['pick', '① 고르고 해 보기'], ['plan', '② 기획서'], ['make', '③ 만들기'], ['done', '④ 완성']];
-let step = !G || !G.plan ? 'pick' : planMissing().length ? 'plan' : 'make';
-let pickTry = !!(G && !G.plan), sub = 'draw', planNote = false;
-const $ = (s) => document.querySelector(s);
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function go(s) {
-  if (s !== 'pick' && !G) s = 'pick';
-  planNote = false; if ((s === 'make' || s === 'done') && planMissing().length) { s = 'plan'; planNote = true; }
-  closeAsk(); stopGame(); step = s; render(); window.scrollTo(0, 0);
-}
+let step = 'office', TAB = 'play';
+function go(s) { closeAsk(); stopGame(); step = s; if (s === 'office') { JOB = null; G = null; } render(); window.scrollTo(0, 0); }
 function render() {
-  $('#steps').innerHTML = STEPS.map(([k, n]) => `<button class="${k === step ? 'on' : ''}" data-s="${k}">${n}</button>`).join('');
-  $('#steps').onclick = (e) => { const b = e.target.closest('button'); if (b) { if (b.dataset.s === 'pick') pickTry = false; go(b.dataset.s); } };
+  const n = Object.keys(DB.stamps).length;
+  $('#steps').innerHTML = `<span class="stamps" aria-label="받은 도장 ${n}개">🏅 도장 ${n} / ${JOBS.length}</span>${step === 'office' ? '' : '<button data-s="office">🏠 사무실로</button>'}`;
+  $('#steps').onclick = (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
   $('#main').onclick = null;
-  ({ pick: viewPick, plan: viewPlan, make: viewMake, done: viewDone })[step]();
+  ({ office: viewOffice, work: viewWork, plan: viewPlan, launch: viewLaunch })[step]();
 }
 
-// ① 고르고 해 보기
-function viewPick() {
-  if (pickTry && G) return viewTry();
-  $('#main').innerHTML = `<h2>어떤 게임을 해 볼까요?</h2><p class="sub">하나 골라서 먼저 해 봐요.</p>
-  <div class="cards">${Object.entries(TYPES).map(([k, t]) => `<button class="tcard ${G && G.type === k ? 'on' : ''}" data-t="${k}"><span class="em">${t.em}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>`;
-  $('#main').onclick = (e) => { const b = e.target.closest('.tcard'); if (!b) return; const t = b.dataset.t;
-    const start = () => { if (!G || G.type !== t) { G = fresh(t); save(); } pickTry = true; viewPick(); window.scrollTo(0, 0); };
-    if (G && G.plan && G.type !== t) ask('다른 게임을 고르면 지금 만들던 게임이 지워져요. 바꿀까요?', '바꿀게요', start); else start(); };
-}
-function viewTry() {
-  const t = T();
-  $('#main').innerHTML = `<div class="tryhead"><button class="btn" id="back">⬅ 다른 게임 고르기</button><h2>${t.em} ${t.name}</h2></div>
-  <div class="how">👉 ${PLANS[G.type].how}</div><div id="game"></div>
-  <div class="next"><button class="btn go big" id="toPlan">📝 이 게임으로 기획서 쓰기 ▶</button></div>`;
-  $('#back').onclick = () => { pickTry = false; stopGame(); viewPick(); };
-  $('#toPlan').onclick = () => go('plan');
-  mountGame($('#game'), { actions: [['🔄 한 번 더', 'again'], ['📝 기획서 쓰기 ▶', () => go('plan')]] });
-}
-
-// ② 기획서
-function viewPlan() {
-  const t = T(), P = PLANS[G.type];
-  if (!G.plan) { G.plan = {}; G.rules = []; save(); }
-  const p = G.plan;
-  const sprites = (key) => `<div class="opts2" data-q="${key}">${Object.keys(SP).map((n) => `<button class="sp ${p[key] === n ? 'on' : ''}" data-v="${n}"><span data-cv="${n}"></span>${n}</button>`).join('')}</div>`;
-  const cards = (key, list) => `<div class="opts2" data-q="${key}">${list.map(([v, em, label]) => `<button class="${String(p[key]) === String(v) ? 'on' : ''}" data-v="${v}"><span class="em">${em}</span>${label}</button>`).join('')}</div>`;
-  const body = {
-    title: `<input id="pname" maxlength="20" aria-label="게임 이름" spellcheck="false" autocomplete="off" value="${esc(p.title || '')}" placeholder="예: 펭귄의 선물 대작전" class="pname">`,
-    hero: sprites('hero'), enemy: sprites('enemy'), item: sprites('item'),
-    bg: cards('bg', Object.entries(BGS).map(([k, b]) => [k, b.name.split(' ')[0], b.name.split(' ').slice(1).join(' ')])),
-    win: cards('win', P.win.map((o, i) => [i, o.em, o.label])),
-    lose: P.lose ? cards('lose', P.lose.map((o, i) => [i, o.em, o.label])) : '',
-    level: cards('level', Object.entries(LEVELS).map(([k, [em, n]]) => [k, em, n])),
+// 🏢 사무실
+function viewOffice() {
+  const card = (j) => `<button class="job ${DB.stamps[j.id] ? 'done' : ''}" data-j="${j.id}"><span class="who" data-who="${j.who}"></span>
+    <span class="jt"><small>${WHO[j.who]} · ${TYPES[j.type].em} ${TYPES[j.type].name}</small>“${j.say}”</span>${DB.stamps[j.id] ? '<span class="st">✅ 납품</span>' : ''}</button>`;
+  const m = DB.mine;
+  $('#main').innerHTML = `<section class="welcome"><div><h2>🏢 우리 게임 회사에 온 걸 환영해요!</h2><p>여러분은 오늘부터 게임 개발자예요. 손님의 의뢰서를 받아 게임을 고쳐 주고 도장을 모아요.</p></div><div class="crowd" id="crowd"></div></section>
+  <h3 class="sec">🎓 입사 첫날 의뢰 <small>여기부터 해 봐요</small></h3><div class="jobs">${JOBS.filter((j) => j.first).map(card).join('')}</div>
+  <h3 class="sec">📮 의뢰함 <small>마음에 드는 의뢰를 골라요</small></h3><div class="jobs">${JOBS.filter((j) => !j.first).map(card).join('')}</div>
+  <h3 class="sec">💡 내 게임</h3>
+  <button class="job mine" id="mine"><span class="em">💡</span><span class="jt"><small>${m ? (m.launched ? '🚀 출시 완료' : '만드는 중') : '3차시'}</small>${m ? esc(m.title) + (m.launched ? ' — 출시한 게임 보기' : ' — 이어서 만들기') : '이제 내가 기획한 게임을 만들어 출시해요'}</span></button>`;
+  ['남자아이', '요리사', '소방관', '의사', '우주비행사', '할머니', '여자아이'].forEach((n) => $('#crowd').append(face(n, 54)));
+  document.querySelectorAll('[data-who]').forEach((s) => s.append(face(s.dataset.who, 56)));
+  $('#main').onclick = (e) => {
+    const b = e.target.closest('[data-j]');
+    if (b) { const j = JOBS.find((x) => x.id === b.dataset.j); JOB = j.id; G = DB.jobs[j.id] || Object.assign(fresh(j.type), { played: 0 }); if (!G.base) G.base = snap(); TAB = 'play'; mapHist = []; drawHist = []; return go('work'); }
+    if (e.target.closest('#mine')) { JOB = 'mine'; G = DB.mine; mapHist = []; drawHist = []; if (G && G.launched) return go('launch'); if (G && G.base) { TAB = 'play'; return go('work'); } return go('plan'); }
   };
-  const hint = { title: '내 게임에 이름을 붙여요.', hero: '그림을 하나 골라요. 나중에 색칠할 수 있어요.', enemy: '그림을 하나 골라요.', item: '그림을 하나 골라요.' };
-  $('#main').innerHTML = `<h2>📝 나의 게임 기획서</h2><p class="sub">${t.em} ${t.name} 게임을 어떻게 만들지 정해요. 하나씩 눌러서 골라요.</p>
-  ${planNote ? '<p class="warn">✋ 만들기 전에 기획서를 먼저 다 채워요.</p>' : ''}
+}
+
+// 🛠️ 의뢰서 + 작업대
+const TABS = [['play', '▶ 해 보기'], ['draw', '🎨 그림'], ['map', '🗺️ 맵'], ['rules', '📜 규칙'], ['set', '⚙️ 설정']];
+function viewWork() {
+  $('#main').innerHTML = `<div class="work"><aside class="order" id="order"></aside>
+    <section class="bench"><div class="tabs2" id="tabs2">${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}</div><div id="tabbody"></div></section></div>`;
+  $('#tabs2').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) openTab(b.dataset.t); };
+  refreshOrder(); openTab(TAB);
+}
+function openTab(k) {
+  stopGame(); closeAsk(); TAB = k;
+  document.querySelectorAll('#tabs2 button').forEach((b) => b.classList.toggle('on', b.dataset.t === k));
+  const el = $('#tabbody');
+  if (k === 'play') mountGame(el, { actions: [['🔄 다시 하기', 'again']], onRun: () => { if (!G.played && readyToPlay()) { G.played = 1; save(); } } });
+  else ({ draw: workDraw, map: workMap, rules: workRules, set: workSet })[k](el);
+}
+function refreshOrder() {
+  const o = $('#order'); if (!o || !G) return;
+  const job = JOBS.find((j) => j.id === JOB), tasks = tasksOf(), all = tasks.every(taskDone), stamped = job && DB.stamps[job.id];
+  const list = `<ol class="todo">${tasks.map((t) => { const ok = taskDone(t), wait = t.k === 'play' && !readyToPlay();
+    return `<li class="${ok ? 'ok' : ''}"><span class="ck">${ok ? '✅' : '⬜'}</span><span class="tx">${esc(t.txt)}${wait ? '<small>위의 것을 다 하고 해 봐요</small>' : ''}</span>${ok || wait ? '' : `<button class="btn sm" data-go="${TAB_OF[t.k]}">${t.k === 'play' ? '해 보러 가기' : '바꾸러 가기'}</button>`}</li>`; }).join('')}</ol>`;
+  if (job) {
+    o.innerHTML = `<div class="paper"><p class="ttl">📮 의뢰서</p><div class="client"><span id="cface"></span><div><small>${WHO[job.who]}</small><p class="bubble">“${esc(job.say)}”</p></div></div>
+      <p class="sub" style="margin:8px 0 4px">${TYPES[job.type].em} ${TYPES[job.type].name} 게임 · 고칠 것</p>${list}
+      ${stamped ? '<p class="okmsg">✅ 납품 완료! 더 고쳐도 돼요.</p>' : `<button class="btn go big" id="deliver" aria-disabled="${!all}">📦 납품하기</button>${all ? '' : '<p class="sub" style="margin:6px 0 0">✅가 다 되면 납품할 수 있어요.</p>'}`}</div>`;
+    $('#cface').append(face(job.who, 72));
+  } else {
+    o.innerHTML = `<div class="paper"><p class="ttl">💡 내 게임 기획서</p>${planSummary()}<button class="btn sm" id="toPlan">📝 기획서 고치기</button>
+      <p class="sub" style="margin:12px 0 4px">기획서대로 만들기</p>${list}
+      <button class="btn go big" id="launch" aria-disabled="${!all}">🚀 게임 출시하기</button>${all ? '' : '<p class="sub" style="margin:6px 0 0">✅가 다 되면 출시할 수 있어요.</p>'}</div>`;
+    fillSummary(o); $('#toPlan').onclick = () => go('plan');
+  }
+  o.onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) openTab(b.dataset.go); };
+  const d = $('#deliver'); if (d) d.onclick = () => { if (!tasksOf().every(taskDone)) return hintFirst();
+    DB.stamps[job.id] = 1; save(); render(); stopGame();
+    const m = $('#ask'); m.hidden = false;
+    m.innerHTML = `<div role="dialog" aria-modal="true"><span id="tface"></span><b class="big">🎉 납품 완료!</b><p>${WHO[job.who]}: “고마워요! 딱 원하던 게임이에요!”</p><div class="stamp">참 잘했어요</div><button class="btn go" id="toOffice">🏠 사무실로 가기</button><button class="btn" id="stay">더 고치기</button></div>`;
+    $('#tface').append(face(job.who, 80)); $('#toOffice').onclick = () => go('office'); $('#stay').onclick = () => { closeAsk(); openTab(TAB); }; };
+  const l = $('#launch'); if (l) l.onclick = () => { if (!tasksOf().every(taskDone)) return hintFirst(); G.launched = 1; save(); go('launch'); };
+}
+function hintFirst() { const b = $('#order [data-go]'); if (b) { b.focus(); b.closest('li').classList.add('flash'); setTimeout(() => b.closest('li') && b.closest('li').classList.remove('flash'), 1200); } }
+
+function workSet(el) {
+  const tag = T().mode === 'tag';
+  const chips = (key, obj) => `<div class="chips" data-key="${key}">${Object.entries(obj).map(([k, n]) => `<button data-v="${k}" class="${String(G[key]) === String(k) ? 'on' : ''}">${typeof n === 'string' ? n : n.name}</button>`).join('')}</div>`;
+  el.innerHTML = `<div class="opts">
+    <div class="panel"><b>배경</b>${chips('bg', BGS)}</div>
+    <div class="panel"><b>빠르기</b>${chips('speed', { 1: '🐢 느리게', 2: '🐇 보통', 3: '🚀 빠르게' })}</div>
+    <div class="panel"><b>시간</b>${chips('time', { 30: '30초', 60: '60초', 90: '90초' })}</div>
+    ${tag ? '' : `<div class="panel"><b>목숨</b>${chips('lives', { 1: '❤️', 3: '❤️❤️❤️', 5: '❤️×5' })}</div>`}</div>`;
+  el.onclick = (e) => { const b = e.target.closest('.chips button'); if (!b) return; const key = b.parentElement.dataset.key;
+    G[key] = key === 'bg' ? b.dataset.v : +b.dataset.v; save(); workSet(el); };
+}
+
+// 💡 내 게임 기획서
+function planItems() {
+  if (!G) return [['type', '🎮 게임 종류']];
+  const N = namesOf(), P = PLANS[G.type];
+  return [['type', '🎮 게임 종류'], ['title', '🏷️ 게임 이름'], ['hero', N.hero], ['enemy', N.enemy], N.item && ['item', N.item], ['bg', '🗺️ 배경'],
+    ['win', P.winQ || '🏆 이기는 법'], P.lose && ['lose', '💔 지는 법'], ['level', '🎚️ 어렵기']].filter(Boolean);
+}
+function planMissing() {
+  if (!G || !G.plan) return ['게임 종류'];
+  return planItems().filter(([k]) => (k === 'title' ? !(G.plan.title || '').trim() : G.plan[k] == null)).map(([, n]) => plain(n));
+}
+function applyPlan() {
+  const p = G.plan, P = PLANS[G.type], add = [...P.base];
+  if (p.win != null && P.win[p.win]) add.push(...P.win[p.win].rules);
+  if (P.lose && p.lose != null && P.lose[p.lose]) add.push(...P.lose[p.lose].rules);
+  G.rules = [...add.map(([w, a]) => ({ w, a, plan: 1 })), ...G.rules.filter((r) => !r.plan)];
+  if (p.level) { G.speed = { easy: 1, normal: 2, hard: 3 }[p.level]; G.lives = { easy: 5, normal: 3, hard: 1 }[p.level]; G.time = p.level === 'easy' ? 90 : T().time; }
+  if (p.bg) G.bg = p.bg;
+  for (const k of ['hero', 'enemy', 'item']) if (p[k] && SP[p[k]] && p['_' + k] !== p[k]) { G.sp[k] = toArr(SP[p[k]]); p['_' + k] = p[k]; }
+  G.title = (p.title || '').trim() || T().name;
+}
+function planSummary() {
+  const p = G.plan, P = PLANS[G.type], sp = (k) => `<span data-sum="${k}"></span>`;
+  const val = { type: TYPES[G.type].em + ' ' + TYPES[G.type].name, title: esc(p.title || ''), hero: sp('hero'), enemy: sp('enemy'), item: sp('item'), bg: BGS[p.bg] ? BGS[p.bg].name : '',
+    win: P.win[p.win] ? P.win[p.win].em + ' ' + P.win[p.win].label : '', lose: P.lose && P.lose[p.lose] ? P.lose[p.lose].em + ' ' + P.lose[p.lose].label : '',
+    level: LEVELS[p.level] ? LEVELS[p.level].join(' ') : '' };
+  return `<ul class="sum">${planItems().map(([k, n]) => `<li><b>${n}</b> ${val[k] || '—'}</li>`).join('')}</ul>`;
+}
+function fillSummary(root) { root.querySelectorAll('[data-sum]').forEach((s) => s.append(spriteCanvas(G.sp[s.dataset.sum], 32))); }
+function viewPlan() {
+  const p = G ? G.plan : {};
+  const sprites = (key, names) => `<div class="opts2" data-q="${key}">${names.map((n) => `<button class="sp ${p[key] === n ? 'on' : ''}" data-v="${n}"><span data-cv="${n}"></span>${n}</button>`).join('')}</div>`;
+  const cards = (key, list) => `<div class="opts2" data-q="${key}">${list.map(([v, em, label]) => `<button class="${String(p[key]) === String(v) ? 'on' : ''}" data-v="${v}"><span class="em">${em}</span>${label}</button>`).join('')}</div>`;
+  const body = (k) => ({
+    type: cards('type', Object.entries(TYPES).map(([t, x]) => [t, x.em, x.name])),
+    title: `<input id="pname" maxlength="20" aria-label="게임 이름" spellcheck="false" autocomplete="off" value="${esc(p.title || '')}" placeholder="예: 꼬마 요리사의 재료 모으기" class="pname">`,
+    hero: sprites('hero', PEOPLE), enemy: sprites('enemy', [...THINGS, ...PEOPLE]), item: sprites('item', THINGS),
+    bg: cards('bg', Object.entries(BGS).map(([b, x]) => [b, x.name.split(' ')[0], x.name.split(' ').slice(1).join(' ')])),
+    win: G && cards('win', PLANS[G.type].win.map((o, i) => [i, o.em, o.label])),
+    lose: G && PLANS[G.type].lose ? cards('lose', PLANS[G.type].lose.map((o, i) => [i, o.em, o.label])) : '',
+    level: cards('level', Object.entries(LEVELS).map(([l, [em, n]]) => [l, em, n])),
+  })[k];
+  const hint = { type: '의뢰에서 해 본 게임 중에 골라요.', title: '내 게임에 이름을 붙여요.', hero: '사람을 하나 골라요. 나중에 색칠해요.', enemy: '하나 골라요.', item: '하나 골라요.' };
+  $('#main').innerHTML = `<h2>📝 내 게임 기획서</h2><p class="sub">어떤 게임을 만들지 정해요. 주제는 내 마음대로! 하나씩 눌러서 골라요.</p>
   <div class="sheet">${planItems().map(([k, n], i) => { const ok = k === 'title' ? (p.title || '').trim() : p[k] != null;
-    return `<section class="q ${ok ? 'ok' : ''}" id="q-${k}"><h3><span class="qn">${ok ? '✔' : i + 1}</span>${n}${hint[k] ? `<small>${hint[k]}</small>` : ''}</h3>${body[k]}</section>`; }).join('')}</div>
-  <div class="planfoot"><span id="miss"></span><button class="btn go big" id="toMake">🛠️ 기획서대로 만들러 가기 ▶</button></div>`;
-  document.querySelectorAll('[data-cv]').forEach((s) => s.append(spriteCanvas(toArr(SP[s.dataset.cv]), 40)));
-  const foot = () => { const m = planMissing(); $('#miss').textContent = m.length ? '아직 안 정한 것: ' + m.join(', ') : '기획서 완성! 🎉';
-    $('#toMake').setAttribute('aria-disabled', m.length ? 'true' : 'false'); };
-  foot();
+    return `<section class="q ${ok ? 'ok' : ''}" id="q-${k}"><h3><span class="qn">${ok ? '✔' : i + 1}</span>${n}${hint[k] ? `<small>${hint[k]}</small>` : ''}</h3>${body(k)}</section>`; }).join('')}</div>
+  ${G ? '<div class="planfoot"><span id="miss"></span><button class="btn go big" id="toMake">🛠️ 기획서대로 만들러 가기 ▶</button></div>' : ''}`;
+  document.querySelectorAll('[data-cv]').forEach((s) => s.append(face(s.dataset.cv, 40)));
   $('.sheet').onclick = (e) => { const b = e.target.closest('.opts2 button'); if (!b) return; const key = b.parentElement.dataset.q, v = b.dataset.v;
-    p[key] = key === 'win' || key === 'lose' ? +v : v;
-    if (key === 'hero' || key === 'enemy' || key === 'item') G.sp[key] = toArr(SP[v]);
-    applyPlan(); save(); const y = window.scrollY; viewPlan(); window.scrollTo(0, y); };
+    if (key === 'type') {
+      if (G && G.type === v) return;
+      const pick = () => { const old = G ? G.plan : {}; JOB = 'mine'; G = fresh(v); G.rules = []; G.plan = { ...old, type: v, win: null, lose: null, _hero: null, _enemy: null, _item: null }; applyPlan(); save(); const y = scrollY; viewPlan(); scrollTo(0, y); };
+      return G && G.base ? ask('게임 종류를 바꾸면 지금까지 만든 맵과 그림이 새로 시작돼요. 바꿀까요?', '바꿀게요', pick) : pick();
+    }
+    p[key] = key === 'win' || key === 'lose' ? +v : v; applyPlan(); save(); const y = scrollY; viewPlan(); scrollTo(0, y); };
+  if (!G) return;
+  const foot = () => { const m = planMissing(); $('#miss').textContent = m.length ? '아직 안 정한 것: ' + m.join(', ') : '기획서 완성! 🎉'; $('#toMake').setAttribute('aria-disabled', m.length ? 'true' : 'false'); };
+  foot();
   $('#pname').oninput = (e) => { p.title = e.target.value; applyPlan(); save(); foot(); $('#q-title').classList.toggle('ok', !!p.title.trim()); };
-  $('#toMake').onclick = () => { const m = planMissing(); if (!m.length) { sub = 'draw'; return go('make'); }
-    const first = planItems().find(([, n]) => plain(n) === m[0]); const el = first && $('#q-' + first[0]);
+  $('#toMake').onclick = () => { const m = planMissing();
+    if (!m.length) { if (!G.base) { G.base = snap(); G.played = 0; save(); } TAB = 'draw'; return go('work'); }
+    const first = planItems().find(([, n]) => plain(n) === m[0]), el = first && $('#q-' + first[0]);
     if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); const f = el.querySelector('input, button'); if (f) f.focus({ preventScroll: true }); } };
 }
 
-// ③ 만들기 — 기획서대로 도전 1~4
-const SUBS = [['draw', '🎨 그리기', '기획서에서 고른 친구를 내 마음대로 색칠해요.'], ['map', '🗺️ 맵', '놓을 것을 고르고 맵 칸을 눌러요.'],
-  ['rules', '📜 규칙', '노란 블록은 「만약」, 초록 블록은 「그러면」이에요. 블록을 눌러 바꿔요.'], ['test', '▶ 해 보기', '직접 해 보고 이상한 곳을 고쳐요.']];
-function viewMake() {
-  const i = SUBS.findIndex((s) => s[0] === sub), made = G.made || (G.made = {});
-  $('#main').innerHTML = `<h2>🛠️ ${esc(G.title)} 만들기</h2>
-  <div class="mission">${SUBS.map(([k, n], j) => `<button class="ms ${k === sub ? 'on' : ''} ${made[k] ? 'ok' : ''}" data-m="${k}"><small>도전 ${j + 1}${made[k] ? ' ✅' : ''}</small>${n}</button>`).join('')}</div>
-  <details class="plan"><summary>📝 내 기획서 보기</summary>${planSummary()}</details>
-  <p class="tip">👉 ${SUBS[i][2]}</p><div id="work"></div>
-  <div class="next"><button class="btn go big" id="doneSub">${i < 3 ? `✔ 다 했어요! 다음: ${SUBS[i + 1][1]} ▶` : '🏆 완성하기 ▶'}</button></div>`;
+// 🚀 출시
+function viewLaunch() {
+  const N = namesOf();
+  $('#main').innerHTML = `<section class="poster"><small>🚀 우리 게임 회사 신작 출시</small><h2>${esc(G.title)}</h2><div class="row" id="chars" style="justify-content:center"></div></section>
+  <div class="row"><div id="game"></div><div class="panel" style="flex:1;min-width:260px"><b style="font-size:20px">💡 내 게임 기획서</b>${planSummary()}
+    <div class="next"><button class="btn" id="more">🛠️ 더 고치기</button></div><p class="sub">정식 버전에서는 여기서 친구들 게임을 해 보고 별점을 줘요.</p></div></div>`;
+  for (const k of Object.keys(N)) { const d = document.createElement('div'); d.style.textAlign = 'center'; d.append(spriteCanvas(G.sp[k], 56)); d.append(Object.assign(document.createElement('div'), { textContent: N[k] })); $('#chars').append(d); }
   fillSummary($('#main'));
-  $('.mission').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) { stopGame(); closeAsk(); sub = b.dataset.m; viewMake(); } };
-  $('#doneSub').onclick = () => { made[sub] = 1; save(); if (i < 3) { stopGame(); sub = SUBS[i + 1][0]; viewMake(); window.scrollTo(0, 0); } else go('done'); };
-  ({ draw: workDraw, map: workMap, rules: workRules, test: workTest })[sub]($('#work'));
+  $('#more').onclick = () => { TAB = 'play'; go('work'); };
+  mountGame($('#game'), { actions: [['🔄 다시 하기', 'again']] });
 }
 
 let who = 'hero', color = 'k', drawHist = [];
@@ -538,28 +682,6 @@ function workRules(el) {
     if ($('#qadd')) $('#qadd').onclick = () => { G.quiz.push({ q: '', a: 'O' }); save(); workRules(el); const ins = document.querySelectorAll('.qq'); if (ins.length) ins[ins.length - 1].focus(); };
   }
 }
-function workTest(el) {
-  mountGame(el, { actions: [['🔄 다시 하기', 'again'], ['🛠️ 규칙 고치기', () => { stopGame(); sub = 'rules'; viewMake(); }]] });
-}
-
-// ④ 완성
-const CHECKS = [['plan', '기획서대로 만들었어요'], ['end', '끝까지 해 볼 수 있어요'], ['friend', '친구도 할 수 있게 알맞아요']];
-function viewDone() {
-  const N = namesOf(), ck = G.check || (G.check = {});
-  $('#main').innerHTML = `<div class="donehead"><h2>🏆 ${esc(G.title)} 완성!</h2><div class="row" id="chars"></div></div>
-  <div class="row"><div id="game"></div>
-  <div class="panel" style="flex:1;min-width:260px"><b style="font-size:20px">📝 내 기획서</b>${planSummary()}
-    <p style="margin:16px 0 8px;font-size:19px"><b>스스로 점검</b> (눌러서 표시해요)</p>
-    <div class="opts2" id="ck">${CHECKS.map(([k, n]) => `<button class="${ck[k] ? 'on' : ''}" data-k="${k}" aria-pressed="${!!ck[k]}"><span class="em">${ck[k] ? '✅' : '⬜'}</span>${n}</button>`).join('')}</div>
-    <div class="next"><button class="btn" id="more">🛠️ 더 고치기</button></div></div></div>`;
-  for (const k of Object.keys(N)) { const d = document.createElement('div'); d.style.textAlign = 'center'; d.append(spriteCanvas(G.sp[k], 56)); d.append(Object.assign(document.createElement('div'), { textContent: N[k] })); $('#chars').append(d); }
-  fillSummary($('#main'));
-  $('#ck').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; ck[b.dataset.k] = !ck[b.dataset.k]; save();
-    b.classList.toggle('on', ck[b.dataset.k]); b.setAttribute('aria-pressed', ck[b.dataset.k]); b.querySelector('.em').textContent = ck[b.dataset.k] ? '✅' : '⬜'; };
-  $('#more').onclick = () => { sub = 'test'; go('make'); };
-  mountGame($('#game'), { actions: [['🔄 다시 하기', 'again'], ['🛠️ 더 고치기', () => { sub = 'test'; go('make'); }]] });
-}
-
 // ─────────── ▶ 해 보기 (게임 엔진) ───────────
 let raf = 0, keys = {}, S = null, audio = null, darkCv = null;
 function beep(f, d = 0.08, type = 'square', v = 0.05) { try { audio = audio || new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(audio.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + d); o.stop(audio.currentTime + d); } catch {} }
@@ -647,7 +769,10 @@ function mountGame(el, opts = {}) {
   if (m === 'tag') $('#hl').hidden = true;
   const ctx = $('#gc').getContext('2d');
   let last = performance.now(), acc = 0;
-  const loop = (now) => { if (!S) return; acc += Math.min(100, now - last); last = now; while (acc >= 1000 / 60) { tick(); acc -= 1000 / 60; } paint(ctx); raf = requestAnimationFrame(loop); };
+  let told = false;
+  const loop = (now) => { if (!S) return; acc += Math.min(100, now - last); last = now; while (acc >= 1000 / 60) { tick(); acc -= 1000 / 60; } paint(ctx);
+    if (!told && opts.onRun && S && (S.t >= 300 || S.done)) { told = true; opts.onRun(); }
+    raf = requestAnimationFrame(loop); };
   raf = requestAnimationFrame(loop);
 }
 const K = (...ks) => ks.some((k) => keys[k]);
@@ -831,7 +956,7 @@ function paint(ctx) {
   if (m === 'brick') {
     ctx.fillStyle = domColor(G.sp.hero); ctx.fillRect(h.x, h.y, h.w, h.h); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(h.x + 4, h.y + 3, h.w - 8, 4);
     drawSprite(ctx, G.sp.hero, h.x + h.w / 2 - 15, h.y - 30, 30);
-    const b = S.ball; ctx.fillStyle = '#1e63c8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
+    const b = S.ball; ctx.fillStyle = '#ff7a59'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
   } else if (m === 'snake') {
     const col = domColor(G.sp.hero);
     for (let k = S.body.length - 1; k >= 1; k--) { const c = S.body[k]; if (c === S.body[0]) continue; ctx.fillStyle = col; ctx.beginPath(); ctx.arc((c % COLS) * TS + TS / 2, Math.floor(c / COLS) * TS + TS / 2, 14, 0, Math.PI * 2); ctx.fill();
