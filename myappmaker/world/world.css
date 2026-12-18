@@ -26,6 +26,7 @@ body.world { background: #2B2350; overflow: hidden; height: 100dvh; touch-action
 .brand .logo-pad { width: 40px; height: 40px; font-size: 22px; }
 .brand-text { display: grid; font-family: "Jua", sans-serif; font-size: 16px; line-height: 1; }
 .brand-text b:first-child { color: #FFD54F; }
+.brand-one { font-size: 22px; }
 .topnav { display: flex; gap: 6px; flex: 1; justify-content: center; }
 .topnav button, .me-btn, .gear { background: transparent; color: #E9E4FF; min-height: 44px; padding: 4px 12px; gap: 6px; font-family: "Jua", sans-serif; font-weight: 400; font-size: 17px; border-radius: 12px; }
 .topnav button span { font-size: 20px; }

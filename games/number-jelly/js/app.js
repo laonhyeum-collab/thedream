@@ -241,3 +241,4 @@ document.addEventListener('keydown', (e) => {
 });
 
 setupInit(); fit();
+document.getElementById('needjs')?.remove();

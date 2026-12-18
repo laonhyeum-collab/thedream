@@ -151,3 +151,8 @@ h2.w { color: #c99a00; }
 .hintb { font-size: 20px; min-height: 48px; padding: 0 14px; border: 3px solid #e0a800; border-radius: 999px; background: #fff2cc; }
 .hintb:disabled { opacity: .35; cursor: default; }
 .hintag { font-size: 15px; background: #fff2cc; border: 2px solid #e0a800; border-radius: 8px; padding: 0 5px; margin-top: 2px; white-space: nowrap; }
+
+/* 파일 미리보기처럼 프로그램이 안 도는 화면에서만 보여요(app.js가 돌면 지워요) */
+.needjs { position: fixed; z-index: 99; left: 0; right: 0; top: 0; padding: 18px 16px; background: #fff7d6; border-bottom: 4px solid #f2b705; color: #4a3424; font: 18px/1.55 system-ui, sans-serif; text-align: center; }
+.needjs b:first-child { display: block; font-size: 22px; margin-bottom: 4px; }
+.needjs small { display: block; margin-top: 6px; color: #7a5a3a; font-size: 15px; }
