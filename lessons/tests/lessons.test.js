@@ -42,7 +42,11 @@ for (const item of catalog) {
     assert.equal(m.id, item.id, 'lesson.json 의 id 가 목록과 달라요');
     assert.equal(m.code, item.code, 'lesson.json 의 code 가 목록과 달라요');
     if (m.scene) assert.ok(existsSync(join(dir, m.scene)), `scene 그림 없음: ${m.scene}`);
-    assert.ok(m.version >= 1 && m.title && Array.isArray(m.files) && m.files.length, 'version·title·files 필요');
+    assert.ok(m.version >= 1 && m.title && Array.isArray(m.files), 'version·title·files 필요');
+    assert.ok(m.files.length || (m.app && m.app.url), '받을 자료(files)나 연동 앱(app.url) 중 하나는 있어야 해요');
+    if (m.app) assert.ok(!/^[a-z]+:/i.test(m.app.url) && existsSync(join(dir, m.app.url, 'index.html')), `연동 앱이 없어요: ${m.app.url}`);
+    if (m.subject) assert.match(m.subject, /^[a-z0-9-]{1,20}$/);
+    if (m.submit) { assert.match(m.submit.lesson, /^[a-z0-9-]{1,20}$/, '제출함 수업 이름'); assert.ok(['game', 'link', 'text'].includes(m.submit.kind), '제출 종류'); assert.deepEqual(item.submit, m.submit, 'catalog 와 lesson.json 의 submit 이 같아야 해요'); }
     for (const f of [...m.files.map((x) => x.file), ...(m.play || [])]) assert.ok(existsSync(join(dir, f)), `자료 파일 없음: ${f}`);
   });
 
@@ -51,10 +55,12 @@ for (const item of catalog) {
     const imgs = [...src.matchAll(/IMG\('([^']+)'\)/g)].map((x) => 'img/' + x[1]);
     const lists = [...src.matchAll(/\['([a-z0-9_]+\.(?:svg|png))'/g)].map((x) => 'img/' + x[1]);
     const ents = [...src.matchAll(/play: '([^']+)'/g)].map((x) => x[1]);
+    const shots = [...src.matchAll(/'([a-z0-9_]+\.png)'/g)].map((x) => 'img/' + x[1]);   // 연동 앱 수업: 쪽 조각에 넘기는 그림 이름
+    for (const f of shots) assert.ok(existsSync(join(dir, f)), `없음: ${f}`);
     for (const f of [...imgs, ...lists, ...ents]) assert.ok(existsSync(join(dir, f)), `없음: ${f}`);
   });
 
-  test(`${item.id}: .ent 작품이 열리고 그림이 다 들어 있어요`, () => {
+  test(`${item.id}: .ent 작품이 열리고 그림이 다 들어 있어요`, { skip: (item.subject || 'entry') !== 'entry' && 'ent 를 쓰지 않는 수업' }, () => {
     const ents = readdirSync(join(dir, 'ent')).filter((f) => f.endsWith('.ent'));
     assert.ok(ents.length);
     for (const e of ents) {

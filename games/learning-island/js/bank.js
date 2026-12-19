@@ -17,7 +17,7 @@ export function subjectOf(search = globalThis.location?.search || '') {
   return /^[a-z0-9-]{1,20}$/.test(v) ? v : 'coding';
 }
 export const hasSubject = (subject) => SOURCES.some((s) => s.subject === subject);
-export const SUBJ_KO = { coding: '코딩', lego: '레고', itq: 'ITQ', vibe: '바이브코딩', etc: '기타' };
+export const SUBJ_KO = { coding: '코딩', lego: '레고', itq: 'ITQ', ppt: '파워포인트', vibe: '바이브코딩', etc: '기타' };
 // 문제 은행에 들어온 묶음(들어온 순서 = 고른 순서, 맨 끝이 오늘 수업)
 export function sourcesOf(bank) { const m = new Map(); for (const q of bank) if (!m.has(q.src)) m.set(q.src, { id: q.src, label: q.tag }); return [...m.values()]; }
 // 반 저장소에 묻기(배움섬에서 로그인한 아이). 연결이 없으면 null

@@ -387,3 +387,51 @@ test('📨 쪽지: 선생님이 반 전체·고른 아이에게 링크를 보내
   const left = call({ action: 'noteList', teacherKey: 't1' }).notes;
   assert.equal(call({ action: 'noteDelete', teacherKey: 't1', id: left[0].id }).notes.length, 9);
 });
+
+test('📮 제출함: 아이가 내고, 선생님이 통과·돌려보내기, 통과한 것만 반 가게에', () => {
+  const { call, kid } = load();
+  const a = kid('01'), b = kid('02');
+  const game = JSON.stringify({ ver: 1, item: 'dodge', hero: '소방관', place: '마을', name: '불꽃 피하기', dev: '별빛', roles: { bad: '불꽃' }, v: { time: 30, lives: 3, speed: '보통' }, script: ['L', 'R'] });
+  assert.equal(call({ action: 'subSubmit', lesson: 'gw-maggok34', kind: 'game', data: game }).ok, false, '로그인해야 내요');
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: 'Bad Name', kind: 'game', data: game }).ok, false);
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'exe', data: game }).ok, false, '모르는 종류');
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'game', data: '{oops' }).ok, false);
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'link', data: 'javascript:alert(1)' }).ok, false);
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'game', data: 'x'.repeat(7000) }).ok, false, '너무 큼');
+  const s = call({ ...a, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'game', title: '<b>불꽃</b> 피하기', data: game });
+  assert.ok(s.ok, s.error); assert.equal(s.sub.state, 'wait'); assert.ok(!s.sub.title.includes('<'));
+  assert.equal(call({ ...b, action: 'subMine', lesson: 'gw-maggok34' }).sub, null, '남의 것은 안 보여요');
+  assert.equal(call({ action: 'subShelf', lesson: 'gw-maggok34' }).list.length, 0, '통과 전에는 가게에 없어요');
+  assert.equal(call({ action: 'subList', teacherKey: 'no', lesson: 'gw-maggok34' }).ok, false, '선생님 열쇠');
+  assert.equal(call({ action: 'subList', teacherKey: 't1', lesson: 'gw-maggok34' }).list.length, 1);
+  call({ action: 'subMark', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '01', state: 'back', msg: '시간 블록을 넣어 봐요' });
+  assert.equal(call({ ...a, action: 'subMine', lesson: 'gw-maggok34' }).sub.msg, '시간 블록을 넣어 봐요');
+  assert.equal(call({ action: 'subMark', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '01', state: 'gone' }).ok, false);
+  assert.equal(call({ action: 'subMark', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '03', state: 'ok' }).ok, false, '안 낸 아이');
+  call({ action: 'subMark', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '01', state: 'ok' });
+  const shelf = call({ action: 'subShelf', lesson: 'gw-maggok34' }).list;
+  assert.equal(shelf.length, 1); assert.equal(shelf[0].data, game); assert.equal(shelf[0].id, undefined, '가게에는 아이디가 안 나가요');
+  assert.equal(call({ action: 'subShelf', lesson: 'gw-maggok34', classCode: 'zz' }).ok, false, '반 코드가 맞아야');
+  call({ ...a, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'game', data: game });
+  assert.equal(call({ ...a, action: 'subMine', lesson: 'gw-maggok34' }).sub.state, 'wait', '다시 내면 다시 기다림');
+  assert.equal(call({ action: 'subShelf', lesson: 'gw-maggok34' }).list.length, 0);
+  assert.ok(call({ ...b, action: 'subSubmit', lesson: 'lego-31', kind: 'link', data: 'https://example.com/x' }).ok, '다른 과목·수업도 같은 틀');
+  assert.equal(call({ action: 'subList', teacherKey: 't1', lesson: 'gw-maggok34' }).list.length, 1, '수업마다 따로');
+  call({ action: 'subRemove', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '01' });
+  assert.equal(call({ ...a, action: 'subMine', lesson: 'gw-maggok34' }).sub, null);
+});
+
+test('📮 제출함: 30명이 한꺼번에 내도 서로 안 덮어써요', () => {
+  const { call } = load();
+  call({ action: 'createAccounts', teacherKey: 't1', prefix: 'k', from: 1, count: 30 });
+  const accs = call({ action: 'accounts', teacherKey: 't1' }).accounts.filter((x) => x.loginId.startsWith('k'));
+  assert.equal(accs.length, 30);
+  for (const x of accs) {
+    const r = call({ action: 'login', loginId: x.loginId, pin: x.pin });
+    const g = JSON.stringify({ ver: 1, item: 'catch', hero: '의사', place: '숲', name: x.loginId + ' 게임', roles: {}, v: {}, script: ['L'] });
+    assert.ok(call({ loginId: r.loginId, token: r.token, action: 'subSubmit', lesson: 'gw-maggok34', kind: 'game', title: x.loginId, data: g }).ok);
+  }
+  const list = call({ action: 'subList', teacherKey: 't1', lesson: 'gw-maggok34' }).list;
+  assert.equal(list.length, 30);
+  assert.deepEqual(list.map((s) => s.title), accs.map((x) => x.loginId).sort((p, q) => p.localeCompare(q, 'ko', { numeric: true })));
+});

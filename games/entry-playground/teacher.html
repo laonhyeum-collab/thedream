@@ -38,7 +38,7 @@
         <div class="row" style="margin-top:10px">
           <label>새 반 코드<input type="text" id="newClassCode" maxlength="20" autocomplete="off" placeholder="영문·숫자·- (예: entry5-3)" /></label>
           <label>새 반 이름<input type="text" id="newClassName" maxlength="20" autocomplete="off" placeholder="예: 마곡초 5학년 3반" /></label>
-          <label style="flex:0 0 170px">수업 과목<select id="newClassSubject"><option value="">코딩</option><option value="lego">레고</option><option value="itq">ITQ</option><option value="vibe">바이브코딩</option><option value="etc">기타</option></select></label>
+          <label style="flex:0 0 170px">수업 과목<select id="newClassSubject"><option value="">코딩</option><option value="lego">레고</option><option value="itq">ITQ</option><option value="ppt">파워포인트</option><option value="vibe">바이브코딩</option><option value="etc">기타</option></select></label>
           <button type="button" class="btn" id="addClass">반 추가</button>
         </div>
         <p id="classState" class="small" role="status"></p>
@@ -82,7 +82,7 @@
         <h2 style="margin-top:16px">📚 우리 반 수업 과목</h2>
         <p class="muted">배움섬 게이트(지식 레이스·보물 탐험)와 오늘의 수업에는 이 과목 문제만 나와요. 그 과목 문제가 아직 없으면 「오늘의 문제 없음」으로 보여요.</p>
         <div class="row">
-          <label>과목<select id="classSubject"><option value="">코딩</option><option value="lego">레고</option><option value="itq">ITQ</option><option value="vibe">바이브코딩</option><option value="etc">기타</option></select></label>
+          <label>과목<select id="classSubject"><option value="">코딩</option><option value="lego">레고</option><option value="itq">ITQ</option><option value="ppt">파워포인트</option><option value="vibe">바이브코딩</option><option value="etc">기타</option></select></label>
           <button type="button" class="btn" id="subjectSave">저장하기</button>
         </div>
         <p id="subjectState" class="small" role="status"></p>
@@ -112,6 +112,26 @@
       <section class="card">
         <h2>⑤ 아이들에게 줄 주소</h2>
         <div class="qr"><div id="qr"></div><div style="flex:1 1 300px"><p class="linkbox" id="studentLink"></p><button type="button" class="btn ghost" id="copy">주소 복사</button></div></div>
+      </section>
+
+      <section class="card" id="subSec">
+        <h2>📮 제출함 (아이들이 낸 작품)</h2>
+        <p class="muted small">수업마다 따로 모여요. 게임은 「▶ 해 보기」로 열어 보고 <b>✅ 통과</b>시키면, 아이들이 <b>🎮 우리 반 게임 가게</b>에서 폰으로 받아요. 고칠 게 있으면 「↩️ 돌려보내기」에 한마디를 적어요.</p>
+        <div class="row">
+          <label style="flex:2 1 300px">수업 <select id="subLesson"></select></label>
+          <button type="button" class="btn" id="subLoad">🔄 불러오기</button>
+          <button type="button" class="btn go" id="subAllOk">✅ 기다리는 것 모두 통과</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost" id="subShop">🎮 우리 반 게임 가게 열기</button>
+          <button type="button" class="btn ghost" id="subShopCopy">가게 주소 복사</button>
+        </div>
+        <p class="muted small" id="subCount"></p>
+        <p class="muted small" id="subState" role="status"></p>
+        <table class="list" id="subTable">
+          <thead><tr><th>아이디</th><th>작품</th><th>낸 때</th><th>상태</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
       </section>
 
       <section class="card" id="noteSec">
@@ -155,5 +175,6 @@
     </main>
     <div id="thumbBox" class="thumb-box" aria-hidden="true"></div>
     <script type="module" src="./js/teacher.js?v=1217a"></script>
+    <script type="module" src="./js/inbox.js?v=1219a"></script>
   </body>
 </html>

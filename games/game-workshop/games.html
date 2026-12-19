@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ff7a59">
+<title>🎮 우리 반 게임 가게</title>
+<style>
+:root { --ink: #3b2a20; --soft: #7a5a3a; --line: #ecd9c0; --coral: #ff7a59; --green: #2f9e5b; --bg: #fff8ee; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Jua", "Pretendard", system-ui, sans-serif; color: var(--ink); background: var(--bg); padding: max(12px, env(safe-area-inset-top)) 12px 24px; }
+main { max-width: 760px; margin: 0 auto; }
+h1 { margin: 4px 0 2px; font-size: 28px; color: var(--coral); text-align: center; }
+.sub { text-align: center; color: var(--soft); margin: 0 0 12px; font-size: 16px; }
+:focus-visible { outline: 3px solid #e65100; outline-offset: 2px; }
+.btn { font: inherit; font-size: 17px; min-height: 48px; border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 6px 14px; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; touch-action: manipulation; }
+.btn.go { background: var(--green); border-color: var(--green); color: #fff; }
+.list { display: grid; gap: 12px; }
+.game { background: #fffdf7; border: 4px solid var(--line); border-radius: 20px; padding: 12px 14px; box-shadow: 0 4px 0 var(--line); display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: center; }
+.game .ic { grid-row: span 2; width: 56px; height: 56px; border-radius: 14px; background: #fff; border: 3px solid var(--line); display: grid; place-items: center; }
+.game .ic img { image-rendering: pixelated; }
+.game h2 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
+.game p { margin: 0; font-size: 16px; color: var(--soft); overflow-wrap: anywhere; }
+.game .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.game .acts .btn { flex: 1 1 140px; }
+.help { background: #fff7d6; border: 3px dashed #f2c94c; border-radius: 16px; padding: 10px 14px; font-size: 16px; line-height: 1.6; margin: 0 0 14px; }
+.help b { color: #d84315; }
+.msg { text-align: center; font-size: 18px; padding: 24px 10px; line-height: 1.6; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 99px; padding: 10px 20px; font-size: 16px; z-index: 20; max-width: 92vw; text-align: center; }
+.toast[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎮 우리 반 게임 가게</h1>
+  <p class="sub">선생님이 통과시킨 우리 반 게임이에요</p>
+  <div class="help">
+    <b>▶ 바로 하기</b>: 누르면 바로 해요. 아이폰은 그다음 <b>공유 → 홈 화면에 추가</b>를 하면 앱처럼 열려요.<br>
+    <b>📥 받기</b>: 게임 파일을 폰에 저장해요(안드로이드). 인터넷이 없어도 할 수 있어요.
+  </div>
+  <p style="text-align:center;margin:0 0 12px"><button class="btn" id="again">🔄 새로 보기</button></p>
+  <div class="list" id="list"><p class="msg">게임을 불러오는 중…</p></div>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="engine.js"></script>
+<script src="gw.js"></script>
+<script>
+let P = null;   // engine.js 의 그림 도우미가 쓰는 칸(이 화면에서는 게임을 돌리지 않아요)
+let toastT = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
+async function load() {
+  const box = $('#list'); box.innerHTML = '<p class="msg">게임을 불러오는 중…</p>';
+  try {
+    const raw = await GW.shelf();
+    const games = raw.map((s) => { try { return s.kind === 'game' ? cleanGame(JSON.parse(s.data)) : null; } catch { return null; } }).filter(Boolean);
+    if (!games.length) { box.innerHTML = '<p class="msg">아직 올라온 게임이 없어요.<br>선생님이 통과시키면 여기에 나와요.</p>'; return; }
+    box.innerHTML = '';
+    games.forEach((g) => {
+      P = g;   // sentence()·icon() 이 이 게임으로 글을 만들어요
+      const name = g.name.trim() || nm(g.hero) + '의 게임';
+      const el = document.createElement('div'); el.className = 'game';
+      el.innerHTML = `<div class="ic">${icon(g.hero, 40)}</div><h2>${esc(ITEMS[g.item].em)} ${esc(name)}</h2><p>${esc(g.dev.trim() || '신입 개발자')} · ${esc(sentence('plain'))}</p>
+        <div class="acts"><a class="btn go" target="_blank" rel="noopener">▶ 바로 하기</a><button class="btn">📥 받기</button></div>`;
+      el.querySelector('a').href = GW.playUrl(g);
+      el.querySelector('button').onclick = async (e) => {
+        const b = e.currentTarget; b.disabled = true; b.textContent = '만드는 중…';
+        try { await GW.download(g); toast('📥 ' + GW.fileName(g) + ' 저장!'); } catch (err) { toast(err.message); }
+        finally { b.disabled = false; b.textContent = '📥 받기'; }
+      };
+      box.append(el);
+    });
+    P = null;
+  } catch (e) { box.innerHTML = `<p class="msg">${esc(e.message)}</p>`; }
+}
+$('#again').onclick = load;
+load();
+</script>
+</body>
+</html>

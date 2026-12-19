@@ -49,12 +49,14 @@ function route_(p) {
   var teacher = { upload: upload_, setLink: setLink_, edit: edit_, remove: remove_, checkKey: function () { return {}; },
     accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); },
     lessonList: lessonList_, lessonPick: lessonPick_, lessonView: lessonView_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; },
-    noteSend: noteSend_, noteList: noteList_, noteDelete: noteDelete_ };
+    noteSend: noteSend_, noteList: noteList_, noteDelete: noteDelete_,
+    subList: subList_, subMark: subMark_, subRemove: subRemove_ };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
   }
   if (a === 'login') return login_(p);
+  if (a === 'subShelf') return subShelf_(p);   // 통과한 작품 목록: 반 코드만 있으면(폰에서 로그인 없이 받기)
   if (a === 'lessonBank' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return lessonBank_();
   // 선생님 화면 ④ 목록
   if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_(), subject: subject_() };
@@ -76,6 +78,8 @@ function route_(p) {
   if (a === 'roomAnswer') return roomAnswer_(p, me);
   if (a === 'roomCheer') return roomCheer_(p, me);
   if (a === 'noteRead') return noteRead_(p, me);
+  if (a === 'subSubmit') return subSubmit_(p, me);
+  if (a === 'subMine') return subMine_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
 
@@ -328,7 +332,7 @@ function work_(p) {
 // ---------- 📖 이번 주 수업: 드라이브 「배움섬 교안」/<과목 폴더>/ 의 문제 파일(.json)을 반마다 골라요 ----------
 // 선생님이 고른 수업만 그 반에 하나씩 쌓여요(다른 반은 그대로). 배움섬 게이트·오늘의 수업·배움광장이 이 문제를 써요.
 var LESSON_ROOT = '배움섬 교안';
-var LESSON_DIRS = { '': '코딩', coding: '코딩', lego: '레고', itq: 'ITQ', vibe: '바이브코딩', etc: '기타' };
+var LESSON_DIRS = { '': '코딩', coding: '코딩', lego: '레고', itq: 'ITQ', ppt: '파워포인트', vibe: '바이브코딩', etc: '기타' };
 var LESSON_MAX = 40;
 function lessonDir_() {
   var name = LESSON_DIRS[subject_()]; if (!name) return null;
@@ -381,6 +385,59 @@ function lessonBank_() {
   var out = [];
   lessonPicked_().forEach(function (l) { try { var d = lessonRead_(l.id); out.push({ id: l.id, title: d.title, questions: d.questions }); } catch (e) { /* 지워진 파일은 건너뛰어요 */ } });
   return { lessons: out, subject: subject_() || 'coding' };
+}
+
+// ---------- 📮 제출함: 어느 과목이든 같은 틀 (수업 이름 lesson 마다, 아이 한 명에 한 칸) ----------
+// kind: game(게임 공방 게임 정보) · link(만든 앱·작품 주소) · text(글). 파일·사진은 나중에 같은 틀로 더해요.
+// 아이가 다시 내면 「기다림」으로 돌아가요. 선생님이 ✅ 통과시킨 것만 subShelf 로 반 아이들에게 보여요.
+var SUB_KINDS = ['game', 'link', 'text'];
+var SUB_MAX_DATA = 6000;
+function subLesson_(v) { v = String(v || ''); if (!/^[a-z0-9-]{1,20}$/.test(v)) throw new Error('수업 이름이 올바르지 않아요'); return v; }
+function subKey_(lesson, id) { return 'sub_' + lesson + '_' + id; }
+function subAll_(lesson) {
+  var pre = 'sub_' + lesson + '_', all = props_().getProperties(), out = [];
+  Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { try { out.push(JSON.parse(all[k])); } catch (e) { /* 깨진 칸은 건너뛰어요 */ } } });
+  out.sort(function (a, b) { return String(a.id).localeCompare(String(b.id), 'ko', { numeric: true }); });
+  return out;
+}
+function subData_(kind, data) {
+  data = String(data == null ? '' : data);
+  if (data.length > SUB_MAX_DATA) throw new Error('작품 정보가 너무 커요');
+  if (kind === 'game') { var d; try { d = JSON.parse(data); } catch (e) { throw new Error('게임 정보가 올바르지 않아요'); } if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('게임 정보가 올바르지 않아요'); }
+  if (kind === 'link' && !/^https:\/\/[^\s<>"']+$/.test(data)) throw new Error('https:// 로 시작하는 주소만 낼 수 있어요');
+  return data;
+}
+function subSubmit_(p, me) {
+  var lesson = subLesson_(p.lesson), kind = String(p.kind || '');
+  if (SUB_KINDS.indexOf(kind) < 0) throw new Error('낼 수 없는 종류예요');
+  var data = subData_(kind, p.data);
+  return withLock_(function () {
+    var s = { lesson: lesson, id: me.id, kind: kind, title: str_(p.title, 30).trim() || '내 작품', data: data, state: 'wait', msg: '', at: new Date().toISOString() };
+    writeJson_(subKey_(lesson, me.id), s);
+    return { sub: s };
+  });
+}
+function subMine_(p, me) { return { sub: readJson_(subKey_(subLesson_(p.lesson), me.id), null) }; }
+function subShelf_(p) {
+  return { list: subAll_(subLesson_(p.lesson)).filter(function (s) { return s.state === 'ok'; }).map(function (s) { return { title: s.title, kind: s.kind, data: s.data, at: s.okAt || s.at }; }) };
+}
+function subList_(p) {
+  var lesson = subLesson_(p.lesson);
+  return { lesson: lesson, list: subAll_(lesson).map(function (s) { s.nick = nickOf_(s.id); return s; }) };
+}
+function subMark_(p) {
+  var lesson = subLesson_(p.lesson), id = normId_(p.loginId), state = String(p.state || '');
+  if (['ok', 'back', 'wait'].indexOf(state) < 0) throw new Error('상태가 올바르지 않아요');
+  return withLock_(function () {
+    var s = readJson_(subKey_(lesson, id), null); if (!s) throw new Error('낸 작품을 찾지 못했어요');
+    s.state = state; s.msg = str_(p.msg, 80).trim(); if (state === 'ok') s.okAt = new Date().toISOString();
+    writeJson_(subKey_(lesson, id), s);
+    return { sub: s };
+  });
+}
+function subRemove_(p) {
+  var lesson = subLesson_(p.lesson), id = normId_(p.loginId);
+  return withLock_(function () { props_().deleteProperty(subKey_(lesson, id)); return { removed: id }; });
 }
 
 // ---------- 👍 재미있어요: 아이 한 명이 작품 하나에 한 번 ----------

@@ -1,0 +1,21 @@
+{
+  "id": "game/maggok-34/03",
+  "code": "gw34-3",
+  "version": 1,
+  "course": "우리 게임 회사",
+  "school": "마곡초 겨울방학 특강",
+  "grade": "3~4학년",
+  "n": 3,
+  "title": "내 게임 기획하기",
+  "sub": "카드 3장으로 내 게임을 정하고 만들어요",
+  "subject": "game",
+  "app": {
+    "url": "../../../../games/game-workshop/",
+    "label": "🏢 우리 게임 회사 앱"
+  },
+  "submit": {
+    "lesson": "gw-maggok34",
+    "kind": "game"
+  },
+  "files": []
+}

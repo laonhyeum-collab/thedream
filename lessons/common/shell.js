@@ -8,6 +8,16 @@ const $ = (s, el = document) => el.querySelector(s);
 export const IMG = (n) => `img/${n}`;
 export const ROOT = new URL('../', import.meta.url).href;            // …/lessons/
 export const getUrl = (meta) => (meta.code ? `${ROOT}get.html?c=${meta.code}` : `${ROOT}get.html?id=${meta.id}`);
+// 수업 카드의 연동 앱(lesson.json 의 app.url, 차시 폴더 기준) 주소. 엔트리가 아닌 수업(게임 공방·레고·PPT·바이브코딩)이 써요.
+// 이 TV 가 선생님 화면에서 다른 반(반 추가)을 골라 두었으면 그 반 코드를 붙여, 아이 기기가 우리 반 저장소에 바로 이어져요.
+export function appUrl(meta, path) {
+  const u = new URL(path || (meta.app && meta.app.url) || './', location.href);
+  try {
+    const saved = JSON.parse(localStorage.getItem('entry-playground.config') || '{}');
+    if (saved.classCode && /^[A-Za-z0-9-]{1,30}$/.test(saved.classCode)) u.searchParams.set('class', saved.classCode);
+  } catch { /* 없으면 config.js 의 첫 반 */ }
+  return u.href;
+}
 
 const CHROME = `<div id="fit">
   <main id="stage" aria-live="polite"></main>
