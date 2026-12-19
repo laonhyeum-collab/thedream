@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏢 우리 게임 회사</title>
+<meta name="claude:search" content="초등 3~4학년이 게임 회사의 신입 게임 개발자가 되어, 내가 만들고 싶은 게임을 카드 3장(게임 아이템 12가지 + 사람 주인공 + 장소)으로 기획하고, 기획서 한 칸마다 블록을 하나씩 끼워 코딩하는 4차시 수업 샘플이에요. ① 키보드로 움직이기(이벤트) ② 계속 반복·만약 닿으면(반복·조건) ③ 점수·목숨·시간으로 이기고 지기(변수) ④ 친구 테스트 후 고치고 출시.">
+<style>
+:root { --ink: #3b2a20; --soft: #7a5a3a; --line: #ecd9c0; --coral: #ff7a59; --green: #2f9e5b; --bg: #fff8ee;
+  --ev: #c45a0a; --ev2: #ffe8d1; --lp: #23824a; --lp2: #ddf3e4; --if: #c3333b; --if2: #ffe1e1; --vr: #946200; --vr2: #fff0c2; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Jua", "Pretendard", system-ui, sans-serif; color: var(--ink); background: var(--bg) radial-gradient(#fff 2px, transparent 2.5px) 0 0 / 46px 46px; }
+header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border-bottom: 3px solid var(--line); flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 24px; color: var(--coral); }
+header .tag { font-size: 13px; background: #ffe9a8; padding: 3px 10px; border-radius: 99px; }
+nav.steps { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+nav.steps button { font: inherit; font-size: 16px; min-height: 48px; border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 4px 12px; cursor: pointer; color: var(--ink); }
+nav.steps button.on { background: var(--coral); border-color: var(--coral); color: #fff; }
+nav.steps button:disabled { opacity: .45; cursor: default; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px; }
+button, select { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #e65100; outline-offset: 2px; }
+.btn { font: inherit; font-size: 17px; min-height: 48px; border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
+.btn.go { background: var(--green); border-color: var(--green); color: #fff; font-size: 20px; padding: 8px 20px; }
+.btn.coral { background: var(--coral); border-color: var(--coral); color: #fff; }
+.btn.sm { font-size: 15px; min-height: 48px; padding: 4px 10px; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+.side { position: sticky; top: 10px; }
+@media (max-width: 1000px) { .side { position: static; } }
+.card { background: #fffdf7; border: 4px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 4px 0 var(--line); }
+.card h2 { margin: 0 0 8px; font-size: 22px; }
+.card h2 small { font-size: 15px; color: var(--soft); font-weight: normal; margin-left: 6px; }
+.learn { display: flex; gap: 12px; align-items: center; background: #fff; border: 4px dashed #f2c94c; border-radius: 20px; padding: 10px 14px; margin-bottom: 14px; font-size: 18px; line-height: 1.5; }
+.learn .em { font-size: 36px; }
+.learn b { color: #d84315; }
+h3.sub { font-size: 18px; margin: 14px 0 6px; }
+h3.sub:first-of-type { margin-top: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.grid button { font: inherit; font-size: 15px; border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 6px 4px; cursor: pointer; color: var(--ink); display: grid; justify-items: center; gap: 2px; min-height: 56px; }
+.grid button .em { font-size: 28px; line-height: 1.1; }
+.grid button.on { border-color: var(--coral); background: #fff1e8; box-shadow: 0 0 0 2px var(--coral); }
+.grid img { image-rendering: pixelated; }
+.drawrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.flip { animation: flip .5s; }
+@keyframes flip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+.sentence { background: #fff; border: 3px dashed var(--line); border-radius: 14px; padding: 10px 12px; font-size: 20px; line-height: 1.6; overflow-wrap: anywhere; margin-top: 10px; }
+.sentence b { color: #d84315; }
+.formula { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 17px; margin-top: 8px; }
+.formula span { background: #fff; border: 3px solid var(--line); border-radius: 12px; padding: 3px 10px; }
+label.txt { display: grid; gap: 4px; font-size: 17px; margin-top: 12px; }
+label.txt input { font: inherit; font-size: 19px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 12px; color: var(--ink); width: 100%; min-height: 48px; }
+.pickrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 2px dashed var(--line); font-size: 18px; }
+.pickrow:last-child { border-bottom: 0; }
+.pickrow .nm { min-width: 7.5em; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { font: inherit; font-size: 16px; min-height: 48px; border: 3px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; gap: 4px; }
+.chips button.on { background: var(--coral); border-color: var(--coral); color: #fff; }
+.chips img { image-rendering: pixelated; background: #fff; border-radius: 6px; }
+/* 기획서 체크 */
+.plan { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.plan li { display: flex; gap: 8px; align-items: center; background: #fff; border: 3px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: 17px; overflow-wrap: anywhere; }
+.plan li.ok { background: #eef8ef; border-color: #bfe3c8; }
+.plan li .ck { font-size: 20px; }
+.plan li .tx { flex: 1; min-width: 0; }
+.plan li b { color: #d84315; }
+.plan .st { font-size: 13px; color: var(--soft); white-space: nowrap; }
+/* 블록 */
+.codegrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 640px) { .codegrid { grid-template-columns: minmax(0, 1fr); } }
+.zone { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 10px; min-height: 120px; }
+.zone h4 { margin: 0 0 8px; font-size: 17px; }
+.zone h4 small { color: var(--soft); font-weight: normal; font-size: 14px; }
+.zone.drop { border-style: dashed; border-color: var(--green); background: #f6fcf7; }
+.empty { color: var(--soft); font-size: 16px; padding: 8px; text-align: center; line-height: 1.5; }
+.blk { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); border: 0; padding: 0; margin: 0 0 8px; background: none; cursor: pointer; position: relative; border-radius: 12px; }
+.blk .hat { color: #fff; font-size: 16px; padding: 6px 10px; border-radius: 12px 12px 0 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.blk .body { font-size: 16px; padding: 7px 10px 7px 26px; border-radius: 0 0 12px 12px; border: 3px solid; border-top: 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.blk .tagc { font-size: 12px; background: rgba(255, 255, 255, .25); border-radius: 99px; padding: 1px 7px; margin-left: auto; }
+.blk.ev .hat { background: var(--ev); } .blk.ev .body { background: var(--ev2); border-color: var(--ev); }
+.blk.loop .hat { background: var(--lp); } .blk.loop .body { background: var(--lp2); border-color: var(--lp); }
+.blk.if .hat { background: var(--if); } .blk.if .body { background: var(--if2); border-color: var(--if); }
+.blk.var .hat { background: var(--vr); } .blk.var .body { background: var(--vr2); border-color: var(--vr); }
+button.blk:hover .hat { filter: brightness(1.08); }
+button.blk .add { position: absolute; right: 8px; bottom: 6px; font-size: 14px; background: #fff; border-radius: 99px; padding: 2px 8px; color: var(--green); border: 2px solid var(--green); }
+.blk .chip { display: inline-flex; align-items: center; gap: 3px; background: #fff; border-radius: 8px; padding: 1px 6px; color: var(--ink); }
+.blk .hat .chip { color: var(--ink); }
+.blk .chip img { image-rendering: pixelated; }
+.blk select { font: inherit; font-size: 16px; min-height: 44px; border: 2px solid var(--line); border-radius: 8px; padding: 0 4px; color: var(--ink); background: #fff; }
+.blk .val { background: #fff; border-radius: 8px; padding: 1px 6px; color: var(--ink); }
+.inscript { display: flex; gap: 6px; align-items: stretch; margin-bottom: 8px; }
+.inscript .blk { margin: 0; flex: 1; min-width: 0; cursor: default; }
+.inscript .x { font: inherit; min-width: 48px; border: 3px solid var(--line); background: #fff; border-radius: 12px; cursor: pointer; font-size: 15px; color: var(--soft); }
+.pop { animation: pop .35s; }
+@keyframes pop { 0% { transform: scale(.85); } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: 14px; margin-top: 6px; }
+.legend span { border-radius: 99px; padding: 2px 10px; color: #fff; }
+/* 게임 화면 */
+.hud { display: flex; gap: 8px; font-size: 19px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; min-height: 40px; }
+.hud span { background: #fff; border: 3px solid var(--line); border-radius: 14px; padding: 2px 10px; }
+.stagebox { position: relative; width: 100%; }
+.stagebox canvas { display: block; width: 100%; height: auto; border-radius: 16px; border: 3px solid var(--line); background: #fff; touch-action: none; }
+.over { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(59, 42, 32, .45); border-radius: 16px; padding: 10px; }
+.over[hidden] { display: none; }
+.over > div { background: #fff; border-radius: 22px; padding: 14px 20px; text-align: center; font-size: 18px; max-width: 92%; }
+.over b { display: block; font-size: 28px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.over p { margin: 4px 0 10px; overflow-wrap: anywhere; line-height: 1.5; }
+.pad { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; justify-content: center; user-select: none; -webkit-user-select: none; }
+.pad button { font: inherit; font-size: 24px; min-width: 64px; height: 56px; border-radius: 16px; border: 3px solid var(--line); background: #fff; touch-action: none; color: var(--ink); }
+.pad button.wide { min-width: 170px; font-size: 20px; }
+.pad .grp { display: grid; grid-template-columns: repeat(3, 54px); gap: 6px; align-content: start; }
+.pad .grp button { min-width: 54px; height: 50px; font-size: 20px; }
+.pad .pl { font-size: 15px; text-align: center; grid-column: 1 / -1; }
+.tip { font-size: 16px; color: var(--soft); text-align: center; margin: 8px 0 0; line-height: 1.5; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 99px; padding: 10px 20px; font-size: 17px; z-index: 20; max-width: 92vw; text-align: center; }
+.toast[hidden] { display: none; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(59, 42, 32, .55); z-index: 10; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal > div { background: #fff; border-radius: 24px; padding: 20px 24px; text-align: center; font-size: 19px; max-width: 460px; line-height: 1.5; }
+.modal .btn { margin: 10px 4px 0; }
+.fb { display: flex; gap: 8px; flex-wrap: wrap; }
+.fb button { font: inherit; font-size: 18px; min-height: 56px; border: 3px solid var(--line); background: #fff; border-radius: 16px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
+.fb button.on { border-color: var(--coral); background: #fff1e8; }
+.advice { background: #fff7d6; border-radius: 14px; padding: 10px 12px; margin-top: 10px; font-size: 17px; line-height: 1.6; }
+.poster { text-align: center; background: #fff; border: 4px solid var(--line); border-radius: 24px; padding: 16px; }
+.poster h2 { font-size: 30px; margin: 4px 0 6px; color: var(--coral); overflow-wrap: anywhere; }
+.poster .stamp { display: inline-block; margin: 8px 0 4px; border: 5px solid #e53935; color: #e53935; border-radius: 50%; padding: 16px 12px; font-size: 18px; transform: rotate(-10deg); }
+label.btn { display: inline-flex; align-items: center; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.together { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #fff1e8; border: 3px solid #ffc9b3; border-radius: 16px; padding: 8px 12px; margin-bottom: 10px; font-size: 16px; }
+.send { background: #fff; border: 4px solid var(--line); border-radius: 20px; padding: 12px 14px; margin-top: 14px; }
+.send h3 { margin: 0 0 6px; font-size: 20px; }
+.send .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin: 6px 0; }
+.send label { display: grid; gap: 2px; font-size: 16px; }
+.send input { font: inherit; font-size: 18px; min-height: 48px; border: 3px solid var(--line); border-radius: 12px; padding: 4px 10px; width: 150px; }
+.state { border-radius: 14px; padding: 10px 12px; margin: 8px 0; font-size: 17px; line-height: 1.5; }
+.state.wait { background: #fff7d6; } .state.ok { background: #ddf3e4; } .state.back { background: #ffe1e1; } .state.err { background: #ffe1e1; }
+.note { background: #fff7d6; border: 3px dashed #f2c94c; border-radius: 16px; padding: 10px 14px; font-size: 16px; margin-top: 6px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .flip, .pop { animation: none; } .poster .stamp { transform: none; } }
+@media (max-width: 440px) { main { padding: 10px; } .pad .grp { grid-template-columns: repeat(3, 48px); } .pad .grp button { min-width: 48px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 우리 게임 회사</h1><span class="tag">3~4학년 · 기획하고 코딩하기</span>
+  <nav class="steps" id="steps" aria-label="차시"></nav>
+  <button class="btn sm" id="reset">🆕 새 게임</button>
+</header>
+<main id="main"></main>
+<div class="modal" id="ask" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="engine.js"></script>
+<script src="gw.js"></script>
+<script>
+// ─────────── 저장 ───────────
+const KEY = 'game-company-sample-5';
+const fresh = () => ({ step: 1, item: null, hero: null, place: null, name: '', roles: {}, v: {}, script: [], fb: null, dev: '', launched: false });
+let P = fresh();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.step) P = { ...fresh(), ...s }; } catch {}
+if (P.item && !ITEMS[P.item]) P = fresh();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} }
+
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
+function ask(msg, yes, onYes) {
+  const m = $('#ask'); m.hidden = false;
+  m.innerHTML = `<div role="dialog" aria-modal="true"><p style="margin:0">${esc(msg)}</p><button class="btn coral" id="askY">${esc(yes)}</button><button class="btn" id="askN">그대로 둘게요</button></div>`;
+  $('#askY').onclick = () => { m.hidden = true; onYes(); }; $('#askN').onclick = () => (m.hidden = true); $('#askN').focus();
+}
+
+// ─────────── 화면 ───────────
+const STEPS = [
+  { n: 1, t: '① 카드 뽑고 움직이기' },
+  { n: 2, t: '② 나오기 · 닿으면' },
+  { n: 3, t: '③ 이기고 지기' },
+  { n: 4, t: '④ 고치고 출시' },
+];
+const LEARN = {
+  1: ['⌨️', '오늘 배우는 것: <b>이벤트</b> — "<b>~키를 누르면</b> → 움직여요"처럼, 무슨 일이 생기면 실행되는 블록이에요.'],
+  2: ['🔁', '오늘 배우는 것: <b>반복</b>과 <b>조건</b> — "<b>계속 반복</b>"은 같은 일을 계속해요. "<b>만약 ~에 닿으면</b>"은 그때만 일어나요.'],
+  3: ['🔢', '오늘 배우는 것: <b>변수</b> — 점수·목숨·시간처럼 게임하면서 <b>바뀌는 수</b>예요. 이 수로 이기고 지는 것을 정해요.'],
+  4: ['🧪', '오늘 할 일: 친구가 내 게임을 해 보고 한마디 해 줘요. 듣고 <b>고친 다음 출시</b>해요.'],
+};
+function nav() {
+  $('#steps').innerHTML = STEPS.map((s) => `<button data-s="${s.n}" class="${P.step === s.n ? 'on' : ''}" ${s.n > 1 && !ready() ? 'disabled' : ''}>${s.n < 4 && stageDone(s.n) ? '✅ ' : ''}${s.t}</button>`).join('');
+  $('#steps').querySelectorAll('button').forEach((b) => (b.onclick = () => go(+b.dataset.s)));
+}
+function go(n) { P.step = n; save(); render(); window.scrollTo(0, 0); }
+function render() {
+  nav();
+  const [em, txt] = LEARN[P.step];
+  $('#main').innerHTML = `<div class="wrap"><div>
+    <div class="learn"><span class="em" aria-hidden="true">${em}</span><div>${txt}</div></div>
+    <section class="card"><h2>📝 기획하기 <small>내 게임을 정해요</small></h2><div id="planBox"></div></section>
+    <section class="card" id="codeCard"><h2>🧩 코딩하기 <small>기획서 한 줄 = 블록 하나</small></h2><div id="codeBox"></div></section>
+  </div><div class="side"><section class="card"><h2>▶ 해 보기 <small>블록을 넣을 때마다 해 봐요</small></h2><div id="playBox"></div></section></div></div>`;
+  ({ 1: plan1, 2: plan2, 3: plan3, 4: plan4 })[P.step]($('#planBox'));
+  renderCode();
+  mountGame();
+}
+
+// ① 카드 3장
+function plan1(el) {
+  el.innerHTML = `<div class="together"><span>👥 1차시는 다 같이 같은 게임을 만들어요</span><button class="btn" id="together">🛷 같이 만들기: 소방관 · 불꽃 피하기</button></div>
+    <div class="drawrow"><button class="btn coral" id="draw">🎲 카드 3장 뽑기</button><span style="font-size:16px;color:var(--soft)">뽑아도 되고, 직접 골라도 돼요</span><label class="btn sm" style="margin-left:auto">📂 저장한 파일 열기<input type="file" id="openFile" accept=".html,text/html" hidden></label></div>
+    <h3 class="sub">🎮 게임 아이템</h3><div class="grid" id="gItem">${Object.entries(ITEMS).map(([k, it]) => `<button data-k="${k}" class="${P.item === k ? 'on' : ''}"><span class="em" aria-hidden="true">${it.em}</span>${esc(it.nm)}</button>`).join('')}</div>
+    <h3 class="sub">🧑 주인공 (사람)</h3><div class="grid" id="gHero">${PEOPLE.map((k) => `<button data-k="${k}" class="${P.hero === k ? 'on' : ''}">${icon(k, 36)}${esc(nm(k))}</button>`).join('')}</div>
+    <h3 class="sub">🗺️ 장소</h3><div class="grid" id="gPlace">${Object.entries(PLACES).map(([k, p]) => `<button data-k="${k}" class="${P.place === k ? 'on' : ''}"><span class="em" aria-hidden="true">${p.em}</span>${esc(k)}</button>`).join('')}</div>
+    <div id="sum"></div>`;
+  const pick = (grid, f) => el.querySelectorAll(`#${grid} button`).forEach((b) => (b.onclick = () => f(b.dataset.k)));
+  pick('gItem', (k) => setItem(k)); pick('gHero', (k) => { P.hero = k; changed(); }); pick('gPlace', (k) => { P.place = k; changed(); });
+  $('#draw').onclick = () => {
+    const r = (a) => a[Math.floor(Math.random() * a.length)];
+    const doIt = () => { const it = r(Object.keys(ITEMS)); applyItem(it); P.hero = r(PEOPLE); P.place = r(Object.keys(PLACES)); changed(); el.querySelectorAll('.grid button.on').forEach((b) => b.classList.add('flip')); };
+    if (P.script.length) ask('카드를 다시 뽑으면 끼운 블록이 다 빠져요. 다시 뽑을까요?', '다시 뽑기', doIt); else doIt();
+  };
+  $('#together').onclick = () => {
+    const doIt = () => { applyItem('dodge'); P.hero = '소방관'; P.place = '마을'; if (!P.name.trim()) P.name = '불꽃 피하기'; changed(); };
+    if (P.script.length && P.item !== 'dodge') ask('같이 만들기로 바꾸면 끼운 블록이 다 빠져요. 바꿀까요?', '바꾸기', doIt);
+    else if (P.item === 'dodge') { P.hero = '소방관'; P.place = '마을'; changed(); } else doIt();
+  };
+  $('#openFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openSaved(f, changed); };
+  sum1();
+  function changed() { save(); plan1(el); nav(); renderCode(); mountGame(); }
+  function setItem(k) {
+    if (k === P.item) return;
+    if (P.script.length) ask('게임 아이템을 바꾸면 끼운 블록이 다 빠져요. 바꿀까요?', '바꾸기', () => { applyItem(k); changed(); });
+    else { applyItem(k); changed(); }
+  }
+}
+// 💾 로 저장한 내 게임 파일(html)을 다시 열어 이어서 고쳐요
+async function openSaved(file, done) {
+  let g = null;
+  try { const m = /<script id="gamedata" type="application\/json">([\s\S]*?)<\/script>/.exec(await file.text()); g = m && cleanGame(JSON.parse(m[1])); } catch { g = null; }
+  if (!g) return toast('우리 게임 회사에서 저장한 게임 파일이 아니에요.');
+  const doIt = () => { Object.assign(P, g, { fb: null, launched: false }); P.step = 1; done(); toast('📂 「' + (g.name || '내 게임') + '」을 열었어요!'); };
+  if (P.script.length) ask('지금 게임 대신 파일 속 게임을 열까요?', '파일 열기', doIt); else doIt();
+}
+function applyItem(k) { P.item = k; P.roles = { ...ITEMS[k].roles }; P.v = { ...ITEMS[k].v }; P.script = []; P.fb = null; P.launched = false; }
+function sum1() {
+  const el = $('#sum'); if (!el) return;
+  if (!ready()) { el.innerHTML = `<p class="note">카드 3장(게임 아이템 · 주인공 · 장소)을 고르면 내 게임 한 문장이 생겨요.</p>`; return; }
+  el.innerHTML = `<div class="formula"><span>${IT().em} ${esc(IT().nm)}</span>＋<span>${icon(P.hero, 20)} ${esc(nm(P.hero))}</span>＋<span>${PLACES[P.place].em} ${esc(P.place)}</span></div>
+    <div class="sentence">📄 ${sentence()}</div>
+    <label class="txt">✏️ 게임 이름<input id="gname" maxlength="24" value="${esc(P.name)}" placeholder="예: 불꽃 피하기 대작전" autocomplete="off" spellcheck="false"></label>`;
+  $('#gname').oninput = (e) => { P.name = e.target.value; save(); };
+}
+// ② 나올 것 정하기
+function plan2(el) {
+  const roles = Object.keys(P.roles);
+  el.innerHTML = `<div class="sentence" style="margin:0 0 8px">📄 ${sentence()}</div>
+    ${roles.map((r) => `<div class="pickrow"><span class="nm">${ROLE_NM[r]}</span><div class="chips" data-r="${r}">${(ROLE_POOL[r] || THINGS).filter((k) => k !== P.hero).map((k) => `<button data-k="${k}" class="${P.roles[r] === k ? 'on' : ''}">${icon(k, 22)}${esc(nm(k))}</button>`).join('')}</div></div>`).join('')}
+    <div class="pickrow"><span class="nm">🏃 빠르기</span>${valChips('speed')}</div>`;
+  el.querySelectorAll('.chips[data-r] button').forEach((b) => (b.onclick = () => { P.roles[b.closest('.chips').dataset.r] = b.dataset.k; save(); plan2(el); renderCode(); mountGame(); }));
+  bindValChips(el, () => plan2(el));
+}
+// ③ 숫자 정하기
+function plan3(el) {
+  const ks = Object.keys(P.v).filter((k) => k !== 'speed');
+  el.innerHTML = `<div class="sentence" style="margin:0 0 8px">📄 ${sentence()}</div>
+    ${ks.map((k) => `<div class="pickrow"><span class="nm">${{ time: '⏰ 시간(초)', goal: '🎯 목표', lives: '❤️ 목숨' }[k]}</span>${valChips(k)}</div>`).join('')}
+    <p class="note">여기서 고른 숫자가 블록 안에 그대로 들어가요. 블록에서 바꿔도 여기가 같이 바뀌어요.</p>`;
+  bindValChips(el, () => plan3(el));
+}
+const valChips = (k) => `<div class="chips" data-v="${k}">${VALS[k].opts.map((o) => `<button data-o="${o}" class="${P.v[k] === o ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`;
+function bindValChips(el, again) {
+  el.querySelectorAll('.chips[data-v] button').forEach((b) => (b.onclick = () => {
+    const k = b.closest('.chips').dataset.v, o = b.dataset.o; P.v[k] = isNaN(o) ? o : +o; save(); again(); renderCode(); mountGame();
+  }));
+}
+// ④ 친구 테스트와 출시
+const FB = {
+  fun: { t: '😀 재밌어요', a: '좋아요! 고칠 곳이 없으면 바로 출시해도 돼요.' },
+  easy: { t: '😴 너무 쉬워요', a: '더 어렵게: 빠르기를 올리거나, 목표를 높이거나, 목숨이나 시간을 줄여 봐요.' },
+  hard: { t: '😵 너무 어려워요', a: '더 쉽게: 빠르기를 내리거나, 목표를 낮추거나, 목숨이나 시간을 늘려 봐요.' },
+  bug: { t: '🐞 이상한 곳이 있어요', a: '어디가 이상했는지 물어보고, 기획서에서 ⬜인 줄이 있는지 봐요. 빠진 블록이 있으면 그 차시로 가서 넣어요.' },
+};
+function plan4(el) {
+  const left = IT().blocks.filter((b) => !has(b.id));
+  const ks = Object.keys(P.v);
+  el.innerHTML = `<div class="sentence" style="margin:0 0 8px">📄 ${sentence()}</div>
+    ${left.length ? `<p class="note">아직 안 넣은 블록이 ${left.length}개 있어요. 빠진 차시로 돌아가서 넣어도 돼요.</p>` : ''}
+    <h3 class="sub">🧪 친구 테스트: 친구가 해 보고 한마디 골라 줘요</h3>
+    <div class="fb">${Object.entries(FB).map(([k, f]) => `<button data-k="${k}" class="${P.fb === k ? 'on' : ''}">${f.t}</button>`).join('')}</div>
+    ${P.fb ? `<div class="advice">${esc(FB[P.fb].a)}</div>` : ''}
+    <h3 class="sub">🔧 고치기</h3>
+    ${ks.map((k) => `<div class="pickrow"><span class="nm">${{ time: '⏰ 시간(초)', goal: '🎯 목표', lives: '❤️ 목숨', speed: '🏃 빠르기' }[k]}</span>${valChips(k)}</div>`).join('')}
+    <h3 class="sub">🚀 출시</h3>
+    <label class="txt">개발자 별명 (진짜 이름 말고 별명)<input id="dev" maxlength="16" value="${esc(P.dev)}" placeholder="예: 별빛 스튜디오" autocomplete="off" spellcheck="false"></label>
+    <p style="margin:10px 0 0"><button class="btn go" id="launch">🚀 내 게임 출시하기</button></p>
+    <div id="poster" style="margin-top:12px"></div>
+    <div class="send" id="send"></div>`;
+  el.querySelectorAll('.fb button').forEach((b) => (b.onclick = () => { P.fb = b.dataset.k; save(); plan4(el); }));
+  bindValChips(el, () => plan4(el));
+  $('#dev').oninput = (e) => { P.dev = e.target.value; save(); };
+  $('#launch').onclick = () => { P.launched = true; save(); poster(); sendBox(); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 120); $('#poster').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); };
+  poster(); sendBox();
+}
+function poster() {
+  const el = $('#poster'); if (!el) return;
+  if (!P.launched) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="poster"><div style="font-size:15px;color:var(--soft)">${esc(P.dev.trim() || '신입 개발자')} 출시</div>
+    <h2>${esc(P.name.trim() || nm(P.hero) + '의 게임')}</h2>
+    <div class="sentence" style="margin:6px 0">${sentence()}</div>
+    <div class="formula" style="justify-content:center"><span>${IT().em} ${esc(IT().nm)}</span>＋<span>${icon(P.hero, 20)} ${esc(nm(P.hero))}</span>＋<span>${PLACES[P.place].em} ${esc(P.place)}</span></div>
+    <p style="margin:8px 0 0;font-size:17px">🧩 블록 ${P.script.length}개로 코딩했어요</p>
+    <span class="stamp">🚀 출시!</span></div>`;
+}
+
+// ④ 📮 선생님께 내기 → 선생님이 ✅ 통과 → 🎮 우리 반 게임 가게에서 폰으로 받기
+const SUB_TXT = { wait: ['wait', '⏳ 선생님이 보고 있어요. 조금 기다려요.'], ok: ['ok', '✅ 통과! 우리 반 게임 가게에 올라갔어요. 폰으로 받을 수 있어요.'], back: ['back', '↩️ 선생님이 한 번 더 고쳐 보래요.'] };
+let subBusy = false;
+async function sendBox(msg) {
+  const el = $('#send'); if (!el) return;
+  const head = '<h3>📮 선생님께 내기</h3>';
+  const backup = '<p class="note">인터넷이 안 되거나 내기가 안 될 때: <button class="btn sm" id="saveFile">💾 내 게임 파일로 저장</button></p>';
+  const bindBackup = () => { const b = $('#saveFile'); if (b) b.onclick = async () => { try { await GW.download(packGame(P)); toast('내 게임 파일을 저장했어요.'); } catch (e) { toast(e.message); } }; };
+  if (!P.launched) { el.innerHTML = head + '<p style="margin:0">먼저 위에서 <b>🚀 내 게임 출시하기</b>를 눌러요.</p>'; return; }
+  const cfg = await GW.config();
+  if (!cfg.ok) { el.innerHTML = head + '<p class="state err">우리 반 저장소가 아직 연결되지 않았어요. 선생님께 말해 주세요.</p>' + backup; bindBackup(); return; }
+  const a = await GW.auth();
+  if (!a) {
+    el.innerHTML = head + `<p style="margin:0">선생님이 준 <b>우리 반 아이디</b>로 들어와요.</p>
+      <div class="row"><label>아이디<input id="lid" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></label>
+      <label>비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="10"></label>
+      <button class="btn coral" id="lgo">들어가기</button></div>${msg ? `<p class="state err">${esc(msg)}</p>` : ''}` + backup;
+    bindBackup();
+    const go = async () => {
+      if (subBusy) return; const id = $('#lid').value.trim(), pin = $('#lpin').value.trim();
+      if (!id || !pin) return toast('아이디와 비밀번호를 넣어요.');
+      subBusy = true; $('#lgo').disabled = true; $('#lgo').textContent = '들어가는 중…';
+      try { await GW.login(id, pin); subBusy = false; sendBox(); } catch (e) { subBusy = false; sendBox(e.message); }
+    };
+    $('#lgo').onclick = go; $('#lpin').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  el.innerHTML = head + `<p style="margin:0">🙋 <b>${esc(a.loginId)}</b> 아이디로 들어왔어요. <button class="btn sm" id="lout">나가기</button></p>
+    <div id="subState"><p class="state wait">내 게임 상태를 확인하는 중…</p></div>
+    <div class="row"><button class="btn go" id="subGo">📮 선생님께 내기</button><button class="btn" id="subRe">🔄 결과 다시 보기</button></div>` + backup;
+  bindBackup();
+  $('#lout').onclick = () => { GW.logout(); sendBox(); };
+  $('#subRe').onclick = () => showMine();
+  $('#subGo').onclick = async () => {
+    if (subBusy) return; subBusy = true; const b = $('#subGo'); b.disabled = true; b.textContent = '보내는 중…';
+    try { await GW.submit(packGame(P)); toast('선생님께 냈어요! 📮'); await showMine(); }
+    catch (e) { $('#subState').innerHTML = `<p class="state err">${esc(e.message)}</p>`; if (/로그인/.test(e.message)) { GW.logout(); setTimeout(() => sendBox('다시 들어와 주세요.'), 1200); } }
+    finally { subBusy = false; if ($('#subGo')) { $('#subGo').disabled = false; $('#subGo').textContent = '📮 선생님께 내기'; } }
+  };
+  showMine();
+}
+async function showMine() {
+  const box = $('#subState'); if (!box) return;
+  try {
+    const m = await GW.mine(); if (!$('#subState')) return;
+    if (!m) { box.innerHTML = '<p class="state wait">아직 안 냈어요. 다 만들었으면 📮 선생님께 내기를 눌러요.</p>'; return; }
+    const [cls, txt] = SUB_TXT[m.state] || SUB_TXT.wait;
+    const same = m.data === JSON.stringify(packGame(P));
+    box.innerHTML = `<p class="state ${cls}">${txt}${m.msg ? `<br>💬 선생님: ${esc(m.msg)}` : ''}${!same ? '<br>✏️ 낸 다음에 게임을 고쳤어요. 고친 게임을 보여 주려면 한 번 더 내요.' : ''}</p>
+      ${m.state === 'ok' ? `<p style="margin:4px 0"><a class="btn coral" id="shop" target="_blank" rel="noopener" href="#">🎮 우리 반 게임 가게 열기</a></p>` : ''}`;
+    if (m.state === 'ok') $('#shop').href = await GW.shopUrl();
+  } catch (e) { if ($('#subState')) box.innerHTML = `<p class="state err">${esc(e.message)}</p>`; }
+}
+
+// ─────────── 코딩 칸: 기획서 체크 · 블록 상자 · 내 코드 ───────────
+function blockHtml(b, mode) {
+  return `<div class="hat">${fill(b.hat, mode)}<span class="tagc">${CAT[b.c]}</span></div><div class="body">${fill(b.body, mode)}</div>`;
+}
+function renderCode() {
+  const el = $('#codeBox'); if (!el) return; nav();
+  if (!ready()) { el.innerHTML = `<p class="empty">먼저 카드 3장을 골라요. 그러면 내 기획서와 블록이 생겨요.</p>`; return; }
+  const it = IT(), upTo = Math.min(P.step, 3);
+  const lines = it.blocks.filter((b) => b.s <= upTo);
+  const box = P.step <= 3 ? it.blocks.filter((b) => b.s === P.step && !has(b.id)) : it.blocks.filter((b) => !has(b.id));
+  el.innerHTML = `<h3 class="sub">📄 내 기획서 <small style="font-weight:normal;color:var(--soft)">블록을 넣으면 ✅가 돼요</small></h3>
+    <ul class="plan">${lines.map((b) => `<li class="${has(b.id) ? 'ok' : ''}"><span class="ck">${has(b.id) ? '✅' : '⬜'}</span><span class="tx">${fill(b.p)}</span><span class="st">${'①②③'[b.s - 1]}</span></li>`).join('')}</ul>
+    <div class="codegrid">
+      <div class="zone"><h4>🧰 블록 상자 <small>눌러서 넣어요</small></h4><div id="box">${box.length ? box.map((b) => `<button class="blk ${b.c}" data-id="${b.id}" draggable="true" aria-label="블록 넣기: ${esc(fill(b.hat, 'plain'))} ${esc(fill(b.body, 'plain'))}">${blockHtml(b, 'chip')}<span class="add">＋ 넣기</span></button>`).join('') : `<p class="empty">${P.step <= 3 ? '이 차시 블록을 다 넣었어요! 🎉<br>▶ 해 보기로 확인해요.' : '블록을 다 넣었어요! 🎉'}</p>`}</div></div>
+      <div class="zone" id="script"><h4>📜 내 코드 <small>${P.script.length}개</small></h4>${P.script.length ? P.script.map((id) => { const b = it.blocks.find((x) => x.id === id); return b ? `<div class="inscript"><div class="blk ${b.c}" data-id="${id}">${blockHtml(b, 'block')}</div><button class="x" data-id="${id}" aria-label="블록 빼기">빼기</button></div>` : ''; }).join('') : '<p class="empty">아직 블록이 없어요.<br>블록이 없으면 게임에서 아무 일도 안 일어나요.</p>'}</div>
+    </div>
+    <div class="legend"><span style="background:var(--ev)">이벤트</span><span style="background:var(--lp)">반복</span><span style="background:var(--if)">조건</span><span style="background:var(--vr)">변수</span></div>`;
+  el.querySelectorAll('#box button.blk').forEach((b) => {
+    b.onclick = () => addBlock(b.dataset.id);
+    b.ondragstart = (e) => e.dataTransfer.setData('text/plain', b.dataset.id);
+  });
+  const sc = $('#script');
+  sc.ondragover = (e) => { e.preventDefault(); sc.classList.add('drop'); };
+  sc.ondragleave = () => sc.classList.remove('drop');
+  sc.ondrop = (e) => { e.preventDefault(); sc.classList.remove('drop'); addBlock(e.dataTransfer.getData('text/plain')); };
+  el.querySelectorAll('.inscript .x').forEach((b) => (b.onclick = () => { P.script = P.script.filter((x) => x !== b.dataset.id); save(); renderCode(); mountGame(); toast('블록을 뺐어요. 해 보면 무엇이 달라졌을까요?'); }));
+  el.querySelectorAll('.inscript select').forEach((s) => (s.onchange = () => {
+    const k = s.dataset.v; P.v[k] = isNaN(s.value) ? s.value : +s.value; save();
+    const pb = $('#planBox'); if (P.step === 2) plan2(pb); else if (P.step === 3) plan3(pb); else if (P.step === 4) plan4(pb);
+    renderCode(); mountGame();
+  }));
+}
+function addBlock(id) {
+  if (!id || has(id) || !IT().blocks.some((b) => b.id === id)) return;
+  P.script.push(id); save(); renderCode(); mountGame();
+  const last = [...document.querySelectorAll('#script .inscript')].pop(); if (last) last.classList.add('pop');
+  beep(700, .05, 'triangle');
+  toast(stageDone(Math.min(P.step, 3)) && P.step <= 3 ? '이 차시 블록을 다 넣었어요! ▶ 해 보기로 확인해요.' : '블록을 넣었어요! ▶ 해 보기로 확인해요.');
+}
+
+
+$('#reset').onclick = () => ask('내 게임을 모두 지우고 처음부터 할까요?', '처음부터 하기', () => { P = fresh(); save(); render(); });
+render();
+</script>
+</body>
+</html>

@@ -30,13 +30,18 @@ async function showLesson() {
     return `<a class="dl ${cls}" href="${esc(id)}/${esc(f.file)}?v=${m.version || 1}" download="${esc(name)}">
       <span class="ic">${icon(f.file)}</span><span><b>${esc(f.label)}</b><small>${esc(name)}${f.how ? ' · ' + esc(f.how) : ''}</small></span><span class="go">받기</span></a>`;
   };
-  const main = m.files.filter((f) => !f.spare), spare = m.files.filter((f) => f.spare);
+  const files = Array.isArray(m.files) ? m.files : [];
+  const main = files.filter((f) => !f.spare), spare = files.filter((f) => f.spare);
+  const hasEnt = main.some((f) => /\.ent$/.test(f.file));
+  // 엔트리가 아닌 수업(게임 공방·레고·PPT·바이브코딩)은 lesson.json 의 app 으로 앱을 열어요(차시 폴더 기준 주소)
+  const app = m.app && typeof m.app.url === 'string' && !/^[a-z]+:/i.test(m.app.url) ? new URL(m.app.url, new URL(id + '/', location.href)).href : '';
   app.innerHTML = `
     <span class="tag">${esc(m.school || '')} · ${esc(m.grade || '')}</span>
     <h1>📂 ${esc(m.title)}</h1>
     <p class="sub">${esc(m.course || '')}${m.n ? ` ${m.n}차시` : ''} · 수업 자료 받기</p>
+    ${app ? `<a class="dl main" href="${esc(app)}"><span class="ic">🧩</span><span><b>${esc(m.app.label || '수업 앱 열기')}</b><small>오늘 수업에서 쓰는 앱이에요</small></span><span class="go">열기</span></a>` : ''}
     ${main.map((f) => link(f, 'main')).join('')}
-    <div class="how">① <b>받기</b>를 눌러요<br>② 엔트리에서 <b>작품 불러오기 → 내 컴퓨터</b><br>③ 방금 받은 파일(다운로드 폴더)을 골라요</div>
+    ${hasEnt ? '<div class="how">① <b>받기</b>를 눌러요<br>② 엔트리에서 <b>작품 불러오기 → 내 컴퓨터</b><br>③ 방금 받은 파일(다운로드 폴더)을 골라요</div>' : ''}
     ${spare.length ? `<div class="spare">시작 파일이 안 열릴 때만 받아요</div>${spare.map((f) => link(f, 'sp')).join('')}` : ''}
     <a class="back" href="get.html">← 모든 수업 자료 보기</a>`;
 }

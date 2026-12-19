@@ -1,0 +1,21 @@
+{
+  "id": "game/maggok-34/04",
+  "code": "gw34-4",
+  "version": 1,
+  "course": "우리 게임 회사",
+  "school": "마곡초 겨울방학 특강",
+  "grade": "3~4학년",
+  "n": 4,
+  "title": "출시 날",
+  "sub": "친구 테스트 → 고치기 → 출시 → 폰으로 받기",
+  "subject": "game",
+  "app": {
+    "url": "../../../../games/game-workshop/",
+    "label": "🏢 우리 게임 회사 앱"
+  },
+  "submit": {
+    "lesson": "gw-maggok34",
+    "kind": "game"
+  },
+  "files": []
+}
