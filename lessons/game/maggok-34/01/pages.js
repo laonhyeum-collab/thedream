@@ -41,6 +41,32 @@ const pages = [
     </ul>
     <div class="tip">⬜ 인 줄이 있으면 그 차시(① ② ③) 단추를 눌러 블록을 넣어요.</div>`),
 
+  // 🎯 미션 코너: 기획서가 모두 ✅ 인 친구가 도전해요(앱에 이미 있는 단추만 써요)
+  { id: 'mission', html: () => `
+    <section class="pg"><span class="tag g">미션 코너</span><h2>🎯 다 한 친구는 미션 도전!</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:12px">
+        <div class="card" style="padding:26px 30px">
+          <div style="font-size:84px">🔥</div>
+          <b style="font-size:42px;display:block;margin:8px 0 16px">미션 1 · 불꽃 비를 버텨라</b>
+          <ol style="font-size:34px;line-height:1.8;margin:0;padding-left:1.2em">
+            <li>위쪽 <b>② 나오기 · 닿으면</b> 단추</li>
+            <li><b>🏃 빠르기</b>를 <b>빠르게</b>로 바꾸기</li>
+            <li>▶ 해 보기에서 <b>30초</b> 버티면 성공!</li>
+          </ol>
+        </div>
+        <div class="card" style="padding:26px 30px">
+          <div style="font-size:84px">🏆</div>
+          <b style="font-size:42px;display:block;margin:8px 0 16px">미션 2 · 최강 소방관</b>
+          <ol style="font-size:34px;line-height:1.8;margin:0;padding-left:1.2em">
+            <li>위쪽 <b>③ 이기고 지기</b> 단추</li>
+            <li><b>⏰ 시간 60초</b>, <b>❤️ 목숨 1개</b>로 바꾸기</li>
+            <li>▶ 해 보기에서 끝까지 버티면 성공!</li>
+          </ol>
+        </div>
+      </div>
+      <div class="tip" style="margin-top:24px">💡 미션을 성공하면 손을 들어요. 다 하고 나면 숫자를 원래대로(30초 · 목숨 3개 · 보통) 돌려놓아도 좋아요.</div>
+    </section>` },
+
   liveApp('선생님 화면으로 같이 해 봐요'),
 
   { id: 'quiz', html: () => `<section class="pg"><span class="tag g">퀴즈</span><div id="quiz" class="quiz"></div></section>` },
