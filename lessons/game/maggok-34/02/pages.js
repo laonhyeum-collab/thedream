@@ -34,7 +34,7 @@ const pages = [
         ${[['①', '⌨️', '움직이기', '이벤트 블록'], ['②', '🔁', '나오기 · 닿으면', '반복 · 조건 블록'], ['③', '🔢', '이기고 지기', '변수 블록'], ['▶', '🎮', '해 보기', '넣을 때마다!']]
           .map(([n, ic, b, s], i) => `<div class="st${i === 3 ? ' ch' : ''}"><div class="n">${n}</div><div class="ic">${ic}</div><b>${b}</b><span>${s}</span></div>`).join('')}
       </div>
-      <div class="tip" style="margin-top:24px">✔ 위쪽 <b>① ② ③</b> 단추를 눌러 차시를 옮겨요. 다 넣으면 단추에 ✅ 가 붙어요.</div>
+      <div class="tip" style="margin-top:24px">✔ 차시 블록을 다 넣으면 <b>✅ 다 했어요! 다음</b> 단추가 나와요. 위쪽 <b>① ② ③</b> 단추로도 옮겨요. 다 넣으면 단추에 ✅ 가 붙어요.</div>
     </section>` },
 
   { id: 'stuck', html: () => `

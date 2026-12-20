@@ -17,6 +17,9 @@ nav.steps { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 nav.steps button { font: inherit; font-size: 16px; min-height: 48px; border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 4px 12px; cursor: pointer; color: var(--ink); }
 nav.steps button.on { background: var(--coral); border-color: var(--coral); color: #fff; }
 nav.steps button:disabled { opacity: .45; cursor: default; }
+.nextbar { display: flex; justify-content: center; }
+.nextbar:not(:empty) { margin-top: 12px; }
+.nextbar .btn { animation: pop .3s ease-out; }
 main { max-width: 1240px; margin: 0 auto; padding: 16px; }
 button, select { touch-action: manipulation; }
 :focus-visible { outline: 3px solid #e65100; outline-offset: 2px; }
@@ -185,6 +188,12 @@ const LEARN = {
 function nav() {
   $('#steps').innerHTML = STEPS.map((s) => `<button data-s="${s.n}" class="${P.step === s.n ? 'on' : ''}" ${s.n > 1 && !ready() ? 'disabled' : ''}>${s.n < 4 && stageDone(s.n) ? '✅ ' : ''}${s.t}</button>`).join('');
   $('#steps').querySelectorAll('button').forEach((b) => (b.onclick = () => go(+b.dataset.s)));
+  // 이 차시 블록을 다 넣으면 「다음 차시」 단추가 코드 아래·해 보기 아래에 나와요(폰에서는 위쪽 단추가 멀어요)
+  const can = ready() && P.step <= 3 && stageDone(P.step), next = STEPS[P.step];
+  document.querySelectorAll('.nextbar').forEach((x) => {
+    x.innerHTML = can && next ? `<button class="btn go" data-next="${next.n}">✅ 다 했어요! 다음: ${next.t} ➜</button>` : '';
+    const b = x.querySelector('button'); if (b) b.onclick = () => go(+b.dataset.next);
+  });
 }
 function go(n) { P.step = n; save(); render(); window.scrollTo(0, 0); }
 function render() {
@@ -193,8 +202,8 @@ function render() {
   $('#main').innerHTML = `<div class="wrap"><div>
     <div class="learn"><span class="em" aria-hidden="true">${em}</span><div>${txt}</div></div>
     <section class="card"><h2>📝 기획하기 <small>내 게임을 정해요</small></h2><div id="planBox"></div></section>
-    <section class="card" id="codeCard"><h2>🧩 코딩하기 <small>기획서 한 줄 = 블록 하나</small></h2><div id="codeBox"></div></section>
-  </div><div class="side"><section class="card"><h2>▶ 해 보기 <small>블록을 넣을 때마다 해 봐요</small></h2><div id="playBox"></div></section></div></div>`;
+    <section class="card" id="codeCard"><h2>🧩 코딩하기 <small>기획서 한 줄 = 블록 하나</small></h2><div id="codeBox"></div><div class="nextbar"></div></section>
+  </div><div class="side"><section class="card"><h2>▶ 해 보기 <small>블록을 넣을 때마다 해 봐요</small></h2><div id="playBox"></div><div class="nextbar"></div></section></div></div>`;
   ({ 1: plan1, 2: plan2, 3: plan3, 4: plan4 })[P.step]($('#planBox'));
   renderCode();
   mountGame();
@@ -375,7 +384,7 @@ function renderCode() {
   el.innerHTML = `<h3 class="sub">📄 내 기획서 <small style="font-weight:normal;color:var(--soft)">블록을 넣으면 ✅가 돼요</small></h3>
     <ul class="plan">${lines.map((b) => `<li class="${has(b.id) ? 'ok' : ''}"><span class="ck">${has(b.id) ? '✅' : '⬜'}</span><span class="tx">${fill(b.p)}</span><span class="st">${'①②③'[b.s - 1]}</span></li>`).join('')}</ul>
     <div class="codegrid">
-      <div class="zone"><h4>🧰 블록 상자 <small>눌러서 넣어요</small></h4><div id="box">${box.length ? box.map((b) => `<button class="blk ${b.c}" data-id="${b.id}" draggable="true" aria-label="블록 넣기: ${esc(fill(b.hat, 'plain'))} ${esc(fill(b.body, 'plain'))}">${blockHtml(b, 'chip')}<span class="add">＋ 넣기</span></button>`).join('') : `<p class="empty">${P.step <= 3 ? '이 차시 블록을 다 넣었어요! 🎉<br>▶ 해 보기로 확인해요.' : '블록을 다 넣었어요! 🎉'}</p>`}</div></div>
+      <div class="zone"><h4>🧰 블록 상자 <small>눌러서 넣어요</small></h4><div id="box">${box.length ? box.map((b) => `<button class="blk ${b.c}" data-id="${b.id}" draggable="true" aria-label="블록 넣기: ${esc(fill(b.hat, 'plain'))} ${esc(fill(b.body, 'plain'))}">${blockHtml(b, 'chip')}<span class="add">＋ 넣기</span></button>`).join('') : `<p class="empty">${P.step <= 3 ? '이 차시 블록을 다 넣었어요! 🎉<br>▶ 해 보기로 확인하고<br><b>✅ 다 했어요! 다음</b>을 눌러요.' : '블록을 다 넣었어요! 🎉'}</p>`}</div></div>
       <div class="zone" id="script"><h4>📜 내 코드 <small>${P.script.length}개</small></h4>${P.script.length ? P.script.map((id) => { const b = it.blocks.find((x) => x.id === id); return b ? `<div class="inscript"><div class="blk ${b.c}" data-id="${id}">${blockHtml(b, 'block')}</div><button class="x" data-id="${id}" aria-label="블록 빼기">빼기</button></div>` : ''; }).join('') : '<p class="empty">아직 블록이 없어요.<br>블록이 없으면 게임에서 아무 일도 안 일어나요.</p>'}</div>
     </div>
     <div class="legend"><span style="background:var(--ev)">이벤트</span><span style="background:var(--lp)">반복</span><span style="background:var(--if)">조건</span><span style="background:var(--vr)">변수</span></div>`;
