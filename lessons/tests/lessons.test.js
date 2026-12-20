@@ -46,7 +46,7 @@ for (const item of catalog) {
     assert.ok(m.files.length || (m.app && m.app.url), '받을 자료(files)나 연동 앱(app.url) 중 하나는 있어야 해요');
     if (m.app) assert.ok(!/^[a-z]+:/i.test(m.app.url) && existsSync(join(dir, m.app.url, 'index.html')), `연동 앱이 없어요: ${m.app.url}`);
     if (m.subject) assert.match(m.subject, /^[a-z0-9-]{1,20}$/);
-    if (m.submit) { assert.match(m.submit.lesson, /^[a-z0-9-]{1,20}$/, '제출함 수업 이름'); assert.ok(['game', 'link', 'text'].includes(m.submit.kind), '제출 종류'); assert.deepEqual(item.submit, m.submit, 'catalog 와 lesson.json 의 submit 이 같아야 해요'); }
+    if (m.submit) { assert.match(m.submit.lesson, /^[a-z0-9-]{1,20}$/, '제출함 수업 이름'); assert.ok(['game', 'book', 'link', 'text'].includes(m.submit.kind), '제출 종류'); assert.deepEqual(item.submit, m.submit, 'catalog 와 lesson.json 의 submit 이 같아야 해요'); }
     for (const f of [...m.files.map((x) => x.file), ...(m.play || [])]) assert.ok(existsSync(join(dir, f)), `자료 파일 없음: ${f}`);
   });
 

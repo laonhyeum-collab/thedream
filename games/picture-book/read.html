@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림책 보기 · 꼬마 그림책 작가</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1>📖 그림책 보기</h1></header>
+<main><div class="reader" id="reader"></div></main>
+<script type="module">
+// 주소 #b=… 에 담긴 그림책 한 권을 넘겨 봐요(선생님 제출함 · 우리 반 책장에서 열어요)
+import { decodeBook, SCENE_NAMES } from './js/book-logic.js';
+import * as S from './js/scene.js';
+const $ = (s) => document.querySelector(s);
+const book = decodeBook((location.hash.match(/^#b=([\w-]+)$/) || [])[1] || '');
+function show(pg) {
+  S.stop();
+  if (!book) { $('#reader').innerHTML = '<div class="page endpage">그림책을 열지 못했어요.<small>주소가 끝까지 들어왔는지 확인해 주세요.</small></div>'; return; }
+  let body = pg === 0 ? `<div class="page">${S.coverHtml(book)}</div>`
+    : pg <= 3 ? `<div class="page"><h2>${pg}. ${SCENE_NAMES[pg - 1]}</h2><div id="st"></div></div>`
+    : `<div class="page endpage">🌟 끝 🌟<small>지은이 ${S.esc(book.nick || '작가')}</small></div>`;
+  $('#reader').innerHTML = body + `<div class="pnav"><button class="btn" id="p" ${pg === 0 ? 'disabled' : ''}>◀</button><span>${pg + 1} / 5</span>${pg >= 1 && pg <= 3 ? '<button class="btn sm" id="a">▶ 다시</button>' : ''}<button class="btn" id="n" ${pg === 4 ? 'disabled' : ''}>▶</button></div>`;
+  $('#p').onclick = () => show(pg - 1); $('#n').onclick = () => show(pg + 1);
+  if (pg >= 1 && pg <= 3) { const v = S.drawScene($('#st'), book.scenes[pg - 1], book.hero); const go = () => S.play(v, book.scenes[pg - 1]); $('#a').onclick = go; go(); }
+}
+document.title = (book?.title || '그림책') + ' · 꼬마 그림책 작가';
+show(0);
+</script>
+</body>
+</html>

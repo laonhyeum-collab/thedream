@@ -1,0 +1,21 @@
+{
+  "id": "game/maggok-12/03",
+  "code": "pb12-3",
+  "version": 1,
+  "course": "꼬마 그림책 작가",
+  "school": "마곡초 겨울방학 특강",
+  "grade": "1~2학년",
+  "n": 3,
+  "title": "한 번 더! 반복",
+  "sub": "🔁 블록으로 여러 번 해요",
+  "subject": "game",
+  "app": {
+    "url": "../../../../games/picture-book/",
+    "label": "📚 꼬마 그림책 작가 앱"
+  },
+  "submit": {
+    "lesson": "pb-maggok12",
+    "kind": "book"
+  },
+  "files": []
+}

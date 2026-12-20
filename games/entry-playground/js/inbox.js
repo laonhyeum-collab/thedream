@@ -4,7 +4,7 @@ import { loadConfig, isValidEndpoint } from './store.js';
 
 const $ = (s) => document.querySelector(s);
 const STATE = { wait: '⏳ 기다림', ok: '✅ 통과', back: '↩️ 돌려보냄' };
-const KIND = { game: '🎮 게임', link: '🔗 주소', text: '📝 글' };
+const KIND = { game: '🎮 게임', book: '📚 그림책', link: '🔗 주소', text: '📝 글' };
 let list = [];
 
 const tkey = () => { try { return sessionStorage.getItem('entry-playground.tkey') || ''; } catch { return ''; } };
@@ -37,7 +37,7 @@ function say(t) { $('#subState').textContent = t; }
 // 수업 카드(lessons/catalog.json)에서 제출함을 쓰는 수업을 골라요
 async function lessons() {
   const sel = $('#subLesson'), keep = sel.value;
-  const seen = new Map([['gw-maggok34', '🏢 우리 게임 회사 (마곡초 3~4학년)']]);
+  const seen = new Map([['gw-maggok34', '🏢 우리 게임 회사 (마곡초 3~4학년)'], ['pb-maggok12', '📚 꼬마 그림책 작가 (마곡초 1~2학년)']]);
   try {
     const cat = await (await fetch(new URL('../../lessons/catalog.json', location.href), { cache: 'no-cache' })).json();
     cat.forEach((l) => { if (l.submit && l.submit.lesson && !seen.has(l.submit.lesson)) seen.set(l.submit.lesson, `${l.course} (${l.school || ''})`); });
@@ -66,6 +66,7 @@ function paint() {
     const btn = (t, f, cls = 'btn ghost') => { const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: t }); b.onclick = f; return b; };
     const act = document.createElement('div'); act.className = 'row'; act.style.margin = '0';
     if (s.kind === 'game') act.append(Object.assign(document.createElement('a'), { className: 'btn ghost', textContent: '▶ 해 보기', target: '_blank', rel: 'noopener', href: new URL('play.html#g=' + b64u(s.data), gameBase()).href }));
+    else if (s.kind === 'book') act.append(Object.assign(document.createElement('a'), { className: 'btn ghost', textContent: '📖 보기', target: '_blank', rel: 'noopener', href: new URL('../picture-book/read.html#b=' + b64u(s.data), location.href).href }));
     else if (s.kind === 'link' && /^https:\/\//.test(s.data)) act.append(Object.assign(document.createElement('a'), { className: 'btn ghost', textContent: '🔗 열기', target: '_blank', rel: 'noopener noreferrer', href: s.data }));
     if (s.state !== 'ok') act.append(btn('✅ 통과', () => mark(s, 'ok'), 'btn go'));
     act.append(btn('↩️ 돌려보내기', () => { const m = prompt('아이에게 한마디(비워도 돼요)', s.msg || ''); if (m !== null) mark(s, 'back', m.slice(0, 80)); }));

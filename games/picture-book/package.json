@@ -1,0 +1,7 @@
+{
+  "name": "picture-book",
+  "private": true,
+  "type": "module",
+  "description": "꼬마 그림책 작가: 1~2학년 그림 블록으로 움직이는 그림책 만들기 → 선생님께 내기",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

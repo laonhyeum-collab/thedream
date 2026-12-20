@@ -416,6 +416,8 @@ test('📮 제출함: 아이가 내고, 선생님이 통과·돌려보내기, �
   assert.equal(call({ ...a, action: 'subMine', lesson: 'gw-maggok34' }).sub.state, 'wait', '다시 내면 다시 기다림');
   assert.equal(call({ action: 'subShelf', lesson: 'gw-maggok34' }).list.length, 0);
   assert.ok(call({ ...b, action: 'subSubmit', lesson: 'lego-31', kind: 'link', data: 'https://example.com/x' }).ok, '다른 과목·수업도 같은 틀');
+  assert.ok(call({ ...b, action: 'subSubmit', lesson: 'pb-maggok12', kind: 'book', title: '눈 오는 날', data: JSON.stringify({ v: 1, scenes: [] }) }).ok, '그림책도 내요');
+  assert.equal(call({ ...b, action: 'subSubmit', lesson: 'pb-maggok12', kind: 'book', data: '[1]' }).ok, false, '그림책 모양이 아니면 안 받아요');
   assert.equal(call({ action: 'subList', teacherKey: 't1', lesson: 'gw-maggok34' }).list.length, 1, '수업마다 따로');
   call({ action: 'subRemove', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '01' });
   assert.equal(call({ ...a, action: 'subMine', lesson: 'gw-maggok34' }).sub, null);
