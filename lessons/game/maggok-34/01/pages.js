@@ -22,7 +22,7 @@ const pages = [
 
   shotPage('s1', '① 카드 뽑고 움직이기', '<span class="blkc ev">이벤트</span> ~키를 누르면', 's1.png', `
     <div class="card say">"<b>← 키를 누르면</b> 왼쪽으로"<br>"<b>→ 키를 누르면</b> 오른쪽으로"<br><br>무슨 일이 생기면(키를 누르면)<br>실행되는 블록을 <b>이벤트</b>라고 해요.</div>
-    <div class="tip">✔ ▶ 해 보기에서 ← → 를 눌러 소방관이 움직이면 성공!</div>`),
+    <div class="tip">✔ ▶ 해 보기에서 ← → 를 눌러 소방관이 움직이면 성공!<br>그다음 <b>✅ 다 했어요! 다음</b> 단추를 눌러 ② 로 가요.</div>`),
 
   shotPage('s2', '② 나오기 · 닿으면', '<span class="blkc lp">반복</span> 과 <span class="blkc if">조건</span>', 's2.png', `
     <div class="card say"><b>계속 반복</b>: 불꽃이 위에서 계속 떨어져요.<br><b>만약 불꽃에 닿으면</b>: 그때만 목숨이 줄어요.</div>
