@@ -1,4 +1,4 @@
-// 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(js/kitchen.js). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+// 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(js/kitchen.js) · 보드게임(숫자 콩콩이, 따로 열려요). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
 import { initKitchen, openKitchen, kitchenStars, kitchenTotal } from './kitchen.js';
 import { BANDS, bubbleQ, bubbleStars, CODE_LEVELS, CODE_GROUPS, parseMap, run, shortest, robotStars } from './logic.js';
 
@@ -54,6 +54,8 @@ const GAMES = [
   { id: 'bubble', area: '수학', icon: '🫧', name: '숫자 버블팡', desc: '정답 방울을 톡! 터뜨려요', color: '#FF7A6B', open: () => startBubble() },
   { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#2F7A3F', open: () => openStages() },
   { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '버거 가게 · 카페! 주문서대로 만들어 내보내요', color: '#D2553F', open: () => openKitchen() },
+  // 보드게임은 모두 에듀랜드에 넣어요 (따로 열리는 앱으로 이동)
+  { id: 'jelly', area: '보드게임', icon: '🍓', name: '숫자 콩콩이', desc: '교실 TV에서 모둠끼리 숨은 젤리 숫자 추리 대결', color: '#E0782A', board: '👥 2~6모둠 · 교실 TV', open: () => { location.href = '../number-jelly/'; } },
 ];
 function goHome() {
   show('home', '에듀랜드');
@@ -66,6 +68,10 @@ function goHome() {
   const cards = $('#cards'); cards.replaceChildren();
   for (const g of GAMES) {
     const c = bt('', 'card', `${g.area} ${g.name}`); c.style.setProperty('--g', g.color);
+    if (g.board) {
+      c.append(el('span', 'tag', g.area), el('span', 'icon', g.icon), el('b', '', g.name), el('span', 'desc', g.desc), el('span', 'mine', g.board));
+      c.onclick = g.open; cards.append(c); continue;
+    }
     const best = g.id === 'bubble' ? (st.bubble[st.band] || 0) : g.id === 'kitchen' ? kitchenStars() : CODE_LEVELS.reduce((n, _, i) => n + (st.code[i] || 0), 0);
     const total = g.id === 'bubble' ? 3 : g.id === 'kitchen' ? kitchenTotal : CODE_LEVELS.length * 3;
     c.append(el('span', 'tag', g.area), el('span', 'icon', g.icon), el('b', '', g.name), el('span', 'desc', g.desc), el('span', 'mine', `★ ${best} / ${total}`));
