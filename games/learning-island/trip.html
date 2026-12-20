@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생각 퍼즐 세계 여행</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root { --paper: #F6EBD5; --sea: #F3E6CF; --land: #C3D79E; --ink: #4A3426; --soft: #8A6F57; --red: #C8453B; --green: #4F9A5A; --gold: #F2C230; --navy: #1B2A49; --navy2: #24365C; --pgold: #D8B45A; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+[hidden] { display: none !important; }
+.scr { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.top h1 { margin: 0; font-weight: normal; font-size: clamp(20px, 3vw, 30px); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 18px; box-shadow: 0 3px 0 rgba(74,52,38,.15); white-space: nowrap; }
+.btn { background: #fff; border-radius: 18px; padding: 10px 18px; font-size: 20px; box-shadow: 0 4px 0 rgba(74,52,38,.18); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(74,52,38,.18); }
+.btn.go { background: var(--red); color: #fff; box-shadow: 0 4px 0 #8f2f28; }
+.btn.ok { background: var(--green); color: #fff; box-shadow: 0 4px 0 #36703f; }
+.btn.pass { background: var(--navy); color: var(--pgold); box-shadow: 0 4px 0 #0e1628; }
+.btn.sm { font-size: 17px; padding: 7px 13px; border-radius: 14px; }
+
+/* ── 로그인 ── */
+#login { align-items: center; justify-content: center; padding: 20px; position: relative; overflow: hidden; }
+#login .bg { position: absolute; inset: 0; opacity: .45; pointer-events: none; }
+#login .bg svg { width: 100%; height: 100%; }
+.card { position: relative; background: #FFFBF2; border-radius: 28px; padding: 22px 24px; box-shadow: 0 8px 0 rgba(74,52,38,.12); max-width: 440px; width: 100%; text-align: center; }
+.card h2 { margin: 4px 0 6px; font-weight: normal; font-size: 30px; color: var(--red); }
+.card p { margin: 6px 0; font-size: 18px; line-height: 1.45; }
+.card .ship { width: 90px; margin: 0 auto; animation: bob 2.4s ease-in-out infinite; }
+.field { display: flex; gap: 8px; margin: 14px 0 8px; }
+.field input { flex: 1; min-width: 0; font: inherit; font-size: 22px; padding: 10px 14px; border-radius: 14px; border: 3px solid #E6D6B8; background: #fff; color: var(--ink); }
+.looks { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; margin: 10px 0 14px; text-align: left; }
+.looks .face { width: 96px; border-radius: 12px; overflow: hidden; border: 3px solid #E6D6B8; }
+.looks .face svg { display: block; width: 100%; }
+.lrow { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 16px; }
+.lrow span { width: 52px; }
+.dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #E6D6B8; }
+.dot[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.note { font-size: 16px; color: var(--soft); }
+
+/* ── 세계 지도 ── */
+#map .wrap { flex: 1; position: relative; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; display: flex; align-items: center; }
+#map .wrap svg { display: block; height: auto; width: 100%; min-width: 820px; }
+.port { cursor: pointer; }
+.shipG { transition: none; }
+.here { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 14px 12px; background: #FFFBF2; border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(74,52,38,.1); }
+.here .flag { width: 66px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #E6D6B8; flex: none; }
+.here .flag svg { display: block; width: 100%; }
+.here .txt { flex: 1; min-width: 180px; }
+.here small { display: block; font-size: 16px; color: var(--soft); }
+.here b { font-weight: normal; font-size: 26px; }
+.demo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 14px 14px; padding: 8px 12px; border: 2px dashed #CDB58E; border-radius: 16px; font-size: 16px; color: var(--soft); }
+.tip { position: absolute; transform: translate(-50%, -120%); background: #fff; border-radius: 12px; padding: 6px 12px; font-size: 16px; box-shadow: 0 3px 0 rgba(74,52,38,.15); pointer-events: none; white-space: nowrap; }
+
+/* ── 나라 ── */
+#land .scene { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 4px 16px 10px; align-items: center; max-width: 1100px; width: 100%; margin: 0 auto; }
+.lmk { background: linear-gradient(#FBF3E2, #F2E3C6); border-radius: 26px; padding: 10px 14px 6px; text-align: center; }
+.lmk svg { width: 100%; max-height: 38vh; }
+.lmk .cap { font-size: 20px; margin-top: -2px; }
+.feats { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; }
+.feat { background: #FFFBF2; border-radius: 20px; padding: 8px; text-align: center; font-size: 18px; }
+.feat svg { width: 70%; max-width: 110px; display: block; margin: 0 auto; }
+.story { background: #FFFBF2; border-radius: 20px; padding: 12px 16px; font-size: 18px; line-height: 1.5; margin-top: 10px; }
+.hello { font-size: 16px; color: var(--soft); }
+.puzzles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 6px 16px 16px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.pz { background: #fff; border-radius: 22px; padding: 12px 10px; text-align: center; box-shadow: 0 5px 0 rgba(74,52,38,.14); position: relative; }
+.pz .ic { font-size: 34px; }
+.pz .k { font-size: 16px; color: var(--soft); }
+.pz .t { font-size: 19px; margin-top: 2px; }
+.pz.done { background: #EAF3E2; }
+.pz.done::after { content: '✅'; position: absolute; top: 6px; right: 8px; font-size: 22px; }
+.prog { text-align: center; font-size: 18px; padding: 0 16px 14px; color: var(--soft); }
+
+/* ── 퍼즐 ── */
+#puz .say { text-align: center; font-size: 19px; padding: 0 16px 6px; }
+#puz .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 4px 10px; min-height: 0; }
+#puz .stage svg { width: 100%; max-width: 760px; max-height: calc(100dvh - 190px); touch-action: none; user-select: none; -webkit-user-select: none; }
+#puz .tools { display: flex; justify-content: center; gap: 10px; padding: 6px 12px 16px; flex-wrap: wrap; }
+.msg { text-align: center; min-height: 28px; font-size: 19px; color: var(--red); padding: 0 14px; }
+.clues { display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 0 auto 10px; padding: 0 12px; }
+.clue { background: #FFFBF2; border-radius: 14px; padding: 8px 14px; font-size: 20px; border: 3px solid transparent; }
+.clue.bad { border-color: var(--red); background: #FBE4DE; }
+.items { display: grid; gap: 10px; max-width: 520px; margin: 0 auto; padding: 0 12px; }
+.item { background: transparent; padding: 0; border-radius: 16px; transition: transform .15s, opacity .2s; }
+.item svg { width: 100%; display: block; }
+.item.no { opacity: .3; }
+.item.yes { transform: scale(1.12); filter: drop-shadow(0 0 10px #F2C230); }
+.item.shake { animation: shake .4s; }
+.round { text-align: center; font-size: 17px; color: var(--soft); }
+
+/* ── 창(축하·도장) ── */
+.over { position: fixed; inset: 0; background: rgba(46,34,25,.55); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20; }
+.over .card { animation: pop .3s ease-out; }
+.big { font-size: 34px; color: var(--red); }
+
+/* ── 여권 ── */
+#pass { flex-direction: column; gap: 12px; }
+.book { width: min(92vw, 420px, 64dvh); aspect-ratio: 5 / 7; border-radius: 10px 18px 18px 10px; position: relative; overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.page { position: absolute; inset: 0; padding: 6% 7%; display: flex; flex-direction: column; }
+.cover { background: radial-gradient(circle at 30% 20%, var(--navy2), var(--navy) 70%); color: var(--pgold); align-items: center; justify-content: space-between; text-align: center; border-left: 10px solid #121d33; }
+.cover .kr { font-size: clamp(26px, 7vw, 36px); letter-spacing: 4px; margin-top: 8%; }
+.cover .en { font-size: clamp(13px, 3.4vw, 17px); letter-spacing: 3px; margin-top: 4px; font-family: Georgia, serif; }
+.cover .emb { width: 46%; }
+.cover .cls { font-size: clamp(14px, 3.6vw, 18px); letter-spacing: 2px; margin-bottom: 6%; }
+.cover .frame { position: absolute; inset: 4%; border: 2px solid rgba(216,180,90,.45); border-radius: 8px; pointer-events: none; }
+.paper { background-color: #FBF4E4; background-image: repeating-radial-gradient(circle at 50% 120%, rgba(200,69,59,.06) 0 2px, transparent 2px 9px), repeating-linear-gradient(115deg, rgba(79,154,90,.05) 0 1px, transparent 1px 7px); color: var(--ink); border-left: 10px solid #E9DCC1; }
+.ph { display: flex; justify-content: space-between; font-size: clamp(12px, 3.1vw, 15px); color: var(--soft); border-bottom: 2px solid #E6D6B8; padding-bottom: 4px; margin-bottom: 8px; }
+.info { display: grid; grid-template-columns: 38% 1fr; gap: 6%; }
+.info .photo { border-radius: 6px; overflow: hidden; border: 2px solid #D9C7A5; align-self: start; }
+.info .photo svg { display: block; width: 100%; }
+.fl { margin-bottom: 6px; }
+.fl small { display: block; font-size: clamp(10px, 2.6vw, 12px); color: var(--soft); }
+.fl b { font-weight: normal; font-size: clamp(15px, 4vw, 20px); }
+.mrz { margin-top: auto; font-family: "Courier New", ui-monospace, monospace; font-size: clamp(9px, 2.5vw, 12.5px); letter-spacing: .5px; line-height: 1.5; background: rgba(255,255,255,.6); border-radius: 4px; padding: 4px 6px; overflow: hidden; white-space: nowrap; }
+.sig { font-size: clamp(12px, 3vw, 14px); color: var(--soft); margin-top: 6px; }
+.stamps { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 6px; min-height: 0; }
+.slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.slot .empty { width: 72%; aspect-ratio: 1; border: 2px dashed #D9C7A5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #C9B48E; font-size: clamp(13px, 3.4vw, 16px); text-align: center; line-height: 1.2; }
+.stamp { --c: var(--red); width: 90%; border: 3px double var(--c); outline: 2px solid var(--c); outline-offset: 2px; border-radius: 12px; color: var(--c); text-align: center; padding: 4px 4px 3px; transform: rotate(var(--r, -6deg)); background: rgba(255,255,255,.25); mix-blend-mode: multiply; }
+.stamp .t { font-size: clamp(9px, 2.4vw, 12px); letter-spacing: 1px; }
+.stamp .f { width: 62%; margin: 2px auto; border: 1.5px solid var(--c); line-height: 0; }
+.stamp .f svg { width: 100%; display: block; }
+.stamp .n { font-size: clamp(12px, 3.2vw, 16px); line-height: 1.1; }
+.stamp .d { font-size: clamp(9px, 2.4vw, 12px); font-family: "Courier New", monospace; }
+.stamp.slam { animation: slam .55s cubic-bezier(.2,1.6,.4,1) both; }
+.stamp.home { --c: #B8862F; }
+.pnav { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 18px; }
+.pnav .btn { color: var(--ink); }
+.pnav .btn:disabled { opacity: .45; }
+
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes slam { 0% { transform: scale(2.4) rotate(var(--r)); opacity: 0; } 100% { transform: scale(1) rotate(var(--r)); opacity: 1; } }
+@media (max-width: 760px) {
+  #land .scene { grid-template-columns: 1fr; }
+  .puzzles { grid-template-columns: 1fr 1fr; }
+  .feats { --n: 2 !important; }
+  .here b { font-size: 22px; }
+  #map .wrap { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- 1. 여권 만들기(처음 한 번) -->
+<section id="login" class="scr" hidden>
+  <div class="bg" id="loginBg"></div>
+  <div class="card">
+    <div class="ship" id="loginShip"></div>
+    <h2>생각 퍼즐 세계 여행</h2>
+    <p>배를 타고 30개 나라를 돌아요.<br>나라마다 퍼즐 4개를 풀면 여권에 국기 도장을 받아요.</p>
+    <div class="looks">
+      <div class="face" id="face"></div>
+      <div id="lookRows"></div>
+    </div>
+    <div class="field"><input id="nick" maxlength="8" placeholder="탐험대 별명 (8글자까지)" autocomplete="off"></div>
+    <p class="note">진짜 이름 말고 별명을 써요. 여권에는 사진 대신 캐릭터가 들어가요.</p>
+    <button class="btn go" id="makePass" style="margin-top:10px">🛂 여권 만들고 출발하기</button>
+  </div>
+</section>
+
+<!-- 2. 세계 지도 -->
+<section id="map" class="scr" hidden>
+  <div class="top">
+    <h1>⛵ 생각 퍼즐 세계 여행</h1>
+    <span class="chip" id="starChip">⭐ 0</span>
+    <button class="btn pass sm" id="openPass">🛂 여권</button>
+  </div>
+  <div class="wrap" id="mapWrap"></div>
+  <div class="here" id="here"></div>
+  <div class="demo">🧪 샘플 확인용: 반 진도
+    <button class="btn sm" id="wkMinus">−</button><b id="wkNow">1주</b><button class="btn sm" id="wkPlus">+</button>
+    <span>(진짜 수업에서는 선생님 수업 진도를 따라가요)</span>
+    <button class="btn sm" id="resetTrip">처음부터</button>
+  </div>
+</section>
+
+<!-- 3. 나라 -->
+<section id="land" class="scr" hidden>
+  <div class="top">
+    <button class="btn sm" id="backMap">🗺️ 지도</button>
+    <h1 id="landTitle"></h1>
+    <button class="btn pass sm" id="openPass2">🛂 여권</button>
+  </div>
+  <div class="scene">
+    <div class="lmk"><div id="lmkArt"></div><div class="cap" id="lmkCap"></div></div>
+    <div>
+      <div class="feats" id="feats"></div>
+      <div class="story" id="story"></div>
+    </div>
+  </div>
+  <div class="puzzles" id="puzzles"></div>
+  <div class="prog" id="prog"></div>
+</section>
+
+<!-- 4. 퍼즐 -->
+<section id="puz" class="scr" hidden>
+  <div class="top">
+    <button class="btn sm" id="backLand">◀ 나라로</button>
+    <h1 id="puzTitle"></h1>
+  </div>
+  <div class="say" id="puzSay"></div>
+  <div id="puzExtra"></div>
+  <div class="stage" id="stage"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="tools" id="tools"></div>
+</section>
+
+<!-- 5. 여권(창) -->
+<div id="pass" class="over" hidden>
+  <div class="book" id="book"></div>
+  <div class="pnav">
+    <button class="btn sm" id="pPrev">◀</button><span id="pNum"></span><button class="btn sm" id="pNext">▶</button>
+    <button class="btn sm" id="pClose">닫기</button>
+  </div>
+</div>
+
+<!-- 6. 알림 창 -->
+<div id="pop" class="over" hidden><div class="card" id="popCard"></div></div>
+
+<script type="module" src="js/trip.js?v=1220a"></script>
+</body>
+</html>
