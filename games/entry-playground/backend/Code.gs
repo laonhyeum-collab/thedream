@@ -390,7 +390,7 @@ function lessonBank_() {
 // ---------- 📮 제출함: 어느 과목이든 같은 틀 (수업 이름 lesson 마다, 아이 한 명에 한 칸) ----------
 // kind: game(게임 공방 게임 정보) · link(만든 앱·작품 주소) · text(글). 파일·사진은 나중에 같은 틀로 더해요.
 // 아이가 다시 내면 「기다림」으로 돌아가요. 선생님이 ✅ 통과시킨 것만 subShelf 로 반 아이들에게 보여요.
-var SUB_KINDS = ['game', 'link', 'text'];
+var SUB_KINDS = ['game', 'book', 'link', 'text'];
 var SUB_MAX_DATA = 6000;
 function subLesson_(v) { v = String(v || ''); if (!/^[a-z0-9-]{1,20}$/.test(v)) throw new Error('수업 이름이 올바르지 않아요'); return v; }
 function subKey_(lesson, id) { return 'sub_' + lesson + '_' + id; }
@@ -403,7 +403,7 @@ function subAll_(lesson) {
 function subData_(kind, data) {
   data = String(data == null ? '' : data);
   if (data.length > SUB_MAX_DATA) throw new Error('작품 정보가 너무 커요');
-  if (kind === 'game') { var d; try { d = JSON.parse(data); } catch (e) { throw new Error('게임 정보가 올바르지 않아요'); } if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('게임 정보가 올바르지 않아요'); }
+  if (kind === 'game' || kind === 'book') { var d; try { d = JSON.parse(data); } catch (e) { throw new Error('작품 정보가 올바르지 않아요'); } if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('작품 정보가 올바르지 않아요'); }
   if (kind === 'link' && !/^https:\/\/[^\s<>"']+$/.test(data)) throw new Error('https:// 로 시작하는 주소만 낼 수 있어요');
   return data;
 }
