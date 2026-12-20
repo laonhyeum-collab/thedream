@@ -29,7 +29,6 @@ await p.evaluate(() => localStorage.clear()); await p.reload();
 
 // 1차시: 빈 장면 → 화살표 줄
 await p.click('#steps [data-s="s0"]');
-await shot('#p-scene', '01', 'open.png');
 await add('right', 'right', 'right', 'wave');
 await p.click('#playBtn'); await done(); await p.waitForTimeout(300); await closePop();
 await shot('#p-scene', '01', 'line.png');
