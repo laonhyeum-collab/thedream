@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세상에 없던 앱 발명</title>
+<meta name="description" content="마곡초 5~6학년 · 발명 카드로 앱을 기획하고, Gem으로 프롬프트를 만들어, 내 앱을 만들고 고쳐서 반 친구들과 함께 해 봐요">
+<meta name="theme-color" content="#F2994A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css?v=1220a">
+</head>
+<body>
+<header class="top">
+  <h1>💡 세상에 없던 앱 발명</h1>
+  <span class="who" id="who"></span>
+  <button class="btn sm" id="logoutBtn" hidden>나가기</button>
+</header>
+<nav class="steps" id="steps" aria-label="차시"></nav>
+
+<main>
+  <!-- 🔑 들어가기 -->
+  <section id="p-login" class="panel" hidden>
+    <div class="card loginbox">
+      <h2>🔑 배움섬 아이디로 들어가요</h2>
+      <p class="tip">선생님이 준 아이디·비밀번호를 넣어요. 기획서·프롬프트가 내 계정에 저장돼서 다른 노트북에서도 이어서 할 수 있어요.</p>
+      <label>아이디<input id="loginId" maxlength="20" autocomplete="username" autocapitalize="off"></label>
+      <label>비밀번호<input id="loginPin" maxlength="10" type="password" inputmode="numeric" autocomplete="current-password"></label>
+      <button class="btn go big" id="loginBtn">들어가기</button>
+      <p class="say" id="loginSay" aria-live="polite"></p>
+      <button class="btn sm" id="guestBtn" hidden>저장소 없이 이 노트북에서만 연습하기</button>
+    </div>
+  </section>
+
+  <!-- ① 앱 기획 -->
+  <section id="p-plan" class="panel" hidden>
+    <div class="modes" role="radiogroup" aria-label="아이디어 정하기">
+      <button class="mode" id="modeCard" role="radio">🎴 발명 카드 뽑기</button>
+      <button class="mode" id="modeFree" role="radio">✏️ 내 아이디어로</button>
+    </div>
+
+    <div id="cardArea">
+      <p class="formula-rule">기본 장르 ＋ 특별 시스템 ＋ 소재 ＝ <b>세상에 없던 나만의 앱</b></p>
+      <div class="cards3" id="cards3"></div>
+      <div class="row center" id="drawRow"><button class="btn go big" id="drawBtn">🎴 카드 3장 뽑기</button></div>
+      <p class="formula" id="formula"></p>
+      <p class="tip" id="redrawTip"></p>
+      <details class="examples"><summary>🖼️ 조합 예시 보기</summary><div class="exgrid" id="examples"></div></details>
+    </div>
+
+    <div id="freeArea" hidden>
+      <label class="card">💭 내 아이디어 <small>(한두 줄로)</small><textarea id="idea" maxlength="80" rows="2" placeholder="예: 우리 반 친구들이 서로 칭찬을 모으는 앱"></textarea></label>
+      <p class="label">✨ 특별 시스템을 하나 골라 보세요 <small>(앱이 재미있어지는 장치 · 안 골라도 돼요)</small></p>
+      <div class="sysgrid" id="sysPick"></div>
+    </div>
+
+    <h2 class="h2">📝 내 앱 기획서</h2>
+    <div class="planform card" id="planForm"></div>
+    <div class="row center">
+      <button class="btn ok big" id="planSave">💾 기획서 저장</button>
+      <button class="btn big" id="toPrompt">② 프롬프트 만들기로 ➜</button>
+    </div>
+    <p class="say" id="planSay" aria-live="polite"></p>
+  </section>
+
+  <!-- ② 프롬프트 만들기 -->
+  <section id="p-prompt" class="panel" hidden>
+    <ol class="flow">
+      <li class="card">
+        <h3>1. 내 기획서로 만든 프롬프트 초안</h3>
+        <textarea id="draft" rows="9" readonly></textarea>
+        <div class="row"><button class="btn go" id="copyDraft">📋 복사하기</button><a class="btn" id="gemOpen1" target="_blank" rel="noopener">✨ Gem 열기</a></div>
+        <p class="tip">복사해서 Gem에 붙여 넣고 보내요. Gem이 더 좋은 프롬프트로 바꿔 줘요.</p>
+      </li>
+      <li class="card">
+        <h3>2. 비슷한 앱 프롬프트 찾아보기</h3>
+        <p>Gem에게 이렇게 물어봐요: <q id="searchAsk"></q> <button class="btn sm" id="copyAsk">📋</button></p>
+        <p class="label">특별 시스템 주문 예</p>
+        <ul class="sysex" id="sysEx"></ul>
+      </li>
+      <li class="card">
+        <h3>3. 내 최종 프롬프트</h3>
+        <p class="tip">Gem이 만들어 준 프롬프트를 붙여 넣고, 내 생각대로 고쳐요.</p>
+        <textarea id="prompt" rows="10" maxlength="3000" placeholder="여기에 붙여 넣어요"></textarea>
+        <div class="row"><button class="btn ok" id="promptSave">💾 프롬프트 저장</button><span class="count" id="promptCount"></span></div>
+        <p class="say" id="promptSay" aria-live="polite"></p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ③ 앱 만들기·고치기 -->
+  <section id="p-build" class="panel" hidden>
+    <div class="row buildtop">
+      <button class="btn" id="copyPrompt">📋 내 프롬프트 복사</button>
+      <a class="btn" id="gemOpen2" target="_blank" rel="noopener">✨ Gem 열기</a>
+      <span class="tip">Gem에 프롬프트를 보내고, 받은 코드를 아래 왼쪽에 붙여 넣어요.</span>
+    </div>
+    <div class="bench">
+      <div class="codebox card">
+        <p class="label">🧾 앱 코드 <small id="codeInfo"></small></p>
+        <textarea id="code" spellcheck="false" placeholder="Gem이 준 코드를 여기에 붙여 넣어요 (설명 글까지 붙여도 코드만 골라 써요)"></textarea>
+        <div class="row">
+          <button class="btn go big" id="runBtn">▶ 실행</button>
+          <button class="btn ok" id="saveCode">💾 저장</button>
+          <button class="btn" id="undoCode">↩️ 이전 저장본</button>
+          <button class="btn sm" id="clearCode">🗑 비우기</button>
+        </div>
+        <p class="say" id="codeSay" aria-live="polite"></p>
+      </div>
+      <div class="viewbox card">
+        <div class="row viewhead"><p class="label">📱 내 앱</p><button class="btn sm" id="bigView">⛶ 크게 보기</button></div>
+        <div class="frame" id="frameWrap"><p class="empty" id="frameEmpty">▶ 실행을 누르면 여기에 앱이 떠요</p></div>
+        <div class="bug" id="bug" hidden><span id="bugText"></span><button class="btn sm" id="bugUse">고치기 주문에 넣기</button></div>
+      </div>
+    </div>
+    <div class="fixgrid">
+      <div class="card">
+        <h3>🔧 고치기 주문 만들기</h3>
+        <label>무엇을 눌렀더니?<input id="fixWhat" maxlength="40" placeholder="예: 시작 버튼"></label>
+        <label>무엇이 됐나요?<input id="fixGot" maxlength="60" placeholder="예: 아무 일도 안 일어나요"></label>
+        <label>원래는 무엇을 바랐나요?<input id="fixWant" maxlength="60" placeholder="예: 첫 번째 문제가 나와요"></label>
+        <label>앱 오류 <small>(자동으로 들어가요)</small><input id="fixErr" maxlength="200"></label>
+        <textarea id="fixOut" rows="5" readonly></textarea>
+        <button class="btn go" id="copyFix">📋 고치기 주문 복사</button>
+      </div>
+      <div class="card">
+        <h3>🆘 앱이 안 열리면</h3>
+        <ol class="help" id="help"></ol>
+        <p class="tip">💡 <b>오늘은 하나만</b>: 주문 한 번에 기능 하나씩 고쳐요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 올리기·함께 하기 -->
+  <section id="p-share" class="panel" hidden>
+    <div class="card mybox">
+      <div>
+        <h3 id="myTitle">내 앱</h3>
+        <p id="myFormula" class="tip"></p>
+        <p id="myState" class="state"></p>
+      </div>
+      <button class="btn go big" id="sendBtn">📤 선생님께 올리기</button>
+    </div>
+    <p class="say" id="sendSay" aria-live="polite"></p>
+    <div class="row shelfhead"><h2 class="h2">🎪 우리 반 앱 모음</h2><button class="btn sm" id="shelfLoad">🔄 새로고침</button></div>
+    <p class="tip">선생님이 ✅ 통과시킨 앱이 여기에 나와요. 친구 앱을 해 보고 칭찬 스티커를 붙여 줘요.</p>
+    <div class="shelf" id="shelf"></div>
+  </section>
+</main>
+
+<!-- 크게 보기 · 친구 앱 해 보기 -->
+<div class="over" id="over" hidden>
+  <div class="overbar"><b id="overTitle"></b><span class="cheers" id="overCheers"></span><button class="btn" id="overClose">✖ 닫기</button></div>
+  <div class="overframe" id="overFrame"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js?v=1220a"></script>
+</body>
+</html>
