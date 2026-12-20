@@ -119,3 +119,9 @@ test('여행 기록: 퍼즐 4개 → 도장, 배는 반 진도까지만 가요',
   assert.equal(l1.length, 36); assert.equal(l2.length, 36); assert.ok(l2.startsWith(trip.passNo));
   assert.ok(!/별님/.test(l1 + l2), '여권 아래 줄에 별명은 안 넣어요');
 });
+
+test('대륙 나누기: 항구가 맞는 대륙에 있어요', () => {
+  const want = { kr: 'asia', jp: 'asia', au: 'oceania', nz: 'oceania', cl: 'samerica', br: 'samerica', mx: 'namerica', us: 'namerica', gb: 'europe', it: 'europe', ma: 'africa', eg: 'africa', za: 'africa', tr: 'asia', in: 'asia' };
+  for (const [id, c] of Object.entries(want)) assert.equal(T.continentOf(...PORTS[T.portIndex(id)].at), c, id);
+  assert.ok(T.landRuns().every((r) => T.CONTINENTS[r[4]]));
+});

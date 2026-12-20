@@ -30,7 +30,8 @@ const VBW = MAP.W * MAP.DX, VBH = MAP.H * MAP.DY;   // 360 × 125
 const legs = T.routeLegs();
 const LAND_RUNS = T.landRuns();
 function mapSvg(withRoute = true) {
-  const land = LAND_RUNS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w + 0.05}" height="${h + 0.05}"/>`).join('');
+  const land = LAND_RUNS.map(([x, y, w, h, k]) => { const c = T.CONTINENTS[k].color; return `<rect x="${x}" y="${y}" width="${w + 0.05}" height="${h + 0.05}" fill="${c}" stroke="${c}"/>`; }).join('');
+  const names = Object.values(T.CONTINENTS).map((v) => { const [x, y] = T.toXY(...v.at); return `<text x="${x}" y="${y}" font-size="6" text-anchor="middle" fill="#8A6F57" fill-opacity=".75">${v.name}</text>`; }).join('');
   let grid = '';
   for (let x = 0; x <= VBW; x += 30) grid += `<path d="M${x} 0V${VBH}"/>`;
   for (let la = 60; la >= -45; la -= 15) grid += `<path d="M0 ${MAP.LAT0 - la}H${VBW}"/>`;
@@ -38,7 +39,7 @@ function mapSvg(withRoute = true) {
   <rect width="${VBW}" height="${VBH}" fill="#9FD0EE"/>
   <g stroke="#BFE0F4" stroke-width=".35" fill="none">${grid}</g>
   <path d="M0 ${MAP.LAT0}H${VBW}" stroke="#D6EDF9" stroke-width=".5" stroke-dasharray="2 2"/>
-  <g fill="#C3D79E" stroke="#C3D79E" stroke-width=".3">${land}</g>
+  <g stroke-width=".3">${land}</g><g>${names}</g>
   ${withRoute ? '<g id="route"></g><g id="ports"></g><g id="shipG"></g>' : ''}
   <rect width="${VBW}" height="${VBH}" fill="none" stroke="#CDB58E" stroke-width="1.2"/>
 </svg>`;

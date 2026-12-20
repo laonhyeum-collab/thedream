@@ -23,15 +23,38 @@ export function routeLegs() {
   }
   return legs;
 }
-// 땅 칸을 줄마다 이어서 네모 몇 개로(그리기 빠르게)
+// 대륙(칸 가운데 위도·경도로 대충 나눠요). 남극은 지도에 없어요
+export const CONTINENTS = {
+  asia: { name: '아시아', color: '#FFEBA0', at: [48, 95] },
+  europe: { name: '유럽', color: '#FFC9D6', at: [55, 22] },
+  africa: { name: '아프리카', color: '#FFCDA0', at: [5, 20] },
+  namerica: { name: '북아메리카', color: '#C9EBB0', at: [48, -102] },
+  samerica: { name: '남아메리카', color: '#B4E5CF', at: [-3, -56] },
+  oceania: { name: '오세아니아', color: '#F7B9A3', at: [-25, 133] },
+};
+export function continentOf(lat, lon) {
+  if (lon > 180) lon -= 360;
+  if (lon < -25) return lat < 12.5 && lon > -82 ? 'samerica' : 'namerica';
+  if ((lon > 110 && lat < -10) || (lon > 130 && lat < 0)) return 'oceania';
+  if (lon < 60) {
+    if (lat < 12 && lon < 52) return 'africa';
+    if (lat < 36 && lon < 32.5) return 'africa';
+    if (lat < 42 && lon > 26) return 'asia';   // 튀르키예·중동
+    if (lat >= 36) return 'europe';
+  }
+  return 'asia';
+}
+// 땅 칸을 줄마다 이어서 네모 몇 개로(그리기 빠르게). 대륙이 바뀌면 끊어요: [x, y, 너비, 높이, 대륙]
+const cellContinent = (r, c) => continentOf(MAP.LAT0 - (r + 0.5) * MAP.DY, MAP.LON0 + (c + 0.5) * MAP.DX);
 export function landRuns() {
   const out = [];
   MAP.rows.forEach((row, r) => {
     let c = 0;
     while (c < row.length) {
       if (row[c] !== '#') { c++; continue; }
-      let e = c; while (e < row.length && row[e] === '#') e++;
-      out.push([c * MAP.DX, r * MAP.DY, (e - c) * MAP.DX, MAP.DY]); c = e;
+      const k = cellContinent(r, c);
+      let e = c; while (e < row.length && row[e] === '#' && cellContinent(r, e) === k) e++;
+      out.push([c * MAP.DX, r * MAP.DY, (e - c) * MAP.DX, MAP.DY, k]); c = e;
     }
   });
   return out;
