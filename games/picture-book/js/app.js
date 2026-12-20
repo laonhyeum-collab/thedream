@@ -2,6 +2,7 @@
 import * as B from './book-logic.js';
 import * as S from './scene.js';
 import * as PB from './pb.js';
+import { icon, badgeIcon } from './art.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = S.esc;
@@ -16,10 +17,10 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify({ book, st }));
 // ── 배지 ──
 function badges(announce = true) {
   const got = new Set(B.earned(book, st));
-  $('#badges').innerHTML = B.BADGES.map((b) => `<span class="bdg${got.has(b.id) ? ' on' : ''}" title="${b.name}: ${b.how}" aria-label="${b.name}${got.has(b.id) ? ' 받음' : ''}">${b.icon}</span>`).join('');
+  $('#badges').innerHTML = B.BADGES.map((b) => `<span class="bdg${got.has(b.id) ? ' on' : ''}" title="${b.name}: ${b.how}" aria-label="${b.name}${got.has(b.id) ? ' 받음' : ''}">${badgeIcon(b.id)}</span>`).join('');
   const fresh = B.BADGES.filter((b) => got.has(b.id) && !had.has(b.id));
   had = got;
-  if (announce && fresh.length) popup(`<div class="big">${fresh.map((b) => b.icon).join(' ')}</div><h3>새 배지!</h3><p>${fresh.map((b) => b.name).join(', ')}를 받았어요.</p>`, [{ label: '좋아요!', cls: 'go' }]);
+  if (announce && fresh.length) popup(`<div class="big bigico">${fresh.map((b) => badgeIcon(b.id)).join('')}</div><h3>새 배지!</h3><p>${fresh.map((b) => b.name).join(', ')}를 받았어요.</p>`, [{ label: '좋아요!', cls: 'go' }]);
 }
 function popup(html, buttons) {
   $('#popCard').innerHTML = html + `<div class="btns">${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.label}</button>`).join('')}</div>`;
@@ -80,7 +81,7 @@ function scenePanel(i) {
   svg = S.drawScene($('#stage'), s, book.hero, `${i + 1}. ${B.SCENE_NAMES[i]}`);
   $('#bgs').innerHTML = B.BGS.map((g) => `<button data-bg="${g.id}" aria-pressed="${s.bg === g.id}">${S.bgThumb(g.id)}${g.name}</button>`).join('');
   $('#bgs').querySelectorAll('button').forEach((b) => { b.onclick = () => { s.bg = b.dataset.bg; save(); scenePanel(i); }; });
-  $('#palette').innerHTML = B.BLOCKS.map((b) => `<button data-b="${b.id}" class="${b.id === 'repeat' ? 'rep' : ''}" aria-label="${b.name} 블록 넣기"><b>${b.icon}</b><span>${b.name}</span></button>`).join('');
+  $('#palette').innerHTML = B.BLOCKS.map((b) => `<button data-b="${b.id}" class="${b.id === 'repeat' ? 'rep' : ''}" aria-label="${b.name} 블록 넣기"><b>${icon(b.id)}</b><span>${b.name}</span></button>`).join('');
   $('#palette').querySelectorAll('button').forEach((b) => { b.onclick = () => addBlock(b.dataset.b); });
   drawLine();
   $('#playBtn').onclick = run;
@@ -90,7 +91,7 @@ function drawLine(now = -1) {
   const s = book.scenes[sc];
   $('#line').innerHTML = s.blocks.map((b, j) => {
     const d = B.BLOCK[b.t], extra = b.t === 'repeat' ? `<small>×${b.n}</small>` : b.t === 'say' ? `<small>${esc(b.text)}</small>` : '';
-    return `<div class="blk${b.t === 'repeat' ? ' rep' : ''}${j === now ? ' now' : ''}" data-j="${j}" role="button" tabindex="0" aria-label="${d.name}${b.t === 'repeat' ? ` ${b.n}번` : ''}">${d.icon}${extra}<button class="x" data-x="${j}" aria-label="빼기">✖</button></div>`;
+    return `<div class="blk${b.t === 'repeat' ? ' rep' : ''}${j === now ? ' now' : ''}" data-j="${j}" role="button" tabindex="0" aria-label="${d.name}${b.t === 'repeat' ? ` ${b.n}번` : ''}">${icon(b.t)}${extra}<button class="x" data-x="${j}" aria-label="빼기">✖</button></div>`;
   }).join('');
   $('#line').querySelectorAll('.x').forEach((x) => { x.onclick = (e) => { e.stopPropagation(); S.stop(); s.blocks.splice(+x.dataset.x, 1); save(); drawLine(); }; });
   $('#line').querySelectorAll('.blk').forEach((el) => { el.onclick = () => editBlock(+el.dataset.j); });
@@ -108,7 +109,7 @@ function editBlock(j) {
   if (b.t === 'repeat') { b.n = B.nextCount(b.n); save(); drawLine(); return; }
   if (b.t !== 'say') return;
   const picks = ['안녕!', '와, 눈이다!', '같이 놀자!', '고마워!', '신난다!'];
-  popup(`<div class="big">💬</div><h3>뭐라고 말할까요?</h3><div class="chips">${picks.map((p) => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div><input id="sayIn" maxlength="${B.MAX_SAY}" value="${esc(b.text)}" aria-label="말할 내용">`,
+  popup(`<div class="big bigico">${icon('say')}</div><h3>뭐라고 말할까요?</h3><div class="chips">${picks.map((p) => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div><input id="sayIn" maxlength="${B.MAX_SAY}" value="${esc(b.text)}" aria-label="말할 내용">`,
     [{ label: '좋아요', cls: 'go', go: () => { b.text = ($('#sayIn').value || '').replace(/[<>]/g, '').trim().slice(0, B.MAX_SAY) || '안녕!'; save(); drawLine(); } }]);
   $('#popCard').querySelectorAll('[data-p]').forEach((c) => { c.onclick = () => { $('#sayIn').value = c.dataset.p; }; });
 }
