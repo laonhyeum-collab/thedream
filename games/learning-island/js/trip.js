@@ -292,14 +292,14 @@ function tangram(P, L, win) {
   const up = () => {
     if (!drag) return; const i = drag.i, pc = pieces[i];
     if (!drag.moved) pc.angle = (pc.angle + 45) % 360;   // 톡 누르면 돌아가요
-    const s = T.snapSlot(pc, slots);
-    if (s >= 0) { const [x, y] = T.centroid(slots[s].p); pc.cx = x; pc.cy = y; pc.slot = s; slots[s].by = i; }
+    const hit = T.snapTurn(pc, slots);   // 가까이 놓으면 알아서 돌아가서 쏙
+    if (hit) { const [x, y] = T.centroid(slots[hit.slot].p); pc.angle = hit.angle; pc.cx = x; pc.cy = y; pc.slot = hit.slot; slots[hit.slot].by = i; }
     draw(i); drag = null;
     $('#msg').textContent = '';
     if (slots.every((x) => x.by != null)) { $('#msg').textContent = '딱 맞았어요!'; win(); }
   };
   svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  $('#msg').textContent = '끌어서 옮기고, 톡 누르면 빙글 돌아가요.';
+  $('#msg').textContent = '조각을 끌어서 맞는 자리 가까이에 놓으면 쏙 들어가요.';
   oneHint(() => {   // 조각 하나를 제자리에 넣어 줘요
     const free = slots.findIndex((s) => s.by == null); if (free < 0) return false;
     const i = pieces.findIndex((pc) => pc.slot < 0 && pc.k === slots[free].k); if (i < 0) return false;
@@ -338,7 +338,9 @@ function board(P, L, win) {
   pieces.forEach((_, i) => draw(i));
   const tryPlace = (i) => {
     const p = pieces[i], ox = Math.round(p.x - bx), oy = Math.round(p.y - by);
-    if (T.canPlace(P.w, P.h, used(), p.cells, ox, oy)) { p.on = [ox, oy]; p.x = bx + ox; p.y = by + oy; return true; }
+    // 쉽게: 지금 모양이 안 들어가면 돌려서 들어가는 모양을 찾아 줘요
+    let c = p.cells;
+    for (let k = 0; k < 4; k++, c = T.turnCells(c)) if (T.canPlace(P.w, P.h, used(), c, ox, oy)) { p.cells = c; p.on = [ox, oy]; p.x = bx + ox; p.y = by + oy; return true; }
     p.on = null; [p.x, p.y] = p.home; return false;
   };
   let drag = null;
@@ -363,7 +365,7 @@ function board(P, L, win) {
     if (used().size === P.w * P.h) { $('#msg').textContent = '빈칸 없이 꽉 찼어요!'; win(); } else $('#msg').textContent = '';
   };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  $('#msg').textContent = '끌어서 판에 넣고, 톡 누르면 돌아가요.';
+  $('#msg').textContent = '조각을 판에 끌어다 놓으면 알아서 돌아가서 들어가요.';
   oneHint(() => {   // 답 속 조각 하나를 제자리에(겹치는 조각은 아래로 돌려보내요)
     const plan = T.boardSolution(P.w, P.h, P.pieces);
     const same = (p, s) => p.on && p.on[0] === s.ox && p.on[1] === s.oy && JSON.stringify(p.cells) === JSON.stringify(s.f);
@@ -457,7 +459,7 @@ function number(P, L, win) {
       return;
     }
     busy = true; el.classList.add('yes');
-    $('#msg').textContent = round < P.rounds ? '찾았어요! 다음 판으로 가요.' : '3판 모두 찾았어요!';
+    $('#msg').textContent = round < P.rounds ? '찾았어요! 다음 판으로 가요.' : `${P.rounds}판 모두 찾았어요!`;
     setTimeout(() => { busy = false; if (round >= P.rounds) { win(); return; } round++; cur = T.makeRound(P.max); draw(); }, 1000);
   };
   oneHint(() => {   // 첫 번째 단서에 안 맞는 것을 다 지워 줘요

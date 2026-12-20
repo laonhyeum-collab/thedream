@@ -123,6 +123,15 @@ export function snapSlot(piece, slots, near = 0.7) {
   return best;
 }
 
+// 쉽게: 같은 종류 조각을 빈자리 가까이에 놓으면 알아서 돌려서 맞춰요 → {slot, angle} 또는 null
+export function snapTurn(piece, slots, near = 1.1) {
+  for (const extra of [0, 45, 90, 135, 180, 225, 270, 315]) {
+    const angle = (piece.angle + extra) % 360, s = snapSlot({ ...piece, angle }, slots, near);
+    if (s >= 0) return { slot: s, angle };
+  }
+  return null;
+}
+
 // ── 🧱 판 채우기 ───────────────────────────────────
 export function normCells(cells) {
   const mx = Math.min(...cells.map((c) => c[0])), my = Math.min(...cells.map((c) => c[1]));

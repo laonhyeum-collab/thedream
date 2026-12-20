@@ -96,7 +96,7 @@ test('⛵ 배 빼내기: 배가 겹치지 않고 판 안에 있고, 풀 수 있�
 
 test('🔢 숫자 추리: 어떤 판이든 답이 딱 하나, 힌트 2~4개', () => {
   let s = 7; const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
-  for (const max of [9, 12]) for (let i = 0; i < 400; i++) {
+  for (const max of [6, 9]) for (let i = 0; i < 400; i++) {
     const r = T.makeRound(max, rnd);
     assert.ok(r.clues.length >= 2 && r.clues.length <= 4);
     assert.deepEqual(T.matches(r, max), [r.answer]);
@@ -132,5 +132,16 @@ test('💡 배 빼내기 힌트: 힌트만 따라가도 가장 짧은 길로 나
     while (!T.slideWin(bs)) { const m = T.slideNext(bs); assert.ok(m, id); if (bs[m.i][3] === 'v') bs[m.i][0] = m.to; else bs[m.i][1] = m.to; n++; }
     assert.equal(n, T.slideBest(LANDS[id].puzzles.slide.boats), id);
     assert.equal(T.slideNext(bs), null);
+  }
+});
+
+test('🔺 쉽게: 돌리지 않아도 자리 가까이 놓으면 알아서 돌아가 맞아요', () => {
+  for (const L of Object.values(LANDS)) {
+    const t = L.puzzles.tangram, slots = t.pieces.map((q) => ({ k: q.k, p: q.p, by: null }));
+    t.pieces.forEach((q, i) => {
+      const [cx, cy] = T.centroid(q.p);
+      const hit = T.snapTurn({ k: q.k, base: T.centered(q.p), angle: t.start[i] + 45, cx: cx + 0.5, cy: cy - 0.4 }, slots);
+      assert.ok(hit, '조각 ' + i);
+    });
   }
 });
