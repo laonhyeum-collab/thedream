@@ -125,3 +125,12 @@ test('대륙 나누기: 항구가 맞는 대륙에 있어요', () => {
   for (const [id, c] of Object.entries(want)) assert.equal(T.continentOf(...PORTS[T.portIndex(id)].at), c, id);
   assert.ok(T.landRuns().every((r) => T.CONTINENTS[r[4]]));
 });
+
+test('💡 배 빼내기 힌트: 힌트만 따라가도 가장 짧은 길로 나가요', () => {
+  for (const id of Object.keys(LANDS)) {
+    const bs = LANDS[id].puzzles.slide.boats.map((b) => b.slice()); let n = 0;
+    while (!T.slideWin(bs)) { const m = T.slideNext(bs); assert.ok(m, id); if (bs[m.i][3] === 'v') bs[m.i][0] = m.to; else bs[m.i][1] = m.to; n++; }
+    assert.equal(n, T.slideBest(LANDS[id].puzzles.slide.boats), id);
+    assert.equal(T.slideNext(bs), null);
+  }
+});

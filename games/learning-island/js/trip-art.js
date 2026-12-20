@@ -45,10 +45,10 @@ const LANDMARK = {
   <path d="M74 14 H146 L140 8 H80 Z" fill="#3A3737"/>
 </svg>`,
   jp: `<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="168" cy="42" r="20" fill="#E8604F" opacity=".85"/>
-  <path d="M4 150 C40 130 70 70 92 38 Q110 30 128 38 C150 70 180 130 216 150 Z" fill="#7C6A78"/>
-  <path d="M4 150 C40 130 70 70 92 38 Q110 30 128 38 C150 70 180 130 216 150 Z" fill="#8B7A6A"/>
-  <path d="M92 38 Q110 30 128 38 C136 50 142 60 147 68 L138 62 L130 72 L120 62 L110 74 L100 62 L90 72 L82 63 L73 68 C78 60 84 50 92 38 Z" fill="#FFFFFF"/>
+  <circle cx="176" cy="36" r="18" fill="#E8604F" opacity=".85"/>
+  <path d="M4 150 C46 132 72 84 90 50 L98 47 L104 51 L110 48 L116 51 L122 47 L130 50 C148 84 174 132 216 150 Z" fill="#8B7A6A"/>
+  <path d="M90 50 L98 47 L104 51 L110 48 L116 51 L122 47 L130 50 C134 58 139 67 144 76 L136 72 L128 82 L120 72 L110 84 L100 72 L92 82 L84 72 L76 76 C81 67 86 58 90 50 Z" fill="#FFFFFF"/>
+  <path d="M98 47 L104 51 L110 48 L116 51 L122 47" fill="none" stroke="#C9C2BA" stroke-width="2" stroke-linejoin="round"/>
   <path d="M4 150 C30 138 50 120 66 100 C80 120 120 128 160 120 C180 132 200 144 216 150 Z" fill="#6F8F55"/>
   <g fill="#F4B6C2"><circle cx="30" cy="140" r="12"/><circle cx="44" cy="134" r="10"/><circle cx="190" cy="140" r="12"/><circle cx="176" cy="135" r="9"/></g>
   <g fill="#E88AA0"><circle cx="36" cy="142" r="5"/><circle cx="184" cy="141" r="5"/></g>

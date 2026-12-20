@@ -170,6 +170,8 @@ async function playLand(p, id, shots) {
     await p.click(`.pz[data-k="${k}"]`); await p.waitForSelector('#puz:not([hidden])');
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, '휴대폰: ' + k);
     await p.screenshot({ path: `${SHOT}/trip-phone-${k}.png` });
+    await p.click('.btn.hint');
+    ok(/💡/.test(await p.textContent('#msg')) && await p.locator('.btn.hint').isDisabled(), '💡 힌트 1번 쓰고 꺼져요: ' + k);
     if (k === 'slide') { await solveSlide(p, LANDS.kr.puzzles.slide); await p.waitForSelector('#pop:not([hidden])'); ok(true, '휴대폰에서 배 빼내기 풀기'); await p.click('#popCard button'); continue; }
     await p.click('#backLand');
   }

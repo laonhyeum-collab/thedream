@@ -219,6 +219,11 @@ function openPuzzle(id, kind) {
   const win = () => cleared(id, kind);
   ({ tangram: tangram, board: board, slide: slide, number: number })[kind](P, L, win);
 }
+// 💡 힌트: 퍼즐마다 1번만. 쓰면 단추가 꺼져요
+function oneHint(fn) {
+  const b = tool('💡 힌트 (1번)', () => { if (fn() !== false) { b.disabled = true; b.textContent = '💡 힌트 다 썼어요'; } }, 'hint');
+  return b;
+}
 function tool(label, fn, cls = '') { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; $('#tools').appendChild(b); return b; }
 function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
 function cleared(id, kind) {
@@ -255,7 +260,8 @@ function tangram(P, L, win) {
     return { k: q.k, base, angle: P.start[i], cx: home[0], cy: home[1], home, slot: -1, color: q.snow ? '#FFFFFF' : L.palette[i % L.palette.length] };
   });
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
-  const sil = slots.map((s) => `<polygon points="${s.p.map((v) => v.join(',')).join(' ')}" fill="#8A6F57" fill-opacity=".28" stroke="${P.lines ? '#FFFBF2' : '#8A6F57'}" stroke-opacity="${P.lines ? 1 : 0.28}" stroke-width="${P.lines ? 0.06 : 0.03}" stroke-linejoin="round"/>`).join('');
+  // 선 없는 판은 그림자 하나로 보이게(겹치는 줄이 안 보이게 묶음 전체를 옅게)
+  const sil = `<g opacity="${P.lines ? 1 : 0.28}">` + slots.map((s) => `<polygon points="${s.p.map((v) => v.join(',')).join(' ')}" fill="${P.lines ? '#D8C8AC' : '#8A6F57'}" stroke="${P.lines ? '#FFFBF2' : '#8A6F57'}" stroke-width="${P.lines ? 0.06 : 0.04}" stroke-linejoin="round"/>`).join('') + '</g>';
   svg.innerHTML = `<rect x="0" y="${trayY - 0.5}" width="${VW}" height="${VH - trayY + 0.5}" rx=".4" fill="#EFE0C2"/><g>${sil}</g><g id="hint"></g><g id="pcs"></g>`;
   $('#stage').appendChild(svg);
   const g = svg.querySelector('#pcs');
@@ -294,11 +300,16 @@ function tangram(P, L, win) {
   };
   svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   $('#msg').textContent = '끌어서 옮기고, 톡 누르면 빙글 돌아가요.';
-  tool('💡 힌트', () => {
-    const free = slots.findIndex((s) => s.by == null); if (free < 0) return;
-    svg.querySelector('#hint').innerHTML = `<polygon points="${slots[free].p.map((v) => v.join(',')).join(' ')}" fill="none" stroke="#C8453B" stroke-width=".09" stroke-dasharray=".2 .12"/>`;
-    $('#msg').textContent = '빨간 점선 자리에 맞는 조각을 찾아봐요.';
+  oneHint(() => {   // 조각 하나를 제자리에 넣어 줘요
+    const free = slots.findIndex((s) => s.by == null); if (free < 0) return false;
+    const i = pieces.findIndex((pc) => pc.slot < 0 && pc.k === slots[free].k); if (i < 0) return false;
+    const pc = pieces[i], target = T.centered(slots[free].p);
+    pc.angle = [0, 45, 90, 135, 180, 225, 270, 315].find((d) => T.sameShape(T.rotate(pc.base, d), target)) ?? 0;
+    [pc.cx, pc.cy] = T.centroid(slots[free].p); pc.slot = free; slots[free].by = i; g.appendChild(els[i]); draw(i);
+    svg.querySelector('#hint').innerHTML = `<polygon points="${slots[free].p.map((v) => v.join(',')).join(' ')}" fill="none" stroke="#C8453B" stroke-width=".12" stroke-dasharray=".2 .12"/>`;
     setTimeout(() => { const h = svg.querySelector('#hint'); if (h) h.innerHTML = ''; }, 2500);
+    $('#msg').textContent = '💡 조각 하나를 제자리에 넣었어요. 나머지는 해 봐요!';
+    if (slots.every((x) => x.by != null)) win();
   });
   tool('↺ 처음부터', () => openPuzzle(landId, 'tangram'));
 }
@@ -353,6 +364,17 @@ function board(P, L, win) {
   };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   $('#msg').textContent = '끌어서 판에 넣고, 톡 누르면 돌아가요.';
+  oneHint(() => {   // 답 속 조각 하나를 제자리에(겹치는 조각은 아래로 돌려보내요)
+    const plan = T.boardSolution(P.w, P.h, P.pieces);
+    const same = (p, s) => p.on && p.on[0] === s.ox && p.on[1] === s.oy && JSON.stringify(p.cells) === JSON.stringify(s.f);
+    const step = plan.find((s) => !same(pieces[s.pi], s)); if (!step) return false;
+    const p = pieces[step.pi]; p.cells = step.f.map((c) => c.slice()); p.on = null;
+    const spot = new Set(step.f.map(([x, y]) => (x + step.ox) + ',' + (y + step.oy)));
+    pieces.forEach((q, j) => { if (j !== step.pi && q.on && q.cells.some(([x, y]) => spot.has((x + q.on[0]) + ',' + (y + q.on[1])))) { q.on = null; [q.x, q.y] = q.home; draw(j); } });
+    p.on = [step.ox, step.oy]; p.x = bx + step.ox; p.y = by + step.oy; g.appendChild(els[step.pi]); draw(step.pi);
+    $('#msg').textContent = '💡 조각 하나를 제자리에 넣었어요. 나머지는 해 봐요!';
+    if (used().size === P.w * P.h) win();
+  });
   tool('↺ 처음부터', () => openPuzzle(landId, 'board'));
 }
 
@@ -401,6 +423,16 @@ function slide(P, L, win) {
     }
   };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  oneHint(() => {   // 지금 상태에서 먼저 움직일 배 하나를 알려 줘요
+    if (done) return false;
+    const mv = T.slideNext(boats); if (!mv) return false;
+    const [r, c, len, d] = boats[mv.i], w = d === 'h' ? len : 1, h = d === 'v' ? len : 1;
+    const ring = document.createElementNS(NS, 'rect');
+    Object.entries({ x: c - 0.02, y: r - 0.02, width: w + 0.04, height: h + 0.04, rx: 0.32, fill: 'none', stroke: '#C8453B', 'stroke-width': 0.1, 'stroke-dasharray': '.22 .12' }).forEach(([k, v]) => ring.setAttribute(k, v));
+    svg.appendChild(ring); setTimeout(() => ring.remove(), 3500);
+    const n = Math.abs(mv.to - mv.from), dir = d === 'v' ? (mv.to > mv.from ? '아래로' : '위로') : (mv.to > mv.from ? '오른쪽으로' : '왼쪽으로');
+    $('#msg').textContent = `💡 빨간 점선 배를 ${dir} ${n}칸 밀어 봐요.`;
+  });
   tool('↺ 처음부터', () => openPuzzle(landId, 'slide'));
 }
 
@@ -428,6 +460,12 @@ function number(P, L, win) {
     $('#msg').textContent = round < P.rounds ? '찾았어요! 다음 판으로 가요.' : '3판 모두 찾았어요!';
     setTimeout(() => { busy = false; if (round >= P.rounds) { win(); return; } round++; cur = T.makeRound(P.max); draw(); }, 1000);
   };
+  oneHint(() => {   // 첫 번째 단서에 안 맞는 것을 다 지워 줘요
+    if (busy) return false;
+    $('#stage').querySelectorAll('.item').forEach((b) => { if (!T.clueOk(cur.clues[0], +b.dataset.n)) b.classList.add('no'); });
+    $('#puzExtra').querySelector('[data-c="0"]').classList.add('bad');
+    $('#msg').textContent = `💡 "${cur.clues[0].txt.replace(/ \(.*\)/, '')}"에 안 맞는 ${P.item}를 지웠어요.`;
+  });
   draw();
 }
 

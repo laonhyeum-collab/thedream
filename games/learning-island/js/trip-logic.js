@@ -191,6 +191,31 @@ export function slideBest(start) {
   return -1;
 }
 
+// 💡 힌트: 지금 상태에서 가장 짧은 길의 첫 움직임 {i, from, to}. 이미 나갔거나 길이 없으면 null
+export function slideNext(start) {
+  if (slideWin(start)) return null;
+  const keyOf = (bs) => bs.map((b) => b[0] + '' + b[1]).join('|');
+  const first = new Map([[keyOf(start), null]]); let q = [start];
+  while (q.length) {
+    const nq = [];
+    for (const bs of q) {
+      for (let i = 0; i < bs.length; i++) {
+        const b = bs[i], [lo, hi] = slideRange(bs, i), cur = b[3] === 'v' ? b[0] : b[1];
+        for (let v = lo; v <= hi; v++) {
+          if (v === cur) continue;
+          const nb = bs.map((x) => x.slice()); if (b[3] === 'v') nb[i][0] = v; else nb[i][1] = v;
+          const k = keyOf(nb); if (first.has(k)) continue;
+          const mv = first.get(keyOf(bs)) || { i, from: cur, to: v };
+          if (slideWin(nb)) return mv;
+          first.set(k, mv); nq.push(nb);
+        }
+      }
+    }
+    q = nq;
+  }
+  return null;
+}
+
 // ── 🔢 숫자 추리 ───────────────────────────────────
 // 힌트 종류: 크다·작다·짝수·홀수·3의 배수·아니다
 function cluePool(max) {
