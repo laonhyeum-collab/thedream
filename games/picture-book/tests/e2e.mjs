@@ -41,6 +41,12 @@ await p.waitForSelector('#pop:not([hidden])', { timeout: 15000 });
 assert.match(await p.textContent('#popCard'), /명령 배지|반복 배지/);
 await p.screenshot({ path: OUT + '/pb-2-scene.png' });
 await p.click('#pop .btn');
+// 블록을 다 지웠다가 다시 넣어도 배지는 그대로, 새 배지 창도 다시 안 떠요
+await p.click('#clearBtn'); await p.click('#pop .btn.go');
+assert.equal((await p.$$('#badges .bdg.on')).length, 3, '지워도 배지 그대로');
+for (const b of ['right', 'right', 'right', 'repeat', 'wave']) await p.click(`#palette [data-b="${b}"]`);
+await p.click('#playBtn'); await p.waitForTimeout(3800);
+assert.equal(await p.isVisible('#pop'), false, '같은 배지 창이 또 뜨면 안 돼요');
 // 장면 2: 숲, 눈, 말하기
 await p.click('#steps [data-s="s1"]');
 await p.click('#bgs [data-bg="park"]');

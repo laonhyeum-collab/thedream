@@ -10,13 +10,16 @@ const KEY = 'picture-book.draft';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
 let saved = read();
 let book = B.cleanBook(saved?.book) || B.freshBook();
-let st = { heroDone: false, ran: [false, false, false], sent: false, ...(saved?.st || {}) };
-let had = new Set(B.earned(book, st));
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ book, st })); } catch { /* 이 기기에 저장이 안 돼도 만들기는 돼요 */ } badges(); }
+let st = { heroDone: false, ran: [false, false, false], sent: false, got: [], ...(saved?.st || {}) };
+if (!Array.isArray(st.got)) st.got = [];
+// 한 번 받은 배지는 블록을 지워도 그대로예요
+const gotNow = (award = true) => { if (!award) return new Set(st.got); const s = new Set([...st.got, ...B.earned(book, st)]); st.got = B.BADGES.map((b) => b.id).filter((id) => s.has(id)); return new Set(st.got); };
+let had = gotNow();
+function save(award = true) { gotNow(award); try { localStorage.setItem(KEY, JSON.stringify({ book, st })); } catch { /* 이 기기에 저장이 안 돼도 만들기는 돼요 */ } badges(true, award); }
 
 // ── 배지 ──
-function badges(announce = true) {
-  const got = new Set(B.earned(book, st));
+function badges(announce = true, award = true) {
+  const got = gotNow(award);
   $('#badges').innerHTML = B.BADGES.map((b) => `<span class="bdg${got.has(b.id) ? ' on' : ''}" title="${b.name}: ${b.how}" aria-label="${b.name}${got.has(b.id) ? ' 받음' : ''}">${badgeIcon(b.id)}</span>`).join('');
   const fresh = B.BADGES.filter((b) => got.has(b.id) && !had.has(b.id));
   had = got;
@@ -80,12 +83,12 @@ function scenePanel(i) {
   const s = book.scenes[i];
   svg = S.drawScene($('#stage'), s, book.hero, `${i + 1}. ${B.SCENE_NAMES[i]}`);
   $('#bgs').innerHTML = B.BGS.map((g) => `<button data-bg="${g.id}" aria-pressed="${s.bg === g.id}">${S.bgThumb(g.id)}${g.name}</button>`).join('');
-  $('#bgs').querySelectorAll('button').forEach((b) => { b.onclick = () => { s.bg = b.dataset.bg; save(); scenePanel(i); }; });
+  $('#bgs').querySelectorAll('button').forEach((b) => { b.onclick = () => { s.bg = b.dataset.bg; save(false); scenePanel(i); }; });
   $('#palette').innerHTML = B.BLOCKS.map((b) => `<button data-b="${b.id}" class="${b.id === 'repeat' ? 'rep' : ''}" aria-label="${b.name} 블록 넣기"><b>${icon(b.id)}</b><span>${b.name}</span></button>`).join('');
   $('#palette').querySelectorAll('button').forEach((b) => { b.onclick = () => addBlock(b.dataset.b); });
   drawLine();
   $('#playBtn').onclick = run;
-  $('#clearBtn').onclick = () => { if (!s.blocks.length) return; popup('<h3>블록을 다 지울까요?</h3>', [{ label: '다 지우기', cls: 'go', go: () => { S.stop(); s.blocks = []; save(); scenePanel(i); } }, { label: '아니요' }]); };
+  $('#clearBtn').onclick = () => { if (!s.blocks.length) return; popup('<h3>블록을 다 지울까요?</h3>', [{ label: '다 지우기', cls: 'go', go: () => { S.stop(); s.blocks = []; save(false); scenePanel(i); } }, { label: '아니요' }]); };
 }
 function drawLine(now = -1) {
   const s = book.scenes[sc];
@@ -93,7 +96,7 @@ function drawLine(now = -1) {
     const d = B.BLOCK[b.t], extra = b.t === 'repeat' ? `<small>×${b.n}</small>` : b.t === 'say' ? `<small>${esc(b.text)}</small>` : '';
     return `<div class="blk${b.t === 'repeat' ? ' rep' : ''}${j === now ? ' now' : ''}" data-j="${j}" role="button" tabindex="0" aria-label="${d.name}${b.t === 'repeat' ? ` ${b.n}번` : ''}">${icon(b.t)}${extra}<button class="x" data-x="${j}" aria-label="빼기">✖</button></div>`;
   }).join('');
-  $('#line').querySelectorAll('.x').forEach((x) => { x.onclick = (e) => { e.stopPropagation(); S.stop(); s.blocks.splice(+x.dataset.x, 1); save(); drawLine(); }; });
+  $('#line').querySelectorAll('.x').forEach((x) => { x.onclick = (e) => { e.stopPropagation(); S.stop(); s.blocks.splice(+x.dataset.x, 1); save(false); drawLine(); }; });
   $('#line').querySelectorAll('.blk').forEach((el) => { el.onclick = () => editBlock(+el.dataset.j); });
   const last = s.blocks[s.blocks.length - 1];
   $('#sceneTip').textContent = last?.t === 'repeat' ? '🔁 뒤에 여러 번 할 블록을 하나 넣어요. 🔁를 누르면 횟수가 바뀌어요.' : '블록을 누르면 줄에 들어가요. 줄에 있는 블록의 ✖를 누르면 빠져요.';
@@ -101,16 +104,16 @@ function drawLine(now = -1) {
 function addBlock(id) {
   const s = book.scenes[sc];
   if (s.blocks.length >= B.MAX_BLOCKS) { popup(`<h3>줄이 꽉 찼어요</h3><p>블록은 ${B.MAX_BLOCKS}개까지 넣을 수 있어요.</p>`, [{ label: '알았어요', cls: 'go' }]); return; }
-  const b = B.makeBlock(id); s.blocks.push(b); save(); drawLine();
+  const b = B.makeBlock(id); s.blocks.push(b); save(false); drawLine();
   if (id === 'say') editBlock(s.blocks.length - 1);
 }
 function editBlock(j) {
   const s = book.scenes[sc], b = s.blocks[j];
-  if (b.t === 'repeat') { b.n = B.nextCount(b.n); save(); drawLine(); return; }
+  if (b.t === 'repeat') { b.n = B.nextCount(b.n); save(false); drawLine(); return; }
   if (b.t !== 'say') return;
   const picks = ['안녕!', '와, 눈이다!', '같이 놀자!', '고마워!', '신난다!'];
   popup(`<div class="big bigico">${icon('say')}</div><h3>뭐라고 말할까요?</h3><div class="chips">${picks.map((p) => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div><input id="sayIn" maxlength="${B.MAX_SAY}" value="${esc(b.text)}" aria-label="말할 내용">`,
-    [{ label: '좋아요', cls: 'go', go: () => { b.text = ($('#sayIn').value || '').replace(/[<>]/g, '').trim().slice(0, B.MAX_SAY) || '안녕!'; save(); drawLine(); } }]);
+    [{ label: '좋아요', cls: 'go', go: () => { b.text = ($('#sayIn').value || '').replace(/[<>]/g, '').trim().slice(0, B.MAX_SAY) || '안녕!'; save(false); drawLine(); } }]);
   $('#popCard').querySelectorAll('[data-p]').forEach((c) => { c.onclick = () => { $('#sayIn').value = c.dataset.p; }; });
 }
 async function run() {
