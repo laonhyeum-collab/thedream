@@ -35,9 +35,9 @@ function mapSvg(withRoute = true) {
   for (let x = 0; x <= VBW; x += 30) grid += `<path d="M${x} 0V${VBH}"/>`;
   for (let la = 60; la >= -45; la -= 15) grid += `<path d="M0 ${MAP.LAT0 - la}H${VBW}"/>`;
   return `<svg viewBox="0 0 ${VBW} ${VBH}" xmlns="${NS}" preserveAspectRatio="xMidYMid meet">
-  <rect width="${VBW}" height="${VBH}" fill="#F3E6CF"/>
-  <g stroke="#E2CFAE" stroke-width=".35" fill="none">${grid}</g>
-  <path d="M0 ${MAP.LAT0}H${VBW}" stroke="#D9BF93" stroke-width=".5" stroke-dasharray="2 2"/>
+  <rect width="${VBW}" height="${VBH}" fill="#9FD0EE"/>
+  <g stroke="#BFE0F4" stroke-width=".35" fill="none">${grid}</g>
+  <path d="M0 ${MAP.LAT0}H${VBW}" stroke="#D6EDF9" stroke-width=".5" stroke-dasharray="2 2"/>
   <g fill="#C3D79E" stroke="#C3D79E" stroke-width=".3">${land}</g>
   ${withRoute ? '<g id="route"></g><g id="ports"></g><g id="shipG"></g>' : ''}
   <rect width="${VBW}" height="${VBH}" fill="none" stroke="#CDB58E" stroke-width="1.2"/>
@@ -62,7 +62,7 @@ function drawMap() {
     const [x, y] = portXY(i), stamped = !!trip.stamps[p.id], cur = i === ship, open = i < week;
     const fill = stamped ? '#C8453B' : open ? '#F2C230' : '#FFFBF2';
     dots += `<g class="port" data-i="${i}"><circle cx="${x}" cy="${y}" r="5" fill="transparent"/><circle cx="${x}" cy="${y}" r="${cur ? 2.6 : 1.9}" fill="${fill}" stroke="#8A5A3B" stroke-width=".7"/>`;
-    if (stamped || cur || i === ship + 1) dots += `<text x="${x}" y="${cur ? y + 7.2 : y - 3.6}" font-size="4.4" text-anchor="middle" fill="#4A3426" stroke="#F3E6CF" stroke-width="1.2" paint-order="stroke">${esc(p.port)}</text>`;
+    if (stamped || cur || i === ship + 1) dots += `<text x="${x}" y="${cur ? y + 7.2 : y - 3.6}" font-size="4.4" text-anchor="middle" fill="#4A3426" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke">${esc(p.port)}</text>`;
     dots += '</g>';
   });
   $('#ports').innerHTML = dots;
@@ -360,9 +360,9 @@ function slide(P, L, win) {
   let boats = P.boats.map((b) => b.slice()), moves = 0, done = false;
   const best = T.slideBest(boats);
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '-0.3 -0.3 7.6 6.6');
-  let water = ''; for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) water += `<rect x="${c + 0.04}" y="${r + 0.04}" width=".92" height=".92" rx=".14" fill="#D9E6C8"/>`;
+  let water = ''; for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) water += `<rect x="${c + 0.04}" y="${r + 0.04}" width=".92" height=".92" rx=".14" fill="#9FD0EE"/>`;
   svg.innerHTML = `<rect x="-0.2" y="-0.2" width="6.4" height="6.4" rx=".3" fill="#9C7A55"/>${water}
-    <rect x="5.9" y="${T.EXIT_ROW + 0.04}" width="1.4" height=".92" fill="#D9E6C8"/><text x="6.65" y="${T.EXIT_ROW + 0.66}" font-size=".42" text-anchor="middle" fill="#4A3426">바다 ▶</text><g id="bts"></g>`;
+    <rect x="5.9" y="${T.EXIT_ROW + 0.04}" width="1.4" height=".92" fill="#9FD0EE"/><text x="6.65" y="${T.EXIT_ROW + 0.66}" font-size=".42" text-anchor="middle" fill="#4A3426">바다 ▶</text><g id="bts"></g>`;
   $('#stage').appendChild(svg);
   const g = svg.querySelector('#bts');
   const colors = ['#F2C230', '#4F9A5A', '#8A5A3B', '#F08DA6', '#E8A33A', '#7FA35B', '#B07A4F', '#CDB58E', '#A8475E'];
