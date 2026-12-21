@@ -44,6 +44,9 @@ textarea { resize: vertical; line-height: 1.5; }
 .loginbox { max-width: 420px; margin: 30px auto; text-align: center; }
 .loginbox label { text-align: left; }
 .loginbox .btn.big { width: 100%; margin-top: 8px; }
+.classbox { text-align: left; margin: 6px 0 2px; font-size: 16px; }
+.classbox summary { cursor: pointer; color: var(--soft); }
+#classNow { background: var(--cream); border-radius: 8px; padding: 0 6px; color: var(--ink); }
 
 /* ① 기획 */
 .modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 6px 0 14px; }

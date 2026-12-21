@@ -166,10 +166,11 @@ async function sendPanel() {
   if (!a) {
     box.innerHTML = `<h2>📮 출판하기</h2><p>우리 반 아이디로 들어와요.</p>
       <input id="lid" placeholder="아이디 (번호)" autocomplete="off" inputmode="numeric"><input id="lpin" placeholder="비밀번호" type="password" inputmode="numeric" autocomplete="new-password">
+      <details class="classbox"><summary>🏫 반 코드 ${esc(c.classCode)}</summary><input id="lcls" placeholder="반 코드" autocomplete="off" spellcheck="false" value="${esc(c.classCode)}"></details>
       <p class="err" id="lerr"></p><button class="btn go big" id="lgo">들어가기</button>`;
     $('#lgo').onclick = async () => {
       $('#lgo').disabled = true; $('#lerr').textContent = '';
-      try { await PB.login($('#lid').value.trim(), $('#lpin').value.trim()); sendPanel(); }
+      try { const cls = $('#lcls').value.trim(); if (cls && cls !== c.classCode) await PB.setClass(cls); await PB.login($('#lid').value.trim(), $('#lpin').value.trim()); sendPanel(); }
       catch (e) { $('#lerr').textContent = e.message; $('#lgo').disabled = false; }
     };
     return;

@@ -86,14 +86,18 @@ async function start() {
   const a = await S.auth();
   if (a) { who = a.loginId; afterLogin(); return; }
   if (!cfg.ok) { say('loginSay', '우리 반 저장소가 아직 연결되지 않았어요. 연습은 아래 단추로 해요.'); $('guestBtn').hidden = false; }
+  $('loginClass').value = cfg.classCode || ''; $('classNow').textContent = cfg.classCode || '';
   show('login');
 }
 $('loginBtn').onclick = async () => {
   const id = $('loginId').value.trim(), pin = $('loginPin').value.trim();
   if (!id || !pin) { say('loginSay', '아이디와 비밀번호를 넣어 주세요', true); return; }
   $('loginBtn').disabled = true; say('loginSay', '들어가는 중…');
-  try { const a = await S.login(id, pin); who = a.loginId; say('loginSay', ''); afterLogin(); }
-  catch (e) { say('loginSay', e.message, true); }
+  try {
+    const cls = $('loginClass').value.trim();
+    if (cls && cls !== cfg.classCode) { cfg = await S.setClass(cls); $('classNow').textContent = cls; }
+    const a = await S.login(id, pin); who = a.loginId; say('loginSay', ''); afterLogin(); }
+  catch (e) { say('loginSay', /맞지 않아요/.test(e.message) ? e.message + ` (반 코드 ${cfg.classCode || '-'} 의 아이디가 맞는지 확인해요)` : e.message, true); }
   finally { $('loginBtn').disabled = false; }
 };
 $('loginPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });

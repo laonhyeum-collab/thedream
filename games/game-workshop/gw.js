@@ -15,7 +15,7 @@ const GW = (() => {
       try { const m = await import('../entry-playground/js/config.js'); c = { ...c, ...(m.CLASS_CONFIG || {}) }; } catch { /* 없어도 게임은 돼요 */ }
       const q = new URLSearchParams(location.search);
       if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(q.get('api') || '')) c.endpoint = q.get('api');
-      if (/^[A-Za-z0-9-]{1,30}$/.test(q.get('class') || '')) c.classCode = q.get('class');
+      try { const k = await import('../entry-playground/js/classroom.js'); c.classCode = k.pickClass(c.classCode); } catch { if (/^[A-Za-z0-9-]{1,30}$/.test(q.get('class') || '')) c.classCode = q.get('class'); }
       c.ok = /^https:\/\//.test(c.endpoint || '') && !!c.classCode;
       return c;
     })();
@@ -43,8 +43,16 @@ const GW = (() => {
     try { const a = JSON.parse(localStorage.getItem(AUTH_KEY)); if (a && a.loginId && a.token && a.classCode === c.classCode) return { loginId: a.loginId, token: a.token }; } catch { /* 없음 */ }
     return null;
   }
+  // 반 코드 바꾸기(로그인 칸의 「반 코드」): 다른 학교·반 계정으로 들어갈 때
+  async function setClass(code) {
+    code = String(code || '').trim();
+    if (!/^[A-Za-z0-9-]{1,30}$/.test(code)) throw new Error('반 코드는 영문·숫자·- 로 써 주세요');
+    const c = await config(); c.classCode = code; c.ok = /^https:\/\//.test(c.endpoint || '') && !!code;
+    return c;
+  }
   async function login(loginId, pin) {
     const c = await config(), r = await call({ action: 'login', loginId, pin });
+    try { (await import('../entry-playground/js/classroom.js')).rememberClass(c.classCode); } catch { /* 괜찮아요 */ }
     try { localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: r.loginId, token: r.token, classCode: c.classCode })); } catch { /* 괜찮아요 */ }
     return { loginId: r.loginId, token: r.token };
   }
@@ -84,5 +92,5 @@ const GW = (() => {
     ['api', 'class'].forEach((k) => q.get(k) && u.searchParams.set(k, q.get(k)));
     return u.href;
   }
-  return { LESSON, config, call, auth, login, logout, submit, mine, shelf, buildHtml, download, playUrl, shopUrl, fileName };
+  return { LESSON, config, call, auth, login, setClass, logout, submit, mine, shelf, buildHtml, download, playUrl, shopUrl, fileName };
 })();

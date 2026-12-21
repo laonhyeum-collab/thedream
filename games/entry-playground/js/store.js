@@ -2,6 +2,8 @@
 // - 우리 반 저장소(Apps Script) 주소가 있으면 서버 방식: 여러 기기가 같은 놀이마당을 봐요.
 // - 없으면 「이 기기 미리 보기」: 선생님이 이 기기에 올린 작품만 보이고, 함께 보기는 꺼져요.
 
+import { rememberClass, validClass } from './classroom.js';
+const CLASS_KEY = 'thedream.class';
 import { CLASS_CONFIG } from './config.js';
 
 const CFG_KEY = 'entry-playground.config';
@@ -19,7 +21,10 @@ export function loadConfig(search = globalThis.location ? location.search : '') 
   // 같은 저장소의 다른 반(선생님 화면 「반 추가」)으로 들어온 기기는 그 반 코드를 기억해요
   const sameStore = CLASS_CONFIG.endpoint && saved.endpoint === CLASS_CONFIG.endpoint && saved.classCode;
   const base = CLASS_CONFIG.endpoint ? (sameStore ? { endpoint: CLASS_CONFIG.endpoint, classCode: saved.classCode } : CLASS_CONFIG) : saved;
-  const cfg = { endpoint: q.get('api') || base.endpoint || '', classCode: q.get('class') || base.classCode || '' };
+  // 다른 앱(앱 발명·게임 회사·그림책)에서 반 코드를 바꿔 들어갔으면 그 반을 이어서 써요(같은 저장소일 때만)
+  let remembered = '';
+  if (CLASS_CONFIG.endpoint && !sameStore && !q.get('api')) { try { const r = localStorage.getItem(CLASS_KEY); if (validClass(r)) remembered = r; } catch { /* 없음 */ } }
+  const cfg = { endpoint: q.get('api') || base.endpoint || '', classCode: q.get('class') || remembered || base.classCode || '' };
   if (q.get('api') || q.get('class')) saveConfig(cfg);
   return cfg;
 }
@@ -37,7 +42,7 @@ export function studentLink(cfg, href = globalThis.location ? location.href : ''
 // 아이 로그인(이 기기에 기억): { loginId, token }
 // 반이 바뀐 기기(다른 반 주소로 열림)에서는 예전 반 로그인을 쓰지 않아요
 export function loadAuth(classCode) { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); return a && a.loginId && a.token && !(classCode && a.classCode && a.classCode !== classCode) ? a : null; } catch { return null; } }
-export function saveAuth(a, classCode = '') { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token, classCode })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
+export function saveAuth(a, classCode = '') { if (a) rememberClass(classCode); try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token, classCode })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
 
 export function b64ToBytes(b64) {
   const bin = atob(b64);

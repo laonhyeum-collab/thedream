@@ -333,13 +333,14 @@ async function sendBox(msg) {
     el.innerHTML = head + `<p style="margin:0">선생님이 준 <b>우리 반 아이디</b>로 들어와요.</p>
       <div class="row"><label>아이디<input id="lid" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>
       <label>비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="10"></label>
-      <button class="btn coral" id="lgo">들어가기</button></div>${msg ? `<p class="state err">${esc(msg)}</p>` : ''}` + backup;
+      <button class="btn coral" id="lgo">들어가기</button></div>
+      <details style="margin-top:6px"><summary>🏫 반 코드 ${esc(cfg.classCode)}</summary><label>다른 학교·반 아이디일 때만 바꿔요<input id="lcls" autocomplete="off" spellcheck="false" maxlength="30" value="${esc(cfg.classCode)}"></label></details>${msg ? `<p class="state err">${esc(msg)}</p>` : ''}` + backup;
     bindBackup();
     const go = async () => {
       if (subBusy) return; const id = $('#lid').value.trim(), pin = $('#lpin').value.trim();
       if (!id || !pin) return toast('아이디와 비밀번호를 넣어요.');
       subBusy = true; $('#lgo').disabled = true; $('#lgo').textContent = '들어가는 중…';
-      try { await GW.login(id, pin); subBusy = false; sendBox(); } catch (e) { subBusy = false; sendBox(e.message); }
+      try { const cls = $('#lcls').value.trim(); if (cls && cls !== cfg.classCode) await GW.setClass(cls); await GW.login(id, pin); subBusy = false; sendBox(); } catch (e) { subBusy = false; sendBox(e.message); }
     };
     $('#lgo').onclick = go; $('#lpin').onkeydown = (e) => { if (e.key === 'Enter') go(); };
     return;
