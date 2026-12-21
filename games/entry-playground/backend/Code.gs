@@ -57,6 +57,7 @@ function route_(p) {
   }
   if (a === 'login') return login_(p);
   if (a === 'subShelf') return subShelf_(p);   // 통과한 작품 목록: 반 코드만 있으면(폰에서 로그인 없이 받기)
+  if (a === 'subApp') return subApp_(p);       // 앱 발명: 앱 파일 받기 — 통과한 앱은 누구나, 아직이면 만든 아이·선생님만
   if (a === 'lessonBank' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return lessonBank_();
   // 선생님 화면 ④ 목록
   if (a === 'works' && p.teacherKey && String(p.teacherKey) === TEACHER_KEY) return { works: works_(), top: top_(), festival: festival_(), className: className_(), subject: subject_() };
@@ -80,6 +81,7 @@ function route_(p) {
   if (a === 'noteRead') return noteRead_(p, me);
   if (a === 'subSubmit') return subSubmit_(p, me);
   if (a === 'subMine') return subMine_(p, me);
+  if (a === 'appCheer') return appCheer_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
 
@@ -390,8 +392,9 @@ function lessonBank_() {
 // ---------- 📮 제출함: 어느 과목이든 같은 틀 (수업 이름 lesson 마다, 아이 한 명에 한 칸) ----------
 // kind: game(게임 공방 게임 정보) · link(만든 앱·작품 주소) · text(글). 파일·사진은 나중에 같은 틀로 더해요.
 // 아이가 다시 내면 「기다림」으로 돌아가요. 선생님이 ✅ 통과시킨 것만 subShelf 로 반 아이들에게 보여요.
-var SUB_KINDS = ['game', 'book', 'link', 'text'];
+var SUB_KINDS = ['game', 'book', 'link', 'text', 'app'];
 var SUB_MAX_DATA = 6000;
+var SUB_MAX_APP = 200000;   // 앱 발명: 아이가 만든 HTML 한 파일(글자 수). 스크립트 속성에 안 들어가서 드라이브 폴더에 파일로 둬요
 function subLesson_(v) { v = String(v || ''); if (!/^[a-z0-9-]{1,20}$/.test(v)) throw new Error('수업 이름이 올바르지 않아요'); return v; }
 function subKey_(lesson, id) { return 'sub_' + lesson + '_' + id; }
 function subAll_(lesson) {
@@ -403,7 +406,7 @@ function subAll_(lesson) {
 function subData_(kind, data) {
   data = String(data == null ? '' : data);
   if (data.length > SUB_MAX_DATA) throw new Error('작품 정보가 너무 커요');
-  if (kind === 'game' || kind === 'book') { var d; try { d = JSON.parse(data); } catch (e) { throw new Error('작품 정보가 올바르지 않아요'); } if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('작품 정보가 올바르지 않아요'); }
+  if (kind === 'game' || kind === 'book' || kind === 'app') { var d; try { d = JSON.parse(data); } catch (e) { throw new Error('작품 정보가 올바르지 않아요'); } if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('작품 정보가 올바르지 않아요'); }
   if (kind === 'link' && !/^https:\/\/[^\s<>"']+$/.test(data)) throw new Error('https:// 로 시작하는 주소만 낼 수 있어요');
   return data;
 }
@@ -411,6 +414,7 @@ function subSubmit_(p, me) {
   var lesson = subLesson_(p.lesson), kind = String(p.kind || '');
   if (SUB_KINDS.indexOf(kind) < 0) throw new Error('낼 수 없는 종류예요');
   var data = subData_(kind, p.data);
+  if (kind === 'app') data = appSave_(lesson, me, data, p.html);
   return withLock_(function () {
     var s = { lesson: lesson, id: me.id, kind: kind, title: str_(p.title, 30).trim() || '내 작품', data: data, state: 'wait', msg: '', at: new Date().toISOString() };
     writeJson_(subKey_(lesson, me.id), s);
@@ -419,7 +423,57 @@ function subSubmit_(p, me) {
 }
 function subMine_(p, me) { return { sub: readJson_(subKey_(subLesson_(p.lesson), me.id), null) }; }
 function subShelf_(p) {
-  return { list: subAll_(subLesson_(p.lesson)).filter(function (s) { return s.state === 'ok'; }).map(function (s) { return { title: s.title, kind: s.kind, data: s.data, at: s.okAt || s.at }; }) };
+  var lesson = subLesson_(p.lesson);
+  return { list: subAll_(lesson).filter(function (s) { return s.state === 'ok'; }).map(function (s) {
+    var o = { title: s.title, kind: s.kind, data: s.data, at: s.okAt || s.at };
+    if (s.kind === 'app') o.cheer = cheerCount_(lesson, appFile_(s));
+    return o;
+  }) };
+}
+
+// 💡 앱 발명(5~6학년): 앱 HTML은 반 폴더에 아이마다 파일 하나(다시 내면 같은 파일을 새 내용으로 바꿔요)
+function appFile_(s) { try { return JSON.parse(s.data).f || ''; } catch (e) { return ''; } }
+function appSave_(lesson, me, data, html) {
+  html = String(html == null ? '' : html);
+  if (!html.trim()) throw new Error('앱 코드가 비어 있어요');
+  if (html.length > SUB_MAX_APP) throw new Error('앱 코드가 너무 길어요(20만 글자까지)');
+  var d = JSON.parse(data), old = readJson_(subKey_(lesson, me.id), null), file = null, fid = old && old.kind === 'app' ? appFile_(old) : '';
+  if (fid) { try { file = DriveApp.getFileById(fid); file.setContent(html); } catch (e) { file = null; } }
+  if (!file) file = folder_().createFile('app_' + lesson + '_' + me.id + '.html', html, 'text/plain');
+  d.f = file.getId(); d.n = html.length;
+  return JSON.stringify(d);
+}
+function subApp_(p) {
+  var lesson = subLesson_(p.lesson), f = String(p.f || ''), hit = null;
+  if (!/^[A-Za-z0-9_-]{10,80}$/.test(f)) throw new Error('앱을 찾지 못했어요');
+  subAll_(lesson).forEach(function (s) { if (s.kind === 'app' && appFile_(s) === f) hit = s; });
+  if (!hit) throw new Error('앱을 찾지 못했어요');
+  var allowed = hit.state === 'ok' || (p.teacherKey && String(p.teacherKey) === TEACHER_KEY);
+  if (!allowed && p.token) { try { allowed = student_(p).id === hit.id; } catch (e) { allowed = false; } }
+  if (!allowed) throw new Error('선생님이 아직 통과시키지 않은 앱이에요');
+  return { title: hit.title, html: DriveApp.getFileById(f).getBlob().getDataAsString('UTF-8') };
+}
+// 칭찬 스티커: 아이 한 명이 앱 하나에 스티커 종류마다 한 번(글은 받지 않아요). 내 앱에는 못 붙여요
+var CHEERS = ['idea', 'fun', 'pretty', 'fix'];
+function cheerKey_(lesson, f) { return 'cheer_' + lesson + '_' + f; }
+function cheerCount_(lesson, f) {
+  var c = f ? readJson_(cheerKey_(lesson, f), {}) : {}, out = {};
+  CHEERS.forEach(function (k) { out[k] = (c[k] || []).length; });
+  return out;
+}
+function appCheer_(p, me) {
+  var lesson = subLesson_(p.lesson), f = String(p.f || ''), k = String(p.cheer || ''), hit = null;
+  if (CHEERS.indexOf(k) < 0) throw new Error('스티커가 올바르지 않아요');
+  subAll_(lesson).forEach(function (s) { if (s.kind === 'app' && s.state === 'ok' && appFile_(s) === f) hit = s; });
+  if (!hit) throw new Error('앱을 찾지 못했어요');
+  if (hit.id === me.id) throw new Error('내 앱에는 스티커를 붙일 수 없어요');
+  return withLock_(function () {
+    var c = readJson_(cheerKey_(lesson, f), {});
+    c[k] = c[k] || [];
+    if (c[k].indexOf(me.id) < 0) c[k].push(me.id);
+    writeJson_(cheerKey_(lesson, f), c);
+    return { cheer: cheerCount_(lesson, f) };
+  });
 }
 function subList_(p) {
   var lesson = subLesson_(p.lesson);

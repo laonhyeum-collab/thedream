@@ -12,8 +12,8 @@ function load() {
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     DriveApp: {
-      getFoldersByName: () => ({ hasNext: () => true, next: () => ({ createFile: (blob) => { const id = 'f' + ++fid; files.set(id, { blob, trashed: false }); return { getId: () => id }; } }) }),
-      getFileById: (id) => ({ setTrashed: (t) => { files.get(id).trashed = t; }, getBlob: () => files.get(id).blob }),
+      getFoldersByName: () => ({ hasNext: () => true, next: () => ({ createFile: (blob, text) => { const id = 'file' + String(++fid).padStart(8, '0'); files.set(id, { blob: typeof blob === 'string' ? { name: blob, text } : blob, trashed: false }); return { getId: () => id }; } }) }),
+      getFileById: (id) => { if (!files.has(id)) throw new Error('no file'); return { setTrashed: (t) => { files.get(id).trashed = t; }, setContent: (t) => { files.get(id).blob.text = t; }, getId: () => id, getBlob: () => ({ ...files.get(id).blob, getDataAsString: () => files.get(id).blob.text }) }; },
     },
     Utilities: {
       base64Decode: (s) => [...Buffer.from(s, 'base64')], base64Encode: (b) => Buffer.from(b).toString('base64'),
@@ -40,7 +40,7 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
   assert.equal(call({ action: 'upload', teacherKey: 't1', no: 41, data: 'AAA=' }).ok, false);
   const b = call({ action: 'upload', teacherKey: 't1', no: 1, title: '피하기2', data: Buffer.from('bye').toString('base64') });
   assert.ok(b.ok);
-  assert.equal(files.get('f1').trashed, true);   // 예전 판은 휴지통
+  assert.equal(files.get('file00000001').trashed, true);   // 예전 판은 휴지통
   assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'http://evil.com/x' }).ok, false);
   assert.equal(call({ action: 'setLink', teacherKey: 't1', no: 2, link: 'javascript:alert(1)' }).ok, false);
   const app = call({ action: 'setLink', teacherKey: 't1', no: 3, title: '내 앱', link: 'https://laonhyeum-collab.github.io/thedream/myappmaker/' });
@@ -421,6 +421,41 @@ test('📮 제출함: 아이가 내고, 선생님이 통과·돌려보내기, �
   assert.equal(call({ action: 'subList', teacherKey: 't1', lesson: 'gw-maggok34' }).list.length, 1, '수업마다 따로');
   call({ action: 'subRemove', teacherKey: 't1', lesson: 'gw-maggok34', loginId: '01' });
   assert.equal(call({ ...a, action: 'subMine', lesson: 'gw-maggok34' }).sub, null);
+});
+
+test('💡 앱 발명: 앱 코드는 드라이브 파일로, 통과한 앱만 반 친구가 받고, 칭찬 스티커는 한 번씩', () => {
+  const { call, kid, files } = load();
+  const a = kid('01'), b = kid('02'), L = 'ai-maggok56';
+  const meta = JSON.stringify({ v: 1, formula: '퀴즈 + 성장 + 공룡', one: '퀴즈를 맞혀 공룡 박사가 돼요' });
+  const html = '<!doctype html><html><body><h1>공룡 박사</h1></body></html>';
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: L, kind: 'app', data: meta, html: '' }).ok, false, '빈 코드');
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: L, kind: 'app', data: meta, html: 'x'.repeat(200001) }).ok, false, '너무 긴 코드');
+  assert.equal(call({ ...a, action: 'subSubmit', lesson: L, kind: 'app', data: '[1]', html }).ok, false, '정보 모양');
+  const s = call({ ...a, action: 'subSubmit', lesson: L, kind: 'app', title: '공룡 박사 RPG', data: meta, html });
+  assert.ok(s.ok, s.error);
+  const f = JSON.parse(s.sub.data).f;
+  assert.ok(f && files.get(f).blob.text === html, '드라이브 파일에 저장');
+  assert.equal(call({ action: 'subApp', lesson: L, f }).ok, false, '통과 전에는 아무나 못 받아요');
+  assert.equal(call({ ...b, action: 'subApp', lesson: L, f }).ok, false, '다른 아이도 못 받아요');
+  assert.equal(call({ ...a, action: 'subApp', lesson: L, f }).html, html, '만든 아이는 받아요');
+  assert.equal(call({ teacherKey: 't1', action: 'subApp', lesson: L, f }).html, html, '선생님은 받아요');
+  assert.equal(call({ ...b, action: 'appCheer', lesson: L, f, cheer: 'fun' }).ok, false, '통과 전 스티커 안 돼요');
+  call({ action: 'subMark', teacherKey: 't1', lesson: L, loginId: '01', state: 'ok' });
+  assert.equal(call({ action: 'subApp', lesson: L, f }).html, html, '통과하면 반 친구 누구나');
+  assert.equal(call({ action: 'subApp', lesson: L, f: 'file99999999' }).ok, false, '없는 파일');
+  assert.equal(call({ action: 'subApp', lesson: 'gw-maggok34', f }).ok, false, '다른 수업 이름으로는 못 받아요');
+  assert.equal(call({ ...a, action: 'appCheer', lesson: L, f, cheer: 'fun' }).ok, false, '내 앱에는 못 붙여요');
+  assert.equal(call({ ...b, action: 'appCheer', lesson: L, f, cheer: 'boo' }).ok, false, '없는 스티커');
+  call({ ...b, action: 'appCheer', lesson: L, f, cheer: 'fun' });
+  assert.equal(call({ ...b, action: 'appCheer', lesson: L, f, cheer: 'fun' }).cheer.fun, 1, '한 사람 한 번');
+  const shelf = call({ action: 'subShelf', lesson: L }).list;
+  assert.equal(shelf.length, 1); assert.equal(shelf[0].cheer.fun, 1); assert.equal(shelf[0].cheer.idea, 0);
+  const html2 = html.replace('공룡 박사', '공룡 박사 2');
+  const s2 = call({ ...a, action: 'subSubmit', lesson: L, kind: 'app', title: '공룡 박사 RPG', data: meta, html: html2 });
+  assert.equal(JSON.parse(s2.sub.data).f, f, '다시 내면 같은 파일을 새 내용으로');
+  assert.equal(files.get(f).blob.text, html2);
+  assert.equal(s2.sub.state, 'wait');
+  assert.equal(call({ action: 'subApp', lesson: L, f }).ok, false, '다시 내면 다시 통과 기다림');
 });
 
 test('📮 제출함: 30명이 한꺼번에 내도 서로 안 덮어써요', () => {
