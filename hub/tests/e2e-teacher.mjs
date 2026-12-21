@@ -38,9 +38,13 @@ if (SHOT) await page.screenshot({ path: SHOT + '/teacher-qr.png' });
 await page.click('#linkClose');
 
 await page.locator('#specials .cls').nth(2).locator('[data-a=acc]').click();
-await page.fill('#makePrefix', 'mg'); await page.fill('#makeCount', '3'); await page.click('#makeForm .btn.main');
+await page.fill('#makePrefix', 'mg'); await page.fill('#makePin', '2027'); await page.fill('#makeCount', '3'); await page.click('#makeForm .btn.main');
 await page.waitForSelector('#accTable tbody tr:nth-child(3)');
 ok((await page.textContent('#accSay')).includes('3개 만들었어요'), '계정 3개를 만들어요');
+ok((await page.$$eval('#accTable .pin', (els) => els.map((e) => e.textContent.trim()))).every((x) => x === '2027'), '비밀번호를 한 번에 2027 로 넣어요');
+await page.fill('#makePin', '4321'); await page.click('#allPins');
+await page.waitForFunction(() => document.querySelector('#accSay').textContent.includes('4321'));
+ok((await page.$$eval('#accTable .pin', (els) => els.map((e) => e.textContent.trim()))).every((x) => x === '4321'), '반 비밀번호를 모두 4321 로 바꿔요');
 const pin = (await page.textContent('#accTable tbody tr:first-child .pin')).trim();
 if (SHOT) await page.screenshot({ path: SHOT + '/teacher-accounts.png', fullPage: true });
 

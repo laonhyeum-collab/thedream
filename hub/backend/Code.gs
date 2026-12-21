@@ -39,7 +39,7 @@ function respond_(fn) {
 var TEACHER_ = {
   hubState: hubState_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
   classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
-  accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), removeAccount: inClass_(removeAccount_),
+  accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
   subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
 };
 var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_ };
@@ -200,6 +200,7 @@ function createAccounts_(p) {
   var prefix = normId_(p.prefix), from = Math.max(1, Math.floor(Number(p.from)) || 1), count = Math.floor(Number(p.count)) || 0;
   if (count < 1 || count > MAX_ACCOUNTS) throw new Error('한 번에 1~' + MAX_ACCOUNTS + '개까지 만들 수 있어요');
   if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영문·숫자·- 로 8자까지 써 주세요');
+  var pin = cleanPin_(p.pin);   // 비우면 계정마다 자동
   return withLock_(function () {
     var list = accList_(), have = {}, made = [], skipped = [];
     list.forEach(function (a) { have[a.id] = true; });
@@ -207,16 +208,30 @@ function createAccounts_(p) {
       var id = prefix + (n < 10 ? '0' + n : String(n));
       if (have[id]) { skipped.push(id); continue; }
       if (list.length >= MAX_ACCOUNTS) throw new Error('한 반 계정은 ' + MAX_ACCOUNTS + '개까지예요');
-      var a = { id: id, pin: newPin_(), tok: newTok_(), last: '' };
+      var a = { id: id, pin: pin || newPin_(), tok: newTok_(), last: '' };
       list.push(a); made.push({ loginId: id, pin: a.pin });
     }
     set_('acc', list);
     return { made: made, skipped: skipped };
   });
 }
+function cleanPin_(v) {
+  v = v == null ? '' : String(v).trim();
+  if (v && !/^[0-9]{4,8}$/.test(v)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
+  return v;
+}
+// 반 전체 비밀번호를 한 번에: 숫자를 주면 모두 같게, 비우면 계정마다 새로 자동
+function setAllPins_(p) {
+  var want = cleanPin_(p.pin);
+  return withLock_(function () {
+    var list = accList_();
+    list.forEach(function (a) { a.pin = want || newPin_(); a.tok = newTok_(); });
+    set_('acc', list);
+    return accounts_();
+  });
+}
 function resetPin_(p) {
-  var want = p.pin == null ? '' : String(p.pin).trim();
-  if (want && !/^[0-9]{4,8}$/.test(want)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
+  var want = cleanPin_(p.pin);
   return withLock_(function () {
     var list = accList_(), id = normId_(p.loginId), a = list.filter(function (x) { return x.id === id; })[0];
     if (!a) throw new Error('없는 아이디예요');
