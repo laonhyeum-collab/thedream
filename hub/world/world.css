@@ -13,6 +13,7 @@ button{font:inherit;color:inherit}
 .back{margin-left:auto;background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:6px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;font-size:17px;text-decoration:none;color:var(--ink);white-space:nowrap}
 /* 맵 위 장소 이름표 */
 .pin{position:fixed;z-index:4;transform:translate(-50%,-100%);background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:6px 14px;box-shadow:0 4px 0 var(--ink);font-size:19px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pin,a.pin{color:var(--ink);text-decoration:none}
 .pin:active{transform:translate(-50%,-100%) translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .pin.done{background:#E3F1D9}.pin.lock{background:#EEE6D8;color:#8C6F58}
 .pin .n{background:var(--accent);color:#fff;border-radius:99px;font-size:14px;padding:0 8px}

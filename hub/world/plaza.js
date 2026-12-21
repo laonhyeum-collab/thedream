@@ -14,7 +14,7 @@ $('#loading').remove();
 // 열린 앱: 선생님이 고른 것(없으면 모두). 계절 앱은 그 계절 특강에서만
 const season = T.kind === 'special' ? T.season : '';
 const open = FREE_APPS.filter((a) => (!cls || !cls.free || cls.free.includes(a.id)) && (!a.season || a.season === season));
-const ring = open.map((a, i) => { const ang = Math.PI * (0.15 + (0.7 * i) / Math.max(1, open.length - 1)), r = 8; return { id: a.id, x: -Math.cos(ang) * r * 1.25, z: 2 + Math.sin(ang) * r * 0.55, app: a }; });
+const ring = open.map((a, i) => { const ang = Math.PI * 2 * i / Math.max(1, open.length) + 0.4, r = 10; return { id: a.id, x: Math.cos(ang) * r, z: 2 + Math.sin(ang) * r * 0.8, app: a }; });
 const W = createWorld($('#map'), T.theme, { spots: ring, dist: 42, still: true });
 $('#flag').innerHTML = T.theme.flag || '';
 $('#place').textContent = `자유시간 광장 · ${T.kind === 'regular' ? T.theme.name : (SEASON_NAME[T.season] || '') + ' 마을'}`;
