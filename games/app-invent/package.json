@@ -1,0 +1,7 @@
+{
+  "name": "app-invent",
+  "private": true,
+  "type": "module",
+  "description": "세상에 없던 앱 발명: 마곡초 5~6학년 1인 1앱 (발명 카드 기획 → Gem 프롬프트 → 앱 만들기·고치기 → 반 친구들과 함께)",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

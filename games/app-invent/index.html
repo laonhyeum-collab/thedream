@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#F2994A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A1%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=1220a">
+<link rel="stylesheet" href="style.css?v=1221a">
 </head>
 <body>
 <header class="top">
+  <ttok-friend size="56" key="app" mood="cheer"></ttok-friend>
   <h1>💡 세상에 없던 앱 발명</h1>
   <span class="who" id="who"></span>
   <button class="btn sm" id="logoutBtn" hidden>나가기</button>
@@ -22,6 +23,7 @@
   <!-- 🔑 들어가기 -->
   <section id="p-login" class="panel" hidden>
     <div class="card loginbox">
+      <ttok-friend size="130" key="app"></ttok-friend>
       <h2>🔑 배움섬 아이디로 들어가요</h2>
       <p class="tip">선생님이 준 아이디·비밀번호를 넣어요. 기획서·프롬프트가 내 계정에 저장돼서 다른 노트북에서도 이어서 할 수 있어요.</p>
       <label>아이디<input id="loginId" maxlength="20" autocomplete="username" autocapitalize="off"></label>
@@ -93,7 +95,7 @@
     <div class="row buildtop">
       <button class="btn" id="copyPrompt">📋 내 프롬프트 복사</button>
       <a class="btn" id="gemOpen2" target="_blank" rel="noopener">✨ Gem 열기</a>
-      <span class="tip">Gem에 프롬프트를 보내고, 받은 코드를 아래 왼쪽에 붙여 넣어요.</span>
+      <span class="tip">Gem에 프롬프트를 보내고, 받은 코드를 「🧾 앱 코드」 칸에 붙여 넣어요.</span>
     </div>
     <div class="bench">
       <div class="codebox card">
@@ -109,7 +111,7 @@
       </div>
       <div class="viewbox card">
         <div class="row viewhead"><p class="label">📱 내 앱</p><button class="btn sm" id="bigView">⛶ 크게 보기</button></div>
-        <div class="frame" id="frameWrap"><p class="empty" id="frameEmpty">▶ 실행을 누르면 여기에 앱이 떠요</p></div>
+        <div class="frame" id="frameWrap"><p class="empty" id="frameEmpty"><ttok-friend size="90" key="app" mood="open"></ttok-friend><br>▶ 실행을 누르면 여기에 앱이 떠요</p></div>
         <div class="bug" id="bug" hidden><span id="bugText"></span><button class="btn sm" id="bugUse">고치기 주문에 넣기</button></div>
       </div>
     </div>
@@ -154,6 +156,6 @@
   <div class="overframe" id="overFrame"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=1220a"></script>
+<script type="module" src="js/app.js?v=1221a"></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+{
+  "name": "ttok-friends",
+  "private": true,
+  "type": "module",
+  "description": "말랑 떡 친구들: 모든 앱이 같이 쓰는 캐릭터 18마리",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

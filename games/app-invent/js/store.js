@@ -1,6 +1,7 @@
 // 세상에 없던 앱 발명 — 우리 반 저장소(배움섬과 같은 계정): 로그인 · 기획서·프롬프트 저장 · 앱 내기 · 반 앱 모음 · 칭찬 스티커
 // 저장소 주소·반 코드는 ../../entry-playground/js/config.js 를 그대로 써요(선생님 열쇠는 절대 넣지 않아요).
-export const LESSON = 'ai-maggok56';          // 제출함에서 이 수업 이름
+export let LESSON = 'ai-maggok56';            // 제출함에서 이 수업 이름 — 내용 파일의 lesson 으로 바꿔요
+export function setLesson(v) { if (/^[a-z0-9-]{1,20}$/.test(String(v || ''))) LESSON = String(v); return LESSON; }
 const AUTH_KEY = 'entry-playground.auth';     // 배움섬·게임 월드와 같은 로그인
 let cfgP = null;
 

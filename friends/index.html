@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍡 말랑 떡 친구들</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+body{margin:0;background:#FFF7EA;color:#5B3E2E;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font-weight:normal;margin:0 0 4px}p{color:#9A7B62;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.c{background:#fff;border:3px solid #5B3E2E;border-radius:22px;box-shadow:0 5px 0 #5B3E2E;text-align:center;padding:8px 6px 10px}
+.c svg{display:block;margin:0 auto}.c b{font-weight:normal;font-size:22px}.c small{color:#9A7B62;font-size:16px;margin-left:4px}
+.moods{display:flex;justify-content:center;gap:0}
+h2{font-weight:normal;margin:26px 0 10px}
+</style>
+</head>
+<body><main>
+<h1>🍡 말랑 떡 친구들</h1>
+<p>모든 앱이 같이 쓰는 친구 18마리예요. 앱을 열 때마다 이 중 한 친구가 무작위로 나와요.</p>
+<h2>12띠 친구</h2><div class="grid" id="z"></div>
+<h2>그 밖의 친구</h2><div class="grid" id="x"></div>
+</main>
+<script type="module">
+import { FRIENDS, friendSvg } from './friends.js';
+const card = (f) => `<div class="c">${friendSvg(f, { size: 130 })}<b>${f.name}<small>${f.animal}</small></b><div class="moods">${['open', 'cheer', 'wow', 'cry'].map((m) => friendSvg(f, { mood: m, size: 38 })).join('')}</div></div>`;
+document.getElementById('z').innerHTML = FRIENDS.slice(0, 12).map(card).join('');
+document.getElementById('x').innerHTML = FRIENDS.slice(12).map(card).join('');
+</script>
+</body></html>
