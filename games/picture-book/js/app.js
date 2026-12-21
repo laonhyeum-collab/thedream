@@ -164,14 +164,9 @@ async function sendPanel() {
   if (!c.ok) { box.innerHTML = '<h2>📮 출판하기</h2><p>우리 반 저장소가 아직 연결되지 않았어요.<br>선생님께 말해 주세요.</p><p class="tip">그림책은 이 기기에 저장되어 있어요.</p>'; return; }
   const a = await PB.auth();
   if (!a) {
-    box.innerHTML = `<h2>📮 출판하기</h2><p>우리 반 아이디로 들어와요.</p>
-      <input id="lid" placeholder="아이디 (번호)" autocomplete="off" inputmode="numeric"><input id="lpin" placeholder="비밀번호" type="password" inputmode="numeric" autocomplete="new-password">
-      <p class="err" id="lerr"></p><button class="btn go big" id="lgo">들어가기</button>`;
-    $('#lgo').onclick = async () => {
-      $('#lgo').disabled = true; $('#lerr').textContent = '';
-      try { await PB.login($('#lid').value.trim(), $('#lpin').value.trim()); sendPanel(); }
-      catch (e) { $('#lerr').textContent = e.message; $('#lgo').disabled = false; }
-    };
+    box.innerHTML = `<h2>📮 출판하기</h2><p>우리 학교 › 우리 반을 고르고<br>내 아이디로 들어와요.</p>
+      <button class="btn go big" id="lgo">🔑 들어가기</button>`;
+    $('#lgo').onclick = async () => { $('#lgo').disabled = true; await PB.login(); sendPanel(); };
     return;
   }
   let mine = null; try { mine = await PB.mine(); } catch { /* 못 읽어도 낼 수는 있어요 */ }

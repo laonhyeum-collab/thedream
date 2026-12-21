@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict';
-const BASE = 'http://localhost:8765/picture-book/';
+const BASE = process.env.BASE || 'http://localhost:8765/games/picture-book/';
 const API = 'https://script.google.com/macros/s/TEST/exec';
 const OUT = process.env.SHOTS || '/tmp';
 const browser = await chromium.launch();
@@ -17,6 +17,7 @@ async function page(opts) {
   await p.route(API, async (r) => {
     const b = JSON.parse(r.request().postData());
     let d = { ok: true };
+    if (b.action === 'classList') d = { ok: true, schools: [{ id: 'sm', name: '마곡초' }], classes: [{ code: 'testcls1', school: 'sm', name: '1~2학년', kind: 'special', term: '겨울방학', apps: ['picture-book'] }] };
     if (b.action === 'login') d = b.pin === '1234' ? { ok: true, loginId: b.loginId, token: 'tk' } : { ok: false, error: '비밀번호가 달라요' };
     if (b.action === 'subMine') d = { ok: true, sub: sent ? { state: 'wait', data: sent.data } : null };
     if (b.action === 'subSubmit') { sent = b; }
@@ -25,7 +26,7 @@ async function page(opts) {
   return p;
 }
 const p = await page({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
-await p.goto(BASE + `?api=${encodeURIComponent(API)}&class=t1`);
+await p.goto(BASE + `?hub=${encodeURIComponent(API)}&class=testcls1`);
 // 주인공
 await p.click('#looks [data-k="hat"][data-i="1"]');
 await p.click('#looks [data-k="shirt"][data-i="2"]');
@@ -79,9 +80,11 @@ await p.click('#rNext'); await p.waitForTimeout(800);
 await p.screenshot({ path: OUT + '/pb-5-read.png' });
 // 출판하기
 await p.click('#steps [data-s="send"]');
-await p.fill('#lid', '7'); await p.fill('#lpin', '0000'); await p.click('#lgo');
-await p.waitForFunction(() => document.querySelector('#lerr').textContent.length > 0);
-await p.fill('#lpin', '1234'); await p.click('#lgo');
+await p.click('#lgo'); await p.waitForSelector('#bbId');
+await p.screenshot({ path: OUT + '/pb-6-login.png' });
+await p.fill('#bbId', '7'); await p.fill('#bbPin', '0000'); await p.click('#bbGo');
+await p.waitForSelector('#bbSay.bad');
+await p.fill('#bbPin', '1234'); await p.click('#bbGo');
 await p.click('#sgo');
 await p.waitForSelector('#pop:not([hidden])');
 assert.match(await p.textContent('#popCard'), /작가 배지/);
@@ -105,7 +108,7 @@ await p.screenshot({ path: OUT + '/pb-7-reader.png' });
 // 우리 반 책장
 await p.unroute(API);
 await p.route(API, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, list: [{ title: data.title, kind: 'book', data: sent.data }, { title: data.title, kind: 'book', data: sent.data.replace('눈 오는 날 산책', '눈사람 친구') }] }) }));
-await p.goto(BASE + `shelf.html?api=${encodeURIComponent(API)}&class=t1`);
+await p.goto(BASE + `shelf.html?hub=${encodeURIComponent(API)}&class=testcls1`);
 await p.waitForTimeout(800);
 assert.equal((await p.$$('.shelf a')).length, 2, '책장에 2권');
 await p.screenshot({ path: OUT + '/pb-8-shelf.png' });

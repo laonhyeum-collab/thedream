@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const lesson = /^[a-z0-9-]{1,20}$/.test(q.get('l') || '') ? q.get('l') : S.LESSON;
 const f = /^[A-Za-z0-9_-]{10,80}$/.test(q.get('f') || '') ? q.get('f') : '';
-const TK = 'entry-playground.tkey';
+const TK = S.TEACHER_KEY_NAME;   // 선생님 앱(교실 관리)과 같은 열쇠 이름
 const tkey = () => { try { return sessionStorage.getItem(TK) || ''; } catch { return ''; } };
 
 async function load() {

@@ -69,6 +69,7 @@ export const Account = {
   logout() { const s = read(); write({ classCode: s.classCode, school: s.school, className: s.className }); },
   forgetClass() { write({}); },
   // 로그인 화면을 띄우고, 들어가면 아이 정보를 돌려줘요. 저장소가 없으면 { guest: true } (연습)
+  //   opts: { app: '앱 이름', guest: false(연습 단추 없음), cancel: true(닫기 단추 → { cancel: true }) }
   require(opts = {}) {
     const me = this.current();
     if (me) return Promise.resolve(me);
@@ -98,18 +99,20 @@ const CSS = `
 .bb-acc .back{font:inherit;font-size:15px;margin-top:12px;background:none;border:0;color:#9A7B62;cursor:pointer;text-decoration:underline}
 .bb-acc .say{min-height:1.4em;margin:8px 0 0;font-size:16px}.bb-acc .say.bad{color:#C0392B}
 .bb-acc .empty{color:#9A7B62;padding:10px}
+.bb-acc .x{position:fixed;top:14px;right:14px;font:inherit;font-size:18px;background:#FFFDF7;border:3px solid #5B3E2E;border-radius:99px;padding:6px 14px;color:#5B3E2E;cursor:pointer}
 `;
 function openSheet(opts, resolve) {
   if (!document.getElementById('bb-acc-css')) { const s = document.createElement('style'); s.id = 'bb-acc-css'; s.textContent = CSS; document.head.append(s); }
   const wrap = document.createElement('div');
   wrap.className = 'bb-acc'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
-  wrap.innerHTML = '<div class="box"></div>';
+  wrap.innerHTML = '<div class="box"></div>' + (opts.cancel ? '<button class="x" type="button">닫기</button>' : '');
   document.body.append(wrap);
   const box = wrap.querySelector('.box');
   const friend = '<ttok-friend size="96" key="app"></ttok-friend>';
   const title = esc(opts.app || '');
   let data = null, school = null, cls = null;
   const done = (v) => { wrap.remove(); resolve(v); };
+  if (opts.cancel) wrap.querySelector('.x').onclick = () => done({ cancel: true });
 
   if (!Account.configured()) {
     box.innerHTML = `${friend}<h2>🔑 들어가기</h2><p class="sub">수업 저장소가 아직 연결되지 않았어요.<br>선생님께 말해 주세요.</p>${opts.guest === false ? '' : '<button class="go" data-guest>이 기기에서만 연습하기</button>'}`;
