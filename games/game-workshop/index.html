@@ -331,8 +331,8 @@ async function sendBox(msg) {
   const a = await GW.auth();
   if (!a) {
     el.innerHTML = head + `<p style="margin:0">선생님이 준 <b>우리 반 아이디</b>로 들어와요.</p>
-      <div class="row"><label>아이디<input id="lid" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></label>
-      <label>비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="10"></label>
+      <div class="row"><label>아이디<input id="lid" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>
+      <label>비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="10"></label>
       <button class="btn coral" id="lgo">들어가기</button></div>${msg ? `<p class="state err">${esc(msg)}</p>` : ''}` + backup;
     bindBackup();
     const go = async () => {

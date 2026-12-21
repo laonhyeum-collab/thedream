@@ -165,7 +165,7 @@ async function sendPanel() {
   const a = await PB.auth();
   if (!a) {
     box.innerHTML = `<h2>📮 출판하기</h2><p>우리 반 아이디로 들어와요.</p>
-      <input id="lid" placeholder="아이디 (번호)" autocomplete="off" inputmode="numeric"><input id="lpin" placeholder="비밀번호" type="password" inputmode="numeric">
+      <input id="lid" placeholder="아이디 (번호)" autocomplete="off" inputmode="numeric"><input id="lpin" placeholder="비밀번호" type="password" inputmode="numeric" autocomplete="new-password">
       <p class="err" id="lerr"></p><button class="btn go big" id="lgo">들어가기</button>`;
     $('#lgo').onclick = async () => {
       $('#lgo').disabled = true; $('#lerr').textContent = '';
