@@ -90,3 +90,14 @@ test('숨긴 반은 아이 목록에 안 나와요', () => {
   assert.equal(s.call({ action: 'classList' }).classes.length, 0);
   assert.equal(s.T({ action: 'hubState' }).classes[0].hidden, true);
 });
+
+test('비밀번호 한 번에: 만들 때 같게 · 반 전체 바꾸기 · 숫자만', () => {
+  const s = setup();
+  const r = s.T({ action: 'createAccounts', classCode: s.code, prefix: 'mg', count: 2, pin: '2027' });
+  assert.deepEqual(r.made.map((m) => m.pin), ['2027', '2027']);
+  assert.match(s.T({ action: 'createAccounts', classCode: s.code, prefix: 'x', count: 1, pin: '12ab' }).error, /숫자/);
+  const all = s.T({ action: 'setAllPins', classCode: s.code, pin: '5555' }).accounts;
+  assert.ok(all.length === 5 && all.every((a) => a.pin === '5555'));
+  assert.equal(s.call({ action: 'login', classCode: s.code, loginId: 'mg01', pin: '5555' }).ok, true);
+  assert.equal(s.call({ action: 'setAllPins', classCode: s.code, pin: '1111' }).ok, false);   // 열쇠 없으면 못 해요
+});
