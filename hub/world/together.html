@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="world.css">
+<title>함께 하기 · 선생님</title>
+<style>
+.side{position:fixed;right:14px;top:80px;bottom:14px;width:300px;z-index:6;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);padding:12px 14px}
+.card h3{margin:0 0 6px;font-weight:normal;font-size:20px}
+.big{font-size:44px;line-height:1}.big small{font-size:18px;color:#8C6F58}
+.ids{display:flex;flex-wrap:wrap;gap:4px;max-height:140px;overflow:auto}.ids span{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:0 8px;font-size:14px}
+textarea{width:100%;font:inherit;font-size:16px;border:2.5px solid #D8C6AC;border-radius:12px;padding:8px;resize:none}
+.btn{font:inherit;font-size:17px;background:var(--accent);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;box-shadow:0 3px 0 var(--ink);cursor:pointer;margin-top:6px}
+.btn.off{background:#EEE6D8;color:#8C6F58;cursor:default}
+.kid{position:fixed;z-index:4;transform:translate(-50%,-90%);text-align:center;pointer-events:none;transition:left .3s,top .3s}
+.kid b{display:inline-block;background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:0 8px;font-size:14px;font-weight:normal}
+.gate{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(74,52,38,.4)}
+.gate .card{width:min(380px,92vw);text-align:center}.gate input{width:100%;font:inherit;font-size:18px;padding:8px;border:2.5px solid #D8C6AC;border-radius:12px;margin:8px 0}
+.say{min-height:1.2em;font-size:15px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<p class="loading" id="loading">불러오는 중…</p>
+<header class="hud" id="hud" hidden>
+  <div class="chip"><span class="flag" id="flag"></span><span id="place"></span></div>
+</header>
+<div id="kids"></div>
+<aside class="side" id="side" hidden>
+  <div class="card"><h3>👋 지금 들어온 아이</h3><p class="big" id="count">0</p><div class="ids" id="ids"></div></div>
+  <div class="card"><h3>💌 모두에게 쪽지</h3><textarea id="note" rows="3" maxlength="200" placeholder="아이들 마이페이지로 가요"></textarea><button class="btn" id="send">보내기</button><p class="say" id="say"></p></div>
+  <div class="card"><h3>❓ 문제 내기</h3><p class="say">아이 화면에 바로 뜨는 문제 — 다음 단계에서 만들어요</p><button class="btn off" disabled>곧 생겨요</button></div>
+</aside>
+<script type="module" src="together.js"></script>
+</body>
+</html>

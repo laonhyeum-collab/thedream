@@ -141,3 +141,34 @@ test('자료실: 파일·링크, 반 전체·한 아이, 숨김은 아이에게 
   s.T({ action: 'fileRemove', classCode: s.code, id: f1.id });
   assert.equal(s.T({ action: 'fileList', classCode: s.code }).list.length, 1);
 });
+
+test('진도·계절·항구·자유시간 앱, 지금 접속한 아이', () => {
+  const s = setup();
+  let c = s.T({ action: 'classEdit', classCode: s.code, week: 3, port: true, season: 'winter', free: ['play-yard'] }).classes[0];
+  assert.equal(c.week, 3); assert.equal(c.port, true); assert.equal(c.season, 'winter'); assert.deepEqual(c.free, ['play-yard']);
+  c = s.T({ action: 'classEdit', classCode: s.code, week: 4 }).classes[0];
+  assert.equal(c.port, false);   // 주차가 바뀌면 항구는 다시 닫혀요
+  assert.match(s.T({ action: 'classEdit', classCode: s.code, week: 99 }).error, /주차/);
+  const l = s.call({ action: 'classList' }).classes[0];
+  assert.equal(l.week, 4); assert.equal(l.season, 'winter');
+  const a = s.made[0], r = s.call({ action: 'login', classCode: s.code, loginId: a.loginId, pin: a.pin });
+  s.call({ action: 'hello', classCode: s.code, loginId: r.loginId, token: r.token, place: 'lesson' });
+  const h = s.T({ action: 'hereList', classCode: s.code });
+  assert.equal(h.here.length, 1); assert.equal(h.here[0].place, 'lesson'); assert.equal(h.total, 3);
+});
+
+test('내 캐릭터: 번호 8자리만 저장, 함께 하기 목록에 같이 와요', () => {
+  const hub = loadHub('t1');
+  const school = hub.T({ action: 'schoolAdd', name: '학교' }).schools[0].id;
+  const code = hub.T({ action: 'classAdd', school, name: '반', kind: 'regular' }).classes[0].code;
+  hub.T({ action: 'createAccounts', classCode: code, prefix: 'a', count: 1, pin: '1111' });
+  const tok = hub.call({ action: 'login', classCode: code, loginId: 'a01', pin: '1111' }).token;
+  const S = (o) => hub.call({ classCode: code, loginId: 'a01', token: tok, ...o });
+  assert.equal(S({ action: 'myLook' }).look, '');
+  assert.equal(S({ action: 'myLook', look: '<script>' }).ok, false);
+  assert.equal(S({ action: 'myLook', look: '01234560' }).look, '01234560');
+  S({ action: 'hello', place: 'lesson' });
+  assert.equal(hub.T({ action: 'hereList', classCode: code }).here[0].look, '01234560');
+  hub.T({ action: 'removeAccount', classCode: code, loginId: 'a01' });
+  assert.equal(hub.props.has('k:' + code + ':look_a01'), false);
+});

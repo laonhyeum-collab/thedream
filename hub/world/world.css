@@ -1,0 +1,46 @@
+/* 세계여행 화면 공용 — 색은 테마(world.js paint)가 정해요 */
+:root{--sky:#BFE3F2;--sky2:#FFF3DC;--accent:#C8553D;--ink:#4A3426;--paper:#FFF8EC;--ground:#9CCB7E;--honey:#FFE27A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+#map{position:fixed;inset:0}
+#map canvas{display:block;touch-action:none}
+.hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;pointer-events:none;z-index:5}
+.hud>*{pointer-events:auto}
+.chip{display:flex;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:4px 14px 4px 6px;box-shadow:0 4px 0 var(--ink);font-size:18px}
+.chip .flag svg{width:38px;height:26px;display:block;border:1.5px solid var(--ink);border-radius:4px}
+.chip small{color:#8C6F58;font-size:14px}
+.back{margin-left:auto;background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:6px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;font-size:17px;text-decoration:none;color:var(--ink);white-space:nowrap}
+/* 맵 위 장소 이름표 */
+.pin{position:fixed;z-index:4;transform:translate(-50%,-100%);background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:6px 14px;box-shadow:0 4px 0 var(--ink);font-size:19px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pin,a.pin{color:var(--ink);text-decoration:none}
+.pin:active{transform:translate(-50%,-100%) translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pin.done{background:#E3F1D9}.pin.lock{background:#EEE6D8;color:#8C6F58}
+.pin .n{background:var(--accent);color:#fff;border-radius:99px;font-size:14px;padding:0 8px}
+/* 창 */
+.sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(74,52,38,.38);padding:14px}
+.sheet .box{width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;background:var(--paper);border:3.5px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:18px;text-align:center}
+.sheet h2{margin:4px 0 8px;font-weight:normal;font-size:25px}
+.sheet .q{font-size:22px;margin:10px 0 14px;line-height:1.4}
+.sheet .choices{display:grid;gap:10px}
+.sheet .choice{font-size:21px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.sheet .choice.ok{background:#DDF0D2}.sheet .choice.no{background:#F8DCD3}
+.sheet .go{font-size:21px;background:var(--accent);color:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 26px;box-shadow:0 4px 0 var(--ink);cursor:pointer;margin-top:14px}
+.sheet .soft{color:#8C6F58;font-size:16px}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:12px;height:12px;border-radius:99px;border:2px solid var(--ink);background:#fff}.dots i.on{background:var(--honey)}
+.stamp{width:150px;height:150px;margin:8px auto;border:5px double var(--accent);border-radius:50%;display:grid;place-items:center;transform:rotate(-12deg);color:var(--accent);font-size:20px;animation:thump .5s ease-out}
+.stamp svg{width:70px;height:47px;display:block;margin:0 auto 4px}
+@keyframes thump{0%{transform:rotate(-12deg) scale(2.2);opacity:0}70%{transform:rotate(-12deg) scale(.92);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);font-size:17px}
+.loading{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;z-index:1}
+/* 다음 나라 */
+.next{display:inline-flex;align-items:center;gap:8px;margin:6px auto 2px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 16px;font-size:21px}
+.next .nx-k{font-size:15px;color:#8C6F58}
+.next .flag svg{width:42px;height:28px;display:block;border:1.5px solid var(--ink);border-radius:4px}
+/* 안내 친구(동물) */
+.guide{position:fixed;left:12px;bottom:10px;z-index:6;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
+.guide .bubble{position:relative;margin:0 0 62px;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:8px 14px;box-shadow:0 4px 0 var(--ink);font-size:18px;max-width:min(320px,60vw);line-height:1.35}
+.guide .bubble::before{content:"";position:absolute;left:-12px;bottom:14px;border:8px solid transparent;border-right-color:var(--ink)}
+/* 폰: 이름표를 짧게 */
+.pin .sh{display:none}
+@media (max-width:560px){.pin .lg{display:none}.pin .sh{display:inline}.pin{font-size:15px;padding:4px 10px;border-width:2.5px}.pin small{font-size:12px}.guide ttok-friend{transform:scale(.8);transform-origin:bottom left}.guide .bubble{font-size:15px;margin-bottom:48px}}

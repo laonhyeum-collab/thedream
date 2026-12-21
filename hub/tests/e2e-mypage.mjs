@@ -49,6 +49,7 @@ if (SHOT) await t.screenshot({ path: SHOT + '/hub-files.png' });
 // 아이 mg01: 마이페이지
 const k = await open(BASE + 'hub/me/' + Q, { width: 390, height: 844 });
 await k.waitForSelector('#bbId'); await k.fill('#bbId', 'mg01'); await k.fill('#bbPin', '2027'); await k.click('#bbGo');
+await k.waitForSelector('.lk'); await k.click('#lkOk');   // 처음이면 내 캐릭터 만들기
 await k.waitForSelector('#main:not([hidden]) .item');
 ok((await k.textContent('#msgList')).includes('2시에') && (await k.textContent('#msgList')).includes('멋졌어요'), 'mg01: 반 쪽지 · 나에게 온 쪽지가 보여요');
 ok((await k.textContent('#nMsg')) === '2', '새 쪽지 2개 표시');
@@ -66,6 +67,7 @@ if (SHOT) await k.screenshot({ path: SHOT + '/me-files.png' });
 // 아이 mg02: 링크 자료만 나에게
 const k2 = await open(BASE + 'hub/me/' + Q, { width: 390, height: 844 });
 await k2.waitForSelector('#bbId'); await k2.fill('#bbId', 'mg02'); await k2.fill('#bbPin', '2027'); await k2.click('#bbGo');
+await k2.waitForSelector('.lk'); await k2.click('#lkOk');   // 처음이면 내 캐릭터 만들기
 await k2.waitForSelector('#main:not([hidden])');
 ok(!(await k2.textContent('#msgList')).includes('멋졌어요'), 'mg02 에게는 mg01 쪽지가 안 보여요');
 await k2.click('[data-t=files]');

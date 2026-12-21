@@ -13,6 +13,7 @@
   <div class="brand"><ttok-friend size="44" who="gae"></ttok-friend><div><b>교실 관리</b><span>선생님만 보는 화면</span></div></div>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="classes" class="on">학교·반</button>
+    <button data-tab="plan">진도·테마</button>
     <button data-tab="special">특강</button>
     <button data-tab="accounts">학생 계정</button>
     <button data-tab="inbox">제출함</button>
@@ -108,14 +109,19 @@
     <table class="grid" id="fileTable"><thead><tr><th>자료</th><th>받는 사람</th><th>올린 때</th><th></th></tr></thead><tbody></tbody></table>
   </section>
 
+  <!-- 진도·테마 -->
+  <section id="p-plan" class="panel" hidden>
+    <div class="bar"><h2>진도·테마</h2><p class="hint">정규 반은 진도 주차의 나라, 특강 반은 계절이 아이 화면·광장·함께 하기·교안 배경이 돼요.</p></div>
+    <div id="plans" class="cards"></div>
+  </section>
+
   <!-- 앞으로 -->
   <section id="p-later" class="panel" hidden>
     <div class="bar"><h2>앞으로 생길 칸</h2></div>
     <ul class="later">
-      <li><b>학교별 진도</b><span>반마다 몇 주차까지 했는지</span></li>
-      <li><b>교안 만들기</b><span>진도에 맞춰 교안 뽑기</span></li>
-      <li><b>배경 테마</b><span>계절 · 특강 테마 고르기</span></li>
-      <li><b>함께 하기</b><span>접속한 아이 보기 · 문제 내기</span></li>
+      <li><b>퍼즐 섬</b><span>나라마다 퍼즐 4가지</span></li>
+      <li><b>문제 내기</b><span>함께 하기에서 아이 화면에 바로 뜨는 문제</span></li>
+      <li><b>2주차부터 나라</b><span>주차 내용 파일 더하기</span></li>
     </ul>
   </section>
 </main>

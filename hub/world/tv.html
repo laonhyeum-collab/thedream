@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="world.css">
+<title>교안 · 세계여행</title>
+<style>
+.scene{position:fixed;inset:0;display:none}.scene.on{display:block}
+#bg{position:fixed;inset:0}
+.title{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;background:var(--paper);border:5px solid var(--ink);border-radius:40px;box-shadow:0 10px 0 var(--ink);padding:3vh 5vw;min-width:46vw}
+.title .flag svg{width:16vh;height:10.7vh;border:3px solid var(--ink);border-radius:8px}
+.title h1{margin:1vh 0;font-weight:normal;font-size:8vh}.title p{margin:.6vh 0;font-size:3.6vh;color:#8C6F58}.title .goal{color:var(--ink);font-size:3.4vh;background:#FFF1D6;border-radius:16px;padding:.8vh 1.6vw;display:inline-block;margin-top:1.4vh}
+.paper{position:fixed;inset:0;background:var(--paper);padding:6vh 6vw}
+.paper.dancheong{border:3.2vh solid transparent;border-image:repeating-linear-gradient(90deg,#C8553D 0 2.2vh,#4E8B6A 2.2vh 4.4vh,#F2C14E 4.4vh 6.6vh,#2F6F86 6.6vh 8.8vh) 30}
+.paper.snow{border:3.2vh solid #DCEBF2;background-image:radial-gradient(#DCEBF2 0.5vh,transparent 0.6vh);background-size:5vh 5vh}
+.paper h2{font-weight:normal;font-size:7vh;margin:0 0 4vh;display:flex;align-items:center;gap:2vw}
+.paper h2 .flag svg{width:9vh;height:6vh;border:2px solid var(--ink);border-radius:6px}
+.paper ol{font-size:5vh;line-height:1.7;margin:0;padding-left:6vw}
+.paper .buddy{position:fixed;right:6vw;bottom:6vh;display:flex;align-items:flex-end;gap:6px}
+.paper .bubble{position:relative;margin:0 0 150px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:12px 20px;box-shadow:0 5px 0 var(--ink);font-size:clamp(20px,2.2vw,32px);max-width:34vw;line-height:1.35}
+.paper .bubble::after{content:"";position:absolute;right:-14px;bottom:20px;border:9px solid transparent;border-left-color:var(--ink)}
+.title .next{font-size:clamp(22px,2.6vw,38px)}.title .next .flag svg{width:3.2em;height:2.1em}
+.nav{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:9;display:flex;gap:10px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:4px 8px;opacity:.85}
+.nav button{border:0;background:none;font-size:22px;cursor:pointer;padding:4px 12px}
+.nav span{font-size:18px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage"></div>
+<nav class="nav"><button id="prev">◀</button><span id="pg"></span><button id="next">▶</button></nav>
+<script type="module" src="tv.js"></script>
+</body>
+</html>
