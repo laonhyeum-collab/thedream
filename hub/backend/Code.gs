@@ -4,7 +4,7 @@
  * 선생님 교실 관리 앱(hub/teacher)과 수업 앱(꼬마 그림책 작가 · 우리 게임 회사 · 세상에 없던 앱 발명)이 같이 써요.
  * 게임 월드·배움섬이 쓰는 예전 저장소와는 따로예요(예전 저장소는 그대로 둬요).
  *
- * 구조: 학교 > 반 > 아이 계정
+ * 구조: 학교 > 반 > 아이 계정 (반마다 쪽지·자료실도 따로)
  *  - 학교·반 목록은 저장소 전체에 하나(hub_schools, hub_classes)
  *  - 반마다 계정·기록·제출·칭찬 스티커가 따로(저장 이름 앞에 「k:반코드:」)
  *  - 아이 이름·사진 같은 개인정보는 받지 않아요. 아이디는 번호예요(예: 01).
@@ -41,8 +41,11 @@ var TEACHER_ = {
   classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
   accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
   subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
+  msgList: inClass_(msgList_), msgSend: inClass_(msgSend_), msgReadAll: inClass_(msgReadAll_), msgRemove: inClass_(msgRemove_),
+  fileList: inClass_(fileList_), fileAdd: inClass_(fileAdd_), fileEdit: inClass_(fileEdit_), fileRemove: inClass_(fileRemove_), fileGetT: inClass_(fileGetT_),
 };
-var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_ };
+var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
+  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_ };
 
 function route_(p) {
   var a = String(p.action || '');
@@ -370,4 +373,108 @@ function appCheer_(p, me) {
     set_('cheer_' + lesson + '_' + f, c);
     return { cheer: cheerCount_(lesson, f) };
   });
+}
+
+// ---------- 💌 쪽지 ----------
+// 쪽지 하나가 저장 이름 하나(m_아이디). from: 't'(선생님) 또는 아이 아이디 · to: 'all'(반 전체) · 아이 아이디 · 't'(선생님께)
+var MSG_MAX = 200, MSG_KEEP = 300;
+function msgId_() { return new Date().getTime().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+function msgAll_() {
+  var out = [];
+  keys_('m_').forEach(function (k) { var m = get_(k, null); if (m) out.push(m); });
+  out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+  return out;
+}
+function msgText_(v) { var t = String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f<>]/g, '').trim().slice(0, MSG_MAX); if (!t) throw new Error('쪽지 내용을 써 주세요'); return t; }
+function msgPut_(m) {
+  if (keys_('m_').length >= MSG_KEEP) throw new Error('쪽지가 너무 많아요. 선생님이 지난 쪽지를 지워 주세요');
+  set_('m_' + m.id, m); return m;
+}
+function msgList_() { return { list: msgAll_(), accounts: accList_().map(function (a) { return a.id; }) }; }
+function msgSend_(p) {
+  var to = String(p.to || 'all');
+  if (to !== 'all' && !accList_().some(function (a) { return a.id === normId_(to); })) throw new Error('보낼 아이를 찾지 못했어요');
+  if (to !== 'all') to = normId_(to);
+  var text = msgText_(p.text);
+  return withLock_(function () { return { msg: msgPut_({ id: msgId_(), from: 't', to: to, text: text, re: str_(p.re, 20), at: new Date().toISOString(), read: true }) }; });
+}
+function msgReadAll_() {
+  return withLock_(function () {
+    msgAll_().forEach(function (m) { if (m.to === 't' && !m.read) { m.read = true; set_('m_' + m.id, m); } });
+    return { done: true };
+  });
+}
+function msgRemove_(p) {
+  var id = str_(p.id, 20); if (!get_('m_' + id, null)) throw new Error('쪽지를 찾지 못했어요');
+  return withLock_(function () { del_('m_' + id); return { removed: true }; });
+}
+// 아이: 선생님께 쪽지(질문·답장)
+function myMsgSend_(p, me) {
+  var text = msgText_(p.text);
+  return withLock_(function () { return { msg: msgPut_({ id: msgId_(), from: me.id, to: 't', text: text, re: str_(p.re, 20), at: new Date().toISOString(), read: false }) }; });
+}
+
+// ---------- 📂 자료실 ----------
+// 자료 하나가 저장 이름 하나(f_아이디). kind: 'file'(드라이브 폴더에 둔 파일) · 'link'(https 주소)
+var FILE_MAX = 10 * 1024 * 1024;
+function fileAll_() {
+  var out = [];
+  keys_('f_').forEach(function (k) { var f = get_(k, null); if (f) out.push(f); });
+  out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+  return out;
+}
+function fileList_() { return { list: fileAll_(), accounts: accList_().map(function (a) { return a.id; }) }; }
+function fileAdd_(p) {
+  var kind = p.kind === 'link' ? 'link' : 'file', to = String(p.to || 'all');
+  if (to !== 'all') { to = normId_(to); if (!accList_().some(function (a) { return a.id === to; })) throw new Error('받을 아이를 찾지 못했어요'); }
+  var title = str_(p.title, 40); if (!title) throw new Error('자료 이름을 써 주세요');
+  var f = { id: msgId_(), kind: kind, to: to, title: title, note: str_(p.note, 80), at: new Date().toISOString(), hidden: false };
+  if (kind === 'link') {
+    var url = String(p.url || '').trim();
+    if (!/^https:\/\/[^\s<>"']{4,500}$/.test(url)) throw new Error('https:// 로 시작하는 주소를 넣어 주세요');
+    f.url = url;
+  } else {
+    var name = String(p.name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 80) || '자료';
+    var b64 = String(p.data || '');
+    if (!b64 || b64.length > Math.ceil(FILE_MAX / 3) * 4 + 8) throw new Error('파일은 10MB까지 올릴 수 있어요. 큰 자료는 구글 드라이브 링크로 올려 주세요');
+    var bytes = Utilities.base64Decode(b64);
+    var mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(p.mime || '')) ? String(p.mime) : 'application/octet-stream';
+    f.fileId = folder_().createFile(Utilities.newBlob(bytes, mime, name)).getId();
+    f.name = name; f.mime = mime; f.size = bytes.length;
+  }
+  return withLock_(function () { set_('f_' + f.id, f); return { file: f }; });
+}
+function fileEdit_(p) {
+  return withLock_(function () {
+    var f = get_('f_' + str_(p.id, 20), null); if (!f) throw new Error('자료를 찾지 못했어요');
+    if (p.hidden != null) f.hidden = !!p.hidden;
+    set_('f_' + f.id, f); return { file: f };
+  });
+}
+function fileRemove_(p) {
+  var f = get_('f_' + str_(p.id, 20), null); if (!f) throw new Error('자료를 찾지 못했어요');
+  if (f.fileId) { try { DriveApp.getFileById(f.fileId).setTrashed(true); } catch (e) { /* 이미 없음 */ } }
+  return withLock_(function () { del_('f_' + f.id); return { removed: true }; });
+}
+function fileBytes_(f) {
+  if (f.kind !== 'file') throw new Error('링크 자료예요');
+  return { name: f.name, mime: f.mime, data: Utilities.base64Encode(DriveApp.getFileById(f.fileId).getBlob().getBytes()) };
+}
+function fileGetT_(p) { var f = get_('f_' + str_(p.id, 20), null); if (!f) throw new Error('자료를 찾지 못했어요'); return fileBytes_(f); }
+
+// ---------- 🙂 마이페이지(아이) ----------
+var mineFor_ = function (x, id) { return x.to === 'all' || x.to === id; };
+function myPage_(p, me) {
+  var seen = get_('seen_' + me.id, '');
+  var msgs = msgAll_().filter(function (m) { return mineFor_(m, me.id) || m.from === me.id; });
+  var files = fileAll_().filter(function (f) { return !f.hidden && mineFor_(f, me.id); }).map(function (f) {
+    return { id: f.id, kind: f.kind, title: f.title, note: f.note, at: f.at, url: f.url || '', name: f.name || '', size: f.size || 0, mine: f.to !== 'all' };
+  });
+  return { seen: seen, msgs: msgs.map(function (m) { return { id: m.id, from: m.from === 't' ? 't' : 'me', to: m.to === 'all' ? 'all' : 'me', text: m.text, re: m.re || '', at: m.at }; }), files: files };
+}
+function mySeen_(p, me) { set_('seen_' + me.id, new Date().toISOString()); return { done: true }; }
+function myFile_(p, me) {
+  var f = get_('f_' + str_(p.id, 20), null);
+  if (!f || f.hidden || !mineFor_(f, me.id)) throw new Error('자료를 찾지 못했어요');
+  return fileBytes_(f);
 }

@@ -8,10 +8,10 @@ export function loadHub(key = 't1') {
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k), getProperties: () => Object.fromEntries(props) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     DriveApp: {
-      getFoldersByName: () => ({ hasNext: () => true, next: () => ({ createFile: (name, text) => { const id = 'file' + String(++fid).padStart(8, '0'); files.set(id, { text, trashed: false }); return { getId: () => id }; } }) }),
-      getFileById: (id) => { if (!files.has(id)) throw new Error('no file'); const f = files.get(id); return { getId: () => id, setTrashed: (t) => { f.trashed = t; }, setContent: (t) => { f.text = t; }, getBlob: () => ({ getDataAsString: () => f.text }) }; },
+      getFoldersByName: () => ({ hasNext: () => true, next: () => ({ createFile: (name, text) => { const id = 'file' + String(++fid).padStart(8, '0'); files.set(id, typeof name === 'object' ? { bytes: name.bytes, trashed: false } : { text, trashed: false }); return { getId: () => id }; } }) }),
+      getFileById: (id) => { if (!files.has(id)) throw new Error('no file'); const f = files.get(id); return { getId: () => id, setTrashed: (t) => { f.trashed = t; }, setContent: (t) => { f.text = t; }, getBlob: () => ({ getDataAsString: () => f.text, getBytes: () => f.bytes }) }; },
     },
-    Utilities: { getUuid: () => 'u-' + Math.random().toString(36).slice(2) },
+    Utilities: { getUuid: () => 'u-' + Math.random().toString(36).slice(2), base64Decode: (b) => [...Buffer.from(b, 'base64')], base64Encode: (a) => Buffer.from(a).toString('base64'), newBlob: (bytes, mime, name) => ({ bytes, mime, name }) },
     ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
   };
   vm.createContext(ctx);

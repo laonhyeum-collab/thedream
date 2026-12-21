@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마이페이지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="me.css">
+</head>
+<body>
+<header class="top">
+  <ttok-friend id="buddy" size="64" key="me"></ttok-friend>
+  <div class="hello"><b id="who">마이페이지</b><span id="where"></span></div>
+  <button class="out" id="out" hidden>나가기</button>
+</header>
+<main id="main" hidden>
+  <nav class="tabs">
+    <button data-t="msgs" class="on">💌 쪽지 <i id="nMsg" hidden></i></button>
+    <button data-t="files">📂 자료 <i id="nFile" hidden></i></button>
+  </nav>
+
+  <section id="t-msgs">
+    <form class="card write" id="ask">
+      <label for="askText">✏️ 선생님께 쪽지</label>
+      <p class="re" id="reTip" hidden></p>
+      <textarea id="askText" maxlength="200" rows="3" placeholder="궁금한 것이나 하고 싶은 말을 써요"></textarea>
+      <button class="go">보내기</button>
+      <p class="say" id="askSay" aria-live="polite"></p>
+    </form>
+    <div id="msgList" class="list"></div>
+  </section>
+
+  <section id="t-files" hidden>
+    <div id="fileList" class="list"></div>
+  </section>
+</main>
+<p class="say" id="say" aria-live="polite"></p>
+<script type="module" src="me.js"></script>
+</body>
+</html>
