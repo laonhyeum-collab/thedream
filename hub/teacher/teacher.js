@@ -242,7 +242,10 @@ $('#makeForm').onsubmit = (e) => {
   e.preventDefault();
   const code = $('#accClass').value; if (!code) return;
   act($('#makeForm .btn.main'), async () => {
-    const r = await call({ action: 'createAccounts', classCode: code, from: +$('#makeFrom').value || 1, count: +$('#makeCount').value || 0 });
+    const prefix = $('#makePrefix').value.trim().toLowerCase();
+    if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영문 소문자·숫자로 8자까지 써 주세요');
+    try { localStorage.setItem('bb.teacher.prefix', prefix); } catch { /* 괜찮아요 */ }
+    const r = await call({ action: 'createAccounts', classCode: code, prefix, from: +$('#makeFrom').value || 1, count: +$('#makeCount').value || 0 });
     await loadAccounts(); refresh();
     say($('#accSay'), `${r.made.length}개 만들었어요${r.skipped.length ? ` · 이미 있던 ${r.skipped.join(', ')}은 건너뛰었어요` : ''}`, 'good');
   }, $('#accSay'));
@@ -318,6 +321,9 @@ $('#inAllOk').onclick = (e) => act(e.target, async () => {
   if (!confirm(`기다리는 작품 ${wait.length}개를 모두 통과시킬까요?`)) return;
   for (const s of wait) await mark(s, 'ok');
 }, $('#inSay'));
+
+// 지난번 앞글자를 기억해요
+try { $('#makePrefix').value = localStorage.getItem('bb.teacher.prefix') || ''; } catch { /* 없음 */ }
 
 // ---------- 시작 ----------
 if (key() && Account.configured()) refresh().then(open).catch(() => { setKey(''); gate(); });

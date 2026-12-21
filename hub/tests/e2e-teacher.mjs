@@ -38,7 +38,7 @@ if (SHOT) await page.screenshot({ path: SHOT + '/teacher-qr.png' });
 await page.click('#linkClose');
 
 await page.locator('#specials .cls').nth(2).locator('[data-a=acc]').click();
-await page.fill('#makeCount', '3'); await page.click('#makeForm .btn.main');
+await page.fill('#makePrefix', 'mg'); await page.fill('#makeCount', '3'); await page.click('#makeForm .btn.main');
 await page.waitForSelector('#accTable tbody tr:nth-child(3)');
 ok((await page.textContent('#accSay')).includes('3개 만들었어요'), '계정 3개를 만들어요');
 const pin = (await page.textContent('#accTable tbody tr:first-child .pin')).trim();
@@ -50,10 +50,10 @@ await kid.context().route(/^https:\/\/script\.google\.com\//, (r) => r.fulfill({
 await kid.goto(BASE + 'hub/tests/kid.html?hub=' + encodeURIComponent(HUB) + '&' + url.split('?')[1].split('&')[0]);
 await kid.waitForSelector('#bbId');
 ok((await kid.textContent('.bb-acc .crumb')).includes('5~6학년'), '반 QR 로 열면 학교·반 고르기를 건너뛰어요');
-await kid.fill('#bbId', '01'); await kid.fill('#bbPin', '0000'); await kid.click('#bbGo');
+await kid.fill('#bbId', 'mg01'); await kid.fill('#bbPin', '0000'); await kid.click('#bbGo');
 await kid.waitForSelector('#bbSay.bad'); ok(true, '틀린 비밀번호는 막아요');
 await kid.fill('#bbPin', pin); await kid.click('#bbGo');
-await kid.waitForSelector('#me'); ok((await kid.textContent('#me')).includes('01'), '아이 01 이 들어가요');
+await kid.waitForSelector('#me'); ok((await kid.textContent('#me')).includes('mg01'), '아이 mg01 이 들어가요 (앞글자+번호)');
 if (SHOT) await kid.screenshot({ path: SHOT + '/kid-login.png' });
 
 // 아이가 글을 내면 제출함에 보여요
