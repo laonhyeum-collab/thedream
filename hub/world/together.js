@@ -1,6 +1,6 @@
 // 🧑‍🏫 함께 하기(교실 TV) — 반 테마 맵에 지금 들어온 아이들이 모여요. 선생님 열쇠가 있어야 열려요
 import { hubPost } from '../account.js';
-import '../../friends/friends.js';
+import '../look.js';
 import { createWorld } from './scene3d.js';
 import { today, paint, SEASON_NAME } from './world.js';
 
@@ -40,7 +40,8 @@ function place(list) {
   for (const k of list) {
     seen.add(k.id);
     let el = kids.get(k.id);
-    if (!el) { el = document.createElement('div'); el.className = 'kid'; el.innerHTML = `<ttok-friend size="64" key="${esc(k.id)}"></ttok-friend><br><b>${esc(k.id)}</b>`; $('#kids').append(el); kids.set(k.id, el); }
+    if (!el) { el = document.createElement('div'); el.className = 'kid'; el.innerHTML = `<kid-look size="58"></kid-look><br><b>${esc(k.id)}</b>`; $('#kids').append(el); kids.set(k.id, el); }
+    el.querySelector('kid-look').setAttribute('code', k.look || '00000000');
     const [bx, bz] = SPOTS[k.place] || SPOTS.home, h = hash(k.id), a = (h % 360) * Math.PI / 180, r = 1.2 + (h % 7) * 0.45;
     el.dataset.x = bx + Math.cos(a) * r; el.dataset.z = bz + Math.sin(a) * r * 0.7;
   }

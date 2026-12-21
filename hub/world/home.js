@@ -1,6 +1,6 @@
 // 🏠 아이 홈 — 이번 주 나라(특강은 계절) 맵 위에 세 갈래 문
 import { Account } from '../account.js';
-import '../../friends/friends.js';
+import { ensureLook } from '../look.js';
 import { createWorld } from './scene3d.js';
 import { today, myClass, paint, sayHello, SEASON_NAME } from './world.js';
 
@@ -14,7 +14,7 @@ paint(T.theme);
 $('#loading').remove();
 createWorld($('#map'), T.theme, { port: T.kind === 'regular' });
 $('#who').textContent = me.loginId;
-$('#buddy').setAttribute('key', me.loginId);
+$('#buddy').setAttribute('code', await ensureLook(me));
 $('#flag').innerHTML = T.theme.flag || '';
 $('#place').innerHTML = T.kind === 'regular' ? `${T.week}주차 · ${T.theme.name}` : `${SEASON_NAME[T.season] || ''} 특강`;
 $('#hello').innerHTML = `${T.theme.hello}<small>${T.kind === 'regular' ? T.theme.fact : (cls && cls.term) || T.theme.fact}</small>`;

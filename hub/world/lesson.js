@@ -1,9 +1,10 @@
 // 🗺️ 오늘 수업 — 나라(특강은 계절) 맵 위 장소를 차례로: 활동지 → 수업 앱 → 항구(배 출발)
 // 문제·앱·나라는 주차 내용 파일(hub/course/world/wNN.js)에서 와요. 이 코드는 그대로예요.
 import { Account } from '../account.js';
+import '../../friends/friends.js';
 import { HUB_APPS, appById, classLink } from '../apps.js';
 import { createWorld } from './scene3d.js';
-import { today, myClass, paint, sayHello, loadTrip, saveTrip, SEASON_NAME } from './world.js';
+import { today, myClass, paint, sayHello, loadTrip, saveTrip, SEASON_NAME, nextHtml, guide } from './world.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +22,7 @@ $('#loading').remove();
 const SPOTS = [
   { id: 'sheet', x: -5, z: 6, label: '📝 활동지' },
   { id: 'app', x: 5.5, z: 5.5, label: '💻 수업 앱' },
-  { id: 'puzzle', x: 11, z: 9, label: '🧩 퍼즐 섬', color: 0xF29E7C },
+  { id: 'puzzle', x: 8.5, z: 9.5, label: '🧩 퍼즐 섬', color: 0xF29E7C },
   ...(regular ? [{ id: 'port', x: 0, z: 11.5, label: '⛵ 항구', color: 0xD9604C }] : []),
 ];
 const W = createWorld($('#map'), T.theme, { port: regular, spots: SPOTS, dist: 42, still: true });
@@ -42,12 +43,23 @@ function label() {
   const n = C.sheet.length, got = (trip[wk].answers || []).filter((x) => x != null).length;
   const set = (id, html, cls = '') => { const p = pins.get(id); if (p) { p.b.innerHTML = html; p.b.className = 'pin ' + cls; } };
   set('sheet', `📝 활동지 ${trip[wk].done ? '✔' : `<span class="n">${got}/${n}</span>`}`, trip[wk].done ? 'done' : '');
-  set('app', `💻 ${esc((curApp() || { name: '수업 앱' }).name)}`);
+  set('app', `💻 <span class="lg">${esc((curApp() || { name: '수업 앱' }).name)}</span><span class="sh">수업 앱</span>`);
   set('puzzle', '🧩 퍼즐 섬 <small>곧 열려요</small>', 'lock');
+  say(tip());
   if (regular) set('port', trip[wk].sailed ? '⛵ 출발했어요 ✔' : cls && cls.port ? '⛵ 항구 — 출발!' : '⛵ 항구 🔒', trip[wk].sailed ? 'done' : cls && cls.port ? '' : 'lock');
 }
+const say = guide();
 W.onFrame(() => { for (const { b, s } of pins.values()) { const p = W.spot(s.id); if (!p) continue; b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; b.style.visibility = p.back ? 'hidden' : 'visible'; } });
 label();
+
+// 안내 친구(동물)가 지금 할 일을 알려 줘요
+function tip() {
+  if (!trip[wk].done) return '📝 활동지부터 풀어 봐요!';
+  if (!regular) return '💻 수업 앱에서 만들어 봐요!';
+  if (trip[wk].sailed) return '여권 도장을 받았어요! ' + nextHtml(T.week, true);
+  if (cls && cls.port) return '⛵ 항구가 열렸어요! 배를 타러 가요';
+  return '💻 수업 앱에서 만들어 봐요! 다 하면 선생님이 항구를 열어 줘요';
+}
 
 // 항구가 열렸는지 30초마다 봐요(선생님 「수업 마침」)
 setInterval(async () => { try { const c = await myClass(); if (c) { cls = c; label(); } } catch { /* 다음에 */ } }, 30000);
@@ -87,7 +99,7 @@ const ACT = {
         const next = open();
         if (next >= 0) { i = next; return show(); }
         trip[wk].done = true; save(); label();
-        el.firstChild.innerHTML = `<ttok-friend size="110" key="${esc(me.loginId)}" mood="cheer"></ttok-friend><h2>활동지 끝! 🎉</h2><p class="soft">이제 💻 수업 앱으로 가요</p><button class="go" id="toApp">수업 앱 열기</button>`;
+        el.firstChild.innerHTML = `<ttok-friend size="110" key="world-guide" mood="cheer"></ttok-friend><h2>활동지 끝! 🎉</h2><p class="soft">이제 💻 수업 앱으로 가요</p><button class="go" id="toApp">수업 앱 열기</button>`;
         $('#toApp', el).onclick = () => { el.remove(); ACT.app(); };
       }; });
     };
@@ -106,13 +118,13 @@ const ACT = {
     await W.sail();
     trip[wk].sailed = true;
     if (!trip.stamps.includes(T.theme.id)) trip.stamps.push(T.theme.id);
-    save();
+    save(); label();
     stampSheet(false);
   },
 };
 function stampSheet(again) {
   const el = sheet(`<h2>${again ? '여권 도장' : '⛵ 출발!'}</h2><div class="stamp"><div>${T.theme.flag || ''}${esc(T.theme.name)}<br><small>${T.week}주차</small></div></div>
-    <p class="soft">${esc(C.next ? `다음 주는 ${C.next}(으)로 가요!` : '다음 나라는 선생님이 알려 줘요!')}</p><p class="soft">모은 도장 ${trip.stamps.length}개</p>
+    <div class="next">${nextHtml(T.week)}</div><p class="soft">모은 도장 ${trip.stamps.length}개</p>
     <button class="go" id="ok">좋아요</button>`);
   $('#ok', el).onclick = () => { el.remove(); for (const p of pins.values()) p.b.style.display = ''; label(); };
 }

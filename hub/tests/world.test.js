@@ -24,3 +24,13 @@ test('주차 파일: 나라 테마가 있고 문제 답이 맞는 자리', async
     assert.ok(c.tv.every((s) => ['arrive', 'lesson', 'port', 'end'].includes(s.kind)));
   }
 });
+test('30주 뱃길: 한국에서 출발해 한국으로, 주차 번호가 차례대로', async () => {
+  const { ROUTE, nextStop } = await import('../course/world/route.js');
+  assert.equal(ROUTE.length, 30);
+  ROUTE.forEach((r, i) => assert.equal(r.week, i + 1));
+  assert.equal(ROUTE[0].id, 'korea'); assert.equal(ROUTE[29].id, 'korea');
+  assert.equal(nextStop(1).name, '일본');
+  assert.equal(nextStop(30), null);
+  const { WEEKS } = await import('../course/world/index.js');
+  for (const [w, load] of Object.entries(WEEKS)) assert.equal((await load()).default.country, ROUTE[w - 1].id, w + '주차 나라가 뱃길 순서와 달라요');
+});

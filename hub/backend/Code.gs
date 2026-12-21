@@ -46,7 +46,7 @@ var TEACHER_ = {
   fileList: inClass_(fileList_), fileAdd: inClass_(fileAdd_), fileEdit: inClass_(fileEdit_), fileRemove: inClass_(fileRemove_), fileGetT: inClass_(fileGetT_),
 };
 var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
-  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_ };
+  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_ };
 
 function route_(p) {
   var a = String(p.action || '');
@@ -252,7 +252,7 @@ function removeAccount_(p) {
   return withLock_(function () {
     var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
     if (keep.length === list.length) throw new Error('없는 아이디예요');
-    set_('acc', keep);
+    set_('acc', keep); del_('look_' + id);
     return { loginId: id };
   });
 }
@@ -484,6 +484,17 @@ function myFile_(p, me) {
   return fileBytes_(f);
 }
 
+// ---------- 🧒 내 캐릭터 ----------
+// 아이가 직접 꾸민 사람 캐릭터: 고른 번호 8자리(피부·머리·머리색·눈·입·옷·옷색·소품). 사진·이름은 없어요
+function myLook_(p, me) {
+  if (p.look != null && p.look !== '') {
+    var look = String(p.look);
+    if (!/^[0-9]{8}$/.test(look)) throw new Error('캐릭터를 저장하지 못했어요');
+    set_('look_' + me.id, look);
+  }
+  return { look: get_('look_' + me.id, '') };
+}
+
 // ---------- 👋 지금 접속한 아이(함께 하기) ----------
 // 아이 화면이 1분마다 「여기 있어요」를 보내요. 선생님 함께 하기 화면은 2분 안에 온 아이만 보여 줘요
 var PLACES = ['home', 'lesson', 'plaza', 'me'];
@@ -493,7 +504,7 @@ function hello_(p, me) {
 }
 function hereList_() {
   var h = get_('here', {}), now = new Date().getTime(), out = [];
-  Object.keys(h).forEach(function (id) { if (now - new Date(h[id].at).getTime() < 120000) out.push({ id: id, place: h[id].place, at: h[id].at }); });
+  Object.keys(h).forEach(function (id) { if (now - new Date(h[id].at).getTime() < 120000) out.push({ id: id, place: h[id].place, at: h[id].at, look: get_('look_' + id, '') }); });
   out.sort(function (a, b) { return String(a.id).localeCompare(String(b.id), 'ko', { numeric: true }); });
   return { here: out, total: accList_().length };
 }

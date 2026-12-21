@@ -33,7 +33,14 @@ const Q = (c) => `?hub=${encodeURIComponent(HUB)}&class=${c}`;
 // 아이 홈(정규: 한국)
 const k = await open(BASE + 'hub/world/' + Q(REG));
 await login(k, 'mg01');
-await k.waitForSelector('#doors:not([hidden])'); await k.waitForTimeout(1500);
+// 처음 들어오면 내 캐릭터 만들기
+await k.waitForSelector('.lk', { timeout: 60000 }); await k.waitForTimeout(500);
+await k.screenshot({ path: SHOT + '/w0-maker.png' });
+await k.click('.op[data-i="1"][data-v="2"]'); await k.click('.op[data-i="6"][data-v="3"]'); await k.click('#lkOk');
+await k.waitForSelector('#doors:not([hidden])');
+const look = hub.props.get('k:' + REG + ':look_mg01');
+ok(look && JSON.parse(look)[1] === '2' && JSON.parse(look)[6] === '3', '내 캐릭터를 만들어 계정에 저장해요');
+ok(await k.getAttribute('#buddy', 'code') === JSON.parse(look), '홈에 내 캐릭터가 보여요'); await k.waitForTimeout(1500);
 ok((await k.textContent('#place')).includes('1주차 · 한국'), '아이 홈: 1주차 한국');
 await k.screenshot({ path: SHOT + '/w1-home.png' });
 // 수업 맵
@@ -63,7 +70,7 @@ await k.reload(); await k.waitForSelector('.pin'); await k.waitForTimeout(800);
 await k.click('.pin >> text=항구');
 await k.waitForTimeout(2500); await k.screenshot({ path: SHOT + '/w5-sailing.png' });
 await k.waitForSelector('.stamp', { timeout: 10000 });
-ok(true, '배가 떠나고 여권 도장');
+ok((await k.textContent('.sheet .next')).includes('일본'), '배가 떠나고 여권 도장 + 다음 나라 일본');
 await k.screenshot({ path: SHOT + '/w6-stamp.png' });
 await k.context().close(); await t.context().close();
 
@@ -78,7 +85,7 @@ await pz.context().close();
 const tg = await open(BASE + 'hub/world/together.html' + Q(REG));
 await tg.waitForSelector('.gate input'); await tg.fill('.gate input', 't1'); await tg.click('#go');
 await tg.waitForSelector('.kid'); await tg.waitForTimeout(1500);
-ok((await tg.$$('.kid')).length === 2, '함께 하기: 들어온 아이 2명이 맵에 보여요');
+ok((await tg.$$('.kid kid-look')).length === 2, '함께 하기: 들어온 아이 2명이 내 캐릭터로 맵에 보여요');
 await tg.screenshot({ path: SHOT + '/w8-together.png' });
 await tg.context().close();
 
@@ -86,9 +93,20 @@ await tg.context().close();
 const tv = await open(BASE + 'hub/world/tv.html' + Q(REG), { width: 1600, height: 900 });
 await tv.waitForSelector('.title'); await tv.waitForTimeout(1500); await tv.screenshot({ path: SHOT + '/w9-tv1.png' });
 await tv.keyboard.press('ArrowRight'); await tv.waitForSelector('.paper'); await tv.waitForTimeout(500); await tv.screenshot({ path: SHOT + '/w9-tv2.png' });
+ok((await tv.textContent('.paper .bubble')).length > 0, '교안: 안내 친구가 말풍선으로 설명해요');
 await tv.keyboard.press('ArrowRight'); await tv.waitForTimeout(3500); await tv.screenshot({ path: SHOT + '/w9-tv3.png' });
+ok((await tv.textContent('.title .next')).includes('일본'), '교안 항구: 다음 나라 일본');
 ok(true, '교안 3장면');
 await tv.context().close();
+
+// 마이페이지: 내 캐릭터 + 바꾸기
+const me = await open(BASE + 'hub/me/' + Q(REG));
+await login(me, 'mg01'); await me.waitForSelector('#buddy[code]');
+ok((await me.getAttribute('#buddy', 'code')) === JSON.parse(hub.props.get('k:' + REG + ':look_mg01')), '마이페이지에 내 캐릭터');
+await me.click('#lookEdit'); await me.waitForSelector('.lk'); await me.click('.op[data-i="7"][data-v="1"]'); await me.click('#lkOk');
+await me.waitForFunction(() => document.querySelector('#buddy').getAttribute('code')[7] === '1');
+ok(JSON.parse(hub.props.get('k:' + REG + ':look_mg01'))[7] === '1', '마이페이지에서 캐릭터를 바꿔요');
+await me.context().close();
 
 // 특강(겨울)
 const sp = await open(BASE + 'hub/world/plaza.html' + Q(SP));

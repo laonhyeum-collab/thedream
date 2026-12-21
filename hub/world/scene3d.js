@@ -132,36 +132,123 @@ export function createWorld(box, theme, opts = {}) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   box.append(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(P.sky);
-  scene.fog = new THREE.Fog(P.sky, 38, 75);
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  const sea = theme.sea || (theme.snow ? ['#BFE0E6', '#7FB1C4'] : ['#9ED9D6', '#5AA3BA']);
+  const horizon = new THREE.Color(P.sky2 || P.sky).lerp(new THREE.Color(P.sky), 0.6);
+  scene.background = horizon.clone();
+  scene.fog = new THREE.Fog(horizon, 62, 150);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
 
-  scene.add(new THREE.HemisphereLight(0xFFF6E8, 0x8FA88A, 1.6));
-  const sun = new THREE.DirectionalLight(0xFFF1DA, 2.1);
-  sun.position.set(-12, 22, 14); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, far: 70 });
+  // 빛: 하늘빛 + 비스듬한 햇빛(그림자가 길게 져서 입체감이 나요)
+  scene.add(new THREE.HemisphereLight(0xFFF6E8, theme.snow ? 0xA9B8C0 : 0x7E9A86, 1.25));
+  const sun = new THREE.DirectionalLight(0xFFEBD0, 2.6);
+  sun.position.set(-17, 20, 9); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, far: 80 });
   scene.add(sun);
 
-  // 바다 + 동그란 섬 + 길
-  scene.add(M(new THREE.CircleGeometry(90, 48), mat(theme.snow ? 0x9CC9D6 : 0x8CCBD8), { y: -0.35, rx: -Math.PI / 2, recv: true, cast: false }));
-  scene.add(M(new THREE.CylinderGeometry(17, 17.8, 0.9, 48), mat(P.path), { y: -0.45, recv: true, cast: false }));
-  scene.add(M(new THREE.CylinderGeometry(16.4, 16.6, 0.3, 48), mat(P.ground), { y: 0.0, recv: true, cast: false }));
-  const road = M(new THREE.PlaneGeometry(2.6, 26), mat(P.path), { y: 0.16, rx: -Math.PI / 2, recv: true, cast: false }); scene.add(road);
+  // 하늘: 위는 진하게, 땅 가까이는 밝게(둥근 하늘 공)
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(P.sky).multiplyScalar(0.86) }, bot: { value: horizon } },
+    vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ gl_FragColor = vec4(mix(bot, top, smoothstep(-0.05, 0.6, h)), 1.0); }',
+  })));
+
+  // ---- 섬 땅: 가장자리는 들쭉날쭉, 뒤쪽은 언덕, 가운데(마을·길)는 평평 ----
+  const GY = 0.15;
+  const nz = (x, z) => 0.5 * Math.sin(x * 0.33 + 1.3) * Math.cos(z * 0.29 - 0.7) + 0.3 * Math.sin(x * 0.71 - z * 0.53 + 2) + 0.2 * Math.cos(x * 1.3 + z * 1.1);
+  const edgeR = (a) => 16.4 + 0.55 * Math.sin(3 * a + 0.5) + 0.35 * Math.sin(7 * a + 1.7) + 0.18 * Math.sin(13 * a);
+  const sm = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const roadK = (x, z) => (1 - sm(1.1, 1.8, Math.abs(x))) * (1 - sm(12.5, 14, z)) * sm(-9, -7.5, z);
+  function hAt(x, z) {
+    const r = Math.hypot(x, z), front = sm(3, 7, z) * (1 - sm(4, 7, Math.abs(x)));
+    const rim = sm(10, 15.2, r) * (1.25 + 0.7 * nz(x * 1.3, z * 1.3)) * (1 - front);
+    return Math.max(0, rim + 0.12 * (nz(x, z) + 0.5)) * (1 - roadK(x, z));
+  }
+  const C = (h) => new THREE.Color(h);
+  const grass = C(P.ground), grassD = C(P.ground).multiplyScalar(theme.snow ? 0.93 : 0.8), grassL = C(P.ground).lerp(C('#FFF3C4'), theme.snow ? 0.2 : 0.22);
+  const pathC = C(P.path), rock = theme.snow ? C('#B9C2C8') : C(P.path).multiplyScalar(0.72), sand = theme.snow ? C('#EEF1F1') : C(P.path).lerp(C('#FFFFFF'), 0.25);
+  // 둥근 띠를 여러 겹 이어 붙이는 모양 만들기: row(k, a) → { x, y, z, c }
+  function rings(rows, segs, row, matOpts = {}) {
+    const pos = [], col = [], idx = [];
+    for (let k = 0; k < rows; k++) for (let j = 0; j <= segs; j++) { const v = row(k, (j / segs) * Math.PI * 2); pos.push(v.x, v.y, v.z); col.push(v.c.r, v.c.g, v.c.b); }
+    for (let k = 0; k < rows - 1; k++) for (let j = 0; j < segs; j++) { const a = k * (segs + 1) + j, b = a + segs + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, ...matOpts }));
+  }
+  const TOP = 34;
+  const land = rings(TOP + 5, 128, (k, a) => {
+    const R = edgeR(a), ca = Math.cos(a), sa = Math.sin(a);
+    if (k <= TOP) {
+      const r = R * (k / TOP), x = sa * r, z = ca * r, h = hAt(x, z), n = nz(x * 2.1, z * 2.1);
+      const c = grass.clone().lerp(n > 0 ? grassL : grassD, Math.min(1, Math.abs(n) * 0.9)).lerp(grassD, sm(0.6, 2, h) * 0.35).lerp(pathC, roadK(x, z));
+      return { x, y: GY + h, z, c };
+    }
+    const lip = hAt(sa * R, ca * R), q = [[0.25, GY + lip - 0.25, rock], [0.55, -0.15, rock], [1.5, -0.3, sand], [3.2, -0.95, sand]][k - TOP - 1];
+    const wob = 0.15 * Math.sin(a * 23 + k);
+    return { x: sa * (R + q[0] + wob), y: q[1], z: ca * (R + q[0] + wob), c: q[2] };
+  });
+  land.receiveShadow = true; land.castShadow = false; scene.add(land);
+
+  // 바다: 출렁이는 물결(각진 면이 햇빛을 받아 반짝여요), 섬 가까이는 옅은 물빛
+  const wg = new THREE.PlaneGeometry(170, 170, 72, 72); wg.rotateX(-Math.PI / 2);
+  const wp = wg.attributes.position, wc = [], shallow = C(sea[0]), deep = C(sea[1]);
+  for (let i = 0; i < wp.count; i++) { const r = Math.hypot(wp.getX(i), wp.getZ(i)); const c = shallow.clone().lerp(deep, sm(18, 46, r)); wc.push(c.r, c.g, c.b); }
+  wg.setAttribute('color', new THREE.Float32BufferAttribute(wc, 3));
+  const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.32, metalness: 0.05, transparent: true, opacity: 0.93 }));
+  water.position.y = -0.38; water.receiveShadow = true; scene.add(water);
+  const wx = Float32Array.from({ length: wp.count }, (_, i) => wp.getX(i)), wz = Float32Array.from({ length: wp.count }, (_, i) => wp.getZ(i));
+  // 물거품: 섬 둘레 하얀 띠
+  const foam = rings(2, 128, (k, a) => { const R = edgeR(a) + 1.05 + k * 0.7; return { x: Math.sin(a) * R, y: -0.27, z: Math.cos(a) * R, c: C('#FFFFFF') }; }, { transparent: true, opacity: 0.45, depthWrite: false });
+  foam.receiveShadow = false; scene.add(foam);
+
+  // 구름: 섬 둘레를 천천히 흘러가요
+  const clouds = G(); scene.add(clouds);
+  const rnd = ((seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; })(97);
+  for (let i = 0; i < 7; i++) {
+    const c = G(), a = Math.PI + (i / 6 - 0.5) * 2.6 + (rnd() - 0.5) * 0.3, r = 30 + rnd() * 10;   // 카메라 맞은편(먼 쪽)에만
+    for (let j = 0; j < 4; j++) c.add(M(new THREE.IcosahedronGeometry(1.4 + rnd() * 1.3, 1), mat(0xFFFFFF, { flat: true, roughness: 1 }), { x: j * 1.7 - 2.5, y: rnd() * 0.6, z: rnd() * 1.2, cast: false }));
+    c.position.set(Math.sin(a) * r, 5 + rnd() * 4, Math.cos(a) * r); c.scale.set(1.3, 0.75, 1); clouds.add(c);
+  }
 
   const world = G(); scene.add(world);
-  for (const it of theme.build || []) {
+  const items = theme.build || [];
+  for (const it of items) {
     const make = B[it.kind]; if (!make) continue;
-    const o = make(it); o.position.set(it.x || 0, 0.15, it.z || 0); o.rotation.y = it.ry || 0;
+    const o = make(it); o.position.set(it.x || 0, GY + hAt(it.x || 0, it.z || 0) - 0.04, it.z || 0); o.rotation.y = it.ry || 0;
     if (it.s) o.scale.setScalar(it.s);
     world.add(o);
   }
+  // 풀숲·꽃·바위: 건물·길·장소 자리는 비워요
+  const busy = [...items.map((it) => [it.x || 0, it.z || 0, it.kind === 'mountain' ? 4.2 : 2.8]), ...(opts.spots || []).map((sp) => [sp.x, sp.z, 1.8]), ...(opts.port ? [[0, 13, 3]] : [])];
+  const free = (x, z) => Math.abs(x) > 1.9 && busy.every(([bx, bz, r]) => Math.hypot(x - bx, z - bz) > r);
+  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.6, 5), mat(theme.snow ? 0xFFFFFF : C(P.ground).multiplyScalar(0.62), { flat: true }), 70);
+  const bloom = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16, 0), mat(0xFFFFFF, { flat: true }), 50);
+  const dm = new THREE.Object3D(); let nt = 0, nb = 0;
+  const flowerC = theme.flowers || (theme.snow ? ['#D9604C'] : ['#F6E27A', '#F29BB0', '#FFFFFF', '#F08A5C']);
+  for (let tries = 0; tries < 900 && (nt < 70 || nb < 50); tries++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 14.8, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (!free(x, z)) continue;
+    const y = GY + hAt(x, z);
+    if (nt < 70) { for (let q = 0; q < 3 && nt < 70; q++) { dm.position.set(x + (rnd() - 0.5) * 0.6, y + 0.2, z + (rnd() - 0.5) * 0.6); dm.rotation.set((rnd() - 0.5) * 0.4, 0, (rnd() - 0.5) * 0.4); dm.scale.setScalar(0.7 + rnd() * 0.6); dm.updateMatrix(); tuft.setMatrixAt(nt++, dm.matrix); } }
+    else if (nb < 50 && !theme.snow) { dm.position.set(x, y + 0.12, z); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1); dm.updateMatrix(); bloom.setMatrixAt(nb, dm.matrix); bloom.setColorAt(nb++, C(flowerC[nb % flowerC.length])); }
+    else nb = 50;
+  }
+  tuft.count = nt; bloom.count = nb; tuft.castShadow = true; scene.add(tuft); if (nb) scene.add(bloom);
+  for (let i = 0; i < 16; i++) {   // 바닷가 바위
+    const a = (i / 16) * Math.PI * 2 + rnd() * 0.3; if (opts.port && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;
+    const R = edgeR(a) + 0.6 + rnd() * 1.2, s = 0.45 + rnd() * 0.7;
+    scene.add(M(new THREE.DodecahedronGeometry(s, 0), mat(rock, { flat: true }), { x: Math.sin(a) * R, y: -0.3 + s * 0.3, z: Math.cos(a) * R, rx: rnd() * 3, ry: rnd() * 3, recv: true }));
+  }
   let ship = null;
-  if (opts.port) { const p = B.port({}); p.position.set(0, 0.15, 13); world.add(p); ship = p.userData.ship; }
+  if (opts.port) { const p = B.port({}); p.position.set(0, GY + hAt(0, 13), 13); world.add(p); ship = p.userData.ship; }
 
   // 장소 표지(둥근 기둥 + 위아래로 살짝 흔들리는 별)
   const spots = new Map();
   for (const s of opts.spots || []) {
-    const g = G(); g.position.set(s.x, 0.15, s.z);
+    const g = G(); g.position.set(s.x, GY + hAt(s.x, s.z), s.z);
     g.add(M(new THREE.CylinderGeometry(0.9, 0.9, 0.12, 24), mat(0xFFFFFF, { transparent: true, opacity: 0.75 }), { y: 0.05, cast: false, recv: true }));
     const star = M(new THREE.OctahedronGeometry(0.38), mat(s.color || 0xFFD34E, { emissive: s.color || 0xFFC34D, emissiveIntensity: 0.35 }), { y: 1.6 });
     g.add(star); g.userData.star = star; world.add(g); spots.set(s.id, g);
@@ -177,14 +264,15 @@ export function createWorld(box, theme, opts = {}) {
   }
 
   // 카메라: 천천히 둘러보고, 손가락·마우스로 돌릴 수 있어요
-  let az = opts.az ?? 0.3, el = opts.el ?? 0.7, dist = opts.dist ?? 44, drag = null, auto = !opts.still;
+  let az = opts.az ?? 0.3, el = opts.el ?? 0.64, dist = opts.dist ?? 44, drag = null, auto = !opts.still;
   const look = new THREE.Vector3(0, 1.5, opts.lookZ ?? 2.5);
-  function place() { camera.position.set(look.x + Math.sin(az) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(az) * Math.cos(el) * dist); camera.lookAt(look); }
+  let far = 1;   // 세로 화면(폰)은 조금 더 멀리서 봐요
+  function place() { const d = dist * far; camera.position.set(look.x + Math.sin(az) * Math.cos(el) * d, look.y + Math.sin(el) * d, look.z + Math.cos(az) * Math.cos(el) * d); camera.lookAt(look); }
   renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, az }; auto = false; });
   addEventListener('pointerup', () => { drag = null; });
   addEventListener('pointermove', (e) => { if (drag) az = drag.az - (e.clientX - drag.x) * 0.006; });
 
-  function size() { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 52 : 38; camera.updateProjectionMatrix(); }
+  function size() { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 54 : 40; far = w < h ? Math.min(1.9, 1 + (h / w - 1) * 0.65) : 1; if (w < h && !drag && opts.az == null) az = 0; el = w < h ? Math.max(opts.el ?? 0.64, 1.0) : (opts.el ?? 0.64); /* 폰은 섬을 정면에서 */ camera.updateProjectionMatrix(); }
   new ResizeObserver(size).observe(box); size();
 
   const hooks = []; let t0 = performance.now(), sailing = null, stopped = false;
@@ -195,6 +283,10 @@ export function createWorld(box, theme, opts = {}) {
     spots.forEach((g, i) => { g.userData.star.position.y = 1.6 + Math.sin(t * 2 + g.position.x) * 0.18; g.userData.star.rotation.y = t; });
     if (ship && !sailing) { ship.rotation.z = Math.sin(t * 1.3) * 0.03; ship.position.y = Math.sin(t * 1.1) * 0.08; }
     if (sailing) sailing(t);
+    for (let i = 0; i < wp.count; i++) wp.setY(i, Math.sin(wx[i] * 0.42 + t * 1.3) * 0.13 + Math.sin(wz[i] * 0.37 - t * 0.9 + wx[i] * 0.2) * 0.1);
+    wp.needsUpdate = true;
+    foam.material.opacity = 0.35 + Math.sin(t * 1.6) * 0.15;
+    clouds.rotation.y = az + Math.sin(t * 0.05) * 0.15;
     if (snow) { const a = snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - 0.03; if (y < 0) y = 25; a.setY(i, y); } a.needsUpdate = true; }
     place(); renderer.render(scene, camera);
     hooks.forEach((f) => f(t));
@@ -206,7 +298,7 @@ export function createWorld(box, theme, opts = {}) {
   return {
     // 맵 위 한 점 → 화면 위치(겹쳐 놓을 단추·캐릭터 자리)
     screen(x, y, z) { v.set(x, y, z).project(camera); const r = renderer.domElement.getBoundingClientRect(); return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height, back: v.z > 1 }; },
-    spot(id) { const g = spots.get(id); return g ? this.screen(g.position.x, 2.6, g.position.z) : null; },
+    spot(id) { const g = spots.get(id); return g ? this.screen(g.position.x, g.position.y + 2.45, g.position.z) : null; },
     onFrame(f) { hooks.push(f); },
     // 배 출발: 배가 앞으로 나가고 카메라가 따라가요
     sail() {

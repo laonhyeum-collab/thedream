@@ -1,5 +1,6 @@
 // 🙂 마이페이지 — 로그인한 아이가 쪽지를 읽고 선생님께 쓰고, 자료를 받아요
 import { Account } from '../account.js';
+import { ensureLook, openMaker } from '../look.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +13,9 @@ let D = { seen: '', msgs: [], files: [] }, reId = '';
 async function start() {
   const me = await Account.require({ app: '마이페이지', guest: false });
   $('#where').textContent = [`🙂 ${me.loginId}`, me.school, me.className].filter(Boolean).join(' · ');
-  $('#buddy').setAttribute('key', me.loginId);
+  let look = await ensureLook(me);
+  $('#buddy').setAttribute('code', look);
+  $('#lookEdit').onclick = async () => { look = await openMaker(me, look) || look; $('#buddy').setAttribute('code', look); };
   $('#out').hidden = false;
   await load();
 }

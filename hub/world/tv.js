@@ -3,7 +3,7 @@
 import { Account } from '../account.js';
 import '../../friends/friends.js';
 import { createWorld } from './scene3d.js';
-import { today, paint, SEASON_NAME } from './world.js';
+import { today, paint, SEASON_NAME, nextHtml } from './world.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,10 +25,10 @@ const SCENES = C.tv.map((s) => () => {
     st.innerHTML = `<div class="title"><span class="flag">${th.flag || ''}</span><h1>${esc(head)}</h1><p>${esc(th.hello)} · ${esc(th.fact)}</p><span class="goal">🎯 ${esc(C.goal)}</span></div>`;
   } else if (s.kind === 'lesson') {
     if (W) { W.stop(); W = null; $('#bg').replaceChildren(); }
-    st.innerHTML = `<div class="paper ${esc(th.pattern)}"><h2><span class="flag">${th.flag || ''}</span>${esc(s.title)}</h2><ol>${s.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ol><ttok-friend class="buddy" size="200" key="tv-${esc(th.id)}" mood="cheer"></ttok-friend></div>`;
+    st.innerHTML = `<div class="paper ${esc(th.pattern)}"><h2><span class="flag">${th.flag || ''}</span>${esc(s.title)}</h2><ol>${s.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ol><div class="buddy">${s.say ? `<p class="bubble">${esc(s.say)}</p>` : ''}<ttok-friend size="200" key="world-guide" mood="cheer"></ttok-friend></div></div>`;
   } else if (s.kind === 'port') {
     const w = world(true);
-    st.innerHTML = `<div class="title" style="top:22%"><h1>⛵ 출발!</h1><p>${esc(C.next ? `다음 주는 ${C.next}(으)로!` : '다음 나라는 어디일까요?')}</p></div>`;
+    st.innerHTML = `<div class="title" style="top:22%"><h1>⛵ 출발!</h1><div class="next">${nextHtml(T.week)}</div></div>`;
     setTimeout(() => w.sail(), 600);
   } else {
     world(false);
