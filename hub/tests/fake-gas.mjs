@@ -1,0 +1,22 @@
+// 가짜 Apps Script 로 새 저장소 Code.gs 를 돌려요(단위 시험 · 화면 시험이 같이 써요)
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+export function loadHub(key = 't1') {
+  const props = new Map(), files = new Map(); let fid = 0;
+  const ctx = {
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k), getProperties: () => Object.fromEntries(props) }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+    DriveApp: {
+      getFoldersByName: () => ({ hasNext: () => true, next: () => ({ createFile: (name, text) => { const id = 'file' + String(++fid).padStart(8, '0'); files.set(id, { text, trashed: false }); return { getId: () => id }; } }) }),
+      getFileById: (id) => { if (!files.has(id)) throw new Error('no file'); const f = files.get(id); return { getId: () => id, setTrashed: (t) => { f.trashed = t; }, setContent: (t) => { f.text = t; }, getBlob: () => ({ getDataAsString: () => f.text }) }; },
+    },
+    Utilities: { getUuid: () => 'u-' + Math.random().toString(36).slice(2) },
+    ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../backend/Code.gs', import.meta.url), 'utf8').replace("'CHANGE-ME-TEACHER'", JSON.stringify(key)), ctx);
+  const call = (p) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(p) } }));
+  const T = (p) => call({ teacherKey: key, ...p });
+  return { call, T, props, files };
+}

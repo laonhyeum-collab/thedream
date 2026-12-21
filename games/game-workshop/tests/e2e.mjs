@@ -4,32 +4,21 @@
 // → 선생님 제출함 ✅ 통과 → 아이 화면에 통과 → 게임 가게(폰) → 바로 하기 · 📥 받은 파일로 하기
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { loadHub } from '../../../hub/tests/fake-gas.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const ROOT = process.env.BASE || 'http://localhost:8790/';
 const SHOT = process.env.SHOT || '/tmp';
 const API = 'https://script.google.com/macros/s/TEST/exec';
 
-function fakeBackend() {
-  const props = new Map(), cache = new Map();
-  const ctx = {
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k), getProperties: () => Object.fromEntries(props) }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
-    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
-    DriveApp: { getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({}) },
-    Utilities: { base64Encode: (b) => Buffer.from(b).toString('base64'), formatDate: () => new Date().toISOString().slice(0, 10), getUuid: () => crypto.randomUUID() },
-    ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
-  };
-  vm.createContext(ctx);
-  vm.runInContext(readFileSync(new URL('../../entry-playground/backend/Code.gs', import.meta.url), 'utf8').replace("'CHANGE-ME-CLASS'", "'c1'").replace("'CHANGE-ME-TEACHER'", "'t1'"), ctx);
-  return (body) => ctx.doPost({ postData: { contents: body } });
-}
 const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✔', m); };
-const backend = fakeBackend();
-const call = (p) => JSON.parse(backend(JSON.stringify({ classCode: 'c1', ...p })));
-call({ action: 'createAccounts', teacherKey: 't1', prefix: '', from: 1, count: 3 });
-const pin01 = call({ action: 'accounts', teacherKey: 't1' }).accounts.find((a) => a.loginId === '01').pin;
+// 새 수업 저장소(hub)를 가짜로: 마곡초 › 3~4학년 특강 반 › 계정 3개
+const hub = loadHub('t1');
+const backend = (body) => JSON.stringify(hub.call(JSON.parse(body)));
+const school = hub.T({ action: 'schoolAdd', name: '마곡초' }).schools[0].id;
+const CODE = hub.T({ action: 'classAdd', school, name: '3~4학년', kind: 'special', term: '겨울방학', apps: ['game-workshop'] }).classes[0].code;
+hub.T({ action: 'createAccounts', classCode: CODE, from: 1, count: 3 });
+const pin01 = hub.T({ action: 'accounts', classCode: CODE }).accounts.find((a) => a.loginId === '01').pin;
 
 const b = await chromium.launch();
 const errs = [];
@@ -40,7 +29,7 @@ async function page(ctx, url) {
   await pg.route(API, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: backend(r.request().postData() || '{}') }));
   await pg.goto(url); return pg;
 }
-const Q = `?api=${encodeURIComponent(API)}&class=c1`;
+const Q = `?hub=${encodeURIComponent(API)}&class=${CODE}`;
 const pc = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
 
 // ① 아이: 1차시 같이 만들기 → 블록 넣기 → 출시
@@ -54,11 +43,13 @@ ok(await kid.evaluate(() => S.run && S.t > 0.2), '해 보기가 돌아가요');
 await kid.click('#steps button[data-s="4"]');
 ok(/출시하기/.test(await kid.textContent('#send')), '출시 전에는 내기 대신 안내');
 await kid.fill('#dev', '별빛'); await kid.click('#launch');
-await kid.waitForSelector('#lid');
+await kid.waitForSelector('#lgo'); await kid.click('#lgo');
+await kid.waitForSelector('#bbId');
+ok((await kid.textContent('.bb-acc .crumb')).includes('3~4학년'), '반 링크로 열면 반이 정해져 있어요');
 // 틀린 비밀번호 → 다시
-await kid.fill('#lid', '01'); await kid.fill('#lpin', '0000'); await kid.click('#lgo');
-await kid.waitForSelector('.state.err'); ok(/아이디 또는 비밀번호/.test(await kid.textContent('#send')), '틀린 비밀번호 안내');
-await kid.fill('#lid', '01'); await kid.fill('#lpin', pin01); await kid.click('#lgo');
+await kid.fill('#bbId', '01'); await kid.fill('#bbPin', '0000'); await kid.click('#bbGo');
+await kid.waitForSelector('#bbSay.bad'); ok(/아이디 또는 비밀번호/.test(await kid.textContent('#bbSay')), '틀린 비밀번호 안내');
+await kid.fill('#bbPin', pin01); await kid.click('#bbGo');
 await kid.waitForSelector('#subGo', { timeout: 8000 }).catch(async () => { console.log('SEND:', await kid.textContent('#send')); throw new Error('no subGo'); });
 await kid.waitForFunction(() => /아직 안 냈어요/.test(document.querySelector('#subState').textContent));
 ok(true, '로그인했고 아직 안 냈어요');
@@ -71,15 +62,17 @@ ok(dl0.suggestedFilename() === 'mygame-dodge.html', '💾 내 게임 파일로 �
 const saved = SHOT + '/gw_saved.html'; await dl0.saveAs(saved);
 
 // ② 선생님: 제출함에서 해 보기 · 통과
-const tch = await page(pc, ROOT + 'games/entry-playground/teacher.html' + Q);
-await tch.fill('#endpoint', API); await tch.fill('#classCode', 'c1'); await tch.fill('#teacherKey', 't1'); await tch.click('#connect');
-await tch.waitForSelector('#subTable tbody tr');
-ok((await tch.textContent('#subTable tbody')).includes('불꽃 피하기'), '제출함에 아이 게임이 보여요');
-const playHref = await tch.getAttribute('#subTable tbody a', 'href');
+const tch = await page(pc, ROOT + 'hub/teacher/' + Q);
+await tch.fill('#tkey', 't1'); await tch.click('#enter');
+await tch.waitForSelector('#tabs:not([hidden])'); await tch.click('[data-tab=inbox]');
+await tch.waitForSelector('#inTable tbody tr');
+ok((await tch.textContent('#inTable tbody')).includes('불꽃 피하기'), '제출함에 아이 게임이 보여요');
+const playHref = await tch.getAttribute('#inTable tbody a', 'href');
 const tp = await page(pc, playHref); await tp.click('#startBtn'); await tp.waitForTimeout(300);
 ok(await tp.evaluate(() => S.run && P.name === '불꽃 피하기'), '선생님 ▶ 해 보기로 열려요');
-await tch.click('#subTable tbody .btn.go');
-await tch.waitForFunction(() => /통과/.test(document.querySelector('#subTable tbody').textContent));
+tch.on('dialog', (d) => d.accept());
+await tch.click('#inTable tbody [data-a=ok]');
+await tch.waitForFunction(() => /통과/.test(document.querySelector('#inTable tbody').textContent));
 ok(true, '✅ 통과');
 await tch.screenshot({ path: SHOT + '/gw_teacher.png', fullPage: false });
 

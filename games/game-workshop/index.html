@@ -330,30 +330,25 @@ async function sendBox(msg) {
   if (!cfg.ok) { el.innerHTML = head + '<p class="state err">우리 반 저장소가 아직 연결되지 않았어요. 선생님께 말해 주세요.</p>' + backup; bindBackup(); return; }
   const a = await GW.auth();
   if (!a) {
-    el.innerHTML = head + `<p style="margin:0">선생님이 준 <b>우리 반 아이디</b>로 들어와요.</p>
-      <div class="row"><label>아이디<input id="lid" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></label>
-      <label>비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="10"></label>
-      <button class="btn coral" id="lgo">들어가기</button></div>${msg ? `<p class="state err">${esc(msg)}</p>` : ''}` + backup;
+    el.innerHTML = head + `<p style="margin:0">우리 학교 › 우리 반을 고르고, 선생님이 준 <b>아이디</b>로 들어와요.</p>
+      <div class="row"><button class="btn coral" id="lgo">🔑 내 아이디로 들어가기</button></div>${msg ? `<p class="state err">${esc(msg)}</p>` : ''}` + backup;
     bindBackup();
-    const go = async () => {
-      if (subBusy) return; const id = $('#lid').value.trim(), pin = $('#lpin').value.trim();
-      if (!id || !pin) return toast('아이디와 비밀번호를 넣어요.');
-      subBusy = true; $('#lgo').disabled = true; $('#lgo').textContent = '들어가는 중…';
-      try { await GW.login(id, pin); subBusy = false; sendBox(); } catch (e) { subBusy = false; sendBox(e.message); }
+    $('#lgo').onclick = async () => {
+      if (subBusy) return; subBusy = true;
+      try { const r = await GW.login(); subBusy = false; sendBox(r && r.guest ? '저장소가 연결되면 낼 수 있어요.' : ''); } catch (e) { subBusy = false; sendBox(e.message); }
     };
-    $('#lgo').onclick = go; $('#lpin').onkeydown = (e) => { if (e.key === 'Enter') go(); };
     return;
   }
   el.innerHTML = head + `<p style="margin:0">🙋 <b>${esc(a.loginId)}</b> 아이디로 들어왔어요. <button class="btn sm" id="lout">나가기</button></p>
     <div id="subState"><p class="state wait">내 게임 상태를 확인하는 중…</p></div>
     <div class="row"><button class="btn go" id="subGo">📮 선생님께 내기</button><button class="btn" id="subRe">🔄 결과 다시 보기</button></div>` + backup;
   bindBackup();
-  $('#lout').onclick = () => { GW.logout(); sendBox(); };
+  $('#lout').onclick = async () => { await GW.logout(); sendBox(); };
   $('#subRe').onclick = () => showMine();
   $('#subGo').onclick = async () => {
     if (subBusy) return; subBusy = true; const b = $('#subGo'); b.disabled = true; b.textContent = '보내는 중…';
     try { await GW.submit(packGame(P)); toast('선생님께 냈어요! 📮'); await showMine(); }
-    catch (e) { $('#subState').innerHTML = `<p class="state err">${esc(e.message)}</p>`; if (/로그인/.test(e.message)) { GW.logout(); setTimeout(() => sendBox('다시 들어와 주세요.'), 1200); } }
+    catch (e) { $('#subState').innerHTML = `<p class="state err">${esc(e.message)}</p>`; if (/로그인/.test(e.message)) { await GW.logout(); setTimeout(() => sendBox('다시 들어와 주세요.'), 1200); } }
     finally { subBusy = false; if ($('#subGo')) { $('#subGo').disabled = false; $('#subGo').textContent = '📮 선생님께 내기'; } }
   };
   showMine();

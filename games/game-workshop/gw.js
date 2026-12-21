@@ -1,58 +1,27 @@
-// 우리 게임 회사 — 우리 반 저장소 연결 · 게임 파일 만들기 (index.html · games.html 이 함께 써요)
-// 저장소 주소·반 코드는 ../entry-playground/js/config.js 를 그대로 써요(선생님 열쇠는 절대 넣지 않아요).
-// 주소 뒤 ?api=…/exec&class=반코드 로 바꿔 쓸 수도 있어요.
+// 우리 게임 회사 — 새 수업 저장소(hub) 연결 · 게임 파일 만들기 (index.html · games.html 이 함께 써요)
+// 로그인·저장소 주소·반은 ../../hub/account.js 하나로 해요(학교 › 반 › 아이디). 선생님 열쇠는 절대 넣지 않아요.
+// 선생님 앱의 반 링크(?class=반코드)로 열면 학교·반 고르기를 건너뛰어요.
 'use strict';
 const GW = (() => {
-  const LESSON = 'gw-maggok34';            // 제출함에서 이 수업을 가리키는 이름(학습관 수업 카드의 submit.lesson)
-  const AUTH_KEY = 'entry-playground.auth'; // 배움섬·게임 월드와 같은 로그인(한 번 들어오면 같이 써요)
-  let cfgP = null;
+  const LESSON = 'gw-maggok34';            // 제출함에서 이 수업을 가리키는 이름(hub/apps.js 의 lesson 과 같아요)
   const BASE = new URL('.', document.currentScript ? document.currentScript.src : location.href);   // gw.js 가 있는 폴더
+  let accP = null;
+  const acc = () => (accP ||= import(new URL('../../hub/account.js', BASE).href).then((m) => m.Account));
 
-  function config() {
-    if (cfgP) return cfgP;
-    cfgP = (async () => {
-      let c = { endpoint: '', classCode: '' };
-      try { const m = await import('../entry-playground/js/config.js'); c = { ...c, ...(m.CLASS_CONFIG || {}) }; } catch { /* 없어도 게임은 돼요 */ }
-      const q = new URLSearchParams(location.search);
-      if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(q.get('api') || '')) c.endpoint = q.get('api');
-      if (/^[A-Za-z0-9-]{1,30}$/.test(q.get('class') || '')) c.classCode = q.get('class');
-      c.ok = /^https:\/\//.test(c.endpoint || '') && !!c.classCode;
-      return c;
-    })();
-    return cfgP;
-  }
-
+  async function config() { const A = await acc(); return { ok: A.configured() }; }
   async function call(params, timeout = 20000) {
-    const c = await config();
-    if (!c.ok) throw new Error('우리 반 저장소가 아직 연결되지 않았어요. 선생님께 말해 주세요.');
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), timeout);
-    try {
-      const res = await fetch(c.endpoint, { method: 'POST', body: JSON.stringify({ ...params, classCode: c.classCode }), signal: ctrl.signal, redirect: 'follow' });
-      let d; try { d = JSON.parse(await res.text()); } catch { throw new Error('저장소 대답을 읽지 못했어요. 잠시 뒤 다시 해 봐요.'); }
-      if (!d.ok) throw new Error(d.error || '저장소에서 받아 주지 않았어요.');
-      return d;
-    } catch (e) {
-      if (e.name === 'AbortError') throw new Error('저장소 대답이 너무 늦어요. 잠시 뒤 다시 해 봐요.');
-      if (e instanceof TypeError) throw new Error('인터넷 연결을 확인해 주세요.');
-      throw e;
-    } finally { clearTimeout(timer); }
+    const A = await acc();
+    try { return await A.call(params, timeout); }
+    catch (e) { if (/다시 로그인/.test(e.message)) A.logout(); throw e; }
   }
-
-  async function auth() {
-    const c = await config();
-    try { const a = JSON.parse(localStorage.getItem(AUTH_KEY)); if (a && a.loginId && a.token && a.classCode === c.classCode) return { loginId: a.loginId, token: a.token }; } catch { /* 없음 */ }
-    return null;
-  }
-  async function login(loginId, pin) {
-    const c = await config(), r = await call({ action: 'login', loginId, pin });
-    try { localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: r.loginId, token: r.token, classCode: c.classCode })); } catch { /* 괜찮아요 */ }
-    return { loginId: r.loginId, token: r.token };
-  }
-  function logout() { try { localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
+  async function auth() { const me = (await acc()).current(); return me ? { loginId: me.loginId, token: me.token } : null; }
+  // 로그인 화면을 띄워요. 저장소가 없으면 { guest: true }
+  async function login() { return (await acc()).require({ app: '우리 게임 회사', guest: false, cancel: true }); }
+  async function logout() { (await acc()).logout(); }
 
   // 학생: 내 게임 내기 · 내 것 보기
   async function submit(game) {
-    const a = await auth(); if (!a) throw new Error('먼저 우리 반 아이디로 들어와 주세요.');
+    const a = await auth(); if (!a) throw new Error('먼저 내 아이디로 들어와 주세요.');
     return call({ ...a, action: 'subSubmit', lesson: LESSON, kind: 'game', title: game.name || '내 게임', data: JSON.stringify(packGame(game)) });
   }
   async function mine() { const a = await auth(); if (!a) return null; return (await call({ ...a, action: 'subMine', lesson: LESSON })).sub; }
@@ -79,9 +48,9 @@ const GW = (() => {
   // 바로 하기 주소(설치 없이, 아이폰은 「홈 화면에 추가」)
   const playUrl = (game) => new URL('play.html#g=' + encodeGame(game), BASE).href;
   async function shopUrl() {
-    await config();
-    const u = new URL('games.html', BASE), q = new URLSearchParams(location.search);
-    ['api', 'class'].forEach((k) => q.get(k) && u.searchParams.set(k, q.get(k)));
+    const A = await acc(), u = new URL('games.html', BASE), q = new URLSearchParams(location.search);
+    if (A.classCode()) u.searchParams.set('class', A.classCode());
+    if (q.get('hub')) u.searchParams.set('hub', q.get('hub'));
     return u.href;
   }
   return { LESSON, config, call, auth, login, logout, submit, mine, shelf, buildHtml, download, playUrl, shopUrl, fileName };

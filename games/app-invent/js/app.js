@@ -85,19 +85,18 @@ async function start() {
   if (!cfg.gemUrl && /^https:\/\/(gemini\.google\.com|g\.co)\//.test(I.C.gemUrl || '')) cfg = { ...cfg, gemUrl: I.C.gemUrl };
   const a = await S.auth();
   if (a) { who = a.loginId; afterLogin(); return; }
-  if (!cfg.ok) { say('loginSay', '우리 반 저장소가 아직 연결되지 않았어요. 연습은 아래 단추로 해요.'); $('guestBtn').hidden = false; }
   show('login');
+  enter();
 }
-$('loginBtn').onclick = async () => {
-  const id = $('loginId').value.trim(), pin = $('loginPin').value.trim();
-  if (!id || !pin) { say('loginSay', '아이디와 비밀번호를 넣어 주세요', true); return; }
-  $('loginBtn').disabled = true; say('loginSay', '들어가는 중…');
-  try { const a = await S.login(id, pin); who = a.loginId; say('loginSay', ''); afterLogin(); }
-  catch (e) { say('loginSay', e.message, true); }
-  finally { $('loginBtn').disabled = false; }
-};
-$('loginPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
-$('guestBtn').onclick = () => { who = 'guest'; afterLogin(); };
+// 공용 로그인 화면(학교 › 반 › 아이디). 저장소가 없으면 이 노트북에서만 연습해요
+async function enter() {
+  $('loginBtn').disabled = true;
+  const r = await S.login(I.C.title.replace(/^\P{L}+/u, ''));
+  $('loginBtn').disabled = false;
+  who = r.guest ? 'guest' : r.loginId;
+  afterLogin();
+}
+$('loginBtn').onclick = enter;
 $('logoutBtn').onclick = () => { if (who !== 'guest') S.logout(); who = ''; W = blank(); code = ''; sub = null; ranOk = false; $('who').textContent = ''; $('logoutBtn').hidden = true; show('login'); };
 
 async function afterLogin() {
@@ -280,7 +279,7 @@ function renderShare() {
   $('myFormula').textContent = (W.mode === 'card' && W.cards ? I.formula(W.cards) : '자유 아이디어') + (p.one ? ' · ' + p.one : '');
   renderMyState();
   $('sendBtn').disabled = who === 'guest';
-  if (who === 'guest') say('sendSay', '연습 중에는 올릴 수 없어요. 배움섬 아이디로 들어와 주세요');
+  if (who === 'guest') say('sendSay', '연습 중에는 올릴 수 없어요. 내 아이디로 들어와 주세요');
   loadShelf();
 }
 function renderMyState() {

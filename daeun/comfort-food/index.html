@@ -1335,7 +1335,7 @@ function renderLock() {
   crumbs([['홈', '/'], ['자료 관리', '/admin']]);
   view.innerHTML = `<div class="fade lock"><form class="card lock-box" id="lockForm">
     <div class="lock-ic">🔒</div><h2>자료 관리</h2><p>관리자 비밀번호를 입력하세요</p>
-    <input type="password" id="pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호">
+    <input type="password" id="pw" inputmode="numeric" autocomplete="new-password" placeholder="비밀번호" aria-label="비밀번호">
     <p class="lock-err" id="pwErr"></p>
     <button class="btn primary" type="submit">들어가기</button></form></div>`;
   const pw = $('#pw'); pw.focus();

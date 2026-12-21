@@ -7,6 +7,7 @@ const OUT = process.env.OUT || '/tmp';
 const kv = {}, subs = {}, cheers = {}; let fileN = 0; const files = {};
 function api(p) {
   const a = p.action;
+  if (a === 'classList') return { ok: true, schools: [{ id: 'sm', name: '마곡초' }], classes: [{ code: 'testcls1', school: 'sm', name: '5~6학년', kind: 'special', term: '겨울방학', apps: ['app-invent'] }] };
   if (a === 'login') return p.pin === '1234' ? { ok: true, loginId: p.loginId, token: 't-' + p.loginId } : { ok: false, error: '아이디나 비밀번호가 달라요' };
   if (a === 'kvLoad') return { ok: true, mine: kv[p.loginId] || {} };
   if (a === 'kvSet') { (kv[p.loginId] ||= {})[p.key] = p.value; return { ok: true }; }
@@ -30,10 +31,10 @@ for (const [name, vp] of [['pc', { width: 1280, height: 860 }], ['phone', { widt
   p.on('pageerror', (e) => { if (!/oops/.test(e.message)) errs.push(name + ': ' + e.message); });  // oops 는 일부러 넣은 오류
   p.on('dialog', (d) => d.accept());
   await p.route(/^https:\/\/script\.google\.com\//, async (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(api(JSON.parse(r.request().postData() || '{}'))) }));
-  await p.goto(BASE + '?api=https://script.google.com/macros/s/TEST/exec&class=c1');
-  await p.waitForSelector('#p-login:not([hidden])');
+  await p.goto(BASE + '?hub=https://script.google.com/macros/s/TEST/exec&class=testcls1');
+  await p.waitForSelector('#bbId');
   await p.screenshot({ path: `${OUT}/ai-${name}-0login.png` });
-  await p.fill('#loginId', name === 'pc' ? '5-3-07' : '6-1-12'); await p.fill('#loginPin', '1234'); await p.click('#loginBtn');
+  await p.waitForSelector('#bbId'); await p.fill('#bbId', name === 'pc' ? '07' : '12'); await p.fill('#bbPin', '1234'); await p.click('#bbGo');
   await p.waitForSelector('#p-plan:not([hidden])');
   await p.click('#drawBtn'); await p.click('[data-redraw="t"]');
   if (await p.locator('[data-redraw]').count()) errs.push(name + ': 다시 뽑기가 두 번 돼요');
@@ -71,8 +72,8 @@ for (const [name, vp] of [['pc', { width: 1280, height: 860 }], ['phone', { widt
   // 다른 노트북: 새 창으로 들어가도 기획서가 이어져요
   const p2 = await (await b.newContext({ viewport: vp })).newPage();
   await p2.route(/^https:\/\/script\.google\.com\//, async (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(api(JSON.parse(r.request().postData() || '{}'))) }));
-  await p2.goto(BASE + '?api=https://script.google.com/macros/s/TEST/exec&class=c1');
-  await p2.fill('#loginId', name === 'pc' ? '5-3-07' : '6-1-12'); await p2.fill('#loginPin', '1234'); await p2.click('#loginBtn');
+  await p2.goto(BASE + '?hub=https://script.google.com/macros/s/TEST/exec&class=testcls1');
+  await p2.waitForSelector('#bbId'); await p2.fill('#bbId', name === 'pc' ? '07' : '12'); await p2.fill('#bbPin', '1234'); await p2.click('#bbGo');
   await p2.waitForSelector('#p-plan:not([hidden]), #p-prompt:not([hidden]), #p-build:not([hidden]), #p-share:not([hidden])');
   await p2.waitForFunction(() => /불러왔어요/.test(document.getElementById('toast').textContent), null, { timeout: 8000 }).catch(() => errs.push(name + ': 다른 노트북에서 기획서가 안 이어져요'));
   await ctx.close();
@@ -81,7 +82,7 @@ for (const [name, vp] of [['pc', { width: 1280, height: 860 }], ['phone', { widt
 {
   const p = await b.newPage(); p.on('pageerror', (e) => errs.push('play: ' + e.message));
   await p.route(/^https:\/\/script\.google\.com\//, async (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(api(JSON.parse(r.request().postData() || '{}'))) }));
-  await p.goto(BASE + 'play.html?l=ai-maggok56&f=file99999999&api=https://script.google.com/macros/s/TEST/exec&class=c1');
+  await p.goto(BASE + 'play.html?l=ai-maggok56&f=file99999999&hub=https://script.google.com/macros/s/TEST/exec&class=testcls1');
   await p.frameLocator('#stage iframe').locator('h1').waitFor();
 }
 await b.close();

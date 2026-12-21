@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>로그인 시험</title>
+<p id="me"></p>
+<script type="module">
+import { Account } from '../account.js';
+window.Account = Account;
+Account.require({ app: '시험 앱' }).then((m) => { const p = document.createElement('p'); p.id = 'me'; p.textContent = '들어옴 ' + m.loginId; document.querySelector('#me').replaceWith(p); });
+</script>

@@ -1,0 +1,69 @@
+/* 교실 관리 — 종이 위 연필 느낌: 크림 바탕, 밤색 선, 산호·겨자 포인트 */
+:root{--paper:#FBF6EC;--card:#FFFDF8;--ink:#4A3426;--soft:#8C6F58;--line:#D8C6AC;--coral:#E9654B;--mustard:#F2C14E;--leaf:#6E9C5B;--rose:#F6D9CF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;margin:0}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:10px}.brand b{display:block;font-size:19px}.brand span{display:block;font-size:12px;color:var(--soft);margin-top:-3px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:8px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;cursor:pointer;font-weight:700;color:var(--soft)}
+.tabs button.on{color:var(--ink);border-color:var(--coral)}
+.out{margin-left:auto;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer}
+main{max-width:1040px;margin:0 auto;padding:20px}
+.sheet{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;box-shadow:3px 3px 0 var(--line)}
+.gate{max-width:420px;margin:40px auto}.gate h1{font-size:24px;margin-bottom:4px}
+label{display:block;margin:10px 0;font-weight:700}label small{font-weight:400;color:var(--soft)}
+label input{display:block;width:100%;margin-top:4px}
+input,select{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--coral)}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn:hover{background:#FFF4E2}.btn.main{background:var(--coral);color:#fff}.btn.main:hover{background:#D85A41}
+.btn.small{padding:3px 8px;font-size:14px;border-width:1.5px}.btn.warn{color:#B23A22;border-color:#B23A22}
+.btn:disabled{opacity:.5;cursor:default}
+.gate .btn.main{width:100%;padding:10px;margin-top:6px}
+.hint{color:var(--soft);font-size:14px;margin:4px 0}
+.say{min-height:1.4em;margin:8px 0 0;font-weight:700}.say.bad{color:#B23A22}.say.good{color:var(--leaf)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}.bar h2{font-size:22px;margin-right:8px}
+.inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.inline input[type=number]{width:72px}
+.school{margin-bottom:22px}
+.school-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:6px;margin-bottom:10px}
+.school-head h3{font-size:20px}.school-head .grow{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cls{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:3px 3px 0 var(--line)}
+.cls.hidden{opacity:.55;border-style:dashed}
+.cls-top{display:flex;align-items:center;gap:10px}.cls-top b{font-size:19px}.cls-top .meta{font-size:13px;color:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:1.5px solid var(--ink);border-radius:99px;padding:0 8px;background:var(--mustard)}
+.tag.off{background:#EEE6D8}
+.apps{display:flex;flex-wrap:wrap;gap:6px}
+.apps label{margin:0;font-weight:600;display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:99px;padding:2px 10px 2px 6px;background:#fff;cursor:pointer;font-size:14px}
+.apps label:has(input:checked){border-color:var(--ink);background:#FFF1D6}
+.apps input{margin:0;width:auto;display:inline}
+.cls .row,.dlg .row{display:flex;gap:6px;flex-wrap:wrap}
+.addcls{border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.addcls input{width:100%}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.preset{border:2px solid var(--ink);border-radius:14px;background:#FFF6E0;padding:12px 14px;min-width:260px}
+.preset b{font-size:18px}.preset p{margin:4px 0 8px;font-size:14px;color:var(--soft)}
+.grid{width:100%;border-collapse:collapse;margin-top:10px}
+.grid th{text-align:left;font-size:13px;color:var(--soft);border-bottom:2px solid var(--ink);padding:6px}
+.grid td{border-bottom:1px solid var(--line);padding:6px;vertical-align:middle}
+.grid td .row{display:flex;gap:4px;flex-wrap:wrap}
+.pin{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:2px}
+.later{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.later li{border:2px dashed var(--line);border-radius:14px;padding:14px;background:var(--card)}.later b{display:block}.later span{color:var(--soft);font-size:14px}
+dialog{border:2px solid var(--ink);border-radius:16px;padding:0;background:var(--card);color:var(--ink);max-width:min(720px,94vw)}
+dialog::backdrop{background:rgba(74,52,38,.4)}
+.dlg{padding:18px}.dlg h3{margin-bottom:10px}
+.link{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;border-top:1px dashed var(--line);padding:10px 0}
+.link svg{width:130px;height:130px}.link b{display:block}.link input{width:100%;font-size:13px;margin:4px 0}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pcard{border:1.5px dashed #555;border-radius:10px;padding:8px;break-inside:avoid;display:flex;gap:8px;align-items:center;font-size:13px}
+  .pcard svg{width:84px;height:84px;flex:none}.pcard .big{font-size:20px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+  .plinks .link{grid-template-columns:200px 1fr;break-inside:avoid}.plinks svg{width:200px;height:200px}
+}
+@media (max-width:640px){.top{padding:8px 12px}.tabs{margin-left:0;width:100%}.out{position:absolute;right:12px;top:14px}main{padding:12px}}

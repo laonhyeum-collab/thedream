@@ -6,7 +6,7 @@
 export default {
   lesson: 'ai-maggok56',
   title: '💡 세상에 없던 앱 발명',
-  gemUrl: '',            // 수업용 Gem 공유 링크(비우면 config.js 나 주소 ?gem= 을 써요)
+  gemUrl: '',            // 수업용 Gem 공유 링크(비우면 주소 ?gem= 을 써요)
   genres: [
   { id: 'game', icon: '🎮', name: '게임', mean: '점수·목표가 있는 놀이', look: '시작 버튼, 점수, 시간 제한, 게임 끝 화면' },
   { id: 'quiz', icon: '❓', name: '퀴즈', mean: '문제를 내고 맞히는 앱', look: '문제 카드, 보기 버튼, 정답·오답 반응' },

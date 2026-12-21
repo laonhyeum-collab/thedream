@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const lesson = /^[a-z0-9-]{1,20}$/.test(q.get('l') || '') ? q.get('l') : S.LESSON;
 const f = /^[A-Za-z0-9_-]{10,80}$/.test(q.get('f') || '') ? q.get('f') : '';
-const TK = 'entry-playground.tkey';
+const TK = S.TEACHER_KEY_NAME;   // 선생님 앱(교실 관리)과 같은 열쇠 이름
 const tkey = () => { try { return sessionStorage.getItem(TK) || ''; } catch { return ''; } };
 
 async function load() {
@@ -31,7 +31,7 @@ async function load() {
 function askKey() {
   const box = document.createElement('div');
   box.className = 'card keybox';
-  box.innerHTML = '<p>아직 통과 전인 앱이에요. 선생님 열쇠를 넣으면 열 수 있어요.</p><label>선생님 열쇠<input id="k" type="password" autocomplete="off"></label><button class="btn go" id="kgo">열기</button>';
+  box.innerHTML = '<p>아직 통과 전인 앱이에요. 선생님 열쇠를 넣으면 열 수 있어요.</p><label>선생님 열쇠<input id="k" type="password" autocomplete="new-password"></label><button class="btn go" id="kgo">열기</button>';
   $('stage').replaceChildren(box);
   $('kgo').onclick = () => { try { sessionStorage.setItem(TK, $('k').value.trim()); } catch { /* 괜찮아요 */ } $('stage').innerHTML = '<p class="say">불러오는 중…</p>'; load(); };
 }

@@ -27,12 +27,12 @@
 4. 저장 → 「공유」 → 링크 복사
 
 ## 2. 앱에 Gem 링크 넣기 (둘 중 하나)
-- `games/entry-playground/js/config.js` 의 `CLASS_CONFIG` 에 `gemUrl: '복사한 링크'` 를 더해요. (선생님 열쇠는 절대 넣지 않아요)
+- 내용 파일 `games/app-invent/content/maggok-56.js` 의 `gemUrl: ''` 에 복사한 링크를 넣어요.
 - 또는 아이들에게 주는 주소 뒤에 `?gem=복사한 링크` 를 붙여요.
 
 링크가 없으면 「✨ Gem 열기」는 Gemini 첫 화면으로 가요. 그때는 아이들이 위 「요청 사항」을 직접 붙여 넣고 써요.
 
-## 3. 저장소 새 버전
-앱을 선생님께 올리려면 우리 반 저장소(Apps Script)를 새 버전으로 바꿔야 해요.
-`games/entry-playground/backend/Code.gs` 를 Apps Script에 붙여 넣고 → 「배포 관리」 → 새 버전으로 배포.
-제출함에서 수업 「💡 세상에 없던 앱 발명 (마곡초 5~6학년)」을 고르면 아이들 앱이 보여요.
+## 3. 저장소
+이 앱은 새 수업 저장소(`hub/backend/Code.gs`)를 써요. 처음 한 번 만드는 법은 `hub/backend/README.md` 에 있어요.
+선생님 앱 「교실 관리」(hub/teacher)에서 반을 만들고, 반 카드에서 「💡 세상에 없던 앱 발명」을 켜면 링크·QR 이 나와요.
+아이들이 낸 앱은 「교실 관리 › 제출함」에서 반과 앱을 골라 봐요.
