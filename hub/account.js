@@ -138,7 +138,7 @@ function openSheet(opts, resolve) {
   }
   function stepLogin(fixed) {
     box.innerHTML = head('🔑 아이디로 들어가요') + crumb()
-      + '<label>아이디 <small>(번호)</small><input id="bbId" maxlength="20" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'
+      + '<label>아이디<input id="bbId" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'
       + '<label>비밀번호<input id="bbPin" type="password" maxlength="10" inputmode="numeric" autocomplete="new-password"></label>'
       + `<button class="go" id="bbGo">들어가기</button><p class="say" id="bbSay" aria-live="polite"></p>${fixed ? '' : '<button class="back" data-back>← 반 다시 고르기</button>'}`;
     const id = box.querySelector('#bbId'), pin = box.querySelector('#bbPin'), go = box.querySelector('#bbGo'), say = box.querySelector('#bbSay');
