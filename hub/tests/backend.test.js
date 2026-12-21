@@ -101,3 +101,43 @@ test('비밀번호 한 번에: 만들 때 같게 · 반 전체 바꾸기 · 숫�
   assert.equal(s.call({ action: 'login', classCode: s.code, loginId: 'mg01', pin: '5555' }).ok, true);
   assert.equal(s.call({ action: 'setAllPins', classCode: s.code, pin: '1111' }).ok, false);   // 열쇠 없으면 못 해요
 });
+
+test('쪽지: 반 전체·한 아이·아이 답장, 다른 아이 쪽지는 안 보여요', () => {
+  const s = setup();
+  const [a, b] = s.made;
+  const me = (m) => { const r = s.call({ action: 'login', classCode: s.code, loginId: m.loginId, pin: m.pin }); return { classCode: s.code, loginId: r.loginId, token: r.token }; };
+  const A = me(a), B = me(b);
+  s.T({ action: 'msgSend', classCode: s.code, to: 'all', text: '내일은 3시에 만나요' });
+  s.T({ action: 'msgSend', classCode: s.code, to: a.loginId, text: '앱 멋져요' });
+  assert.equal(s.call({ ...A, action: 'myMsgSend', text: '질문 있어요' }).ok, true);
+  const pa = s.call({ ...A, action: 'myPage' }), pb = s.call({ ...B, action: 'myPage' });
+  assert.equal(pa.msgs.length, 3); assert.equal(pb.msgs.length, 1);
+  assert.ok(!JSON.stringify(pb).includes('질문 있어요'));
+  const tl = s.T({ action: 'msgList', classCode: s.code }).list;
+  assert.equal(tl.filter((m) => m.to === 't' && !m.read).length, 1);
+  s.T({ action: 'msgReadAll', classCode: s.code });
+  assert.equal(s.T({ action: 'msgList', classCode: s.code }).list.filter((m) => !m.read).length, 0);
+  assert.match(s.call({ ...A, action: 'myMsgSend', text: '   ' }).error, /내용/);
+  assert.equal(s.call({ action: 'msgSend', classCode: s.code, to: 'all', text: 'x' }).ok, false);   // 열쇠 없으면 못 보내요
+  s.call({ ...A, action: 'mySeen' });
+  assert.ok(s.call({ ...A, action: 'myPage' }).seen);
+});
+test('자료실: 파일·링크, 반 전체·한 아이, 숨김은 아이에게 안 보여요', () => {
+  const s = setup();
+  const [a, b] = s.made;
+  const me = (m) => { const r = s.call({ action: 'login', classCode: s.code, loginId: m.loginId, pin: m.pin }); return { classCode: s.code, loginId: r.loginId, token: r.token }; };
+  const A = me(a), B = me(b);
+  const data = Buffer.from('엔트리 시작 파일').toString('base64');
+  const f1 = s.T({ action: 'fileAdd', classCode: s.code, kind: 'file', to: 'all', title: '시작 파일', name: 'start.ent', mime: 'application/octet-stream', data }).file;
+  s.T({ action: 'fileAdd', classCode: s.code, kind: 'link', to: a.loginId, title: '큰 영상', url: 'https://drive.google.com/file/d/abc/view' });
+  assert.match(s.T({ action: 'fileAdd', classCode: s.code, kind: 'link', to: 'all', title: 'x', url: 'javascript:alert(1)' }).error, /https/);
+  assert.equal(s.call({ ...A, action: 'myPage' }).files.length, 2);
+  assert.equal(s.call({ ...B, action: 'myPage' }).files.length, 1);
+  const got = s.call({ ...B, action: 'myFile', id: f1.id });
+  assert.equal(Buffer.from(got.data, 'base64').toString(), '엔트리 시작 파일');
+  s.T({ action: 'fileEdit', classCode: s.code, id: f1.id, hidden: true });
+  assert.equal(s.call({ ...B, action: 'myPage' }).files.length, 0);
+  assert.equal(s.call({ ...B, action: 'myFile', id: f1.id }).ok, false);
+  s.T({ action: 'fileRemove', classCode: s.code, id: f1.id });
+  assert.equal(s.T({ action: 'fileList', classCode: s.code }).list.length, 1);
+});

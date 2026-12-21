@@ -51,7 +51,7 @@ function open() {
 $('#out').onclick = () => { setKey(''); location.reload(); };
 
 // ---------- 탭 ----------
-const TABS = ['classes', 'special', 'accounts', 'inbox', 'later'];
+const TABS = ['classes', 'special', 'accounts', 'inbox', 'msgs', 'files', 'later'];
 function tab(name) {
   if (!TABS.includes(name)) name = 'classes';
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -59,6 +59,8 @@ function tab(name) {
   history.replaceState(null, '', '#' + name + '');
   if (name === 'accounts') fillPick($('#accClass'), loadAccounts);
   if (name === 'inbox') { fillPick($('#inClass'), () => { fillApps(); loadInbox(); }); }
+  if (name === 'msgs') fillPick($('#msgClass'), loadMsgs);
+  if (name === 'files') fillPick($('#fileClass'), loadFiles);
 }
 document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => tab(b.dataset.tab); });
 
@@ -333,6 +335,117 @@ $('#inAllOk').onclick = (e) => act(e.target, async () => {
   if (!confirm(`기다리는 작품 ${wait.length}개를 모두 통과시킬까요?`)) return;
   for (const s of wait) await mark(s, 'ok');
 }, $('#inSay'));
+
+// ---------- 받는 사람 칸(반 전체 · 아이 한 명) ----------
+function fillTo(sel, ids, keep) {
+  sel.replaceChildren(Object.assign(document.createElement('option'), { value: 'all', textContent: '반 전체' }), ...ids.map((id) => Object.assign(document.createElement('option'), { value: id, textContent: id })));
+  if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
+}
+const toLabel = (to) => (to === 'all' ? '반 전체' : to === 't' ? '선생님' : to);
+
+// ---------- 쪽지함 ----------
+let msgs = [], replyTo = '';
+async function loadMsgs() {
+  const code = $('#msgClass').value; msgs = []; $('#msgList').replaceChildren();
+  if (!code) return say($('#msgSay'), '먼저 반을 만들어 주세요');
+  say($('#msgSay'), '불러오는 중…');
+  try {
+    const d = await call({ action: 'msgList', classCode: code });
+    msgs = d.list || []; fillTo($('#msgTo'), d.accounts || [], $('#msgTo').value);
+    const fresh = new Set(msgs.filter((m) => m.to === 't' && !m.read).map((m) => m.id));
+    paintMsgs(fresh);
+    say($('#msgSay'), msgs.length ? `쪽지 ${msgs.length}개${fresh.size ? ` · 새로 온 쪽지 ${fresh.size}개` : ''}` : '아직 쪽지가 없어요');
+    if (fresh.size) call({ action: 'msgReadAll', classCode: code }).catch(() => {});
+  } catch (e) { say($('#msgSay'), e.message, 'bad'); }
+}
+function paintMsgs(fresh = new Set()) {
+  const box = $('#msgList'); box.replaceChildren();
+  const byId = new Map(msgs.map((m) => [m.id, m]));
+  for (const m of msgs) {
+    const kid = m.from !== 't', el = document.createElement('div');
+    el.className = 'msg' + (kid ? ' kid' : '') + (fresh.has(m.id) ? ' new' : '');
+    const re = m.re && byId.get(m.re);
+    el.innerHTML = `<div class="head">${kid ? `<b>${esc(m.from)}</b> → 선생님` : `<b>선생님</b> → ${esc(toLabel(m.to))}`}<span>${esc(when(m.at))}</span>${fresh.has(m.id) ? '<span class="tag new">새</span>' : ''}</div>
+      ${re ? `<div class="hint">↪ 「${esc(re.text.slice(0, 40))}」에 답장</div>` : ''}<div class="text">${esc(m.text)}</div>
+      <div class="row">${kid ? '<button class="btn small" data-a="re">답장</button>' : ''}<button class="btn small warn" data-a="del">지우기</button></div>`;
+    const r = $('[data-a=re]', el);
+    if (r) r.onclick = () => { $('#msgTo').value = m.from; replyTo = m.id; $('#msgReTip').textContent = `${m.from}에게 답장 중 · 「${m.text.slice(0, 20)}」`; $('#msgText').focus(); };
+    $('[data-a=del]', el).onclick = (e) => act(e.target, async () => {
+      if (!confirm('이 쪽지를 지울까요? 아이 마이페이지에서도 사라져요.')) return;
+      await call({ action: 'msgRemove', classCode: $('#msgClass').value, id: m.id }); msgs = msgs.filter((x) => x !== m); paintMsgs();
+    }, $('#msgSay'));
+    box.append(el);
+  }
+}
+$('#msgTo').onchange = () => { replyTo = ''; $('#msgReTip').textContent = ''; };
+$('#msgLoad').onclick = () => loadMsgs();
+$('#msgForm').onsubmit = (e) => {
+  e.preventDefault();
+  const code = $('#msgClass').value, text = $('#msgText').value.trim(); if (!code || !text) return;
+  act($('#msgForm .btn.main'), async () => {
+    const r = await call({ action: 'msgSend', classCode: code, to: $('#msgTo').value, text, re: replyTo });
+    msgs.unshift(r.msg); $('#msgText').value = ''; replyTo = ''; $('#msgReTip').textContent = ''; paintMsgs();
+    say($('#msgSay'), `${toLabel(r.msg.to)}에게 쪽지를 보냈어요`, 'good');
+  }, $('#msgSay'));
+};
+
+// ---------- 자료실 ----------
+let files = [];
+const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB');
+async function loadFiles() {
+  const code = $('#fileClass').value; files = []; paintFiles();
+  if (!code) return say($('#fileSay'), '먼저 반을 만들어 주세요');
+  say($('#fileSay'), '불러오는 중…');
+  try { const d = await call({ action: 'fileList', classCode: code }); files = d.list || []; fillTo($('#fileTo'), d.accounts || [], $('#fileTo').value); paintFiles(); say($('#fileSay'), files.length ? `자료 ${files.length}개` : '아직 올린 자료가 없어요'); }
+  catch (e) { say($('#fileSay'), e.message, 'bad'); }
+}
+function saveBlob(name, mime, b64) {
+  const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u8], { type: mime || 'application/octet-stream' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name || '자료' }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function paintFiles() {
+  const tb = $('#fileTable tbody'); tb.replaceChildren();
+  for (const f of files) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${f.kind === 'link' ? '🔗' : '📄'} ${esc(f.title)}</b>${f.hidden ? ' <span class="tag off">숨김</span>' : ''}<div class="hint">${esc(f.note || '')}${f.kind === 'file' ? ` ${esc(f.name)} · ${kb(f.size || 0)}` : ''}</div></td><td>${esc(toLabel(f.to))}</td><td>${esc(when(f.at))}</td>
+      <td><div class="row">${f.kind === 'link' ? `<a class="btn small" target="_blank" rel="noopener noreferrer" href="${esc(f.url)}">열기</a>` : '<button class="btn small" data-a="get">받기</button>'}<button class="btn small" data-a="hide">${f.hidden ? '보이기' : '숨기기'}</button><button class="btn small warn" data-a="del">지우기</button></div></td>`;
+    const code = $('#fileClass').value, g = $('[data-a=get]', tr);
+    if (g) g.onclick = () => act(g, async () => { const r = await call({ action: 'fileGetT', classCode: code, id: f.id }); saveBlob(r.name, r.mime, r.data); }, $('#fileSay'));
+    $('[data-a=hide]', tr).onclick = (e) => act(e.target, async () => { const r = await call({ action: 'fileEdit', classCode: code, id: f.id, hidden: !f.hidden }); Object.assign(f, r.file); paintFiles(); }, $('#fileSay'));
+    $('[data-a=del]', tr).onclick = (e) => act(e.target, async () => {
+      if (!confirm(`「${f.title}」 자료를 지울까요?`)) return;
+      await call({ action: 'fileRemove', classCode: code, id: f.id }); files = files.filter((x) => x !== f); paintFiles();
+    }, $('#fileSay'));
+    tb.append(tr);
+  }
+}
+document.querySelectorAll('[name=fkind]').forEach((r) => { r.onchange = () => { const link = $('[name=fkind]:checked').value === 'link'; $('#fileOne').hidden = link; $('#linkOne').hidden = !link; }; });
+$('#fileLoad').onclick = () => loadFiles();
+const readB64 = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('파일을 읽지 못했어요')); r.readAsDataURL(file); });
+$('#fileForm').onsubmit = (e) => {
+  e.preventDefault();
+  const code = $('#fileClass').value; if (!code) return;
+  act($('#fileForm .btn.main'), async () => {
+    const kind = $('[name=fkind]:checked').value, title = $('#fileTitle').value.trim(), base = { action: 'fileAdd', classCode: code, kind, to: $('#fileTo').value, title, note: $('#fileNote').value.trim() };
+    let p;
+    if (kind === 'link') {
+      const url = $('#fileUrl').value.trim();
+      if (!/^https:\/\//.test(url)) throw new Error('https:// 로 시작하는 주소를 넣어 주세요');
+      p = { ...base, url, title: title || '링크 자료' };
+    } else {
+      const file = $('#filePick').files[0]; if (!file) throw new Error('올릴 파일을 골라 주세요');
+      if (file.size > 10 * 1024 * 1024) throw new Error('10MB가 넘어요. 구글 드라이브에 올리고 「링크 붙이기」로 넣어 주세요');
+      say($('#fileSay'), '올리는 중… (파일이 크면 조금 걸려요)');
+      p = { ...base, title: title || file.name, name: file.name, mime: file.type || 'application/octet-stream', data: await readB64(file) };
+    }
+    const r = await hubPost({ ...p, teacherKey: key() }, 120000);
+    files.unshift(r.file); paintFiles();
+    $('#fileTitle').value = ''; $('#fileNote').value = ''; $('#fileUrl').value = ''; $('#filePick').value = '';
+    say($('#fileSay'), `「${r.file.title}」을(를) ${toLabel(r.file.to)}에게 올렸어요`, 'good');
+  }, $('#fileSay'));
+};
 
 // 지난번 앞글자를 기억해요
 try { $('#makePrefix').value = localStorage.getItem('bb.teacher.prefix') || ''; } catch { /* 없음 */ }

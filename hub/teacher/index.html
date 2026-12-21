@@ -16,6 +16,8 @@
     <button data-tab="special">특강</button>
     <button data-tab="accounts">학생 계정</button>
     <button data-tab="inbox">제출함</button>
+    <button data-tab="msgs">쪽지함</button>
+    <button data-tab="files">자료실</button>
     <button data-tab="later">앞으로</button>
   </nav>
   <button class="out" id="out" hidden>나가기</button>
@@ -76,6 +78,36 @@
     </div>
   </section>
 
+  <!-- 쪽지함 -->
+  <section id="p-msgs" class="panel" hidden>
+    <div class="bar"><h2>쪽지함</h2><select id="msgClass" class="pickclass"></select><button class="btn" id="msgLoad">새로 보기</button></div>
+    <form class="sheet compose" id="msgForm">
+      <div class="inline"><span>받는 사람</span><select id="msgTo"></select></div>
+      <textarea id="msgText" maxlength="200" rows="3" placeholder="아이들에게 보낼 쪽지 (200자까지)"></textarea>
+      <div class="inline"><button class="btn main">쪽지 보내기</button><span class="hint" id="msgReTip"></span></div>
+    </form>
+    <p class="say" id="msgSay" aria-live="polite"></p>
+    <div id="msgList" class="msgs"></div>
+  </section>
+
+  <!-- 자료실 -->
+  <section id="p-files" class="panel" hidden>
+    <div class="bar"><h2>자료실</h2><select id="fileClass" class="pickclass"></select><button class="btn" id="fileLoad">새로 보기</button></div>
+    <form class="sheet compose" id="fileForm">
+      <div class="inline">
+        <span>받는 사람</span><select id="fileTo"></select>
+        <label class="radio"><input type="radio" name="fkind" value="file" checked> 파일 올리기</label>
+        <label class="radio"><input type="radio" name="fkind" value="link"> 링크 붙이기</label>
+      </div>
+      <div class="inline"><input id="fileTitle" maxlength="40" placeholder="자료 이름 (예: 1차시 시작 파일)" autocomplete="off" style="flex:1;min-width:200px"><input id="fileNote" maxlength="80" placeholder="한 줄 설명 (비워도 돼요)" autocomplete="off" style="flex:2;min-width:200px"></div>
+      <div id="fileOne"><input type="file" id="filePick"><span class="hint"> 한 파일 10MB까지</span></div>
+      <div id="linkOne" hidden><input id="fileUrl" placeholder="https://drive.google.com/…" autocomplete="off" style="width:100%"><p class="hint">구글 드라이브 자료는 공유 → 「링크가 있는 모든 사용자」로 바꿔야 아이가 열 수 있어요.</p></div>
+      <div class="inline"><button class="btn main">자료 올리기</button></div>
+    </form>
+    <p class="say" id="fileSay" aria-live="polite"></p>
+    <table class="grid" id="fileTable"><thead><tr><th>자료</th><th>받는 사람</th><th>올린 때</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+
   <!-- 앞으로 -->
   <section id="p-later" class="panel" hidden>
     <div class="bar"><h2>앞으로 생길 칸</h2></div>
@@ -83,7 +115,7 @@
       <li><b>학교별 진도</b><span>반마다 몇 주차까지 했는지</span></li>
       <li><b>교안 만들기</b><span>진도에 맞춰 교안 뽑기</span></li>
       <li><b>배경 테마</b><span>계절 · 특강 테마 고르기</span></li>
-      <li><b>함께 하기</b><span>접속한 아이 보기 · 쪽지 · 문제 내기</span></li>
+      <li><b>함께 하기</b><span>접속한 아이 보기 · 문제 내기</span></li>
     </ul>
   </section>
 </main>
