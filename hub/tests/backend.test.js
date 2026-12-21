@@ -1,0 +1,92 @@
+// 새 저장소 Code.gs 를 가짜 Apps Script 로 돌려 보기
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadHub } from './fake-gas.mjs';
+
+const load = () => loadHub('t1');
+function setup() {
+  const s = load();
+  let st = s.T({ action: 'schoolAdd', name: '마곡초' });
+  const school = st.schools[0].id;
+  st = s.T({ action: 'classAdd', school, name: '겨울특강 5~6학년', kind: 'special', term: '2027 겨울방학 특강', apps: ['app-invent'] });
+  const code = st.classes[0].code;
+  const made = s.T({ action: 'createAccounts', classCode: code, count: 3 }).made;
+  return { ...s, school, code, made };
+}
+
+test('열쇠가 없으면 선생님 일은 못 해요', () => {
+  const s = load();
+  assert.equal(s.call({ action: 'schoolAdd', name: 'x' }).ok, false);
+  assert.match(s.call({ action: 'schoolAdd', teacherKey: 'no', name: 'x' }).error, /열쇠/);
+});
+test('학교 › 반 › 계정, 아이 로그인 화면용 목록', () => {
+  const s = setup();
+  assert.equal(s.made.length, 3);
+  assert.deepEqual(s.made.map((m) => m.loginId), ['01', '02', '03']);
+  const l = s.call({ action: 'classList' });
+  assert.equal(l.schools[0].name, '마곡초');
+  assert.equal(l.classes[0].name, '겨울특강 5~6학년');
+  assert.equal(l.classes[0].kind, 'special');
+  assert.deepEqual(l.classes[0].apps, ['app-invent']);
+  assert.ok(!JSON.stringify(l).includes(s.made[0].pin), '목록에 비밀번호가 없어요');
+  assert.match(s.T({ action: 'classAdd', school: s.school, name: '겨울특강 5~6학년' }).error, /같은 이름/);
+  assert.match(s.T({ action: 'schoolRemove', id: s.school }).error, /반이 남아/);
+});
+test('로그인은 그 반 계정으로만', () => {
+  const s = setup();
+  const ok = s.call({ action: 'login', classCode: s.code, loginId: '01', pin: s.made[0].pin });
+  assert.ok(ok.token);
+  assert.match(s.call({ action: 'login', classCode: s.code, loginId: '01', pin: '0000' }).error, /맞지 않아요/);
+  assert.match(s.call({ action: 'login', classCode: 'nope', loginId: '01', pin: s.made[0].pin }).error, /반을 찾지/);
+  // 다른 반의 같은 번호는 다른 계정
+  const st = s.T({ action: 'classAdd', school: s.school, name: '겨울특강 3~4학년', kind: 'special' });
+  const code2 = st.classes.find((c) => c.name === '겨울특강 3~4학년').code;
+  s.T({ action: 'createAccounts', classCode: code2, count: 1 });
+  assert.match(s.call({ action: 'login', classCode: code2, loginId: '01', pin: s.made[0].pin }).ok ? 'x' : '맞지 않아요', /맞지 않아요|x/);
+});
+test('계정 기록(kv)은 내 것만, 다른 기기에서도', () => {
+  const s = setup();
+  const a = s.call({ action: 'login', classCode: s.code, loginId: '01', pin: s.made[0].pin });
+  const me = { classCode: s.code, loginId: '01', token: a.token };
+  assert.equal(s.call({ ...me, action: 'kvSet', key: 'invent.01', value: '{"at":1}' }).saved, true);
+  assert.match(s.call({ ...me, action: 'kvSet', key: 'invent.02', value: '{}' }).error, /내 기록만/);
+  assert.equal(s.call({ ...me, action: 'kvLoad' }).mine['invent.01'], '{"at":1}');
+  assert.match(s.call({ ...me, token: 'bad', action: 'kvLoad' }).error, /다시 로그인/);
+});
+test('제출 → 통과 → 반 목록 · 앱 파일 · 칭찬 스티커', () => {
+  const s = setup();
+  const tok = (i) => s.call({ action: 'login', classCode: s.code, loginId: s.made[i].loginId, pin: s.made[i].pin }).token;
+  const me = { classCode: s.code, loginId: '01', token: tok(0) }, you = { classCode: s.code, loginId: '02', token: tok(1) };
+  const sub = s.call({ ...me, action: 'subSubmit', lesson: 'ai-maggok56', kind: 'app', title: '공룡 박사', data: '{"v":1}', html: '<h1>a</h1>' }).sub;
+  const f = JSON.parse(sub.data).f;
+  assert.equal(s.call({ action: 'subShelf', classCode: s.code, lesson: 'ai-maggok56' }).list.length, 0, '통과 전엔 안 보여요');
+  assert.match(s.call({ ...you, action: 'subApp', lesson: 'ai-maggok56', f }).error, /통과시키지 않은/);
+  assert.equal(s.call({ ...me, action: 'subApp', lesson: 'ai-maggok56', f }).html, '<h1>a</h1>', '만든 아이는 볼 수 있어요');
+  assert.equal(s.T({ action: 'subList', classCode: s.code, lesson: 'ai-maggok56' }).list.length, 1);
+  s.T({ action: 'subMark', classCode: s.code, lesson: 'ai-maggok56', loginId: '01', state: 'ok' });
+  assert.equal(s.call({ action: 'subShelf', classCode: s.code, lesson: 'ai-maggok56' }).list.length, 1);
+  assert.equal(s.call({ ...you, action: 'appCheer', lesson: 'ai-maggok56', f, cheer: 'idea' }).cheer.idea, 1);
+  assert.equal(s.call({ ...you, action: 'appCheer', lesson: 'ai-maggok56', f, cheer: 'idea' }).cheer.idea, 1, '한 번만');
+  assert.match(s.call({ ...me, action: 'appCheer', lesson: 'ai-maggok56', f, cheer: 'fun' }).error, /내 앱/);
+  // 다시 내면 같은 파일, 기다림으로
+  const r2 = s.call({ ...me, action: 'subSubmit', lesson: 'ai-maggok56', kind: 'app', title: '공룡 박사', data: '{"v":1}', html: '<h1>b</h1>' }); assert.ok(r2.ok, r2.error); const again = r2.sub;
+  assert.equal(JSON.parse(again.data).f, f); assert.equal(again.state, 'wait');
+  s.T({ action: 'subRemove', classCode: s.code, lesson: 'ai-maggok56', loginId: '01' });
+  assert.equal(s.files.get(f).trashed, true);
+});
+test('반 지우기는 그 반 기록만 지워요', () => {
+  const s = setup();
+  const st = s.T({ action: 'classAdd', school: s.school, name: '다른 반' });
+  const other = st.classes.find((c) => c.name === '다른 반').code;
+  s.T({ action: 'createAccounts', classCode: other, count: 2 });
+  s.T({ action: 'classRemove', classCode: s.code });
+  assert.ok(![...s.props.keys()].some((k) => k.startsWith('k:' + s.code + ':')));
+  assert.equal(s.T({ action: 'accounts', classCode: other }).accounts.length, 2);
+  assert.equal(s.call({ action: 'classList' }).classes.length, 1);
+});
+test('숨긴 반은 아이 목록에 안 나와요', () => {
+  const s = setup();
+  s.T({ action: 'classEdit', classCode: s.code, hidden: true });
+  assert.equal(s.call({ action: 'classList' }).classes.length, 0);
+  assert.equal(s.T({ action: 'hubState' }).classes[0].hidden, true);
+});

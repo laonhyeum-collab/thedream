@@ -1,0 +1,358 @@
+/**
+ * 블록앤비트 수업 저장소 (새 저장소, Google Apps Script 웹 앱)
+ *
+ * 선생님 교실 관리 앱(hub/teacher)과 수업 앱(꼬마 그림책 작가 · 우리 게임 회사 · 세상에 없던 앱 발명)이 같이 써요.
+ * 게임 월드·배움섬이 쓰는 예전 저장소와는 따로예요(예전 저장소는 그대로 둬요).
+ *
+ * 구조: 학교 > 반 > 아이 계정
+ *  - 학교·반 목록은 저장소 전체에 하나(hub_schools, hub_classes)
+ *  - 반마다 계정·기록·제출·칭찬 스티커가 따로(저장 이름 앞에 「k:반코드:」)
+ *  - 아이 이름·사진 같은 개인정보는 받지 않아요. 아이디는 번호예요(예: 01).
+ *  - 아이가 만든 앱(HTML)은 드라이브 「블록앤비트 수업 저장소」 폴더에 파일로 둬요.
+ *
+ * ▼ 선생님이 바꾸는 곳: 선생님 열쇠(학생에게 알려 주면 안 돼요)
+ */
+var TEACHER_KEY = 'CHANGE-ME-TEACHER';
+
+var FOLDER_NAME = '블록앤비트 수업 저장소';
+var MAX_SCHOOLS = 20, MAX_CLASSES = 40, MAX_ACCOUNTS = 60;
+var KINDS = ['regular', 'special'];   // 정규 수업 · 특강
+var SUB_KINDS = ['game', 'book', 'link', 'text', 'app'];
+var SUB_MAX_DATA = 6000, SUB_MAX_APP = 200000;
+var CHEERS = ['idea', 'fun', 'pretty', 'fix'];
+var CUR_ = null;   // 이번 요청의 반 코드
+
+function doGet(e) { return respond_(function () { return route_(e && e.parameter ? e.parameter : {}); }); }
+function doPost(e) {
+  return respond_(function () {
+    var body = {};
+    try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { throw new Error('요청을 읽지 못했어요'); }
+    return route_(body);
+  });
+}
+function respond_(fn) {
+  var out;
+  try { out = fn(); out.ok = true; } catch (err) { out = { ok: false, error: String(err && err.message || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+var TEACHER_ = {
+  hubState: hubState_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
+  classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
+  accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), removeAccount: inClass_(removeAccount_),
+  subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
+};
+var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_ };
+
+function route_(p) {
+  var a = String(p.action || '');
+  if (TEACHER_KEY.indexOf('CHANGE-ME') === 0) throw new Error('선생님이 Code.gs 의 TEACHER_KEY 를 아직 정하지 않았어요');
+  CUR_ = null;
+  if (a === 'ping') return { time: new Date().toISOString() };
+  if (a === 'classList') return classList_();
+  if (TEACHER_[a]) {
+    if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
+    return TEACHER_[a](p);
+  }
+  useClass_(p.classCode);
+  if (a === 'login') return login_(p);
+  if (a === 'subShelf') return subShelf_(p);   // 통과한 작품 목록: 반만 알면(폰에서 로그인 없이 받기)
+  if (a === 'subApp') return subApp_(p);       // 앱 파일: 통과한 앱은 누구나, 아직이면 만든 아이·선생님만
+  if (STUDENT_[a]) return STUDENT_[a](p, student_(p));
+  throw new Error('모르는 요청이에요');
+}
+
+// ---------- 저장 도우미 ----------
+function raw_() { return PropertiesService.getScriptProperties(); }
+function rget_(k, d) { try { return JSON.parse(raw_().getProperty(k) || '') || d; } catch (e) { return d; } }
+function rset_(k, v) { raw_().setProperty(k, JSON.stringify(v)); }
+function pre_() { if (!CUR_) throw new Error('반을 먼저 골라 주세요'); return 'k:' + CUR_ + ':'; }
+function get_(k, d) { return rget_(pre_() + k, d); }
+function set_(k, v) { rset_(pre_() + k, v); }
+function del_(k) { raw_().deleteProperty(pre_() + k); }
+function keys_(start) { var p = pre_() + start; return Object.keys(raw_().getProperties()).filter(function (k) { return k.indexOf(p) === 0; }).map(function (k) { return k.slice(pre_().length); }); }
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) throw new Error('잠시 붐벼요. 조금 뒤 다시 해 주세요');
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+var str_ = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n); };
+function folder_() { var it = DriveApp.getFoldersByName(FOLDER_NAME); return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME); }
+function newPin_() { return String(1000 + Math.floor(Math.random() * 9000)); }
+function newTok_() { return Utilities.getUuid().replace(/-/g, ''); }
+function newCode_() { var s = ''; while (s.length < 8) s += 'abcdefghjkmnpqrstuvwxyz23456789'.charAt(Math.floor(Math.random() * 31)); return s; }
+function normId_(v) { return str_(v, 20).toLowerCase(); }
+
+// ---------- 🏫 학교 · 반 ----------
+function schools_() { return rget_('hub_schools', []); }
+function classes_() { return rget_('hub_classes', []); }
+function classOf_(code) { code = String(code || ''); return classes_().filter(function (c) { return c.code === code; })[0] || null; }
+function useClass_(code) { var c = classOf_(code); if (!c) throw new Error('반을 찾지 못했어요. 학교·반을 다시 골라 주세요'); CUR_ = c.code; return c; }
+function inClass_(fn) { return function (p) { useClass_(p.classCode); return fn(p); }; }
+function cleanApps_(v) { return (Array.isArray(v) ? v : []).map(function (x) { return String(x); }).filter(function (x) { return /^[a-z0-9-]{1,30}$/.test(x); }).slice(0, 20); }
+
+// 아이 로그인 화면용: 학교 이름 → 반 이름 (반 코드는 로그인 요청에 같이 보내요)
+function classList_() {
+  var sc = schools_();
+  return {
+    schools: sc.map(function (s) { return { id: s.id, name: s.name }; }),
+    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [] }; }),
+  };
+}
+function hubState_() {
+  var list = classes_().map(function (c) {
+    CUR_ = c.code;
+    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at };
+  });
+  CUR_ = null;
+  return { schools: schools_(), classes: list };
+}
+function schoolAdd_(p) {
+  var name = str_(p.name, 20);
+  if (!name) throw new Error('학교 이름을 써 주세요');
+  return withLock_(function () {
+    var sc = schools_();
+    if (sc.some(function (s) { return s.name === name; })) throw new Error('이미 있는 학교예요');
+    if (sc.length >= MAX_SCHOOLS) throw new Error('학교는 ' + MAX_SCHOOLS + '곳까지예요');
+    sc.push({ id: 's' + newCode_(), name: name });
+    rset_('hub_schools', sc);
+    return hubState_();
+  });
+}
+function schoolEdit_(p) {
+  var name = str_(p.name, 20); if (!name) throw new Error('학교 이름을 써 주세요');
+  return withLock_(function () {
+    var sc = schools_(), s = sc.filter(function (x) { return x.id === p.id; })[0];
+    if (!s) throw new Error('학교를 찾지 못했어요');
+    s.name = name; rset_('hub_schools', sc);
+    return hubState_();
+  });
+}
+function schoolRemove_(p) {
+  return withLock_(function () {
+    if (classes_().some(function (c) { return c.school === p.id; })) throw new Error('이 학교에 반이 남아 있어요. 반을 먼저 지워 주세요');
+    rset_('hub_schools', schools_().filter(function (s) { return s.id !== p.id; }));
+    return hubState_();
+  });
+}
+function classAdd_(p) {
+  var name = str_(p.name, 24), kind = KINDS.indexOf(p.kind) >= 0 ? p.kind : 'regular';
+  if (!name) throw new Error('반 이름을 써 주세요');
+  return withLock_(function () {
+    if (!schools_().some(function (s) { return s.id === p.school; })) throw new Error('학교를 먼저 골라 주세요');
+    var list = classes_();
+    if (list.length >= MAX_CLASSES) throw new Error('반은 ' + MAX_CLASSES + '개까지예요');
+    if (list.some(function (c) { return c.school === p.school && c.name === name; })) throw new Error('이 학교에 같은 이름의 반이 있어요');
+    var code; do { code = newCode_(); } while (classOf_(code));
+    list.push({ code: code, school: p.school, name: name, kind: kind, term: str_(p.term, 24), apps: cleanApps_(p.apps), at: new Date().toISOString() });
+    rset_('hub_classes', list);
+    return hubState_();
+  });
+}
+function classEdit_(p) {
+  return withLock_(function () {
+    var list = classes_(), c = list.filter(function (x) { return x.code === p.classCode; })[0];
+    if (!c) throw new Error('반을 찾지 못했어요');
+    if (p.name != null) { var n = str_(p.name, 24); if (!n) throw new Error('반 이름을 써 주세요'); c.name = n; }
+    if (p.kind != null && KINDS.indexOf(p.kind) >= 0) c.kind = p.kind;
+    if (p.term != null) c.term = str_(p.term, 24);
+    if (p.apps != null) c.apps = cleanApps_(p.apps);
+    if (p.hidden != null) c.hidden = !!p.hidden;
+    rset_('hub_classes', list);
+    return hubState_();
+  });
+}
+// 반 지우기: 계정·기록·제출이 모두 지워져요(선생님 앱에서 두 번 묻고 보내요)
+function classRemove_(p) {
+  return withLock_(function () {
+    var c = classOf_(p.classCode); if (!c) throw new Error('반을 찾지 못했어요');
+    CUR_ = c.code;
+    var pre = pre_();
+    Object.keys(raw_().getProperties()).forEach(function (k) { if (k.indexOf(pre) === 0) raw_().deleteProperty(k); });
+    CUR_ = null;
+    rset_('hub_classes', classes_().filter(function (x) { return x.code !== c.code; }));
+    return hubState_();
+  });
+}
+
+// ---------- 🙋 아이 계정 ----------
+function accList_() { return get_('acc', []); }
+function student_(p) {
+  var id = normId_(p.loginId), t = String(p.token || ''), a = null;
+  accList_().forEach(function (x) { if (x.id === id) a = x; });
+  if (!a || !t || a.tok !== t) throw new Error('다시 로그인해 주세요');
+  return a;
+}
+function login_(p) {
+  var id = normId_(p.loginId), pin = str_(p.pin, 10);
+  return withLock_(function () {
+    var list = accList_(), a = null;
+    list.forEach(function (x) { if (x.id === id) a = x; });
+    if (!a || a.pin !== pin) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
+    a.last = new Date().toISOString();
+    set_('acc', list);
+    return { loginId: a.id, token: a.tok };
+  });
+}
+function accounts_() { return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, lastLoginAt: a.last || '' }; }) }; }
+// 한꺼번에 만들기: 번호 두 자리(01 …). 앞글자를 주면 앞글자+번호
+function createAccounts_(p) {
+  var prefix = normId_(p.prefix), from = Math.max(1, Math.floor(Number(p.from)) || 1), count = Math.floor(Number(p.count)) || 0;
+  if (count < 1 || count > MAX_ACCOUNTS) throw new Error('한 번에 1~' + MAX_ACCOUNTS + '개까지 만들 수 있어요');
+  if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영문·숫자·- 로 8자까지 써 주세요');
+  return withLock_(function () {
+    var list = accList_(), have = {}, made = [], skipped = [];
+    list.forEach(function (a) { have[a.id] = true; });
+    for (var n = from; n < from + count; n++) {
+      var id = prefix + (n < 10 ? '0' + n : String(n));
+      if (have[id]) { skipped.push(id); continue; }
+      if (list.length >= MAX_ACCOUNTS) throw new Error('한 반 계정은 ' + MAX_ACCOUNTS + '개까지예요');
+      var a = { id: id, pin: newPin_(), tok: newTok_(), last: '' };
+      list.push(a); made.push({ loginId: id, pin: a.pin });
+    }
+    set_('acc', list);
+    return { made: made, skipped: skipped };
+  });
+}
+function resetPin_(p) {
+  var want = p.pin == null ? '' : String(p.pin).trim();
+  if (want && !/^[0-9]{4,8}$/.test(want)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
+  return withLock_(function () {
+    var list = accList_(), id = normId_(p.loginId), a = list.filter(function (x) { return x.id === id; })[0];
+    if (!a) throw new Error('없는 아이디예요');
+    a.pin = want || newPin_(); a.tok = newTok_();
+    set_('acc', list);
+    return { loginId: a.id, pin: a.pin };
+  });
+}
+function removeAccount_(p) {
+  return withLock_(function () {
+    var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
+    if (keep.length === list.length) throw new Error('없는 아이디예요');
+    set_('acc', keep);
+    return { loginId: id };
+  });
+}
+
+// ---------- 💾 아이 기록(계정에 저장: 어느 기기에서도 같아요) ----------
+// key 는 「이름.아이디」(예: invent.07). 값은 JSON 8000자까지
+function kvKey_(k) { k = String(k || ''); if (!/^[a-z0-9-]{1,30}(\.[a-z0-9가-힣-]{1,20})+$/.test(k)) throw new Error('기록 이름이 올바르지 않아요'); return k; }
+function kvMine_(k, id) { return k.split('.').indexOf(id) >= 0; }
+function kvVal_(v) { v = String(v == null ? '' : v); if (v.length > 8000) throw new Error('기록이 너무 커요'); try { JSON.parse(v); } catch (e) { throw new Error('기록이 올바르지 않아요'); } return v; }
+function kvLoad_(p, me) {
+  var mine = {}, pre = pre_();
+  var all = raw_().getProperties();
+  Object.keys(all).forEach(function (pk) {
+    if (pk.indexOf(pre + 'kv_') !== 0) return;
+    var k = pk.slice((pre + 'kv_').length);
+    if (kvMine_(k, me.id)) mine[k] = all[pk];
+  });
+  return { mine: mine };
+}
+function kvSet_(p, me) {
+  var k = kvKey_(p.key);
+  if (!kvMine_(k, me.id)) throw new Error('내 기록만 저장할 수 있어요');
+  if (p.value == null) del_('kv_' + k); else raw_().setProperty(pre_() + 'kv_' + k, kvVal_(p.value));
+  return { saved: true };
+}
+
+// ---------- 📮 제출함: 수업(lesson)마다, 아이 한 명에 한 칸 ----------
+// 다시 내면 「기다림」으로 돌아가요. 선생님이 ✅ 통과시킨 것만 subShelf 로 반 아이들에게 보여요.
+function subLesson_(v) { v = String(v || ''); if (!/^[a-z0-9-]{1,20}$/.test(v)) throw new Error('수업 이름이 올바르지 않아요'); return v; }
+function subKey_(lesson, id) { return 'sub_' + lesson + '_' + id; }
+function subAll_(lesson) {
+  var out = [];
+  keys_('sub_' + lesson + '_').forEach(function (k) { var s = get_(k, null); if (s) out.push(s); });
+  out.sort(function (a, b) { return String(a.id).localeCompare(String(b.id), 'ko', { numeric: true }); });
+  return out;
+}
+function subData_(kind, data) {
+  data = String(data == null ? '' : data);
+  if (data.length > SUB_MAX_DATA) throw new Error('작품 정보가 너무 커요');
+  if (kind === 'game' || kind === 'book' || kind === 'app') { var d; try { d = JSON.parse(data); } catch (e) { throw new Error('작품 정보가 올바르지 않아요'); } if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('작품 정보가 올바르지 않아요'); }
+  if (kind === 'link' && !/^https:\/\/[^\s<>"']+$/.test(data)) throw new Error('https:// 로 시작하는 주소만 낼 수 있어요');
+  return data;
+}
+function subSubmit_(p, me) {
+  var lesson = subLesson_(p.lesson), kind = String(p.kind || '');
+  if (SUB_KINDS.indexOf(kind) < 0) throw new Error('낼 수 없는 종류예요');
+  var data = subData_(kind, p.data);
+  if (kind === 'app') data = appSave_(lesson, me, data, p.html);
+  return withLock_(function () {
+    var s = { lesson: lesson, id: me.id, kind: kind, title: str_(p.title, 30) || '내 작품', data: data, state: 'wait', msg: '', at: new Date().toISOString() };
+    set_(subKey_(lesson, me.id), s);
+    return { sub: s };
+  });
+}
+function subMine_(p, me) { return { sub: get_(subKey_(subLesson_(p.lesson), me.id), null) }; }
+function subShelf_(p) {
+  var lesson = subLesson_(p.lesson);
+  return { list: subAll_(lesson).filter(function (s) { return s.state === 'ok'; }).map(function (s) {
+    var o = { title: s.title, kind: s.kind, data: s.data, at: s.okAt || s.at };
+    if (s.kind === 'app') o.cheer = cheerCount_(lesson, appFile_(s));
+    return o;
+  }) };
+}
+function subList_(p) { var lesson = subLesson_(p.lesson); return { lesson: lesson, list: subAll_(lesson) }; }
+function subMark_(p) {
+  var lesson = subLesson_(p.lesson), id = normId_(p.loginId), state = String(p.state || '');
+  if (['ok', 'back', 'wait'].indexOf(state) < 0) throw new Error('상태가 올바르지 않아요');
+  return withLock_(function () {
+    var s = get_(subKey_(lesson, id), null); if (!s) throw new Error('낸 작품을 찾지 못했어요');
+    s.state = state; s.msg = str_(p.msg, 80); if (state === 'ok') s.okAt = new Date().toISOString();
+    set_(subKey_(lesson, id), s);
+    return { sub: s };
+  });
+}
+function subRemove_(p) {
+  var lesson = subLesson_(p.lesson), id = normId_(p.loginId);
+  return withLock_(function () {
+    var s = get_(subKey_(lesson, id), null); if (!s) throw new Error('낸 작품을 찾지 못했어요');
+    if (s.kind === 'app') { var f = appFile_(s); if (f) { try { DriveApp.getFileById(f).setTrashed(true); } catch (e) { /* 이미 없음 */ } del_('cheer_' + lesson + '_' + f); } }
+    del_(subKey_(lesson, id));
+    return { removed: true };
+  });
+}
+
+// 💡 앱 발명: 앱 HTML은 드라이브 폴더에 아이마다 파일 하나(다시 내면 같은 파일을 새 내용으로)
+function appFile_(s) { try { return JSON.parse(s.data).f || ''; } catch (e) { return ''; } }
+function appSave_(lesson, me, data, html) {
+  html = String(html == null ? '' : html);
+  if (!html.trim()) throw new Error('앱 코드가 비어 있어요');
+  if (html.length > SUB_MAX_APP) throw new Error('앱 코드가 너무 길어요(20만 글자까지)');
+  var d = JSON.parse(data), old = get_(subKey_(lesson, me.id), null), file = null, fid = old && old.kind === 'app' ? appFile_(old) : '';
+  if (fid) { try { file = DriveApp.getFileById(fid); file.setContent(html); } catch (e) { file = null; } }
+  if (!file) file = folder_().createFile('app_' + CUR_ + '_' + lesson + '_' + me.id + '.html', html, 'text/plain');
+  d.f = file.getId(); d.n = html.length;
+  return JSON.stringify(d);
+}
+function subApp_(p) {
+  var lesson = subLesson_(p.lesson), f = String(p.f || ''), hit = null;
+  if (!/^[A-Za-z0-9_-]{10,80}$/.test(f)) throw new Error('앱을 찾지 못했어요');
+  subAll_(lesson).forEach(function (s) { if (s.kind === 'app' && appFile_(s) === f) hit = s; });
+  if (!hit) throw new Error('앱을 찾지 못했어요');
+  var allowed = hit.state === 'ok' || (p.teacherKey && String(p.teacherKey) === TEACHER_KEY);
+  if (!allowed && p.token) { try { allowed = student_(p).id === hit.id; } catch (e) { allowed = false; } }
+  if (!allowed) throw new Error('선생님이 아직 통과시키지 않은 앱이에요');
+  return { title: hit.title, html: DriveApp.getFileById(f).getBlob().getDataAsString('UTF-8') };
+}
+// 칭찬 스티커: 아이 한 명이 앱 하나에 스티커 종류마다 한 번. 내 앱에는 못 붙여요
+function cheerCount_(lesson, f) {
+  var c = f ? get_('cheer_' + lesson + '_' + f, {}) : {}, out = {};
+  CHEERS.forEach(function (k) { out[k] = (c[k] || []).length; });
+  return out;
+}
+function appCheer_(p, me) {
+  var lesson = subLesson_(p.lesson), f = String(p.f || ''), k = String(p.cheer || ''), hit = null;
+  if (CHEERS.indexOf(k) < 0) throw new Error('스티커가 올바르지 않아요');
+  subAll_(lesson).forEach(function (s) { if (s.kind === 'app' && s.state === 'ok' && appFile_(s) === f) hit = s; });
+  if (!hit) throw new Error('앱을 찾지 못했어요');
+  if (hit.id === me.id) throw new Error('내 앱에는 스티커를 붙일 수 없어요');
+  return withLock_(function () {
+    var c = get_('cheer_' + lesson + '_' + f, {});
+    c[k] = c[k] || [];
+    if (c[k].indexOf(me.id) < 0) c[k].push(me.id);
+    set_('cheer_' + lesson + '_' + f, c);
+    return { cheer: cheerCount_(lesson, f) };
+  });
+}

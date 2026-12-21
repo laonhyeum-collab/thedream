@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>교실 관리 · 선생님</title>
+<link rel="stylesheet" href="teacher.css">
+<script src="../../lessons/common/qrcode.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><ttok-friend size="44" who="gae"></ttok-friend><div><b>교실 관리</b><span>선생님만 보는 화면</span></div></div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="classes" class="on">학교·반</button>
+    <button data-tab="special">특강</button>
+    <button data-tab="accounts">학생 계정</button>
+    <button data-tab="inbox">제출함</button>
+    <button data-tab="later">앞으로</button>
+  </nav>
+  <button class="out" id="out" hidden>나가기</button>
+</header>
+
+<main>
+  <!-- 들어가기 -->
+  <section id="gate" class="sheet gate">
+    <h1>선생님 열쇠로 들어가요</h1>
+    <p class="hint">열쇠는 이 탭을 닫으면 잊어버려요. 아이들 화면에는 나오지 않아요.</p>
+    <label id="hubWrap" hidden>저장소 주소 <small>(Apps Script 웹 앱 URL)</small><input id="hubUrl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>선생님 열쇠<input id="tkey" type="password" autocomplete="new-password"></label>
+    <button class="btn main" id="enter">들어가기</button>
+    <p class="say" id="gateSay" aria-live="polite"></p>
+  </section>
+
+  <!-- 학교·반 -->
+  <section id="p-classes" class="panel" hidden>
+    <div class="bar">
+      <h2>학교·반</h2>
+      <form class="inline" id="schoolForm"><input id="schoolName" maxlength="20" placeholder="새 학교 이름" autocomplete="off"><button class="btn">학교 더하기</button></form>
+    </div>
+    <div id="schools"></div>
+  </section>
+
+  <!-- 특강 -->
+  <section id="p-special" class="panel" hidden>
+    <div class="bar"><h2>특강</h2><p class="hint">특강 반은 정규 반과 따로 모여요. 특강이 끝나면 「숨기기」로 아이 화면에서 빼 두세요.</p></div>
+    <div id="presets" class="presets"></div>
+    <div id="specials"></div>
+  </section>
+
+  <!-- 학생 계정 -->
+  <section id="p-accounts" class="panel" hidden>
+    <div class="bar"><h2>학생 계정</h2><select id="accClass" class="pickclass"></select></div>
+    <div class="sheet">
+      <form class="inline" id="makeForm">
+        <span>번호</span><input id="makeFrom" type="number" min="1" max="99" value="1"><span>번부터</span>
+        <input id="makeCount" type="number" min="1" max="60" value="25"><span>명</span>
+        <button class="btn main">계정 만들기</button>
+        <button class="btn" type="button" id="printCards">로그인 카드 인쇄</button>
+      </form>
+      <p class="hint">아이디는 번호(01, 02 …)예요. 이름은 넣지 않아요. 비밀번호는 숫자 4자리로 자동으로 정해져요.</p>
+      <p class="say" id="accSay" aria-live="polite"></p>
+      <table class="grid" id="accTable"><thead><tr><th>아이디</th><th>비밀번호</th><th>마지막 접속</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- 제출함 -->
+  <section id="p-inbox" class="panel" hidden>
+    <div class="bar"><h2>제출함</h2><select id="inClass" class="pickclass"></select><select id="inApp" class="pickclass"></select><button class="btn" id="inLoad">새로 보기</button><button class="btn" id="inAllOk">기다림 모두 통과</button></div>
+    <div class="sheet">
+      <p class="say" id="inSay" aria-live="polite"></p>
+      <table class="grid" id="inTable"><thead><tr><th>아이디</th><th>작품</th><th>낸 때</th><th>상태</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- 앞으로 -->
+  <section id="p-later" class="panel" hidden>
+    <div class="bar"><h2>앞으로 생길 칸</h2></div>
+    <ul class="later">
+      <li><b>학교별 진도</b><span>반마다 몇 주차까지 했는지</span></li>
+      <li><b>교안 만들기</b><span>진도에 맞춰 교안 뽑기</span></li>
+      <li><b>배경 테마</b><span>계절 · 특강 테마 고르기</span></li>
+      <li><b>함께 하기</b><span>접속한 아이 보기 · 쪽지 · 문제 내기</span></li>
+    </ul>
+  </section>
+</main>
+
+<!-- 링크·QR 창 -->
+<dialog id="linkBox"><div class="dlg"><h3 id="linkTitle"></h3><div id="linkList"></div><div class="row"><button class="btn" id="linkPrint">인쇄</button><button class="btn main" id="linkClose">닫기</button></div></div></dialog>
+
+<div id="print" aria-hidden="true"></div>
+<script type="module" src="teacher.js"></script>
+</body>
+</html>

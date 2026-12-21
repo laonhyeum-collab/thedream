@@ -1,0 +1,7 @@
+{
+  "name": "teacher-hub",
+  "private": true,
+  "type": "module",
+  "description": "블록앤비트 수업 저장소(새) · 공용 로그인 · 선생님 교실 관리",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

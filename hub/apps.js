@@ -1,0 +1,19 @@
+// 📦 새 수업 저장소에 붙은 앱 목록 — 선생님 앱의 「앱 열기」·링크·QR·제출함이 이 목록을 봐요.
+//   새 앱을 붙이면 여기에 한 줄만 더해요(선생님 앱 코드는 그대로).
+//   id: 반 설정에 저장되는 이름(영문 소문자·숫자·-)
+//   path: 사이트 맨 위에서부터의 주소 · lesson: 제출함 수업 이름 · view: 제출함에서 여는 방법
+export const HUB_APPS = [
+  { id: 'picture-book', name: '꼬마 그림책 작가', emoji: '📚', grades: '1~2학년', path: 'games/picture-book/', lesson: 'pb-maggok12', view: 'book' },
+  { id: 'game-workshop', name: '우리 게임 회사', emoji: '🏢', grades: '3~4학년', path: 'games/game-workshop/', lesson: 'gw-maggok34', view: 'game' },
+  { id: 'app-invent', name: '세상에 없던 앱 발명', emoji: '💡', grades: '5~6학년', path: 'games/app-invent/', lesson: 'ai-maggok56', view: 'app' },
+];
+export const appById = (id) => HUB_APPS.find((a) => a.id === id) || null;
+// 사이트 맨 위 주소(hub 폴더의 한 칸 위)
+export const SITE_ROOT = new URL('../', import.meta.url).href;
+// 반 링크: 앱 주소 + ?class=반코드 (저장소 주소를 주소창으로 받았으면 그것도)
+export function classLink(app, code, hub) {
+  const u = new URL(app.path, SITE_ROOT);
+  u.searchParams.set('class', code);
+  if (hub) u.searchParams.set('hub', hub);
+  return u.href;
+}
