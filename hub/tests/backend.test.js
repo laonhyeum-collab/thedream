@@ -141,3 +141,18 @@ test('자료실: 파일·링크, 반 전체·한 아이, 숨김은 아이에게 
   s.T({ action: 'fileRemove', classCode: s.code, id: f1.id });
   assert.equal(s.T({ action: 'fileList', classCode: s.code }).list.length, 1);
 });
+
+test('진도·계절·항구·자유시간 앱, 지금 접속한 아이', () => {
+  const s = setup();
+  let c = s.T({ action: 'classEdit', classCode: s.code, week: 3, port: true, season: 'winter', free: ['play-yard'] }).classes[0];
+  assert.equal(c.week, 3); assert.equal(c.port, true); assert.equal(c.season, 'winter'); assert.deepEqual(c.free, ['play-yard']);
+  c = s.T({ action: 'classEdit', classCode: s.code, week: 4 }).classes[0];
+  assert.equal(c.port, false);   // 주차가 바뀌면 항구는 다시 닫혀요
+  assert.match(s.T({ action: 'classEdit', classCode: s.code, week: 99 }).error, /주차/);
+  const l = s.call({ action: 'classList' }).classes[0];
+  assert.equal(l.week, 4); assert.equal(l.season, 'winter');
+  const a = s.made[0], r = s.call({ action: 'login', classCode: s.code, loginId: a.loginId, pin: a.pin });
+  s.call({ action: 'hello', classCode: s.code, loginId: r.loginId, token: r.token, place: 'lesson' });
+  const h = s.T({ action: 'hereList', classCode: s.code });
+  assert.equal(h.here.length, 1); assert.equal(h.here[0].place, 'lesson'); assert.equal(h.total, 3);
+});

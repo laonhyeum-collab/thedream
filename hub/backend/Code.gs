@@ -42,10 +42,11 @@ var TEACHER_ = {
   accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
   subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
   msgList: inClass_(msgList_), msgSend: inClass_(msgSend_), msgReadAll: inClass_(msgReadAll_), msgRemove: inClass_(msgRemove_),
+  hereList: inClass_(hereList_),
   fileList: inClass_(fileList_), fileAdd: inClass_(fileAdd_), fileEdit: inClass_(fileEdit_), fileRemove: inClass_(fileRemove_), fileGetT: inClass_(fileGetT_),
 };
 var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
-  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_ };
+  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_ };
 
 function route_(p) {
   var a = String(p.action || '');
@@ -99,13 +100,13 @@ function classList_() {
   var sc = schools_();
   return {
     schools: sc.map(function (s) { return { id: s.id, name: s.name }; }),
-    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [] }; }),
+    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null }; }),
   };
 }
 function hubState_() {
   var list = classes_().map(function (c) {
     CUR_ = c.code;
-    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at };
+    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at, week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null };
   });
   CUR_ = null;
   return { schools: schools_(), classes: list };
@@ -161,6 +162,10 @@ function classEdit_(p) {
     if (p.term != null) c.term = str_(p.term, 24);
     if (p.apps != null) c.apps = cleanApps_(p.apps);
     if (p.hidden != null) c.hidden = !!p.hidden;
+    if (p.week != null) { var w = Math.floor(Number(p.week)); if (!(w >= 1 && w <= 60)) throw new Error('주차는 1~60이에요'); if (w !== (c.week || 1)) c.port = false; c.week = w; }
+    if (p.season != null) { if (['', 'spring', 'summer', 'autumn', 'winter'].indexOf(String(p.season)) < 0) throw new Error('계절이 올바르지 않아요'); c.season = String(p.season); }
+    if (p.port != null) c.port = !!p.port;
+    if (p.free != null) c.free = p.free === 'all' ? null : cleanApps_(p.free);
     rset_('hub_classes', list);
     return hubState_();
   });
@@ -477,4 +482,18 @@ function myFile_(p, me) {
   var f = get_('f_' + str_(p.id, 20), null);
   if (!f || f.hidden || !mineFor_(f, me.id)) throw new Error('자료를 찾지 못했어요');
   return fileBytes_(f);
+}
+
+// ---------- 👋 지금 접속한 아이(함께 하기) ----------
+// 아이 화면이 1분마다 「여기 있어요」를 보내요. 선생님 함께 하기 화면은 2분 안에 온 아이만 보여 줘요
+var PLACES = ['home', 'lesson', 'plaza', 'me'];
+function hello_(p, me) {
+  var place = PLACES.indexOf(String(p.place)) >= 0 ? String(p.place) : 'home';
+  return withLock_(function () { var h = get_('here', {}); h[me.id] = { at: new Date().toISOString(), place: place }; set_('here', h); return { done: true }; });
+}
+function hereList_() {
+  var h = get_('here', {}), now = new Date().getTime(), out = [];
+  Object.keys(h).forEach(function (id) { if (now - new Date(h[id].at).getTime() < 120000) out.push({ id: id, place: h[id].place, at: h[id].at }); });
+  out.sort(function (a, b) { return String(a.id).localeCompare(String(b.id), 'ko', { numeric: true }); });
+  return { here: out, total: accList_().length };
 }

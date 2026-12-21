@@ -7,6 +7,16 @@ export const HUB_APPS = [
   { id: 'game-workshop', name: '우리 게임 회사', emoji: '🏢', grades: '3~4학년', path: 'games/game-workshop/', lesson: 'gw-maggok34', view: 'game' },
   { id: 'app-invent', name: '세상에 없던 앱 발명', emoji: '💡', grades: '5~6학년', path: 'games/app-invent/', lesson: 'ai-maggok56', view: 'app' },
 ];
+// 자유시간 광장 앱 — 수업과 따로 노는 앱. 반마다 선생님이 「진도·테마」 탭에서 켜고 꺼요(안 고르면 모두)
+//   season: 그 계절 특강에만 어울리는 앱('winter' 등) · 없으면 언제나
+export const FREE_APPS = [
+  { id: 'play-yard', name: '에듀랜드', emoji: '🎠', path: 'games/play-yard/' },
+  { id: 'music-factory', name: '뮤직 플레이 팩토리', emoji: '🎵', path: 'music-factory/' },
+  { id: 'robot-maze', name: '블록 로봇 미로', emoji: '🤖', path: 'games/robot-maze/' },
+  { id: 'signal-tap', name: '순발력 신호등', emoji: '🚦', path: 'games/signal-tap/' },
+  { id: 'music-street', name: '골목 음악 가게', emoji: '🎹', path: 'games/music-street/' },
+  { id: 'snow-match', name: '눈송이 짝 맞추기', emoji: '❄️', path: 'games/snow-match/', season: 'winter' },
+];
 export const appById = (id) => HUB_APPS.find((a) => a.id === id) || null;
 // 사이트 맨 위 주소(hub 폴더의 한 칸 위)
 export const SITE_ROOT = new URL('../', import.meta.url).href;

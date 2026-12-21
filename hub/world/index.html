@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="world.css">
+<title>우리 배움 여행</title>
+<style>
+.doors{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;max-width:820px;margin:0 auto}
+.door{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--paper);border:3.5px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--ink);padding:12px 8px;text-decoration:none;color:var(--ink);font-size:22px}
+.door:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.door .ic{font-size:38px;line-height:1}
+.door small{font-size:14px;color:#8C6F58;text-align:center}
+.door.main{background:var(--honey)}
+.hello{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:4;text-align:center;background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 4px 0 var(--ink);padding:8px 18px;font-size:22px;white-space:nowrap}
+.hello small{display:block;font-size:15px;color:#8C6F58}
+@media (max-width:520px){.door{font-size:18px}.door .ic{font-size:30px}.hello{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<p class="loading" id="loading">불러오는 중…</p>
+<header class="hud" id="hud" hidden>
+  <div class="chip"><ttok-friend id="buddy" size="40" key="me"></ttok-friend><span id="who"></span></div>
+  <div class="chip" id="where"><span class="flag" id="flag"></span><span id="place"></span></div>
+</header>
+<p class="hello" id="hello" hidden></p>
+<nav class="doors" id="doors" hidden>
+  <a class="door main" id="dLesson" href="lesson.html"><span class="ic">🗺️</span>오늘 수업<small id="lessonTip"></small></a>
+  <a class="door" id="dPlaza" href="plaza.html"><span class="ic">🎈</span>자유시간<small>광장에서 놀아요</small></a>
+  <a class="door" id="dMe" href="../me/"><span class="ic">💌</span>마이페이지<small>쪽지 · 자료</small></a>
+</nav>
+<script type="module" src="home.js"></script>
+</body>
+</html>

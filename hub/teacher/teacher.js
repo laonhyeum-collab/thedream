@@ -1,7 +1,8 @@
 // 교실 관리(선생님 앱) — 학교·반 · 특강 · 학생 계정 · 제출함
 // 학교·반·앱 목록은 내용 파일(../apps.js, presets.js)에 있어요. 수업이 바뀌어도 이 코드는 그대로예요.
 import { Account, hubPost } from '../account.js';
-import { HUB_APPS, appById, classLink, SITE_ROOT } from '../apps.js';
+import { HUB_APPS, FREE_APPS, appById, classLink, SITE_ROOT } from '../apps.js';
+import { WEEKS } from '../course/world/index.js';
 import { PRESETS } from './presets.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -51,7 +52,7 @@ function open() {
 $('#out').onclick = () => { setKey(''); location.reload(); };
 
 // ---------- 탭 ----------
-const TABS = ['classes', 'special', 'accounts', 'inbox', 'msgs', 'files', 'later'];
+const TABS = ['classes', 'plan', 'special', 'accounts', 'inbox', 'msgs', 'files', 'later'];
 function tab(name) {
   if (!TABS.includes(name)) name = 'classes';
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -61,11 +62,12 @@ function tab(name) {
   if (name === 'inbox') { fillPick($('#inClass'), () => { fillApps(); loadInbox(); }); }
   if (name === 'msgs') fillPick($('#msgClass'), loadMsgs);
   if (name === 'files') fillPick($('#fileClass'), loadFiles);
+  if (name === 'plan') paintPlans();
 }
 document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => tab(b.dataset.tab); });
 
 async function refresh() { const d = await call({ action: 'hubState' }); S = { schools: d.schools || [], classes: d.classes || [] }; paint(); }
-function paint() { paintRegular(); paintSpecial(); }
+function paint() { paintRegular(); paintSpecial(); if (!$('#p-plan').hidden) paintPlans(); }
 
 // ---------- 반 카드 ----------
 function classCard(c) {
@@ -335,6 +337,35 @@ $('#inAllOk').onclick = (e) => act(e.target, async () => {
   if (!confirm(`기다리는 작품 ${wait.length}개를 모두 통과시킬까요?`)) return;
   for (const s of wait) await mark(s, 'ok');
 }, $('#inSay'));
+
+// ---------- 진도·테마 ----------
+const SEASONS = [['', '자동(지금 계절)'], ['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']];
+const COUNTRY = { korea: '한국' };
+const weekName = {};   // 주차 → 나라 이름(내용 파일이 있는 주차만)
+Promise.all(Object.entries(WEEKS).map(async ([w, f]) => { try { weekName[w] = COUNTRY[(await f()).default.country] || ''; } catch { /* 없음 */ } })).then(() => { if (!$('#p-plan').hidden) paintPlans(); });
+function worldLink(page, c) { const u = new URL('hub/world/' + page, SITE_ROOT); u.searchParams.set('class', c.code); if (hubParam()) u.searchParams.set('hub', hubParam()); return u.href; }
+function paintPlans() {
+  const box = $('#plans'); box.replaceChildren();
+  if (!S.classes.length) { box.innerHTML = '<p class="hint">먼저 반을 만들어 주세요.</p>'; return; }
+  for (const c of S.classes.filter((x) => !x.hidden)) {
+    const el = document.createElement('div'); el.className = 'cls';
+    const reg = c.kind !== 'special', free = c.free;
+    const weeks = Array.from({ length: 30 }, (_, i) => i + 1).map((w) => `<option value="${w}" ${w === (c.week || 1) ? 'selected' : ''}>${w}주차${weekName[w] ? ' · ' + weekName[w] : ' (내용 없음)'}</option>`).join('');
+    el.innerHTML = `<div class="cls-top"><ttok-friend size="46" key="${esc(c.code)}"></ttok-friend><div><b>${esc(schoolName(c.school))} ${esc(c.name)}</b> <span class="tag">${reg ? '정규 · 세계여행' : esc(c.term || '특강') + ' · 계절'}</span></div></div>
+      ${reg ? `<div class="inline"><span>진도</span><select data-a="week">${weeks}</select>
+        <button class="btn small ${c.port ? '' : 'main'}" data-a="port">${c.port ? '⛵ 항구 닫기' : '⛵ 수업 마침 (항구 열기)'}</button></div>`
+      : `<div class="inline"><span>계절 배경</span><select data-a="season">${SEASONS.map(([v, t]) => `<option value="${v}" ${v === (c.season || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`}
+      <div class="hint">자유시간 광장에 열 앱${free ? '' : ' (지금: 모두)'}</div>
+      <div class="apps">${FREE_APPS.map((a) => `<label><input type="checkbox" value="${esc(a.id)}" ${!free || free.includes(a.id) ? 'checked' : ''}>${a.emoji} ${esc(a.name)}${a.season ? ' <small>(겨울 특강)</small>' : ''}</label>`).join('')}</div>
+      <div class="row"><a class="btn small" target="_blank" href="${esc(worldLink('tv.html', c))}">📺 교안</a><a class="btn small" target="_blank" href="${esc(worldLink('together.html', c))}">🧑‍🏫 함께 하기</a><a class="btn small" target="_blank" href="${esc(worldLink('', c))}">🙂 아이 화면</a></div>`;
+    const edit = (p) => act(null, async () => { S = await call({ action: 'classEdit', classCode: c.code, ...p }); paint(); paintPlans(); });
+    const w = $('[data-a=week]', el); if (w) w.onchange = () => edit({ week: +w.value });
+    const pt = $('[data-a=port]', el); if (pt) pt.onclick = () => edit({ port: !c.port });
+    const se = $('[data-a=season]', el); if (se) se.onchange = () => edit({ season: se.value });
+    el.querySelectorAll('.apps input').forEach((i) => { i.onchange = () => { const on = [...el.querySelectorAll('.apps input:checked')].map((x) => x.value); edit({ free: on.length === FREE_APPS.length ? 'all' : on }); }; });
+    box.append(el);
+  }
+}
 
 // ---------- 받는 사람 칸(반 전체 · 아이 한 명) ----------
 function fillTo(sel, ids, keep) {
