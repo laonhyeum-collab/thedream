@@ -1,6 +1,5 @@
 import { TYPES, SWATCH, flatten, count, nextStep } from './core.js';
 import { LANDS } from './lands/index.js';
-import { SOON } from './lands/soon.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
@@ -8,6 +7,40 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ───── 블록 그림 ─────
 const P = {
+  wall: '<path d="M3 12H7V8H11V12H13V8H17V12H19V8H23V12H27V26H3ZM3 19H27M10 12V19M20 12V19M15 19V26"/>',
+  tower: '<path d="M8 27V11H5V4H9V7H13V4H17V7H21V4H25V11H22V27ZM13 27V21H17V27M12 14H18"/>',
+  layer: '<path d="M3 25H27V19H3ZM5 19H25V13H5ZM8 13H22V7H8Z"/>',
+  water: '<path d="M3 9Q7 5 11 9T19 9T27 9M3 16Q7 12 11 16T19 16T27 16M3 23Q7 19 11 23T19 23T27 23"/>',
+  stone: '<path d="M4 25H26V17H4ZM9 17V9H21V17M15 17V25"/>',
+  set: '<path d="M5 11H25V25H5ZM10 16H20M10 20H20M15 3V11M11 7L15 11L19 7"/>',
+  star: '<path d="M15 3L18.5 11L27 12L21 18L22.5 27L15 22.5L7.5 27L9 18L3 12L11.5 11Z"/>',
+  dome: '<path d="M15 2V6M7 18Q4 10 15 6Q26 10 23 18ZM5 18H25V26H5Z"/>',
+  tree: '<path d="M15 3Q24 13 21 21H9Q6 13 15 3ZM15 21V28"/>',
+  mirror: '<path d="M15 3V27M11 9L4 15L11 21ZM19 9L26 15L19 21Z"/>',
+  wing: '<path d="M13 3V28M13 5H23V18H13M13 11H23M18 5V18"/>',
+  wind: '<path d="M3 11H19Q24 11 24 7Q24 4 20 4M3 16H25M3 21H17Q21 21 21 24Q21 27 17 27"/>',
+  shake: '<path d="M3 15L7 7L12 24L17 6L22 23L27 15"/>',
+  smoke: '<path d="M9 27Q5 21 10 18Q5 12 11 9Q12 3 18 5Q25 5 23 12Q27 17 21 19Q22 25 15 24"/>',
+  lava: '<path d="M4 27L11 14H19L26 27ZM15 10V3M10 10L7 5M20 10L23 5"/>',
+  flower: '<path d="M15 11A3 3 0 1 0 15 17A3 3 0 1 0 15 11M15 11Q10 3 15 3Q20 3 15 11M18 14Q26 9 26 14Q26 19 18 14M15 17Q20 25 15 25Q10 25 15 17M12 14Q4 19 4 14Q4 9 12 14"/>',
+  signal: '<path d="M4 12V18H9L17 24V6L9 12ZM21 11Q24 15 21 19M24 8Q29 15 24 22"/>',
+  hear: '<path d="M10 24Q8 27 11 27Q15 27 16 22Q22 18 22 11A7 7 0 0 0 8 11M12 12Q12 9 15 9Q18 9 18 12Q18 15 15 16"/>',
+  clock: '<path d="M15 4A11 11 0 1 0 15 26A11 11 0 1 0 15 4M15 9V15L19 18"/>',
+  copy: '<path d="M4 4H19V19H4ZM11 19V26H26V11H19"/>',
+  dice: '<path d="M5 5H25V25H5ZM10 10V10.1M20 10V10.1M15 15V15.1M10 20V20.1M20 20V20.1"/>',
+  coral: '<path d="M15 28V15M15 20L8 14V6M8 11L4 8M15 17L22 11V4M22 8L26 5M15 15V5"/>',
+  fish: '<path d="M4 15Q11 6 20 15Q11 24 4 15ZM20 15L27 9V21ZM9 14V14.1"/>',
+  if: '<path d="M15 3L27 15L15 27L3 15ZM12 12Q12 9 15 9Q18 9 18 12Q18 14 15 15V17M15 20.5V20.6"/>',
+  henge: '<path d="M3 8H27V13H3ZM6 13V27H11V13M19 13V27H24V13"/>',
+  hook: '<path d="M15 3V12M15 12Q22 12 22 19A7 7 0 0 1 8 19"/>',
+  lift: '<path d="M15 27V5M7 13L15 5L23 13"/>',
+  down: '<path d="M15 3V25M7 17L15 25L23 17"/>',
+  gate: '<path d="M2 13Q8 11 10 5H20Q22 11 28 13ZM6 13V27H24V13M12 27V22Q15 18 18 22V27"/>',
+  drop: '<path d="M15 3Q24 14 24 19A9 9 0 0 1 6 19Q6 14 15 3Z"/>',
+  trash: '<path d="M6 8H24M12 8V4H18V8M8 8L10 27H20L22 8M13 13V22M17 13V22"/>',
+  line: '<path d="M5 25L25 5M5 25V25.1M25 5V5.1"/>',
+  fn: '<path d="M8 3H22V27H8ZM12 9H18M12 14H18M12 19H16"/>',
+  hex: '<path d="M15 3L25 9V21L15 27L5 21V9Z"/>',
   leg: '<path d="M8 27Q9 14 17 4H23Q17 15 17 27ZM9 20H17M11 13H19"/>', turn: '<path d="M23 17A9 9 0 1 0 15 25M23 17L27 12M23 17L18 13"/>',
   floor: '<path d="M4 25L8 7H22L26 25ZM4 25L22 7M26 25L8 7"/>', var: '<path d="M4 15H26M9 10L4 15L9 20M21 10L26 15L21 20"/>',
   loop: '<path d="M6 13Q7 6 15 6H24M20 2L24 6L20 10M24 17Q23 24 15 24H6M10 20L6 24L10 28"/>', top: '<path d="M15 2V10M10 18Q10 10 15 10Q20 10 20 18ZM6 18H24V26H6Z"/>',
@@ -17,6 +50,7 @@ const P = {
   boom: '<path d="M15 11V3M15 19V27M11 15H3M19 15H27M12 12L6 6M18 12L24 6M12 18L6 24M18 18L24 24"/>', tap: '<path d="M12 17V6Q12 4 14 4Q16 4 16 6V13L23 15Q25 16 24 19L22 27H13L7 19Q8 16 12 19"/>',
   off: '<path d="M15 5A7 7 0 0 1 19 18V21H11V18A7 7 0 0 1 15 5ZM12 25H18M4 26L26 3"/>',
 };
+const eul = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c % 28 > 0 ? '을' : '를'); };
 const icon = (k) => `<svg class="ic" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
 $('chief').innerHTML = `<svg viewBox="0 0 120 128" role="img" aria-label="공사 소장님"><defs><linearGradient id="hat" x2="0" y2="1"><stop stop-color="#FFDE7D"/><stop offset="1" stop-color="#EFB02E"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#FBD9BB"/><stop offset="1" stop-color="#F2BE97"/></linearGradient></defs><path d="M14 128Q14 96 60 92Q106 96 106 128Z" fill="#D9503C"/><path d="M34 98L46 128H30L22 105ZM86 98L74 128H90L98 105Z" fill="#F6C445"/><path d="M32 112H43M88 112H77" stroke="#FFF6DE" stroke-width="4"/><path d="M44 93L60 111L76 93L67 87H53Z" fill="#FFF8EC"/><path d="M56 103L60 100L64 103L67 124L60 128L53 124Z" fill="#2F7F56"/><g transform="rotate(24 98 108)"><rect x="91" y="84" width="15" height="42" rx="7" fill="#FFFDF4" stroke="#D9C7A4" stroke-width="2"/><rect x="90" y="102" width="17" height="6" fill="#D9503C"/></g><circle cx="98" cy="114" r="8" fill="#F2BE97"/><circle cx="26" cy="62" r="8" fill="#F2BE97"/><circle cx="94" cy="62" r="8" fill="#F2BE97"/><path d="M27 52Q26 95 60 95T93 52Z" fill="url(#skin)"/><path d="M28 48H36V62Q29 62 28 54ZM92 48H84V62Q91 62 92 54Z" fill="#8A6A52"/><path d="M38 53Q44 49 50 52M70 52Q76 49 82 53" fill="none" stroke="#7A5236" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="45" cy="62" rx="5" ry="6.2" fill="#33211A"/><ellipse cx="75" cy="62" rx="5" ry="6.2" fill="#33211A"/><circle cx="47" cy="59.5" r="2" fill="#fff"/><circle cx="77" cy="59.5" r="2" fill="#fff"/><ellipse cx="36" cy="73" rx="6.5" ry="4.2" fill="#F08F80" opacity=".65"/><ellipse cx="84" cy="73" rx="6.5" ry="4.2" fill="#F08F80" opacity=".65"/><path d="M50 81Q60 93 70 81Z" fill="#A8433A"/><path d="M55 86Q60 83 65 86Q60 91 55 86Z" fill="#F59A8C"/><path d="M60 76Q54 71 47 74Q41 77 37 74Q40 84 50 83Q57 82 60 79Q63 82 70 83Q80 84 83 74Q79 77 73 74Q66 71 60 76Z" fill="#8A6A52"/><ellipse cx="60" cy="70" rx="6" ry="4.8" fill="#EBA57C"/><ellipse cx="58.5" cy="68.4" rx="2" ry="1.3" fill="#fff" opacity=".6"/><path d="M23 46Q24 10 60 10T97 46Z" fill="url(#hat)"/><path d="M53 10Q60 6 67 10V44H53Z" fill="#FFE9A6"/><path d="M36 20Q31 28 30 38M84 20Q89 28 90 38" fill="none" stroke="#DDA02A" stroke-width="3" stroke-linecap="round"/><path d="M16 45Q60 34 104 45Q107 53 100 53Q60 43 20 53Q13 53 16 45Z" fill="#DE9F27"/><circle cx="60" cy="30" r="8.5" fill="#FFF8EC" stroke="#D9503C" stroke-width="2.6"/><path d="M60 24L62 33H58ZM56 34.5H64" fill="#D9503C" stroke="#D9503C" stroke-width="1.6"/></svg>`;
 
@@ -34,8 +68,7 @@ function play(k) {
 
 // ───── 작품 고르기: 탭 하나가 작품 하나. 주소 뒤 ?work=eiffel,parthenon 이면 그 작품만 보여요 ─────
 const only = (new URLSearchParams(location.search).get('work') || '').split(',').filter((k) => LANDS.some((l) => l.id === k));
-const shown = only.length ? LANDS.filter((l) => only.includes(l.id)) : [...LANDS, ...SOON].sort((a, b) => a.star - b.star);
-let soon = null; // 지금 보고 있는 준비 중 작품
+const shown = only.length ? LANDS.filter((l) => only.includes(l.id)) : [...LANDS].sort((a, b) => a.star - b.star);
 const LEVEL = ['', '쉬움', '보통', '도전'], WORK = {};
 let land = null, city = null, MISSIONS = [];
 
@@ -174,7 +207,7 @@ function open(i) {
   $('mTitle').textContent = m.title; $('mSay').textContent = m.say;
   const p = $('palette'); p.innerHTML = '';
   m.palette.forEach((t) => { const x = { type: t, v: TYPES[t].def }, b = face(x, true); b.dataset.type = t; grab(b, x, true); b.addEventListener('click', () => add(t)); p.append(b); });
-  city.night(false); city.reset(); city.crane?.(true); land.prepare(city, i); city.clear(i); city.show(m.id); fit();
+  city.night(false); city.reset(); city.crane?.(true); land.prepare(city, i); city.clear(i, MISSIONS); city.show(m.id); fit();
   if (i === MISSIONS.length - 1) dress(true);
   gauge(m, land.begin(m, [])); say(m.tip); route(); draw();
 }
@@ -201,7 +234,7 @@ async function extra(o) {                       // 어느 나라에서나 쓰는
   if (o.type === 'boom') { city.boom(); await wait(1700); }
   if (o.type === 'glow') { city.lights(true); play('light'); await wait(900); }
 }
-const KEEP = ['place', 'paint', 'pcol', 'proof', 'cols'];
+const KEEP = { includes: (t) => t === 'place' || !!TYPES[t].keep };   // 다음 공사까지 이어 가는 바꾸기 블록
 async function surprise() {                     // 다 지은 작품을 누르면 비밀 장치가 움직여요
   if (!trick || playing || busy) return; const mine = trick, w = land; playing = true; $('tapHint').classList.add('hide'); city.noGuest(); city.lights(false);
   for (const o of mine) { if (trick !== mine || land !== w) break; if (DECO.includes(o.type)) await extra(o); else if (KEEP.includes(o.type)) await land.exec(o, {}, {}, city, play); }
@@ -211,12 +244,12 @@ async function run() {
   if (busy) return; const m = MISSIONS[step], ops = flatten(prog), res = m.judge(ops), c = land.begin(m, ops);
   busy = true; sel = null; cur = null; draw(); closePop(); $('runBtn').disabled = true; $('runBtn').textContent = '짓는 중…'; say(''); play('snap');
   if (m.palette.some((t) => KEEP.includes(t))) { m.palette.forEach((t) => { if (KEEP.includes(t)) delete deco[t]; }); city.reset(); await dress(true); }
-  city.clear(step); city.noGuest(); land.before?.(m, city); gauge(m, c); trick = null;
+  city.clear(step, MISSIONS); city.noGuest(); land.before?.(m, city); gauge(m, c); trick = null;
   for (const o of ops) {
     document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
     const node = document.querySelector(`[data-id="${o.id}"]`); node?.classList.add('run'); node?.scrollIntoView({ block: 'nearest' });
     if (KEEP.includes(o.type)) deco[o.type] = o.v;
-    if (o.type === 'loop') await wait(m.id === 'side' ? 30 : 110);
+    if (o.type === 'loop') await wait(m.id === 'side' || c.many_ ? 30 : 110);
     else if (o.type === 'secret') { trick = o.todo; await wait(300); }
     else if (DECO.includes(o.type)) await extra(o);
     else if (await land.exec(o, c, m, city, play) === false) break;
@@ -236,11 +269,11 @@ async function run() {
 function story() { const g = (trick || []).filter((o) => o.type === 'guest').map((o) => o.v); return [deco.place && deco.place !== '원래 자리' && (deco.place === '노을' || deco.place === '밤' ? `${deco.place} 풍경` : deco.place), ...land.story(deco), g.length && `손님은 ${[...new Set(g)].join(', ')}`].filter(Boolean).join(' · '); }
 function finale() {
   document.body.className = 'end'; $('finale').classList.remove('hide'); $('fTitle').textContent = land.finish; $('fFact').textContent = MISSIONS[step].fact; $('fMine').textContent = story() ? `내가 바꾼 것: ${story()}` : '';
-  $('stampText').textContent = `${land.where} · 랜드마크 건축가 · 완성 ·`; $('stampArt').innerHTML = land.art; $('tapHint').textContent = `${land.tap}을 눌러 봐요!`; $('tapHint').classList.remove('hide');
+  $('stampText').textContent = `${land.where} · 랜드마크 건축가 · 완성 ·`; $('stampArt').innerHTML = land.art; $('tapHint').textContent = `${eul(land.tap)} 눌러 봐요!`; $('tapHint').classList.remove('hide');
   city.crane?.(false); city.show('end', true); city.boom(); fit();
 }
 $('runBtn').onclick = run; $('hintBtn').onclick = hint;
-$('againBtn').onclick = () => { $('done').classList.add('hide'); city.clear(step); };
+$('againBtn').onclick = () => { $('done').classList.add('hide'); city.clear(step, MISSIONS); };
 $('nextBtn').onclick = () => open(step + 1);
 $('startBtn').onclick = () => { play('snap'); open(0); };
 $('remixBtn').onclick = () => open(MISSIONS.length - (land.id === 'eiffel' ? 1 : 2));
@@ -256,7 +289,7 @@ $('soundBtn').onclick = () => { sound = !sound; $('soundBtn').textContent = soun
 
 // ───── 첫 화면: 작품 탭 ─────
 function choose(id) {
-  if (busy) return; soon = null; if (land) WORK[land.id] = { got, saved, deco }; const same = land?.id === id; land = LANDS.find((l) => l.id === id); MISSIONS = land.missions; trick = null;
+  if (busy) return; if (land) WORK[land.id] = { got, saved, deco }; const same = land?.id === id; land = LANDS.find((l) => l.id === id); MISSIONS = land.missions; trick = null;
   ({ got, saved, deco } = WORK[id] || { got: MISSIONS.map(() => 0), saved: {}, deco: {} }); step = 0; prog = [];
   if (!same) { city?.end(); city = land.create($('view')); city.onHit = () => play('hit'); city.onBoom = () => play('hit'); city.onTap = surprise; }
   city.night(false); city.reset(); land.prepare(city, MISSIONS.length); city.crane?.(false); city.lights(false); city.show('show', true);
@@ -265,16 +298,14 @@ function choose(id) {
 }
 function info(l) {
   $('cWhere').textContent = l.where; $('cLead').textContent = l.lead; $('cLearn').textContent = `${'★'.repeat(l.star)} ${LEVEL[l.star]} · ${l.learn}`;
-  $('startBtn').disabled = !!soon; $('startBtn').textContent = soon ? '준비하고 있어요' : '공사 시작하기';
-  $('soonArt').innerHTML = soon ? art(l) : ''; document.body.classList.toggle('soon', !!soon);
 }
 const art = (l) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${l.art}</svg>`;
 function tabs() {
   const t = $('tabs'); t.innerHTML = '';
   shown.forEach((l) => {
-    const later = !l.missions, b = el('button', later ? 'tab later' : 'tab', `${art(l)}<span>${l.name}<small>${'★'.repeat(l.star)} ${later ? '준비 중' : LEVEL[l.star]}</small></span>`);
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', l === (soon || land));
-    b.onclick = () => { if (l === (soon || land) || busy) return; play('snap'); if (later) { soon = l; info(l); tabs(); } else choose(l.id); t.querySelector('[aria-selected=true]')?.focus(); }; t.append(b);
+    const b = el('button', 'tab', `${art(l)}<span>${l.name}<small>${'★'.repeat(l.star)} ${LEVEL[l.star]}</small></span>`);
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', l === land);
+    b.onclick = () => { if (l === land || busy) return; play('snap'); choose(l.id); t.querySelector('[aria-selected=true]')?.focus(); }; t.append(b);
   });
 }
 $('homeBtn').onclick = $('homeBtn2').onclick = () => { if (busy) return; if (!document.body.matches('.end')) saved[step] = JSON.stringify(prog); closePop(); choose(land.id); };

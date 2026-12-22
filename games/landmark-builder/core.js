@@ -1,19 +1,27 @@
 // 모든 나라가 함께 쓰는 블록 규칙. 나라마다 lands/<이름>/missions.js 가 자기 블록을 더해요.
 export const TYPES = {
-  repeat: { label: '□번 반복하기', kind: 'loop', icon: 'loop', opts: [1, 2, 3, 4, 5, 6, 7, 8], def: 2, body: true },
+  repeat: { label: '□번 반복하기', kind: 'loop', icon: 'loop', opts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16], def: 2, body: true },
   secret: { label: '작품을 누르면', kind: 'event', icon: 'tap', body: true },
 };
 export const SWATCH = {};
 export const b = (type, v, body) => ({ type, v, body });
 
 // 코드 → 할 일 목록(반복은 풀어서). 「작품을 누르면」 안쪽은 바로 하지 않고 묶어서 넘겨요.
-export function flatten(list, out = []) {
-  for (const x of list) {
-    if (out.length > 200) break;
-    if (x.type === 'repeat') for (let k = 0; k < x.v; k++) { out.push({ type: 'loop', id: x.id, k: k + 1 }); flatten(x.body, out); }
-    else if (x.type === 'secret') out.push({ type: 'secret', id: x.id, todo: flatten(x.body || []).filter((o) => o.type !== 'secret' && o.type !== 'loop') });
-    else out.push({ type: x.type, v: x.v, id: x.id });
-  }
+//   when: 신호·약속·복제를 기다리는 블록(안쪽은 부를 때만 해요),  send: 그 블록을 부르는 블록,  cond: 몇 번째 반복인지 보는 블록
+export const COND = { '홀수 번째': (k) => k % 2 === 1, '짝수 번째': (k) => k % 2 === 0, '3번마다': (k) => k % 3 === 0, '4번마다': (k) => k % 4 === 0 };
+export function flatten(list) {
+  const out = [], wait = [], LIMIT = 260;
+  (function look(l) { for (const x of l) { if (TYPES[x.type].when) wait.push(x); if (x.body) look(x.body); } })(list);
+  (function go(l, k, deep) {
+    for (const x of l) {
+      const T = TYPES[x.type]; if (out.length > LIMIT) break;
+      if (x.type === 'repeat') for (let n = 1; n <= x.v; n++) { out.push({ type: 'loop', id: x.id, k: n }); go(x.body, n, deep); }
+      else if (x.type === 'secret') out.push({ type: 'secret', id: x.id, todo: flatten(x.body || []).filter((o) => o.type !== 'secret' && o.type !== 'loop') });
+      else if (T.when) continue;
+      else if (T.cond) { if (COND[x.v](k)) go(x.body, k, deep); }
+      else { out.push({ type: x.type, v: x.v, id: x.id }); if (T.send && deep < 4) for (const w of wait) if (TYPES[w.type].when === T.send && w.v === x.v) go(w.body, k, deep + 1); }
+    }
+  })(list, 0, 0);
   return out;
 }
 export const count = (list) => list.reduce((n, x) => n + 1 + (x.body ? count(x.body) : 0), 0);

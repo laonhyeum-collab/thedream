@@ -1,9 +1,24 @@
-// 작품(탭) 목록. 새 작품은 폴더를 만들고 여기에 한 칸 더해요. 별: 1 쉬움, 2 보통, 3 도전
+// 작품(탭) 목록. 새 작품은 폴더(missions.js·scene.js)를 만들고 맨 아래 줄에 더해요. 별: 1 쉬움, 2 보통, 3 도전
 //   create(box) → 입체 무대,  exec(o, c) → 블록 하나 실행,  gauge(m, c) → 왼쪽 위 숫자판
 import { MISSIONS as M1, layers } from './eiffel/missions.js';
 import { createParis } from './eiffel/scene.js';
 import { MISSIONS as M2 } from './parthenon/missions.js';
 import { createAthens } from './parthenon/scene.js';
+import { land } from '../kit.js';
+import wall from './wall/missions.js'; import * as wallS from './wall/scene.js';
+import canyon from './canyon/missions.js'; import * as canyonS from './canyon/scene.js';
+import pyramid from './pyramid/missions.js'; import * as pyramidS from './pyramid/scene.js';
+import star from './star/missions.js'; import * as starS from './star/scene.js';
+import taj from './taj/missions.js'; import * as tajS from './taj/scene.js';
+import mill from './mill/missions.js'; import * as millS from './mill/scene.js';
+import jeju from './jeju/missions.js'; import * as jejuS from './jeju/scene.js';
+import geyser from './geyser/missions.js'; import * as geyserS from './geyser/scene.js';
+import savanna from './savanna/missions.js'; import * as savannaS from './savanna/scene.js';
+import reef from './reef/missions.js'; import * as reefS from './reef/scene.js';
+import henge from './henge/missions.js'; import * as hengeS from './henge/scene.js';
+import suwon from './suwon/missions.js'; import * as suwonS from './suwon/scene.js';
+import iguazu from './iguazu/missions.js'; import * as iguazuS from './iguazu/scene.js';
+import causeway from './causeway/missions.js'; import * as causewayS from './causeway/scene.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const LANDS = [
@@ -44,4 +59,5 @@ export const LANDS = [
     after: (m, city) => city.bonus(m.id),
     story: (d) => [(d.pcol || d.cols) && `${d.pcol ? d.pcol + ' ' : ''}기둥${d.cols ? ` ${d.cols}개` : ''}`, d.proof && `${d.proof} 지붕`],
   },
+  land(wall, wallS.conf, wallS.scene), land(canyon, canyonS.conf, canyonS.scene), land(pyramid, pyramidS.conf, pyramidS.scene), land(star, starS.conf, starS.scene), land(taj, tajS.conf, tajS.scene), land(mill, millS.conf, millS.scene), land(jeju, jejuS.conf, jejuS.scene), land(geyser, geyserS.conf, geyserS.scene), land(savanna, savannaS.conf, savannaS.scene), land(reef, reefS.conf, reefS.scene), land(henge, hengeS.conf, hengeS.scene), land(suwon, suwonS.conf, suwonS.scene), land(iguazu, iguazuS.conf, iguazuS.scene), land(causeway, causewayS.conf, causewayS.scene),
 ];

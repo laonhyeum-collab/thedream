@@ -7,11 +7,10 @@ Object.assign(TYPES, {
   col:    { label: '기둥 세우기', kind: 'build', icon: 'col' },
   go:     { label: '옆으로 □걸음 가기', kind: 'move', icon: 'go', opts: [2, 3, 4, 5, 6], def: 4 },
   roof:   { label: '지붕 올리기', kind: 'build', icon: 'roof' },
-  pcol:   { label: '기둥은 □', kind: 'deco', icon: 'paint', opts: Object.keys(COLORS), def: '금색' },
-  proof:  { label: '지붕은 □', kind: 'deco', icon: 'paint', opts: Object.keys(COLORS), def: '딸기색' },
-  cols:   { label: '앞 기둥은 □개', kind: 'var', icon: 'col', opts: [3, 4, 5, 6, 8], def: 5 },
+  pcol:   { keep: 'pcol', label: '기둥은 □', kind: 'deco', icon: 'paint', opts: Object.keys(COLORS), def: '금색' },
+  proof:  { keep: 'proof', label: '지붕은 □', kind: 'deco', icon: 'paint', opts: Object.keys(COLORS), def: '딸기색' },
+  cols:   { keep: 'cols', label: '앞 기둥은 □개', kind: 'var', icon: 'col', opts: [3, 4, 5, 6, 8], def: 5 },
 });
-TYPES.repeat.opts = [1, 2, 3, 4, 5, 6, 7, 8, 16];
 
 // 걸음 → 기둥이 서는 자리들. first: 벌써 서 있는 모퉁이 기둥
 export function spots(ops) { let at = 0; const L = []; for (const o of ops) { if (o.type === 'go') at += o.v; if (o.type === 'col') L.push({ op: o, at }); } return L; }

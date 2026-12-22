@@ -24,8 +24,6 @@ h1,h2 { font-weight:400; line-height:1.15; text-wrap:balance; }
 /* 작품이 많으면 한눈에 다 보이게 칸으로 늘어놓아요 */
 #tabs:has(.tab:nth-child(7)) { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; overflow:visible; padding:0; }
 #tabs:has(.tab:nth-child(7)) .tab { flex-direction:column; justify-content:center; gap:4px; padding:7px 4px; text-align:center; font-size:17px; border-radius:16px; } #tabs:has(.tab:nth-child(7)) .tab svg { width:34px; height:34px; }
-.tab.later:not([aria-selected=true]) { background:#F3E4C9; border-style:dashed; box-shadow:none; color:var(--soft); }
-#soonArt { display:none; } .soon #view { opacity:.12; } .soon #soonArt { display:block; position:fixed; right:12vw; bottom:9vh; width:min(38vw,42vh); color:var(--soft); pointer-events:none; }
 .intro #top,.intro #desk,.intro #gauge,.intro #say { display:none; }
 #teach { margin:auto; width:min(680px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; background:var(--paper); color:var(--ink); border:3px solid var(--ink); border-radius:26px; padding:22px; } #teach::backdrop { background:#3a261acc; }
 #teach > p { margin:6px 0 14px; color:var(--soft); } #tList { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; } #tList .btn { text-align:left; } #tList [aria-pressed=true] { background:var(--gold); } #tList [aria-pressed=true] small { color:var(--ink); }
@@ -98,7 +96,7 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 @media (max-width:1180px) and (min-width:761px) { :root { --desk:372px; } #route button { padding:4px 5px; font-size:15px; } }
 @media (max-width:760px) {
   #view { bottom:56%; } .intro #view,.end #view { bottom:0; }
-  #tabs:has(.tab:nth-child(7)) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } #tabs:has(.tab:nth-child(7)) .tab { min-height:50px; padding:3px 4px; font-size:16px; border-radius:14px; } #tabs:has(.tab:nth-child(7)) .tab svg { display:none; } .soon #soonArt { width:100px; right:24px; bottom:auto; top:auto; bottom:250px; }
+  #tabs:has(.tab:nth-child(7)) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } #tabs:has(.tab:nth-child(7)) .tab { min-height:50px; padding:3px 4px; font-size:16px; border-radius:14px; } #tabs:has(.tab:nth-child(7)) .tab svg { display:none; }
   #cover { padding:12px 12px 16px; } #cover .head { gap:8px; } #cover h1 { font-size:31px; } #teachBtn { font-size:16px; padding:4px 10px; line-height:1.15; } .tab { font-size:18px; min-height:60px; padding:4px 14px 4px 8px; } .tab svg { width:38px; height:38px; } #cover .go-box { padding:14px 18px 18px; } #cLearn { margin-bottom:10px; }
   #top { left:8px; right:8px; top:8px; } #route { padding:3px; border-radius:16px; min-width:0; overflow-x:auto; } #route button { padding:4px 8px; font-size:16px; } #soundBtn,#homeBtn { padding:4px 8px; font-size:16px; white-space:nowrap; }
   #gauge { left:8px; top:76px; padding:0 12px 2px; } #gauge b { font-size:26px; margin-left:6px; }

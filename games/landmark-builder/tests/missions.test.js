@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { TYPES, flatten, judge, count, nextStep, b } from '../core.js';
 import { MISSIONS } from '../lands/eiffel/missions.js';
 import { MISSIONS as PAR } from '../lands/parthenon/missions.js';
-const ALL = [...MISSIONS, ...PAR];
+const IDS = ['wall', 'canyon', 'pyramid', 'star', 'taj', 'mill', 'jeju', 'geyser', 'savanna', 'reef', 'henge', 'suwon', 'iguazu', 'causeway'];
+const NEW = await Promise.all(IDS.map(async (k) => (await import(`../lands/${k}/missions.js`)).default));
+const ALL = [...MISSIONS, ...PAR, ...NEW.flatMap((d) => d.missions.map((m) => ({ ...m, id: `${d.id}/${m.id}` })))];
 const j = (i, l) => judge(MISSIONS[i], flatten(l));
 
 test('예시 답은 통과하고 별 3개 기준 안이에요', () => ALL.forEach((m) => { assert.equal(judge(m, flatten(m.answer)).ok, true, m.id); assert.ok(count(m.answer) <= m.par); }));
@@ -43,10 +45,19 @@ test('파르테논: 틀린 까닭을 알려 줘요', () => {
 });
 test('비밀 장치 안의 블록은 지을 때 바로 움직이지 않아요', () => { const o = flatten([b('secret', undefined, [b('guest', '물고기'), b('boom')])]); assert.equal(o.length, 1); assert.deepEqual(o[0].todo.map((x) => x.type), ['guest', 'boom']); });
 
-test('작품 탭은 모두 16개이고 이름표가 겹치지 않아요', async () => {
-  const { SOON } = await import('../lands/soon.js'); const { readFileSync } = await import('node:fs');
-  const ids = [...readFileSync(new URL('../lands/index.js', import.meta.url), 'utf8').matchAll(/^    id: '(\w+)'/gm)].map((m) => m[1]);
-  const all = [...ids, ...SOON.map((s) => s.id)];
-  assert.equal(all.length, 16); assert.equal(new Set(all).size, 16);
-  for (const s of SOON) assert.ok(s.name && s.where && s.lead && s.learn && s.art && [1, 2, 3].includes(s.star));
+test('작품은 모두 16개이고 다섯 단계씩이에요', () => {
+  assert.equal(new Set([...IDS, 'eiffel', 'parthenon']).size, 16);
+  for (const d of NEW) { assert.equal(d.missions.length, 5, d.id); assert.ok(d.name && d.where && d.lead && d.learn && d.finish && [1, 2, 3].includes(d.star), d.id); for (const m of d.missions) assert.ok(m.name && m.title && m.say && m.tip && m.think && m.fact, `${d.id}/${m.id}`); }
+});
+test('새 작품: 블록을 하나 빼거나 숫자를 바꾸면 까닭을 알려 줘요', () => {
+  for (const d of NEW) for (const m of d.missions.slice(0, 3)) {
+    const all = []; (function walk(l) { l.forEach((x, i) => { all.push([l, i]); if (x.body) walk(x.body); }); })(m.answer);
+    for (const [l, i] of all) { const [x] = l.splice(i, 1), r = judge(m, flatten(m.answer)); l.splice(i, 0, x); if (!r.ok) assert.ok(typeof r.why === 'string' && !/undefined|NaN/.test(r.why), `${d.id}/${m.id}`); }
+  }
+});
+test('신호·조건·약속은 부를 때만 움직여요', () => {
+  assert.deepEqual(flatten([b('repeat', 4, [b('ifk', '짝수 번째', [b('col')])])]).filter((o) => o.type === 'col').length, 2);
+  assert.equal(flatten([b('jeju_recv', '쉬기', [b('jeju_flower')]), b('jeju_send', '폭발')]).filter((o) => o.type === 'jeju_flower').length, 0);
+  assert.equal(flatten([b('jeju_recv', '폭발', [b('jeju_send', '폭발'), b('jeju_grow')]), b('jeju_send', '폭발')]).length < 20, true);
+  assert.equal(flatten([b('causeway_call'), b('causeway_call'), b('causeway_fn', undefined, [b('causeway_hex'), b('causeway_up')])]).filter((o) => o.type === 'causeway_up').length, 2);
 });

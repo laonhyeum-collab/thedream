@@ -7,7 +7,7 @@ Object.assign(TYPES, {
   floor:  { label: '철골 한 층 쌓기', kind: 'build', icon: 'floor' },
   change: { label: '너비를 □ 줄이기', kind: 'var', icon: 'var', opts: [2, 5, 10], def: 10 },
   top:    { label: '꼭대기 올리기', kind: 'build', icon: 'top' },
-  paint:  { label: '□으로 칠하기', kind: 'deco', icon: 'paint', def: '갈색', opts: ['갈색', '금색', '빨간색', '초록색', '분홍색'] },
+  paint:  { keep: 'paint', label: '□으로 칠하기', kind: 'deco', icon: 'paint', def: '갈색', opts: ['갈색', '금색', '빨간색', '초록색', '분홍색'] },
   on:     { label: '전구 1초 켜기', kind: 'light', icon: 'on' },
   off:    { label: '전구 1초 끄기', kind: 'light', icon: 'off' },
 });
