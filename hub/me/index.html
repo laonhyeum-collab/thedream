@@ -6,17 +6,21 @@
 <title>마이페이지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ui.css">
 <link rel="stylesheet" href="me.css">
 </head>
 <body>
 <header class="top">
-  <kid-look id="buddy" size="64"></kid-look><button class="out" id="lookEdit" style="margin-left:0">🎨 캐릭터 바꾸기</button>
+  <kid-look id="buddy" size="72"></kid-look>
   <div class="hello"><b id="who">마이페이지</b><span id="where"></span></div>
-  <a class="out" id="homeLink" href="../world/" style="text-decoration:none;color:inherit">🏠 홈</a>
-  <button class="out" id="out" hidden style="margin-left:0">나가기</button>
+  <nav class="acts">
+    <button class="out" id="lookEdit">🎨 캐릭터 바꾸기</button>
+    <a class="out" id="homeLink" href="../world/">🏠 홈</a>
+    <button class="out" id="out" hidden>나가기</button>
+  </nav>
 </header>
 <main id="main" hidden>
-  <nav class="tabs">
+  <nav class="tabs ui-tabs">
     <button data-t="msgs" class="on">💌 쪽지 <i id="nMsg" hidden></i></button>
     <button data-t="files">📂 자료 <i id="nFile" hidden></i></button>
   </nav>

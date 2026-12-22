@@ -5,7 +5,10 @@ import { Account } from '../account.js';
 import { WEEKS, SPECIAL } from '../course/world/index.js';
 import { nextStop } from '../course/world/route.js';
 
-const THEMES = { korea: () => import('./themes/korea.js'), winter: () => import('./themes/winter.js') };
+const THEMES = {
+  korea: () => import('./themes/korea.js'),
+  spring: () => import('./themes/spring.js'), summer: () => import('./themes/summer.js'), autumn: () => import('./themes/autumn.js'), winter: () => import('./themes/winter.js'),
+};
 export const SEASON_NAME = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
 export function seasonNow(d = new Date()) { const m = d.getMonth() + 1; return m >= 3 && m <= 5 ? 'spring' : m <= 8 && m >= 6 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'; }
 

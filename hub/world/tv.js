@@ -16,13 +16,13 @@ paint(th);
 document.title = `교안 · ${T.kind === 'regular' ? `${T.week}주차 ${th.name}` : `${SEASON_NAME[T.season] || ''} 특강`}`;
 
 let W = null;
-function world(port) { if (W) { W.stop(); $('#bg').replaceChildren(); } W = createWorld($('#bg'), th, { port, dist: 40, el: 0.55 }); return W; }
+function world(port, shift) { if (W) { W.stop(); $('#bg').replaceChildren(); } W = createWorld($('#bg'), th, { port, dist: shift ? 48 : 40, el: 0.55, shift }); return W; }
 const head = T.kind === 'regular' ? `${T.week}주차 · ${th.name}` : `${SEASON_NAME[T.season] || ''} 특강`;
 const SCENES = C.tv.map((s) => () => {
   const st = $('#stage');
   if (s.kind === 'arrive') {
-    world(T.kind === 'regular');
-    st.innerHTML = `<div class="title"><span class="flag">${th.flag || ''}</span><h1>${esc(head)}</h1><p>${esc(th.hello)} · ${esc(th.fact)}</p><span class="goal">🎯 ${esc(C.goal)}</span></div>`;
+    world(T.kind === 'regular', 0.24);
+    st.innerHTML = `<div class="fade"></div><div class="cover"><span class="ui-tag"><span class="flag">${th.flag || ''}</span>${esc(head)}</span><h1>${esc(C.title || th.hello)}</h1><p class="lead">${esc(th.hello)} · ${esc(th.fact)}</p><span class="goal">🎯 ${esc(C.goal)}</span></div>`;
   } else if (s.kind === 'lesson') {
     if (W) { W.stop(); W = null; $('#bg').replaceChildren(); }
     st.innerHTML = `<div class="paper ${esc(th.pattern)}"><h2><span class="flag">${th.flag || ''}</span>${esc(s.title)}</h2><ol>${s.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ol><div class="buddy">${s.say ? `<p class="bubble">${esc(s.say)}</p>` : ''}<ttok-friend size="200" key="world-guide" mood="cheer"></ttok-friend></div></div>`;

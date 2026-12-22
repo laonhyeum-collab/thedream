@@ -85,7 +85,7 @@ const ACT = {
     const el = sheet('');
     const show = () => {
       const Q = C.sheet[i];
-      el.firstChild.innerHTML = `<div class="dots">${C.sheet.map((_, k) => `<i class="${ans[k] != null ? 'on' : ''}"></i>`).join('')}</div>
+      el.firstChild.innerHTML = `<div class="dots">${C.sheet.length > 1 ? C.sheet.map((_, k) => `<i class="${ans[k] != null ? 'on' : ''}"></i>`).join('') : ''}</div>
         <h2>📝 ${i + 1}번 문제</h2><p class="q">${esc(Q.q)}</p>
         <div class="choices">${Q.choices.map((c, k) => `<button class="choice${ans[i] === k ? (Q.answer < 0 || Q.answer === k ? ' ok' : ' no') : ''}" data-k="${k}">${esc(c)}</button>`).join('')}</div>
         <p class="soft" id="fb"></p>`;

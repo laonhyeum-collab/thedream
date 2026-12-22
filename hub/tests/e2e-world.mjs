@@ -91,7 +91,7 @@ await tg.context().close();
 
 // 교안 3장면
 const tv = await open(BASE + 'hub/world/tv.html' + Q(REG), { width: 1600, height: 900 });
-await tv.waitForSelector('.title'); await tv.waitForTimeout(1500); await tv.screenshot({ path: SHOT + '/w9-tv1.png' });
+await tv.waitForSelector('.cover'); ok((await tv.textContent('.cover')).includes('1주차'), '교안 첫 장면: 표지에 1주차'); await tv.waitForTimeout(1500); await tv.screenshot({ path: SHOT + '/w9-tv1.png' });
 await tv.keyboard.press('ArrowRight'); await tv.waitForSelector('.paper'); await tv.waitForTimeout(500); await tv.screenshot({ path: SHOT + '/w9-tv2.png' });
 ok((await tv.textContent('.paper .bubble')).length > 0, '교안: 안내 친구가 말풍선으로 설명해요');
 await tv.keyboard.press('ArrowRight'); await tv.waitForTimeout(3500); await tv.screenshot({ path: SHOT + '/w9-tv3.png' });

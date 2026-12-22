@@ -111,17 +111,17 @@ export async function ensureLook(me) {
 
 // ---------- 만들기 창 ----------
 const CSS = `
-.lk-back{position:fixed;inset:0;z-index:50;background:rgba(74,52,38,.45);display:flex;align-items:center;justify-content:center;padding:12px}
-.lk{background:#FFF8EC;color:${INK};border:3px solid ${INK};border-radius:24px;box-shadow:0 6px 0 ${INK};width:min(760px,100%);max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:16px;padding:18px;font-family:inherit}
-.lk h2{margin:0 0 4px;font-size:24px}.lk .soft{margin:0;color:#8C6F58;font-size:15px}
+.lk-back{position:fixed;inset:0;z-index:50;background:rgba(74,52,38,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}
+.lk{background:#FFF8EC;color:${INK};border:3px solid ${INK};border-radius:26px;box-shadow:0 6px 0 ${INK};width:min(780px,100%);max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:16px;padding:18px;font-family:inherit}
+.lk h2{margin:0 0 4px;font-size:28px;font-weight:400}.lk .soft{margin:0;color:#7A5C46;font-size:15px}
 .lk .pv{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0}
 .lk .pv .big{background:#fff;border:3px solid ${INK};border-radius:22px;padding:10px 18px}
-.lk .row{margin:0 0 10px}.lk .row b{display:block;font-size:15px;margin-bottom:4px}
+.lk .row{margin:0 0 10px;background:#F3E4C9;border-radius:16px;padding:8px 10px}.lk .row b{display:block;font-size:15px;font-weight:400;margin-bottom:4px}
 .lk .opts{display:flex;flex-wrap:wrap;gap:6px}
-.lk .op{border:2px solid #D9C7AE;background:#fff;border-radius:14px;padding:2px;cursor:pointer;line-height:0}
+.lk .op{border:2px solid #E5D2B4;background:#fff;border-radius:14px;padding:2px;cursor:pointer;line-height:0}
 .lk .op.on{border-color:${INK};box-shadow:0 3px 0 ${INK}}
 .lk .sw{width:34px;height:34px;border-radius:10px;display:block}
-.lk .btn{font:inherit;font-size:18px;border:3px solid ${INK};border-radius:16px;padding:8px 18px;background:#fff;color:${INK};box-shadow:0 4px 0 ${INK};cursor:pointer}
+.lk .btn{font:inherit;font-size:19px;min-height:52px;width:100%;border:3px solid ${INK};border-radius:16px;padding:8px 18px;background:#fff;color:${INK};box-shadow:0 4px 0 ${INK};cursor:pointer}
 .lk .btn.go{background:#F2C14E}
 @media (max-width:600px){.lk{grid-template-columns:1fr}.lk .pv{position:static}}`;
 export function openMaker(me, start, { first = false } = {}) {
