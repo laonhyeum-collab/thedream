@@ -376,6 +376,12 @@ async function loadWorks() {
     else if (store.mode === 'server') notice('');
   } catch (e) { if (/다시 로그인/.test(e.message)) logout('다시 로그인해 주세요(비밀번호가 바뀌었을 수 있어요)'); else notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
+// 🖼 전시관 게임: 인기 작품관에 엔트리 작품과 함께 보여요(저장소가 예전 판이면 조용히 건너뛰어요)
+async function loadMaker() {
+  if (!store.makerList) return;
+  try { state.maker = await store.makerList(); if (state.place && state.place.kind === 'popular') paintPlace(); } catch { /* 엔트리 작품만 보여요 */ }
+}
+const openMaker = (w) => openApp({ ...PLACE_APPS.gallery, name: w.title, path: `${PLACE_APPS.gallery.path}#play=${encodeURIComponent(w.id)}` });
 const whereOf = (o) => (o.booth ? `엔트리 놀이관 ${o.booth}번` : o.inV ? '🎄 엔트리 마을' : '광장에서');
 function dot(color) { const s = document.createElement('span'); s.className = 'dot'; s.style.background = shirtOf(color); s.setAttribute('aria-hidden', 'true'); return s; }
 function paintSide() {
@@ -420,16 +426,16 @@ async function openPlace(id, { list = false } = {}) {
   hallEl.style.setProperty('--c', p.css);
   $('#hallIcon').textContent = p.icon; $('#hallTitle').textContent = p.kind === 'entry' ? '우리 반 게임 월드' : p.name;
   $('#hallBanner').hidden = p.kind !== 'entry';
-  paintPlace();
+  paintPlace(); if (p.kind === 'popular') loadMaker();
   hallEl.classList.toggle('over', !!state.village);
   hallEl.hidden = false; $('#hallExit').focus();
 }
 function placeWorks(p) {
   if (p.kind === 'popular') {
-    const ws = [...state.works].filter((w) => (w.likes || 0) > 0).sort((a, b) => (b.today || 0) - (a.today || 0) || (b.likes || 0) - (a.likes || 0) || a.no - b.no).slice(0, 8);
+    const ws = [...state.works, ...(state.maker || []).map((w) => ({ ...w, no: 0, maker: true }))].filter((w) => (w.likes || 0) > 0).sort((a, b) => (b.today || 0) - (a.today || 0) || (b.likes || 0) - (a.likes || 0) || a.no - b.no).slice(0, 8);
     return ws.map((w) => ({ n: w.no, w }));
   }
-  if (p.kind !== 'entry') return [];   // 작품 전시관: 엔트리 작품은 엔트리 놀이관으로 옮겼어요(나중에 다른 작품)
+  if (p.kind !== 'entry') return [];
   return [...state.byNo.values()].sort((a, b) => a.no - b.no).map((w) => ({ n: w.no, w }));
 }
 function card({ color, art, img, title, meta, label, onClick, medal }) {
@@ -454,12 +460,12 @@ function paintPlace() {
   }
   const list = placeWorks(p);
   const counts = boothCounts([...state.others.values()], state.myBooth);
-  $('#hallSub').textContent = p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 엔트리 놀이관에서 재미있는 작품에 👍를 눌러 주세요!')
-    : p.kind === 'gallery' ? '곧 열려요. 엔트리 작품은 🎮 엔트리 놀이관에서 해요!'
+  $('#hallSub').textContent = p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 엔트리 놀이관과 작품 전시관에서 재미있는 게임에 👍를 눌러 주세요!')
     : (list.length ? `우리 반 엔트리 작품 ${list.length}개 · 액자를 누르면 게임이 열려요` : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 여기에 걸려요');
   list.forEach(({ n, w }, i) => box.append(card({
     color: ENTRY.css, art: '🎮', img: w.thumb || '', title: w.title, medal: p.kind === 'popular' && i < 3 ? ['🥇', '🥈', '🥉'][i] : '',
-    meta: `${n}번 · 👍 ${w.likes || 0}${counts[n] ? ` · 🟢 ${counts[n]}명` : ''}`, label: `${n}번 ${w.title} 하기`, onClick: () => openRoom(n),
+    ...(w.maker ? { color: placeById('gallery').css, art: '🖼️', meta: `${w.by} · 👍 ${w.likes}`, label: `${w.title} 하기`, onClick: () => openMaker(w) }
+      : { meta: `${n}번 · 👍 ${w.likes || 0}${counts[n] ? ` · 🟢 ${counts[n]}명` : ''}`, label: `${n}번 ${w.title} 하기`, onClick: () => openRoom(n) }),
   })));
 }
 function closePlace() { state.place = null; hallEl.hidden = true; if (state.village) village.focus(); else map.focus(); syncPresence(); }
@@ -561,7 +567,7 @@ function closeRoom() {
   player.stop();
   stageBox.querySelectorAll('iframe').forEach((f) => f.remove());
   room.hidden = true; state.room = null; state.myBooth = 0;
-  syncPresence(); paintSide(); paintPlace(); if (W.WINTER) paintWinter();
+  syncPresence(); paintSide(); paintPlace(); if (state.place && state.place.kind === 'popular') loadMaker(); if (W.WINTER) paintWinter();
   if (state.place) $('#hallExit').focus(); else if (state.village) village.focus(); else map.focus();
 }
 $('#btnExit').onclick = closeRoom;

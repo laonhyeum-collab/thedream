@@ -8,6 +8,8 @@ export const APPS = [
 ];
 // 광장 세 곳과 축제 무대: 누르면 바로 이 앱이 창 안에서 열려요
 export const PLACE_APPS = {
+  // 🖼 작품 전시관: 아이들이 주문서로 게임을 만들고, 이기면 걸고, 친구 게임도 해요
+  gallery: { id: 'island-maker', icon: '🖼️', name: '작품 전시관', path: 'games/island-maker/' },
   board: { id: 'island-board', icon: '📋', name: '오늘의 수업', path: 'games/learning-island/plaza.html?show=board' },
   together: { id: 'island-together', icon: '🎪', name: '배움광장', path: 'games/learning-island/together.html' },
   podium: { id: 'island-podium', icon: '🏆', name: '오늘의 시상대', path: 'games/learning-island/plaza.html?show=podium' },

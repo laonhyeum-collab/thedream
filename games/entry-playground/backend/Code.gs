@@ -50,7 +50,8 @@ function route_(p) {
     accounts: accounts_, createAccounts: createAccounts_, resetPin: resetPin_, removeAccount: removeAccount_, setFestival: setFestival_, setClassName: setClassName_, setSubject: setSubject_, classes: classes_, addClass: addClass_, teacherThumb: function (q) { return saveThumb_(q, true); },
     lessonList: lessonList_, lessonPick: lessonPick_, lessonView: lessonView_, roomState: roomState_, roomCmd: roomCmd_, roomReports: function () { return { reports: readJson_('pg_room_reports', []) }; },
     noteSend: noteSend_, noteList: noteList_, noteDelete: noteDelete_,
-    subList: subList_, subMark: subMark_, subRemove: subRemove_ };
+    subList: subList_, subMark: subMark_, subRemove: subRemove_,
+    mkAll: function () { return { list: mkRead_('') }; }, mkHide: mkHide_ };
   if (teacher[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return teacher[a](p);
@@ -82,6 +83,10 @@ function route_(p) {
   if (a === 'subSubmit') return subSubmit_(p, me);
   if (a === 'subMine') return subMine_(p, me);
   if (a === 'appCheer') return appCheer_(p, me);
+  if (a === 'mkList') return { list: mkRead_(me.id) };
+  if (a === 'mkPut') return mkPut_(p, me);
+  if (a === 'mkDel') return mkDel_(p, me);
+  if (a === 'mkLike') return mkLike_(p, me);
   throw new Error('모르는 요청이에요: ' + a);
 }
 
@@ -508,6 +513,62 @@ function like_(p, me) {
   });
 }
 
+// ---------- 🖼 작품 전시관: 아이가 주문서로 만든 게임(games/island-maker) ----------
+// 게임 하나 = 속성 하나(mk_아이디_1~3), 👍는 따로(mkl_…). 우리 반만 보이고 댓글은 없어요.
+var MK_MAX = 3;   // 아이 한 명이 걸 수 있는 게임 수
+var MK_ID_ = /^mk_([^_]+)_([1-3])$/;
+function mkErase_(gid) { props_().deleteProperty(gid); props_().deleteProperty('mkl_' + gid); }
+function mkRead_(myId) {
+  var all = props_().getProperties(), day = today_(), out = [];
+  Object.keys(all).forEach(function (k) {
+    var m = MK_ID_.exec(k); if (!m) return;
+    var g, l; try { g = JSON.parse(all[k]); } catch (e) { return; }
+    try { l = JSON.parse(all['mkl_' + k] || ''); } catch (e) { l = { s: [] }; }
+    out.push({ id: k, by: all['pg_nick_' + m[1]] || m[1], title: g.t, data: g.d, at: g.at, likes: l.s.length, today: l.d === day ? l.t : 0, mine: m[1] === myId, liked: l.s.indexOf(myId) >= 0 });
+  });
+  return out;
+}
+function mkPut_(p, me) {
+  var title = str_(p.title, 16).trim(), data = String(p.data || ''), g = null;
+  if (!title) throw new Error('게임 이름을 써 주세요');
+  if (data.length > 5000) throw new Error('게임이 너무 커요. 주인공 그림을 조금 줄여 주세요');
+  try { g = JSON.parse(data); } catch (e) { g = null; }
+  if (!g || typeof g !== 'object' || Array.isArray(g)) throw new Error('게임이 올바르지 않아요');
+  return withLock_(function () {
+    var gid = String(p.id || ''), m = MK_ID_.exec(gid);
+    if (!m || m[1] !== me.id || !props_().getProperty(gid)) {   // 새로 걸기: 빈자리 찾기
+      gid = '';
+      for (var n = 1; n <= MK_MAX && !gid; n++) if (!props_().getProperty('mk_' + me.id + '_' + n)) gid = 'mk_' + me.id + '_' + n;
+      if (!gid) throw new Error('게임은 ' + MK_MAX + '개까지 걸 수 있어요. 「내 게임」에서 하나를 내리고 다시 걸어 주세요');
+    }
+    try { writeJson_(gid, { t: title, d: data, at: new Date().toISOString() }); }
+    catch (e) { throw new Error('전시관이 꽉 찼어요. 선생님께 말해 주세요'); }
+    return { id: gid };
+  });
+}
+function mkDel_(p, me) {
+  var gid = String(p.id || ''), m = MK_ID_.exec(gid);
+  if (!m || m[1] !== me.id) throw new Error('내 게임만 내릴 수 있어요');
+  return withLock_(function () { mkErase_(gid); return { id: gid }; });
+}
+function mkHide_(p) {
+  var gid = String(p.id || '');
+  if (!MK_ID_.test(gid)) throw new Error('게임을 찾지 못했어요');
+  return withLock_(function () { mkErase_(gid); return { id: gid }; });
+}
+function mkLike_(p, me) {
+  var gid = String(p.id || ''), m = MK_ID_.exec(gid);
+  if (!m || !props_().getProperty(gid)) throw new Error('이 게임은 내려갔어요');
+  if (m[1] === me.id) throw new Error('내 게임에는 누를 수 없어요');
+  return withLock_(function () {
+    var day = today_(), l = readJson_('mkl_' + gid, { s: [], d: day, t: 0 });
+    if (l.d !== day) { l.d = day; l.t = 0; }
+    var already = l.s.indexOf(me.id) >= 0;
+    if (!already) { l.s.push(me.id); l.t++; writeJson_('mkl_' + gid, l); }
+    return { already: already, likes: l.s.length };
+  });
+}
+
 // ---------- 함께 보기: 지금 놀이마당에 들어와 있는 친구들 ----------
 // 몇 초마다 「내 위치·동물·별명·들어간 마당 번호」를 보내면, 최근 20초 안에 보낸 다른 친구들을 돌려줘요.
 function presence_(p, me) {
@@ -650,6 +711,8 @@ function removeAccount_(p) {
     var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
     if (keep.length === list.length) throw new Error('없는 아이디예요');
     accSave_(keep);
+    for (var n = 1; n <= MK_MAX; n++) mkErase_('mk_' + id + '_' + n);   // 전시관에 건 게임도 함께 치워요
+    props_().deleteProperty('kv_maker.draft.' + id);
     return { loginId: id };
   });
 }

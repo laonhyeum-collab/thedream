@@ -249,8 +249,8 @@ function galleryBuilding(p) {
   g.add(mesh(new THREE.BoxGeometry(1.8, 2.6, 0.1), glow(0xE9E2FF, 0.6), { y: 1.8, z: 4.82, cast: false }));
   // 벽에 걸린 작은 액자
   for (let i = -2; i <= 2; i++) if (i) { const a = i * 0.38; g.add(mesh(new THREE.BoxGeometry(0.8, 0.6, 0.06), mat([0xFFD978, 0xF7B1D6, 0x9FCFF8, 0xB9A6F7][(i + 2) % 4]), { x: Math.sin(a) * 4.83, y: 2.8, z: Math.cos(a) * 4.83, ry: a, cast: false })); }
-  const sign = plane(signTex('작품 전시관', '전체 작품 보기'), 4.6, 1.35); sign.position.set(0, 5.75, 5.1); g.add(sign);
-  const badge = plane(badgeTex('🖼️', '#6C5BD6'), 1.4, 1.4); badge.position.set(0, 7.3, 4.6); g.add(badge);
+  const sign = plane(signTex('작품 전시관', '게임 만들고 놀기'), 4.6, 1.35); sign.position.set(0, 5.75, 5.1); g.add(sign);
+  const badge = plane(badgeTex('🖼️', '#C8562B'), 1.4, 1.4); badge.position.set(0, 7.3, 4.6); g.add(badge);
   const ring = mesh(new THREE.RingGeometry(1.2, 1.55, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: 6.2, cast: false });
   g.add(ring); g.userData.ring = ring;
   return g;

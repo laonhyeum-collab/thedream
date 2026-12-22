@@ -94,6 +94,7 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
       return r.kind === 'link' ? { kind: 'link', link: r.link } : { kind: 'file', bytes: b64ToBytes(r.data) };
     },
     async like(id, sid) { return call({ action: 'like', id, sid }); },
+    async makerList() { return (await call({ action: 'mkList' })).list || []; },   // 🖼 아이들이 만든 게임
     async presence(me) { return call({ action: 'presence', ...me }, 10000); },
     leave(sid) {
       try { navigator.sendBeacon && navigator.sendBeacon(cfg.endpoint, new Blob([JSON.stringify({ ...(auth || {}), action: 'presence', classCode: cfg.classCode, sid, leave: true })], { type: 'text/plain' })); } catch { /* 괜찮아요 */ }

@@ -1,0 +1,163 @@
+// 🖼 작품 전시관 화면: 전시관 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 이기면 걸기
+import * as A from './art.js';
+import * as K from './parts.js';
+import { mountPlayer, thumb, sound } from './player.js';
+import { store, online } from './store.js';
+
+const $ = (s, r = document) => r.querySelector(s), app = $('#app');
+const el = (t, p = {}, ...kids) => { const n = document.createElement(t); for (const [k, v] of Object.entries(p)) { if (k === 'class') n.className = v; else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v); } n.append(...kids.filter((x) => x != null)); return n; };
+const btn = (txt, on, cls = '') => el('button', { type: 'button', class: 'btn ' + cls, onclick: on }, txt);
+const img = (svg, alt = '') => { const i = el('img', { alt, width: 90, height: 100 }); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return i; };
+let tt = 0; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
+function ask(text, yes) { const d = $('#ask'); $('#askText').textContent = text; $('#askYes').textContent = yes; d.showModal(); return new Promise((res) => { const end = (v) => { d.close(); res(v); }; $('#askYes').onclick = () => end(true); $('#askNo').onclick = () => end(false); d.oncancel = () => res(false); }); }
+
+let stop = () => {}, D = null, list = null, tab = 'new', seq = 0;   // D: 만들던 게임 { g, won, id(이미 건 게임) }
+function show(title, home, ...nodes) { stop(); stop = () => {}; seq++; $('#title').textContent = title; $('#back').hidden = home; app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.focus({ preventScroll: true }); }
+$('#back').onclick = () => { if (D && !D.shown) keep(); location.hash = ''; gallery(); };
+$('#snd').onclick = (e) => { sound.on = !sound.on; e.target.textContent = sound.on ? '🔊' : '🔇'; e.target.setAttribute('aria-label', sound.on ? '소리 끄기' : '소리 켜기'); e.target.setAttribute('aria-pressed', sound.on); };
+let kt = 0; function keep() { clearTimeout(kt); if (D && ready(D.g)) kt = setTimeout(() => store.saveDraft(D).catch(() => {}), 700); }
+const ready = (g) => !!K.cleanGame(g);
+
+// ─────────── 전시관 ───────────
+const SAMPLES = [
+  { move: 'jump', goal: 'rescue', foe: 'fall', hero: '소방관', foeArt: '불꽃', place: '마을', name: '번개 소방관 대작전' },
+  { move: 'fly', goal: 'deliver', foe: 'bounce', hero: '우주비행사', foeArt: '운석', good: '선물', place: '우주', name: '반짝반짝 우주 배달' },
+  { move: 'drive', goal: 'collect', foe: 'chase', hero: '닌자', foeArt: '로봇', good: '동전', place: '운동장', name: '수상한 닌자 달리기' },
+  { move: 'shoot', goal: 'hit', foe: 'throw', hero: '남학생', foeArt: '눈덩이', place: '눈 덮인 산', name: '꽁꽁 눈싸움' },
+  { move: 'run', goal: 'reach', foe: 'pop', hero: '축구 선수', foeArt: '몬스터', place: '숲', name: '신나는 숲 달리기' },
+  { kind: 'sp', sp: 'brick', hero: '요리사', good: '과자', place: '교실', name: '배고픈 과자 깨기' },
+].map((x) => K.cleanGame({ kind: 'mix', level: 'easy', ...x }));
+function frame(x, sample) {
+  const cv = el('canvas', { width: 480, height: 288 }); thumb(cv, x.g).catch(() => {});
+  const o = el('button', { type: 'button', class: 'open', onclick: () => playFriend(x, sample) }, cv, el('span', { class: 't' }, x.g.name || '이름 없는 게임'), el('span', { class: 'm' }, sample ? K.kindName(x.g) : `${x.mine ? '내 게임' : x.by} · 👍 ${x.likes}`));
+  const f = el('div', { class: 'frame' }, o);
+  if (x.mine) f.append(el('div', { class: 'row' }, btn('고치기', async () => { if (D && ready(D.g) && D.id !== x.id && !await ask('만들던 게임이 있어요. 그 게임 대신 이걸 고칠까요?', '이걸 고칠래요')) return; D = { g: x.g, won: false, id: x.id }; studio(); }), btn('내리기', async (e) => { if (!await ask(`「${x.g.name}」을 전시관에서 내릴까요?`, '내릴래요')) return; e.target.disabled = true; try { await store.del(x.id); if (D?.id === x.id) D.id = ''; toast('게임을 내렸어요'); gallery(true); } catch (er) { toast(er.message); e.target.disabled = false; } })));
+  return f;
+}
+async function gallery(fresh = true) {
+  const grid = el('div', { class: 'grid' }), tabs = el('div', { class: 'tabs' });
+  const art = el('div', { class: 'art' }, ...['소방관', '공주', '우주비행사'].map((n) => img(A.heroSvg(n, 0, 'happy'))));
+  const cont = D && ready(D.g);
+  show('작품 전시관', true,
+    el('section', { class: 'hero' }, el('div', {}, el('h2', {}, '내 게임을 만들어 볼까요?'), el('p', {}, '카드를 골라 주문서를 채우면 게임이 바로 나와요'), el('div', { class: 'row' }, btn('🔨 게임 만들기', newGame, 'hot xl'), cont ? btn('만들던 게임 이어서', studio) : null)), art), tabs, grid);
+  const me = seq;
+  const paint = () => {
+    if (me !== seq) return;
+    if (!online) { tabs.replaceChildren(el('h2', {}, '예시 게임')); grid.className = 'grid'; grid.replaceChildren(...SAMPLES.map((g) => frame({ g }, true))); return; }
+    tabs.replaceChildren(...[['new', '🆕 새 게임'], ['hot', '👍 인기 게임'], ['mine', '🙂 내 게임'], ['ex', '💡 예시 게임']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)));
+    if (tab === 'ex') { grid.className = 'grid'; grid.replaceChildren(...SAMPLES.map((g) => frame({ g }, true))); return; }
+    if (!list) return;
+    const l = tab === 'mine' ? list.filter((x) => x.mine) : [...list].sort((a, b) => (tab === 'hot' ? b.likes - a.likes : 0) || String(b.at).localeCompare(String(a.at)));
+    if (l.length) { grid.className = 'grid'; grid.replaceChildren(...l.map((x) => frame(x))); } else { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, tab === 'mine' ? '아직 건 게임이 없어요. 「게임 만들기」를 눌러 첫 게임을 만들어요!' : '아직 걸린 게임이 없어요. 첫 번째 주인공이 되어 봐요!')); }
+  };
+  paint(); if (!online) return;
+  if (!list || fresh) { if (!list && tab !== 'ex') { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, '친구들 게임을 불러오는 중…')); } try { list = await store.list(); paint(); } catch (e) { if (me === seq && !list) { grid.className = ''; grid.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), btn('다시 불러오기', () => gallery()))); } } }
+}
+function playFriend(x, sample) {
+  const box = el('div'), row = el('div', { class: 'row', style: 'margin-top:16px;justify-content:center' });
+  show(x.g.name || '게임', false, el('div', { class: 'make solo' }, el('div', {}, el('p', { class: 'say' }, K.sentence(x.g)), box, row)));
+  D && (D.shown = true);
+  if (!sample && !x.mine) { const b = btn(x.liked ? '👍 눌렀어요' : '👍 재미있어요', async () => { b.disabled = true; try { const r = await store.like(x.id); x.liked = true; x.likes = r.likes; b.textContent = '👍 눌렀어요'; } catch (e) { toast(e.message); b.disabled = false; } }, 'hot'); b.disabled = !!x.liked; row.append(b); }
+  row.append(btn('다른 게임 보기', () => { location.hash = ''; gallery(false); }));
+  stop = mountPlayer(box, x.g);
+}
+
+// ─────────── 주문서 ───────────
+const cards = (o) => Object.entries(o).map(([k, v]) => ({ k, em: v.em, t: v.nm || k, s: v.desc || v.tip }));
+const mix = (g) => g.kind !== 'sp';
+const Q = {
+  kind: { t: '어떤 게임을 만들까요?', opts: () => [{ k: 'mix', em: '🧩', t: '내 마음대로 조립하기', s: '움직임 · 이기는 법 · 방해꾼을 골라요' }, ...Object.entries(K.SPECIALS).map(([k, v]) => ({ k: 'sp:' + k, em: v.em, t: v.nm, s: v.desc }))], get: (g) => (g.kind === 'sp' ? 'sp:' + g.sp : g.kind), set: (g, k) => { if (k === 'mix') { g.kind = 'mix'; delete g.sp; } else { g.kind = 'sp'; g.sp = k.slice(3); g.twist = []; } }, chg: '게임 종류' },
+  move: { t: '주인공은 어떻게 움직여요?', if: mix, opts: () => cards(K.MOVES), set: (g, k) => { g.move = k; if (g.goal && !K.goalsOf(k).includes(g.goal)) { g.goal = K.goalsOf(k)[0]; g.swapped = true; } }, chg: '움직임' },
+  goal: { t: '무엇을 하면 이겨요?', if: mix, opts: (g) => cards(K.GOALS).filter((c) => K.goalsOf(g.move).includes(c.k)), chg: '이기는 법' },
+  foe: { t: '방해꾼은 어떻게 움직여요?', if: mix, opts: () => cards(K.FOE_ACTS), chg: '방해꾼 움직임' },
+  hero: { t: '주인공은 누구예요?', big: 1, opts: () => [...Object.keys(A.HEROES).map((k) => ({ k, svg: A.heroSvg(k), t: k })), { k: '*', em: '🖍️', t: '내가 그리기' }], get: (g) => (g.draw ? '*' : g.hero), set: (g, k) => { g.hero = k; delete g.draw; }, chg: '주인공' },
+  foeArt: { t: '방해꾼은 무엇이에요?', if: (g) => mix(g) || ['tap', 'race'].includes(g.sp), title: (g) => (g.sp === 'tap' ? '무엇을 잡아요?' : g.sp === 'race' ? '무엇을 피해요?' : ''), opts: () => A.FOES.map((k) => ({ k, svg: A.thingSvg(k), t: k })), chg: '방해꾼' },
+  good: { t: '무엇을 모아요?', if: (g) => (mix(g) ? ['collect', 'deliver'].includes(g.goal) : ['snake', 'brick'].includes(g.sp)), title: (g) => (g.goal === 'deliver' && mix(g) ? '무엇을 배달해요?' : g.sp === 'brick' ? '무엇을 깨요?' : ''), opts: () => A.GOODS.map((k) => ({ k, svg: A.thingSvg(k), t: k })), chg: '모을 것' },
+  place: { t: '어디에서 해요?', opts: (g) => cards(K.PLACES).map((c) => (mix(g) ? c : { ...c, s: '' })), chg: '장소' },
+  level: { t: '얼마나 어렵게 할까요?', opts: () => cards(K.LEVELS), chg: '어렵기' },
+};
+const ORDER = [...Object.keys(Q), 'name'], steps = (g) => ORDER.filter((k) => k === 'name' || !Q[k].if || Q[k].if(g));
+const val = (k, g) => (Q[k].get ? Q[k].get(g) : g[k]);
+async function newGame() {
+  if (D && ready(D.g) && !D.id && !await ask('만들던 게임이 있어요. 새로 만들면 그 게임은 없어져요.', '새로 만들래요')) return;
+  D = { g: { ver: 1, twist: [], seed: Math.floor(Math.random() * K.SEEDS) }, won: false, id: '' }; order(0);
+}
+function order(i, one) {   // one: 완성 화면에서 이 칸만 고치러 왔을 때
+  D.shown = false; const g = D.g, ks = steps(g), k = one || ks[i], back = () => (one ? studio() : i ? order(i - 1) : gallery(false)), next = () => (one ? fixed(one) : i + 1 < ks.length ? order(i + 1) : cook());
+  const bar = one ? null : el('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': i + 1, 'aria-valuemin': 1, 'aria-valuemax': ks.length, 'aria-label': '주문서' }, el('i', { style: `transform:scaleX(${(i + 1) / ks.length})` }));
+  if (k === 'name') return naming(bar, back, one ? () => { keep(); studio(); } : cook);
+  const q = Q[k], pick = (v) => { if (v === '*') return drawing(back, next); const was = JSON.stringify(g); (q.set || ((a, b) => { a[k] = b; }))(g, v); if (one && was === JSON.stringify(g)) return studio(); next(); };
+  const os = q.opts(g);
+  show('게임 주문서', false, bar, el('h2', {}, (q.title && q.title(g)) || q.t),
+    el('div', { class: 'opts' }, ...os.map((o) => el('button', { type: 'button', class: 'opt' + (q.big ? ' big' : ''), 'aria-pressed': val(k, g) === o.k, onclick: () => pick(o.k) }, o.svg ? img(o.svg) : el('span', { class: 'e', 'aria-hidden': 'true' }, o.em), el('span', {}, o.t), o.s ? el('small', {}, o.s) : null))),
+    el('div', { class: 'nav' }, btn('← 뒤로', back), btn('🎲 아무거나 골라 줘', () => { const l = os.filter((o) => o.k !== '*'); pick(l[Math.floor(Math.random() * l.length)].k); })));
+}
+// 한 칸을 고치면 모자란 칸을 먼저 채우게 해요(예: 특별 게임 → 조립)
+function fixed() { const g = D.g; D.won = false; if (g.swapped) { delete g.swapped; toast(`이 움직임에 맞게 이기는 법을 「${K.GOALS[g.goal].nm}」로 바꿨어요`); } const miss = steps(g).find((k) => k !== 'name' && val(k, g) == null); if (miss) return order(0, miss); keep(); studio(); }
+const BAD = /시발|씨발|병신|새끼|존나|지랄|꺼져|죽어|바보|멍청/;
+function naming(bar, back, next) {
+  const g = D.g; if (!g.name) g.name = K.any.name({ ...g, hero: g.hero || '주인공' });
+  const input = el('input', { id: 'gname', maxLength: 16, value: g.name, autocomplete: 'off', spellcheck: false, placeholder: '예: 번개 소방관 대소동' }), err = el('p', { class: 'err', role: 'alert' });
+  let a = '', b = ''; const mid = g.draw ? '주인공' : g.hero, mk = () => { input.value = [a, mid, b].filter(Boolean).join(' ').slice(0, 16); };
+  const words = (l, set) => el('div', { class: 'words' }, ...l.map((w) => el('button', { type: 'button', 'aria-pressed': false, onclick: (e) => { set(w); for (const q of e.target.parentNode.children) q.setAttribute('aria-pressed', q === e.target); mk(); } }, w)));
+  const done = () => { const v = input.value.replace(/[<>]/g, '').trim(); if (!v || BAD.test(v.replace(/\s/g, ''))) { err.textContent = v ? '친구가 들으면 속상한 말이 있어요. 다른 이름으로 지어 주세요.' : '게임 이름을 써 주세요.'; input.focus(); return; } g.name = v; next(); };
+  input.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) done(); };
+  show('게임 주문서', false, bar, el('h2', {}, '게임 이름을 지어 주세요'), el('label', { class: 'field' }, '게임 이름', input), err, el('h3', {}, '낱말 카드로 지어도 돼요'), words(K.NAME_A, (w) => { a = w; }), el('p', { style: 'margin:10px 0' }, `+ ${mid} +`), words(K.NAME_B, (w) => { b = w; }),
+    el('div', { class: 'nav', style: 'margin-top:24px' }, btn('← 뒤로', back), btn('🔨 뚝딱 만들기', done, 'hot xl')));
+}
+function cook() {
+  const g = K.cleanGame(D.g); if (!g) return order(0); D.g = g; D.won = false; keep();
+  show('뚝딱뚝딱', false, el('div', { class: 'cook' }, img(g.draw ? A.drawingSvg(g.draw) : A.heroSvg(g.hero, 0, 'happy')), el('p', { role: 'status' }, '게임을 만들고 있어요!')));
+  const me = seq; setTimeout(() => { if (me === seq) studio(); }, 1100);
+}
+
+// ─────────── 주인공 그리기 ───────────
+function drawing(back, next) {
+  const g = D.g; let lines = (A.cleanDrawing(g.draw) || []).map(([c, w, s]) => [c, w, A.unpackPts(s)]), ink = 0, pen = 1, cur = null;
+  const cv = el('canvas', { width: 880, height: 880, 'aria-label': '주인공 그리는 종이' }), c = cv.getContext('2d'); const count = () => lines.reduce((n, l) => n + l[2].length, 0);
+  const paint = () => { c.setTransform(10, 0, 0, 10, 0, 0); c.clearRect(0, 0, 88, 88); c.lineCap = c.lineJoin = 'round'; for (const [q, w, p] of cur ? [...lines, cur] : lines) { c.strokeStyle = A.INKS[q]; c.lineWidth = A.PENS[w]; c.beginPath(); c.moveTo(...p[0]); p.length > 1 ? p.slice(1).forEach((o) => c.lineTo(...o)) : c.lineTo(p[0][0] + 0.01, p[0][1]); c.stroke(); } };
+  const at = (e) => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(87, (e.clientX - r.left) * 88 / r.width)), Math.max(0, Math.min(87, (e.clientY - r.top) * 88 / r.height))]; };
+  cv.onpointerdown = (e) => { if (count() >= A.MAX_PTS - 20) return toast('그림이 꽉 찼어요. 「하나 지우기」로 줄여 주세요'); e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [ink, pen, [at(e)]]; paint(); };
+  cv.onpointermove = (e) => { if (!cur) return; const p = at(e), q = cur[2][cur[2].length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.6 && count() + cur[2].length < A.MAX_PTS) { cur[2].push(p); paint(); } };
+  cv.onpointerup = cv.onpointercancel = () => { if (cur) { lines.push(cur); cur = null; paint(); } };
+  const guide = img(A.heroSvg(g.hero && A.HEROES[g.hero] ? g.hero : '남학생')), group = (cls, l, set) => { const d = el('div', { class: cls }, ...l); d.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; set([...d.children].indexOf(b)); for (const x of d.children) x.setAttribute('aria-pressed', x === b); }; return d; };
+  const NM = ['검정', '하양', '살구색', '갈색 살구', '빨강', '주황', '노랑', '초록', '분홍', '갈색', '회색', '청록'];
+  show('주인공 그리기', false, el('h2', {}, '내 주인공을 그려요'), el('p', {}, '흐린 그림은 밑그림이에요. 따라 그려도 되고 마음대로 그려도 돼요.'),
+    el('div', { class: 'draw' }, el('div', { class: 'paper' }, guide, cv), el('div', {}, el('h3', { style: 'margin-top:0' }, '색'), group('inks', A.INKS.map((h, i) => el('button', { type: 'button', style: `background:${h}`, 'aria-label': NM[i], 'aria-pressed': i === 0 })), (i) => { ink = i; }), el('h3', {}, '굵기'), group('row pens', [10, 20, 34].map((s, i) => el('button', { type: 'button', 'aria-label': ['가늘게', '보통', '굵게'][i], 'aria-pressed': i === 1 }, el('i', { style: `width:${s}px;height:${s}px` }))), (i) => { pen = i; }),
+      el('div', { class: 'row', style: 'margin-top:18px' }, btn('↩ 하나 지우기', () => { lines.pop(); paint(); }), btn('모두 지우기', async () => { if (lines.length && await ask('그림을 모두 지울까요?', '모두 지울래요')) { lines = []; paint(); } })))),
+    el('div', { class: 'nav' }, btn('← 뒤로', async () => { if (cur || JSON.stringify(lines.map((l) => [l[0], l[1], A.packPts(l[2])])) === JSON.stringify(g.draw || []) || await ask('그린 그림이 없어져요. 뒤로 갈까요?', '뒤로 갈래요')) back(); }), btn('이 그림으로 할래요', () => { if (!lines.length) return toast('먼저 주인공을 그려 주세요'); g.draw = lines.map(([a, b, p]) => [a, b, A.packPts(p)]); g.hero ||= '남학생'; next(); }, 'go')));
+  paint();
+}
+
+// ─────────── 완성: 해 보고 바꾸고 걸기 ───────────
+function studio() {
+  const g = D.g = K.cleanGame(D.g); if (!g) return newGame(); D.shown = false;
+  const box = el('div'), hang = el('div', { class: 'hang' }), why = el('p', { role: 'status' });
+  const hb = btn('', hangUp, 'hot'); hang.append(hb, why);
+  const paintHang = () => { hb.disabled = !D.won; hb.textContent = D.won ? (D.id ? '🖼 바뀐 게임으로 걸기' : '🖼 전시관에 걸기') : '🔒 전시관에 걸기'; why.textContent = D.won ? '이겼어요! 이제 걸 수 있어요.' : '한 번 이기면 걸 수 있어요.'; };
+  const change = () => { D.won = false; keep(); studio(); };
+  const label = { kind: () => (g.kind === 'sp' ? K.SPECIALS[g.sp].nm : '조립 게임'), move: () => K.MOVES[g.move].nm, goal: () => K.GOALS[g.goal].nm, foe: () => K.FOE_ACTS[g.foe].nm, hero: () => K.heroName(g), foeArt: () => g.foeArt, good: () => g.good, place: () => g.place, level: () => K.LEVELS[g.level].nm };
+  const chg = el('div', { class: 'chg' }, ...steps(g).map((k) => el('button', { type: 'button', onclick: () => order(0, k) }, el('small', {}, k === 'name' ? '이름' : Q[k].chg), k === 'name' ? g.name : label[k]())));
+  const tw = g.kind === 'sp' ? null : el('div', { class: 'tw' }, ...Object.entries(K.TWISTS).map(([k, v]) => el('button', { type: 'button', 'aria-pressed': g.twist.includes(k), onclick: () => { if (g.twist.includes(k)) g.twist = g.twist.filter((x) => x !== k); else { const o = { tiny: 'giant', giant: 'tiny' }[k]; g.twist = g.twist.filter((x) => x !== o); if (g.twist.length >= 2) return toast('깜짝 카드는 두 장까지예요. 하나를 빼고 골라 주세요'); g.twist.push(k); } change(); } }, `${v.em} ${v.nm}`, el('small', {}, v.desc))));
+  show(g.name, false, el('div', { class: 'make' }, el('div', {}, el('p', { class: 'say' }, K.sentence(g)), box),
+    el('aside', { class: 'side' }, hang, el('h3', {}, '바꾸고 싶은 칸을 눌러요'), chg, g.kind === 'sp' ? null : el('div', { class: 'row', style: 'margin-top:10px' }, btn('🔀 판 모양 바꾸기', () => { g.seed = (g.seed + 1) % K.SEEDS; change(); toast('판 모양이 바뀌었어요'); }, 'small')), tw ? el('h3', {}, '깜짝 카드 (두 장까지)') : null, tw)));
+  paintHang();
+  stop = mountPlayer(box, g, { winNote: '이제 전시관에 걸 수 있어요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「전시관에 걸기」를 눌러 봐요'); } } });
+  async function hangUp() {
+    if (!online) return toast('배움섬에 로그인하고 들어오면 걸 수 있어요');
+    hb.disabled = true; hb.textContent = '거는 중…';
+    try {
+      const r = await store.put(g, D.id); clearTimeout(kt); D = null; store.saveDraft(null).catch(() => {}); tab = 'new'; list = null; toast(`🖼 「${g.name}」이 전시관에 걸렸어요!`); gallery(); void r;
+    } catch (e) { paintHang(); why.textContent = e.message; toast(e.message); }
+  }
+}
+
+// ─────────── 시작: 인기 작품관(#play=…)·선생님 화면(#g=…)에서 바로 열기 ───────────
+(async () => {
+  const h = location.hash;
+  if (h.startsWith('#g=')) { let g = null; try { g = K.cleanGame(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(3).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))))); } catch { /* 아래에서 알려요 */ } if (g) { playFriend({ g }, true); return; } toast('게임을 열 수 없어요'); }
+  const id = h.startsWith('#play=') ? h.slice(6) : '';
+  if (id) { try { list = await store.list(); const x = list.find((q) => q.id === id); if (x) { playFriend(x); store.loadDraft().then((d) => { D ||= d && { ...d, shown: true }; }).catch(() => {}); return; } toast('이 게임은 내려갔어요'); } catch (e) { toast(e.message); } }
+  gallery();
+  try { const d = await store.loadDraft(); if (d && !D) { D = d; if (!$('#back').hidden) return; gallery(false); } } catch { /* 새로 만들면 돼요 */ }
+})();

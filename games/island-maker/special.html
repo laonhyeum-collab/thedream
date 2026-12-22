@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>특별 게임</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="./style.css">
+<style>
+body { background: transparent; }
+.stagebox { position: relative; }
+.stagebox canvas { display: block; width: 100%; height: auto; border-radius: 18px; border: 4px solid var(--ink); touch-action: none; }
+.pad .grp { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; }
+.pad .pl { grid-column: 1 / -1; text-align: center; font-size: 16px; }
+.pad { justify-content: center; gap: 14px; }
+.pad button { font: inherit; font-size: 24px; min-width: 60px; height: 60px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; color: var(--ink); touch-action: none; }
+.over > div { background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: 18px 24px; text-align: center; max-width: 92%; }
+.over b { display: block; font-size: 26px; font-weight: 400; } .over p { margin: 6px 0 12px; font-size: 18px; }
+.tip { text-align: center; font-size: 17px; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<div id="playBox"></div>
+<script src="../game-workshop/engine.js"></script>
+<script>let P = null;</script>
+<script type="module">
+// 「우리 게임 회사」의 게임 6가지를 다시 써요. 그림만 매끈한 새 그림으로 바꿔 끼워요.
+import { heroSvg, thingSvg, drawingSvg, load } from './js/art.js';
+import { cleanGame, SPECIALS } from './js/parts.js';
+const LV = { easy: ['느리게', 5, 40], normal: ['보통', 3, 30], hard: ['빠르게', 2, 25] };
+const NEED = { tap: [10, 15, 20], pong: [3, 5, 5], snake: [6, 10, 14], tag: [2, 3, 5] };
+function big(im, blockSmooth = 160) { const c = document.createElement('canvas'); c.width = c.height = blockSmooth; const x = c.getContext('2d'), r = im.naturalWidth / im.naturalHeight, h = blockSmooth, w = h * r; x.drawImage(im, (h - w) / 2, 0, w, h); return c; }
+async function start(d, sound) {
+  const g = cleanGame(d); if (!g || g.kind !== 'sp') return;
+  const it = ITEMS[g.sp], i = ['easy', 'normal', 'hard'].indexOf(g.level), other = g.hero === '닌자' ? '공주' : '닌자';
+  const foe = g.foeArt, good = g.good, roles = { tap: { target: foe }, pong: { ball: '눈덩이' }, brick: { ball: '눈덩이', brick: good }, snake: { good }, race: { bad: foe }, tag: { hero2: other } }[g.sp];
+  if (g.sp === 'tag' && !SP[other]) roles.hero2 = other;
+  P = { step: 4, item: g.sp, hero: g.hero, place: g.place, name: g.name || SPECIALS[g.sp].nm, dev: '', roles, v: { ...it.v, speed: LV[g.level][0] }, script: it.blocks.map((b) => b.id) };
+  if ('lives' in it.v) P.v.lives = LV[g.level][1]; if (NEED[g.sp]) P.v.goal = NEED[g.sp][i]; if ('time' in it.v && g.sp !== 'race') P.v.time = g.sp === 'tag' ? 40 : LV[g.level][2]; if (g.sp === 'race') P.v.time = [60, 50, 30][i];
+  IMG[g.hero] = big(await load(g.draw ? drawingSvg(g.draw) : heroSvg(g.hero)));
+  for (const [r, n] of Object.entries(roles)) IMG[n] = big(await load(r === 'hero2' ? heroSvg(n) : thingSvg(n)));
+  for (const n of ['로봇', '깃발']) IMG[n] ||= big(await load(thingSvg(n)));   // 탁구 상대 · 레이싱 결승선
+  // 도트 그림용 「뭉개지 않기」를 끄고, 크기를 조금 키워요
+  window.spr = (c, n, x, y, s, blink) => { if (blink && S.inv > 0 && Math.floor(S.inv * 10) % 2) return; const q = s * 1.25; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(img(n), x - q / 2, y - q / 2, q, q); };
+  window.snow = () => {}; if (!sound) window.beep = () => {};
+  const old = window.end; window.end = (kind, msg, title) => { old(kind, msg, title); parent.postMessage({ type: 'sp-end', win: kind === 'win' }, location.origin); };
+  const oldStart = window.showStart; window.showStart = () => { oldStart(); document.querySelector('#over p').textContent = SPECIALS[g.sp].desc; document.querySelector('#startBtn').textContent = '▶ 시작하기'; };
+  mountGame(); document.querySelector('.tip').textContent = SPECIALS[g.sp].key;
+  new ResizeObserver(() => parent.postMessage({ type: 'sp-size', h: document.getElementById('playBox').offsetHeight + 12 }, location.origin)).observe(document.getElementById('playBox'));
+}
+let begun = false;
+addEventListener('message', (e) => { if (e.origin === location.origin && e.source === parent && e.data?.type === 'sp-game' && !begun) { begun = true; start(e.data.g, e.data.sound); } });
+parent.postMessage({ type: 'sp-ready' }, location.origin);
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ async function call(params, timeout = 25000) {
   try {
     const res = await fetch(cfg.endpoint, { method: 'POST', body: JSON.stringify({ ...params, teacherKey: tkey(), classCode: cfg.classCode }), signal: ctrl.signal, redirect: 'follow' });
     let d; try { d = JSON.parse(await res.text()); } catch { throw new Error('저장소 응답을 읽지 못했어요'); }
-    if (!d.ok) throw new Error(/모르는 요청/.test(d.error || '') ? 'Code.gs 를 새 버전으로 배포해 주세요(제출함이 없는 예전 판이에요)' : d.error || '저장소에서 거절했어요');
+    if (!d.ok) throw new Error(/모르는 요청/.test(d.error || '') ? 'Code.gs 를 새 버전으로 배포해 주세요(이 기능이 없는 예전 판이에요)' : d.error || '저장소에서 거절했어요');
     return d;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('저장소 응답이 너무 늦어요. 잠시 뒤 다시 해 보세요');
@@ -96,3 +96,26 @@ const lessonsReady = lessons();
 const box = $('#unlocked');
 new MutationObserver(() => { if (!box.hidden) load(); }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
 if (!box.hidden) load();
+
+// ---------- 🖼 작품 전시관: 아이들이 만든 게임 보기·내리기 ----------
+const mkSay = (t) => { $('#mkState').textContent = t; };
+$('#mkLoad').onclick = async () => {
+  const b = $('#mkLoad'), tb = $('#mkTable tbody'); b.disabled = true; mkSay('불러오는 중…');
+  try {
+    const games = (await call({ action: 'mkAll' })).list.sort((x, y) => String(y.at).localeCompare(String(x.at)));
+    tb.replaceChildren(); mkSay(games.length ? `모두 ${games.length}개` : '아직 걸린 게임이 없어요');
+    for (const g of games) {
+      const tr = document.createElement('tr'), td = (...k) => { const x = document.createElement('td'); x.append(...k); return x; };
+      const see = Object.assign(document.createElement('a'), { className: 'btn ghost', textContent: '▶ 해 보기', target: '_blank', rel: 'noopener', href: new URL('../island-maker/#g=' + b64u(g.data), location.href).href });
+      const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '내리기' });
+      del.onclick = async () => {
+        if (!confirm(`「${g.title}」을 전시관에서 내릴까요? 되돌릴 수 없어요.`)) return;
+        del.disabled = true;
+        try { await call({ action: 'mkHide', id: g.id }); tr.remove(); mkSay(`「${g.title}」을 내렸어요`); } catch (e) { del.disabled = false; mkSay('내리지 못했어요: ' + e.message); }
+      };
+      const act = document.createElement('div'); act.className = 'row'; act.style.margin = '0'; act.append(see, del);
+      const no = g.id.split('_')[1];
+      tr.append(td(no + (g.by !== no ? ` (${g.by})` : '')), td(g.title), td(new Date(g.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })), td(String(g.likes)), td(act)); tb.append(tr);
+    }
+  } catch (e) { mkSay('불러오지 못했어요: ' + e.message); } finally { b.disabled = false; }
+};

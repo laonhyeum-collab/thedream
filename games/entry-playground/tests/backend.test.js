@@ -472,3 +472,27 @@ test('📮 제출함: 30명이 한꺼번에 내도 서로 안 덮어써요', () 
   assert.equal(list.length, 30);
   assert.deepEqual(list.map((s) => s.title), accs.map((x) => x.loginId).sort((p, q) => p.localeCompare(q, 'ko', { numeric: true })));
 });
+
+test('🖼 작품 전시관: 걸기·3개까지·바꾸기·👍·내리기·계정 지우면 함께', () => {
+  const { call, kid, props } = load(), a = kid('01'), b = kid('02'), data = JSON.stringify({ kind: 'mix' });
+  const put = (k, x = {}) => call({ ...k, action: 'mkPut', title: '번개 대작전', data, ...x });
+  assert.equal(call({ action: 'mkList' }).ok, false, '로그인해야 해요');
+  const g = put(a); assert.equal(g.id, 'mk_01_1');
+  assert.ok(put(a).ok && put(a).ok); assert.match(put(a).error, /3개까지/);
+  assert.equal(put(a, { id: g.id, title: '바꾼 이름' }).id, g.id);
+  assert.equal(put(b, { id: g.id, title: '남의 것' }).id, 'mk_02_1', '남의 게임은 못 바꾸고 내 자리에 걸려요');
+  for (const bad of [{ title: ' ' }, { data: 'x' }, { data: '[]' }, { data: JSON.stringify({ x: 'a'.repeat(6000) }) }]) assert.equal(put(b, bad).ok, false);
+  assert.equal(call({ ...a, action: 'mkLike', id: g.id }).ok, false, '내 게임에는 못 눌러요');
+  assert.equal(call({ ...b, action: 'mkLike', id: g.id }).likes, 1); assert.equal(call({ ...b, action: 'mkLike', id: g.id }).likes, 1);
+  const x = call({ ...b, action: 'mkList' }).list.find((q) => q.id === g.id);
+  assert.deepEqual([x.title, x.by, x.likes, x.today, x.mine, x.liked], ['바꾼 이름', '01', 1, 1, false, true]);
+  assert.equal(call({ ...b, action: 'mkDel', id: g.id }).ok, false); assert.equal(call({ ...b, action: 'mkHide', id: g.id }).ok, false);
+  assert.ok(call({ action: 'mkHide', teacherKey: 't1', id: g.id }).ok); assert.equal(props.has('mkl_' + g.id), false);
+  assert.equal(call({ action: 'mkHide', teacherKey: 't1', id: 'pg_accounts' }).ok, false);
+  assert.equal(call({ action: 'mkAll', teacherKey: 't1' }).list.length, 3);
+  assert.ok(call({ ...a, action: 'mkDel', id: 'mk_01_2' }).ok);
+  call({ action: 'addClass', teacherKey: 't1', newCode: 'c-two', name: '다른 반' });
+  assert.equal(call({ classCode: 'c-two', action: 'mkAll', teacherKey: 't1' }).list.length, 0, '다른 반에는 안 보여요');
+  call({ action: 'removeAccount', teacherKey: 't1', loginId: '01' });
+  assert.deepEqual([...props.keys()].filter((k) => k.startsWith('mk')), ['mk_02_1']);
+});

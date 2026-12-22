@@ -18,7 +18,7 @@ export const HALLS = [
 // 게임관이 아닌 곳
 export const PLACES = [
   ...HALLS.map((h) => ({ ...h, kind: 'hall', r: 21 })),
-  { id: 'gallery', kind: 'gallery', name: '작품 전시관', short: '전시관', icon: '🖼️', color: 0xF4F1FF, css: '#6C5BD6', deg: 0, r: 23 },
+  { id: 'gallery', kind: 'gallery', name: '작품 전시관', short: '전시관', icon: '🖼️', color: 0xFFE9C9, css: '#C8562B', deg: 0, r: 23 },
   // 🎮 엔트리 놀이관: 우리 반 엔트리 작품(올린 작품 모두)을 하는 곳
   { id: 'entry', kind: 'entry', name: '엔트리 놀이관', short: '엔트리', icon: '🎮', color: 0x8FD3F4, css: '#1E88C8', deg: -105, r: 22 },
   { id: 'popular', kind: 'popular', name: '인기 작품관', short: '인기', icon: '🏆', color: 0xFFD978, css: '#D99A12', deg: 128, r: 21 },

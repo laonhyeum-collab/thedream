@@ -1,0 +1,7 @@
+{
+  "name": "island-maker",
+  "private": true,
+  "type": "module",
+  "description": "배움섬 작품 전시관: 주문서를 채우면 게임이 바로 나와요",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}
