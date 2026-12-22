@@ -193,7 +193,7 @@ function linksHtml(c) {
 }
 function showLinks(c) {
   $('#linkTitle').textContent = `${schoolName(c.school)} ${c.name} — 아이들이 여는 주소`;
-  $('#linkList').innerHTML = `<p class="hint">이 주소(QR)로 열면 학교·반 고르기 없이 바로 아이디 칸이 나와요.</p>${linksHtml(c)}`;
+  $('#linkList').innerHTML = `<p class="hint">이 주소(QR)로 열면 바로 그 반 앱이 열려요. 아이는 아이디·비밀번호만 넣어요.</p>${linksHtml(c)}`;
   $('#linkList').querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch { prompt('주소를 복사해 주세요', b.dataset.copy); } }; });
   $('#linkPrint').onclick = () => { $('#print').innerHTML = `<h2>${esc($('#linkTitle').textContent)}</h2><div class="plinks">${linksHtml(c)}</div>`; window.print(); };
   $('#linkBox').showModal();
@@ -251,9 +251,9 @@ $('#makeForm').onsubmit = (e) => {
     try { localStorage.setItem('bb.teacher.prefix', prefix); } catch { /* 괜찮아요 */ }
     const pin = $('#makePin').value.trim();
     if (pin && !/^[0-9]{4,10}$/.test(pin)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
-    const r = await call({ action: 'createAccounts', classCode: code, prefix, pin, from: +$('#makeFrom').value || 1, count: +$('#makeCount').value || 0 });
+    const r = await call({ action: 'createAccounts', classCode: code, prefix, pin, count: +$('#makeCount').value || 0 });
     await loadAccounts(); refresh();
-    say($('#accSay'), `${r.made.length}개 만들었어요${r.skipped.length ? ` · 이미 있던 ${r.skipped.join(', ')}은 건너뛰었어요` : ''}`, 'good');
+    say($('#accSay'), r.made.length ? `${r.made.length}개 만들었어요: ${r.made[0].loginId}${r.made.length > 1 ? ' ~ ' + r.made[r.made.length - 1].loginId : ''}` : '만들지 못했어요', 'good');
   }, $('#accSay'));
 };
 $('#allPins').onclick = (e) => {

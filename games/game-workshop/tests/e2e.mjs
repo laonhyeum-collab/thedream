@@ -45,7 +45,7 @@ ok(/출시하기/.test(await kid.textContent('#send')), '출시 전에는 내기
 await kid.fill('#dev', '별빛'); await kid.click('#launch');
 await kid.waitForSelector('#lgo'); await kid.click('#lgo');
 await kid.waitForSelector('#bbId');
-ok((await kid.textContent('.bb-acc .crumb')).includes('3~4학년'), '반 링크로 열면 반이 정해져 있어요');
+ok(!(await kid.$('.bb-acc .pick')) && !!(await kid.$('#bbId')), '반을 고르지 않고 바로 아이디·비밀번호');
 // 틀린 비밀번호 → 다시
 await kid.fill('#bbId', '01'); await kid.fill('#bbPin', '0000'); await kid.click('#bbGo');
 await kid.waitForSelector('#bbSay.bad'); ok(/아이디 또는 비밀번호/.test(await kid.textContent('#bbSay')), '틀린 비밀번호 안내');

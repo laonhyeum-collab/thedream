@@ -1,10 +1,10 @@
 // 🔑 공용 로그인 — 새 수업 저장소(hub)를 쓰는 모든 앱이 이 파일 하나만 써요.
 //   새 앱에 붙이는 법:
 //     import { Account } from '<사이트>/hub/account.js';
-//     const me = await Account.require({ app: '앱 이름' });   // 로그인 화면(학교 › 반 › 아이디·비밀번호)을 띄우고 기다려요
+//     const me = await Account.require({ app: '앱 이름' });   // 로그인 화면(아이디·비밀번호)을 띄우고 기다려요
 //     await Account.call({ action: 'kvLoad' });             // 반·아이디·토큰을 알아서 붙여 보내요
 //   학교·반은 선생님 교실 관리 앱에서만 바꿔요. 앱 코드는 그대로예요.
-//   주소에 ?class=반코드 가 있으면(선생님 앱의 반 QR) 학교·반 고르기를 건너뛰어요.
+//   반은 고르지 않아요: 계정에 반이 들어 있어서 아이디·비밀번호만 넣으면 돼요.
 //   이 기기에서 한 번 들어가면 같은 사이트의 다른 앱도 같은 반·계정으로 열려요.
 import { HUB_CONFIG } from './config.js';
 import '../friends/friends.js';   // 말랑 떡 친구들(<ttok-friend>)
@@ -60,13 +60,16 @@ export const Account = {
     return d;
   },
   async classList() { return post({ action: 'classList' }); },
-  async login(code, school, className, loginId, pin) {
-    const r = await post({ action: 'login', classCode: code, loginId, pin });
-    write({ classCode: code, school, className, loginId: r.loginId, token: r.token });
-    return this.current() || { loginId: r.loginId, token: r.token, classCode: code, school, className };
+  // 아이디·비밀번호만 넣으면 계정이 있는 반을 저장소가 찾아요(주소에 ?class= 가 있으면 그 반에서)
+  async login(loginId, pin) {
+    const q = new URLSearchParams(location.search).get('class');
+    const r = await post({ action: 'login', loginId, pin, ...(CODE_RE.test(q || '') ? { classCode: q } : {}) });
+    const me = { classCode: r.classCode || (CODE_RE.test(q || '') ? q : ''), school: r.school || '', className: r.className || '', loginId: r.loginId, token: r.token };
+    write(me);
+    return me;
   },
-  // 나가기: 계정만 지우고 반은 기억해요(다음 아이가 같은 반이면 아이디만)
-  logout() { const s = read(); write({ classCode: s.classCode, school: s.school, className: s.className }); },
+  // 나가기: 이 기기에서 계정을 지워요(다음 아이는 자기 아이디로)
+  logout() { write({}); },
   forgetClass() { write({}); },
   // 로그인 화면을 띄우고, 들어가면 아이 정보를 돌려줘요. 저장소가 없으면 { guest: true } (연습)
   //   opts: { app: '앱 이름', guest: false(연습 단추 없음), cancel: true(닫기 단추 → { cancel: true }) }
@@ -110,7 +113,6 @@ function openSheet(opts, resolve) {
   const box = wrap.querySelector('.box');
   const friend = '<ttok-friend size="96" key="app"></ttok-friend>';
   const title = esc(opts.app || '');
-  let data = null, school = null, cls = null;
   const done = (v) => { wrap.remove(); resolve(v); };
   if (opts.cancel) wrap.querySelector('.x').onclick = () => done({ cancel: true });
 
@@ -120,48 +122,22 @@ function openSheet(opts, resolve) {
     return;
   }
   const head = (h, sub) => `${friend}<h2>${h}</h2>${title ? `<p class="sub">${title}</p>` : ''}${sub || ''}`;
-  const crumb = () => `<div class="crumb">${school ? `<span>🏫 ${esc(school.name)}</span>` : ''}${cls ? `<span>👥 ${esc(cls.name)}</span>` : ''}</div>`;
 
-  function stepSchool() {
-    school = null; cls = null;
-    const sc = data.schools.filter((s) => data.classes.some((c) => c.school === s.id));
-    if (sc.length === 1) { school = sc[0]; return stepClass(true); }
-    box.innerHTML = head('🏫 우리 학교를 골라요') + `<div class="list">${sc.map((s) => `<button class="pick" data-s="${esc(s.id)}">${esc(s.name)}</button>`).join('') || '<p class="empty">아직 반이 없어요. 선생님께 말해 주세요.</p>'}</div>`;
-    box.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { school = sc.find((s) => s.id === b.dataset.s); stepClass(false); }; });
-  }
-  function stepClass(only) {
-    cls = null;
-    const list = data.classes.filter((c) => c.school === school.id);
-    box.innerHTML = head('👥 우리 반을 골라요') + crumb() + `<div class="list">${list.map((c) => `<button class="pick" data-c="${esc(c.code)}"><span>${esc(c.name)}</span>${c.kind === 'special' ? `<small>${esc(c.term || '특강')}</small>` : ''}</button>`).join('')}</div>${only ? '' : '<button class="back" data-back>← 학교 다시 고르기</button>'}`;
-    box.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { cls = list.find((c) => c.code === b.dataset.c); stepLogin(); }; });
-    const bk = box.querySelector('[data-back]'); if (bk) bk.onclick = stepSchool;
-  }
-  function stepLogin(fixed) {
-    box.innerHTML = head('🔑 아이디로 들어가요') + crumb()
-      + '<label>아이디<input id="bbId" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'
-      + '<label>비밀번호<input id="bbPin" type="password" maxlength="10" inputmode="numeric" autocomplete="new-password"></label>'
-      + `<button class="go" id="bbGo">들어가기</button><p class="say" id="bbSay" aria-live="polite"></p>${fixed ? '' : '<button class="back" data-back>← 반 다시 고르기</button>'}`;
-    const id = box.querySelector('#bbId'), pin = box.querySelector('#bbPin'), go = box.querySelector('#bbGo'), say = box.querySelector('#bbSay');
-    pin.addEventListener('input', () => { const v = pin.value.replace(/[^0-9]/g, ''); if (v !== pin.value) pin.value = v; });   // 비밀번호는 숫자만
-    const bk = box.querySelector('[data-back]'); if (bk) bk.onclick = () => stepClass(false);
-    id.focus();
-    const submit = async () => {
-      if (!id.value.trim() || !pin.value.trim()) { say.textContent = '아이디와 비밀번호를 넣어 주세요'; say.className = 'say bad'; return; }
-      go.disabled = true; say.textContent = '들어가는 중…'; say.className = 'say';
-      try { done(await Account.login(cls.code, school ? school.name : '', cls.name, id.value.trim(), pin.value.trim())); }
-      catch (e) { say.textContent = e.message; say.className = 'say bad'; go.disabled = false; }
-    };
-    go.onclick = submit; pin.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
-  }
-
-  box.innerHTML = head('🔑 들어가기', '<p class="sub">불러오는 중…</p>');
-  Account.classList().then((d) => {
-    data = { schools: d.schools || [], classes: d.classes || [] };
-    const code = classCode();
-    const hit = data.classes.find((c) => c.code === code);
-    if (hit) { cls = hit; school = data.schools.find((s) => s.id === hit.school) || null; return stepLogin(new URLSearchParams(location.search).get('class') === code); }
-    stepSchool();
-  }).catch((e) => { box.innerHTML = head('🔑 들어가기') + `<p class="say bad">${esc(e.message)}</p><button class="go" data-retry>다시 해 보기</button>`; box.querySelector('[data-retry]').onclick = () => { wrap.remove(); openSheet(opts, resolve); }; });
+  // 아이디·비밀번호만: 계정에 반이 이미 들어 있어요
+  box.innerHTML = head('🔑 아이디로 들어가요')
+    + '<label>아이디<input id="bbId" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'
+    + '<label>비밀번호<input id="bbPin" type="password" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password"></label>'
+    + '<button class="go" id="bbGo">들어가기</button><p class="say" id="bbSay" aria-live="polite"></p>';
+  const id = box.querySelector('#bbId'), pin = box.querySelector('#bbPin'), go = box.querySelector('#bbGo'), say = box.querySelector('#bbSay');
+  pin.addEventListener('input', () => { const v = pin.value.replace(/[^0-9]/g, ''); if (v !== pin.value) pin.value = v; });   // 비밀번호는 숫자만
+  id.focus();
+  const submit = async () => {
+    if (!id.value.trim() || !pin.value.trim()) { say.textContent = '아이디와 비밀번호를 넣어 주세요'; say.className = 'say bad'; return; }
+    go.disabled = true; say.textContent = '들어가는 중…'; say.className = 'say';
+    try { done(await Account.login(id.value.trim(), pin.value.trim())); }
+    catch (e) { say.textContent = e.message; say.className = 'say bad'; go.disabled = false; }
+  };
+  go.onclick = submit; pin.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
 }
 
 // 선생님 앱처럼 로그인 화면 없이 저장소만 부를 때
