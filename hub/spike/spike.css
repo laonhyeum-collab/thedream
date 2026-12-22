@@ -63,6 +63,9 @@ table{border-collapse:collapse;width:100%;font-size:calc(3.2*var(--u))}th,td{fon
 .core{font-size:calc(4.4*var(--u));line-height:1.4;background:linear-gradient(transparent 58%,var(--gold) 58%);display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .star{display:flex;gap:.12em;flex:none}.star button{border:0;background:none;font-size:1.35em;line-height:1;padding:0;cursor:pointer;filter:grayscale(1) brightness(.8);opacity:.6}.star button.on{filter:none;opacity:1}
 .big.rate li{align-items:center;justify-content:space-between}
+/* 화면 블록을 실행하면 뜨는 태블릿 */
+.pad{position:fixed;left:75vw;top:44vh;transform:translate(-50%,-50%);width:calc(52*var(--u));background:#fff;border:calc(2.4*var(--u)) solid var(--ink);border-radius:calc(4*var(--u));text-align:center;padding:calc(3*var(--u));box-shadow:0 10px 30px rgba(74,52,38,.35);z-index:6}
+.pad[hidden]{display:none}.pad span{display:block;font-size:calc(19*var(--u));line-height:1.2}.pad p{margin:0;font-size:calc(5*var(--u))}.pad small{color:var(--soft);font-size:calc(2.6*var(--u))}
 /* 말풍선·메모·이동 */
 .bubble{position:fixed;left:73vw;top:15vh;transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:30px;padding:.25em .8em;font-size:calc(7*var(--u));box-shadow:0 6px 0 var(--ink);animation:ui-up .25s}
 .memo{position:fixed;right:2vw;bottom:9vh;width:min(560px,92vw);max-height:70vh;overflow:auto;padding:18px 24px;font-size:20px;line-height:1.5;z-index:8}.memo h3{font-weight:400;margin:0 0 6px;font-size:22px}.memo ul{margin:0 0 12px;padding-left:1.1em}.memo a{color:var(--ink)}
@@ -76,10 +79,11 @@ body.home #stage{position:relative;left:0;width:auto;max-width:980px;margin-left
 .home h1{font-size:clamp(44px,8vh,84px)}.home .lead{font-size:clamp(20px,2.8vh,28px)}.home .ui-tag{font-size:20px}
 .days{display:grid;gap:0;font-size:clamp(19px,2.5vh,25px)}.dy{display:grid;grid-template-columns:3.4em 1fr auto;gap:18px;align-items:center;padding:12px 0;border-top:2px solid var(--line)}.dy>span{color:var(--soft)}.dy>b{font-weight:400;font-size:1.18em}.dy>div{display:flex;gap:10px}
 .home .ui-tabs{display:inline-flex;margin-bottom:14px;font-size:22px}.home .ui-tabs button{min-height:50px;padding:4px 24px}
+.dy .paper{background:var(--paper)}
 .dy .ui-btn small{color:var(--soft);font-size:.8em}
 @media (max-width:760px){
  body{--u:min(.86vh,1.9vw);overflow:hidden}.veil{background:linear-gradient(0deg,rgba(255,246,230,.98) 0,rgba(255,246,230,.95) 56%,transparent 74%)}
- #stage{left:20px;right:20px;width:auto;top:36vh;bottom:76px;padding:0;justify-content:flex-start;overflow:auto}#stage>*{flex:none}.bubble{left:50%;top:9vh}.nav{font-size:17px}.nav a{left:10px}.nav #memoBtn{right:10px}
+ #stage{left:20px;right:20px;width:auto;top:36vh;bottom:76px;padding:0;justify-content:flex-start;overflow:auto}#stage>*{flex:none}.bubble{left:50%;top:9vh}.pad{left:50%;top:20vh}.nav{font-size:17px}.nav a{left:10px}.nav #memoBtn{right:10px}
  .pal{grid-template-columns:repeat(3,max-content);--u:1.35vw}.nav{gap:4px}.nav a,.nav button{padding:0 9px;min-width:40px}.nav span{padding:4px 8px}th,td{padding:.6em .2em}td[contenteditable]{min-width:2em}
  body.home #stage{margin:0;padding:24px 20px 40px;top:0}body.home .veil{background:rgba(255,246,230,.9)}.dy{grid-template-columns:3em 1fr}.dy>div{grid-column:1/-1}.dy .ui-btn{flex:1}
 }

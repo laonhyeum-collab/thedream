@@ -192,7 +192,7 @@ export default {
     },
     {
      "t": "불빛 색 바꾸기",
-     "d": "켤 때 색을 골라 봐요.",
+     "d": "노란 불을 켜고, 1초 뒤에 초록 불로 바꿔요.",
      "blocks": [
       {
        "b": "start"
@@ -215,19 +215,27 @@ export default {
       },
       {
        "b": "light",
-       "i": "on",
+       "i": "green",
        "a": [
         "on",
-        0
+        "green"
        ],
        "idea": true
+      },
+      {
+       "b": "wait",
+       "v": 1,
+       "a": [
+        "pause",
+        1
+       ]
       }
      ],
      "tag": "공식 아이디어"
     },
     {
      "t": "화면을 더하면?",
-     "d": "앱 화면에 그림이 나와요.",
+     "d": "불을 끄고 나면 태블릿 화면에 그림이 나와요.",
      "blocks": [
       {
        "b": "start"
@@ -258,6 +266,11 @@ export default {
       },
       {
        "b": "screen",
+       "a": [
+        "screen",
+        "💎",
+        "보석을 찾았다!"
+       ],
        "idea": true
       }
      ],

@@ -154,7 +154,7 @@ export default {
     },
     {
      "t": "소리를 더하면?",
-     "d": "보트가 출발할 때 소리를 내요.",
+     "d": "보트를 밀고 나면 “뿌우~” 뱃고동 소리가 나요.",
      "blocks": [
       {
        "b": "start"
@@ -170,6 +170,11 @@ export default {
       },
       {
        "b": "sound",
+       "a": [
+        "sound",
+        "horn",
+        "뿌우~"
+       ],
        "idea": true
       }
      ],
@@ -177,7 +182,7 @@ export default {
     },
     {
      "t": "화면을 더하면?",
-     "d": "앱 화면에 그림이 나와요.",
+     "d": "보트를 밀고 나면 태블릿 화면에 그림이 나와요.",
      "blocks": [
       {
        "b": "start"
@@ -193,6 +198,11 @@ export default {
       },
       {
        "b": "screen",
+       "a": [
+        "screen",
+        "⛵",
+        "출발!"
+       ],
        "idea": true
       }
      ],
