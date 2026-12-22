@@ -154,8 +154,8 @@ const MODEL = {
     [[-3, -2.6], [-3, 2.6], [3, -2.6], [3, 2.6]].forEach(([x, z]) => wheel(c, 1.3, x, 1.3, z, C.teal, 0.6)); box(c, C.teal, 1.3, 3, 3, 5.4, 2.7, 0); wire(c, [[-2, 4.6, 0], [0, 9, 0.4], [3.6, 8, 0.4], [5, 4.2, 0]]);
     const m = lamp(0xFFE87A); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) box(c, m, 0.15, 0.82, 0.82, 6.12, 1.8 + i * 0.9, (j - 1) * 0.9);
     const L = new THREE.SpotLight(0xFFDF8A, 0, 60, 0.75, 0.6, 0.6); L.position.set(6.6, 3, 0); L.target.position.set(16, 1, 0); c.add(L, L.target); const cone = new THREE.Mesh(new THREE.ConeGeometry(5, 15, 30, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE28A, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); cone.rotation.z = Math.PI / 2; cone.position.set(13.6, 2.7, 0); c.add(cone);
-    const set = (v) => { m.emissiveIntensity = v * 1.6; L.intensity = v * 90; cone.material.opacity = v * 0.2; S.glow = v; };
-    return { reset() { set(0); }, show() { set(1); }, act: { on: () => { set(1); return S.wait(250); }, off: () => { set(0); return S.wait(250); } } };
+    const set = (v, c = 0xFFE87A) => { for (const q of [m.color, m.emissive, L.color, cone.material.color]) q.set(c); m.emissiveIntensity = v * 1.6; L.intensity = v * 90; cone.material.opacity = v * 0.2; S.glow = v; };
+    return { reset() { set(0); }, show() { set(1); }, act: { on: (c) => { set(1, c === 'green' ? 0x4FD07A : undefined); return S.wait(250); }, off: () => { set(0); return S.wait(250); } } };
   },
   wheel(p, S) { const f = ferris(p, 0, -4, 0.92); person(p, C.red, -5, 0, 5); person(p, C.blue, -2.2, 0, 6, 0xB5673A); person(p, C.green, 0.6, 0, 6, 0x2B201C); person(p, C.pink, 3.4, 0, 5); S.bob.push((t) => f(t * 1.6)); return { cam: { k: 1.55, y: 11, el: 0.12 }, reset() {}, act: {} }; },
   kiki(p, S) {

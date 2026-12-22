@@ -199,7 +199,7 @@ export default {
     },
     {
      "t": "소리를 더하면?",
-     "d": "다 돌고 나서 소리를 내요.",
+     "d": "2바퀴를 다 돌면 “딴따라~” 소리가 나요.",
      "blocks": [
       {
        "b": "start"
@@ -223,6 +223,11 @@ export default {
       },
       {
        "b": "sound",
+       "a": [
+        "sound",
+        "tada",
+        "딴따라~"
+       ],
        "idea": true
       }
      ],

@@ -17,7 +17,7 @@ const ICON = {
   'motor.cw': S('M10 36 A19 19 0 1 1 41 32 M46 23 L41 33 L32 28', REEL), 'motor.ccw': S('M38 36 A19 19 0 1 0 7 32 M2 23 L7 33 L16 28', REEL),
   speed: `<svg viewBox="0 0 48 48"><g transform="translate(-2,-7)">${REEL.replace('12.5', '15')}</g><g fill="#BFE8C9"><rect x="22" y="38" width="5" height="8"/><rect x="29" y="33" width="5" height="13"/><rect x="36" y="27" width="5" height="19"/><rect x="43" y="20" width="5" height="26"/></g></svg>`,
   wait: '<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M12 5 H36 M12 43 H36 M15 5 V13 L24 24 L33 13 V5 M15 43 V35 L24 24 L33 35 V43"/><path d="M18 42 L24 34 L30 42Z" fill="#fff"/></svg>',
-  'light.on': NINE('#FFE469'), 'light.off': NINE('#5C2FC0'), sound: S('M6 18 H14 L25 8 V40 L14 30 H6Z M32 17 Q36 24 32 31 M38 11 Q46 24 38 37'), screen: S('M4 8 H44 V36 H4Z M17 43 H31 M9 31 L19 20 L26 27 L32 21 L39 29'),
+  'light.on': NINE('#FFE469'), 'light.green': NINE('#4FD07A'), 'light.off': NINE('#5C2FC0'), sound: S('M6 18 H14 L25 8 V40 L14 30 H6Z M32 17 Q36 24 32 31 M38 11 Q46 24 38 37'), screen: S('M4 8 H44 V36 H4Z M17 43 H31 M9 31 L19 20 L26 27 L32 21 L39 29'),
   'move.up': S('M24 42 V8 M11 20 L24 7 L37 20'), 'move.right': S('M9 32 A16 16 0 1 1 38 33 M44 23 L38 34 L27 29'), 'move.left': S('M39 32 A16 16 0 1 0 10 33 M4 23 L10 34 L21 29'), loop: S('M8 20 A17 17 0 0 1 39 15 M40 5 V16 H29 M40 28 A17 17 0 0 1 9 33 M8 43 V32 H19'),
 };
 const LEVEL = { slow: '느리게', mid: '보통', fast: '빠르게' };
@@ -50,12 +50,19 @@ function list() {
 function lesson(L) {
   document.title = `${L.n}회차 · ${L.title}`;
   const W = safeStage({ place: L.place, model: L.model }), box = $('#stage'), bub = $('#say'); let i = 0, run = 0, bt = 0, tick = 0;
-  W.onSay((t, ms = 1100) => { bub.textContent = t; bub.hidden = false; clearTimeout(bt); bt = setTimeout(() => { bub.hidden = true; }, ms); });
-  const stop = () => { run++; clearInterval(tick); $$('.run').forEach((e) => e.classList.remove('run')); bub.hidden = true; };
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  // 소리·화면 블록은 3D 모델이 아니라 이 화면이 직접 보여 줘요
+  let ac = null;
+  const TUNE = { horn: [[196, 0, 0.9], [247, 0, 0.9]], tada: [[523, 0, 0.16], [659, 0.17, 0.16], [784, 0.34, 0.16], [1047, 0.51, 0.55]] };
+  const beep = (n) => { try { ac = ac || new AudioContext(); ac.resume(); for (const [f, at, len] of TUNE[n] || TUNE.tada) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + 0.03 + at; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.04); g.gain.setValueAtTime(0.22, t + len * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); } } catch { /* 소리를 못 내는 기기 */ } };
+  const OWN = { sound: (n, t) => { beep(n); say(t, 1500); return wait(1500); }, screen: (p, t) => { $('#pad span').textContent = p; $('#pad p').textContent = t; $('#pad').hidden = false; return wait(1200); } };
+  const say = (t, ms = 1100) => { bub.textContent = t; bub.hidden = false; clearTimeout(bt); bt = setTimeout(() => { bub.hidden = true; }, ms); };
+  W.onSay(say);
+  const stop = () => { run++; clearInterval(tick); $$('.run').forEach((e) => e.classList.remove('run')); bub.hidden = true; $('#pad').hidden = true; };
   // 블록을 하나씩 켜면서 모델을 움직여요
   async function play(blocks, root) {
     stop(); const me = run; W.reset(); let k = 0; const els = $$('[data-k]', root);
-    const go = async (list) => { for (const b of list) { if (me !== run) return; const e = els[k++]; if (b.b === 'loop') { const s = k; for (let n = 0; n < b.v; n++) { k = s; e.lastElementChild.textContent = `${n + 1}번째`; await go(b.in); } e.lastElementChild.textContent = b.v; continue; } e.classList.add('run'); try { await (b.a ? W.act(...b.a) : W.act('set')); } catch { return; } e.classList.remove('run'); } };
+    const go = async (list) => { for (const b of list) { if (me !== run) return; const e = els[k++]; if (b.b === 'loop') { const s = k; for (let n = 0; n < b.v; n++) { k = s; e.lastElementChild.textContent = `${n + 1}번째`; await go(b.in); } e.lastElementChild.textContent = b.v; continue; } e.classList.add('run'); try { await (b.a && OWN[b.a[0]] ? OWN[b.a[0]](...b.a.slice(1)) : b.a ? W.act(...b.a) : W.act('set')); } catch { return; } e.classList.remove('run'); } };
     await go(blocks);
   }
   const H = (t, tag) => `${tag ? `<span class="ui-tag">${esc(tag)}</span>` : ''}<h2>${esc(t)}</h2>`;
