@@ -78,7 +78,7 @@ test('반 지우기는 그 반 기록만 지워요', () => {
   const s = setup();
   const st = s.T({ action: 'classAdd', school: s.school, name: '다른 반' });
   const other = st.classes.find((c) => c.name === '다른 반').code;
-  s.T({ action: 'createAccounts', classCode: other, count: 2 });
+  s.T({ action: 'createAccounts', classCode: other, prefix: 'x', count: 2 });
   s.T({ action: 'classRemove', classCode: s.code });
   assert.ok(![...s.props.keys()].some((k) => k.startsWith('k:' + s.code + ':')));
   assert.equal(s.T({ action: 'accounts', classCode: other }).accounts.length, 2);
@@ -171,4 +171,42 @@ test('내 캐릭터: 번호 8자리만 저장, 함께 하기 목록에 같이 �
   assert.equal(hub.T({ action: 'hereList', classCode: code }).here[0].look, '01234560');
   hub.T({ action: 'removeAccount', classCode: code, loginId: 'a01' });
   assert.equal(hub.props.has('k:' + code + ':look_a01'), false);
+});
+
+test('비밀번호: 숫자만, 4자리 이상 10자리까지', () => {
+  const hub = loadHub('t1');
+  const school = hub.T({ action: 'schoolAdd', name: '학교' }).schools[0].id;
+  const code = hub.T({ action: 'classAdd', school, name: '반', kind: 'regular' }).classes[0].code;
+  const mk = (pin, prefix = 'p') => hub.call({ action: 'createAccounts', teacherKey: 't1', classCode: code, prefix, count: 1, pin });
+  assert.match(mk('m1234567').error, /숫자/);
+  assert.match(mk('123').error, /4자리 이상/);
+  assert.equal(mk('1234567890').made[0].pin, '1234567890');
+  assert.match(mk('1234', '마곡초').error, /앞글자/);
+});
+
+test('로그인: 반을 고르지 않고 아이디·비밀번호만, 아이디는 모든 반에서 하나뿐', () => {
+  const hub = loadHub('t1');
+  const school = hub.T({ action: 'schoolAdd', name: '마곡초' }).schools[0].id;
+  const A = hub.T({ action: 'classAdd', school, name: '1~2학년', kind: 'special' }).classes[0].code;
+  const B = hub.T({ action: 'classAdd', school, name: '3~4학년', kind: 'special' }).classes[1].code;
+  hub.T({ action: 'createAccounts', classCode: A, prefix: 'mg', count: 2, pin: '1234' });
+  const r = hub.T({ action: 'createAccounts', classCode: B, prefix: 'mg', count: 3, pin: '5678' });
+  assert.deepEqual(r.skipped, ['mg01', 'mg02']); assert.equal(r.made[0].loginId, 'mg03');
+  const me = hub.call({ action: 'login', loginId: 'mg03', pin: '5678' });
+  assert.equal(me.classCode, B); assert.equal(me.className, '3~4학년'); assert.equal(me.school, '마곡초');
+  assert.equal(hub.call({ action: 'login', loginId: 'mg01', pin: '1234' }).classCode, A);
+  assert.match(hub.call({ action: 'login', loginId: 'mg01', pin: '9999' }).error, /맞지 않아요/);
+});
+
+test('계정 만들기: 앞글자와 인원만, 번호는 겹치지 않게 이어서', () => {
+  const hub = loadHub('t1');
+  const school = hub.T({ action: 'schoolAdd', name: '학교' }).schools[0].id;
+  const A = hub.T({ action: 'classAdd', school, name: '가', kind: 'regular' }).classes[0].code;
+  const B = hub.T({ action: 'classAdd', school, name: '나', kind: 'regular' }).classes[1].code;
+  const ids = (r) => r.made.map((m) => m.loginId).join(',');
+  assert.equal(ids(hub.T({ action: 'createAccounts', classCode: A, prefix: 'mg', count: 3, pin: '1234' })), 'mg01,mg02,mg03');
+  assert.equal(ids(hub.T({ action: 'createAccounts', classCode: A, prefix: 'mg', count: 2, pin: '1234' })), 'mg04,mg05');
+  assert.equal(ids(hub.T({ action: 'createAccounts', classCode: B, prefix: 'mg', count: 2, pin: '1234' })), 'mg06,mg07');
+  hub.T({ action: 'removeAccount', classCode: A, loginId: 'mg02' });
+  assert.equal(ids(hub.T({ action: 'createAccounts', classCode: B, prefix: 'mg', count: 2, pin: '1234' })), 'mg02,mg08');
 });

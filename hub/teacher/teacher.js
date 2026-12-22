@@ -193,7 +193,7 @@ function linksHtml(c) {
 }
 function showLinks(c) {
   $('#linkTitle').textContent = `${schoolName(c.school)} ${c.name} — 아이들이 여는 주소`;
-  $('#linkList').innerHTML = `<p class="hint">이 주소(QR)로 열면 학교·반 고르기 없이 바로 아이디 칸이 나와요.</p>${linksHtml(c)}`;
+  $('#linkList').innerHTML = `<p class="hint">이 주소(QR)로 열면 바로 그 반 앱이 열려요. 아이는 아이디·비밀번호만 넣어요.</p>${linksHtml(c)}`;
   $('#linkList').querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch { prompt('주소를 복사해 주세요', b.dataset.copy); } }; });
   $('#linkPrint').onclick = () => { $('#print').innerHTML = `<h2>${esc($('#linkTitle').textContent)}</h2><div class="plinks">${linksHtml(c)}</div>`; window.print(); };
   $('#linkBox').showModal();
@@ -247,20 +247,20 @@ $('#makeForm').onsubmit = (e) => {
   const code = $('#accClass').value; if (!code) return;
   act($('#makeForm .btn.main'), async () => {
     const prefix = $('#makePrefix').value.trim().toLowerCase();
-    if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영문 소문자·숫자로 8자까지 써 주세요');
+    if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영어 소문자·숫자로 8자까지 써 주세요 (한글은 안 돼요. 예: 마곡초 → mg)');
     try { localStorage.setItem('bb.teacher.prefix', prefix); } catch { /* 괜찮아요 */ }
     const pin = $('#makePin').value.trim();
-    if (pin && !/^[0-9]{4,8}$/.test(pin)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
-    const r = await call({ action: 'createAccounts', classCode: code, prefix, pin, from: +$('#makeFrom').value || 1, count: +$('#makeCount').value || 0 });
+    if (pin && !/^[0-9]{4,10}$/.test(pin)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
+    const r = await call({ action: 'createAccounts', classCode: code, prefix, pin, count: +$('#makeCount').value || 0 });
     await loadAccounts(); refresh();
-    say($('#accSay'), `${r.made.length}개 만들었어요${r.skipped.length ? ` · 이미 있던 ${r.skipped.join(', ')}은 건너뛰었어요` : ''}`, 'good');
+    say($('#accSay'), r.made.length ? `${r.made.length}개 만들었어요: ${r.made[0].loginId}${r.made.length > 1 ? ' ~ ' + r.made[r.made.length - 1].loginId : ''}` : '만들지 못했어요', 'good');
   }, $('#accSay'));
 };
 $('#allPins').onclick = (e) => {
   const code = $('#accClass').value; if (!code || !accs.length) return say($('#accSay'), '바꿀 계정이 없어요', 'bad');
   const pin = $('#makePin').value.trim();
   act(e.target, async () => {
-    if (pin && !/^[0-9]{4,8}$/.test(pin)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
+    if (pin && !/^[0-9]{4,10}$/.test(pin)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
     if (!confirm(`이 반 계정 ${accs.length}개의 비밀번호를 ${pin ? `모두 「${pin}」(으)로` : '아이마다 새로(자동)'} 바꿀까요?\n들어와 있던 아이들은 다시 로그인해야 해요.`)) return;
     accs = (await call({ action: 'setAllPins', classCode: code, pin })).accounts || []; paintAccounts();
     say($('#accSay'), `비밀번호를 ${pin ? `모두 「${pin}」(으)로` : '새로'} 바꿨어요`, 'good');
@@ -480,6 +480,10 @@ $('#fileForm').onsubmit = (e) => {
 
 // 지난번 앞글자를 기억해요
 try { $('#makePrefix').value = localStorage.getItem('bb.teacher.prefix') || ''; } catch { /* 없음 */ }
+// 비밀번호 칸: 숫자만 들어가요
+$('#makePin').addEventListener('input', (e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v !== e.target.value) e.target.value = v; });
+// 앞글자 칸: 한글을 쓰면 바로 알려 줘요
+$('#makePrefix').addEventListener('input', (e) => { if (/[^a-zA-Z0-9-]/.test(e.target.value)) say($('#accSay'), '앞글자는 영어 소문자·숫자로 써 주세요 (예: 마곡초 → mg)', 'bad'); else say($('#accSay'), ''); });
 
 // ---------- 시작 ----------
 if (key() && Account.configured()) refresh().then(open).catch(() => { setKey(''); gate(); });

@@ -53,7 +53,7 @@ const kid = await browser.newPage({ viewport: { width: 420, height: 800 } });
 await kid.context().route(/^https:\/\/script\.google\.com\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hub.call(JSON.parse(r.request().postData() || '{}'))) }));
 await kid.goto(BASE + 'hub/tests/kid.html?hub=' + encodeURIComponent(HUB) + '&' + url.split('?')[1].split('&')[0]);
 await kid.waitForSelector('#bbId');
-ok((await kid.textContent('.bb-acc .crumb')).includes('5~6학년'), '반 QR 로 열면 학교·반 고르기를 건너뛰어요');
+ok(!(await kid.$('.bb-acc .pick')) && !!(await kid.$('#bbId')), '반을 고르지 않고 바로 아이디·비밀번호');
 await kid.fill('#bbId', 'mg01'); await kid.fill('#bbPin', '0000'); await kid.click('#bbGo');
 await kid.waitForSelector('#bbSay.bad'); ok(true, '틀린 비밀번호는 막아요');
 await kid.fill('#bbPin', pin); await kid.click('#bbGo');

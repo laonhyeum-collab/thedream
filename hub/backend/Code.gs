@@ -58,6 +58,7 @@ function route_(p) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return TEACHER_[a](p);
   }
+  if (a === 'login' && !p.classCode) return loginAny_(p);   // 아이디·비밀번호만: 계정이 있는 반을 찾아요
   useClass_(p.classCode);
   if (a === 'login') return login_(p);
   if (a === 'subShelf') return subShelf_(p);   // 통과한 작품 목록: 반만 알면(폰에서 로그인 없이 받기)
@@ -199,25 +200,44 @@ function login_(p) {
     if (!a || a.pin !== pin) throw new Error('아이디 또는 비밀번호가 맞지 않아요');
     a.last = new Date().toISOString();
     set_('acc', list);
-    return { loginId: a.id, token: a.tok };
+    var c = classOf_(CUR_) || {}, sch = schools_().filter(function (x) { return x.id === c.school; })[0];
+    return { loginId: a.id, token: a.tok, classCode: CUR_, school: sch ? sch.name : '', className: c.name || '' };
   });
 }
+// 아이디·비밀번호만으로 들어가기: 모든 반에서 계정을 찾아요(아이디는 전체에서 하나뿐)
+function loginAny_(p) {
+  var id = normId_(p.loginId), pin = str_(p.pin, 10);
+  if (!id || !pin) throw new Error('아이디와 비밀번호를 넣어 주세요');
+  var cls = classes_().filter(function (c) { return !c.hidden; });
+  for (var i = 0; i < cls.length; i++) {
+    CUR_ = cls[i].code;
+    var hit = accList_().some(function (x) { return x.id === id && x.pin === pin; });
+    if (hit) return login_(p);
+  }
+  CUR_ = null;
+  throw new Error('아이디 또는 비밀번호가 맞지 않아요');
+}
+// 모든 반의 아이디(계정 만들 때 겹치지 않게)
+function allIds_() {
+  var keep = CUR_, have = {};
+  classes_().forEach(function (c) { CUR_ = c.code; accList_().forEach(function (a) { have[a.id] = true; }); });
+  CUR_ = keep; return have;
+}
 function accounts_() { return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, lastLoginAt: a.last || '' }; }) }; }
-// 한꺼번에 만들기: 번호 두 자리(01 …). 앞글자를 주면 앞글자+번호
+// 한꺼번에 만들기: 앞글자 + 번호 두 자리(01 …). 번호는 자동 — 모든 반을 살펴 이미 있는 아이디는 건너뛰고 이어서 만들어요
 function createAccounts_(p) {
-  var prefix = normId_(p.prefix), from = Math.max(1, Math.floor(Number(p.from)) || 1), count = Math.floor(Number(p.count)) || 0;
+  var prefix = normId_(p.prefix), count = Math.floor(Number(p.count)) || 0;
   if (count < 1 || count > MAX_ACCOUNTS) throw new Error('한 번에 1~' + MAX_ACCOUNTS + '개까지 만들 수 있어요');
   if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영문·숫자·- 로 8자까지 써 주세요');
   var pin = cleanPin_(p.pin);   // 비우면 계정마다 자동
   return withLock_(function () {
-    var list = accList_(), have = {}, made = [], skipped = [];
-    list.forEach(function (a) { have[a.id] = true; });
-    for (var n = from; n < from + count; n++) {
+    var list = accList_(), have = allIds_(), made = [], skipped = [];   // 아이디는 모든 반을 통틀어 하나뿐
+    if (list.length + count > MAX_ACCOUNTS) throw new Error('한 반 계정은 ' + MAX_ACCOUNTS + '개까지예요(지금 ' + list.length + '개)');
+    for (var n = 1; made.length < count && n < 1000; n++) {
       var id = prefix + (n < 10 ? '0' + n : String(n));
       if (have[id]) { skipped.push(id); continue; }
-      if (list.length >= MAX_ACCOUNTS) throw new Error('한 반 계정은 ' + MAX_ACCOUNTS + '개까지예요');
       var a = { id: id, pin: pin || newPin_(), tok: newTok_(), last: '' };
-      list.push(a); made.push({ loginId: id, pin: a.pin });
+      list.push(a); made.push({ loginId: id, pin: a.pin }); have[id] = true;
     }
     set_('acc', list);
     return { made: made, skipped: skipped };
@@ -225,7 +245,7 @@ function createAccounts_(p) {
 }
 function cleanPin_(v) {
   v = v == null ? '' : String(v).trim();
-  if (v && !/^[0-9]{4,8}$/.test(v)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
+  if (v && !/^[0-9]{4,10}$/.test(v)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
   return v;
 }
 // 반 전체 비밀번호를 한 번에: 숫자를 주면 모두 같게, 비우면 계정마다 새로 자동
