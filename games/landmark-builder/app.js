@@ -1,5 +1,6 @@
 import { TYPES, SWATCH, flatten, count, nextStep } from './core.js';
 import { LANDS } from './lands/index.js';
+import { SOON } from './lands/soon.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
@@ -33,7 +34,8 @@ function play(k) {
 
 // ───── 작품 고르기: 탭 하나가 작품 하나. 주소 뒤 ?work=eiffel,parthenon 이면 그 작품만 보여요 ─────
 const only = (new URLSearchParams(location.search).get('work') || '').split(',').filter((k) => LANDS.some((l) => l.id === k));
-const shown = only.length ? LANDS.filter((l) => only.includes(l.id)) : LANDS;
+const shown = only.length ? LANDS.filter((l) => only.includes(l.id)) : [...LANDS, ...SOON].sort((a, b) => a.star - b.star);
+let soon = null; // 지금 보고 있는 준비 중 작품
 const LEVEL = ['', '쉬움', '보통', '도전'], WORK = {};
 let land = null, city = null, MISSIONS = [];
 
@@ -254,16 +256,26 @@ $('soundBtn').onclick = () => { sound = !sound; $('soundBtn').textContent = soun
 
 // ───── 첫 화면: 작품 탭 ─────
 function choose(id) {
-  if (busy) return; if (land) WORK[land.id] = { got, saved, deco }; const same = land?.id === id; land = LANDS.find((l) => l.id === id); MISSIONS = land.missions; trick = null;
+  if (busy) return; soon = null; if (land) WORK[land.id] = { got, saved, deco }; const same = land?.id === id; land = LANDS.find((l) => l.id === id); MISSIONS = land.missions; trick = null;
   ({ got, saved, deco } = WORK[id] || { got: MISSIONS.map(() => 0), saved: {}, deco: {} }); step = 0; prog = [];
   if (!same) { city?.end(); city = land.create($('view')); city.onHit = () => play('hit'); city.onBoom = () => play('hit'); city.onTap = surprise; }
   city.night(false); city.reset(); land.prepare(city, MISSIONS.length); city.crane?.(false); city.lights(false); city.show('show', true);
   document.body.className = 'intro'; $('finale').classList.add('hide'); $('done').classList.add('hide'); fit(); $('fName').value = ''; $('fName').placeholder = `예: 바닷속 ${land.name}`; $('view').setAttribute('aria-label', land.alt);
-  $('cWhere').textContent = land.where; $('cLead').textContent = land.lead; $('cLearn').textContent = `${'★'.repeat(land.star)} ${LEVEL[land.star]} · ${land.learn}`; tabs();
+  info(land); tabs();
 }
+function info(l) {
+  $('cWhere').textContent = l.where; $('cLead').textContent = l.lead; $('cLearn').textContent = `${'★'.repeat(l.star)} ${LEVEL[l.star]} · ${l.learn}`;
+  $('startBtn').disabled = !!soon; $('startBtn').textContent = soon ? '준비하고 있어요' : '공사 시작하기';
+  $('soonArt').innerHTML = soon ? art(l) : ''; document.body.classList.toggle('soon', !!soon);
+}
+const art = (l) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${l.art}</svg>`;
 function tabs() {
   const t = $('tabs'); t.innerHTML = '';
-  shown.forEach((l) => { const b = el('button', 'tab', `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${l.art}</svg><span>${l.name}<small>${'★'.repeat(l.star)} ${LEVEL[l.star]}</small></span>`); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', l === land); b.onclick = () => { if (l !== land) { play('snap'); choose(l.id); } }; t.append(b); });
+  shown.forEach((l) => {
+    const later = !l.missions, b = el('button', later ? 'tab later' : 'tab', `${art(l)}<span>${l.name}<small>${'★'.repeat(l.star)} ${later ? '준비 중' : LEVEL[l.star]}</small></span>`);
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', l === (soon || land));
+    b.onclick = () => { if (l === (soon || land) || busy) return; play('snap'); if (later) { soon = l; info(l); tabs(); } else choose(l.id); t.querySelector('[aria-selected=true]')?.focus(); }; t.append(b);
+  });
 }
 $('homeBtn').onclick = $('homeBtn2').onclick = () => { if (busy) return; if (!document.body.matches('.end')) saved[step] = JSON.stringify(prog); closePop(); choose(land.id); };
 

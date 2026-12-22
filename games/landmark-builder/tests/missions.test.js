@@ -42,3 +42,11 @@ test('파르테논: 틀린 까닭을 알려 줘요', () => {
   assert.match(p(2, PAR[2].start), /4걸음마다/); assert.match(p(3, PAR[3].start), /지붕/); assert.match(p(4, [b('secret', undefined, [b('boom')])]), /하나만 더/);
 });
 test('비밀 장치 안의 블록은 지을 때 바로 움직이지 않아요', () => { const o = flatten([b('secret', undefined, [b('guest', '물고기'), b('boom')])]); assert.equal(o.length, 1); assert.deepEqual(o[0].todo.map((x) => x.type), ['guest', 'boom']); });
+
+test('작품 탭은 모두 16개이고 이름표가 겹치지 않아요', async () => {
+  const { SOON } = await import('../lands/soon.js'); const { readFileSync } = await import('node:fs');
+  const ids = [...readFileSync(new URL('../lands/index.js', import.meta.url), 'utf8').matchAll(/^    id: '(\w+)'/gm)].map((m) => m[1]);
+  const all = [...ids, ...SOON.map((s) => s.id)];
+  assert.equal(all.length, 16); assert.equal(new Set(all).size, 16);
+  for (const s of SOON) assert.ok(s.name && s.where && s.lead && s.learn && s.art && [1, 2, 3].includes(s.star));
+});
