@@ -9,7 +9,8 @@ const b = await chromium.launch();
 const errors = [];
 async function page(vp, cls, id) {
   const ctx = await b.newContext({ viewport: vp });
-  await ctx.addInitScript(([c, i]) => { localStorage.setItem('entry-playground.config', JSON.stringify({ endpoint: '', classCode: c })); localStorage.setItem('entry-playground.auth', JSON.stringify({ loginId: i, token: 't' })); }, [cls, id]);
+  await ctx.addInitScript(([c, i]) => { localStorage.setItem('entry-playground.config', JSON.stringify({ endpoint: '', classCode: c })); localStorage.setItem('entry-playground.auth', JSON.stringify({ loginId: i, token: 't', classCode: c })); }, [cls, id]);
+  await ctx.route(/script\.google(usercontent)?\.com/, (r) => r.abort());   // 실제 반 저장소에는 절대 보내지 않아요
   const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   return p;
 }

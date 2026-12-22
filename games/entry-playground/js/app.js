@@ -345,7 +345,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   $('#btnLogin').disabled = true; lobbyMsg('확인하는 중…');
   try {
     const r = await store.login(id, pin);
-    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode); store.setAuth(auth); tabLogin(r.loginId);
+    auth = { loginId: r.loginId, token: r.token }; saveAuth(auth, cfg.classCode, cfg.endpoint); store.setAuth(auth); tabLogin(r.loginId);
     let nick;   // 못 받아 오면 undefined → 이 기기에 남은 마지막 별명
     try { const m = await meRetry(); useServerLook(r.loginId, m); nick = (m && m.nick) || ''; } catch { /* 이 기기 값으로 */ }
     setMe(r.loginId, nick); await cloudReady(winWho()); setMe(r.loginId, nick);   // ☁ 별·겨울 기록은 계정에서

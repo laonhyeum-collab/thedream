@@ -34,10 +34,22 @@ export function studentLink(cfg, href = globalThis.location ? location.href : ''
   else if (cfg.endpoint && !same) { u.searchParams.set('api', cfg.endpoint); u.searchParams.set('class', cfg.classCode || ''); }
   return u.toString();
 }
-// 아이 로그인(이 기기에 기억): { loginId, token }
+// 아이 로그인(이 기기에 기억): { loginId, token, classCode, endpoint } — 어느 저장소·반에서 받은 로그인인지 같이 적어요
 // 반이 바뀐 기기(다른 반 주소로 열림)에서는 예전 반 로그인을 쓰지 않아요
 export function loadAuth(classCode) { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); return a && a.loginId && a.token && !(classCode && a.classCode && a.classCode !== classCode) ? a : null; } catch { return null; } }
-export function saveAuth(a, classCode = '') { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token, classCode })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
+export function saveAuth(a, classCode = '', endpoint = '') { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify({ loginId: a.loginId, token: a.token, classCode, ...(endpoint ? { endpoint } : {}) })); else localStorage.removeItem(AUTH_KEY); } catch { /* 괜찮아요 */ } }
+// 지금 로그인한 아이의 연결 { endpoint, classCode, loginId, token }. 로그인이 없으면 null
+// 창 안에서 열리는 배움섬 놀이가 써요. 기본 주소로 들어온 기기에는 저장된 설정이 없으니 config.js 값까지 봐요
+export function loadSession() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch { /* 없음 */ }
+  let a = loadAuth(), cfg = a;
+  if (!a) return null;
+  if (!a.endpoint) {   // 예전에 저장된 로그인(저장소 주소가 없어요)
+    cfg = saved?.endpoint && saved.classCode && loadAuth(saved.classCode) ? saved : loadConfig('');
+    a = loadAuth(cfg.classCode);
+  }
+  return a && cfg.endpoint ? { endpoint: cfg.endpoint, classCode: a.classCode || cfg.classCode || '', loginId: a.loginId, token: a.token } : null;
+}
 
 export function b64ToBytes(b64) {
   const bin = atob(b64);

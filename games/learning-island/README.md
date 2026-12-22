@@ -37,11 +37,18 @@
 - 시험 주소: `?season=winter`(언제든 겨울) · `?season=off` · `?time=night|day`
 
 ## 반별로 따로
-새 저장 키는 모두 `island.<반코드>.…`로 시작해요(별·시상대·쿠키). 반 코드는 주소 `?class=` → 게임 월드에서 들어온 반 → `config.js` 순. 지금은 이 기기에 저장해요(다른 반 기록과 절대 섞이지 않음). 여러 기기 공유는 반 저장소(업무 o-20261203-multiclass)·파이어베이스 때.
+새 저장 키는 모두 `island.<반코드>.…`로 시작해요(별·시상대·쿠키). 반 코드는 주소 `?class=` → 로그인한 반 → 이 기기에 기억된 반 → `config.js` 순(다른 반 기록과 절대 섞이지 않음).
+
+로그인한 아이의 기록은 계정(반 저장소)에 저장해요(`js/cloud.js`). 기본 주소로 들어와도 같아요. 이 기기 값은 복사본이에요.
+- **예전에 기기에만 쌓인 기록**: 아이가 그 기기에서 처음 로그인할 때 한 번 합쳐요. 키 안의 아이디가 그 아이인 것만 옮기고, 다른 아이 것은 그 아이가 들어올 때까지 그대로 두어요.
+  - `island.<반코드>.…`: 별·쿠키·최고 점수는 계정과 비교해 큰 쪽, 목록(선물·오늘 한 놀이 등)은 모두 합쳐요. 꾸미기는 계정 것이 먼저예요.
+  - `island.local.…`(반 코드를 모르던 때): 별·쿠키는 더하고 나머지는 위와 같아요. 반 키로 옮긴 뒤 지워요.
+  - 다 올라가면 기기에 `island-synced.<반코드>.<아이디>` 표시를 남겨요. 그 뒤로는 늘 계정 값이 이겨요.
 
 ## 시험
 - 겨울: `cd ../entry-playground && npm test`(winter.test.js) · 브라우저 `node games/entry-playground/tests/winter-e2e.mjs`, 2단계 놀이 `node games/learning-island/tests/winter-play-e2e.mjs`, 3단계 놀이 `node games/learning-island/tests/winter-play3-e2e.mjs`(웹 서버 없이 파일을 바로 읽어요)
 - `npm test` (문제 은행·정답·반별 키·시상대·레이스·탐험 계산)
+- 기본 주소 로그인 → 계정 저장: `node games/learning-island/tests/default-address-e2e.mjs`(가짜 저장소, 웹 서버 없이)
 - 브라우저: 저장소 루트에서 `python3 -m http.server 8790` 후 `node games/learning-island/tests/e2e.mjs`
 
 `mock/`은 대표님께 보여 드린 시안이에요.
