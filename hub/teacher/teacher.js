@@ -280,16 +280,19 @@ const STATE = { wait: '기다림', ok: '통과', back: '돌려보냄' };
 const KIND = { game: '게임', book: '그림책', link: '주소', text: '글', app: '앱' };
 const b64u = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 let subs = [];
+// 제출함에서 고른 앱(수업이 여러 칸이면 고른 칸의 수업 이름으로)
+function inApp() { const [id, lesson] = $('#inApp').value.split('|'), a = appById(id); return a && lesson ? { ...a, lesson } : a; }
 function fillApps() {
   const c = classOf($('#inClass').value), sel = $('#inApp'), keep = sel.value;
   const list = c && c.apps.length ? c.apps.map(appById).filter(Boolean) : HUB_APPS;
-  sel.replaceChildren(...list.map((a) => Object.assign(document.createElement('option'), { value: a.id, textContent: `${a.emoji} ${a.name}` })));
-  if (list.some((a) => a.id === keep)) sel.value = keep;
+  const opts = list.flatMap((a) => (a.lessons ? a.lessons.map(([l, n]) => [`${a.id}|${l}`, `${a.emoji} ${a.name} ${n}`]) : [[a.id, `${a.emoji} ${a.name}`]]));
+  sel.replaceChildren(...opts.map(([value, textContent]) => Object.assign(document.createElement('option'), { value, textContent })));
+  if (opts.some(([v]) => v === keep)) sel.value = keep;
 }
 $('#inApp').onchange = () => loadInbox();
 $('#inLoad').onclick = () => loadInbox();
 async function loadInbox() {
-  const code = $('#inClass').value, app = appById($('#inApp').value); subs = []; paintInbox();
+  const code = $('#inClass').value, app = inApp(); subs = []; paintInbox();
   if (!code || !app) return say($('#inSay'), '반과 앱을 골라 주세요');
   say($('#inSay'), '불러오는 중…');
   try { subs = (await call({ action: 'subList', classCode: code, lesson: app.lesson })).list || []; paintInbox(); }
@@ -303,6 +306,7 @@ function viewLink(s, app, code) {
   if (s.kind === 'app') {
     let f = ''; try { f = JSON.parse(s.data).f || ''; } catch { /* 없음 */ }
     if (!f) return '';
+    if (app.view === 'note') { const n = site('hub/spike/note.html'); n.searchParams.set('id', app.lesson.replace('lego-', '')); n.searchParams.set('f', f); n.searchParams.set('class', code); if (hubParam()) n.searchParams.set('hub', hubParam()); return n.href; }
     const u = site('games/app-invent/play.html'); u.searchParams.set('l', app.lesson); u.searchParams.set('f', f); u.searchParams.set('class', code); u.searchParams.set('t', '1');
     if (hubParam()) u.searchParams.set('hub', hubParam());
     return u.href;
@@ -310,19 +314,19 @@ function viewLink(s, app, code) {
   return '';
 }
 async function mark(s, state, msg = '') {
-  const app = appById($('#inApp').value);
+  const app = inApp();
   await call({ action: 'subMark', classCode: $('#inClass').value, lesson: app.lesson, loginId: s.id, state, msg });
   s.state = state; s.msg = msg; paintInbox();
 }
 function paintInbox() {
   const tb = $('#inTable tbody'); tb.replaceChildren();
-  const code = $('#inClass').value, app = appById($('#inApp').value);
+  const code = $('#inClass').value, app = inApp();
   const n = { wait: 0, ok: 0, back: 0 }; subs.forEach((s) => (n[s.state] = (n[s.state] || 0) + 1));
   say($('#inSay'), subs.length ? `모두 ${subs.length}개 · 기다림 ${n.wait} · 통과 ${n.ok} · 돌려보냄 ${n.back}` : '아직 낸 작품이 없어요');
   for (const s of subs) {
     const tr = document.createElement('tr'), href = viewLink(s, app, code);
-    tr.innerHTML = `<td><b>${esc(s.id)}</b></td><td>${esc(KIND[s.kind] || s.kind)} · ${esc(s.title)}${s.kind === 'text' ? `<div class="hint">${esc(s.data)}</div>` : ''}</td><td>${esc(when(s.at))}</td><td>${esc(STATE[s.state] || s.state)}${s.msg ? ` · ${esc(s.msg)}` : ''}</td>
-      <td><div class="row">${href ? `<a class="btn small" target="_blank" href="${esc(href)}">열어 보기</a>` : ''}${s.state !== 'ok' ? '<button class="btn small main" data-a="ok">통과</button>' : ''}<button class="btn small" data-a="back">돌려보내기</button><button class="btn small warn" data-a="del">지우기</button></div></td>`;
+    tr.innerHTML = `<td><b>${esc(s.id)}</b></td><td>${esc(app.view === 'note' ? '활동지' : KIND[s.kind] || s.kind)} · ${esc(s.title)}${s.kind === 'text' ? `<div class="hint">${esc(s.data)}</div>` : ''}</td><td>${esc(when(s.at))}</td><td>${esc(STATE[s.state] || s.state)}${s.msg ? ` · ${esc(s.msg)}` : ''}</td>
+      <td><div class="row">${href ? `<a class="btn small" target="_blank"${app.view === 'note' ? ' rel="opener"' : ''} href="${esc(href)}">열어 보기</a>` : ''}${s.state !== 'ok' ? '<button class="btn small main" data-a="ok">통과</button>' : ''}<button class="btn small" data-a="back">돌려보내기</button><button class="btn small warn" data-a="del">지우기</button></div></td>`;
     const ok = $('[data-a=ok]', tr); if (ok) ok.onclick = () => act(ok, () => mark(s, 'ok'), $('#inSay'));
     $('[data-a=back]', tr).onclick = (e) => act(e.target, async () => { const m = prompt('아이에게 한마디 (비워도 돼요)', s.msg || ''); if (m !== null) await mark(s, 'back', m.slice(0, 80)); }, $('#inSay'));
     $('[data-a=del]', tr).onclick = (e) => act(e.target, async () => {

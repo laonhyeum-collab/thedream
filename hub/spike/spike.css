@@ -79,6 +79,7 @@ body.home #stage{position:relative;left:0;width:auto;max-width:980px;margin-left
 .home h1{font-size:clamp(44px,8vh,84px)}.home .lead{font-size:clamp(20px,2.8vh,28px)}.home .ui-tag{font-size:20px}
 .days{display:grid;gap:0;font-size:clamp(19px,2.5vh,25px)}.dy{display:grid;grid-template-columns:3.4em 1fr auto;gap:18px;align-items:center;padding:12px 0;border-top:2px solid var(--line)}.dy>span{color:var(--soft)}.dy>b{font-weight:400;font-size:1.18em}.dy>div{display:flex;gap:10px}
 .home .ui-tabs{display:inline-flex;margin-bottom:14px;font-size:22px}.home .ui-tabs button{min-height:50px;padding:4px 24px}
+.dy .paper{background:var(--paper)}
 .dy .ui-btn small{color:var(--soft);font-size:.8em}
 @media (max-width:760px){
  body{--u:min(.86vh,1.9vw);overflow:hidden}.veil{background:linear-gradient(0deg,rgba(255,246,230,.98) 0,rgba(255,246,230,.95) 56%,transparent 74%)}
