@@ -247,7 +247,7 @@ $('#makeForm').onsubmit = (e) => {
   const code = $('#accClass').value; if (!code) return;
   act($('#makeForm .btn.main'), async () => {
     const prefix = $('#makePrefix').value.trim().toLowerCase();
-    if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영어 소문자·숫자로 8자까지 써 주세요 (한글은 안 돼요. 예: 마곡초 → mg)');
+    if (prefix && !/^[a-z0-9가-힣-]{1,8}$/.test(prefix)) throw new Error('앞글자는 한글·영어·숫자로 8자까지 써 주세요(띄어쓰기·기호 없이)');
     try { localStorage.setItem('bb.teacher.prefix', prefix); } catch { /* 괜찮아요 */ }
     const pin = $('#makePin').value.trim();
     if (pin && !/^[0-9]{4,10}$/.test(pin)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
@@ -482,8 +482,8 @@ $('#fileForm').onsubmit = (e) => {
 try { $('#makePrefix').value = localStorage.getItem('bb.teacher.prefix') || ''; } catch { /* 없음 */ }
 // 비밀번호 칸: 숫자만 들어가요
 $('#makePin').addEventListener('input', (e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v !== e.target.value) e.target.value = v; });
-// 앞글자 칸: 한글을 쓰면 바로 알려 줘요
-$('#makePrefix').addEventListener('input', (e) => { if (/[^a-zA-Z0-9-]/.test(e.target.value)) say($('#accSay'), '앞글자는 영어 소문자·숫자로 써 주세요 (예: 마곡초 → mg)', 'bad'); else say($('#accSay'), ''); });
+// 앞글자 칸: 띄어쓰기·기호를 쓰면 바로 알려 줘요
+$('#makePrefix').addEventListener('input', (e) => { if (/[^a-zA-Z0-9가-힣ㄱ-ㅎㅏ-ㅣ-]/.test(e.target.value)) say($('#accSay'), '앞글자는 띄어쓰기·기호 없이 써 주세요', 'bad'); else say($('#accSay'), ''); });
 
 // ---------- 시작 ----------
 if (key() && Account.configured()) refresh().then(open).catch(() => { setKey(''); gate(); });

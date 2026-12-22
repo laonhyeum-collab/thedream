@@ -181,7 +181,8 @@ test('비밀번호: 숫자만, 4자리 이상 10자리까지', () => {
   assert.match(mk('m1234567').error, /숫자/);
   assert.match(mk('123').error, /4자리 이상/);
   assert.equal(mk('1234567890').made[0].pin, '1234567890');
-  assert.match(mk('1234', '마곡초').error, /앞글자/);
+  assert.equal(mk('1234', '마곡초').made[0].loginId, '마곡초01');
+  assert.match(mk('1234', '마곡 초').error, /앞글자/);
 });
 
 test('로그인: 반을 고르지 않고 아이디·비밀번호만, 아이디는 모든 반에서 하나뿐', () => {
@@ -209,4 +210,16 @@ test('계정 만들기: 앞글자와 인원만, 번호는 겹치지 않게 이�
   assert.equal(ids(hub.T({ action: 'createAccounts', classCode: B, prefix: 'mg', count: 2, pin: '1234' })), 'mg06,mg07');
   hub.T({ action: 'removeAccount', classCode: A, loginId: 'mg02' });
   assert.equal(ids(hub.T({ action: 'createAccounts', classCode: B, prefix: 'mg', count: 2, pin: '1234' })), 'mg02,mg08');
+});
+
+test('한글 앞글자 계정으로 로그인·기록 저장', () => {
+  const hub = loadHub('t1');
+  const school = hub.T({ action: 'schoolAdd', name: '마곡초' }).schools[0].id;
+  const code = hub.T({ action: 'classAdd', school, name: '1~2학년', kind: 'special' }).classes[0].code;
+  hub.T({ action: 'createAccounts', classCode: code, prefix: '마곡', count: 2, pin: '1234' });
+  const me = hub.call({ action: 'login', loginId: '마곡02', pin: '1234' });
+  assert.equal(me.loginId, '마곡02'); assert.equal(me.classCode, code);
+  const S = (o) => hub.call({ classCode: code, loginId: '마곡02', token: me.token, ...o });
+  assert.equal(S({ action: 'kvSet', key: 'world.마곡02', value: '{}' }).ok, true);
+  assert.equal(S({ action: 'myLook', look: '01234560' }).look, '01234560');
 });
