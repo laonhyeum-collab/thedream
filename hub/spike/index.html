@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="spike.css">
+<title>레고 스파이크 교안</title>
+</head>
+<body>
+<main id="list" class="list" hidden>
+  <header class="lhead"><span class="ui-tag">🧱 레고 스파이크</span><h1 id="ctitle"></h1><p class="lead">회차를 누르면 교안이 열려요. 화면은 ◀ ▶ 또는 키보드 화살표로 넘겨요.</p></header>
+  <div class="cols" id="cols"></div>
+</main>
+<div id="tv" hidden>
+  <div id="stage"></div>
+  <nav class="nav"><a id="home" href="./" title="목록">☰</a><button id="prev">◀</button><span id="pg"></span><button id="next">▶</button></nav>
+</div>
+<script type="module" src="spike.js"></script>
+</body>
+</html>
