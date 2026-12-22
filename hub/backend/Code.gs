@@ -37,7 +37,7 @@ function respond_(fn) {
 }
 
 var TEACHER_ = {
-  hubState: hubState_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
+  hubState: hubState_, teacherAcc: teacherAcc_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
   classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
   accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
   subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
@@ -187,13 +187,15 @@ function classRemove_(p) {
 // ---------- 🙋 아이 계정 ----------
 function accList_() { return get_('acc', []); }
 function student_(p) {
-  var id = normId_(p.loginId), t = String(p.token || ''), a = null;
+  var id = normId_(p.loginId), t = String(p.token || ''), a = null, tc = teacher_();
+  if (tc && t && tc.id === id && tc.tok === t) return { id: tc.id, teacher: true };   // 선생님 계정은 어느 반이든
   accList_().forEach(function (x) { if (x.id === id) a = x; });
   if (!a || !t || a.tok !== t) throw new Error('다시 로그인해 주세요');
   return a;
 }
 function login_(p) {
   var id = normId_(p.loginId), pin = str_(p.pin, 10);
+  if (isTeacher_(id, pin)) return teacherIn_();
   return withLock_(function () {
     var list = accList_(), a = null;
     list.forEach(function (x) { if (x.id === id) a = x; });
@@ -204,10 +206,34 @@ function login_(p) {
     return { loginId: a.id, token: a.tok, classCode: CUR_, school: sch ? sch.name : '', className: c.name || '' };
   });
 }
+// 👩‍🏫 선생님 계정: 하나로 모든 학교·반의 학생 화면에 들어가요(선생님 열쇠와는 따로, 할 수 있는 일은 아이와 같아요)
+// 선생님이 해 본 것은 제출함·접속한 아이·칭찬 스티커에 섞이지 않아요
+function teacher_() { return rget_('hub_teacher', null); }
+function isTeacher_(id, pin) { var tc = teacher_(); return !!(tc && id && pin && tc.id === id && tc.pin === pin); }
+function teacherIn_() {
+  var tc = teacher_(), sc = {}, c = CUR_ ? classOf_(CUR_) : null;
+  schools_().forEach(function (s) { sc[s.id] = s.name; });
+  return { teacher: true, loginId: tc.id, token: tc.tok, classCode: c ? c.code : '', school: c ? sc[c.school] || '' : '', className: c ? c.name : '',
+    classes: classes_().map(function (x) { return { code: x.code, school: sc[x.school] || '', name: x.name }; }) };
+}
+// 선생님 앱: 아이디·비밀번호를 주면 정하고, 비우면 지금 것을 알려 줘요
+function teacherAcc_(p) {
+  if (p.loginId == null) { var t = teacher_(); return { account: t ? { loginId: t.id, pin: t.pin } : null, login: t ? teacherIn_() : null }; }
+  var id = normId_(p.loginId), pin = cleanPin_(p.pin);
+  if (!/^[a-z0-9가-힣-]{1,12}$/.test(id)) throw new Error('아이디는 한글·영어·숫자로 12자까지 써 주세요(띄어쓰기·기호 없이)');
+  if (!pin) throw new Error('비밀번호를 숫자로 4자리 이상 써 주세요');
+  return withLock_(function () {
+    var old = teacher_(), have = allIds_();
+    if (have[id] && !(old && old.id === id)) throw new Error('이미 학생이 쓰는 아이디예요');
+    rset_('hub_teacher', { id: id, pin: pin, tok: newTok_() });
+    return { account: { loginId: id, pin: pin }, login: teacherIn_() };
+  });
+}
 // 아이디·비밀번호만으로 들어가기: 모든 반에서 계정을 찾아요(아이디는 전체에서 하나뿐)
 function loginAny_(p) {
   var id = normId_(p.loginId), pin = str_(p.pin, 10);
   if (!id || !pin) throw new Error('아이디와 비밀번호를 넣어 주세요');
+  if (isTeacher_(id, pin)) return teacherIn_();
   var cls = classes_().filter(function (c) { return !c.hidden; });
   for (var i = 0; i < cls.length; i++) {
     CUR_ = cls[i].code;
@@ -221,7 +247,9 @@ function loginAny_(p) {
 function allIds_() {
   var keep = CUR_, have = {};
   classes_().forEach(function (c) { CUR_ = c.code; accList_().forEach(function (a) { have[a.id] = true; }); });
-  CUR_ = keep; return have;
+  CUR_ = keep;
+  var tc = teacher_(); if (tc) have[tc.id] = true;
+  return have;
 }
 function accounts_() { return { accounts: accList_().map(function (a) { return { loginId: a.id, pin: a.pin, lastLoginAt: a.last || '' }; }) }; }
 // 한꺼번에 만들기: 앞글자 + 번호 두 자리(01 …). 번호는 자동 — 모든 반을 살펴 이미 있는 아이디는 건너뛰고 이어서 만들어요
@@ -323,6 +351,7 @@ function subSubmit_(p, me) {
   if (kind === 'app') data = appSave_(lesson, me, data, p.html);
   return withLock_(function () {
     var s = { lesson: lesson, id: me.id, kind: kind, title: str_(p.title, 30) || '내 작품', data: data, state: 'wait', msg: '', at: new Date().toISOString() };
+    if (me.teacher) s.demo = true;   // 선생님이 해 본 것
     set_(subKey_(lesson, me.id), s);
     return { sub: s };
   });
@@ -330,13 +359,13 @@ function subSubmit_(p, me) {
 function subMine_(p, me) { return { sub: get_(subKey_(subLesson_(p.lesson), me.id), null) }; }
 function subShelf_(p) {
   var lesson = subLesson_(p.lesson);
-  return { list: subAll_(lesson).filter(function (s) { return s.state === 'ok'; }).map(function (s) {
+  return { list: subAll_(lesson).filter(function (s) { return s.state === 'ok' && !s.demo; }).map(function (s) {
     var o = { title: s.title, kind: s.kind, data: s.data, at: s.okAt || s.at };
     if (s.kind === 'app') o.cheer = cheerCount_(lesson, appFile_(s));
     return o;
   }) };
 }
-function subList_(p) { var lesson = subLesson_(p.lesson); return { lesson: lesson, list: subAll_(lesson) }; }
+function subList_(p) { var lesson = subLesson_(p.lesson); return { lesson: lesson, list: subAll_(lesson).filter(function (s) { return !s.demo; }) }; }
 function subMark_(p) {
   var lesson = subLesson_(p.lesson), id = normId_(p.loginId), state = String(p.state || '');
   if (['ok', 'back', 'wait'].indexOf(state) < 0) throw new Error('상태가 올바르지 않아요');
@@ -390,6 +419,7 @@ function appCheer_(p, me) {
   if (CHEERS.indexOf(k) < 0) throw new Error('스티커가 올바르지 않아요');
   subAll_(lesson).forEach(function (s) { if (s.kind === 'app' && s.state === 'ok' && appFile_(s) === f) hit = s; });
   if (!hit) throw new Error('앱을 찾지 못했어요');
+  if (me.teacher) return { cheer: cheerCount_(lesson, f) };
   if (hit.id === me.id) throw new Error('내 앱에는 스티커를 붙일 수 없어요');
   return withLock_(function () {
     var c = get_('cheer_' + lesson + '_' + f, {});
@@ -435,6 +465,7 @@ function msgRemove_(p) {
 }
 // 아이: 선생님께 쪽지(질문·답장)
 function myMsgSend_(p, me) {
+  if (me.teacher) throw new Error('선생님 쪽지는 교실 관리의 「쪽지함」에서 보내 주세요');
   var text = msgText_(p.text);
   return withLock_(function () { return { msg: msgPut_({ id: msgId_(), from: me.id, to: 't', text: text, re: str_(p.re, 20), at: new Date().toISOString(), read: false }) }; });
 }
@@ -519,6 +550,7 @@ function myLook_(p, me) {
 // 아이 화면이 1분마다 「여기 있어요」를 보내요. 선생님 함께 하기 화면은 2분 안에 온 아이만 보여 줘요
 var PLACES = ['home', 'lesson', 'plaza', 'me'];
 function hello_(p, me) {
+  if (me.teacher) return { done: true };
   var place = PLACES.indexOf(String(p.place)) >= 0 ? String(p.place) : 'home';
   return withLock_(function () { var h = get_('here', {}); h[me.id] = { at: new Date().toISOString(), place: place }; set_('here', h); return { done: true }; });
 }

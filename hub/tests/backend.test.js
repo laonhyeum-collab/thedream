@@ -223,3 +223,32 @@ test('한글 앞글자 계정으로 로그인·기록 저장', () => {
   assert.equal(S({ action: 'kvSet', key: 'world.마곡02', value: '{}' }).ok, true);
   assert.equal(S({ action: 'myLook', look: '01234560' }).look, '01234560');
 });
+
+test('선생님 계정 하나로 모든 학교·반에 들어가고, 아이들 목록에는 섞이지 않아요', () => {
+  const hub = loadHub('t1');
+  assert.match(hub.call({ action: 'teacherAcc' }).error, /열쇠/);
+  assert.equal(hub.T({ action: 'teacherAcc' }).account, null);
+  const mk = (n) => { const st = hub.T({ action: 'schoolAdd', name: n }), school = st.schools.at(-1).id; return hub.T({ action: 'classAdd', school, name: '1-2학년', kind: 'special' }).classes.at(-1).code; };
+  const A = mk('마곡초'), B = mk('산양초');
+  hub.T({ action: 'createAccounts', classCode: A, prefix: '마곡', count: 1, pin: '1234' });
+  assert.match(hub.T({ action: 'teacherAcc', loginId: '마곡01', pin: '9876' }).error, /이미 학생/);
+  assert.match(hub.T({ action: 'teacherAcc', loginId: '선생님', pin: '12' }).error, /4자리/);
+  assert.ok(hub.T({ action: 'teacherAcc', loginId: '선생님', pin: '9876' }).ok);
+  assert.match(hub.call({ action: 'login', loginId: '선생님', pin: '0000' }).error, /맞지 않아요/);
+  const r = hub.call({ action: 'login', loginId: '선생님', pin: '9876' });
+  assert.equal(r.teacher, true); assert.equal(r.classCode, '');
+  assert.deepEqual(r.classes.map((c) => c.school), ['마곡초', '산양초']);
+  for (const classCode of [A, B]) {
+    const S = (o) => hub.call({ classCode, loginId: '선생님', token: r.token, ...o });
+    assert.ok(S({ action: 'kvSet', key: 'world.선생님', value: '{}' }).ok);
+    assert.ok(S({ action: 'hello', place: 'home' }).ok);
+    assert.ok(S({ action: 'subSubmit', lesson: 'lego-e02', kind: 'text', title: '해 보기', data: 'x' }).ok);
+    assert.equal(S({ action: 'subMine', lesson: 'lego-e02' }).sub.title, '해 보기');
+    assert.equal(hub.T({ action: 'subList', classCode, lesson: 'lego-e02' }).list.length, 0, '제출함에는 안 보여요');
+    assert.equal(hub.T({ action: 'hereList', classCode }).here.length, 0);
+    assert.equal(S({ action: 'myMsgSend', text: '안녕' }).ok, false);
+    assert.match(S({ action: 'accounts' }).error, /열쇠/, '선생님 일은 열쇠가 있어야 해요');
+  }
+  hub.T({ action: 'teacherAcc', loginId: '선생님', pin: '5555' });
+  assert.match(hub.call({ classCode: A, loginId: '선생님', token: r.token, action: 'kvLoad' }).error, /다시 로그인/, '비밀번호를 바꾸면 예전 로그인은 끝나요');
+});

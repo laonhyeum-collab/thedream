@@ -1,0 +1,56 @@
+/* 📝 나의 발명 노트(활동지 앱) — 태블릿에서 손가락으로. 한 화면에 한 가지만. 색·버튼은 ui.css */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Jua,system-ui,sans-serif;color:var(--ink);background:linear-gradient(#FFF1D6,#F7D9A8);word-break:keep-all;display:flex;flex-direction:column;min-height:100dvh;font-size:22px}
+button,input,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px}
+header img{width:92px;height:60px;object-fit:cover;border-radius:14px}
+header b{font-weight:400;font-size:26px;line-height:1.1}header small{display:block;font-size:17px;color:var(--soft)}
+.steps{margin-left:auto;display:flex;gap:8px}.steps i{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--ink)}.steps i.on{background:var(--gold)}.steps i.now{background:var(--ink)}
+.who{font-size:17px;background:none;border:0;text-decoration:underline;color:var(--soft);cursor:pointer;min-height:44px;padding:0 6px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:min(1080px,100%);margin:0 auto;padding:4px 18px 8px;overflow:auto}
+h2{font-weight:400;font-size:36px;line-height:1.15;margin:6px 0 4px}.lead{margin:0 0 14px;color:var(--soft);line-height:1.4}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 18px 18px}footer p{margin:0;text-align:center;color:var(--soft);font-size:20px}footer .ui-btn{font-size:23px;min-height:60px;min-width:130px}
+/* 그리기 */
+.easel{flex:1;min-height:260px;display:flex;gap:14px}
+.easel canvas{flex:1;min-width:0;background:#fff;border-radius:22px;box-shadow:0 4px 16px rgba(74,52,38,.18);touch-action:none;cursor:crosshair}
+.pens{display:grid;grid-template-columns:repeat(2,52px);gap:8px;align-content:start}
+.pens button,.cray button{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--ink);cursor:pointer;padding:0;display:grid;place-items:center;background:#fff}
+.pens button.on,.cray button.on{box-shadow:0 0 0 3px var(--ink),0 0 0 9px var(--gold)}
+.pens .dot{background:var(--ink);border-radius:50%}.pens .t{font-size:15px;border-radius:16px;grid-column:span 2;width:auto}
+.name{display:flex;align-items:center;gap:12px;margin-top:12px}.name input{flex:1}
+input,textarea{border:3px solid var(--line);background:#fff;border-radius:16px;padding:10px 14px;min-width:0;width:100%}input:focus,textarea:focus{outline:none;border-color:var(--ink)}
+/* 색칠 */
+.cray{display:flex;gap:18px;flex-wrap:wrap;margin:4px 6px 26px}.cray button{width:64px;height:64px}
+.blks{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:20px 16px}
+.blk{border:0;background:none;padding:0;cursor:pointer;font-size:20px;line-height:1.2;text-align:center}
+.blk div{width:112px;height:112px;margin:0 auto 8px;border-radius:20px;border:4px solid var(--ink);background:#fff;display:grid;place-items:center;color:#fff;transition:background .2s}
+.blk.start div{border-radius:52px 20px 20px 52px}.blk svg{width:66px;height:66px;overflow:visible}
+.blk:not(.in) svg{filter:invert(1) grayscale(1) contrast(1.5)}.blk.ok div{animation:pop .35s}.blk.no div{animation:shake .3s}
+.blk em{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+@keyframes pop{50%{transform:scale(1.15)}}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* 표·글 */
+.tb{width:100%;border-collapse:separate;border-spacing:8px;margin:0 -8px}.tb th,.tb td{font-weight:400;padding:0;text-align:center}.tb th{color:var(--soft);font-size:19px}.tb td:first-child{white-space:nowrap;padding-right:6px}.tb input{text-align:center;min-height:56px}
+label.f{display:block;margin:12px 0 0}label.f>span{display:block;margin-bottom:6px}
+textarea{line-height:1.5;resize:none;min-height:130px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1}.two label.f{display:flex;flex-direction:column}.two textarea{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:0;list-style:none}.chips button{background:#fff;border:3px solid var(--line);border-radius:99px;padding:6px 18px;min-height:48px;cursor:pointer}.chips button.on{background:var(--gold);border-color:var(--ink)}
+/* 별 */
+.rate{list-style:none;margin:0;padding:0}.rate li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:2px solid var(--line);font-size:26px;line-height:1.3}.rate li:first-child{border:0}
+.rate span{flex:none;display:flex}.rate button{border:0;background:none;padding:4px;cursor:pointer}.rate svg{width:56px;height:56px;display:block}
+/* 내기 */
+.done{margin:auto;text-align:center;display:grid;justify-items:center;gap:10px}.done h2{font-size:48px}.done canvas{width:min(420px,80vw,38vh);background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(74,52,38,.2)}.done .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.say{min-height:1.4em;margin:0}.say.bad{color:#B23A1E}
+.note{background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 18px;margin:0 0 10px}
+/* 날짜 고르기 */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;padding-bottom:30px}.days a{text-decoration:none;color:inherit;background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:0 4px 16px rgba(74,52,38,.18);transition:transform .15s}.days a:hover{transform:translateY(-4px)}.days img{width:100%;height:170px;object-fit:cover;display:block}.days div{padding:12px 18px 16px;font-size:25px}.days small{display:block;color:var(--soft);font-size:18px}
+/* 선생님 보기 */
+.view{overflow:visible;padding-bottom:40px}.view canvas{width:min(620px,100%);background:#fff;border-radius:18px}.view h3{font-weight:400;font-size:26px;margin:24px 0 8px}.view p.a{background:var(--paper);border-radius:16px;padding:12px 18px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.view .rate svg{width:34px;height:34px}.view .tb{table-layout:fixed}.view .tb td{background:var(--paper);border-radius:12px;padding:8px}
+.pens button:focus-visible,.cray button:focus-visible,.blk:focus-visible,.rate button:focus-visible,.days a:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+@media (max-width:760px){
+ body{font-size:19px}header{padding:10px 12px;gap:8px}header img{display:none}header b{font-size:21px}h2{font-size:28px}main{padding:0 14px 6px}
+ .easel{flex-direction:column}.easel canvas{min-height:240px}.pens{grid-template-columns:repeat(8,1fr);gap:9px 6px}.pens button{width:38px;height:38px}.pens .t{grid-column:span 3}
+ .steps i{width:12px;height:12px;border-width:2px}.steps{gap:5px}.blks{grid-template-columns:repeat(3,1fr)}.blk div{width:84px;height:84px}.blk svg{width:50px;height:50px}.blk{font-size:16px}.cray button{width:48px;height:48px}.cray{gap:16px;margin-bottom:18px}
+ .rate li{flex-wrap:wrap;font-size:22px;padding:10px 0}.rate svg{width:46px;height:46px}.two{grid-template-columns:1fr;gap:0}.tb{border-spacing:4px}.tb input{padding:6px 4px}.tb td:first-child{white-space:normal;font-size:16px}footer{padding:8px 12px 14px}footer p{font-size:15px}footer .ui-btn{min-width:96px;font-size:19px;min-height:54px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}

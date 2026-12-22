@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="spike.css">
+<title>레고 스파이크 교안</title>
+</head>
+<body>
+<div id="world"></div>
+<div class="veil"></div>
+<div id="say" class="bubble" hidden></div>
+<div id="pad" class="pad" hidden><span></span><p></p><small>태블릿 화면</small></div>
+<main id="stage"></main>
+<aside id="memo" class="ui-panel memo" hidden></aside>
+<nav id="nav" class="nav" hidden>
+  <a href="./" aria-label="회차 목록">목록</a>
+  <button id="prev" aria-label="앞 장면">◀</button><span id="pg"></span><button id="next" aria-label="다음 장면">▶</button>
+  <button id="memoBtn">선생님 메모</button>
+</nav>
+<script type="module" src="spike.js"></script>
+</body>
+</html>

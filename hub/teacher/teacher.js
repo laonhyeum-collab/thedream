@@ -58,7 +58,7 @@ function tab(name) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   TABS.forEach((t) => { $('#p-' + t).hidden = t !== name; });
   history.replaceState(null, '', '#' + name + '');
-  if (name === 'accounts') fillPick($('#accClass'), loadAccounts);
+  if (name === 'accounts') { fillPick($('#accClass'), loadAccounts); loadTeacher(); }
   if (name === 'inbox') { fillPick($('#inClass'), () => { fillApps(); loadInbox(); }); }
   if (name === 'msgs') fillPick($('#msgClass'), loadMsgs);
   if (name === 'files') fillPick($('#fileClass'), loadFiles);
@@ -81,6 +81,7 @@ function classCard(c) {
     <div class="row">
       <button class="btn small" data-a="link">링크·QR</button>
       <button class="btn small" data-a="acc">학생 계정</button>
+      <button class="btn small" data-a="see">학생 화면 보기</button>
       <button class="btn small" data-a="name">이름 바꾸기</button>
       ${c.kind === 'special' ? '<button class="btn small" data-a="term">기간 바꾸기</button>' : ''}
       <button class="btn small" data-a="hide">${c.hidden ? '다시 보이기' : '숨기기'}</button>
@@ -94,6 +95,7 @@ function classCard(c) {
   });
   const A = {
     link: () => showLinks(c),
+    see: () => seeClass(c),
     acc: () => { $('#accClass').dataset.want = c.code; tab('accounts'); },
     name: () => { const n = prompt('반 이름', c.name); if (n && n.trim() && n.trim() !== c.name) return call({ action: 'classEdit', classCode: c.code, name: n.trim() }).then((d) => { S = d; paint(); }); },
     term: () => { const n = prompt('특강 기간 (예: 2027년 1월 겨울방학)', c.term || ''); if (n !== null) return call({ action: 'classEdit', classCode: c.code, term: n.trim() }).then((d) => { S = d; paint(); }); },
@@ -217,6 +219,34 @@ function fillPick(sel, onPick) {
   onPick();
 }
 
+// ---------- 선생님 계정 ----------
+const teaErr = (e) => (/모르는 요청/.test(e.message) ? new Error('저장소(Code.gs)를 새 버전으로 배포하면 쓸 수 있어요') : e);
+async function loadTeacher() {
+  try { const r = await call({ action: 'teacherAcc' }); if (r.account) { $('#teaId').value = r.account.loginId; $('#teaPin').value = r.account.pin; say($('#teaSay'), ''); } else say($('#teaSay'), '아직 없어요. 비밀번호를 정하고 저장해 주세요'); }
+  catch (e) { say($('#teaSay'), teaErr(e).message, 'bad'); }
+}
+$('#teaForm').onsubmit = (e) => {
+  e.preventDefault();
+  act($('#teaForm .btn.main'), async () => {
+    const pin = $('#teaPin').value.trim(), loginId = $('#teaId').value.trim();
+    if (!/^[0-9]{4,10}$/.test(pin)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
+    const r = await call({ action: 'teacherAcc', loginId, pin }).catch((x) => { throw teaErr(x); });
+    say($('#teaSay'), `저장했어요. 아이디 「${r.account.loginId}」로 모든 반에 들어갈 수 있어요`, 'good');
+  }, $('#teaSay'));
+};
+if (hubParam()) $('#teaGo').href = '../world/?hub=' + encodeURIComponent(hubParam());
+// 반 카드의 「학생 화면 보기」: 로그인 없이 그 반 학생 화면이 바로 열려요
+async function seeClass(c) {
+  const w = window.open('about:blank', '_blank');   // 누른 그때 열어야 창이 막히지 않아요
+  try {
+    const r = await call({ action: 'teacherAcc' });
+    if (!r.login) { if (w) w.close(); $('#accClass').dataset.want = c.code; tab('accounts'); return; }
+    Account.asTeacher(r.login, c.code); document.getElementById('bb-teacher')?.remove();
+    const u = new URL('hub/world/', SITE_ROOT); if (hubParam()) u.searchParams.set('hub', hubParam());
+    if (w) w.location = u.href; else location.href = u.href;
+  } catch (e) { if (w) w.close(); throw teaErr(e); }
+}
+
 // ---------- 학생 계정 ----------
 let accs = [];
 async function loadAccounts() {
@@ -280,16 +310,19 @@ const STATE = { wait: '기다림', ok: '통과', back: '돌려보냄' };
 const KIND = { game: '게임', book: '그림책', link: '주소', text: '글', app: '앱' };
 const b64u = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 let subs = [];
+// 제출함에서 고른 앱(수업이 여러 칸이면 고른 칸의 수업 이름으로)
+function inApp() { const [id, lesson] = $('#inApp').value.split('|'), a = appById(id); return a && lesson ? { ...a, lesson } : a; }
 function fillApps() {
   const c = classOf($('#inClass').value), sel = $('#inApp'), keep = sel.value;
   const list = c && c.apps.length ? c.apps.map(appById).filter(Boolean) : HUB_APPS;
-  sel.replaceChildren(...list.map((a) => Object.assign(document.createElement('option'), { value: a.id, textContent: `${a.emoji} ${a.name}` })));
-  if (list.some((a) => a.id === keep)) sel.value = keep;
+  const opts = list.flatMap((a) => (a.lessons ? a.lessons.map(([l, n]) => [`${a.id}|${l}`, `${a.emoji} ${a.name} ${n}`]) : [[a.id, `${a.emoji} ${a.name}`]]));
+  sel.replaceChildren(...opts.map(([value, textContent]) => Object.assign(document.createElement('option'), { value, textContent })));
+  if (opts.some(([v]) => v === keep)) sel.value = keep;
 }
 $('#inApp').onchange = () => loadInbox();
 $('#inLoad').onclick = () => loadInbox();
 async function loadInbox() {
-  const code = $('#inClass').value, app = appById($('#inApp').value); subs = []; paintInbox();
+  const code = $('#inClass').value, app = inApp(); subs = []; paintInbox();
   if (!code || !app) return say($('#inSay'), '반과 앱을 골라 주세요');
   say($('#inSay'), '불러오는 중…');
   try { subs = (await call({ action: 'subList', classCode: code, lesson: app.lesson })).list || []; paintInbox(); }
@@ -303,6 +336,7 @@ function viewLink(s, app, code) {
   if (s.kind === 'app') {
     let f = ''; try { f = JSON.parse(s.data).f || ''; } catch { /* 없음 */ }
     if (!f) return '';
+    if (app.view === 'note') { const n = site('hub/spike/note.html'); n.searchParams.set('id', app.lesson.replace('lego-', '')); n.searchParams.set('f', f); n.searchParams.set('class', code); if (hubParam()) n.searchParams.set('hub', hubParam()); return n.href; }
     const u = site('games/app-invent/play.html'); u.searchParams.set('l', app.lesson); u.searchParams.set('f', f); u.searchParams.set('class', code); u.searchParams.set('t', '1');
     if (hubParam()) u.searchParams.set('hub', hubParam());
     return u.href;
@@ -310,19 +344,19 @@ function viewLink(s, app, code) {
   return '';
 }
 async function mark(s, state, msg = '') {
-  const app = appById($('#inApp').value);
+  const app = inApp();
   await call({ action: 'subMark', classCode: $('#inClass').value, lesson: app.lesson, loginId: s.id, state, msg });
   s.state = state; s.msg = msg; paintInbox();
 }
 function paintInbox() {
   const tb = $('#inTable tbody'); tb.replaceChildren();
-  const code = $('#inClass').value, app = appById($('#inApp').value);
+  const code = $('#inClass').value, app = inApp();
   const n = { wait: 0, ok: 0, back: 0 }; subs.forEach((s) => (n[s.state] = (n[s.state] || 0) + 1));
   say($('#inSay'), subs.length ? `모두 ${subs.length}개 · 기다림 ${n.wait} · 통과 ${n.ok} · 돌려보냄 ${n.back}` : '아직 낸 작품이 없어요');
   for (const s of subs) {
     const tr = document.createElement('tr'), href = viewLink(s, app, code);
-    tr.innerHTML = `<td><b>${esc(s.id)}</b></td><td>${esc(KIND[s.kind] || s.kind)} · ${esc(s.title)}${s.kind === 'text' ? `<div class="hint">${esc(s.data)}</div>` : ''}</td><td>${esc(when(s.at))}</td><td>${esc(STATE[s.state] || s.state)}${s.msg ? ` · ${esc(s.msg)}` : ''}</td>
-      <td><div class="row">${href ? `<a class="btn small" target="_blank" href="${esc(href)}">열어 보기</a>` : ''}${s.state !== 'ok' ? '<button class="btn small main" data-a="ok">통과</button>' : ''}<button class="btn small" data-a="back">돌려보내기</button><button class="btn small warn" data-a="del">지우기</button></div></td>`;
+    tr.innerHTML = `<td><b>${esc(s.id)}</b></td><td>${esc(app.view === 'note' ? '활동지' : KIND[s.kind] || s.kind)} · ${esc(s.title)}${s.kind === 'text' ? `<div class="hint">${esc(s.data)}</div>` : ''}</td><td>${esc(when(s.at))}</td><td>${esc(STATE[s.state] || s.state)}${s.msg ? ` · ${esc(s.msg)}` : ''}</td>
+      <td><div class="row">${href ? `<a class="btn small" target="_blank"${app.view === 'note' ? ' rel="opener"' : ''} href="${esc(href)}">열어 보기</a>` : ''}${s.state !== 'ok' ? '<button class="btn small main" data-a="ok">통과</button>' : ''}<button class="btn small" data-a="back">돌려보내기</button><button class="btn small warn" data-a="del">지우기</button></div></td>`;
     const ok = $('[data-a=ok]', tr); if (ok) ok.onclick = () => act(ok, () => mark(s, 'ok'), $('#inSay'));
     $('[data-a=back]', tr).onclick = (e) => act(e.target, async () => { const m = prompt('아이에게 한마디 (비워도 돼요)', s.msg || ''); if (m !== null) await mark(s, 'back', m.slice(0, 80)); }, $('#inSay'));
     $('[data-a=del]', tr).onclick = (e) => act(e.target, async () => {
