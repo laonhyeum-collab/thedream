@@ -3,22 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>랜드마크 건축가 · 프랑스 에펠탑</title>
+<title>랜드마크 건축가</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="intro">
-<div id="view" role="img" aria-label="파리에 에펠탑을 짓는 입체 화면. 끌면 둘러볼 수 있어요."></div>
+<div id="view" role="img" ></div>
 
 <section id="cover">
-  <p class="trip">코딩 세계여행 · 프랑스 파리</p>
-  <h1>랜드마크<br>건축가</h1>
-  <p class="lead">블록 코드로 330m 에펠탑을 직접 지어요.</p>
-  <button class="btn go big" id="startBtn">공사 시작하기</button>
+  <div class="head"><h1>랜드마크 건축가</h1><button class="btn" id="teachBtn">선생님: 작품 고르기</button></div>
+  <div id="tabs" role="tablist" aria-label="작품 고르기"></div>
+  <div class="go-box"><p class="trip" id="cWhere"></p><p class="lead" id="cLead"></p><p id="cLearn"></p>
+  <button class="btn go big" id="startBtn">공사 시작하기</button></div>
 </section>
 
+<dialog id="teach" aria-labelledby="tTitle">
+  <h2 id="tTitle">이번 주 작품 고르기</h2><p>고른 작품만 보이는 주소가 만들어져요. 아이들에게 QR이나 주소를 알려 주세요.</p>
+  <div id="tList"></div>
+  <div id="tOut"><div id="tQr" aria-label="작품 주소 QR"></div><div><input id="tUrl" readonly aria-label="작품 주소"><div class="row"><button class="btn go" id="tCopy">주소 복사하기</button><button class="btn" id="tOpen">이 주소로 열기</button></div></div></div>
+  <button class="btn" id="tClose">닫기</button>
+</dialog>
+
 <div id="top">
+  <button class="btn round" id="homeBtn">작품 고르기</button>
   <ol id="route" aria-label="공사 순서"></ol>
   <button class="btn round" id="soundBtn" aria-pressed="true">소리 켜짐</button>
 </div>
@@ -36,7 +44,7 @@
   </div>
 </section>
 
-<div id="say" role="status" aria-live="polite"></div>
+<div id="say" role="status" aria-live="polite"><span></span></div>
 
 <div id="done" class="hide" role="dialog" aria-labelledby="dTitle">
   <div class="stars" id="stars"></div>
@@ -46,13 +54,16 @@
 </div>
 
 <div id="finale" class="hide">
-  <div id="stamp" aria-label="파리 도장">
-    <svg viewBox="0 0 200 200"><defs><path id="arc" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="94" stroke-width="6"/><circle cx="100" cy="100" r="60" stroke-width="3"/><path d="M100 46V60M94 72H106M97 60L94 78Q90 112 74 144H88Q92 124 100 124Q108 124 112 144H126Q110 112 106 78L103 60ZM88 104H112" stroke-width="4" stroke-linejoin="round"/></g><text fill="currentColor" font-size="20"><textPath href="#arc" textLength="452">프랑스 파리 · 랜드마크 건축가 · 완성 ·</textPath></text></svg>
+  <div id="stamp" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><defs><path id="arc" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="94" stroke-width="6"/><circle cx="100" cy="100" r="60" stroke-width="3"/><g id="stampArt" transform="translate(56 54) scale(1.38)" stroke-width="3" stroke-linejoin="round"></g></g><text fill="currentColor" font-size="19"><textPath href="#arc" textLength="452" id="stampText"></textPath></text></svg>
   </div>
-  <div class="card"><h2>에펠탑을 완성했어요!</h2><p id="fFact"></p>
-    <div class="row"><button class="btn" id="dayBtn">낮으로 바꾸기</button><button class="btn" id="photoBtn">사진 저장하기</button><button class="btn go" id="restartBtn">처음부터 다시 짓기</button></div></div>
+  <p id="tapHint"></p>
+  <div class="card"><h2 id="fTitle"></h2><p id="fFact"></p><p id="fMine"></p>
+    <label>작품 이름 <input id="fName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="예: 바닷속 황금 신전"></label>
+    <div class="row"><button class="btn go" id="photoBtn">사진 저장하기</button><button class="btn" id="remixBtn">또 바꿔 보기</button><button class="btn" id="homeBtn2">다른 작품 짓기</button></div></div>
 </div>
 <div id="pop" class="hide" role="dialog" aria-label="값 고르기"></div>
+<script src="../../lessons/common/qrcode.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
