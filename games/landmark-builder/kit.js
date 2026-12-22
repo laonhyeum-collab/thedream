@@ -56,12 +56,12 @@ export function createLand(el, info, conf, scene) {
   E.onFrame = (dt, T) => { T0 = T; E.tick(T); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
   const toKid = (c, quick) => {
     if (!kid.visible || !X.kid) return Promise.resolve(); const [x, y, z, ry = 0] = X.kid(c, step), p = kid.position.clone(); if (quick || Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05) { kid.position.set(x, y, z); kid.rotation.y = ry; return Promise.resolve(); }
-    kid.userData.go = true; kid.rotation.y = Math.atan2(x - p.x, z - p.z); return anim(0.3, (k) => { kid.position.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k + (calm ? 0 : Math.abs(Math.sin(k * Math.PI * 2)) * 0.25), p.z + (z - p.z) * k); dirty(); if (k >= 1) { kid.userData.go = false; kid.rotation.y = ry; } });
+    kid.userData.go = true; kid.rotation.y = Math.atan2(x - p.x, z - p.z); return anim(c.many_ ? 0.14 : 0.3, (k) => { kid.position.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k + (calm ? 0 : Math.abs(Math.sin(k * Math.PI * 2)) * 0.25), p.z + (z - p.z) * k); dirty(); if (k >= 1) { kid.userData.go = false; kid.rotation.y = ry; } });
   };
   const big = grp();
   let num = conf.count; const build = () => { wipe(big); big.position.y = 0; const g = X.full(num); if (g) big.add(g); };
   const paint = (mm, c) => { const a = mm.color.clone(), z = C(c); return anim(0.7, (k) => mm.color.copy(a).lerp(z, k)); };
-  const F = { mine: conf.show, secret: conf.show, show: conf.show, end: { ...conf.show, d: (conf.show.d || 66) * 1.06, el: (conf.show.el || 0.18) * 0.9, ...conf.end } };
+  const F = { mine: conf.show, secret: conf.show, show: conf.show, end: { ...conf.show, d: (conf.show.d || 66) * 1.38, el: (conf.show.el || 0.18) * 0.9, ...conf.end } };
   conf.focus.forEach((f, i) => { F[`s${i + 1}`] = f; });
 
   return Object.assign(E, {
@@ -95,7 +95,8 @@ export function land(info, conf, scene) {
     begin: (m, ops = []) => ({ ...m.init, i_: 0, seen_: new Set(), many_: ops.filter((o) => TYPES[o.type]?.act).length > 14 }),
     before(m, city) { if (m.night) city.night(true); },
     async exec(o, c, m, city) {
-      const T = TYPES[o.type]; if (T.keep) return city.keep(T.keep, o.v);
+      const T = TYPES[o.type]; if (!T) return undefined; // 반복 표시는 앱이 숫자만 보여 줘요
+      if (T.keep) return city.keep(T.keep, o.v);
       if (!T.act) { await wait(c.many_ ? 60 : 260); return undefined; }
       const it = T.act(c, o.v); let bad = false;
       if (it) { const k = key(it), g = m.goal || []; bad = m.free ? !it.r : m.order ? !g[c.i_] || key(g[c.i_]) !== k : c.seen_.has(k) || !g.some((x) => key(x) === k); c.seen_.add(k); if (++c.i_ > 60) return false; }

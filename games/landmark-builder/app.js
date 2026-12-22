@@ -234,7 +234,7 @@ async function extra(o) {                       // 어느 나라에서나 쓰는
   if (o.type === 'boom') { city.boom(); await wait(1700); }
   if (o.type === 'glow') { city.lights(true); play('light'); await wait(900); }
 }
-const KEEP = { includes: (t) => t === 'place' || !!TYPES[t].keep };   // 다음 공사까지 이어 가는 바꾸기 블록
+const KEEP = { includes: (t) => t === 'place' || !!TYPES[t]?.keep };   // 다음 공사까지 이어 가는 바꾸기 블록
 async function surprise() {                     // 다 지은 작품을 누르면 비밀 장치가 움직여요
   if (!trick || playing || busy) return; const mine = trick, w = land; playing = true; $('tapHint').classList.add('hide'); city.noGuest(); city.lights(false);
   for (const o of mine) { if (trick !== mine || land !== w) break; if (DECO.includes(o.type)) await extra(o); else if (KEEP.includes(o.type)) await land.exec(o, {}, {}, city, play); }
