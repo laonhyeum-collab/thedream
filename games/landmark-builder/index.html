@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩 세계여행: 랜드마크 건축가 — 프랑스 에펠탑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff7ec; --card: #ffffff; --ink: #3b2a1e; --soft: #8a6f5a; --line: #f0dcc4;
+    --start: #e8573f; --draw: #2f7d47; --var: #946200; --loop: #bd520c; --deco: #b0416b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Jua", "Pretendard", system-ui, sans-serif; font-size: 18px; }
+  header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 26px; font-weight: normal; }
+  header .flag { width: 42px; height: 28px; border-radius: 4px; overflow: hidden; display: flex; box-shadow: 0 1px 3px #0003; }
+  header .flag i { flex: 1; }
+  .passport { margin-left: auto; background: #fff; border: 2px dashed var(--line); border-radius: 14px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+  .stamp { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #ccc; color: #ccc; display: grid; place-items: center; font-size: 13px; transform: rotate(-12deg); }
+  .stamp.on { border-color: var(--start); color: var(--start); animation: pop .5s; }
+  @keyframes pop { 0% { transform: scale(2) rotate(-12deg); opacity: 0 } 100% { transform: scale(1) rotate(-12deg); opacity: 1 } }
+
+  .steps { display: flex; gap: 8px; padding: 0 18px 10px; overflow-x: auto; }
+  .step { flex: 0 0 auto; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; color: var(--soft); cursor: pointer; }
+  .step.now { border-color: var(--loop); color: var(--ink); background: #fff1e2; }
+  .step.done::before { content: "✅ "; }
+
+  main { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 0 18px 24px; }
+  @media (min-width: 900px) { main { grid-template-columns: 1.05fr 1fr; } }
+  .card { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 0 var(--line); }
+  .mission { background: #fff1e2; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.5; }
+  .mission b { color: var(--loop); }
+
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pal { border: 0; border-radius: 12px; padding: 10px 12px; min-height: 48px; color: #fff; font: inherit; font-size: 17px; cursor: pointer; box-shadow: 0 3px 0 #0002; }
+  .pal:active { transform: translateY(2px); box-shadow: none; }
+  .target-note { font-size: 16px; color: var(--soft); margin: -4px 0 10px; }
+
+  .program { min-height: 160px; border: 2px dashed var(--line); border-radius: 16px; padding: 10px; }
+  .blk { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #fff; border-radius: 12px; padding: 8px 8px 8px 12px; margin: 6px 0; font-size: 17px; }
+  .blk.run { outline: 4px solid #ffd54a; }
+  .blk .txt { flex: 1 1 auto; }
+  .num { display: inline-flex; align-items: center; background: #fff; color: var(--ink); border-radius: 10px; }
+  .num button { border: 0; background: none; font: inherit; width: 48px; height: 48px; cursor: pointer; color: var(--ink); }
+  .num span { min-width: 40px; text-align: center; }
+  .tools { display: inline-flex; gap: 8px; }
+  .tools button { border: 0; background: #ffffff33; color: #fff; width: 48px; height: 48px; border-radius: 10px; font: inherit; cursor: pointer; }
+  .loop { background: var(--loop); padding: 8px; border-radius: 14px; margin: 6px 0; }
+  .loop > .head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #fff; padding: 0 0 6px 4px; }
+  .loop > .head .txt { flex: 1 1 auto; }
+  .loop.run > .head { outline: 4px solid #ffd54a; border-radius: 10px; }
+  .body { background: #fff7ef; border-radius: 10px; padding: 4px 8px; border: 3px solid transparent; }
+  .body.sel { border-color: #ffd54a; }
+  .into { border: 2px dashed var(--loop); background: #fff; color: var(--loop); border-radius: 10px; min-height: 48px; width: 100%; font: inherit; font-size: 16px; cursor: pointer; margin: 6px 0; }
+  .into.on { background: #ffe9a8; border-style: solid; }
+  .colorpick { display: inline-flex; gap: 8px; flex-wrap: wrap; vertical-align: middle; }
+  .colorpick button { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fff; cursor: pointer; }
+  .colorpick button.on { outline: 3px solid #ffd54a; }
+
+  .runbar { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 14px; padding: 12px 18px; min-height: 52px; font: inherit; font-size: 19px; cursor: pointer; }
+  .btn.go { background: var(--draw); color: #fff; flex: 1; }
+  .btn.sub { background: #f3e6d6; color: var(--ink); }
+
+  .stage { position: relative; }
+  canvas { width: 100%; max-width: 440px; display: block; margin: 0 auto; border-radius: 16px; background: #ffe9cf; touch-action: manipulation; }
+  .vars { position: absolute; top: 10px; left: 10px; background: var(--var); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 17px; }
+  .msg { min-height: 54px; margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: #fff1e2; line-height: 1.5; }
+  .msg.ok { background: #e3f4e6; }
+  .msg.warn { background: #fde4dc; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rule { background: #fff7ef; border-radius: 14px; padding: 10px; line-height: 1.45; font-size: 16px; }
+  .rule b { display: block; font-size: 18px; margin-bottom: 4px; }
+  button { touch-action: manipulation; }
+  button:focus-visible { outline: 4px solid #3b2a1e; outline-offset: 2px; }
+  .step { min-height: 48px; }
+  small { font-size: 16px; }
+  @media (min-width: 900px) { .stage { position: sticky; top: 12px; align-self: start; } canvas { max-width: min(440px, 62vh); } }
+  @media (max-width: 899px) { .btn.go { flex: 1 0 100%; } }
+  @media (prefers-reduced-motion: reduce) { .stamp.on { animation: none; } }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="flag" aria-label="프랑스 국기"><i style="background:#0055A4"></i><i style="background:#fff"></i><i style="background:#EF4135"></i></div>
+  <h1>랜드마크 건축가 · 프랑스 에펠탑</h1>
+  <div class="passport"><span>여권</span><div class="stamp" id="stamp">파리</div></div>
+</header>
+
+<nav class="steps" id="steps"></nav>
+
+<main>
+  <section class="card">
+    <div class="mission" id="mission"></div>
+    <div id="intro" class="hidden">
+      <div class="rules">
+        <div class="rule"><b>① 아래는 아치 다리</b>네 다리가 벌어져서 탑을 받쳐요.</div>
+        <div class="rule"><b>② 같은 무늬가 반복</b>X자 철골 층이 계속 쌓여요. → <u>반복</u></div>
+        <div class="rule"><b>③ 위로 갈수록 좁게</b>한 층 오를 때마다 너비가 줄어요. → <u>변수</u></div>
+        <div class="rule"><b>④ 전망대와 꼭대기</b>중간에 전망대, 맨 위엔 뾰족한 꼭대기!</div>
+      </div>
+    </div>
+    <div id="editor">
+      <div class="palette" id="palette"></div>
+      <div class="target-note" id="targetNote">블록을 누르면 아래 코드 맨 끝에 붙어요.</div>
+      <div class="program" id="program"></div>
+      <div class="runbar">
+        <button class="btn go" id="runBtn">▶ 실행하기</button>
+        <button class="btn sub" id="undoBtn" disabled>되돌리기</button>
+        <button class="btn sub" id="clearBtn">처음부터</button>
+        <button class="btn sub" id="answerBtn">선생님 예시</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stage">
+    <canvas id="cv" width="440" height="520"></canvas>
+    <div class="vars" id="vars">너비 = 200</div>
+    <div class="msg" id="msg">에펠탑을 코딩으로 지어 볼까요?</div>
+    <div class="runbar">
+      <button class="btn sub" id="nightBtn" disabled>🌙 밤의 에펠탑 (완성하면 열려요)</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// ───────── 블록 종류 ─────────
+const COLORS = { brown: '#7a4a24', gold: '#c9962f', red: '#d6452f', green: '#2f8a4a', black: '#2b211b' };
+const TYPES = {
+  setW:   { label: '📏 너비를 □ 으로 정하기', bg: 'var(--var)',  num: { def: 200, step: 10, min: 40, max: 360 } },
+  legs:   { label: '🦵 아치 다리 세우기',      bg: 'var(--draw)' },
+  floor:  { label: '🧱 X자 층 쌓기 · 높이 □',  bg: 'var(--draw)', num: { def: 40, step: 5, min: 15, max: 80 } },
+  change: { label: '🔢 너비를 □ 만큼 바꾸기',  bg: 'var(--var)',  num: { def: -10, step: 5, min: -60, max: 60 } },
+  repeat: { label: '🔁 □ 번 반복하기',         bg: 'var(--loop)', num: { def: 3, step: 1, min: 1, max: 15 } },
+  deck:   { label: '🪜 전망대 만들기',          bg: 'var(--deco)' },
+  top:    { label: '📡 꼭대기 올리기',          bg: 'var(--deco)' },
+  color:  { label: '🎨 색 바꾸기',              bg: 'var(--deco)', color: true },
+};
+
+// ───────── 도전 단계 ─────────
+const STEPS = [
+  { name: '규칙 찾기', intro: true,
+    text: '<b>에펠탑은 어떤 규칙으로 생겼을까?</b><br>탑 그림을 잘 보고 아래 규칙 4가지를 찾아보세요. 다 찾았으면 <b>도전 1</b>을 눌러요.',
+    palette: [], check: () => true },
+  { name: '도전 1 · 다리와 첫 층',
+    text: '<b>도전 1</b> 아치 다리를 세우고, 그 위에 X자 층을 <b>한 개</b> 쌓아 보세요.',
+    palette: ['setW', 'legs', 'floor'], start: () => [mk('setW')],
+    check: (r) => r.legs >= 1 && r.floors >= 1 ? '' : '아치 다리와 X자 층이 모두 있어야 해요.' },
+  { name: '도전 2 · 반복으로 쌓기',
+    text: '<b>도전 2</b> 층 블록을 하나씩 계속 붙이면 힘들어요. <b>반복하기</b> 안에 층을 넣어 <b>6층</b>을 쌓아 보세요.<br><small>「반복 안에 블록 넣기」를 누른 다음 블록을 고르면 그 안에 들어가요.</small>',
+    palette: ['setW', 'legs', 'floor', 'repeat'], start: () => [mk('setW'), mk('legs')],
+    check: (r) => r.loopFloors >= 6 ? '' : '반복하기 안에서 층이 6번 이상 쌓여야 해요.' },
+  { name: '도전 3 · 위로 갈수록 좁게',
+    text: '<b>도전 3</b> 진짜 에펠탑은 위로 갈수록 좁아져요. 반복 안에 <b>너비 바꾸기</b>를 넣어 보세요.<br><small>숫자를 바꿔 보며 계단 없이 매끈해지는 숫자를 찾아요!</small>',
+    palette: ['setW', 'legs', 'floor', 'repeat', 'change'], start: () => [mk('setW'), mk('legs'), mk('repeat', 6, [mk('floor')])],
+    check: (r) => {
+      if (!r.loopShrink) return '반복하기 안에 「너비를 □ 만큼 바꾸기」를 넣고 숫자를 빼기(−)로 해 보세요.';
+      if (r.tooThin) return '너비가 너무 작아져서 탑이 사라졌어요. 숫자나 반복 횟수를 줄여 보세요.';
+      if (r.floors < 5) return '층을 5층 이상 쌓아 보세요.';
+      return '';
+    } },
+  { name: '도전 4 · 에펠탑 완성',
+    text: '<b>도전 4</b> 중간에 <b>전망대</b>를 만들고 맨 위에 <b>꼭대기</b>를 올려 에펠탑을 완성해요. 색도 골라 보세요!',
+    palette: ['setW', 'legs', 'floor', 'repeat', 'change', 'deck', 'top', 'color'], start: () => solution3(),
+    check: (r) => {
+      if (r.decks < 1) return '전망대를 한 개 이상 만들어 보세요.';
+      if (!r.topLast) return '꼭대기는 맨 마지막에 올려야 해요.';
+      if (r.tooThin || r.floors < 5) return '탑 모양을 다시 확인해 보세요 (5층 이상, 너비가 0보다 크게).';
+      return '';
+    } },
+];
+
+let undo = null;   // 지우기 · 선생님 예시 바로 앞의 코드
+function remember() { undo = JSON.stringify(program); $('undoBtn').disabled = false; }
+let uid = 1;
+function mk(type, n, body) {
+  const b = { id: uid++, type };
+  if (TYPES[type].num) b.n = n ?? TYPES[type].num.def;
+  if (TYPES[type].color) b.c = 'gold';
+  if (type === 'repeat') b.body = body || [];
+  return b;
+}
+const solution3 = () => [mk('setW', 200), mk('legs'), mk('repeat', 6, [mk('floor', 40), mk('change', -20)])];
+const SOLUTION = () => [
+  mk('color'), mk('setW', 220), mk('legs'),
+  mk('repeat', 3, [mk('floor', 40), mk('change', -20)]), mk('deck'),
+  mk('repeat', 4, [mk('floor', 40), mk('change', -20)]), mk('deck'),
+  mk('top'),
+];
+
+// ───────── 상태 ─────────
+let nightTimer = null, stepIdx = 0, program = [], target = null, done = new Set(), running = false, night = false, lastDraw = null;
+const $ = (id) => document.getElementById(id);
+
+// ───────── 화면 그리기 ─────────
+function renderSteps() {
+  $('steps').innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'step' + (i === stepIdx ? ' now' : '') + (done.has(i) ? ' done' : '');
+    b.textContent = s.name;
+    b.onclick = () => goStep(i);
+    $('steps').appendChild(b);
+  });
+}
+function goStep(i) {
+  if (running) return;
+  stepIdx = i; const s = STEPS[i];
+  $('mission').innerHTML = s.text;
+  $('intro').classList.toggle('hidden', !s.intro);
+  $('editor').classList.toggle('hidden', !!s.intro);
+  program = s.start ? s.start() : []; target = null; undo = null; $('undoBtn').disabled = true;
+  if (nightTimer) { clearInterval(nightTimer); nightTimer = null; }
+  if (night) { night = false; $('nightBtn').textContent = '🌙 밤의 에펠탑 켜기'; }
+  renderSteps(); renderPalette(); renderProgram();
+  if (s.intro) { drawProgram(SOLUTION(), { instant: true }); setMsg('완성된 에펠탑이에요. 어떤 규칙이 보이나요?'); if (!done.has(0)) { done.add(0); renderSteps(); } }
+  else { drawProgram(program, { instant: true }); setMsg('블록을 고친 다음 ▶ 실행하기를 눌러요.'); }
+}
+function renderPalette() {
+  const p = $('palette'); p.innerHTML = '';
+  STEPS[stepIdx].palette.forEach((t) => {
+    const b = document.createElement('button');
+    b.className = 'pal'; b.style.background = TYPES[t].bg;
+    b.textContent = TYPES[t].label.replace('□', TYPES[t].num ? TYPES[t].num.def : '');
+    b.onclick = () => { (target ? findBlock(target).body : program).push(mk(t)); renderProgram(); };
+    p.appendChild(b);
+  });
+  updateTargetNote();
+}
+function updateTargetNote() {
+  $('targetNote').textContent = target ? '블록을 누르면 노란 테두리의 반복 안에 들어가요.' : '블록을 누르면 아래 코드 맨 끝에 붙어요.';
+}
+function findBlock(id, list = program) {
+  for (const b of list) { if (b.id === id) return b; if (b.body) { const f = findBlock(id, b.body); if (f) return f; } }
+  return null;
+}
+function parentOf(id, list = program) {
+  for (const b of list) { if (b.id === id) return list; if (b.body) { const f = parentOf(id, b.body); if (f) return f; } }
+  return null;
+}
+function numCtl(b) {
+  const spec = TYPES[b.type].num, w = document.createElement('span');
+  w.className = 'num';
+  const minus = document.createElement('button'); minus.textContent = '−'; minus.setAttribute('aria-label', '숫자 줄이기');
+  const val = document.createElement('span'); val.textContent = b.n;
+  const plus = document.createElement('button'); plus.textContent = '+'; plus.setAttribute('aria-label', '숫자 늘리기');
+  minus.onclick = (e) => { e.stopPropagation(); b.n = Math.max(spec.min, b.n - spec.step); val.textContent = b.n; };
+  plus.onclick = (e) => { e.stopPropagation(); b.n = Math.min(spec.max, b.n + spec.step); val.textContent = b.n; };
+  w.append(minus, val, plus); return w;
+}
+function tools(b) {
+  const t = document.createElement('span'); t.className = 'tools';
+  const mkBtn = (txt, label, fn) => { const x = document.createElement('button'); x.textContent = txt; x.setAttribute('aria-label', label); x.onclick = (e) => { e.stopPropagation(); fn(); renderProgram(); }; return x; };
+  t.append(
+    mkBtn('↑', '위로', () => { const l = parentOf(b.id), i = l.indexOf(b); if (i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]]; }),
+    mkBtn('↓', '아래로', () => { const l = parentOf(b.id), i = l.indexOf(b); if (i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]]; }),
+    mkBtn('✕', '지우기', () => { remember(); const l = parentOf(b.id); l.splice(l.indexOf(b), 1); if (target && !findBlock(target)) target = null; updateTargetNote(); }),
+  );
+  return t;
+}
+function labelParts(b, holder) {
+  const [a, z] = TYPES[b.type].label.split('□');
+  const txt = document.createElement('span'); txt.className = 'txt';
+  txt.append(a);
+  if (TYPES[b.type].num) { txt.append(numCtl(b)); txt.append(z || ''); }
+  if (TYPES[b.type].color) {
+    const cp = document.createElement('span'); cp.className = 'colorpick';
+    Object.entries(COLORS).forEach(([k, v]) => {
+      const c = document.createElement('button'); c.style.background = v; c.className = b.c === k ? 'on' : '';
+      c.setAttribute('aria-label', k);
+      c.onclick = (e) => { e.stopPropagation(); b.c = k; renderProgram(); };
+      cp.appendChild(c);
+    });
+    txt.append(' ', cp);
+  }
+  holder.append(txt, tools(b));
+}
+function renderList(list, el) {
+  list.forEach((b) => {
+    if (b.type === 'repeat') {
+      const box = document.createElement('div'); box.className = 'loop'; box.dataset.id = b.id;
+      const head = document.createElement('div'); head.className = 'head'; labelParts(b, head);
+      const body = document.createElement('div'); body.className = 'body' + (target === b.id ? ' sel' : '');
+      renderList(b.body, body);
+      const into = document.createElement('button'); into.className = 'into' + (target === b.id ? ' on' : '');
+      into.textContent = target === b.id ? '이제 위에서 블록을 골라요 (그만 넣기)' : '반복 안에 블록 넣기';
+      into.onclick = () => { target = target === b.id ? null : b.id; renderProgram(); updateTargetNote(); };
+      body.appendChild(into);
+      box.append(head, body); el.appendChild(box);
+    } else {
+      const d = document.createElement('div'); d.className = 'blk'; d.style.background = TYPES[b.type].bg; d.dataset.id = b.id;
+      labelParts(b, d); el.appendChild(d);
+    }
+  });
+}
+function renderProgram() {
+  const el = $('program'); el.innerHTML = '';
+  if (!program.length) el.innerHTML = '<div class="empty" style="color:var(--soft);padding:12px">위의 블록을 눌러 코드를 만들어요.</div>';
+  renderList(program, el);
+}
+function setMsg(t, kind) { const m = $('msg'); m.innerHTML = t; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+// ───────── 실행 엔진: 블록 → 그리기 동작 목록 ─────────
+const MAX_STEPS = 300;
+function compile(list, out = [], inLoop = 0) {
+  for (const b of list) {
+    if (out.length > MAX_STEPS) break;
+    if (b.type === 'repeat') {
+      for (let k = 0; k < b.n; k++) { out.push({ b, loopHead: true }); compile(b.body, out, inLoop + 1); }
+    } else out.push({ b, inLoop });
+  }
+  return out;
+}
+const cv = $('cv'), ctx = cv.getContext('2d');
+const CX = 220, GROUND = 490;
+
+function sky() {
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  if (night) { g.addColorStop(0, '#1e1712'); g.addColorStop(1, '#4a3122'); }
+  else { g.addColorStop(0, '#ffd9b0'); g.addColorStop(1, '#fff3e3'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = night ? '#2e241c' : '#9fcf8e'; ctx.fillRect(0, GROUND, cv.width, cv.height - GROUND);
+  if (night) { ctx.fillStyle = '#fff3c4'; for (let i = 0; i < 40; i++) { const x = (i * 97) % cv.width, y = (i * 53) % 300; ctx.fillRect(x, y, 2, 2); } }
+}
+function trap(yBottom, h, wb, wt, color, cross = true) {
+  const yt = yBottom - h;
+  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(CX - wb / 2, yBottom); ctx.lineTo(CX - wt / 2, yt); ctx.lineTo(CX + wt / 2, yt); ctx.lineTo(CX + wb / 2, yBottom); ctx.closePath(); ctx.stroke();
+  if (cross) {
+    ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(CX - wb / 2, yBottom); ctx.lineTo(CX + wt / 2, yt);
+    ctx.moveTo(CX + wb / 2, yBottom); ctx.lineTo(CX - wt / 2, yt);
+    ctx.moveTo(CX, yBottom); ctx.lineTo(CX, yt);
+    ctx.stroke();
+  }
+}
+// 한 동작 실행. st = { w, y, color, lights: [] }
+function exec(op, st, warn) {
+  const b = op.b;
+  switch (b.type) {
+    case 'setW': st.w = b.n; break;
+    case 'change': st.w += b.n; break;
+    case 'color': st.color = COLORS[b.c]; break;
+    case 'legs': {
+      const h = 80, wb = st.w + 90, wt = st.w;
+      trap(st.y, h, wb, wt, st.color, false);
+      ctx.fillStyle = st.color; ctx.beginPath();
+      ctx.moveTo(CX - wb / 2, st.y); ctx.lineTo(CX - wt / 2, st.y - h); ctx.lineTo(CX + wt / 2, st.y - h); ctx.lineTo(CX + wb / 2, st.y);
+      ctx.lineTo(CX + wb / 2 - 26, st.y);
+      ctx.quadraticCurveTo(CX, st.y - h * 1.35, CX - wb / 2 + 26, st.y); ctx.closePath(); ctx.fill();
+      st.lights.push([CX - wt / 2, st.y - h], [CX + wt / 2, st.y - h]);
+      st.y -= h; break;
+    }
+    case 'floor': {
+      const wt = st.w - 20;
+      if (st.w <= 8 || wt <= 2) { warn.thin = true; break; }
+      trap(st.y, b.n, st.w, wt, st.color);
+      st.lights.push([CX - st.w / 2, st.y], [CX + st.w / 2, st.y], [CX, st.y - b.n / 2]);
+      st.y -= b.n; st.floors.push(st.w); break;
+    }
+    case 'deck': {
+      const w = Math.max(st.w, 20) + 34;
+      ctx.fillStyle = st.color; ctx.fillRect(CX - w / 2, st.y - 12, w, 12);
+      ctx.fillStyle = '#fff8'; for (let x = CX - w / 2 + 6; x < CX + w / 2 - 4; x += 10) ctx.fillRect(x, st.y - 9, 4, 6);
+      st.lights.push([CX - w / 2, st.y - 6], [CX + w / 2, st.y - 6]);
+      st.y -= 12; break;
+    }
+    case 'top': {
+      const w = Math.max(st.w, 10);
+      ctx.fillStyle = st.color; ctx.beginPath();
+      ctx.moveTo(CX - w / 2, st.y); ctx.lineTo(CX, st.y - 60); ctx.lineTo(CX + w / 2, st.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = st.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(CX, st.y - 60); ctx.lineTo(CX, st.y - 90); ctx.stroke();
+      st.lights.push([CX, st.y - 90]);
+      st.y -= 90; break;
+    }
+  }
+  if (st.y < 0) warn.sky = true;
+}
+function newState() { return { w: 200, y: GROUND, color: COLORS.brown, lights: [], floors: [] }; }
+function showVars(st) { $('vars').textContent = '너비 = ' + st.w; }
+function highlight(id) {
+  document.querySelectorAll('.run').forEach((e) => e.classList.remove('run'));
+  if (id) document.querySelector(`[data-id="${id}"]`)?.classList.add('run');
+}
+function drawLights(st) {
+  if (!night) return;
+  st.lights.forEach(([x, y], i) => {
+    ctx.fillStyle = (Math.floor(Date.now() / 800) + i) % 3 ? '#ffe27a' : '#fff';
+    ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill();
+  });
+}
+function drawProgram(list, { instant = false } = {}) {
+  return new Promise((resolve) => {
+    const ops = compile(list), st = newState(), warn = {};
+    sky(); showVars(st);
+    if (instant) { ops.forEach((o) => !o.loopHead && exec(o, st, warn)); showVars(st); lastDraw = list; drawLights(st); return resolve({ ops, st, warn }); }
+    let i = 0;
+    const tick = () => {
+      if (i >= ops.length) { highlight(null); lastDraw = list; drawLights(st); return resolve({ ops, st, warn }); }
+      const o = ops[i++]; highlight(o.b.id);
+      if (!o.loopHead) exec(o, st, warn);
+      showVars(st);
+      setTimeout(tick, o.loopHead ? 180 : 320);
+    };
+    tick();
+  });
+}
+
+// 실행 결과 요약 → 도전 확인
+function summarize(list, res) {
+  const r = { legs: 0, floors: res.st.floors.length, loopFloors: 0, loopShrink: false, decks: 0, topLast: false, tooThin: !!res.warn.thin };
+  const walk = (l, inLoop) => l.forEach((b) => {
+    if (b.type === 'legs') r.legs++;
+    if (b.type === 'deck') r.decks++;
+    if (b.type === 'repeat') {
+      const floorsIn = b.body.filter((x) => x.type === 'floor').length;
+      r.loopFloors = Math.max(r.loopFloors, floorsIn * b.n);
+      if (b.body.some((x) => x.type === 'change' && x.n < 0)) r.loopShrink = true;
+      walk(b.body, true);
+    }
+  });
+  walk(list, false);
+  const last = list[list.length - 1]; r.topLast = !!last && last.type === 'top';
+  return r;
+}
+
+$('runBtn').onclick = async () => {
+  if (running) return; running = true; $('runBtn').disabled = true;
+  if (innerWidth < 900) document.querySelector('.stage').scrollIntoView({ block: 'start' });
+  setMsg('실행 중이에요… 노란 테두리가 지금 실행되는 블록이에요.');
+  const res = await drawProgram(program);
+  running = false; $('runBtn').disabled = false;
+  const r = summarize(program, res), s = STEPS[stepIdx];
+  if (res.warn.sky) return setMsg('탑이 하늘을 뚫었어요! 층 높이나 반복 횟수를 줄여 보세요.', 'warn');
+  const fail = s.check(r);
+  if (fail) return setMsg('조금만 더! ' + fail, 'warn');
+  done.add(stepIdx); renderSteps();
+  if (stepIdx === 3) {
+    const steps = res.st.floors.map((w, i, a) => i ? a[i - 1] - w : 20);
+    const smooth = steps.every((d) => d === 20);
+    setMsg(smooth ? '매끈한 탑 완성! 너비를 −20씩 바꾸면 층과 층이 딱 맞아요. 다음 도전으로 가요!' : '좁아지는 탑 성공! 그런데 층 사이에 계단이 보이죠? 계단이 사라지는 숫자를 찾아보세요. (힌트: 한 층은 위쪽이 20만큼 좁아요)', 'ok');
+  } else if (stepIdx === 4) {
+    $('stamp').classList.add('on'); $('nightBtn').disabled = false; $('nightBtn').textContent = '🌙 밤의 에펠탑 켜기';
+    setMsg('🎉 에펠탑 완성! 여권에 파리 도장을 받았어요. 밤의 에펠탑도 켜 보세요.', 'ok');
+  } else setMsg('성공! 다음 도전으로 가 볼까요?', 'ok');
+};
+$('undoBtn').onclick = () => { if (running || !undo) return; program = JSON.parse(undo); undo = null; target = null; $('undoBtn').disabled = true; renderProgram(); updateTargetNote(); setMsg('바로 전 코드로 되돌렸어요.'); };
+$('clearBtn').onclick = () => { if (!running && confirm('지금 만든 코드를 지우고 이 도전의 처음으로 돌아갈까요?')) goStep(stepIdx); };
+$('answerBtn').onclick = () => {
+  if (running) return; remember();
+  program = stepIdx === 4 ? SOLUTION() : stepIdx === 3 ? solution3() : stepIdx === 2 ? [mk('setW'), mk('legs'), mk('repeat', 6, [mk('floor')])] : [mk('setW'), mk('legs'), mk('floor')];
+  target = null; renderProgram(); updateTargetNote(); setMsg('선생님 예시 코드를 넣었어요. ▶ 실행하기로 확인해요.');
+};
+$('nightBtn').onclick = () => {
+  if (running) return;
+  night = !night; $('nightBtn').textContent = night ? '☀️ 낮으로' : '🌙 밤의 에펠탑 켜기';
+  clearInterval(nightTimer);
+  const list = lastDraw || program;
+  drawProgram(list, { instant: true });
+  if (night && !matchMedia('(prefers-reduced-motion: reduce)').matches) nightTimer = setInterval(() => { if (!running) drawProgram(list, { instant: true }); }, 800);
+};
+
+goStep(0);
+</script>
+</body>
+</html>
