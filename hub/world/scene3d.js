@@ -69,16 +69,69 @@ const B = {
   },
   mountain(o) {
     const g = G();
-    g.add(M(new THREE.ConeGeometry(4, 5, 7), mat(0x8DBF84, { flat: true }), { y: 2.5, recv: true }));
+    g.add(M(new THREE.ConeGeometry(4, 5, 7), mat(o.color || 0x8DBF84, { flat: true }), { y: 2.5, recv: true }));
     if (o.snowcap) g.add(M(new THREE.ConeGeometry(1.7, 2.1, 7), mat(0xFFFFFF, { flat: true }), { y: 3.98 }));
     return g;
   },
   cabin(o) {
     const g = G();
-    g.add(M(new THREE.BoxGeometry(3, 1.8, 2.4), mat(0xB9805A), { y: 0.9 }));
-    const r = M(new THREE.CylinderGeometry(0.01, 2.2, 1.6, 4, 1), mat(0xFFFFFF, { flat: true }), { y: 2.6, ry: Math.PI / 4, s: [1.15, 1, 0.9] }); g.add(r);
+    g.add(M(new THREE.BoxGeometry(3, 1.8, 2.4), mat(o.wall || 0xB9805A), { y: 0.9 }));
+    const r = M(new THREE.CylinderGeometry(0.01, 2.2, 1.6, 4, 1), mat(o.roof || 0xFFFFFF, { flat: true }), { y: 2.6, ry: Math.PI / 4, s: [1.15, 1, 0.9] }); g.add(r);
     g.add(M(new THREE.BoxGeometry(0.7, 1.1, 0.05), mat(0x7A4A32), { y: 0.55, z: 1.22 }));
     g.add(M(new THREE.BoxGeometry(0.6, 0.5, 0.05), mat(0xFFD978, { emissive: 0xFFC34D, emissiveIntensity: 0.5 }), { x: 0.9, y: 1.1, z: 1.22 }));
+    return g;
+  },
+  // ---- 봄·여름·가을 ----
+  blossom(o) {   // 둥근 꽃나무(벚꽃 · 단풍): o.colors 로 잎 색
+    const g = G(), cols = o.colors || [0xF6B9C9, 0xF29BB0, 0xFBD3DC];
+    g.add(M(new THREE.CylinderGeometry(0.18, 0.28, 1.8, 8), mat(0x7A5238), { y: 0.9, rz: 0.06 }));
+    [[0, 2.5, 0, 1.35], [-0.8, 2.1, 0.3, 0.95], [0.85, 2.2, -0.2, 1.0], [0.2, 3.1, -0.3, 0.9]].forEach(([x, y, z, r], i) => g.add(M(new THREE.IcosahedronGeometry(r, 1), mat(cols[i % cols.length], { flat: true }), { x, y, z })));
+    return g;
+  },
+  flowerbed(o) {   // 꽃밭: 낮은 나무틀 + 알록달록 꽃
+    const g = G(), cols = o.colors || [0xF6E27A, 0xF29BB0, 0xFFFFFF, 0xF08A5C, 0xE86A5C];
+    g.add(M(new THREE.BoxGeometry(3.2, 0.35, 1.6), mat(0x9C6B4A), { y: 0.17, recv: true }));
+    g.add(M(new THREE.BoxGeometry(3, 0.1, 1.4), mat(0x6B4A33), { y: 0.36, recv: true }));
+    for (let i = 0; i < 18; i++) { const x = -1.3 + (i % 6) * 0.52, z = -0.45 + Math.floor(i / 6) * 0.45; g.add(M(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 5), mat(0x4E8B5F), { x, y: 0.55, z })); g.add(M(new THREE.IcosahedronGeometry(0.16, 0), mat(cols[i % cols.length], { flat: true }), { x, y: 0.75, z })); }
+    return g;
+  },
+  palm(o) {   // 야자수: 휘어진 줄기 + 잎 6장 + 코코넛
+    const g = G(); let y = 0, x = 0;
+    for (let i = 0; i < 6; i++) { g.add(M(new THREE.CylinderGeometry(0.2 - i * 0.015, 0.24 - i * 0.015, 0.75, 8), mat(i % 2 ? 0xA77B55 : 0x8F6744), { x, y: y + 0.37, rz: -0.08 * i })); y += 0.72; x += 0.06 * i; }
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const leaf = M(new THREE.ConeGeometry(0.45, 2.6, 4), mat(i % 2 ? 0x4F9A55 : 0x5FAE62, { flat: true }), { x: x + Math.cos(a) * 1.1, y: y - 0.2, z: Math.sin(a) * 1.1, s: [1, 1, 0.25] }); leaf.rotation.set(0, -a, Math.PI / 2 + 0.35); leaf.rotation.order = 'YXZ'; g.add(leaf); }
+    for (let i = 0; i < 3; i++) g.add(M(new THREE.SphereGeometry(0.2, 8, 6), mat(0x6B4A33), { x: x + Math.cos(i * 2.1) * 0.25, y: y - 0.25, z: Math.sin(i * 2.1) * 0.25 }));
+    return g;
+  },
+  parasol(o) {   // 파라솔 + 돗자리
+    const g = G(), c = o.color || 0xE86A5C;
+    g.add(M(new THREE.BoxGeometry(2.2, 0.05, 1.4), mat(o.mat || 0xF2C14E), { y: 0.03, recv: true, cast: false }));
+    g.add(M(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6), mat(0xFFFFFF), { y: 1.3, rz: 0.12 }));
+    g.add(M(new THREE.ConeGeometry(1.6, 0.7, 8, 1, true), mat(c, { flat: true, side: THREE.DoubleSide }), { x: 0.16, y: 2.65, rz: 0.12 }));
+    g.add(M(new THREE.ConeGeometry(1.62, 0.71, 8, 1, true, 0, Math.PI / 4), mat(0xFFFFFF, { flat: true, side: THREE.DoubleSide }), { x: 0.16, y: 2.651, rz: 0.12 }));
+    return g;
+  },
+  beachball(o) { const g = G(); g.add(M(new THREE.SphereGeometry(0.4, 12, 10), mat(o.color || 0xF2C14E), { y: 0.4 })); g.add(M(new THREE.TorusGeometry(0.4, 0.07, 6, 18), mat(0xE86A5C), { y: 0.4 })); return g; },
+  scarecrow(o) {   // 허수아비
+    const g = G();
+    g.add(M(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), mat(0x8A5A3C), { y: 1.3 }));
+    g.add(M(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 6), mat(0x8A5A3C), { y: 1.9, rz: Math.PI / 2 }));
+    g.add(M(new THREE.BoxGeometry(1.1, 1, 0.5), mat(o.color || 0xD9604C), { y: 1.75 }));
+    g.add(M(new THREE.SphereGeometry(0.42, 12, 10), mat(0xEBCB7E), { y: 2.65 }));
+    g.add(M(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 14), mat(0xC9A25C), { y: 2.95 }));
+    g.add(M(new THREE.ConeGeometry(0.42, 0.55, 12), mat(0xC9A25C), { y: 3.2 }));
+    for (const x of [-1.15, 1.15]) g.add(M(new THREE.ConeGeometry(0.16, 0.35, 6), mat(0xEBCB7E), { x, y: 1.9, rz: x > 0 ? -Math.PI / 2 : Math.PI / 2 }));
+    return g;
+  },
+  haystack(o) {   // 볏단(둥근 짚단)
+    const g = G();
+    const h = M(new THREE.CylinderGeometry(0.85, 0.85, 1.2, 16), mat(0xE2BC66), { y: 0.85, rz: Math.PI / 2 }); g.add(h);
+    for (const x of [-0.61, 0.61]) g.add(M(new THREE.CircleGeometry(0.84, 16), mat(0xCFA552, { side: THREE.DoubleSide }), { x, y: 0.85, ry: Math.PI / 2, cast: false }));
+    return g;
+  },
+  pumpkin(o) {
+    const g = G();
+    for (let i = 0; i < 6; i++) g.add(M(new THREE.SphereGeometry(0.42, 10, 8), mat(0xE8822F), { x: Math.cos(i * 1.05) * 0.18, y: 0.38, z: Math.sin(i * 1.05) * 0.18, s: [0.7, 0.85, 0.7] }));
+    g.add(M(new THREE.CylinderGeometry(0.05, 0.07, 0.25, 6), mat(0x5B7A3A), { y: 0.8 }));
     return g;
   },
   tree(o) {   // 반짝이 트리
@@ -255,12 +308,14 @@ export function createWorld(box, theme, opts = {}) {
   }
 
   // 눈
-  let snow = null;
-  if (theme.snow) {
-    const n = 600, pos = new Float32Array(n * 3);
+  let snow = null, fallSpeed = 0.03;
+  const fall = theme.snow ? { c: 0xFFFFFF, n: 600, size: 0.18, v: 0.03 } : theme.fall;   // 봄 꽃잎 · 가을 낙엽도 같은 방법으로
+  if (fall) {
+    fallSpeed = fall.v || 0.015;
+    const n = fall.n || 260, pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 50; pos[i * 3 + 1] = Math.random() * 25; pos[i * 3 + 2] = (Math.random() - 0.5) * 50; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xFFFFFF, size: 0.18 })); scene.add(snow);
+    snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: fall.c, size: fall.size || 0.22 })); scene.add(snow);
   }
 
   // 카메라: 천천히 둘러보고, 손가락·마우스로 돌릴 수 있어요
@@ -287,7 +342,7 @@ export function createWorld(box, theme, opts = {}) {
     wp.needsUpdate = true;
     foam.material.opacity = 0.35 + Math.sin(t * 1.6) * 0.15;
     clouds.rotation.y = az + Math.sin(t * 0.05) * 0.15;
-    if (snow) { const a = snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - 0.03; if (y < 0) y = 25; a.setY(i, y); } a.needsUpdate = true; }
+    if (snow) { const a = snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - fallSpeed; if (y < 0) y = 25; a.setY(i, y); if (!theme.snow) a.setX(i, a.getX(i) + Math.sin(t + i) * 0.01); } a.needsUpdate = true; }
     place(); renderer.render(scene, camera);
     hooks.forEach((f) => f(t));
     requestAnimationFrame(frame);
