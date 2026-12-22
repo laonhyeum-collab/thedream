@@ -1,13 +1,6 @@
 // ☁ 저장: 배움섬 계정(반 저장소)을 그대로 써요. 배움섬에서 들어올 때 이 기기에 남긴 로그인 값을 읽어요.
 import { cleanGame } from './parts.js';
-import { loadConfig, loadAuth } from '../../entry-playground/js/store.js';
-function conn() {
-  // 주소에 저장소를 붙여 들어온 기기는 그 값, 아니면 배움섬의 우리 반 설정(js/config.js)
-  let cfg = null, a = null; try { cfg = JSON.parse(localStorage.getItem('entry-playground.config') || 'null'); } catch { /* 없음 */ }
-  if (cfg?.endpoint && cfg.classCode) a = loadAuth(cfg.classCode);
-  if (!a) { cfg = loadConfig(''); a = loadAuth(cfg.classCode); }
-  return cfg.endpoint && a ? { endpoint: cfg.endpoint, classCode: cfg.classCode, loginId: a.loginId, token: a.token } : null;
-}
+import { conn } from '../../learning-island/js/cloud.js';
 export const C = conn();
 export const online = !!C;
 async function call(p, ms = 20000) {

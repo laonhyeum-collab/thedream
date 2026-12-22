@@ -1,6 +1,7 @@
 // ☁ 배움섬 기록(별·쿠키·겨울 놀이·꾸미기·시상대 …)을 아이 계정(반 저장소)에 저장해요.
 // 어느 기기로 들어와도 이어져요. 이 기기 저장(localStorage)은 화면에 빨리 보이게 하는 복사본이에요.
 // 저장소 주소·로그인은 배움섬(우리 반 게임 월드)에서 들어올 때 이 기기에 남긴 값을 써요. 없으면(미리 보기) 이 기기에만.
+import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
 const WORLD_CFG = 'entry-playground.config', WORLD_AUTH = 'entry-playground.auth';
 const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const readRaw = (k) => { try { return JSON.parse(ls()?.getItem(k) || 'null'); } catch { return null; } };
@@ -8,10 +9,20 @@ const safe = (s) => String(s || '').replace(/[^A-Za-z0-9가-힣_-]/g, '').slice(
 const SHARED = /^(podium\.(race|treasure)\.\d{4}-\d{2}-\d{2}|winter\.(snowmen|fireworks|giftwall))$/;
 const DATE = /\d{4}-\d{2}-\d{2}/;
 
-function conn() {
-  const cfg = readRaw(WORLD_CFG) || {}, auth = readRaw(WORLD_AUTH);
-  if (!cfg.endpoint || !auth?.token || !auth?.loginId) return null;
-  return { endpoint: cfg.endpoint, classCode: auth.classCode || cfg.classCode || '', loginId: auth.loginId, token: auth.token };
+// 지금 로그인한 아이의 저장소 연결. 주소에 저장소를 붙여 들어온 기기는 그 값, 기본 주소로 들어온 기기는 우리 반 설정(config.js)
+export function conn() {
+  const auth = readRaw(WORLD_AUTH), saved = readRaw(WORLD_CFG);
+  if (!auth?.token || !auth?.loginId) return null;
+  const fits = (c) => !!c?.endpoint && (!auth.classCode || auth.classCode === c.classCode);
+  const endpoint = fits(saved) ? saved.endpoint : auth.classCode && fits(CLASS_CONFIG) ? CLASS_CONFIG.endpoint : '';
+  return endpoint ? { endpoint, classCode: auth.classCode || saved.classCode || '', loginId: auth.loginId, token: auth.token } : null;
+}
+// 이 기기가 계정과 처음 만날 때 한 번: 예전에 기기에만 쌓인 기록이 사라지지 않게 많은 쪽·합친 쪽을 남겨요
+function mergeOnce(rk, here, there) {
+  let a, b; try { a = JSON.parse(here); b = JSON.parse(there); } catch { return there; }
+  if (/^(stars|cookies)\./.test(rk)) return JSON.stringify(Math.max(Number(a) || 0, Number(b) || 0));
+  if (/^winter\.(gifts|done|starpiece)\./.test(rk) && Array.isArray(a) && Array.isArray(b)) return JSON.stringify([...new Set([...b, ...a])]);
+  return there;
 }
 async function call(c, params, ms = 12000) {
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
@@ -35,12 +46,19 @@ export function cloudReady(who) {
     cur = { c, pre, id: who.id };
     const s = ls(); if (!s) return true;
     const mine = r.mine || {}, shared = r.shared || {};
-    for (let i = s.length - 1; i >= 0; i--) {
-      const k = s.key(i), rk = k && rest(k);
-      if (!rk || !mineKey(rk) || rk in mine) continue;
+    const met = `island-met.${safe(who.cls) || 'local'}.${who.id}`, first = !s.getItem(met);
+    for (const k of Array.from({ length: s.length }, (_, i) => s.key(i))) {
+      const rk = k && rest(k);
+      if (!rk || !mineKey(rk)) continue;
+      if (rk in mine) {
+        const v = first ? mergeOnce(rk, s.getItem(k), mine[rk]) : mine[rk];
+        if (v !== mine[rk]) { mine[rk] = v; put(k, v); }
+        continue;
+      }
       const m = DATE.exec(rk); if (m && m[0] !== r.today) continue;
       put(k, s.getItem(k));   // 이 기기에만 있던 내 기록 → 계정으로
     }
+    try { s.setItem(met, '1'); } catch { /* 괜찮아요 */ }
     for (const [rk, v] of Object.entries(mine)) { try { s.setItem(pre + rk, v); } catch { /* 괜찮아요 */ } }
     for (const [rk, items] of Object.entries(shared)) {
       const list = rk.startsWith('podium.') ? items.filter(Boolean) : items.filter((x) => x && typeof x === 'object');
