@@ -5,6 +5,7 @@
 //     await Account.call({ action: 'kvLoad' });             // 반·아이디·토큰을 알아서 붙여 보내요
 //   학교·반은 선생님 교실 관리 앱에서만 바꿔요. 앱 코드는 그대로예요.
 //   반은 고르지 않아요: 계정에 반이 들어 있어서 아이디·비밀번호만 넣으면 돼요.
+//   선생님 계정(teacher: true)은 어느 학교·반이든 들어가요: 로그인한 뒤 반을 고르고, 화면 왼쪽 「선생님」 표로 바꿔요.
 //   이 기기에서 한 번 들어가면 같은 사이트의 다른 앱도 같은 반·계정으로 열려요.
 import { HUB_CONFIG } from './config.js';
 import '../friends/friends.js';   // 말랑 떡 친구들(<ttok-friend>)
@@ -51,6 +52,12 @@ export const Account = {
   // 로그인한 아이: { loginId, token, classCode, school, className } 또는 null
   current() {
     const s = read(), c = classCode();
+    if (s.teacher && s.loginId && s.token) {
+      if (!c) return null;
+      const k = (s.classes || []).find((x) => x.code === c) || {};
+      teacherTag(k);
+      return { teacher: true, loginId: s.loginId, token: s.token, classCode: c, school: k.school || '', className: k.name || '' };
+    }
     return s.loginId && s.token && s.classCode && s.classCode === c ? { loginId: s.loginId, token: s.token, classCode: s.classCode, school: s.school || '', className: s.className || '' } : null;
   },
   // 저장소 요청: 반 코드와 (로그인했으면) 아이디·토큰을 붙여요
@@ -65,8 +72,14 @@ export const Account = {
     const q = new URLSearchParams(location.search).get('class');
     const r = await post({ action: 'login', loginId, pin, ...(CODE_RE.test(q || '') ? { classCode: q } : {}) });
     const me = { classCode: r.classCode || (CODE_RE.test(q || '') ? q : ''), school: r.school || '', className: r.className || '', loginId: r.loginId, token: r.token };
+    if (r.teacher) return this.asTeacher(r);
     write(me);
     return me;
+  },
+  // 선생님 계정으로 이 기기에 들어와요. 반이 정해졌으면 바로, 아니면 반 고르기(require 가 보여 줘요)
+  asTeacher(r, code = r.classCode) {
+    write({ teacher: true, loginId: r.loginId, token: r.token, classCode: code || '', classes: r.classes || [] });
+    return this.current() || { teacher: true, pick: true };
   },
   // 나가기: 이 기기에서 계정을 지워요(다음 아이는 자기 아이디로)
   logout() { write({}); },
@@ -123,6 +136,8 @@ function openSheet(opts, resolve) {
     const g = box.querySelector('[data-guest]'); if (g) g.onclick = () => done({ guest: true });
     return;
   }
+  const pick = () => pickClass(box, title, done);
+  if (read().teacher) return pick();
   const head = (h, sub) => `${friend}<h2>${h}</h2>${title ? `<p class="sub">${title}</p>` : ''}${sub || ''}`;
 
   // 아이디·비밀번호만: 계정에 반이 이미 들어 있어요
@@ -136,10 +151,35 @@ function openSheet(opts, resolve) {
   const submit = async () => {
     if (!id.value.trim() || !pin.value.trim()) { say.textContent = '아이디와 비밀번호를 넣어 주세요'; say.className = 'say bad'; return; }
     go.disabled = true; say.textContent = '들어가는 중…'; say.className = 'say';
-    try { done(await Account.login(id.value.trim(), pin.value.trim())); }
+    try { const r = await Account.login(id.value.trim(), pin.value.trim()); if (r.pick) pick(); else done(r); }
     catch (e) { say.textContent = e.message; say.className = 'say bad'; go.disabled = false; }
   };
   go.onclick = submit; pin.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+}
+
+// ---------- 선생님 계정: 반 고르기 ----------
+function pickClass(box, title, done) {
+  const s = read(), by = new Map(), now = classCode();
+  (s.classes || []).forEach((c) => { if (!by.has(c.school)) by.set(c.school, []); by.get(c.school).push(c); });
+  box.innerHTML = `<h2>어느 반으로 볼까요?</h2>${title ? `<p class="sub">${title}</p>` : ''}`
+    + (by.size ? [...by].map(([n, l]) => `<label>${esc(n)}</label><div class="list">${l.map((c) => `<button class="pick" data-c="${esc(c.code)}">${esc(c.name)}${c.code === now ? '<small>지금</small>' : ''}</button>`).join('')}</div>`).join('') : '<p class="empty">아직 반이 없어요. 교실 관리에서 먼저 만들어 주세요.</p>')
+    + '<button class="back" data-out>선생님 계정에서 나가기</button>';
+  box.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => {
+    write({ ...read(), classCode: b.dataset.c });
+    const u = new URL(location.href);
+    if (u.searchParams.get('class')) { u.searchParams.set('class', b.dataset.c); location.href = u.href; if (u.href === location.href) location.reload(); return; }
+    done(Account.current());
+  }; });
+  box.querySelector('[data-out]').onclick = () => { Account.logout(); location.reload(); };
+}
+// 학생 화면 왼쪽의 작은 「선생님」 표: 지금 어느 반인지 보이고, 누르면 반을 바꾸거나 나가요
+function teacherTag(k) {
+  if (document.getElementById('bb-teacher') || !document.body) return;
+  const b = Object.assign(document.createElement('button'), { id: 'bb-teacher', type: 'button', textContent: '선생님' });
+  b.title = `${k.school || ''} ${k.name || ''} · 반 바꾸기`.trim(); b.setAttribute('aria-label', b.title);
+  b.style.cssText = 'position:fixed;left:0;top:42%;z-index:9990;writing-mode:vertical-rl;font:17px Jua,system-ui,sans-serif;letter-spacing:1px;color:#FFF8EC;background:#4A3426;border:0;border-radius:0 14px 14px 0;padding:14px 7px;min-height:44px;cursor:pointer;opacity:.9';
+  b.onclick = () => openSheet({ cancel: true, app: `지금 ${[k.school, k.name].filter(Boolean).join(' ')}` }, (r) => { if (!r.cancel) location.reload(); });
+  document.body.append(b);
 }
 
 // 선생님 앱처럼 로그인 화면 없이 저장소만 부를 때

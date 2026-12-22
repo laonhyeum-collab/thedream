@@ -58,7 +58,7 @@ function tab(name) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   TABS.forEach((t) => { $('#p-' + t).hidden = t !== name; });
   history.replaceState(null, '', '#' + name + '');
-  if (name === 'accounts') fillPick($('#accClass'), loadAccounts);
+  if (name === 'accounts') { fillPick($('#accClass'), loadAccounts); loadTeacher(); }
   if (name === 'inbox') { fillPick($('#inClass'), () => { fillApps(); loadInbox(); }); }
   if (name === 'msgs') fillPick($('#msgClass'), loadMsgs);
   if (name === 'files') fillPick($('#fileClass'), loadFiles);
@@ -81,6 +81,7 @@ function classCard(c) {
     <div class="row">
       <button class="btn small" data-a="link">링크·QR</button>
       <button class="btn small" data-a="acc">학생 계정</button>
+      <button class="btn small" data-a="see">학생 화면 보기</button>
       <button class="btn small" data-a="name">이름 바꾸기</button>
       ${c.kind === 'special' ? '<button class="btn small" data-a="term">기간 바꾸기</button>' : ''}
       <button class="btn small" data-a="hide">${c.hidden ? '다시 보이기' : '숨기기'}</button>
@@ -94,6 +95,7 @@ function classCard(c) {
   });
   const A = {
     link: () => showLinks(c),
+    see: () => seeClass(c),
     acc: () => { $('#accClass').dataset.want = c.code; tab('accounts'); },
     name: () => { const n = prompt('반 이름', c.name); if (n && n.trim() && n.trim() !== c.name) return call({ action: 'classEdit', classCode: c.code, name: n.trim() }).then((d) => { S = d; paint(); }); },
     term: () => { const n = prompt('특강 기간 (예: 2027년 1월 겨울방학)', c.term || ''); if (n !== null) return call({ action: 'classEdit', classCode: c.code, term: n.trim() }).then((d) => { S = d; paint(); }); },
@@ -215,6 +217,34 @@ function fillPick(sel, onPick) {
   curClass = sel.value;
   sel.onchange = () => { curClass = sel.value; onPick(); };
   onPick();
+}
+
+// ---------- 선생님 계정 ----------
+const teaErr = (e) => (/모르는 요청/.test(e.message) ? new Error('저장소(Code.gs)를 새 버전으로 배포하면 쓸 수 있어요') : e);
+async function loadTeacher() {
+  try { const r = await call({ action: 'teacherAcc' }); if (r.account) { $('#teaId').value = r.account.loginId; $('#teaPin').value = r.account.pin; say($('#teaSay'), ''); } else say($('#teaSay'), '아직 없어요. 비밀번호를 정하고 저장해 주세요'); }
+  catch (e) { say($('#teaSay'), teaErr(e).message, 'bad'); }
+}
+$('#teaForm').onsubmit = (e) => {
+  e.preventDefault();
+  act($('#teaForm .btn.main'), async () => {
+    const pin = $('#teaPin').value.trim(), loginId = $('#teaId').value.trim();
+    if (!/^[0-9]{4,10}$/.test(pin)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
+    const r = await call({ action: 'teacherAcc', loginId, pin }).catch((x) => { throw teaErr(x); });
+    say($('#teaSay'), `저장했어요. 아이디 「${r.account.loginId}」로 모든 반에 들어갈 수 있어요`, 'good');
+  }, $('#teaSay'));
+};
+if (hubParam()) $('#teaGo').href = '../world/?hub=' + encodeURIComponent(hubParam());
+// 반 카드의 「학생 화면 보기」: 로그인 없이 그 반 학생 화면이 바로 열려요
+async function seeClass(c) {
+  const w = window.open('about:blank', '_blank');   // 누른 그때 열어야 창이 막히지 않아요
+  try {
+    const r = await call({ action: 'teacherAcc' });
+    if (!r.login) { if (w) w.close(); $('#accClass').dataset.want = c.code; tab('accounts'); return; }
+    Account.asTeacher(r.login, c.code); document.getElementById('bb-teacher')?.remove();
+    const u = new URL('hub/world/', SITE_ROOT); if (hubParam()) u.searchParams.set('hub', hubParam());
+    if (w) w.location = u.href; else location.href = u.href;
+  } catch (e) { if (w) w.close(); throw teaErr(e); }
 }
 
 // ---------- 학생 계정 ----------

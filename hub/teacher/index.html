@@ -57,6 +57,17 @@
   <!-- 학생 계정 -->
   <section id="p-accounts" class="panel" hidden>
     <div class="bar"><h2>학생 계정</h2><select id="accClass" class="pickclass"></select></div>
+    <div class="sheet" id="teaBox" style="margin-bottom:18px">
+      <h3 style="margin:0 0 8px;font-weight:normal">선생님 계정 <span class="hint">하나로 모든 학교·반의 학생 화면에 들어가요</span></h3>
+      <form class="inline" id="teaForm">
+        <span>아이디</span><input id="teaId" maxlength="12" value="선생님" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:120px">
+        <span>비밀번호</span><input id="teaPin" maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="숫자 4자리 이상" autocomplete="new-password" style="width:140px">
+        <button class="btn main">저장</button>
+        <a class="btn" id="teaGo" href="../world/" target="_blank">학생 사이트 열기</a>
+      </form>
+      <p class="hint">학생 로그인 화면에 이 아이디·비밀번호를 넣고 반을 골라요. 선생님이 해 본 것은 학생 수와 제출함에 섞이지 않아요. 아이들에게는 알려 주지 마세요.</p>
+      <p class="say" id="teaSay" aria-live="polite"></p>
+    </div>
     <div class="sheet">
       <form class="inline" id="makeForm">
         <span>앞글자</span><input id="makePrefix" maxlength="8" placeholder="예: 마곡" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:90px">
