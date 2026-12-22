@@ -183,6 +183,7 @@ export function createWorld(box, theme, opts = {}) {
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;   // 햇살 같은 부드러운 색
   box.append(renderer.domElement);
   const scene = new THREE.Scene();
   const sea = theme.sea || (theme.snow ? ['#BFE0E6', '#7FB1C4'] : ['#9ED9D6', '#5AA3BA']);
@@ -192,8 +193,8 @@ export function createWorld(box, theme, opts = {}) {
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
 
   // 빛: 하늘빛 + 비스듬한 햇빛(그림자가 길게 져서 입체감이 나요)
-  scene.add(new THREE.HemisphereLight(0xFFF6E8, theme.snow ? 0xA9B8C0 : 0x7E9A86, 1.25));
-  const sun = new THREE.DirectionalLight(0xFFEBD0, 2.6);
+  scene.add(new THREE.HemisphereLight(0xFFF3E0, theme.snow ? 0xA9B8C0 : 0x8A9A78, 1.35));
+  const sun = new THREE.DirectionalLight(0xFFE2BC, 3.1);
   sun.position.set(-17, 20, 9); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, far: 80 });
@@ -290,6 +291,45 @@ export function createWorld(box, theme, opts = {}) {
     else nb = 50;
   }
   tuft.count = nt; bloom.count = nb; tuft.castShadow = true; scene.add(tuft); if (nb) scene.add(bloom);
+  // 숲과 작은 마을: 섬 가장자리 언덕을 나무·집으로 촘촘히 채워요(한 번에 그리는 InstancedMesh)
+  const groveC = (theme.grove || (theme.snow ? ['#4E8B6A', '#5E9A76', '#467E60'] : ['#6FA65A', '#8DBA5E', '#5B9150', '#A9C25E'])).map(C);
+  const conifer = !!theme.snow || theme.groveShape === 'cone';
+  const NT = 110, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.18, 0.9, 6), mat(0x7A5238), NT);
+  const crown = new THREE.InstancedMesh(conifer ? new THREE.ConeGeometry(0.85, 2.1, 7) : new THREE.IcosahedronGeometry(0.9, 1), mat(0xFFFFFF, { flat: true }), NT);
+  const cap = conifer && theme.snow ? new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 0.8, 7), mat(0xFFFFFF, { flat: true }), NT) : null;
+  const vill = theme.village || (theme.snow ? { wall: ['#B9805A', '#C99A72', '#A8704E'], roof: ['#FFFFFF'] } : { wall: ['#F3E3C8', '#EAD2AE', '#F6EBD6'], roof: ['#C8553D', '#B0603F', '#8A5A3C'] });
+  const NH = 16, hBody = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 1.1, 1.2), mat(0xFFFFFF), NH);
+  const roofG = new THREE.CylinderGeometry(0.01, 1.15, 0.8, 4, 1); roofG.rotateY(Math.PI / 4); roofG.scale(1.05, 1, 0.85);
+  const hRoof = new THREE.InstancedMesh(roofG, mat(0xFFFFFF, { flat: true }), NH);
+  let ntr = 0, nh = 0;
+  for (let tries = 0; tries < 2600 && (ntr < NT || nh < NH); tries++) {
+    const a = rnd() * Math.PI * 2, r = 9.5 + rnd() * 5.8, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (!free(x, z) || (opts.port && Math.abs(x) < 4 && z > 8)) continue;
+    const front = Math.abs(Math.atan2(x, z)) < 0.75;   // 카메라 쪽 앞자리는 낮은 집만(섬 안이 가리지 않게)
+    const y = GY + hAt(x, z);
+    busy.push([x, z, 1.05]);
+    if (nh < NH && (front || rnd() < 0.12) && y < 1.4) {
+      const ry = Math.atan2(-x, -z) + (rnd() - 0.5) * 0.6, s = 0.8 + rnd() * 0.4;
+      dm.position.set(x, y + 0.55 * s, z); dm.rotation.set(0, ry, 0); dm.scale.setScalar(s); dm.updateMatrix(); hBody.setMatrixAt(nh, dm.matrix); hBody.setColorAt(nh, C(vill.wall[nh % vill.wall.length]));
+      dm.position.set(x, y + 1.5 * s, z); dm.updateMatrix(); hRoof.setMatrixAt(nh, dm.matrix); hRoof.setColorAt(nh, C(vill.roof[nh % vill.roof.length])); nh++;
+      busy.push([x, z, 1.6]); continue;
+    }
+    if (ntr >= NT || front) continue;
+    const s = 0.75 + rnd() * 0.65;
+    dm.rotation.set(0, rnd() * 3, 0); dm.scale.setScalar(s);
+    dm.position.set(x, y + 0.45 * s, z); dm.updateMatrix(); trunk.setMatrixAt(ntr, dm.matrix);
+    dm.position.set(x, y + (conifer ? 1.75 : 1.55) * s, z); dm.updateMatrix(); crown.setMatrixAt(ntr, dm.matrix);
+    crown.setColorAt(ntr, groveC[Math.floor(rnd() * groveC.length)].clone().multiplyScalar(0.9 + rnd() * 0.2));
+    if (cap) { dm.position.set(x, y + 2.45 * s, z); dm.updateMatrix(); cap.setMatrixAt(ntr, dm.matrix); }
+    ntr++;
+  }
+  for (const m of [trunk, crown, cap, hBody, hRoof]) { if (!m) continue; m.count = m === hBody || m === hRoof ? nh : ntr; m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+  // 먼 바다의 작은 섬들: 바다가 텅 비어 보이지 않게
+  const farC = C(theme.snow ? '#E8EEF0' : P.ground).lerp(horizon, 0.35);
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI + (i / 6 - 0.5) * 3.4 + (rnd() - 0.5) * 0.3, r = 85 + rnd() * 25, s = 4 + rnd() * 5;
+    scene.add(M(new THREE.SphereGeometry(s, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(farC, { flat: true }), { x: Math.sin(a) * r, y: -0.6, z: Math.cos(a) * r, s: [1.5, 0.6 + rnd() * 0.4, 1], cast: false }));
+  }
   for (let i = 0; i < 16; i++) {   // 바닷가 바위
     const a = (i / 16) * Math.PI * 2 + rnd() * 0.3; if (opts.port && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;
     const R = edgeR(a) + 0.6 + rnd() * 1.2, s = 0.45 + rnd() * 0.7;
@@ -319,7 +359,7 @@ export function createWorld(box, theme, opts = {}) {
   }
 
   // 카메라: 천천히 둘러보고, 손가락·마우스로 돌릴 수 있어요
-  let az = opts.az ?? 0.3, el = opts.el ?? 0.64, dist = opts.dist ?? 44, drag = null, auto = !opts.still;
+  let az = opts.az ?? 0.3, el = opts.el ?? 0.6, dist = opts.dist ?? 38, drag = null, auto = !opts.still;
   const look = new THREE.Vector3(0, 1.5, opts.lookZ ?? 2.5);
   let far = 1;   // 세로 화면(폰)은 조금 더 멀리서 봐요
   function place() { const d = dist * far; camera.position.set(look.x + Math.sin(az) * Math.cos(el) * d, look.y + Math.sin(el) * d, look.z + Math.cos(az) * Math.cos(el) * d); camera.lookAt(look); }
@@ -327,7 +367,9 @@ export function createWorld(box, theme, opts = {}) {
   addEventListener('pointerup', () => { drag = null; });
   addEventListener('pointermove', (e) => { if (drag) az = drag.az - (e.clientX - drag.x) * 0.006; });
 
-  function size() { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 54 : 40; far = w < h ? Math.min(1.9, 1 + (h / w - 1) * 0.65) : 1; if (w < h && !drag && opts.az == null) az = 0; el = w < h ? Math.max(opts.el ?? 0.64, 1.0) : (opts.el ?? 0.64); /* 폰은 섬을 정면에서 */ camera.updateProjectionMatrix(); }
+  function size() { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 54 : 40; far = w < h ? Math.min(1.9, 1 + (h / w - 1) * 0.65) : 1; if (w < h && !drag && opts.az == null) az = 0; el = w < h ? Math.max(opts.el ?? 0.6, 1.0) : (opts.el ?? 0.6); /* 폰은 섬을 정면에서 */
+    if (opts.shift && w > 760) camera.setViewOffset(w, h, -w * opts.shift, 0, w, h); else if (opts.shift && w <= 760) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();   // 표지 글자 자리를 비워요
+    camera.updateProjectionMatrix(); }
   new ResizeObserver(size).observe(box); size();
 
   const hooks = []; let t0 = performance.now(), sailing = null, stopped = false;
