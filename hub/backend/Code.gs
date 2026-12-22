@@ -225,7 +225,7 @@ function createAccounts_(p) {
 }
 function cleanPin_(v) {
   v = v == null ? '' : String(v).trim();
-  if (v && !/^[0-9]{4,8}$/.test(v)) throw new Error('비밀번호는 숫자 4~8자리로 써 주세요');
+  if (v && !/^[0-9]{4,10}$/.test(v)) throw new Error('비밀번호는 숫자로 4자리 이상(10자리까지) 써 주세요');
   return v;
 }
 // 반 전체 비밀번호를 한 번에: 숫자를 주면 모두 같게, 비우면 계정마다 새로 자동

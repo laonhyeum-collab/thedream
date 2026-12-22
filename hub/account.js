@@ -142,6 +142,7 @@ function openSheet(opts, resolve) {
       + '<label>비밀번호<input id="bbPin" type="password" maxlength="10" inputmode="numeric" autocomplete="new-password"></label>'
       + `<button class="go" id="bbGo">들어가기</button><p class="say" id="bbSay" aria-live="polite"></p>${fixed ? '' : '<button class="back" data-back>← 반 다시 고르기</button>'}`;
     const id = box.querySelector('#bbId'), pin = box.querySelector('#bbPin'), go = box.querySelector('#bbGo'), say = box.querySelector('#bbSay');
+    pin.addEventListener('input', () => { const v = pin.value.replace(/[^0-9]/g, ''); if (v !== pin.value) pin.value = v; });   // 비밀번호는 숫자만
     const bk = box.querySelector('[data-back]'); if (bk) bk.onclick = () => stepClass(false);
     id.focus();
     const submit = async () => {

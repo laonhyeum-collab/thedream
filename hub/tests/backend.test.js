@@ -172,3 +172,14 @@ test('내 캐릭터: 번호 8자리만 저장, 함께 하기 목록에 같이 �
   hub.T({ action: 'removeAccount', classCode: code, loginId: 'a01' });
   assert.equal(hub.props.has('k:' + code + ':look_a01'), false);
 });
+
+test('비밀번호: 숫자만, 4자리 이상 10자리까지', () => {
+  const hub = loadHub('t1');
+  const school = hub.T({ action: 'schoolAdd', name: '학교' }).schools[0].id;
+  const code = hub.T({ action: 'classAdd', school, name: '반', kind: 'regular' }).classes[0].code;
+  const mk = (pin, prefix = 'p') => hub.call({ action: 'createAccounts', teacherKey: 't1', classCode: code, prefix, count: 1, pin });
+  assert.match(mk('m1234567').error, /숫자/);
+  assert.match(mk('123').error, /4자리 이상/);
+  assert.equal(mk('1234567890').made[0].pin, '1234567890');
+  assert.match(mk('1234', '마곡초').error, /앞글자/);
+});
