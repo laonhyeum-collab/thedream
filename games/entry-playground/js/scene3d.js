@@ -1,6 +1,7 @@
 // 엔트리 게임 월드 3D 장면 — 파스텔 떠 있는 섬, 메인 광장, 게임관, 캐릭터(도형으로만 만들어요: 그림 파일 없음)
 import * as THREE from '../vendor/three/three.module.min.js';
 import { PLACES, HALLS, ISLAND_R, PLAZA_R, GATE, ENTRY_PATH, EMOTES, SPAWN } from './world.js';
+import { heroSvg, thingSvg, load } from '../../island-maker/js/art.js';
 import { makeExplorer } from '../../learning-island/js/explorer.js';
 import { WINTER, XMAS, XSTYLE, STAR_SPOTS } from './winter.js';
 import { dressWinter, winterBuilding, setSnowmenShow, snowCap, setupWinter } from './winter3d.js';
@@ -249,9 +250,44 @@ function galleryBuilding(p) {
   g.add(mesh(new THREE.BoxGeometry(1.8, 2.6, 0.1), glow(0xE9E2FF, 0.6), { y: 1.8, z: 4.82, cast: false }));
   // 벽에 걸린 작은 액자
   for (let i = -2; i <= 2; i++) if (i) { const a = i * 0.38; g.add(mesh(new THREE.BoxGeometry(0.8, 0.6, 0.06), mat([0xFFD978, 0xF7B1D6, 0x9FCFF8, 0xB9A6F7][(i + 2) % 4]), { x: Math.sin(a) * 4.83, y: 2.8, z: Math.cos(a) * 4.83, ry: a, cast: false })); }
-  const sign = plane(signTex('작품 전시관', '게임 만들고 놀기'), 4.6, 1.35); sign.position.set(0, 5.75, 5.1); g.add(sign);
-  const badge = plane(badgeTex('🖼️', '#C8562B'), 1.4, 1.4); badge.position.set(0, 7.3, 4.6); g.add(badge);
+  const sign = plane(signTex('작품 전시관', '전체 작품 보기'), 4.6, 1.35); sign.position.set(0, 5.75, 5.1); g.add(sign);
+  const badge = plane(badgeTex('🖼️', '#6C5BD6'), 1.4, 1.4); badge.position.set(0, 7.3, 4.6); g.add(badge);
   const ring = mesh(new THREE.RingGeometry(1.2, 1.55, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: 6.2, cast: false });
+  g.add(ring); g.userData.ring = ring;
+  return g;
+}
+// 🕹️ 우리 반 오락실: 커다란 오락기 모양 건물. 화면에는 오락실 게임의 주인공이 나와요
+function arcadeScreen() {
+  const t = canvasTex(640, 400, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#FFE3BF'); sky.addColorStop(1, '#FFF7E4'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#FFD04A'; g.beginPath(); g.arc(540, 80, 42, 0, 7); g.fill();
+    g.fillStyle = '#8FBF6A'; g.fillRect(0, 330, w, 70); g.fillStyle = '#C9915E'; g.fillRect(0, 352, w, 48);
+  });
+  const g = t.image.getContext('2d');
+  Promise.all([[heroSvg('소방관', 1), 120, 100, 184, 234], [thingSvg('별'), 330, 130, 80, 80], [thingSvg('동전'), 420, 190, 64, 64], [thingSvg('몬스터'), 470, 230, 110, 110]].map(async ([s, ...at]) => [await load(s), at]))
+    .then((l) => { for (const [im, at] of l) g.drawImage(im, ...at); t.needsUpdate = true; }).catch(() => { /* 그림 없이도 괜찮아요 */ });
+  return t;
+}
+function arcadeBuilding(p) {
+  const g = new THREE.Group(), red = mat(0xE2512F), dark = mat(0x6B3626), cream = mat(0xFFF1CF), gold = mat(0xFFC94A);
+  g.add(mesh(new THREE.CylinderGeometry(3.3, 3.5, 0.35, 32), cream, { y: 0.18, recv: true }));
+  g.add(mesh(new THREE.BoxGeometry(4.5, 5.2, 2.6), red, { y: 2.95, z: -0.5 }));
+  for (const x of [-2.35, 2.35]) { g.add(mesh(new THREE.BoxGeometry(0.28, 5.7, 3.1), gold, { x, y: 3.2, z: -0.35 })); g.add(mesh(new THREE.BoxGeometry(0.28, 1.0, 1.0), gold, { x, y: 2.2, z: 1.35 })); }
+  // 화면
+  g.add(mesh(new THREE.BoxGeometry(4.0, 2.4, 0.16), dark, { y: 4.0, z: 0.86 }));
+  const scr = plane(arcadeScreen(), 3.6, 2.05); scr.position.set(0, 4.0, 0.96); g.add(scr);
+  // 조종판: 막대와 단추
+  g.add(mesh(new THREE.BoxGeometry(4.4, 0.3, 1.2), cream, { y: 2.55, z: 1.3, rx: 0.22 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 10), dark, { x: -1.2, y: 2.95, z: 1.35 }));
+  g.add(mesh(new THREE.SphereGeometry(0.25, 18, 14), glow(0xE2512F, 0.3), { x: -1.2, y: 3.3, z: 1.35 }));
+  [[0.5, 0xFFC94A], [1.1, 0x4FA34A], [1.7, 0xE2512F]].forEach(([x, c]) => g.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 18), glow(c, 0.4), { x, y: 2.74, z: 1.4, rx: 0.22 })));
+  // 문과 지붕 전구
+  g.add(mesh(new THREE.BoxGeometry(1.6, 1.9, 0.12), glow(0xFFE9B0, 0.6), { y: 1.3, z: 0.86, cast: false }));
+  g.add(mesh(new THREE.BoxGeometry(0.06, 1.9, 0.14), dark, { y: 1.3, z: 0.88, cast: false }));
+  g.add(mesh(new THREE.BoxGeometry(5.0, 0.3, 3.2), dark, { y: 5.75, z: -0.4 }));
+  for (let i = 0; i < 9; i++) g.add(mesh(new THREE.SphereGeometry(0.12, 10, 8), glow(i % 2 ? 0xFFC94A : 0xFFFFFF, 1), { x: -2.2 + i * 0.55, y: 5.78, z: 1.24, cast: false }));
+  const sign = plane(signTex('우리 반 오락실', '게임 만들고 놀기', '#C8391A'), 4.8, 1.4); sign.position.set(0, 6.65, 0.9); g.add(sign);
+  const ring = mesh(new THREE.RingGeometry(1.0, 1.3, 40), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0, depthWrite: false }), { rx: -Math.PI / 2, y: 0.05, z: 4.3, cast: false });
   g.add(ring); g.userData.ring = ring;
   return g;
 }
@@ -461,7 +497,7 @@ export function createWorld(canvas, { onPick } = {}) {
   // 건물
   const buildings = new Map();
   for (const p of PLACES) {
-    const b = WINTER && ['snowman', 'cocoa', 'rink', 'sledhill', 'fort', 'campfire', 'topyard', 'gifthouse', 'quizgate'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
+    const b = WINTER && ['snowman', 'cocoa', 'rink', 'sledhill', 'fort', 'campfire', 'topyard', 'gifthouse', 'quizgate'].includes(p.kind) ? winterBuilding(p) : p.kind === 'gallery' ? galleryBuilding(p) : p.kind === 'arcade' ? arcadeBuilding(p) : p.kind === 'admin' ? adminBuilding(p) : p.kind === 'stage' ? stageBuilding(p) : p.kind === 'spot' ? spotProp(p) : p.kind === 'hall' ? hallGate(p) : hallBuilding(p);
     b.position.set(p.x, 0, p.z); b.rotation.y = p.rot;
     b.traverse((o) => { o.userData.placeId = p.id; });
     scene.add(b); buildings.set(p.id, b);

@@ -16,7 +16,7 @@ async function call(p, ms = 20000) {
   try {
     const { endpoint, ...me } = C, r = await fetch(endpoint, { method: 'POST', body: JSON.stringify({ ...me, ...p }), signal: ctrl.signal, redirect: 'follow' });
     let d; try { d = JSON.parse(await r.text()); } catch { throw new Error('저장소 답을 읽지 못했어요. 조금 뒤 다시 해요'); }
-    if (!d.ok) throw new Error(/모르는 요청/.test(d.error || '') ? '전시관이 아직 준비 중이에요. 선생님께 「저장소 새 버전 배포」를 말해 주세요' : /다시 로그인/.test(d.error || '') ? '배움섬에서 다시 로그인해 주세요' : /quota|limit|한도/i.test(d.error || '') ? '전시관이 꽉 찼어요. 선생님께 말해 주세요' : d.error || '저장하지 못했어요. 다시 눌러 주세요');
+    if (!d.ok) throw new Error(/모르는 요청/.test(d.error || '') ? '오락실이 아직 준비 중이에요. 선생님께 「저장소 새 버전 배포」를 말해 주세요' : /다시 로그인/.test(d.error || '') ? '배움섬에서 다시 로그인해 주세요' : /quota|limit|한도/i.test(d.error || '') ? '오락실이 꽉 찼어요. 선생님께 말해 주세요' : d.error || '저장하지 못했어요. 다시 눌러 주세요');
     return d;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('인터넷이 느려요. 조금 뒤 다시 눌러 주세요');

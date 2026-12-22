@@ -184,7 +184,7 @@ function showNoGl(e) {
 function onPick(r) {
   if (state.room || state.place) return;
   map.focus();
-  if (r.placeId === 'robot') { hint('🤖 안녕! 게이트나 건물을 누르면 그 앞까지 데려다줄게. 지식 레이스·보물 탐험 게이트(미션 배틀·탈출 게임은 곧 열려요), 🎮 엔트리 놀이관, 인기 작품관이 있어!'); return; }
+  if (r.placeId === 'robot') { hint('🤖 안녕! 게이트나 건물을 누르면 그 앞까지 데려다줄게. 지식 레이스·보물 탐험 게이트(미션 배틀·탈출 게임은 곧 열려요), 🎮 엔트리 놀이관, 🕹️ 우리 반 오락실, 인기 작품관이 있어!'); return; }
   if (r.placeId) { const p = placeById(r.placeId); if (p) { target = { ...p.door }; pendingPlace = p.id; } return; }
   if (r.ground) { target = r.ground; pendingPlace = null; }
 }
@@ -376,12 +376,12 @@ async function loadWorks() {
     else if (store.mode === 'server') notice('');
   } catch (e) { if (/다시 로그인/.test(e.message)) logout('다시 로그인해 주세요(비밀번호가 바뀌었을 수 있어요)'); else notice('작품 목록을 불러오지 못했어요: ' + e.message); }
 }
-// 🖼 전시관 게임: 인기 작품관에 엔트리 작품과 함께 보여요(저장소가 예전 판이면 조용히 건너뛰어요)
+// 🕹️ 오락실 게임: 인기 작품관에 엔트리 작품과 함께 보여요(저장소가 예전 판이면 조용히 건너뛰어요)
 async function loadMaker() {
   if (!store.makerList) return;
   try { state.maker = await store.makerList(); if (state.place && state.place.kind === 'popular') paintPlace(); } catch { /* 엔트리 작품만 보여요 */ }
 }
-const openMaker = (w) => openApp({ ...PLACE_APPS.gallery, name: w.title, path: `${PLACE_APPS.gallery.path}#play=${encodeURIComponent(w.id)}` });
+const openMaker = (w) => openApp({ ...PLACE_APPS.arcade, name: w.title, path: `${PLACE_APPS.arcade.path}#play=${encodeURIComponent(w.id)}` });
 const whereOf = (o) => (o.booth ? `엔트리 놀이관 ${o.booth}번` : o.inV ? '🎄 엔트리 마을' : '광장에서');
 function dot(color) { const s = document.createElement('span'); s.className = 'dot'; s.style.background = shirtOf(color); s.setAttribute('aria-hidden', 'true'); return s; }
 function paintSide() {
@@ -460,11 +460,12 @@ function paintPlace() {
   }
   const list = placeWorks(p);
   const counts = boothCounts([...state.others.values()], state.myBooth);
-  $('#hallSub').textContent = p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 엔트리 놀이관과 작품 전시관에서 재미있는 게임에 👍를 눌러 주세요!')
+  $('#hallSub').textContent = p.kind === 'popular' ? (list.length ? '친구들이 👍를 많이 누른 작품이에요' : '아직 👍를 받은 작품이 없어요. 엔트리 놀이관과 우리 반 오락실에서 재미있는 게임에 👍를 눌러 주세요!')
+    : p.kind === 'gallery' ? '곧 열려요. 엔트리 작품은 🎮 엔트리 놀이관, 우리가 만든 게임은 🕹️ 우리 반 오락실에서 해요!'
     : (list.length ? `우리 반 엔트리 작품 ${list.length}개 · 액자를 누르면 게임이 열려요` : '아직 걸린 작품이 없어요. 선생님이 작품을 올리면 여기에 걸려요');
   list.forEach(({ n, w }, i) => box.append(card({
     color: ENTRY.css, art: '🎮', img: w.thumb || '', title: w.title, medal: p.kind === 'popular' && i < 3 ? ['🥇', '🥈', '🥉'][i] : '',
-    ...(w.maker ? { color: placeById('gallery').css, art: '🖼️', meta: `${w.by} · 👍 ${w.likes}`, label: `${w.title} 하기`, onClick: () => openMaker(w) }
+    ...(w.maker ? { color: placeById('arcade').css, art: '🕹️', meta: `${w.by} · 👍 ${w.likes}`, label: `${w.title} 하기`, onClick: () => openMaker(w) }
       : { meta: `${n}번 · 👍 ${w.likes || 0}${counts[n] ? ` · 🟢 ${counts[n]}명` : ''}`, label: `${n}번 ${w.title} 하기`, onClick: () => openRoom(n) }),
   })));
 }

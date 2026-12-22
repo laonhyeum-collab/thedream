@@ -30,7 +30,7 @@ const opt = (p, t) => p.locator('.opt', { hasText: t }).first().click();
 try {
   // 1) 휴대폰으로 만들기 + 그림 그리기
   const p = await kid(0, { width: 390, height: 844 }, true);
-  await p.goto(ROOT + 'island-maker/'); await p.waitForSelector('.empty'); ok(/아직 걸린/.test(await p.textContent('.empty')), '빈 전시관 안내'); await wide(p, '전시관'); await small(p, '전시관'); await shot(p, 'm1', true);
+  await p.goto(ROOT + 'island-maker/'); await p.waitForSelector('.empty'); ok(/아직 걸린/.test(await p.textContent('.empty')), '빈 오락실 안내'); await wide(p, '오락실'); await small(p, '오락실'); await shot(p, 'm1', true);
   await p.click('text=🔨 게임 만들기');
   for (const t of ['내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요']) { await wide(p, t); await small(p, t); await opt(p, t); }
   await shot(p, 'm2', true); await opt(p, '내가 그리기');
@@ -43,7 +43,7 @@ try {
   await p.waitForSelector('.card.win'); ok(await p.locator('.hang .btn').isEnabled(), '이기면 걸기가 열려요');
   await p.click('text=반짝 별'); ok(await p.locator('.hang .btn').isDisabled(), '무언가 바꾸면 다시 이겨야 해요');
   await p.waitForTimeout(1000); const p1 = await kid(0, { width: 820, height: 1180 }, true); await p1.goto(ROOT + 'island-maker/'); await p1.click('text=만들던 게임 이어서'); ok(await p1.locator('text=번개 대작전').count() > 0, '다른 기기에서 이어서 만들어요'); await wide(p1, '태블릿'); await shot(p1, 't1', true);
-  await p.click('text=시작하기'); await p.waitForSelector('.card.win'); await p.click('text=전시관에 걸기'); await p.waitForSelector('.frame'); await p.waitForTimeout(700); ok(/번개 대작전/.test(await p.textContent('.grid')), '전시관에 걸렸어요'); await shot(p, 'm5', true); await small(p, '걸린 뒤');
+  await p.click('text=시작하기'); await p.waitForSelector('.card.win'); await p.click('text=오락실에 걸기'); await p.waitForSelector('.frame'); await p.waitForTimeout(700); ok(/번개 대작전/.test(await p.textContent('.grid')), '오락실에 걸렸어요'); await shot(p, 'm5', true); await small(p, '걸린 뒤');
   // 2) 특별 게임 여섯 가지가 열리고, 이긴 소식이 와요
   const s = await kid(0); s.on('console', (m) => m.type() === 'error' && !/Failed to load|ERR_/.test(m.text()) && errors.push(m.text()));
   for (const sp of ['tap', 'pong', 'brick', 'snake', 'race', 'tag']) {
@@ -56,8 +56,8 @@ try {
   await s.frames().find((q) => /special/.test(q.url())).evaluate(() => end('win', '이겼어요')); await s.waitForSelector('.hang .btn:enabled'); ok(true, '특별 게임도 이기면 걸 수 있어요');
   // 3) 친구가 배움섬 안에서 하고 👍 → 인기 작품관
   const k = await kid(1, undefined, false, false); await k.goto(ROOT + 'entry-playground/?class=c1&api=' + encodeURIComponent(API)); await k.fill('#loginId', accs[1].loginId); await k.fill('#loginPin', accs[1].pin); await k.click('#btnLogin'); await k.waitForTimeout(1500); if (await k.locator('#btnEnterWorld').isVisible()) await k.click('#btnEnterWorld'); await k.waitForTimeout(2500); await shot(k, 'k0');
-  await k.evaluate(() => window.__pg.openPlace('gallery')); await k.waitForTimeout(1200);
-  if (!await k.locator('#stage iframe').count()) { throw new Error('실패: 배움섬에서 전시관이 안 열려요'); }
+  await k.evaluate(() => window.__pg.openPlace('arcade')); await k.waitForTimeout(1200);
+  if (!await k.locator('#stage iframe').count()) { throw new Error('실패: 배움섬에서 오락실이 안 열려요'); }
   const kf = k.frameLocator('#stage iframe'); await kf.locator('.frame .open').first().click(); await kf.locator('text=👍 재미있어요').click(); await kf.locator('text=👍 눌렀어요').waitFor(); ok(true, '배움섬 안에서 친구 게임을 하고 👍'); await shot(k, 'k1');
   await k.click('#btnExit'); await k.evaluate(() => window.__pg.openPlace('popular')); await k.waitForTimeout(1500); await shot(k, 'k2');
   ok(/번개 대작전/.test(await k.textContent('#frames')), '인기 작품관에 보여요'); await k.locator('#frames .frame').first().click(); await k.frameLocator('#stage iframe').locator('.say').waitFor(); ok(true, '인기 작품관에서 바로 열려요');

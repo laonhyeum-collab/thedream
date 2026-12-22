@@ -513,7 +513,7 @@ function like_(p, me) {
   });
 }
 
-// ---------- 🖼 작품 전시관: 아이가 주문서로 만든 게임(games/island-maker) ----------
+// ---------- 🕹️ 우리 반 오락실: 아이가 주문서로 만든 게임(games/island-maker) ----------
 // 게임 하나 = 속성 하나(mk_아이디_1~3), 👍는 따로(mkl_…). 우리 반만 보이고 댓글은 없어요.
 var MK_MAX = 3;   // 아이 한 명이 걸 수 있는 게임 수
 var MK_ID_ = /^mk_([^_]+)_([1-3])$/;
@@ -542,7 +542,7 @@ function mkPut_(p, me) {
       if (!gid) throw new Error('게임은 ' + MK_MAX + '개까지 걸 수 있어요. 「내 게임」에서 하나를 내리고 다시 걸어 주세요');
     }
     try { writeJson_(gid, { t: title, d: data, at: new Date().toISOString() }); }
-    catch (e) { throw new Error('전시관이 꽉 찼어요. 선생님께 말해 주세요'); }
+    catch (e) { throw new Error('오락실이 꽉 찼어요. 선생님께 말해 주세요'); }
     return { id: gid };
   });
 }
@@ -711,7 +711,7 @@ function removeAccount_(p) {
     var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
     if (keep.length === list.length) throw new Error('없는 아이디예요');
     accSave_(keep);
-    for (var n = 1; n <= MK_MAX; n++) mkErase_('mk_' + id + '_' + n);   // 전시관에 건 게임도 함께 치워요
+    for (var n = 1; n <= MK_MAX; n++) mkErase_('mk_' + id + '_' + n);   // 오락실에 건 게임도 함께 치워요
     props_().deleteProperty('kv_maker.draft.' + id);
     return { loginId: id };
   });

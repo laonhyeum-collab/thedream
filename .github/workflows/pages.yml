@@ -75,7 +75,7 @@ jobs:
         working-directory: games/learning-island
         run: npm test
 
-      - name: 작품 전시관(게임 만들기) 테스트
+      - name: 우리 반 오락실(게임 만들기) 테스트
         working-directory: games/island-maker
         run: npm test
 

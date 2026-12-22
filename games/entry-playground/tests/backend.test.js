@@ -473,7 +473,7 @@ test('📮 제출함: 30명이 한꺼번에 내도 서로 안 덮어써요', () 
   assert.deepEqual(list.map((s) => s.title), accs.map((x) => x.loginId).sort((p, q) => p.localeCompare(q, 'ko', { numeric: true })));
 });
 
-test('🖼 작품 전시관: 걸기·3개까지·바꾸기·👍·내리기·계정 지우면 함께', () => {
+test('🕹️ 우리 반 오락실: 걸기·3개까지·바꾸기·👍·내리기·계정 지우면 함께', () => {
   const { call, kid, props } = load(), a = kid('01'), b = kid('02'), data = JSON.stringify({ kind: 'mix' });
   const put = (k, x = {}) => call({ ...k, action: 'mkPut', title: '번개 대작전', data, ...x });
   assert.equal(call({ action: 'mkList' }).ok, false, '로그인해야 해요');

@@ -61,7 +61,7 @@ export function mountPlayer(box, g, { onEnd = () => {}, winNote = '' } = {}) {
   if (box.dataset.debug !== undefined) box.sim = () => S;
   return () => { dead = true; cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', clear); box.replaceChildren(); };
 }
-// 전시관 카드 그림: 첫 장면을 작게 그려요(그림 파일을 저장하지 않아요)
+// 오락실 카드 그림: 첫 장면을 작게 그려요(그림 파일을 저장하지 않아요)
 export async function thumb(cv, g) {
   const { thingSvg, heroSvg, drawingSvg, load } = await import('./art.js');
   cv.width = 480; cv.height = 288; const c = cv.getContext('2d'); c.setTransform(0.6, 0, 0, 0.6, 0, 0);

@@ -1,4 +1,4 @@
-// 🖼 작품 전시관 화면: 전시관 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 이기면 걸기
+// 🕹️ 우리 반 오락실 화면: 오락실 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 이기면 걸기
 import * as A from './art.js';
 import * as K from './parts.js';
 import { mountPlayer, thumb, sound } from './player.js';
@@ -18,7 +18,7 @@ $('#snd').onclick = (e) => { sound.on = !sound.on; e.target.textContent = sound.
 let kt = 0; function keep() { clearTimeout(kt); if (D && ready(D.g)) kt = setTimeout(() => store.saveDraft(D).catch(() => {}), 700); }
 const ready = (g) => !!K.cleanGame(g);
 
-// ─────────── 전시관 ───────────
+// ─────────── 오락실 ───────────
 const SAMPLES = [
   { move: 'jump', goal: 'rescue', foe: 'fall', hero: '소방관', foeArt: '불꽃', place: '마을', name: '번개 소방관 대작전' },
   { move: 'fly', goal: 'deliver', foe: 'bounce', hero: '우주비행사', foeArt: '운석', good: '선물', place: '우주', name: '반짝반짝 우주 배달' },
@@ -31,14 +31,14 @@ function frame(x, sample) {
   const cv = el('canvas', { width: 480, height: 288 }); thumb(cv, x.g).catch(() => {});
   const o = el('button', { type: 'button', class: 'open', onclick: () => playFriend(x, sample) }, cv, el('span', { class: 't' }, x.g.name || '이름 없는 게임'), el('span', { class: 'm' }, sample ? K.kindName(x.g) : `${x.mine ? '내 게임' : x.by} · 👍 ${x.likes}`));
   const f = el('div', { class: 'frame' }, o);
-  if (x.mine) f.append(el('div', { class: 'row' }, btn('고치기', async () => { if (D && ready(D.g) && D.id !== x.id && !await ask('만들던 게임이 있어요. 그 게임 대신 이걸 고칠까요?', '이걸 고칠래요')) return; D = { g: x.g, won: false, id: x.id }; studio(); }), btn('내리기', async (e) => { if (!await ask(`「${x.g.name}」을 전시관에서 내릴까요?`, '내릴래요')) return; e.target.disabled = true; try { await store.del(x.id); if (D?.id === x.id) D.id = ''; toast('게임을 내렸어요'); gallery(true); } catch (er) { toast(er.message); e.target.disabled = false; } })));
+  if (x.mine) f.append(el('div', { class: 'row' }, btn('고치기', async () => { if (D && ready(D.g) && D.id !== x.id && !await ask('만들던 게임이 있어요. 그 게임 대신 이걸 고칠까요?', '이걸 고칠래요')) return; D = { g: x.g, won: false, id: x.id }; studio(); }), btn('내리기', async (e) => { if (!await ask(`「${x.g.name}」을 오락실에서 내릴까요?`, '내릴래요')) return; e.target.disabled = true; try { await store.del(x.id); if (D?.id === x.id) D.id = ''; toast('게임을 내렸어요'); gallery(true); } catch (er) { toast(er.message); e.target.disabled = false; } })));
   return f;
 }
 async function gallery(fresh = true) {
   const grid = el('div', { class: 'grid' }), tabs = el('div', { class: 'tabs' });
   const art = el('div', { class: 'art' }, ...['소방관', '공주', '우주비행사'].map((n) => img(A.heroSvg(n, 0, 'happy'))));
   const cont = D && ready(D.g);
-  show('작품 전시관', true,
+  show('우리 반 오락실', true,
     el('section', { class: 'hero' }, el('div', {}, el('h2', {}, '내 게임을 만들어 볼까요?'), el('p', {}, '카드를 골라 주문서를 채우면 게임이 바로 나와요'), el('div', { class: 'row' }, btn('🔨 게임 만들기', newGame, 'hot xl'), cont ? btn('만들던 게임 이어서', studio) : null)), art), tabs, grid);
   const me = seq;
   const paint = () => {
@@ -134,7 +134,7 @@ function studio() {
   const g = D.g = K.cleanGame(D.g); if (!g) return newGame(); D.shown = false;
   const box = el('div'), hang = el('div', { class: 'hang' }), why = el('p', { role: 'status' });
   const hb = btn('', hangUp, 'hot'); hang.append(hb, why);
-  const paintHang = () => { hb.disabled = !D.won; hb.textContent = D.won ? (D.id ? '🖼 바뀐 게임으로 걸기' : '🖼 전시관에 걸기') : '🔒 전시관에 걸기'; why.textContent = D.won ? '이겼어요! 이제 걸 수 있어요.' : '한 번 이기면 걸 수 있어요.'; };
+  const paintHang = () => { hb.disabled = !D.won; hb.textContent = D.won ? (D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기') : '🔒 오락실에 걸기'; why.textContent = D.won ? '이겼어요! 이제 걸 수 있어요.' : '한 번 이기면 걸 수 있어요.'; };
   const change = () => { D.won = false; keep(); studio(); };
   const label = { kind: () => (g.kind === 'sp' ? K.SPECIALS[g.sp].nm : '조립 게임'), move: () => K.MOVES[g.move].nm, goal: () => K.GOALS[g.goal].nm, foe: () => K.FOE_ACTS[g.foe].nm, hero: () => K.heroName(g), foeArt: () => g.foeArt, good: () => g.good, place: () => g.place, level: () => K.LEVELS[g.level].nm };
   const chg = el('div', { class: 'chg' }, ...steps(g).map((k) => el('button', { type: 'button', onclick: () => order(0, k) }, el('small', {}, k === 'name' ? '이름' : Q[k].chg), k === 'name' ? g.name : label[k]())));
@@ -142,12 +142,12 @@ function studio() {
   show(g.name, false, el('div', { class: 'make' }, el('div', {}, el('p', { class: 'say' }, K.sentence(g)), box),
     el('aside', { class: 'side' }, hang, el('h3', {}, '바꾸고 싶은 칸을 눌러요'), chg, g.kind === 'sp' ? null : el('div', { class: 'row', style: 'margin-top:10px' }, btn('🔀 판 모양 바꾸기', () => { g.seed = (g.seed + 1) % K.SEEDS; change(); toast('판 모양이 바뀌었어요'); }, 'small')), tw ? el('h3', {}, '깜짝 카드 (두 장까지)') : null, tw)));
   paintHang();
-  stop = mountPlayer(box, g, { winNote: '이제 전시관에 걸 수 있어요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「전시관에 걸기」를 눌러 봐요'); } } });
+  stop = mountPlayer(box, g, { winNote: '이제 오락실에 걸 수 있어요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
   async function hangUp() {
     if (!online) return toast('배움섬에 로그인하고 들어오면 걸 수 있어요');
     hb.disabled = true; hb.textContent = '거는 중…';
     try {
-      const r = await store.put(g, D.id); clearTimeout(kt); D = null; store.saveDraft(null).catch(() => {}); tab = 'new'; list = null; toast(`🖼 「${g.name}」이 전시관에 걸렸어요!`); gallery(); void r;
+      const r = await store.put(g, D.id); clearTimeout(kt); D = null; store.saveDraft(null).catch(() => {}); tab = 'new'; list = null; toast(`🕹️ 「${g.name}」이 오락실에 걸렸어요!`); gallery(); void r;
     } catch (e) { paintHang(); why.textContent = e.message; toast(e.message); }
   }
 }

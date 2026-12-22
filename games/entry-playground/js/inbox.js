@@ -97,7 +97,7 @@ const box = $('#unlocked');
 new MutationObserver(() => { if (!box.hidden) load(); }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
 if (!box.hidden) load();
 
-// ---------- 🖼 작품 전시관: 아이들이 만든 게임 보기·내리기 ----------
+// ---------- 🕹️ 우리 반 오락실: 아이들이 만든 게임 보기·내리기 ----------
 const mkSay = (t) => { $('#mkState').textContent = t; };
 $('#mkLoad').onclick = async () => {
   const b = $('#mkLoad'), tb = $('#mkTable tbody'); b.disabled = true; mkSay('불러오는 중…');
@@ -109,7 +109,7 @@ $('#mkLoad').onclick = async () => {
       const see = Object.assign(document.createElement('a'), { className: 'btn ghost', textContent: '▶ 해 보기', target: '_blank', rel: 'noopener', href: new URL('../island-maker/#g=' + b64u(g.data), location.href).href });
       const del = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: '내리기' });
       del.onclick = async () => {
-        if (!confirm(`「${g.title}」을 전시관에서 내릴까요? 되돌릴 수 없어요.`)) return;
+        if (!confirm(`「${g.title}」을 오락실에서 내릴까요? 되돌릴 수 없어요.`)) return;
         del.disabled = true;
         try { await call({ action: 'mkHide', id: g.id }); tr.remove(); mkSay(`「${g.title}」을 내렸어요`); } catch (e) { del.disabled = false; mkSay('내리지 못했어요: ' + e.message); }
       };
