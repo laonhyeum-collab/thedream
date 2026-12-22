@@ -4,6 +4,7 @@
 (function (root) {
   'use strict';
   const MD = (typeof module !== 'undefined' && module.exports) ? require('./core.js') : root.MD;
+  const M21 = (typeof module !== 'undefined' && module.exports) ? require('./m21.js') : root.MD_M21;
   const WORDS = (typeof module !== 'undefined' && module.exports) ? require('./words.js') : root.MD_WORDS;
   const {
     F, fr, add, sub, mul, div, gcd, lcm, fascii, MINUS, fracH, fH, mixH, sgnH, OPH, decStr, BOX,
@@ -963,7 +964,7 @@
       for (;;) {
         const b = R.pick([3, 6, 9, 11, 12, 15, 22, 27, 33, 37, 45]), a = R.int(1, b - 1), f = F(a, b), rep = toRepeating(f);
         if (!rep || rep[2].length > 3) continue;
-        if (R.chance(0.5)) return Q(fracH(f.n, f.d) + '을(를) 순환소수로 나타내고 점을 찍어 쓰세요.', repH(rep[0], rep[1], rep[2]), { t: 'rep', ip: rep[0], nr: rep[1], rp: rep[2], val: fascii(f) });
+        if (R.chance(0.5)) return Q(M21.J(fracH(f.n, f.d), '을', '를') + ' 순환소수로 나타내고 점을 찍어 쓰세요.', repH(rep[0], rep[1], rep[2]), { t: 'rep', ip: rep[0], nr: rep[1], rp: rep[2], val: fascii(f) });
         const long = rep[0] + '.' + rep[1] + rep[2].repeat(Math.ceil(8 / rep[2].length)) + '…';
         return Q(long + '의 순환마디를 쓰세요.', rep[2], { t: 'rep', ip: rep[0], nr: rep[1], rp: rep[2], val: fascii(f), cyc: rep[2] });
       }
@@ -975,7 +976,7 @@
       if (nr && nr === rp[rp.length - 1]) continue;
       if (d === 3 && ip === 0 && !nr) continue;
       const v = repVal(ip, nr, rp);
-      return Q(repH(ip, nr, rp) + '을(를) 기약분수로 나타내세요.', fH(v), { t: 'rep', ip, nr, rp, val: fascii(v) });
+      return Q(repH(ip, nr, rp) + ('013678'.includes(rp.slice(-1)) ? '을' : '를') + ' 기약분수로 나타내세요.', fH(v), { t: 'rep', ip, nr, rp, val: fascii(v) });
     }
   };
   // 단항식: c x^a y^b
@@ -1186,16 +1187,21 @@
     }
   };
 
+  M21.install(G, { repH }); // 중2-1: 유형 모음(m21.js)에서 유형을 골라 문제를 만들어요
+
   /* ---------- 문제지 만들기 ---------- */
   // 문제의 '틀': 숫자를 모두 # 로 바꾼 문장 (숫자만 바꾼 같은 문제인지 알아보는 데 써요)
   const skeleton = (p) => p.q.replace(/<[^>]+>/g, '').replace(/\d+(\.\d+)?/g, '#').replace(/\s+/g, ' ').trim() + (p.svg ? '|그림' : '');
   // 문장제를 넣을 자리: 네 문제마다 한 문제 (4, 8, 12 … 번)
   const isWordSlot = (i) => i % 4 === 3;
   const HELP = { clockSvg, groupsSvg, fracBarSvg, fracPieSvg, numberLineSvg, circleSvg, triangleSvg, straightAngleSvg, shapeSvg, boxSvg, sectorSvg, rightTriSvg, rectDiagSvg, crossSvg, parallelSvg };
-  function makeProblems(unitId, level, count, seed) {
-    const gen = G[unitId];
+  // type: 유형 하나만 골라 만들 때의 유형 id (없으면 여러 유형을 섞어요)
+  const typesOf = (unitId, level) => (M21.TYPES[unitId] ? M21.ofLevel(unitId, level).map((t) => ({ id: t.id, name: t.name })) : []);
+  function makeProblems(unitId, level, count, seed, type) {
+    const one = type && typesOf(unitId, level).some((t) => t.id === type);
+    const gen = one ? (R, d) => M21.make(unitId, R, d, false, type) : G[unitId];
     if (!gen) throw new Error('없는 단원: ' + unitId);
-    const wgen = WORDS && WORDS.W[unitId];
+    const wgen = one ? null : M21.TYPES[unitId] ? (M21.TYPES[unitId].some((t) => t.word) ? (R, d) => M21.make(unitId, R, d, true) : null) : WORDS && WORDS.W[unitId];
     const R = MD.makeRng(seed + '|' + unitId + '|' + level);
     const RW = MD.makeRng(seed + '|' + unitId + '|' + level + '|문장제');
     const out = [], seen = new Set(), sk = [];
@@ -1220,7 +1226,7 @@
     return out;
   }
 
-  const API = { G, makeProblems, skeleton, HELP };
+  const API = { G, makeProblems, skeleton, HELP, typesOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.MD_GEN = API;
 })(typeof window !== 'undefined' ? window : this);

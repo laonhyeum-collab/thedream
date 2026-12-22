@@ -77,6 +77,15 @@ function triAngles(svg) {
 // 정답 HTML 안의 분수가 기약분수인지
 function fracsIn(html) { return [...html.matchAll(/<span class="nu">(\d+)<\/span><span class="de">(\d+)<\/span>/g)].map((m) => [Number(m[1]), Number(m[2])]); }
 
+/* ---------- 중2-1 유형 검산에 쓰는 도구 ---------- */
+const CIR = ['①', '②', '③', '④', '⑤'];
+const rel = (a, o, b) => { const d = EX.sub(a, b).n; return { '=': d === 0n, '<': d < 0n, '>': d > 0n, '<=': d <= 0n, '>=': d >= 0n }[o]; };
+const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const asciiOf = (h) => h.replace(/<span class="fr[^"]*"><span class="nu">(.*?)<\/span><span class="de">(.*?)<\/span><\/span>/g, '(($1)/($2))').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/ /g, '').replace(/(\d|\))(?=[a-z(])/g, '$1*');
+const val = (h) => ex(asciiOf(h));
+const ends = (a, b) => { let r = a % b; for (let i = 0; i < 40 && r; i++) r = (r * 10) % b; return r === 0; }; // 나눗셈을 직접 해서 끝나는지
+const TRUTH = { '모든 유한소수는 유리수예요.': true, '모든 순환소수는 유리수예요.': true, '모든 무한소수는 순환소수예요.': false, '순환하지 않는 무한소수는 유리수가 아니에요.': true, '모든 무한소수는 유리수가 아니에요.': false, '정수가 아닌 유리수는 유한소수나 순환소수로 나타낼 수 있어요.': true, '기약분수의 분모의 소인수가 2나 5뿐이면 유한소수로 나타낼 수 있어요.': true, '분모에 3이 있는 분수는 항상 순환소수가 돼요.': false };
+
 /* ---------- 문제 하나 검사 ---------- */
 function check(u, p) {
   const c = p.chk, nat = u.school === '초';
@@ -164,6 +173,53 @@ function check(u, p) {
     }
     case 'pyth': assert.equal(c.a * c.a + c.b * c.b, c.c * c.c); assert.equal(c.val, c[c.ask]); break;
     case 'trig': { const opp = c.at === 'A' ? c.a : c.b, adj = c.at === 'A' ? c.b : c.a; const v = { sin: [opp, c.c], cos: [adj, c.c], tan: [opp, adj] }[c.fn]; assert.ok(req(ex(c.val), Rat(BigInt(v[0]), BigInt(v[1])))); assert.equal(c.a * c.a + c.b * c.b, c.c * c.c); break; }
+    /* ----- 중2-1 유형(m21.js): 답을 문제의 조건에 직접 넣어 보거나, 될 수 있는 수를 하나씩 다 넣어 찾아요 ----- */
+    case 'claims': c.c.forEach(([l, o, r]) => assert.ok(rel(ex(l), o, ex(r)), l + o + r)); break;
+    case 'finite': { const ok = c.fs.map(([a, b], i) => (ends(a, b) ? i : -1)).filter((i) => i >= 0); assert.deepEqual(ok, c.ok); assert.equal(p.ans, ok.map((i) => CIR[i]).join(', ')); break; }
+    case 'finmul': {
+      const good = []; for (let k = 1; k <= 200; k++) if (ends(c.nu * k, c.de)) good.push(k);
+      if (c.below) assert.equal(p.ans, good.filter((k) => k < c.below).length + '개'); else assert.equal(p.ans, String(good[0]));
+      break;
+    }
+    case 'nth': { let r = c.nu % c.de, d; for (let i = 0; i < c.k; i++) { r *= 10; d = Math.floor(r / c.de); r %= c.de; } assert.equal(p.ans, String(d)); break; }
+    case 'repcalc': { const v = (s) => Rat(BigInt(s), 10n ** BigInt(s.length) - 1n), w = EX[{ '+': 'add', '-': 'sub', '*': 'mul' }[c.op]](v(c.p), v(c.q)); assert.ok(req(w, ex(c.val))); assert.ok(req(val(p.ans), w)); break; }
+    case 'truth': { const ok = c.s.map((z, i) => { assert.ok(z in TRUTH, z); return TRUTH[z] ? i : -1; }).filter((i) => i >= 0); assert.equal(p.ans, ok.map((i) => CIR[i]).join(', ')); break; }
+    case 'digits': assert.equal(p.ans, String(2n ** BigInt(c.a) * 5n ** BigInt(c.b)).length + '자리'); break;
+    case 'words': assert.equal(c.op, { '보다 작아요': '<', '보다 커요': '>', '보다 작거나 같아요': '<=', '보다 크거나 같아요': '>=', '보다 크지 않아요': '<=', '보다 작지 않아요': '>=' }[c.w]); break;
+    case 'prop': for (const [a, b] of [[1, 3], [-4, -1], [-2, 5]]) { const [u, v] = c.o === '<' ? [a, b] : [b, a]; const f = (x) => EX.add(EX.mul(ex(c.k), Rat(BigInt(x))), ex(c.c)); assert.ok(rel(f(u), c.s, f(v))); } assert.equal(text(p.ans), c.s); break;
+    case 'ray': { const right = c.op[0] === '>', solid = c.op.length === 2; assert.equal(/L|M192 22/.test(p.svg) && p.svg.includes('M192 22'), right, '화살표 방향'); assert.equal(/<circle[^>]*fill="#222"/.test(p.svg), solid, '●/○'); assert.equal(text(p.ans), 'x ' + { '<': '<', '>': '>', '<=': '≤', '>=': '≥' }[c.op] + ' ' + (c.k < 0 ? '−' + -c.k : c.k)); break; }
+    case 'brute': {
+      const names = Object.keys(c.vars), sols = [];
+      (function go(i, v) { if (i === names.length) { if (c.cond.every(([l, o, r]) => rel(ex(l, v), o, ex(r, v)))) sols.push(names.map((k) => Number(v[k].n))); return; } const [lo, hi] = c.vars[names[i]]; for (let k = lo; k <= hi; k++) go(i + 1, Object.assign({}, v, { [names[i]]: Rat(BigInt(k)) })); })(0, {});
+      assert.ok(sols.length, '해가 있어야 해요'); const xs = sols.map((z) => z[0]);
+      if (c.sols) { assert.deepEqual(sols, c.sols); assert.equal(text(p.ans), sols.map((z) => (z.length > 1 ? '(' + z.join(', ') + ')' : String(z[0]).replace('-', '−'))).join(', ')); }
+      if (c.count !== undefined) assert.equal(p.ans, sols.length + '개');
+      if (c.sum !== undefined) assert.equal(p.ans, String(xs.reduce((a, b) => a + b, 0)));
+      if (c.max !== undefined) { assert.equal(Math.max(...xs), c.max); assert.ok(p.ans.includes(String(c.max))); }
+      if (c.min !== undefined) { assert.equal(Math.min(...xs), c.min); assert.ok(p.ans.startsWith(String(c.min))); }
+      break;
+    }
+    case 'same': { const root = ([l, r]) => { const f = (x) => EX.sub(ex(l, { x: Rat(BigInt(x)) }), ex(r)), s = EX.sub(f(1), f(0)); assert.ok(s.n > 0n); return EX.div(EX.neg(f(0)), s); }; assert.ok(req(root(c.p), root(c.q))); assert.ok(req(val(p.ans), ex(c.q[1]))); break; }
+    case 'lines': { const [a, b, k] = c.p, [d, e, f] = c.q, par = a * e === b * d, on = a * f === d * k && b * f === e * k; assert.equal(c.rel, !par ? 'one' : on ? 'same' : 'none'); break; }
+    case 'linear': { const ok = c.s.map((h, i) => { const f = (x) => ex(asciiOf(h.split(' = ').slice(1).join(' = ')), { x: Rat(BigInt(x)) }), d = [1, 2, 3, 4].map((x) => EX.sub(f(x + 1), f(x))); return d.every((z) => req(z, d[0])) && d[0].n !== 0n ? i : -1; }).filter((i) => i >= 0); assert.equal(p.ans, ok.map((i) => CIR[i]).join(', ')); break; }
+    case 'shift': {
+      const f = (x) => EX.add(ex('(' + c.a + ')*(' + x + ')+(' + c.b + ')'), Rat(BigInt(c.k)));
+      if (c.to) for (const x of [-2, 1, 4]) assert.ok(req(f(x), ex(c.to, { x: Rat(BigInt(x)) }))); else { assert.ok(req(f(c.x), Rat(BigInt(c.y)))); assert.ok([c.k, c.y].includes(Number(val(p.ans).n))); }
+      break;
+    }
+    case 'graph': {
+      const f = (x) => EX.add(EX.mul(ex(c.a), Rat(BigInt(x))), ex(c.b)); c.pts.forEach(([x, y]) => assert.ok(req(f(x), Rat(BigInt(y))), '그래프 위의 점'));
+      if (c.at) { assert.ok(req(f(c.at[0]), ex(c.at[1]))); assert.ok(req(val(p.ans), ex(c.at[1]))); }
+      if (p.svg) { const m = p.svg.match(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"[^>]*class="graph"/); assert.ok(m, '직선'); const s = -(m[4] - m[2]) / (m[3] - m[1]); assert.ok(Math.abs(s - fl(c.a)) < 0.05, '그림의 기울기 ' + s + ' / ' + c.a); }
+      break;
+    }
+    case 'quadrant': { const hit = new Set(); for (let x = -50; x <= 50; x += 0.5) { const y = c.a * x + c.b * 3; if (x && y) hit.add(x > 0 ? (y > 0 ? 1 : 4) : (y > 0 ? 2 : 3)); } assert.deepEqual([1, 2, 3, 4].filter((q) => !hit.has(q)), [c.no]); assert.ok((p.ans + p.q).includes('제' + c.no + '사분면')); break; }
+    case 'shoelace': {
+      const P2 = c.pts; let s = 0; P2.forEach((a, i) => { const b = P2[(i + 1) % P2.length]; s += a[0] * b[1] - a[1] * b[0]; }); assert.ok(req(val(p.ans), Rat(BigInt(Math.abs(s)), 2n)), '넓이');
+      c.on.forEach(([a, b, i, j]) => [i, j].forEach((k) => assert.ok(req(ex(a + '*' + '(' + P2[k][0] + ')+' + b), Rat(BigInt(P2[k][1]))), '직선 위의 점'))); break;
+    }
+    case 'rate': { assert.ok(req(ex('(' + c.a + ')*' + c.x + '+' + c.b), ex(c.y))); const t = p.ans.replace(/,(?=\d{3})/g, ''); assert.ok(t.startsWith(c.x) || t.includes(String(fl(c.y))), '답에 구한 값'); break; }
+    case 'axis': assert.equal(text(p.ans), c.v ? 'x = ' + String(c.p).replace('-', '−') : 'y = ' + String(c.q).replace('-', '−')); break;
     default: assert.fail('검산 방법이 없어요: ' + c.t);
   }
   if (!u.unreduced && !c.unreduced) for (const [n, d] of fracsIn(p.ans)) assert.equal(gcd(n, d), 1, '기약분수로: ' + n + '/' + d);
@@ -240,4 +296,46 @@ test('도형 문장제에는 그림이 들어가요', () => {
   }
   const ls = makeProblems('e51_area', 3, 30, '5').filter((p) => p.svg.includes('class="lshape"'));
   assert.ok(ls.length > 0, 'ㄱ자 도형 문제');
+});
+
+
+/* ---------- 중2-1 유형 모음 ---------- */
+const { typesOf } = require('../js/generators.js');
+const M21 = require('../js/m21.js');
+
+test('중2-1 일곱 단원에 유형이 있고, 유형마다 만든 문제의 정답이 맞아요', () => {
+  const units = UNITS.filter((u) => u.school === '중' && u.grade === 2 && u.sem === 1); let cnt = 0, kinds = 0;
+  assert.equal(units.length, 7);
+  for (const u of units) {
+    assert.ok(M21.TYPES[u.id].length >= 6, u.id + ' 유형 수'); kinds += M21.TYPES[u.id].length;
+    for (const lv of [1, 2, 3]) {
+      assert.ok(typesOf(u.id, lv).length >= 3, u.id + ' 난이도' + lv);
+      for (const t of typesOf(u.id, lv)) for (const seed of ['3', '88', '4321']) for (const p of makeProblems(u.id, lv, 30, seed, t.id)) {
+        assert.equal(p.type, t.id);
+        try { check(u, p); } catch (e) { e.message = `[${u.id} ${t.name} 난이도${lv}] ` + e.message + '\n문제: ' + text(p.q) + '\n답: ' + text(p.ans); throw e; }
+        // 답이 하나의 수면, 그 수가 검산식에 실제로 들어 있어야 해요
+        if (p.chk.t === 'claims' && /^−?\d+$/.test(p.ans)) assert.ok(p.chk.c.some((z) => z.join(' ').match(/\d+/g).includes(p.ans.replace('−', ''))), '답 ' + p.ans + ' / ' + JSON.stringify(p.chk.c));
+        if (p.chk.t === 'sys' && !p.svg && !p.chk.word && /^x = /.test(text(p.ans))) { const [x, y] = text(p.ans).split(', ').map((z) => val(z.slice(4))); assert.ok(req(x, ex(p.chk.x)) && req(y, ex(p.chk.y)), '답 ' + p.ans); }
+        if (p.chk.t === 'ineq' && !p.chk.word && /^x /.test(text(p.ans))) assert.equal(text(p.ans).replace('≤', '<=').replace('≥', '>=').replace('−', '-'), 'x ' + p.chk.sop + ' ' + p.chk.k.replace(/[()]/g, ''));
+        cnt++;
+      }
+    }
+  }
+  console.log('중2-1 유형 ' + kinds + '가지, 유형별로 검산한 문제 ' + cnt);
+});
+
+test('중2-1: 문장제가 네 문제마다 나오고, 상황이 여러 가지예요', () => {
+  for (const id of Object.keys(M21.TYPES).filter((k) => M21.TYPES[k].some((t) => t.word))) for (const lv of [1, 2, 3]) {
+    makeProblems(id, lv, 20, '31').forEach((p, i) => assert.equal(!!p.chk.word, i % 4 === 3, id + ' ' + (i + 1) + '번'));
+    const tpl = new Set(); for (const s of ['1', '2', '3', '4', '5']) makeProblems(id, lv, 20, s).filter((p) => p.chk.word).forEach((p) => tpl.add(skeleton(p)));
+    assert.ok(tpl.size >= 2, id + ' 난이도' + lv);
+  }
+});
+
+test('수·식 뒤 조사(을/를, 이/가)가 읽는 소리에 맞아요', () => {
+  assert.equal(M21.J('6', '을', '를'), '6을'); assert.equal(M21.J('(3, 2)', '을', '를'), '(3, 2)를'); assert.equal(M21.J('x<sup>2</sup>', '을', '를'), 'x<sup>2</sup>을');
+  for (const id of Object.keys(M21.TYPES)) for (const lv of [1, 2, 3]) for (const p of makeProblems(id, lv, 30, '12')) {
+    const t = text(p.q); assert.ok(!t.includes('을(를)'), t);
+    if (!/class="fr"|<sup>/.test(p.q)) assert.ok(!/[2459]\)?(을|이|과) |[013678]\)?(를|가|와) /.test(t), t);
+  }
 });

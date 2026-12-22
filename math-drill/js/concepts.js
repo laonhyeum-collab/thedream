@@ -5,6 +5,7 @@
   'use strict';
   const GEN = (typeof module !== 'undefined' && module.exports) ? require('./generators.js') : root.MD_GEN;
   const clockSvg = GEN.HELP.clockSvg;
+  const plane = ((typeof module !== 'undefined' && module.exports) ? require('./m21.js') : root.MD_M21).plane;
   const svg = (w, h, body, label) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">' + body + '</svg>';
   const T = (x, y, s, size, fill) => '<text x="' + x + '" y="' + y + '" font-size="' + (size || 18) + '" text-anchor="middle" dominant-baseline="middle" fill="' + (fill || '#24345c') + '" font-weight="700">' + s + '</text>';
   const dot = (x, y, fill) => '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + fill + '" stroke="#24345c" stroke-width="1.5"/>';
@@ -740,6 +741,27 @@
       figs: [columns(['x + y = 7', 'x − y = 1', '2x    = 8'], '+', 1, [1], 'x 더하기 y는 7과 x 빼기 y는 1을 더하면 2x는 8')],
       ex: { q: '2x + y = 8, x − y = 1 을 푸세요.', steps: ['두 식을 더하면 y가 없어져요: 3x = 9 → x = 3', 'x − y = 1 에 x = 3 대입: 3 − y = 1 → y = 2', '확인: 2 × 3 + 2 = 8 ✔, 3 − 2 = 1 ✔'], ans: 'x = 3, y = 2' },
     },
+    m21_func: {
+      lines: [
+        'x의 값이 정해지면 y의 값이 하나로 정해질 때, y를 x의 함수라고 해요. f(4)는 x = 4일 때의 함숫값이에요. y = ax + b (a ≠ 0) 꼴이면 일차함수예요.',
+        'y = ax + b의 그래프는 y = ax의 그래프를 y축의 방향으로 b만큼 평행이동한 직선이에요. 기울기가 같으면 서로 평행하거나 일치해요.',
+        '기울기 a = (y의 값의 증가량) ÷ (x의 값의 증가량). a > 0이면 오른쪽 위로, a < 0이면 오른쪽 아래로 향해요.',
+        'x절편은 y = 0일 때의 x의 값, y절편은 x = 0일 때의 y의 값이에요. y = ax + b의 y절편은 b예요.',
+        '식 구하기: 두 점으로 기울기 a를 구하고, 한 점의 좌표를 y = ax + b에 넣어 b를 구해요.',
+      ],
+      figs: [plane({ ticks: true, lines: [{ a: 2, b: 0, dash: true, name: '㉠' }, { a: 2, b: 3, name: '㉡' }], pts: [{ x: 0, y: 3 }], label: '점선은 y = 2x, 실선은 y = 2x를 위로 3만큼 평행이동한 y = 2x + 3의 그래프' })],
+      ex: { q: '두 점 (1, 3), (3, 7)을 지나는 직선을 그래프로 하는 일차함수의 식을 구하세요.', steps: ['기울기 = (7 − 3) ÷ (3 − 1) = 2 → y = 2x + b', '(1, 3)을 넣으면 3 = 2 × 1 + b → b = 1', '확인: x = 3일 때 2 × 3 + 1 = 7 ✔'], ans: 'y = 2x + 1' },
+    },
+    m21_funceq: {
+      lines: [
+        '일차방정식 ax + by + c = 0 (a ≠ 0, b ≠ 0)의 해를 점으로 모두 나타내면 직선이 돼요. y에 대해 정리하면 일차함수와 같은 그래프예요.',
+        'x = p의 그래프는 y축에 평행한(세로) 직선, y = q의 그래프는 x축에 평행한(가로) 직선이에요.',
+        '두 직선의 교점의 좌표가 연립방정식의 해예요.',
+        '한 점에서 만나면 해가 1개, 평행하면 해가 없고, 일치하면 해가 무수히 많아요.',
+      ],
+      figs: [plane({ ticks: true, lines: [{ a: -1, b: 5 }, { a: 1, b: -1, dash: true }], pts: [{ x: 3, y: 2, lab: '(3, 2)', dx: 22, dy: 0 }], label: 'x + y = 5와 x − y = 1의 그래프가 점 (3, 2)에서 만나요' })],
+      ex: { q: '두 직선 x + y = 5, x − y = 1의 교점의 좌표를 구하세요.', steps: ['교점의 좌표는 연립방정식의 해와 같아요.', '두 식을 더하면 2x = 6 → x = 3', 'x + y = 5에 넣으면 y = 2 → 확인: 3 − 2 = 1 ✔'], ans: '(3, 2)' },
+    },
     m22_pyth: {
       lines: [
         '직각삼각형에서 직각을 낀 두 변의 길이를 a, b, 빗변(직각의 맞은편 변)의 길이를 c라고 하면 a² + b² = c² 이에요. (피타고라스 정리)',
@@ -803,6 +825,9 @@
       ex: { q: 'sin 30° × cos 60° + tan 45° 의 값을 구하세요.', steps: ['sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1', '1/2 × 1/2 + 1 = 1/4 + 1', '= 5/4'], ans: '5/4' },
     },
   });
+
+  // 우리가 만든 개념 영상 (math-drill/video/<단원 id>.mp4 · 표지 .jpg — 만드는 법: tools/video/README.md)
+  ['m21_repeating', 'm21_exp', 'm21_poly', 'm21_ineq', 'm21_system', 'm21_func', 'm21_funceq'].forEach((id) => { C[id].video = './video/' + id + '.mp4'; });
 
   const API = { CONCEPTS: C };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
