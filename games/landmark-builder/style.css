@@ -31,8 +31,10 @@ h1,h2 { font-weight:400; line-height:1.15; text-wrap:balance; }
 @keyframes bump { 40% { transform:scale(1.35); } }
 
 #desk { position:fixed; left:16px; top:14px; bottom:16px; width:var(--desk); background:var(--paper); border:3px solid var(--ink); border-radius:26px; box-shadow:0 6px 0 var(--ink); padding:16px; display:flex; flex-direction:column; gap:12px; }
-.letter { display:flex; gap:12px; align-items:flex-start; } #chief { flex:0 0 74px; } #chief svg { display:block; width:74px; }
+.letter { display:flex; gap:12px; align-items:flex-start; } #chief { flex:0 0 60px; } #chief svg { display:block; width:60px; }
 .letter h2 { font-size:25px; margin-bottom:4px; } .letter p { color:var(--soft); font-size:17px; }
+.letter > div { flex:1; min-width:0; } #hintBtn { flex:none; padding:4px 10px; line-height:1.15; background:#FFE9A8; font-size:17px; }
+.glow { animation:glow 1s 6; outline:5px solid #FF9F1C!important; outline-offset:2px; } @keyframes glow { 50% { outline-color:#FFE08A; } }
 #palette { display:flex; flex-wrap:wrap; gap:10px 8px; padding:12px; background:#F3E4C9; border-radius:18px; }
 #code { flex:1; min-height:120px; overflow:auto; padding:12px 12px 20px; border-radius:18px; background:#fff radial-gradient(#EADBC2 1.6px,transparent 1.7px) 0 0/20px 20px; border:2px solid var(--line); }
 .bar { display:flex; gap:8px; } .bar .btn { padding:8px 12px; } .bar .go { flex:1; font-size:22px; }

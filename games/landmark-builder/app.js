@@ -1,4 +1,4 @@
-import { MISSIONS, TYPES, PAINT, flatten, count, layers, judge } from './missions.js';
+import { MISSIONS, TYPES, PAINT, flatten, count, layers, judge, nextStep } from './missions.js';
 import { createParis } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,7 @@ const P = {
   floor: '<path d="M4 25L8 7H22L26 25ZM4 25L22 7M26 25L8 7"/>', var: '<path d="M4 15H26M9 10L4 15L9 20M21 10L26 15L21 20"/>',
   loop: '<path d="M6 13Q7 6 15 6H24M20 2L24 6L20 10M24 17Q23 24 15 24H6M10 20L6 24L10 28"/>', top: '<path d="M15 2V10M10 18Q10 10 15 10Q20 10 20 18ZM6 18H24V26H6Z"/>',
   paint: '<path d="M5 5H22V12H5ZM22 8H26V16H15V20M13 20H17V28H13Z"/>', on: '<path d="M15 5A7 7 0 0 1 19 18V21H11V18A7 7 0 0 1 15 5ZM12 25H18M3 11H5M25 11H27M6 3L8 5M24 3L22 5"/>',
-  off: '<path d="M15 5A7 7 0 0 1 19 18V21H11V18A7 7 0 0 1 15 5ZM12 25H18M4 26L26 3"/>', wait: '<circle cx="15" cy="16" r="10"/><path d="M15 10V16L19 19M12 3H18"/>',
+  off: '<path d="M15 5A7 7 0 0 1 19 18V21H11V18A7 7 0 0 1 15 5ZM12 25H18M4 26L26 3"/>',
 };
 const icon = (k) => `<svg class="ic" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
 $('chief').innerHTML = `<svg viewBox="0 0 100 108" role="img" aria-label="공사 소장님"><path d="M18 108Q18 80 50 77Q82 80 82 108Z" fill="#C8442F"/><path d="M37 79L50 92L63 79L57 75H43Z" fill="#FFF8EC"/><path d="M47 87L50 84L53 87L55 105H45Z" fill="#4A3426"/><circle cx="24" cy="51" r="6" fill="#E9B48C"/><circle cx="76" cy="51" r="6" fill="#E9B48C"/><circle cx="50" cy="50" r="28" fill="#F3C7A5"/><path d="M19 38Q20 8 50 8Q80 8 81 38Z" fill="#F2C14E"/><path d="M44 8H56V30H44Z" fill="#FFDD80"/><rect x="13" y="34" width="74" height="8" rx="4" fill="#DDA42B"/><circle cx="40" cy="51" r="3.4" fill="#4A3426"/><circle cx="60" cy="51" r="3.4" fill="#4A3426"/><path d="M50 60Q41 55 33 63Q42 68 50 63Q58 68 67 63Q59 55 50 60Z" fill="#6B4430"/><path d="M45 69Q50 73 55 69" fill="none" stroke="#4A3426" stroke-width="2.4" stroke-linecap="round"/></svg>`;
@@ -34,7 +34,7 @@ const goals = MISSIONS.map((m) => m.goal);
 city.prepare(4, goals); city.crane(false); city.focus('show', true);
 
 // ───── 상태 ─────
-let step = 0, prog = [], uid = 1, cur = null, sel = null, busy = false, hist = [], runNo = 0;
+let miss = 0, hinted = false, step = 0, prog = [], uid = 1, cur = null, sel = null, busy = false, hist = [], runNo = 0;
 const got = [0, 0, 0, 0], saved = {};
 const make = (x) => ({ id: uid++, type: x.type, v: x.v ?? TYPES[x.type].def, ...(x.type === 'repeat' ? { body: (x.body || []).map(make) } : {}) });
 const find = (id, list = prog) => { for (let i = 0; i < list.length; i++) { if (list[i].id === id) return { list, i, x: list[i] }; if (list[i].body) { const r = find(id, list[i].body); if (r) return r; } } return null; };
@@ -77,7 +77,7 @@ function draw() {
     });
     if (cur && cur.list === list && cur.i === list.length) into.append(mark());
   })(prog, box);
-  $('delBtn').disabled = busy || !sel; $('undoBtn').disabled = busy || !hist.length;
+  $('delBtn').disabled = busy || !sel; $('undoBtn').disabled = busy || !hist.length; $('hintBtn').disabled = busy; dim();
 }
 function pick(id) {
   if (busy) return; const f = find(id); if (!f) return;
@@ -158,16 +158,30 @@ function route() {
   const r = $('route'); r.innerHTML = '';
   MISSIONS.forEach((m, i) => { const b = el('button', (i === step ? 'now ' : '') + (got[i] ? 'ok' : ''), wide() || i === step ? `${i + 1} ${m.name}` : i + 1); b.setAttribute('aria-label', `${i + 1}번째 공사 ${m.name}${got[i] ? ', 별 ' + got[i] + '개' : ''}`); if (i === step) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (!busy) open(i); }; const li = el('li'); li.append(b); r.append(li); });
 }
-function gauge(m, w, d) { const g = $('gauge'), leg = m.id === 'legs'; g.classList.toggle('hide', m.id === 'light'); $('gName').textContent = leg ? '방향' : '너비'; $('gUnit').textContent = leg ? '도' : 'm'; const v = String(leg ? d : w); if ($('gVal').textContent !== v) { $('gVal').textContent = v; g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); } }
+function gauge(m, w, d) { const g = $('gauge'), leg = m.id === 'legs'; g.classList.toggle('hide', m.id === 'light'); $('gName').textContent = leg ? '다리' : '너비'; $('gUnit').textContent = leg ? '개' : 'm'; const v = String(leg ? d : w); if ($('gVal').textContent !== v) { $('gVal').textContent = v; g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); } }
 function open(i) {
   if (!document.body.matches('.intro,.end')) saved[step] = JSON.stringify(prog);
-  runNo++; step = i; const m = MISSIONS[i]; document.body.className = ''; $('done').classList.add('hide'); $('finale').classList.add('hide'); closePop();
+  runNo++; miss = 0; hinted = false; step = i; const m = MISSIONS[i]; document.body.className = ''; $('done').classList.add('hide'); $('finale').classList.add('hide'); closePop();
   prog = saved[i] ? JSON.parse(saved[i]) : m.start.map(make); hist = []; sel = null; cur = endCur();
   $('mTitle').textContent = m.title; $('mSay').textContent = m.say;
   const p = $('palette'); p.innerHTML = '';
-  m.palette.forEach((t) => { const x = { type: t, v: TYPES[t].def }, b = face(x, true); grab(b, x, true); b.addEventListener('click', () => add(t)); p.append(b); });
+  m.palette.forEach((t) => { const x = { type: t, v: TYPES[t].def }, b = face(x, true); b.dataset.type = t; grab(b, x, true); b.addEventListener('click', () => add(t)); p.append(b); });
   city.night(false); city.fireworks(false); city.clear(); city.crane(true); city.prepare(i, goals); city.focus(m.id); fit();
   gauge(m, m.width, 0); say(m.tip); route(); draw();
+}
+
+// ───── 힌트: 처음엔 생각할 거리, 그다음부터는 할 일 하나를 반짝여서 알려 줘요 ─────
+const dim = () => document.querySelectorAll('.glow').forEach((x) => x.classList.remove('glow'));
+function shine(node) { if (!node) return; node.classList.add('glow'); node.scrollIntoView({ block: 'nearest' }); }
+function hint() {
+  if (busy) return; const m = MISSIONS[step]; closePop();
+  if (!hinted) { hinted = true; dim(); return say(`${m.think} 더 알고 싶으면 힌트를 한 번 더 눌러요.`); }
+  const h = nextStep(m, prog); sel = h.do === 'del' ? h.id : null; cur = h.do === 'add' ? { list: h.list, i: h.i } : endCur(); draw();
+  const name = (t) => TYPES[t].label.replace('□', TYPES[t].def);
+  if (h.do === 'run') { shine($('runBtn')); say('코드가 다 됐어요. 「지어 보기」를 눌러요!'); }
+  if (h.do === 'add') { shine(document.querySelector(`.pal[data-type="${h.type}"]`)); document.querySelector('.cur')?.classList.add('glow'); say(`반짝이는 「${name(h.type)}」 블록을 눌러요. 노란 줄 자리에 들어가요.`); }
+  if (h.do === 'val') { shine(document.querySelector(`[data-id="${h.id}"] > .face .val`)); say(`반짝이는 숫자를 눌러서 ${h.v}로 바꿔요.`); }
+  if (h.do === 'del') { shine($('delBtn')); say('테두리가 생긴 블록은 없어도 돼요. 「지우기」를 눌러요.'); }
 }
 
 // ───── 지어 보기 ─────
@@ -175,24 +189,23 @@ async function run() {
   if (busy) return; const m = MISSIONS[step], ops = flatten(prog), L = m.width ? layers(ops, m.width) : [], res = judge(m, ops);
   busy = true; sel = null; cur = null; draw(); closePop(); $('runBtn').disabled = true; $('runBtn').textContent = '짓는 중…'; say(''); play('snap');
   city.clear(); if (m.id === 'light') city.night(true);
-  let w = m.width, d = 0, n = 0, lit = false; const used = new Set(); gauge(m, w, d);
+  let w = m.width, d = 0, n = 0; const used = new Set(); gauge(m, w, 0);
   for (const o of ops) {
     document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
     const node = document.querySelector(`[data-id="${o.id}"]`); node?.classList.add('run'); node?.scrollIntoView({ block: 'nearest' });
     if (o.type === 'loop') await wait(110);
-    if (o.type === 'leg') { await city.leg(d, d % 90 !== 0 || used.has(d)); used.add(d); }
-    if (o.type === 'turn') { d = (d + o.v) % 360; gauge(m, w, d); await wait(330); }
-    if (o.type === 'change') { w += o.v; gauge(m, w, d); await wait(330); }
+    if (o.type === 'leg') { await city.leg(d, d % 90 !== 0 || used.has(d)); used.add(d); gauge(m, w, used.size); }
+    if (o.type === 'turn') { d = (d + o.v) % 360; await wait(330); }
+    if (o.type === 'change') { w -= o.v; gauge(m, w, 0); await wait(330); }
     if (o.type === 'floor') { const l = L[n]; if (l.w0 <= 0 || n >= 13) break; await city.layer(m.id, n, l.w0, l.w1, l.w0 !== m.goal[n] || l.w1 !== m.goal[n + 1]); n++; }
     if (o.type === 'top') await city.top();
     if (o.type === 'paint') await city.paint(o.v);
-    if (o.type === 'on') lit = true; if (o.type === 'off') lit = false;
-    if (o.type === 'wait') { city.lights(lit); if (lit) play('light'); await wait(1000); }   // 기다리는 동안에만 보여요 → 너무 빠른 깜빡임이 없어요
+    if (o.type === 'on' || o.type === 'off') { city.lights(o.type === 'on'); if (o.type === 'on') play('light'); await wait(1000); }
   }
   document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
   if (res.ok) { if (m.id !== 'light') await city.bonus(m.id); else { city.lights(true); await wait(500); } }
   busy = false; $('runBtn').disabled = false; $('runBtn').textContent = '지어 보기'; cur = endCur(); draw();
-  if (!res.ok) { play('no'); return say(res.why, true); }
+  if (!res.ok) { play('no'); if (++miss > 1) shine($('hintBtn')); return say(res.why + (miss > 1 ? ' 「힌트 보기」를 눌러 봐요.' : ''), true); }
   play('win'); const c = count(prog), st = c <= m.par ? 3 : 2; got[step] = Math.max(got[step], st); saved[step] = JSON.stringify(prog); route();
   if (step === MISSIONS.length - 1) return finale();
   $('stars').innerHTML = `<b>${'★'.repeat(st)}</b>${'★'.repeat(3 - st)}`; $('stars').setAttribute('aria-label', `별 ${st}개`);
@@ -203,7 +216,7 @@ function finale() {
   document.body.className = 'end'; $('finale').classList.remove('hide'); $('fFact').textContent = MISSIONS[3].fact;
   $('dayBtn').textContent = '낮으로 바꾸기'; city.crane(false); city.night(true); city.lights(true); city.focus('end', true); city.fireworks(true); fit();
 }
-$('runBtn').onclick = run;
+$('runBtn').onclick = run; $('hintBtn').onclick = hint;
 $('againBtn').onclick = () => { $('done').classList.add('hide'); city.clear(); };
 $('nextBtn').onclick = () => open(step + 1);
 $('startBtn').onclick = () => { play('snap'); open(0); };

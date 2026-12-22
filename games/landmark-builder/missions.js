@@ -1,56 +1,60 @@
 // 공사 순서 4개. 숫자는 진짜 에펠탑 크기(m)를 어림한 값이에요.
 export const TYPES = {
   leg:    { label: '다리 세우기', kind: 'build', icon: 'leg' },
-  turn:   { label: '오른쪽으로 □도 돌기', kind: 'move', icon: 'turn', opts: [45, 90, 180], def: 45 },
+  turn:   { label: '다음 자리로 가기', kind: 'move', icon: 'turn', def: 90 },
   floor:  { label: '철골 한 층 쌓기', kind: 'build', icon: 'floor' },
-  change: { label: '너비를 □만큼 바꾸기', kind: 'var', icon: 'var', opts: [-15, -10, -5, -2, 5, 10], def: -5 },
-  repeat: { label: '□번 반복하기', kind: 'loop', icon: 'loop', opts: [2, 3, 4, 5, 6, 7, 8, 9], def: 2 },
+  change: { label: '너비를 □ 줄이기', kind: 'var', icon: 'var', opts: [2, 5, 10], def: 10 },
+  repeat: { label: '□번 반복하기', kind: 'loop', icon: 'loop', opts: [1, 2, 3, 4, 5, 6, 7, 8], def: 2 },
   top:    { label: '꼭대기 올리기', kind: 'build', icon: 'top' },
   paint:  { label: '□으로 칠하기', kind: 'deco', icon: 'paint', def: '갈색', opts: ['갈색', '금색', '빨간색', '초록색', '분홍색'] },
-  on:     { label: '전구 켜기', kind: 'light', icon: 'on' },
-  off:    { label: '전구 끄기', kind: 'light', icon: 'off' },
-  wait:   { label: '1초 기다리기', kind: 'move', icon: 'wait' },
+  on:     { label: '전구 1초 켜기', kind: 'light', icon: 'on' },
+  off:    { label: '전구 1초 끄기', kind: 'light', icon: 'off' },
 };
 export const PAINT = { 갈색: '#8A5A3C', 금색: '#D9A02E', 빨간색: '#C8442F', 초록색: '#4E8B5F', 분홍색: '#E07C95' };
 const b = (type, v, body) => ({ type, v, body });
 
+// 한 단계에 새로운 것 하나씩. 처음 코드는 거의 채워져 있고, 막히면 「힌트 보기」가 도와줘요.
 export const MISSIONS = [
   {
-    id: 'legs', name: '네 다리', learn: '반복',
+    id: 'legs', name: '네 다리', learn: '순서',
     title: '네 다리를 세워요',
-    say: '탑이 넘어지지 않게 다리 4개를 네 방향에 세워 주세요. 하나 세우고 돌고, 하나 세우고 돌고…',
-    tip: '금색 선이 설계도예요. 반복하기를 쓰면 블록 3개로 끝나요!',
-    palette: ['leg', 'turn', 'repeat'], start: [b('leg')], par: 3,
-    answer: [b('repeat', 4, [b('leg'), b('turn', 90)])],
+    say: '다리 하나를 세우고, 다음 자리로 가요. 다리 4개를 모두 세워 주세요.',
+    tip: '「지어 보기」를 먼저 눌러 봐요. 그다음 모자란 블록을 이어 붙여요.',
+    think: '다리를 하나 세웠으면 옆자리로 걸어가야 해요. 그다음엔 무엇을 할까요?',
+    palette: ['leg', 'turn'], start: [b('leg'), b('turn', 90), b('leg')], par: 8,
+    answer: [b('leg'), b('turn', 90), b('leg'), b('turn', 90), b('leg'), b('turn', 90), b('leg')],
     fact: '진짜 에펠탑은 1889년 파리 만국박람회에 맞춰 세웠어요. 네 다리는 동쪽, 서쪽, 남쪽, 북쪽을 하나씩 가리켜요.',
   },
   {
-    id: 'lower', name: '철골 쌓기', learn: '변수',
-    title: '위로 갈수록 좁게 쌓아요',
-    say: '철골을 3층 쌓아 주세요. 지금 너비는 70m예요. 한 층 쌓을 때마다 너비를 줄여서 꼭 40m로 끝나야 해요.',
-    tip: '왼쪽 위 「너비」 숫자가 어떻게 바뀌는지 잘 봐요. 70에서 40까지 세 번에 가려면?',
-    palette: ['floor', 'change', 'repeat'], start: [b('floor'), b('floor'), b('floor')], par: 3, width: 70,
+    id: 'lower', name: '철골 쌓기', learn: '반복',
+    title: '철골을 3층 쌓아요',
+    say: '지금 코드는 1층만 쌓아요. 똑같은 블록을 또 놓지 않고 3층을 쌓아 볼까요?',
+    tip: '「1번 반복하기」의 흰 숫자를 눌러서 바꿔 봐요.',
+    think: '1층 쌓는 일을 몇 번 하면 3층이 될까요?',
+    palette: ['floor', 'change', 'repeat'], start: [b('repeat', 1, [b('floor'), b('change', 10)])], par: 6, width: 70,
     goal: [70, 60, 50, 40],
-    answer: [b('repeat', 3, [b('floor'), b('change', -10)])],
+    answer: [b('repeat', 3, [b('floor'), b('change', 10)])],
     fact: '에펠탑은 철 조각 1만 8천 개쯤을 못(리벳) 250만 개로 이어 붙였어요.',
   },
   {
-    id: 'upper', name: '곡선 만들기', learn: '코드 고치기',
-    title: '실수를 찾아 고쳐요',
-    say: '큰일이에요! 앞사람이 남긴 코드대로 지으면 탑 끝이 사라져요. 처음 4층은 5씩, 다음 4층은 2씩 줄어들게 고쳐 주세요.',
-    tip: '먼저 그대로 지어 보고 어디서 달라지는지 찾아봐요. 반복하기를 두 개 쓰면 돼요.',
-    palette: ['floor', 'change', 'repeat'], start: [b('repeat', 8, [b('floor'), b('change', -5)])], par: 6, width: 40,
+    id: 'upper', name: '곡선 만들기', learn: '숫자 바꾸기',
+    title: '사라진 탑 끝을 찾아요',
+    say: '이대로 지으면 탑 끝이 사라져요! 위쪽 4층은 너비를 조금씩만 줄여 주세요.',
+    tip: '먼저 지어 보고, 어디서부터 빨갛게 되는지 봐요. 숫자 하나만 바꾸면 돼요.',
+    think: '너비가 어디서부터 너무 작아졌을까요? 아래쪽 반복 안을 살펴봐요.',
+    palette: ['floor', 'change', 'repeat'], start: [b('repeat', 4, [b('floor'), b('change', 5)]), b('repeat', 4, [b('floor'), b('change', 5)])], par: 6, width: 40,
     goal: [40, 35, 30, 25, 20, 18, 16, 14, 12],
-    answer: [b('repeat', 4, [b('floor'), b('change', -5)]), b('repeat', 4, [b('floor'), b('change', -2)])],
+    answer: [b('repeat', 4, [b('floor'), b('change', 5)]), b('repeat', 4, [b('floor'), b('change', 2)])],
     fact: '탑이 부드럽게 휘어진 건 멋 때문만이 아니에요. 아래가 넓으면 센 바람에도 잘 버텨요.',
   },
   {
-    id: 'light', name: '불 밝히기', learn: '순서와 반복',
+    id: 'light', name: '불 밝히기', learn: '스스로 만들기',
     title: '파리의 밤을 밝혀요',
-    say: '꼭대기를 올리고 마음에 드는 색으로 칠해요. 그리고 전구가 3번 반짝이게 해 주세요!',
-    tip: '켜고, 기다리고, 끄고, 또 기다려야 반짝여요. 기다리지 않으면 너무 빨라서 안 보여요.',
-    palette: ['top', 'paint', 'on', 'off', 'wait', 'repeat'], start: [b('top'), b('paint', '갈색'), b('on')], par: 7,
-    answer: [b('top'), b('paint', '금색'), b('repeat', 3, [b('on'), b('wait'), b('off'), b('wait')])],
+    say: '꼭대기를 올리고 마음에 드는 색으로 칠해요. 그리고 전구를 3번 반짝이게 해 주세요!',
+    tip: '켜지기만 하면 반짝이지 않아요. 반복 안에 어떤 블록을 더 넣을까요?',
+    think: '반짝이려면 켜진 다음에 무엇을 해야 할까요? 꼭대기도 잊지 마세요.',
+    palette: ['top', 'paint', 'on', 'off', 'repeat'], start: [b('paint', '갈색'), b('repeat', 3, [b('on')])], par: 8,
+    answer: [b('top'), b('paint', '금색'), b('repeat', 3, [b('on'), b('off')])],
     fact: '밤이 되면 에펠탑은 전구 2만 개로 반짝여요. 꼭대기까지 높이는 330m, 아파트 110층쯤이에요!',
   },
 ];
@@ -69,7 +73,7 @@ export const count = (list) => list.reduce((n, x) => n + 1 + (x.body ? count(x.b
 // 층마다 아래 너비·위 너비를 정해요: 위 너비 = 다음 층이 시작하는 너비
 export function layers(ops, width) {
   const L = []; let w = width;
-  for (const o of ops) { if (o.type === 'change') w += o.v; if (o.type === 'floor') L.push({ op: o, w0: w }); }
+  for (const o of ops) { if (o.type === 'change') w -= o.v; if (o.type === 'floor') L.push({ op: o, w0: w }); }
   L.forEach((l, i) => { l.w1 = i + 1 < L.length ? L[i + 1].w0 : w; });
   return L;
 }
@@ -81,8 +85,7 @@ export function judge(m, ops) {
     for (const o of ops) { if (o.type === 'turn') h = (h + o.v) % 360; if (o.type === 'leg') at.push(h); }
     const set = new Set(at);
     if (!at.length) return { why: '다리가 없어요. 「다리 세우기」를 넣어 봐요.' };
-    if (at.some((d) => d % 90)) return { why: '다리가 설계도에서 비켜났어요. 네 방향으로 똑같이 나누려면 몇 도씩 돌아야 할까요?' };
-    if (set.size < at.length) return { why: '같은 자리에 다리가 겹쳤어요. 다리를 세운 다음 돌아야 해요. 다리는 모두 4개예요.' };
+    if (set.size < at.length) return { why: '같은 자리에 다리가 겹쳤어요. 다리를 세운 다음에는 다음 자리로 가야 해요. 다리는 모두 4개예요.' };
     if (set.size < 4) return { why: `다리가 ${set.size}개예요. ${4 - set.size}개 더 필요해요.` };
     return { ok: true };
   }
@@ -98,10 +101,33 @@ export function judge(m, ops) {
   let tops = 0, blinks = 0, st = '';
   for (const o of ops) {
     if (o.type === 'top') tops++;
-    if (o.type === 'on') st = 'on'; if (o.type === 'off') st = st === 'on+' ? 'off' : '';
-    if (o.type === 'wait') { if (st === 'on') st = 'on+'; else if (st === 'off') { blinks++; st = ''; } }
+    if (o.type === 'on') st = 'on'; if (o.type === 'off') { if (st === 'on') blinks++; st = ''; }
   }
   if (tops !== 1) return { why: tops ? '꼭대기는 한 번만 올려요.' : '아직 꼭대기가 없어요. 「꼭대기 올리기」를 넣어 봐요.' };
-  if (blinks < 3) return { why: blinks ? `${blinks}번 반짝였어요. 3번 반짝이게 해 봐요.` : '전구가 반짝이지 않았어요. 켜기 → 기다리기 → 끄기 → 기다리기 순서로 놓아 봐요.' };
+  if (blinks < 3) return { why: blinks ? `${blinks}번 반짝였어요. 3번 반짝이게 해 봐요.` : '전구가 반짝이지 않았어요. 켠 다음에 꺼야 반짝여요.' };
   return { ok: true };
+}
+
+// 힌트: 지금 코드와 예시 답을 견줘서 다음에 할 일 하나를 골라요.
+//   { do: 'run' } | { do: 'add', type, list, i } | { do: 'val', id, v } | { do: 'del', id }
+export function nextStep(m, prog) {
+  if (judge(m, flatten(prog)).ok) return { do: 'run' };
+  let mine = prog, ans = m.answer;
+  if (m.id === 'light') {                       // 꼭대기·색은 어디에 놓아도 돼요
+    const tops = prog.filter((x) => x.type === 'top');
+    if (!tops.length) return { do: 'add', type: 'top', list: prog, i: 0 };
+    if (tops[1]) return { do: 'del', id: tops[1].id };
+    const main = (l) => l.filter((x) => x.type !== 'top' && x.type !== 'paint'); mine = main(prog); ans = main(ans);
+  }
+  return (function diff(list, want, real) {
+    for (let i = 0; i < Math.max(list.length, want.length); i++) {
+      const a = list[i], w = want[i], at = a ? real.indexOf(a) : real.length;
+      if (!w) return { do: 'del', id: a.id };
+      if (!a) return { do: 'add', type: w.type, list: real, i: at };
+      if (a.type !== w.type) return want.length > list.length ? { do: 'add', type: w.type, list: real, i: at } : { do: 'del', id: a.id };
+      if (w.body) { const d = diff(a.body, w.body, a.body); if (d) return d; }
+      if (TYPES[w.type].opts && a.v !== w.v) return { do: 'val', id: a.id, v: w.v };
+    }
+    return null;
+  })(mine, ans, prog) || { do: 'run' };
 }
