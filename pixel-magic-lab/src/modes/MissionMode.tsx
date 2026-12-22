@@ -57,6 +57,9 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
   const [showCoords, setShowCoords] = useState(true);
   const [ghost, setGhost] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
+  // 폰 화면: 설명·힌트는 아래에서 올라오는 창으로, 알림은 닫을 수 있게
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [bubbleOff, setBubbleOff] = useState(false);
   const [cheer, setCheer] = useState(CHEERS[0]);
 
   // 미션이 바뀌면 그 미션의 코드 불러오기
@@ -66,7 +69,9 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
     setHintLevel(0);
     setGhost(false);
     setSuccessOpen(false);
+    setInfoOpen(false);
   }, [mission]);
+  useEffect(() => setBubbleOff(false), [outcome]);
 
   const changeProgram = useCallback(
     (p: Block[]) => {
@@ -126,7 +131,20 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
   };
 
   return (
-    <div className="mode-grid" hidden={!active}>
+    <div className="mode-grid mission-grid" hidden={!active}>
+      <header className="phone-head">
+        <button type="button" className="mission-num" onClick={() => setShowList(true)} aria-label={`미션 ${mission.num} · 미션 지도 열기`}>
+          <small>미션</small>
+          {mission.num}
+        </button>
+        <div className="phone-goal">
+          <b>{mission.title}</b>
+          <p>{mission.goal}</p>
+        </div>
+        <button type="button" className="btn small butter" onClick={() => setInfoOpen(true)}>
+          <Icon name="bulb" size={16} /> 힌트
+        </button>
+      </header>
       <BlockEditor
         program={program}
         onChange={changeProgram}
@@ -152,7 +170,7 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
         }
       />
 
-      <section className="card stage-card" aria-label="픽셀 도화지">
+      <section className="card stage-card" aria-label="픽셀 도화지" style={{ ['--pic' as string]: (target.width + 1) / (target.height + 1) }}>
         <header className="card-head">
           <span className="head-chip mint">
             <Icon name="grid" size={18} />
@@ -170,7 +188,18 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
             </button>
           </div>
         </header>
-        <div className="canvas-wrap">
+        <div className="phone-target">
+          <span className="pic-name">
+            <Icon name="target" size={14} /> 목표 그림
+          </span>
+          <div className="phone-target-pic">
+            <PixelCanvas grid={target} showCoords={showCoords} label="목표 그림" />
+          </div>
+        </div>
+        <span className="pic-name mine">
+          <Icon name="grid" size={14} /> 내 그림
+        </span>
+        <div className={`canvas-wrap ${bubbleOff ? 'bubble-off' : ''}`}>
           <div className="canvas-frame">
             <PixelCanvas
               grid={runner.grid}
@@ -184,6 +213,9 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
           </div>
           {outcome?.type === 'mismatch' && (
             <div className="bubble warn" role="alert">
+              <button type="button" className="bubble-x" aria-label="알림 닫기" onClick={() => setBubbleOff(true)}>
+                <Icon name="close" size={18} />
+              </button>
               <Mascot mood="think" size={46} />
               <div>
                 <b>목표 그림과 다른 칸이 있어요. 다시 살펴볼까요?</b>
@@ -191,10 +223,10 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
                   <span className="x-mark">✕</span> 표시된 칸 {outcome.diff.length}개가 달라요.
                 </p>
                 <div className="bubble-actions">
-                  <button type="button" className="btn small plain" onClick={() => setHintLevel(Math.min(mission.hints.length, hintLevel + 1))}>
+                  <button type="button" className="btn small plain" onClick={() => { setHintLevel(Math.min(mission.hints.length, hintLevel + 1)); setInfoOpen(true); }}>
                     <Icon name="bulb" size={16} /> 힌트 보기
                   </button>
-                  <button type="button" className="btn small plain" onClick={() => setGhost(true)}>
+                  <button type="button" className="btn small plain wide-only" onClick={() => setGhost(true)}>
                     <Icon name="eye" size={16} /> 목표 겹쳐 보기
                   </button>
                   <button type="button" className="btn small mint" onClick={() => { setOutcome(null); runner.reset(); }}>
@@ -206,6 +238,9 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
           )}
           {outcome?.type === 'error' && (
             <div className="bubble error" role="alert">
+              <button type="button" className="bubble-x" aria-label="알림 닫기" onClick={() => setBubbleOff(true)}>
+                <Icon name="close" size={18} />
+              </button>
               <Mascot mood="wow" size={46} />
               <div>
                 <b>{outcome.error.message}</b>
@@ -220,6 +255,9 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
           )}
           {outcome?.type === 'success' && !successOpen && (
             <div className="bubble ok" role="status">
+              <button type="button" className="bubble-x" aria-label="알림 닫기" onClick={() => setBubbleOff(true)}>
+                <Icon name="close" size={18} />
+              </button>
               <Mascot mood="happy" size={46} />
               <div>
                 <b>미션 성공! 블록 {outcome.blocks}개를 사용했어요.</b>
@@ -238,7 +276,11 @@ export function MissionMode({ active, missionId, setMissionId, progress, onCompl
         <RunBar runner={runner} />
       </section>
 
-      <aside className="card info-card" aria-label="미션 안내">
+      {infoOpen && <div className="phone-back" onClick={() => setInfoOpen(false)} />}
+      <aside className={`card info-card ${infoOpen ? 'open' : ''}`} aria-label="미션 안내">
+        <button type="button" className="phone-close" onClick={() => setInfoOpen(false)}>
+          <Icon name="close" size={18} /> 닫기
+        </button>
         <header className="mission-head">
           <button type="button" className="mission-num" onClick={() => setShowList(true)} title="미션 고르기">
             <small>미션</small>

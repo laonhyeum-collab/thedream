@@ -117,6 +117,17 @@ export function BlockEditor({
     if (selected && !findBlock(program, selected)) setSelected(null);
   }, [program, selected]);
 
+  // 새로 넣거나 고른 블록이 주문 칸 안에 보이도록(주문 칸만 움직여요)
+  useEffect(() => {
+    const box = scriptRef.current;
+    const el = selected && box?.querySelector(`[data-block-id="${selected}"]`);
+    if (!box || !el) return;
+    const a = box.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.bottom > a.bottom - 8) box.scrollTop += r.bottom - a.bottom + 34;
+    else if (r.top < a.top) box.scrollTop -= a.top - r.top + 8;
+  }, [selected]);
+
   // 실행 중인 블록이 보이도록 스크롤
   useEffect(() => {
     const id = errorId ?? activeId;
@@ -505,7 +516,7 @@ export function BlockEditor({
             <div className="script-empty" data-script>
               <Icon name="wand" size={30} />
               <p>
-                위의 <b>블록 상자</b>에서 블록을 누르면
+                <b>블록 상자</b>에서 블록을 누르면
                 <br />
                 여기에 차례대로 쌓여요!
               </p>
