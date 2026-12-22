@@ -228,7 +228,7 @@ function accounts_() { return { accounts: accList_().map(function (a) { return {
 function createAccounts_(p) {
   var prefix = normId_(p.prefix), count = Math.floor(Number(p.count)) || 0;
   if (count < 1 || count > MAX_ACCOUNTS) throw new Error('한 번에 1~' + MAX_ACCOUNTS + '개까지 만들 수 있어요');
-  if (prefix && !/^[a-z0-9-]{1,8}$/.test(prefix)) throw new Error('앞글자는 영문·숫자·- 로 8자까지 써 주세요');
+  if (prefix && !/^[a-z0-9가-힣-]{1,8}$/.test(prefix)) throw new Error('앞글자는 한글·영어·숫자로 8자까지 써 주세요(띄어쓰기·기호 없이)');
   var pin = cleanPin_(p.pin);   // 비우면 계정마다 자동
   return withLock_(function () {
     var list = accList_(), have = allIds_(), made = [], skipped = [];   // 아이디는 모든 반을 통틀어 하나뿐
