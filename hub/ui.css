@@ -1,0 +1,31 @@
+/* 🎨 배움섬 공통 디자인 — 아이 화면 · 마이페이지 · 선생님 앱 · 교안이 모두 이 규칙을 같이 써요.
+   색: 크림 종이 + 진한 밤색 선 + 겨자 버튼(파랑·보라 없이). 글꼴: Jua.
+   모양: 둥근 패널(두꺼운 선 + 아래 그림자), 눌리는 버튼, 진한 밤색 알약 이름표. */
+:root{
+  --ink:#4A3426;      /* 글자·선 */
+  --paper:#FFF8EC;    /* 패널 바탕 */
+  --soft:#7A5C46;     /* 흐린 글자 */
+  --line:#E5D2B4;     /* 연한 선 */
+  --gold:#F2C14E;     /* 주 버튼 */
+  --warm:#F7D9A8;     /* 화면 바탕 */
+  --sand:#F3E4C9;     /* 패널 안 칸 */
+  --coral:#D9604C;    /* 알림·새 글 */
+  --leaf:#2F7F56;     /* 잘했어요 */
+  --r:26px;           /* 패널 모서리 */
+}
+[hidden]{display:none!important}
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 18px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);font:inherit;font-size:19px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.ui-btn:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.ui-btn.go{background:var(--gold)}
+.ui-btn.big{font-size:26px;padding:14px 34px}
+.ui-btn:disabled{opacity:.5;cursor:default}
+.ui-btn:focus-visible{outline:4px solid #fff;outline-offset:0;box-shadow:0 0 0 7px var(--ink)}
+.ui-panel{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink)}
+.ui-tag{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-radius:99px;padding:6px 16px;white-space:nowrap}
+.ui-tag .flag svg{width:30px;height:20px;display:block;border-radius:3px;border:1.5px solid var(--paper)}
+/* 탭: 진한 칸이 지금 고른 것 */
+.ui-tabs{display:flex;gap:2px;padding:5px;background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow-x:auto;scrollbar-width:none}
+.ui-tabs::-webkit-scrollbar{display:none}
+.ui-tabs button{min-height:44px;border:0;background:none;border-radius:13px;padding:4px 14px;color:var(--soft);font:inherit;white-space:nowrap;cursor:pointer;position:relative}
+.ui-tabs button.on{background:var(--ink);color:var(--paper)}
+@keyframes ui-up{from{transform:translateY(40px);opacity:0}}

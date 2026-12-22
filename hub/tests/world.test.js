@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 
-const BUILD = ['hanok', 'gate', 'tower', 'wall', 'pine', 'mountain', 'cabin', 'tree', 'snowpine', 'snowman'];
+const BUILD = ['hanok', 'gate', 'tower', 'wall', 'pine', 'mountain', 'cabin', 'tree', 'snowpine', 'snowman', 'blossom', 'flowerbed', 'palm', 'parasol', 'beachball', 'scarecrow', 'haystack', 'pumpkin'];
 test('테마 파일: 이름·색·그릴 것', async () => {
   for (const f of readdirSync(new URL('../world/themes/', import.meta.url))) {
     const t = (await import(new URL('../world/themes/' + f, import.meta.url))).default;
@@ -33,4 +33,7 @@ test('30주 뱃길: 한국에서 출발해 한국으로, 주차 번호가 차례
   assert.equal(nextStop(30), null);
   const { WEEKS } = await import('../course/world/index.js');
   for (const [w, load] of Object.entries(WEEKS)) assert.equal((await load()).default.country, ROUTE[w - 1].id, w + '주차 나라가 뱃길 순서와 달라요');
+});
+test('계절 테마 4개가 모두 있어요(고른 계절과 다른 배경이 나오지 않게)', async () => {
+  for (const id of ['spring', 'summer', 'autumn', 'winter']) assert.equal((await import(new URL('../world/themes/' + id + '.js', import.meta.url))).default.id, id);
 });
