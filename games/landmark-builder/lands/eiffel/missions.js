@@ -65,7 +65,7 @@ export const MISSIONS = [
   {
     id: 'mine', name: '나만의 탑', learn: '누르면 움직이기',
     title: '나만의 에펠탑으로 바꿔요',
-    say: '탑을 어디에 세울까요? 장소와 색을 고르고, 탑을 누르면 깜짝 놀랄 일이 생기게 해요. 안에 블록을 2개 넘게 넣어 주세요.',
+    say: '탑을 어디에 세울까요? 장소와 색을 고르고, 탑을 누르면 깜짝 놀랄 일이 생기게 해요. 안에 블록을 2개 이상 넣어 주세요.',
     tip: '「장소는 노을」의 흰 칸을 누르면 바닷속이나 달나라로 갈 수 있어요.',
     think: '「작품을 누르면」 안에 무엇을 넣을까요? 손님도 부르고 폭죽도 터뜨려 봐요.',
     palette: ['place', 'paint', 'secret', 'guest', 'boom', 'glow'], start: [b('place', '노을'), b('secret', undefined, [])], par: 24, free: ['place', 'paint'], need: [],

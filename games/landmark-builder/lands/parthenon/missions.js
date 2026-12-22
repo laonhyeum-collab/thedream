@@ -84,7 +84,7 @@ export const MISSIONS = [
   {
     id: 'secret', name: '비밀 장치', learn: '누르면 움직이기',
     title: '비밀 장치를 숨겨요',
-    say: '신전을 누르면 깜짝 놀랄 일이 생기게 해요. 「작품을 누르면」 안에 블록을 2개 넘게 넣어 주세요.',
+    say: '신전을 누르면 깜짝 놀랄 일이 생기게 해요. 「작품을 누르면」 안에 블록을 2개 이상 넣어 주세요.',
     tip: '다 지은 다음 신전을 눌러 봐요!',
     think: '누가 찾아오면 좋을까요? 손님도 부르고 폭죽도 터뜨려 봐요.',
     palette: ['secret', 'guest', 'boom', 'glow'], start: [b('secret', undefined, [])], par: 24, judge: secretJudge,
