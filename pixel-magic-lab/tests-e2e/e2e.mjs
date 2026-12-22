@@ -393,6 +393,34 @@ async function closeGuide(page) {
   await ctx.close();
 }
 
+console.log('\n[폰] 문제와 내 그림이 한 화면에');
+for (const vp of [{ width: 390, height: 760 }, { width: 360, height: 660 }, { width: 844, height: 390 }]) {
+  const { ctx, page, errors } = await fresh(vp, { seenGuide: true, unlockAll: true });
+  await check(`${vp.width}×${vp.height}: 스크롤 없이 목표·내 그림·실행·블록이 다 보여요`, async () => {
+    const bad = await page.evaluate(() => {
+      const d = document.documentElement;
+      const out = [...document.querySelectorAll('.phone-target-pic svg, .mission-grid .canvas-frame svg, .mission-grid .btn.run, .mission-grid .shelf-blk')].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return !r.width || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+      }).length;
+      return out + (d.scrollHeight > innerHeight ? 1 : 0) + (d.scrollWidth > innerWidth ? 1 : 0);
+    });
+    assert(bad === 0, `화면 밖 ${bad}개`);
+  });
+  await check('틀리면 알림이 나오고, 힌트 창을 열고 닫아요', async () => {
+    await shelf(page, '칠하기').click();
+    await page.locator(`${V} [data-testid=run]`).click();
+    await page.waitForSelector(`${V} .bubble.warn`, { timeout: 10000 });
+    await page.locator(`${V} .bubble`).getByText('힌트 보기').click();
+    await page.waitForSelector(`${V} .info-card.open .hint`);
+    await page.locator('.phone-close').click();
+    await page.locator('.bubble-x').click();
+    assert(!(await page.locator(`${V} .bubble`).isVisible()), '알림이 닫히지 않아요');
+    assert(errors.length === 0, errors.join());
+  });
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n결과: ${pass}개 통과, ${fail}개 실패`);
 process.exit(fail ? 1 : 0);

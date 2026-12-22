@@ -126,7 +126,7 @@ export default function App({ onChangePlayer }: { onChangePlayer?: () => void })
   }, []);
 
   return (
-    <div className="app">
+    <div className={`app mode-${mode}`}>
       <header className="topbar">
         <div className="brand">
           <Logo size={46} />
