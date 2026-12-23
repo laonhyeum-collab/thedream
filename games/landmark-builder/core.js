@@ -19,10 +19,12 @@ export function flatten(list) {
       else if (x.type === 'secret') out.push({ type: 'secret', id: x.id, todo: flatten(x.body || []).filter((o) => o.type !== 'secret' && o.type !== 'loop') });
       else if (T.ask) out.push({ type: x.type, v: x.v, id: x.id, todo: flatten(x.body || []) });   // 날씨처럼 그때 가서 물어보는 블록
       else if (T.when) continue;
+      else if (T.test || T.orelse || T.until || T.times || T.forever) go(x.body || [], k, deep);
       else if (T.cond) { if (COND[x.v](k)) go(x.body, k, deep); }
       else { out.push({ type: x.type, v: x.v, id: x.id }); if (T.send && deep < 4) for (const w of wait) if (TYPES[w.type].when === T.send && w.v === x.v) go(w.body, k, deep + 1); }
     }
   })(list, 0, 0);
+  Object.defineProperty(out, 'prog', { value: list });   // vm.js 는 코드를 그대로 받아서 한 줄씩 돌려요
   return out;
 }
 export const count = (list) => list.reduce((n, x) => n + 1 + (x.body ? count(x.body) : 0), 0);

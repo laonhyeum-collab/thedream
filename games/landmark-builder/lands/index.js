@@ -2,11 +2,11 @@
 //   lessons 가 있으면 차시마다 시작 단추가 따로 나와요(steps 안의 'warm' 은 연습 마당 자리).
 //   create(box) → 입체 무대,  exec(o, c) → 블록 하나 실행,  gauge(m, c) → 왼쪽 위 숫자판
 import { eiffel } from './eiffel/land.js';
-import { MISSIONS as M2 } from './parthenon/missions.js';
-import { createAthens } from './parthenon/scene.js';
+import parthenon from './parthenon/missions.js'; import * as parthenonS from './parthenon/scene.js';
 import { land } from '../kit.js';
 import wall from './wall/missions.js'; import * as wallS from './wall/scene.js';
 import { stones } from '../warm/stones.js'; import { warmStones } from '../warm/stones-scene.js';
+import { warmPond } from '../warm/pond.js';
 import canyon from './canyon/missions.js'; import * as canyonS from './canyon/scene.js';
 import pyramid from './pyramid/missions.js'; import * as pyramidS from './pyramid/scene.js';
 import star from './star/missions.js'; import * as starS from './star/scene.js';
@@ -21,27 +21,23 @@ import suwon from './suwon/missions.js'; import * as suwonS from './suwon/scene.
 import iguazu from './iguazu/missions.js'; import * as iguazuS from './iguazu/scene.js';
 import causeway from './causeway/missions.js'; import * as causewayS from './causeway/scene.js';
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// 연습 마당: 그날 배우는 것(kind)을 징검다리 놀이로 먼저 익혀요
+const yard = (kind, go, item, to) => warmStones(stones({ kind, go, item, to }));
 export const LANDS = [
   eiffel,
-  {
-    id: 'parthenon', name: '파르테논 신전', where: '그리스 아테네', star: 1, learn: '반복, 이동 거리', lead: '기둥을 하나씩 세워 여신의 신전을 지어요.', finish: '파르테논 신전을 완성했어요!', tap: '신전', alt: '파르테논 신전을 짓는 입체 화면. 끌면 둘러볼 수 있어요.',
-    missions: M2, create: createAthens, prepare: (city, i) => city.prepare(i, M2),
-    art: '<path d="M32 7L57 21H7ZM10 25H54M8 56H56M14 28V52M23 28V52M32 28V52M41 28V52M50 28V52"/>',
-    gauge(m, c) { return m.goal ? ['이동', c.at, '걸음'] : null; },
-    begin(m) { return { at: 0, seen: new Set(m.first ? [0] : []) }; },
-    async exec(o, c, m, city) {
-      const side = m.id === 'side', end = side ? 70 : 34;
-      if (o.type === 'go') { const to = Math.min(end + 2, c.at + o.v); await city.walk(side, c.at, to); c.at += o.v; }
-      if (o.type === 'col') { if (c.at > end) return false; await city.col(side, c.at, !m.goal.includes(c.at) || c.seen.has(c.at)); c.seen.add(c.at); }
-      if (o.type === 'roof') await city.roof();
-      if (o.type === 'cols') await city.cols(o.v);
-      if (o.type === 'pcol') await city.pcol(o.v);
-      if (o.type === 'proof') await city.proof(o.v);
-    },
-    after: (m, city) => city.bonus(m.id),
-    story: (d) => [(d.pcol || d.cols) && `${d.pcol ? d.pcol + ' ' : ''}기둥${d.cols ? ` ${d.cols}개` : ''}`, d.proof && `${d.proof} 지붕`],
-  },
-  { ...land(wall, wallS.conf, wallS.scene), warm: warmStones(stones({ to: '성벽', go: '성벽 쌓으러 가기' })) },
-  land(canyon, canyonS.conf, canyonS.scene), land(pyramid, pyramidS.conf, pyramidS.scene), land(star, starS.conf, starS.scene), land(taj, tajS.conf, tajS.scene), land(mill, millS.conf, millS.scene), land(jeju, jejuS.conf, jejuS.scene), land(geyser, geyserS.conf, geyserS.scene), land(savanna, savannaS.conf, savannaS.scene), land(reef, reefS.conf, reefS.scene), land(henge, hengeS.conf, hengeS.scene), land(suwon, suwonS.conf, suwonS.scene), land(iguazu, iguazuS.conf, iguazuS.scene), land(causeway, causewayS.conf, causewayS.scene),
+  land(parthenon, parthenonS.conf, parthenonS.scene, yard('order', '기둥 세우러 가기', '대리석', '신전')),
+  land(wall, wallS.conf, wallS.scene, yard(null, '성벽 이으러 가기', '벽돌', '성벽')),
+  land(canyon, canyonS.conf, canyonS.scene, yard('until', '다리 놓으러 가기', '널빤지', '협곡')),
+  land(pyramid, pyramidS.conf, pyramidS.scene, yard('variable', '겉돌 쌓으러 가기', '겉돌', '피라미드')),
+  land(star, starS.conf, starS.scene, yard('chain', '첨성대로 가기', '화강암', '첨성대')),
+  land(taj, tajS.conf, tajS.scene, yard('coord', '궁전으로 가기', '진흙', '타지마할')),
+  land(mill, millS.conf, millS.scene, warmPond({ go: '풍차로 가기' })),
+  land(jeju, jejuS.conf, jejuS.scene, yard('signal', '바닷가로 가기', '현무암', '제주')),
+  land(geyser, geyserS.conf, geyserS.scene, yard('wait', '온천으로 가기', '조약돌', '온천')),
+  land(savanna, savannaS.conf, savannaS.scene, yard('clone', '초원으로 가기', '풀씨', '초원')),
+  land(reef, reefS.conf, reefS.scene, yard('nest', '바다로 가기', '아기 산호', '산호초')),
+  land(henge, hengeS.conf, hengeS.scene, warmPond({ go: '돌 세우러 가기' })),
+  land(suwon, suwonS.conf, suwonS.scene, yard('func', '화성으로 가기', '벽돌', '화성')),
+  land(iguazu, iguazuS.conf, iguazuS.scene, yard('clone', '폭포로 가기', '물방울', '폭포')),
+  land(causeway, causewayS.conf, causewayS.scene, yard('param', '돌기둥으로 가기', '육각돌', '돌기둥 길')),
 ];

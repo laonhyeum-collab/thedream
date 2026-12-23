@@ -1,5 +1,5 @@
 // 옐로스톤: 무지개 온천과 간헐천
-export const conf = { sky: ['#E3C698', '#FFF2DA'], paint: ['#F2A23C', '#E8FFF6'], mat2: { transparent: true, opacity: 0.78, emissive: '#BFEEDD', emissiveIntensity: 0.25 }, count: 3, spot: [11, 14, 1.4, 0, 18], show: { az: 0.45, el: 0.27, d: 64, y: 6, wide: 17 }, focus: [{ az: 0.15, el: 0.18, d: 56, y: 6 }, { az: 0.15, el: 0.18, d: 56, y: 6 }, { az: 0.15, el: 0.18, d: 62, y: 7 }], fires: [[0, 3, 7], [-9, 3, 6], [9, 3, 6]] };
+export const conf = { sky: ['#E3C698', '#FFF2DA'], paint: ['#F2A23C', '#E8FFF6'], mat2: { transparent: true, opacity: 0.78, emissive: '#BFEEDD', emissiveIntensity: 0.25 }, count: 3, spot: [11, 14, 1.4, 0, 18], show: { az: 0.45, el: 0.27, d: 64, y: 6, wide: 17 }, focus: [0, 1, 2].map(() => ({ az: 0.15, el: 0.18, d: 58, y: 6 })), fall: { az: 0.3, el: 0.42, d: 36, x: -7, y: 1, z: 3 }, guard: { az: 0.2, el: 0.2, d: 54, y: 5.5 }, fires: [[0, 3, 7], [-9, 3, 6], [9, 3, 6]] };
 export function scene(K) {
   const { add, many, dm, group, c1, c2, B, Cy, THREE, E } = K, crust = K.m('#EADFC8', { flatShading: true }), crust2 = K.m('#D8C6A6', { flatShading: true });
   const cone = (g, x, z, s = 1) => { add(g, Cy(1.2 * s, 3.6 * s, 1.5 * s, 13), crust, x, 0.75 * s, z); add(g, Cy(0.95 * s, 1.35 * s, 0.7 * s, 11), crust2, x, 1.7 * s, z); add(g, new THREE.CircleGeometry(0.8 * s, 16), K.m('#7CC4AC'), x, 2.07 * s, z, { r: [-Math.PI / 2, 0, 0], cast: false }); };
@@ -7,13 +7,29 @@ export function scene(K) {
   // 물기둥: 굵기가 다른 줄기와 물방울
   const water = (h) => { const g = group(); add(g, Cy(0.32, 0.62, h, 14), c2, 0, h / 2, 0, { cast: false }); add(g, Cy(0.8, 0.35, h * 0.75, 14), c2, 0, h * 0.44, 0, { cast: false }); const L = [...Array(46)].map((_, i) => i); many(g, K.Ic(0.42, 1), c2, L, (i) => { const y = K.rnd(), a = K.rnd() * 6.28, r = y * (0.35 + K.rnd() * 1.5); dm.position.set(Math.cos(a) * r, h * (0.35 + y * 0.72), Math.sin(a) * r); dm.scale.setScalar(0.5 + y * 1.1); }); return g; };
   const TX = (t) => -11 + t * 1.8, H = (h) => 2 + h * 0.25; let live = [];
-  const mark = (it, s, m) => { const g = group(), h = s === 2 ? it.h * 0.075 : 0.6; add(g, B(1.05, h, 1.05), m || c2, TX(it.t), 0.45 + h / 2, 10.5); return g; };
+  const mark = (it, s, m) => { const g = group(), h = s === 'mine' ? it.h * 0.075 : 0.6; add(g, B(1.05, h, 1.05), m || c2, TX(it.t), 0.45 + h / 2, 10.5); return g; };
   cone(K.solid, 0, 0, 1.25); pond(K.solid, -10, 2, 4.4); pond(K.solid, 10.5, -3, 3.6); pond(K.solid, 7.5, 6, 2.2);
+  let jet = null, rope = null, folk = null, clock = null, board = null; const face = (n) => { if (clock) board.remove(clock); clock = K.label(board, `${n}초`, -8.5, 10, 2, 2.6); K.dirty(); };
   return {
     make: (it, s) => mark(it, s), ghost: (it, s) => { const g = mark(it, s, K.m('#F2B92E', { transparent: true, opacity: 0.35, depthWrite: false })); g.traverse((x) => { x.castShadow = false; }); return g; }, kid: (c) => [TX(Math.min(13, c.t)), 0, 13.2],
     base(g) { for (let i = 0; i < 14; i++) add(g, Cy(0.72, 0.8, 0.4, 8), i % 5 ? crust2 : K.m('#C98A4E', { flatShading: true }), TX(i), 0.2, 10.5); }, start() { live = []; },
     async move(t, c, v) { if (t !== 'wait') return K.wait(260); for (let i = 0; i < v; i++) { E.onHit?.(); await K.wait(230); } return undefined; },
     act(it, c, bad, s) { const h = H(it.h), w = water(h), m = mark(it, s, bad ? K.m('#E0432B') : null); w.position.y = 2.5; K.now.add(w, m); E.spark(0, 2.6 + h, 0, K.calm ? 10 : 50, 5, '#E9FFF4', 1.2, 6); return K.anim(1, (k) => { w.scale.y = Math.max(0.01, Math.sin(Math.min(1, k * 1.05) * Math.PI)); if (k >= 1) w.visible = false; K.dirty(); }); },
+    bonus(now, s, m) { if (!m.mine) return K.wait(500); [[0, 0, 13], [-10, 2, 6], [10.5, -3, 8], [7.5, 6, 4]].forEach(([x, z, h], i) => { const w = water(h); w.position.set(x, i ? 0.2 : 2.5, z); now.add(w); live.push([w, i]); }); return K.wait(900); },
+    ruin(g) { const sick = K.m('#D98A3C', { roughness: 0.5 }), old = K.m('#A9A046'); add(g, new THREE.CircleGeometry(3, 30), sick, -10, 0.2, 2, { r: [-Math.PI / 2, 0, 0], cast: false }); add(g, new THREE.CircleGeometry(1.7, 30), old, -10, 0.22, 2, { r: [-Math.PI / 2, 0, 0], cast: false }); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.4 + (i % 9) * 0.42; add(g, Cy(0.24, 0.24, 0.08, 14), i % 3 ? '#F2C14E' : '#C98A4E', -10 + Math.cos(a) * r, 0.3, 2 + Math.sin(a) * r, { r: [0.2 * (i % 3), 0, 0.2] }); } for (const [x, z, c, r] of [[-11.8, 3.6, '#E4523C', 0.4], [-8.4, 0.8, '#FFF6E6', 1.6], [-8.8, 4, '#5E7F52', 2.4]]) { add(g, new THREE.CapsuleGeometry(0.28, 0.7, 4, 10), c, x, 0.5, z, { r: [0.2, r, 1.4] }); } },
+    guard: {
+      kid: () => [-8.5, 0, 12.5, 0.6],
+      base(g) {
+        live = []; jet = water(11); jet.position.y = 2.5; jet.scale.y = 0.01; jet.visible = false; g.add(jet); rope = group(); g.add(rope); const n = 16, r = 7.4; for (let i = 0; i < n; i++) { const a = i / n * 6.283; add(rope, Cy(0.14, 0.18, 2, 7), '#6E4A32', Math.sin(a) * r, 1, Math.cos(a) * r); add(rope, B(r * 0.4, 0.3, 0.2), i % 2 ? '#D9503C' : '#FFF6E6', Math.sin(a + 0.196) * r, 1.7, Math.cos(a + 0.196) * r, { r: [0, a + 0.196, 0] }); } rope.scale.y = 0.01;
+        folk = group(); g.add(folk); ['#E98A6A', '#F2C14E', '#7FA05C', '#C98A4E', '#EE8F93'].forEach((c, i) => { const p = group(); p.position.set(-6 + i * 3, 0, 12 + (i % 2) * 1.2); add(p, new THREE.CapsuleGeometry(0.5, 0.8, 4, 12), c, 0, 0.95, 0); add(p, K.Sp(0.46, 14), '#F6D3AE', 0, 2.1, 0); add(p, K.Sp(0.5, 14), ['#4A3222', '#8A5A3C'][i % 2], 0, 2.26, -0.08, { s: [1, 0.8, 1] }); for (const s of [-1, 1]) add(p, K.Sp(0.06, 6), '#33211A', s * 0.17, 2.1, -0.43); p.rotation.y = 0; folk.add(p); }); clock = null; board = g;
+      },
+      day() { rope.scale.y = 0.01; jet.visible = false; if (clock) { board.remove(clock); clock = null; } return K.wait(400); },
+      async act(it) {
+        if (it.k === 'timer') { face(0); E.onHit?.(); return K.wait(300); }
+        if (it.k === 'rope') { const a = rope.scale.y, b = it.on ? 1 : 0.01; E.onHit?.(); return K.anim(0.35, (k) => { rope.scale.y = a + (b - a) * k; folk.position.z = it.on ? 0 : -k * 1.4; K.dirty(); }); }
+        jet.visible = true; for (let t = it.from; t < it.to; t++) { const on = t < it.up; face(t + 1); await K.anim(0.26, (k) => { jet.scale.y = Math.max(0.01, on ? 0.75 + 0.25 * Math.sin(t + k * 3) : jet.scale.y * 0.8); K.dirty(); }); } if (it.to <= it.up) jet.scale.y = 0.9; else jet.visible = false; return undefined;
+      },
+    },
     full(n) { const g = group(), P = [[0, 0, 13], [-6, -8, 9], [7, -9, 10], [-14, -5, 7], [14, -7, 7]].slice(0, n); live = P.map(([x, z, h], i) => { if (i) cone(g, x, z, 0.8); const w = water(h); w.position.set(x, i ? 1.6 : 2.5, z); g.add(w); return [w, i]; }); return g; },
     frame(T) { live.forEach(([w, i]) => { const k = (T * 0.16 + i * 0.37) % 1; w.scale.y = k < 0.72 ? 0.75 + Math.sin(k * 9 + T * 3) * 0.12 + Math.min(0.15, k) : 0.3; w.rotation.y = T; }); if (live.length) K.dirty(); },
     lights(v) { if (v && live.length) E.spark(0, 14, 0, 80, 6, '#FFE2A0', 1.4, 4); },

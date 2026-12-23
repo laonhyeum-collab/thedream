@@ -1,5 +1,5 @@
 // 하얀 대리석 타지마할과 물길
-export const conf = { sky: ['#F0BE92', '#FFF1DC'], paint: ['#F7EFE0', '#F3E7D2'], mat1: { roughness: 0.55 }, mat2: { roughness: 0.45 }, count: 5, spot: [13, 19, 1.35, 0, 18], show: { az: 0.32, el: 0.17, d: 66, y: 6.5, wide: 18 }, focus: [{ az: 0, el: 0.13, d: 56, y: 6 }, { az: 0, el: 0.13, d: 52, y: 7 }, { az: 0.35, el: 0.3, d: 56, y: 2, z: 10 }], fires: [[-7, 4, 12], [7, 4, 12], [0, 5, 10]] };
+export const conf = { sky: ['#F0BE92', '#FFF1DC'], paint: ['#F7EFE0', '#F3E7D2'], mat1: { roughness: 0.55 }, mat2: { roughness: 0.45 }, count: 5, spot: [13, 19, 1.35, 0, 18], show: { az: 0.32, el: 0.17, d: 66, y: 6.5, wide: 18 }, focus: [0, 1, 2].map(() => ({ az: 0, el: 0.1, d: 54, y: 8 })), fall: { az: 0, el: 0.1, d: 54, y: 8 }, guard: { az: 0.12, el: 0.18, d: 62, y: 6 }, fires: [[-7, 4, 12], [7, 4, 12], [0, 5, 10]] };
 export function scene(K) {
   const { add, many, dm, c1, c2, group, B, Cy, Lathe, THREE } = K, F = 1.3, gold = K.mat('#E3A72F', { metalness: 0.4, roughness: 0.4 }), dark = K.m('#B99873'), line = K.m('#D9B98C');
   const onion = (g, x, y, z, r) => { add(g, Cy(r * 0.92, r * 0.95, r * 0.7, 28), c1, x, y + r * 0.35, z); add(g, Lathe([[0.9, 0], [1.05, 0.2], [1.1, 0.5], [1, 0.85], [0.72, 1.2], [0.36, 1.5], [0.12, 1.72], [0, 1.85]].map(([a, b]) => [a * r, b * r]), 32), c2, x, y + r * 0.7, z); add(g, K.To(r * 0.95, r * 0.05), gold, x, y + r * 0.72, z, { r: [Math.PI / 2, 0, 0] }); add(g, Cy(0.05 * r, 0.07 * r, 0.6 * r, 8), gold, x, y + r * 2.75, z); add(g, K.Sp(0.11 * r, 10), gold, x, y + r * 2.85, z); };
@@ -11,11 +11,26 @@ export function scene(K) {
   const P0 = 14.4, tree = (x, z) => { const g = group(), zz = P0 + z * 1.05; add(g, Cy(0.14, 0.18, 0.7, 7), '#8A6A48', x * 0.62, 0.35, zz); add(g, new THREE.SphereGeometry(1, 10, 10), K.m('#5F8A52', { flatShading: true }), x * 0.62, 1.9, zz, { s: [0.55, 1.5, 0.55] }); return g; };
   add(K.solid, B(29, 0.7, 23), '#D8A272', 0, 0.15, 0); add(K.solid, B(27.5, 0.9, 21.5), '#F3E9D6', 0, 0.85, 0); many(K.solid, arch(1, 0.7, 0.06), '#CDB491', Array.from({ length: 20 }, (_, i) => i), (i) => dm.position.set(-12.6 + i * 1.326, 0.5, 10.76));
   const pool = K.mat('#7CC4AC', { roughness: 0.12, metalness: 0.15 }); add(K.solid, B(4, 0.24, 12.4), '#F0E3CB', 0, 0.06, 18.4); add(K.solid, B(3.1, 0.1, 11.6), pool, 0, 0.2, 18.4); for (let i = 0; i < 4; i++) add(K.solid, K.To(0.3, 0.05, 16), '#E9FFF4', 0, 0.27, 14.5 + i * 2.6, { r: [Math.PI / 2, 0, 0], cast: false });
-  const make = (it) => (it.k === 'tower' ? tower(it.x, 9) : it.k === 'big' ? big(it.x) : it.k === 'small' ? small(it.x) : tree(it.x, it.z));
   const towers = (g, back) => { for (const x of [-12, 12]) { g.add(tower(x, -9)); if (!back) g.add(tower(x, 9)); } };
+  // 좌표 (x, y) → 무대 자리. 벽·탑·지붕마다 겉면의 깊이가 달라요
+  const U = 1.2, pos = (it) => { const a = Math.abs(it.x); return [it.x * U, F + it.y, a === 10 ? 10.2 : a > 10 ? 11 : it.y > 9 ? (a ? 6 : 3.7) : a ? 7.9 : 8.4]; };
+  const blob = (it, c, r = 1.15) => { const g = group(), m = K.mat(c, { flatShading: true }), [x, y, z] = pos(it); [[0, 0, 1], [0.7, 0.35, 0.62], [-0.65, 0.4, 0.6], [0.3, -0.6, 0.66], [-0.45, -0.5, 0.55]].forEach(([a, b, s]) => add(g, K.Sp(r * s, 12), m, x + a * r, y + b * r, z, { s: [1, 1, 0.28] }).receiveShadow = false); return g; };
+  const sign = (it) => { const g = group(), [x, y, z] = pos(it); K.label(g, `${it.x}, ${it.y}`, x, y + 2.2, z + 0.7, 1.32); return g; };
+  const keepW = (g, x, h, big) => { const r = big ? 2.1 : 1.5; add(g, B(r * 2.3, h - 1, r * 2.3), c1, x, F + (h - 1) / 2, 0); add(g, B(r * 2.45, 0.3, r * 2.45), line, x, F + h - 1, 0); add(g, arch(r * 1.3, Math.min(h - 1.6, r * 2.3)), dark, x, F + 0.1, r * 1.15); add(g, arch(r * 0.7, Math.min(h - 2, r * 1.5)), '#7A5A40', x, F + 0.1, r * 1.15 + 0.06); onion(g, x, F + h - 0.9, 0, r); };
+  const tall = (g, x, h) => { add(g, Cy(0.85, 1.15, h, 18), c1, x, F + h / 2, 3); for (const y of [0.45, 0.98]) { add(g, Cy(1.3, 1, 0.4, 18), c1, x, F + h * y, 3); add(g, Cy(1.33, 1.33, 0.08, 18), line, x, F + h * y + 0.22, 3); } onion(g, x, F + h + 0.1, 3, 0.95); };
+  const hedge = (x) => { const g = group(); for (let i = 0; i < 5; i++) { const z = 9 - i * 4.2, k = x * U; add(g, Cy(0.2, 0.26, 1, 7), '#8A6A48', k, 0.5, z); add(g, new THREE.SphereGeometry(1, 10, 10), K.m('#5F8A52', { flatShading: true }), k, 4, z, { s: [1.3, 3.6, 1.5] }); } return g; };
+  const make = (it) => { const g = group(); if (it.k === 'mud') return blob(it, '#9C7A54', 1.3); if (it.k === 'wall') return hedge(it.x); if (it.k === 'dome') keepW(g, it.x * U, it.y, !it.x); else tall(g, it.x * U, it.y); return g; };
   return {
-    make, high: 8, dust: (it) => (it.k === 'tree' ? 0.2 : it.k === 'tower' ? F : F + 7), at: (it) => [it.x, it.k === 'tree' ? P0 + it.z : it.k === 'tower' ? 9 : 0], kid: (c, s) => (s < 2 ? [c.x, 0, 13.2] : [c.x * 0.62 + (c.x > 0 ? 1.8 : -1.8), 0, P0 + c.z * 1.05]),
-    base(g, s) { hall(g); if (s > 0) towers(g); else { towers(g, true); } if (s !== 1) g.add(big(0), small(-5), small(5)); },
+    make, high: 5, dust: (it) => (it.k === 'mud' ? F + it.y : F), at: (it) => (it.k === 'mud' ? [it.x * U, pos(it)[2]] : [it.x * U, 0]), kid: (c, s) => [Math.max(-15, Math.min(15, c.x * U)), 0, s === 'mine' ? 13.2 : 13.6],
+    ghost(it) { const g = blob(it, '#C99A3C'); g.add(sign(it)); return g; },
+    base(g, s) { if (s === 'mine') return; hall(g); towers(g); g.add(big(0), small(-5), small(5)); },
+    bonus(now) { K.wipe(now); K.E.onHit?.(); for (const [x, y, z] of [[-5, 6, 9], [5, 6, 9], [0, 12, 5]]) K.E.spark(x, y, z, 26, 4, '#FFFFFF', 0.9, 2); return K.wait(500); },
+    ruin(g) { for (const [x, y] of [[-4, 5], [4, 5], [-10, 8], [10, 8], [0, 11], [-4, 2], [4, 2], [0, 5]]) g.add(blob({ x, y }, '#C99A3C', 1.3)); },
+    guard: {
+      daily: false, make: (it) => hedge(it.x), at: (it) => [it.x * U, 0], kid: (c) => [c.x * U + (c.x ? Math.sign(c.x) * 0 : 0), 0, 13.6],
+      base(g, m) { for (const it of m.goal || []) K.spotRing(it.x * U, 11, 0.06, 0.9); },
+      day: () => { K.weather('sand'); return K.wait(900); },
+    },
     full(n) { const g = group(); hall(g); towers(g); g.add(big(0), small(-5), small(5)); for (let i = 0; i < n; i++) for (const x of [-5, 5]) g.add(tree(x, n > 1 ? i * 8 / (n - 1) : 4)); return g; },
     home(g) {
       K.disc(g, 260, '#C3CB88'); K.disc(g, 34, '#B7C77C', -0.03); for (const x of [-10, 10]) { add(g, B(9, 0.06, 13), '#A6BE6C', x, 0, 18.6); many(g, K.Ic(0.3, 0), '#fff', Array.from({ length: 44 }, (_, i) => i), (i) => { dm.position.set(x - 4 + (i % 11) * 0.8, 0.25, 13.4 + Math.floor(i / 11) * 3.4); }, ['#EE8F93', '#F2C14E', '#FFF6E4']); }

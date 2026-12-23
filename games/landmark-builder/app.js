@@ -8,6 +8,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ───── 블록 그림 ─────
 const P = {
+  hole: '<path d="M3 5H27V25H3ZM12 5L16 11L11 15L17 20L14 25"/>', heat: '<path d="M12 17V6A3 3 0 0 1 18 6V17A6 6 0 1 1 12 17ZM15 9V21M22 7H26M22 12H26"/>', sand: '<path d="M2 25Q9 11 15 18Q21 9 28 25ZM6 8H7M13 5H14M20 7H21M25 4H26"/>', moon: '<path d="M19 4A11 11 0 1 0 26 19A9 9 0 0 1 19 4Z"/>', coin: '<path d="M15 4A11 11 0 1 0 15 26A11 11 0 1 0 15 4M15 9V21M11 12Q15 8 19 12M11 18Q15 22 19 18"/>', bell: '<path d="M7 22Q9 19 9 13A6 6 0 0 1 21 13Q21 19 23 22ZM13 26H17M15 4V7"/>', fire: '<path d="M15 3Q24 12 23 19A8 8 0 0 1 7 19Q7 14 11 11Q12 15 14 15Q17 10 15 3Z"/>', mud: '<path d="M5 6H19V13H5ZM19 9H25V17H14V21M12 21H16V28H12Z"/>', broom: '<path d="M24 3L14 15M8 14L17 22L11 28L3 20ZM8 21L12 25"/>', eye: '<path d="M2 15Q15 3 28 15Q15 27 2 15ZM15 11A4 4 0 1 0 15 19A4 4 0 1 0 15 11"/>', crowd: '<path d="M9 6A3.5 3.5 0 1 0 9 13A3.5 3.5 0 1 0 9 6M21 6A3.5 3.5 0 1 0 21 13A3.5 3.5 0 1 0 21 6M3 26Q3 16 9 16Q14 16 15 22Q16 16 21 16Q27 16 27 26"/>',
   wall: '<path d="M3 12H7V8H11V12H13V8H17V12H19V8H23V12H27V26H3ZM3 19H27M10 12V19M20 12V19M15 19V26"/>',
   tower: '<path d="M8 27V11H5V4H9V7H13V4H17V7H21V4H25V11H22V27ZM13 27V21H17V27M12 14H18"/>',
   layer: '<path d="M3 25H27V19H3ZM5 19H25V13H5ZM8 13H22V7H8Z"/>',
@@ -255,15 +256,15 @@ async function guess(m) {
   if (g.run) await run(true); say(`${i === g.a ? '예상이 맞았어요!' : '예상과 달랐어요!'} ${g.then}`);
 }
 async function pickWork(m) {                    // 지난 시간에 지은 탑 가운데 하나를 골라요
-  const W = land.works(); land.use(W[0]?.w); if (!W.length) return;
-  say(''); const i = await ask({ q: '어느 탑을 지킬까요?', o: [...W.map((x) => x.label), '에펠탑'] }); land.use(W[i]?.w); city.reset(); land.prepare(city, at); say(m.tip);
+  const W = land.works(); land.use(W[0]?.w); land.prepare(city, at); if (!W.length) return;
+  say(''); const i = await ask({ q: '어느 작품을 지킬까요?', o: [...W.map((x) => x.label), `진짜 ${land.name}`] }); land.use(W[i]?.w); city.reset(); land.prepare(city, at); say(m.tip);
 }
 // 날씨 칸. 재난 시험에서는 친구가 눌러서 바꿔요
 function sky(k = 0, bad) {
-  const m = MISSIONS[step], S = $('sky'), all = Object.keys(DAY); S.classList.toggle('hide', !m.days); S.innerHTML = '';
+  const m = MISSIONS[step], S = $('sky'), CH = m.chips || DAY, all = Object.keys(CH), num = typeof m.days?.[0] === 'number'; S.classList.toggle('hide', !m.days); S.innerHTML = '';
   m.days?.forEach((d, i) => {
-    const b = el(m.own ? 'button' : 'span', i + 1 === k ? (bad ? 'now bad' : 'now') : i + 1 < k ? 'past' : '', `${icon(DAY[d][1]).replace('#fff', 'currentColor')}<small>${DAY[d][0]}</small>`), li = el('li');
-    if (m.own) { b.setAttribute('aria-label', `${i + 1}번째 날 ${DAY[d][0]}, 바꾸기`); b.onclick = () => { if (busy) return; m.days[i] = all[(all.indexOf(m.days[i]) + 1) % all.length]; play('snap'); sky(); }; } li.append(b); S.append(li);
+    const b = el(m.own ? 'button' : 'span', i + 1 === k ? (bad ? 'now bad' : 'now') : i + 1 < k ? 'past' : '', `${icon(CH[d][1]).replace('#fff', 'currentColor')}<small>${CH[d][0]}</small>`), li = el('li');
+    if (m.own) { b.setAttribute('aria-label', `${i + 1}번째 칸 ${CH[d][0]}, 바꾸기`); b.onclick = () => { if (busy) return; const nx = all[(all.indexOf(String(m.days[i])) + 1) % all.length]; m.days[i] = num ? +nx : nx; play('snap'); sky(); if (m.walk || m.redraw) part.prepare(city, at); }; } li.append(b); S.append(li);
   });
 }
 
@@ -303,12 +304,12 @@ async function run(trial) {
   for (const o of todo) {
     document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
     const node = document.querySelector(`[data-id="${o.id}"]`); node?.classList.add('run');
-    if (o.type === 'loop' || o.type === 'day') { node?.querySelectorAll('[data-k]').forEach((x) => { delete x.dataset.k; }); if (node && lesson()) node.firstElementChild.dataset.k = `${o.k}번째`; if (o.type === 'day') sky(o.k); } if (o.type === 'check' && node) node.firstElementChild.dataset.k = o.hit ? '맞아요' : '아니에요'; if (o.type === 'end' && (o.miss || o.extra)) sky(o.k, true); node?.scrollIntoView({ block: 'nearest' });
+    if (o.type === 'loop' || o.type === 'day') { node?.querySelectorAll('[data-k]').forEach((x) => { delete x.dataset.k; }); if (node && lesson()) node.firstElementChild.dataset.k = `${o.k}번째`; if (o.type === 'day') sky(o.k); } if (o.type === 'check' && node) node.firstElementChild.dataset.k = o.hit ? '맞아요' : '아니에요'; if (o.type === 'end' && (o.miss || o.extra || o.bad)) sky(o.k, true); node?.scrollIntoView({ block: 'nearest' });
     if (KEEP.includes(o.type)) deco[o.type] = o.v;
     if (o.type === 'loop') await wait(m.slow ? 420 : m.id === 'side' || c.many_ ? 30 : 110);
     else if (o.type === 'secret') { trick = o.todo; await wait(300); }
     else if (DECO.includes(o.type)) await extra(o);
-    else if (await part.exec(o, c, m, city, play) === false) break;
+    else if (await part.exec(o, c, m, city, play) === false) break; else if (m.walk && o.item?.cell) sky(o.item.cell, o.item.miss);
     gauge(m, c);
   }
   document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
@@ -334,7 +335,7 @@ $('runBtn').onclick = () => run(); $('fName').oninput = () => land.rename?.($('f
 $('againBtn').onclick = () => { $('done').classList.add('hide'); city.clear(at, part.missions); };
 $('nextBtn').onclick = () => open(step + 1);
 $('startBtn').onclick = () => { play('snap'); enter(0); open(0); }; $('startBtn2').onclick = () => { play('snap'); enter(1); open(0); };
-$('remixBtn').onclick = () => open(MISSIONS.length - (land.id === 'eiffel' ? 1 : 2));
+$('remixBtn').onclick = () => open(MISSIONS.length - 1);
 // 사진: 작품 아래에 이름표를 붙여서 저장해요
 $('photoBtn').onclick = async () => {
   const src = city.shot(), W = src.width, k = W / 1280, h = 150 * k, c = document.createElement('canvas'); c.width = W; c.height = src.height + h; const g = c.getContext('2d');
