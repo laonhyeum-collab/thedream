@@ -56,7 +56,7 @@
           <button type="button" class="btn small ghost" id="quit">그만하기</button>
         </div>
         <div class="layout">
-          <ol class="board" id="board" aria-label="말판 24칸"></ol>
+          <div class="board-box"><canvas id="board3d" class="board3d" hidden aria-hidden="true"></canvas><ol class="board" id="board" aria-label="말판 24칸"></ol></div>
           <aside class="side">
             <button type="button" class="dice" id="dice" aria-label="주사위 굴리기"><span id="dice-face">🎲</span></button>
             <p class="dice-msg" id="dice-msg" aria-live="polite">주사위를 눌러요</p>

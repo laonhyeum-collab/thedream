@@ -198,3 +198,10 @@ footer { text-align: center; padding: 12px; color: var(--muted); font-size: 14px
 .btn, .choice { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
 .btn:active, .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
 .pill, .odd button { border: 2.5px solid var(--td-ink); }
+
+/* 3D 말판 */
+.board-box { position: relative; min-width: 0; }
+.board3d { width: 100%; aspect-ratio: 16 / 11; display: block; border: 3px solid var(--td-ink); border-radius: 20px; box-shadow: 0 5px 0 var(--td-ink); background: #BFE0EC; cursor: pointer; }
+.board3d[hidden] { display: none; }
+.board.only-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 900px) and (orientation: landscape) { main:has(.board3d:not([hidden])) { max-width: 1440px; } .board3d { aspect-ratio: auto; height: calc(100dvh - 185px); min-height: 300px; } }
