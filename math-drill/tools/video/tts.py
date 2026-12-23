@@ -29,10 +29,15 @@ def num(s):  # 받아쓰기의 숫자를 한글로
             if v >= u: r += ('' if v // u == 1 else DIG[v // u]) + k; v %= u
         return r + (DIG[v] if v else '')
     return re.sub(r'\d+', f, s)
+NAT = [('스물', '이십'), ('스무', '이십'), ('하나', '일'), ('다섯', '오'), ('여섯', '육'), ('일곱', '칠'), ('여덟', '팔'), ('아홉', '구'), ('셋', '삼'), ('넷', '사'), ('둘', '이'), ('열', '십')]
+NAT += [(a + u, b + u) for a, b in (('한', '일'), ('두', '이'), ('세', '삼'), ('네', '사')) for u in ('개', '명', '칸', '장', '자리', '번', '마리', '배', '묶음', '조각')]
 def norm(s):
     s = s.lower()
     for a, b in (('cm', '센티미터'), ('x', '엑스'), ('y', '와이'), ('a', '에이'), ('b', '비'), ('f', '에프'), ('=', '는'), ('+', '더하기'), ('-', '마이너스'), ('−', '마이너스'), ('×', '곱하기'), ('÷', '나누기'), ('²', '제곱'), ('³', '세제곱')): s = s.replace(a, b)
-    return re.sub(r'[^가-힣]', '', num(s))
+    s = re.sub(r'[^가-힣]', '', num(s))
+    # 받아쓰기는 「하나, 둘」을 「1, 2」로 적어요 → 양쪽을 같은 말로 맞춰서 비교
+    for a, b in NAT: s = s.replace(a, b)
+    return s
 
 def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글자 수로 어림한 자리에 가깝고 긴 곳
     h = int(sr * .01); e = np.array([np.sqrt(np.mean(w[i:i + h] ** 2)) for i in range(0, len(w) - h, h)]); q = e < max(.004, .04 * np.percentile(e, 95))
@@ -57,8 +62,21 @@ def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글�
     if any(gaps[k][1] < 18 for k in g): return None
     return [w[int(edge[k] * h):int(edge[k + 1] * h)] for k in range(len(texts))]
 
+def score(texts, clips, sr):  # 받아 적어서 대본과 비교
+    low, said = 1, []
+    for t, c in zip(texts, clips):
+        h = ''.join(s.text for s in ear.transcribe(librosa.resample(np.asarray(c, dtype=np.float32), orig_sr=sr, target_sr=16000), language='ko', beam_size=1)[0])
+        r = difflib.SequenceMatcher(None, norm(t), norm(h), autojunk=False).ratio(); said.append((round(r, 2), h.strip())); low = min(low, r)
+    return low, said
+def done(j):
+    if best[j['key']][0] >= .93: open(f"{out}/{j['key']}.ok", 'w').write(str(best[j['key']][0]))
+
 best = {}
-for turn in range(5):
+for j in jobs:  # 만들다 멈춘 것이 있으면 다시 들어 보고 이어서
+    fs = [f"{out}/{j['key']}_{k}.wav" for k in range(len(j['texts']))]
+    if all(map(os.path.exists, fs)):
+        a = [sf.read(f) for f in fs]; low, said = score(j['texts'], [x[0] for x in a], a[0][1]); best[j['key']] = (low,); print(j['key'], '이어서', round(low, 2), said, flush=True); done(j)
+for turn in range(int(os.environ.get('TURNS', '4'))):
     todo = [j for j in jobs if best.get(j['key'], (0,))[0] < .93]
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
     for i in range(0, len(todo), 4):
@@ -68,14 +86,12 @@ for turn in range(5):
         for j, w in zip(part, ws):
             clips = cut(w, sr, j['texts'])
             if not clips: print(j['key'], turn, '문장 사이를 못 찾음', flush=True); continue
-            low, said = 1, []
-            for t, c in zip(j['texts'], clips):
-                h = ''.join(s.text for s in ear.transcribe(librosa.resample(np.asarray(c, dtype=np.float32), orig_sr=sr, target_sr=16000), language='ko', beam_size=3)[0])
-                r = difflib.SequenceMatcher(None, norm(t), norm(h), autojunk=False).ratio(); said.append((round(r, 2), h.strip())); low = min(low, r)
+            low, said = score(j['texts'], clips, sr)
             print(j['key'], turn, round(low, 2), said, flush=True)
             if low > best.get(j['key'], (0,))[0]:
                 best[j['key']] = (low,)
                 for k, c in enumerate(clips): sf.write(f"{out}/{j['key']}_{k}.wav", c, sr)
+                done(j)
 for j in jobs:
     low = best.get(j['key'], (0,))[0]
     if low >= .8: open(f"{out}/{j['key']}.ok", 'w').write(str(low))

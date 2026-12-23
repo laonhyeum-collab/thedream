@@ -19,7 +19,7 @@ const open = async () => { const b = await chromium.launch({ args: ['--use-gl=sw
 // 프레임을 N개로 나눠 동시에 그리기
 const part = Math.ceil(frames.length / N), t0 = Date.now(); let done = 0;
 await Promise.all([...Array(N).keys()].map(async (n) => {
-  const [b, p] = await open(), ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-tune', 'animation', '-crf', '24', '-pix_fmt', 'yuv420p', path.join(dir, n + '.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const [b, p] = await open(), ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', path.join(dir, n + '.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (const a of frames.slice(n * part, (n + 1) * part)) { await p.evaluate((q) => render3d(...q), [id, ...a]); if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 93 }))) await new Promise((r) => ff.stdin.once('drain', r)); if (++done % 200 === 0) console.log(done + '/' + frames.length, Math.round((Date.now() - t0) / 1000) + '초'); }
   ff.stdin.end(); await new Promise((r) => ff.once('close', r)); if (n === 0) { const z = scenes[0]; await p.evaluate((q) => render3d(...q), [id, 0, z.D - 0.4, z.b, z.D, '', 0]); await p.screenshot({ path: path.join(out, id + '.jpg'), type: 'jpeg', quality: 82 }); } await b.close();
 }));
@@ -27,4 +27,5 @@ fs.writeFileSync(path.join(dir, 'l.txt'), [...Array(N).keys()].map((n) => `file 
 const beats = scenes.flatMap((z) => z.s.map((x, i) => [x.f, z.T + z.b[i]])), args = beats.flatMap(([f]) => ['-i', f]);
 run('ffmpeg', ['-y', '-v', 'error', ...args, '-filter_complex', beats.map(([, t], i) => `[${i}]adelay=${Math.round(t * 1000)}:all=1[a${i}]`).join(';') + ';' + beats.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${beats.length}:normalize=0,apad,atrim=0:${total.toFixed(3)},loudnorm=I=-16:TP=-1.5[o]`, '-map', '[o]', '-ar', '44100', '-ac', '1', path.join(dir, 'a.wav')]);
 run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'l.txt'), '-i', path.join(dir, 'a.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '64k', '-t', total.toFixed(3), '-movflags', '+faststart', path.join(out, id + '.mp4')]);
+fs.writeFileSync(path.join(work, id + '.times.json'), JSON.stringify({ total, at: scenes.map((z) => z.T) })); // 유튜브 「바로 가기」 시각
 console.log(id, total.toFixed(1) + '초', (fs.statSync(path.join(out, id + '.mp4')).size / 1e6).toFixed(1) + 'MB'); srv.close();

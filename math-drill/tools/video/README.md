@@ -10,3 +10,16 @@
 - 필요한 것: node, playwright, ffmpeg, python3 + `pip install qwen-tts faster-whisper soundfile`, 글꼴 `npm i --prefix <폴더> @fontsource/jua pretendard`
 - 만들기: `WORK=<폴더> FONTS=<폴더>/node_modules node build.mjs m21_func` (단원을 안 쓰면 전부). 목소리는 `WORK/voice` 에 남아서 대사가 바뀐 장면만 다시 만들어요. 소리 20초에 1분쯤 걸려요.
 - 그림만 확인: `node build.mjs --preview m21_func` (목소리 없이도 돼요)
+
+## 입체 영상 (3d 폴더)
+
+- `units/<단원>.js` — 새 단원은 여기에 대본만 써요. 한 장면 = `say`(자막 | 읽는 말) + `items`(놓을 것 · 자리 · 나타나는 때). `units/index.js` 에 한 줄 더하면 끝이에요.
+- `dsl.js` — 대본에서 쓰는 짧은 말 (글자 `T`, 표지판 `S`, 분수 `F`, 물건 `O`, 마지막 정리 `end`). `kit.js` — 물건 · 무대 · 움직임, `lib3d.js` — 아이들과 배경.
+- 나타나는 때 `1.4` 는 「두 번째 문장이 시작되고 조금 뒤」예요. `low: 1` 이면 저학년용(말이 느리고 쉬는 시간이 길어요).
+- 그림만 보기: `FONTS=… node preview3d.mjs e11_num1 <폴더> [장면]`
+- 만들기: `WORK=<폴더> FONTS=… PYTHON=… node build3d.mjs e11_num1` (목소리만: 뒤에 `--voice`). 3분 영상에 5~6분쯤 걸려요.
+- 입체 글자(`T`)는 `glyphs.json` 에 있는 글자만 쓸 수 있어요. 새 글자는 `glyphs.py` 에 더하고 다시 만들어요. 한글은 표지판(`S`)에 써요.
+- 화면에 붙이기: `math-drill/js/videos.js` 의 `PLAN` 에 [영상 이름, 제목]을 더하고, 파일이 다 되면 `SOON` 에서 지워요.
+- `tts.py` 는 다 된 장면에 `.ok` 를 남겨요. 도중에 멈춰도 이어서 만들어요. `확인 필요` 로 나온 장면은 직접 들어 보세요.
+
+공식집은 `tools/formula` 에서 만들어요: `FONTS=… node build.mjs e1 <폴더>` (내용은 `books/`).
