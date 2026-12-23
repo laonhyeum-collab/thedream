@@ -1,5 +1,6 @@
 // 작품마다 다른 안내 인물 16명. 그 나라와 시대의 옷·도구를 갖췄어요. 얼굴은 +z 쪽을 봐요. (키 2.6쯤)
 //   makeHero(id) → 모양,  userData.move(T, 걷는 중, 말하는 중)
+import { WHO } from './guide/who.js';
 import { THREE, unit, V } from './stage.js';
 
 const cache = {}, M = (c, o) => cache[c + JSON.stringify(o || '')] ??= new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, ...o });
@@ -96,7 +97,7 @@ const badge = (b, x, y, z) => { put(b.g, CYL(0.05, 0.05, 0.02, 6), '#F2C14E', [x
 const brim = (h, c, r, y, o = {}) => put(h, LA([[0.36, 0.02], [r * 0.7, 0], [r, o.up ?? 0.04], [r, (o.up ?? 0.04) - 0.03], [r * 0.7, -0.03], [0.36, -0.01]]), c, [0, y, 0], { r: [o.r ?? -0.1, 0, 0], s: [1, 1, o.z || 1], m: { side: THREE.DoubleSide } });
 
 const FAIR = { skin: '#F7CFAE', skin2: '#EDB48E' }, TAN = { skin: '#EBB98C', skin2: '#DCA173' }, BRN = { skin: '#C98A5C', skin2: '#B67649', blush: '#D8704F' }, DARK = { skin: '#8F5A3A', skin2: '#7C4B2F', blush: '#B4553C' };
-export const WHO = { eiffel: ['뤼카', '1889년 프랑스 철탑 기술자'], parthenon: ['니코', '고대 그리스 석공'], wall: ['웨이', '명나라 성벽 파수꾼'], canyon: ['애나', '협곡 길 안내원'], pyramid: ['메리트', '고대 이집트 공사 감독'], star: ['아라', '신라의 하늘 관찰관'], taj: ['아르준', '무굴 제국 돌 무늬 장인'], mill: ['얀', '네덜란드 풍차 방앗간지기'], jeju: ['순옥', '제주 해녀'], geyser: ['샘', '옐로스톤 공원 레인저'], savanna: ['네마', '세렝게티 공원 지킴이'], reef: ['마리나', '산호 연구원'], henge: ['브란', '선사 시대 돌 세우는 사람'], suwon: ['정윤', '조선의 성 쌓는 기술자'], iguazu: ['루나', '폭포 산책로 안내원'], causeway: ['핀', '옛이야기 속 거인'] };
+export { WHO };
 
 const HERO = {
   eiffel() {                                   // 납작모자 · 콧수염 · 조끼와 회중시계 · 리벳 망치
