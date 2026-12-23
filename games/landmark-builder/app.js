@@ -60,6 +60,8 @@ const eul = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (
 const icon = (k) => `<svg class="ic" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
 // 안내 인물: 첫 화면과 이야기에서는 크게, 코드 화면에서는 얼굴 사진으로 나와요
 function guide() { who.id = land.id; hero.use($('hero'), land.id); $('chief').innerHTML = `<img alt="${hero.name(land.id)}" src="${hero.face(land.id)}">`; }
+// 휴대폰 첫 화면: 인물 이름표가 안내 상자에 가리지 않게 상자 높이만큼 올려요
+new ResizeObserver(([e]) => { const h = e.target.offsetHeight; if (h) document.documentElement.style.setProperty('--box', `${h}px`); }).observe(document.querySelector('.go-box'));
 
 // ───── 소리(눌러서 시작했을 때만) ─────
 let AC = null, sound = true;
