@@ -1,5 +1,7 @@
 // 랜덤뽑기 경주장 — 화면
 import { FIELD, MODES, MAX_RUNNERS, parseNames, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
+import { RaceView } from './view3d.js';
 import { TRACK, LAP, ITEM_BOXES, PUDDLES, trackPoint, createKart, stepKart, kartStandings, lapOf } from './kart.js';
 
 const ENGINES = {
@@ -13,7 +15,7 @@ document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () 
 }));
 
 const $ = (s) => document.querySelector(s);
-const COLORS = ['#E8543F', '#3B82F6', '#22A06B', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#84CC16', '#F97316', '#14B8A6', '#6366F1', '#D946EF'];
+const COLORS = ['#E0573F', '#F2B33D', '#3E9B5F', '#F08AA0', '#1F9C94', '#A5683A', '#A8C93A', '#F0813A', '#8E2F3C', '#5F7F2E', '#E8CF9A', '#D9487D'];
 export const colorOf = (id) => COLORS[(id - 1) % COLORS.length];
 
 // ---------- 준비 화면 ----------
@@ -62,8 +64,11 @@ $('#go').onclick = () => {
 
 // ---------- 경주 ----------
 const cv = $('#field'), ctx = cv.getContext('2d');
+// 3D 화면(안 되는 기기는 아래 평면 그림으로 그대로 달려요)
+let view = null;
+if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) { view = new RaceView($('#field3d')); $('#field3d').hidden = $('#mini').hidden = false; cv.hidden = true; }
 let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
-const show = (id) => { for (const s of ['#setup', '#raceView', '#result']) $(s).hidden = s !== id; };
+const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); for (const s of ['#setup', '#raceView', '#result']) $(s).hidden = s !== id; };
 
 function startRace() {
   const mode = modeNow();
@@ -71,31 +76,41 @@ function startRace() {
   eng = ENGINES[mapKind];
   race = eng.create(entrants, { seed, mode, k: kNow(entrants.length) });
   $('.mapname').textContent = eng.name;
-  race.seen = 0; speedUp = 1; lastMsgT = -9;
+  race.seen = 0; endAt = 0; speedUp = 1; lastMsgT = -9;
   $('#goal').textContent = mode === 'top' ? `앞 ${race.k}명 당첨` : MODES[mode];
   $('#caster').textContent = `${entrants.length}명이 출발선에 섰어요!`;
   $('#fast').textContent = '⏩ 빨리 감기';
   show('#raceView');
   countdown = 3.2;
+  if (view) { try { view.start(race, colorOf, useNames); } catch (e) { console.warn('3D를 못 켜서 평면으로 달려요', e); view = null; $('#field3d').hidden = $('#mini').hidden = true; cv.hidden = false; } }
   $('#countdown').hidden = false;
   cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
 }
 
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const raw = (now - lastT) / 1000, dt = Math.min(0.05, raw) * (view && countdown <= 0 && speedUp === 1 ? view.pace(Math.min(0.05, raw)) : 1); lastT = now;
   if (countdown > 0) {
     countdown -= dt;
     $('#countdown').textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : '출발!';
     if (countdown <= 0) setTimeout(() => { $('#countdown').hidden = true; }, 400);
   } else {
-    for (let i = 0; i < speedUp; i++) eng.step(race, dt);
+    for (let i = 0; i < speedUp && !race.done; i++) eng.step(race, dt);
   }
-  draw(now / 1000);
+  paintScene(now, raw);
   paintBoard();
   speak();
   $('#timer').textContent = `${race.t.toFixed(1)}초`;
-  if (race.done) { setTimeout(showResult, 900); draw(now / 1000); return; }
+  if (race.done) {
+    if (!view) { setTimeout(showResult, 900); draw(now / 1000); return; }
+    if (!endAt) endAt = now + 2600;   // 이긴 친구를 한 바퀴 비춰 주고 결과로
+    if (now >= endAt) { showResult(); return; }
+  }
   raf = requestAnimationFrame(loop);
+}
+let endAt = 0;
+function paintScene(now, raw) {
+  if (!view) return draw(now / 1000);
+  const st = eng.standings(race); view.wait = Math.max(0, countdown); view.draw(raw, countdown > 0, st); view.mini($('#mini'), race, st);
 }
 
 function speak() {
@@ -131,13 +146,13 @@ function draw(t) {
   // 잔디 줄무늬
   for (let x = 0; x < w; x += 80) { ctx.fillStyle = (x / 80) % 2 ? '#9BD36B' : '#8BC85C'; ctx.fillRect(x, 0, 80, h); }
   // 트랙 테두리
-  ctx.fillStyle = '#B9B4D6'; ctx.fillRect(0, 0, w, FIELD.top - 6); ctx.fillRect(0, FIELD.bottom + 6, w, h - FIELD.bottom - 6);
+  ctx.fillStyle = '#E5D2B4'; ctx.fillRect(0, 0, w, FIELD.top - 6); ctx.fillRect(0, FIELD.bottom + 6, w, h - FIELD.bottom - 6);
   ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, FIELD.top - 6, w, 4); ctx.fillRect(0, FIELD.bottom + 2, w, 4);
   // 출발선·결승선
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(FIELD.start + 22, FIELD.top, 6, FIELD.bottom - FIELD.top);
-  for (let y = FIELD.top, i = 0; y < FIELD.bottom; y += 20, i++) { ctx.fillStyle = i % 2 ? '#2E2A3B' : '#FFFFFF'; ctx.fillRect(FIELD.finish, y, 14, 20); ctx.fillStyle = i % 2 ? '#FFFFFF' : '#2E2A3B'; ctx.fillRect(FIELD.finish + 14, y, 14, 20); }
+  for (let y = FIELD.top, i = 0; y < FIELD.bottom; y += 20, i++) { ctx.fillStyle = i % 2 ? '#3A2A20' : '#FFFFFF'; ctx.fillRect(FIELD.finish, y, 14, 20); ctx.fillStyle = i % 2 ? '#FFFFFF' : '#3A2A20'; ctx.fillRect(FIELD.finish + 14, y, 14, 20); }
   ctx.font = '26px Jua, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#4A4466'; ctx.fillText('출발', FIELD.start, 20); ctx.fillText('결승', FIELD.finish + 14, 20);
+  ctx.fillStyle = '#4A3426'; ctx.fillText('출발', FIELD.start, 20); ctx.fillText('결승', FIELD.finish + 14, 20);
   // 웅덩이
   for (const p of race.map.puddles) {
     ctx.fillStyle = '#6FB8E8'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.fill();
@@ -151,7 +166,7 @@ function draw(t) {
     ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(ax + 4, ay + 6); ctx.lineTo(bx + 4, by + 6); ctx.stroke();
     ctx.strokeStyle = '#E8543F'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
     ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 14; ctx.setLineDash([16, 16]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#4A4466'; ctx.beginPath(); ctx.arc(b.x, b.y, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4A3426'; ctx.beginPath(); ctx.arc(b.x, b.y, 12, 0, Math.PI * 2); ctx.fill();
   }
   // 공(아래 있는 공이 앞)
   const rs = [...race.runners].sort((a, b) => a.y - b.y);
@@ -165,7 +180,7 @@ function draw(t) {
     ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (p.stun > 0) { // 꽥!
       ctx.font = `${Math.round(r * 0.9)}px Jua, system-ui, sans-serif`; ctx.fillText('>_<', p.x, p.y - bounce + 1);
-      ctx.font = '20px Jua, system-ui, sans-serif'; ctx.fillStyle = '#2E2A3B'; ctx.fillText('꽥!', p.x + r + 10, p.y - r - 10);
+      ctx.font = '20px Jua, system-ui, sans-serif'; ctx.fillStyle = '#3A2A20'; ctx.fillText('꽥!', p.x + r + 10, p.y - r - 10);
     } else {
       ctx.font = `${Math.round(r * (p.short.length > 1 ? 0.95 : 1.15))}px Jua, system-ui, sans-serif`; ctx.fillText(p.short, p.x, p.y - bounce + 1);
     }
@@ -178,7 +193,7 @@ function draw(t) {
     for (const p of eng.standings(race).slice(0, 3)) {
       const tw = ctx.measureText(p.label).width + 14;
       ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(p.x - tw / 2, p.y + p.r + 4, tw, 24);
-      ctx.fillStyle = '#2E2A3B'; ctx.fillText(p.label, p.x, p.y + p.r + 17);
+      ctx.fillStyle = '#3A2A20'; ctx.fillText(p.label, p.x, p.y + p.r + 17);
     }
   }
 }
@@ -191,7 +206,7 @@ function drawKart(t) {
   ctx.lineJoin = 'round';
   path(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = TRACK.width + 14; ctx.stroke();
   path(); ctx.strokeStyle = '#E8543F'; ctx.lineWidth = TRACK.width + 14; ctx.setLineDash([24, 24]); ctx.stroke(); ctx.setLineDash([]);
-  path(); ctx.strokeStyle = '#8F8AB0'; ctx.lineWidth = TRACK.width; ctx.stroke();
+  path(); ctx.strokeStyle = '#8B7B70'; ctx.lineWidth = TRACK.width; ctx.stroke();
   path(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.setLineDash([30, 30]); ctx.stroke(); ctx.setLineDash([]);
   // 안쪽 섬
   ctx.fillStyle = '#7DBF52'; ctx.font = '46px Jua, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -199,9 +214,9 @@ function drawKart(t) {
   ctx.font = '26px Jua, system-ui, sans-serif'; ctx.fillStyle = '#2C5A14'; ctx.fillText(`${TRACK.laps}바퀴 · ⭐부스터 별 · ❄️눈뭉치 · 💧물웅덩이`, TRACK.cx, TRACK.cy + 40);
   // 결승선
   const f = trackPoint(0, 0);
-  for (let i = -5; i < 5; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#2E2A3B' : '#FFFFFF'; ctx.fillRect(f.x - 14 + j * 14, f.y + i * 15, 14, 15); }
+  for (let i = -5; i < 5; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#3A2A20' : '#FFFFFF'; ctx.fillRect(f.x - 14 + j * 14, f.y + i * 15, 14, 15); }
   // 드리프트 자국
-  for (const k of race.skids) { const a = Math.max(0, 1 - (race.t - k.t) / 3); if (!a) continue; ctx.fillStyle = `rgba(50,45,70,${0.35 * a})`; ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.a); ctx.fillRect(-6, -10, 12, 3); ctx.fillRect(-6, 8, 12, 3); ctx.restore(); }
+  for (const k of race.skids) { const a = Math.max(0, 1 - (race.t - k.t) / 3); if (!a) continue; ctx.fillStyle = `rgba(60,45,35,${0.35 * a})`; ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.a); ctx.fillRect(-6, -10, 12, 3); ctx.fillRect(-6, 8, 12, 3); ctx.restore(); }
   // 물웅덩이·아이템 상자
   for (const q of PUDDLES) for (let s = 0; s < q.len; s += 22) { const p = trackPoint(q.s + s, q.lane); ctx.fillStyle = 'rgba(111,184,232,.85)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 20, 14, p.ang, 0, Math.PI * 2); ctx.fill(); }
   for (const b of ITEM_BOXES) for (const lane of [-45, 0, 45]) {
@@ -215,7 +230,7 @@ function drawKart(t) {
   for (const p of [...race.runners].sort((a, b) => a.y - b.y)) {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + (p.drift ? 0.25 : 0) + (p.stun > 0 ? p.spin : 0)); ctx.scale(1.3, 1.3);
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-20, -11, 42, 26);
-    ctx.fillStyle = '#2E2A3B'; ctx.fillRect(-16, -15, 10, 6); ctx.fillRect(8, -15, 10, 6); ctx.fillRect(-16, 9, 10, 6); ctx.fillRect(8, 9, 10, 6);
+    ctx.fillStyle = '#3A2A20'; ctx.fillRect(-16, -15, 10, 6); ctx.fillRect(8, -15, 10, 6); ctx.fillRect(-16, 9, 10, 6); ctx.fillRect(8, 9, 10, 6);
     ctx.fillStyle = colorOf(p.id); ctx.beginPath(); ctx.moveTo(-20, -11); ctx.lineTo(16, -11); ctx.quadraticCurveTo(26, 0, 16, 11); ctx.lineTo(-20, 11); ctx.closePath(); ctx.fill();
     if (p.boost > 0) { ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(-20, -7); ctx.lineTo(-34 - Math.random() * 8, 0); ctx.lineTo(-20, 7); ctx.fill(); }
     ctx.restore();
@@ -226,7 +241,7 @@ function drawKart(t) {
   }
   if (useNames) {
     ctx.font = '18px Jua, system-ui, sans-serif';
-    for (const p of st.slice(0, 3)) { const tw = ctx.measureText(p.label).width + 14; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(p.x - tw / 2, p.y + 18, tw, 24); ctx.fillStyle = '#2E2A3B'; ctx.fillText(p.label, p.x, p.y + 31); }
+    for (const p of st.slice(0, 3)) { const tw = ctx.measureText(p.label).width + 14; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(p.x - tw / 2, p.y + 18, tw, 24); ctx.fillStyle = '#3A2A20'; ctx.fillText(p.label, p.x, p.y + 31); }
   }
 }
 
