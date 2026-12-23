@@ -1,19 +1,19 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ko" data-cat="common"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>블록앤비트 AI 사무실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 /* 화면 두 장: 요청함(넣기 → 확인 → 좋아요/고쳐 주세요), 수업 자료(수업 하나에 교안·앱·영상) */
-:root{--bg:#edf1f6;--panel:#fff;--panel2:#f6f8fb;--ink:#172033;--muted:#5d6a7e;--line:#dbe2ec;--accent:#2f6fed;--soft:#e7eefd;--hi:#f4b400;--hi-soft:#fff5d6;--ok:#22995a;--bad:#d6453a;--teal:#14b3ac;
-  --edu:#2f9a6c;--app:#e0662f;--media:#7a5ad6;--etc:#2d7fc2;--act:#c98a1c;
-  --shadow:0 1px 2px rgba(23,32,51,.06),0 6px 18px rgba(23,32,51,.06);--f-d:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;--f-b:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color-scheme:light}
+:root{--bg:var(--td-pale);--panel:#fff;--panel2:var(--td-pale);--ink:var(--td-ink);--muted:var(--td-soft);--line:var(--td-line);--accent:var(--td-c);--soft:var(--td-pale);--hi:#f4b400;--hi-soft:#fff5d6;--ok:#22995a;--bad:#d6453a;--teal:var(--td-c);
+  --edu:#2f9a6c;--app:#e0662f;--media:var(--td-c);--etc:var(--td-c);--act:#c98a1c;
+  --shadow:0 1px 2px rgba(var(--td-ink-rgb), 0.06),0 6px 18px rgba(var(--td-ink-rgb), 0.06);--f-d:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;--f-b:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:14px;line-height:1.55}
 .wrap{max-width:1000px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-left)) 48px;display:grid;gap:14px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px;box-shadow:var(--shadow)}
 h1{margin:0;display:flex;align-items:center;gap:10px;font-family:"Inter","IBM Plex Sans KR",sans-serif;font-weight:800;font-size:24px;letter-spacing:-.4px}
-h1::before{content:"";width:32px;height:32px;border-radius:9px;background:#1f2a44 url("/_blob/79b33a30d671b713b70e73780d4ae39d") center/cover no-repeat}
+h1::before{content:"";width:32px;height:32px;border-radius:9px;background:var(--td-ink) url("/_blob/79b33a30d671b713b70e73780d4ae39d") center/cover no-repeat}
 h1 i{font-style:normal;color:var(--teal);font-family:var(--f-b);font-weight:700;font-size:22px}
 .state{font-size:13px;color:var(--muted);text-align:right}
 .state b{color:var(--ink)}
@@ -32,7 +32,7 @@ textarea{min-height:120px;resize:vertical}
 .kinds input{display:none}
 .kinds label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--td-on);border-color:var(--accent)}
 .btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
 .btn.sm{padding:3px 9px;font-size:12px;font-weight:500}
 .btn:disabled{opacity:.5;cursor:default}
@@ -94,7 +94,8 @@ a{color:var(--accent)}
 .st .last{font-size:12px;color:var(--muted);margin-top:2px}
 @media (max-width:760px){.staff{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){h1{font-size:20px}.state{text-align:left}}
-</style></head><body>
+</style><link rel="stylesheet" href="../hub/theme.css">
+</head><body>
 <div class="wrap">
 <header>
   <h1>Block &amp; Bit <i>AI 사무실</i></h1>

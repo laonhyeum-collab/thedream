@@ -1,9 +1,9 @@
 /* 에듀랜드 — 색(파랑·보라 없이 따뜻하게): 모래 #F2C46B · 잔디 #8ED081 · 크림 #FFF6E6 · 별 #FFD34E · 코랄 #FF7A6B · 글씨 밤색 #4A3420 */
 [hidden] { display: none !important; }
-:root { --sky: #F2C46B; --grass: #8ED081; --cream: #FFF6E6; --star: #FFD34E; --coral: #FF7A6B; --ink: #4A3420; color-scheme: light; }
+:root { --sky: #F2C46B; --grass: #8ED081; --cream: #FFF6E6; --star: #FFD34E; --coral: var(--td-c); --ink: var(--td-ink); color-scheme: light; }
 * { box-sizing: border-box; }
 html { background: #E8F6E2; }
-html, body { margin: 0; min-height: 100vh; background: linear-gradient(#FFE2A8, #FFF3DC 55%, #E8F6E2) fixed; color: var(--ink); font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+html, body { margin: 0; min-height: 100vh; background: linear-gradient(#FFE2A8, #FFF3DC 55%, #E8F6E2) fixed; color: var(--ink); font-family: var(--td-font); }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 4px solid #4A3420; outline-offset: 3px; }
 .head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,.6); backdrop-filter: blur(6px); }
@@ -14,7 +14,7 @@ button:focus-visible { outline: 4px solid #4A3420; outline-offset: 3px; }
 .head #title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn { border: 0; border-radius: 18px; padding: 12px 18px; font-size: 19px; font-weight: 700; box-shadow: 0 5px 0 rgba(0,0,0,.12); min-height: 50px; }
 .btn.ghost { background: #fff; }
-.btn.go { background: var(--coral); color: #fff; box-shadow: 0 5px 0 #d95a4c; }
+.btn.go { background: var(--coral); color: var(--td-on); box-shadow: 0 5px 0 #d95a4c; }
 .btn.big { font-size: 26px; padding: 14px; width: 100%; }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
@@ -89,7 +89,7 @@ button:focus-visible { outline: 4px solid #4A3420; outline-offset: 3px; }
 /* 끝 창 */
 .done { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(74,52,32,.45); padding: 16px; }
 .panel { background: var(--cream); border: 6px solid #fff; border-radius: 30px; padding: 24px; text-align: center; max-width: 460px; width: 100%; box-shadow: 0 10px 0 rgba(0,0,0,.15); }
-.panel h2 { margin: 0; font-size: 32px; color: var(--coral); }
+.panel h2 { margin: 0; font-size: 32px; color: var(--td-deep); }
 .panel .stars { font-size: 54px; color: #F2B400; margin: 6px 0; letter-spacing: 4px; }
 .panel p { font-size: 20px; }
 @media (max-width: 760px) { .robot-wrap { grid-template-columns: 1fr; } }
@@ -278,3 +278,9 @@ body.kcafe .kslot svg { height: 48px; }
 body.kcafe .king svg { height: 40px; }
 body.kcafe .kplate svg { max-height: 210px; }
 @media (min-width: 761px) { body.kcafe .kbtns { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.card, .stage, .panel, .question, .board { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.kticket { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
+.kticket:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+.band, .ktab, .pill { border: 2.5px solid var(--td-ink); }

@@ -1,8 +1,8 @@
 :root {
-  --cream: #fff6e8; --paper: #fff; --ink: #4a3426; --soft: #8a6f5c; --line: #f2dcc2;
-  --coral: #ff7a59; --coral-d: #e85d3c; --green: #2e9e5b; --green-l: #e3f4e8; --yellow: #ffc845; --yellow-l: #fff2cc; --red: #e53935;
+  --cream: #fff6e8; --paper: #fff; --ink: #4a3426; --soft: var(--td-soft); --line: #f2dcc2;
+  --coral: var(--td-c); --coral-d: var(--td-deep); --green: #2e9e5b; --green-l: #e3f4e8; --yellow: #ffc845; --yellow-l: var(--td-pale); --red: #e53935;
   --f0: #ff5d6c; --f1: #ff9a3c; --f2: #ffd23f; --f3: #5cc96b; --f4: #ff9ec4;
-  --font: 'Jua', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font: var(--td-font);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #f7e3c8; color: var(--ink); font-family: var(--font); overflow: hidden; }
@@ -16,7 +16,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* 공통 버튼 */
 .big { font-size: 30px; border: none; border-radius: 18px; padding: 14px 26px; min-height: 64px; }
-.go { background: var(--coral); color: #fff; box-shadow: 0 5px 0 var(--coral-d); }
+.go { background: var(--coral); color: var(--td-on); box-shadow: 0 5px 0 var(--coral-d); }
 .go:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--coral-d); }
 .ghost { background: #fff; border: 3px solid var(--line); }
 
@@ -89,7 +89,7 @@ h1 { font-size: 80px; margin: 0; color: var(--coral-d); text-shadow: 0 5px 0 #ff
 .team.win { border-color: #e0a800; background: var(--yellow-l); }
 .th { display: flex; align-items: center; gap: 10px; }
 .tn { font-size: 26px; flex: 1; }
-.got { font-size: 22px; min-height: 48px; padding: 0 18px; border: none; border-radius: 999px; background: var(--coral); color: #fff; box-shadow: 0 4px 0 var(--coral-d); }
+.got { font-size: 22px; min-height: 48px; padding: 0 18px; border: none; border-radius: 999px; background: var(--coral); color: var(--td-on); box-shadow: 0 4px 0 var(--coral-d); }
 .tag { font-size: 20px; background: #888; color: #fff; padding: 2px 14px; border-radius: 999px; }
 .tag.w { background: #e0a800; }
 .rack { flex: 1; display: flex; align-items: flex-start; justify-content: center; gap: 2px; min-height: 0; }
@@ -157,3 +157,7 @@ h2.w { color: #c99a00; }
 .needjs { position: fixed; z-index: 99; left: 0; right: 0; top: 0; padding: 18px 16px; background: #fff7d6; border-bottom: 4px solid #f2b705; color: #4a3424; font: 18px/1.55 system-ui, sans-serif; text-align: center; }
 .needjs b:first-child { display: block; font-size: 22px; margin-bottom: 4px; }
 .needjs small { display: block; margin-top: 6px; color: #7a5a3a; font-size: 15px; }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.card, .mbox { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.counts button, .tools button, .pad button, .toedu { border: 2.5px solid var(--td-ink); }

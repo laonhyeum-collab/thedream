@@ -1,20 +1,20 @@
 :root {
-  --pink: #ff8fb1;
-  --pink-dark: #e0567f;
-  --ink: #3b2a33;
-  --soft: #fff6f9;
+  --pink: var(--td-c);
+  --pink-dark: var(--td-deep);
+  --ink: var(--td-ink);
+  --soft: var(--td-pale);
   --green: #4caf50;
   --red: #ef4444;
   --p1: #ff7a8a;
-  --p2: #5fa8ff;
+  --p2: #3E9B6F;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  font-family: var(--td-font);
   color: var(--ink);
-  background: linear-gradient(160deg, #ffe4ee, #e6f6ff);
+  background: linear-gradient(160deg, var(--td-paper), var(--td-pale));
   overflow: hidden;
   -webkit-user-select: none;
   user-select: none;
@@ -67,7 +67,7 @@ h2 { font-size: clamp(24px, 4.5vw, 34px); margin: 8px 0; }
 .choice button[aria-pressed="true"] {
   border-color: var(--pink-dark);
   background: var(--pink);
-  color: #fff;
+  color: var(--td-on);
   box-shadow: 0 4px 0 var(--pink-dark);
 }
 
@@ -109,7 +109,7 @@ button { touch-action: manipulation; }
 .big-cam { width: min(92vw, 120vh); aspect-ratio: 4 / 3; max-height: 62vh; }
 
 /* 놀이 화면: 가운데 카메라, 오른쪽 놀이 마당 */
-#play { padding: 10px; justify-content: flex-start; gap: 10px; background: linear-gradient(160deg, #ffe4ee, #e6f6ff); }
+#play { padding: 10px; justify-content: flex-start; gap: 10px; background: linear-gradient(160deg, var(--td-paper), var(--td-pale)); }
 .stage { flex: 1; min-height: 0; width: 100%; display: flex; gap: 12px; }
 .cam-area {
   flex: 1;
@@ -283,3 +283,9 @@ button { touch-action: manipulation; }
   #home .big { justify-self: center; padding: clamp(10px, 2vh, 16px) 48px; }
   #home .privacy { margin-top: clamp(6px, 1.6vh, 16px); }
 }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.card { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.big, .chant-btn { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
+.big:active, .chant-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+.choice button, .ghost { border: 2.5px solid var(--td-ink); }

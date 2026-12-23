@@ -1,14 +1,14 @@
 :root {
-  --navy: #1f2a44;
-  --teal: #14b3ac;
-  --teal-light: #8fdcd7;
-  --teal-pale: #e3f6f4;
-  --bg: #f3fbfa;
+  --navy: var(--td-ink);
+  --teal: var(--td-c);
+  --teal-light: var(--td-c);
+  --teal-pale: var(--td-pale);
+  --bg: var(--td-paper);
   --card: #ffffff;
-  --muted: #3d4a66;      /* 흰 배경에서 대비 8:1 이상 */
+  --muted: var(--td-soft);      /* 흰 배경에서 대비 8:1 이상 */
   --miss: #fde2e2;
   --miss-line: #b4233a;
-  --focus: #1f2a44;
+  --focus: var(--td-ink);
 }
 
 * { box-sizing: border-box; }
@@ -22,7 +22,7 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--navy);
-  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  font-family: var(--td-font);
   font-size: 18px;
   line-height: 1.5;
   overflow-x: hidden;
@@ -155,7 +155,7 @@ button:focus-visible {
   border: 2px solid var(--teal);
   border-radius: 16px;
   background: var(--teal);
-  box-shadow: 0 4px 0 #0e8580;
+  box-shadow: 0 4px 0 var(--td-ink);
   overflow: hidden;
   transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
@@ -273,3 +273,8 @@ footer {
   .card .face.emoji { font-size: clamp(30px, 7vh, 60px); }
   .card .back { font-size: clamp(28px, 6vh, 52px); }
 }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.panel { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.btn, .level { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
+.btn:active, .level:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }

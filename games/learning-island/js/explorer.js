@@ -21,9 +21,9 @@ function sculpt(geo) {
   const p = geo.attributes.position, v = V(0, 0, 0);
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i); const y = v.y / HR, low = Math.max(0, -y), front = Math.max(0, v.z / HR);
-    v.x *= 1.03 + 0.07 * Math.exp(-(((y + 0.28) / 0.26) ** 2)) - 0.2 * low ** 2.4;
+    v.x *= 1.03 + 0.06 * Math.exp(-(((y + 0.36) / 0.32) ** 2)) - 0.1 * low ** 3;
     v.z *= 0.97 - 0.16 * low ** 2 * (front > 0 ? 0.6 : 1.4) + 0.05 * Math.exp(-(((y + 0.3) / 0.28) ** 2)) * front;
-    v.y *= y < 0 ? 0.97 : 0.96; p.setXYZ(i, v.x, v.y, v.z);
+    v.y *= y < 0 ? 0.9 : 0.96; p.setXYZ(i, v.x, v.y, v.z);
   }
   geo.computeVertexNormals(); return geo;
 }
@@ -32,7 +32,7 @@ function faceTexture(brow, mood) {   // 눈·눈썹·코·입·볼을 그림으�
   const key = brow + mood; if (faces[key]) return faces[key];
   const W = 512, cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d');
   const path = (fn, o) => { g.beginPath(); fn(); if (o.fill) { g.fillStyle = o.fill; g.fill(); } if (o.line) { g.strokeStyle = o.line; g.lineWidth = o.w; g.lineCap = g.lineJoin = 'round'; g.stroke(); } };
-  for (const x of [104, 408]) { const b = g.createRadialGradient(x, 330, 4, x, 330, 58); b.addColorStop(0, 'rgba(240,105,95,.5)'); b.addColorStop(1, 'rgba(240,105,95,0)'); g.fillStyle = b; g.fillRect(x - 60, 270, 120, 120); }
+  for (const x of [104, 408]) { const b = g.createRadialGradient(x, 330, 4, x, 330, 58); b.addColorStop(0, 'rgba(240,115,100,.36)'); b.addColorStop(1, 'rgba(240,105,95,0)'); g.fillStyle = b; g.fillRect(x - 60, 270, 120, 120); }
   for (const [x, s] of [[158, -1], [354, 1]]) {
     const y = 236;
     path(() => g.ellipse(x, y, 42, 42, 0, 0, 7), { fill: '#fff' });
@@ -99,9 +99,10 @@ export function makeExplorer(colorHex, seed = 1, look = null) {
   const shoe = new THREE.CapsuleGeometry(0.125, 0.17, 6, 14);
   for (const [L, x] of [[legL, -0.17], [legR, 0.17]]) {
     L.position.set(x, 0.56, 0);
-    L.add(M(lathe([[0.17, 0.08], [0.18, -0.06], [0.175, -0.17], [0.15, -0.17]], 18), pants));
+    L.add(M(lathe([[0.15, -0.17], [0.175, -0.17], [0.18, -0.06], [0.17, 0.08]], 18), pants));
     L.add(M(new THREE.TorusGeometry(0.172, 0.014, 6, 20), seam, { y: -0.15, rx: Math.PI / 2 }));
-    L.add(M(new THREE.CylinderGeometry(0.1, 0.085, 0.2, 14), skinM, { y: -0.25 }));
+    L.add(M(new THREE.CylinderGeometry(0.105, 0.085, 0.36, 14), skinM, { y: -0.18 }));
+    L.add(M(new THREE.CircleGeometry(0.168, 20), seam, { y: -0.15, rx: Math.PI / 2, cast: false }));
     L.add(M(new THREE.CylinderGeometry(0.095, 0.095, 0.09, 14), cream, { y: -0.37 }));
     L.add(M(shoe, clothM, { y: -0.45, z: 0.06, rx: Math.PI / 2, s: [0.98, 1, 0.86] }));
     L.add(M(shoe, sole, { y: -0.505, z: 0.06, rx: Math.PI / 2, s: [1.07, 1.05, 0.42] }));
@@ -138,7 +139,7 @@ export function makeExplorer(colorHex, seed = 1, look = null) {
   for (const x of [-0.17, 0.17]) g.add(M(new THREE.TorusGeometry(0.2, 0.026, 8, 22, Math.PI), leatherD, { x, y: 1.0, z: -0.02, ry: Math.PI / 2, rz: 0, s: [1.25, 1.1, 1] }));
 
   // 머리
-  const head = new THREE.Group(); head.position.y = 1.78; g.add(head);
+  const head = new THREE.Group(); head.position.y = 1.72; head.scale.setScalar(0.92); g.add(head);
   head.add(M(sculpt(new THREE.SphereGeometry(HR, 40, 30)), skinM));
   const face = M(sculpt(new THREE.SphereGeometry(HR, 32, 32, Math.PI * 0.5 - 1.08, 2.16, Math.PI * 0.5 - 0.88, 1.84)), new THREE.MeshStandardMaterial({ map: faceTexture('#' + hair.clone().multiplyScalar(0.9).getHexString(), 'smile'), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 }), { cast: false });
   face.scale.setScalar(1.004); head.add(face);

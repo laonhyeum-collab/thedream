@@ -1,22 +1,22 @@
 :root {
-  --navy: #24345c;
+  --navy: var(--td-ink);
   --yellow: #ffb627;
-  --yellow-pale: #fff3d4;
-  --blue: #3a7bd5;
-  --blue-pale: #e4efff;
-  --bg: #f6f8fc;
+  --yellow-pale: var(--td-pale);
+  --blue: var(--td-c);
+  --blue-pale: var(--td-pale);
+  --bg: var(--td-paper);
   --card: #ffffff;
-  --muted: #3e4a66;      /* 흰 배경에서 대비 8:1 이상 */
+  --muted: var(--td-soft);      /* 흰 배경에서 대비 8:1 이상 */
   --floor: #fdfbf5;
   --floor-2: #f4efe2;
   --desk: #c98a4b;
   --desk-dark: #8a5a2b;
-  --locker: #6c8fb8;
-  --locker-dark: #3f5f86;
+  --locker: #7FA86A;
+  --locker-dark: #5B7F48;
   --ok: #1f8a4c;
   --wrong: #c8283f;
   --wrong-pale: #ffe0e4;
-  --focus: #24345c;
+  --focus: var(--td-ink);
 }
 
 * { box-sizing: border-box; }
@@ -30,7 +30,7 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--navy);
-  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  font-family: var(--td-font);
   font-size: 18px;
   line-height: 1.5;
   word-break: keep-all;
@@ -46,8 +46,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(#e7ecf6 1px, transparent 1px),
-    linear-gradient(90deg, #e7ecf6 1px, transparent 1px);
+    linear-gradient(var(--td-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--td-line) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -174,7 +174,7 @@ button:focus-visible {
     z-index: 3;
     padding: 6px 0 4px;
     background: var(--bg);
-    box-shadow: 0 8px 8px -8px rgba(36, 52, 92, .35);
+    box-shadow: 0 8px 8px -8px rgba(var(--td-ink-rgb), 0.35);
   }
   .stage .legend { margin-top: 4px; }
 }
@@ -407,7 +407,7 @@ button:focus-visible {
   overflow-y: auto;
   margin: 0;
   z-index: 10;
-  box-shadow: 0 6px 0 var(--yellow), 0 0 0 100vmax rgba(36, 52, 92, .45);
+  box-shadow: 0 6px 0 var(--yellow), 0 0 0 100vmax rgba(var(--td-ink-rgb), 0.45);
 }
 .big { margin: 0; font-size: 44px; letter-spacing: 4px; color: var(--yellow); text-shadow: 0 2px 0 var(--navy); }
 .summary { margin: 0 0 16px; }
