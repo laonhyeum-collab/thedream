@@ -2,6 +2,8 @@
 import {
   DIFFICULTY, validateCardSet, pickPairs, MatchGame, formatTime, summaryLine, safeSetName,
 } from './game.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
+import { SnowView } from './view3d.js';
 
 // 문제표 파일을 못 읽을 때(예: 파일을 더블클릭해서 열었을 때) 쓰는 기본 카드
 const FALLBACK = {
@@ -20,6 +22,10 @@ const FALLBACK = {
 
 const MISS_DELAY = 1000;
 const $ = (id) => document.getElementById(id);
+// 3D 카드 판(안 되는 기기는 평면 카드 그대로)
+let view = null;
+try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new SnowView($('snow3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
+if (view) { $('snow3d').hidden = false; $('board').parentElement.classList.add('in3d'); }
 const screens = { start: $('start'), play: $('play'), win: $('win') };
 
 let cardSet = validateCardSet(FALLBACK).set;
@@ -33,6 +39,7 @@ let elapsed = 0;
 
 function show(name) {
   for (const [k, el] of Object.entries(screens)) el.hidden = k !== name;
+  if (view) { if (name === 'play') view.start(); else view.stop(); }
 }
 
 function notice(text) {
@@ -102,6 +109,7 @@ function paint(i) {
   btn.classList.toggle('matched', card.matched);
   btn.setAttribute('aria-label', cardName(card));
   btn.setAttribute('aria-disabled', String(card.matched));
+  if (view) view.flip(i, card.faceUp || card.matched, card.matched);
 }
 
 function newGame() {
@@ -133,6 +141,7 @@ function newGame() {
     board.append(btn);
     return btn;
   });
+  if (view) view.build(game.cards, buttons);
   buttons.forEach((_, i) => paint(i));
   $('time').textContent = '0:00';
   $('live').textContent = '';
@@ -158,7 +167,7 @@ function onFlip(i) {
     $('live').textContent = card.label;
   } else if (r.type === 'miss') {
     $('live').textContent = `${card.label}. 짝이 아니에요.`;
-    r.pair.forEach((k) => buttons[k].classList.add('miss'));
+    r.pair.forEach((k) => { buttons[k].classList.add('miss'); if (view) view.miss(k); });
     missTimer = setTimeout(() => {
       const hidden = game.hideMiss();
       hidden.forEach((k) => { buttons[k].classList.remove('miss'); paint(k); });
@@ -176,10 +185,12 @@ function finish() {
   elapsed = (performance.now() - startedAt) / 1000;
   $('time').textContent = formatTime(elapsed);
   $('summary').textContent = summaryLine(game.pairCount, game.moves, elapsed);
+  if (view) view.win();
   setTimeout(() => {
+    if (!game.cards.every((c) => c.matched)) return;
     show('win');
     $('win-h').focus();
-  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600);
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : view ? 2300 : 600);
 }
 
 function toStart() {

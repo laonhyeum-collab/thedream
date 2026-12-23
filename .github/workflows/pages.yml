@@ -160,7 +160,7 @@ jobs:
           mkdir -p _site/games/picture-book && cp -r games/picture-book/index.html games/picture-book/read.html games/picture-book/shelf.html games/picture-book/style.css games/picture-book/js _site/games/picture-book/
           mkdir -p _site/games/app-invent && cp -r games/app-invent/index.html games/app-invent/play.html games/app-invent/style.css games/app-invent/js games/app-invent/content _site/games/app-invent/
           mkdir -p _site/friends && cp friends/index.html friends/friends.js _site/friends/
-          mkdir -p _site/hub && cp -r hub/account.js hub/config.js hub/apps.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/spike hub/teacher hub/me hub/world hub/course _site/hub/
+          mkdir -p _site/hub && cp -r hub/account.js hub/config.js hub/apps.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/fonts hub/spike hub/teacher hub/me hub/world hub/course _site/hub/
           mkdir -p _site/recipe-chef && cp -r recipe-chef/index.html recipe-chef/style.css recipe-chef/js _site/recipe-chef/
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
           for f in index.html concept.html js/m21.js video/m21_func.mp4; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done

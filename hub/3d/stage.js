@@ -18,7 +18,12 @@ export function rbox(w, h, d, r = 0.12) {
   const g = new THREE.ExtrudeGeometry(s, { depth: d - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 5 }); g.translate(0, 0, -d / 2 + b); return g;
 }
 // 캔버스에 그린 그림을 천에 입히기
-export function paint(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+export function paint(w, h, fn) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); let txt = ''; x.fillText = (s, ...a) => { txt += s; CanvasRenderingContext2D.prototype.fillText.call(x, s, ...a); };
+  fn(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (txt && document.fonts && !document.fonts.check('40px Jua', txt)) document.fonts.load('40px Jua', txt).then((f) => { if (f.length) { x.clearRect(0, 0, w, h); fn(x, w, h); t.needsUpdate = true; } }).catch(() => {});   // 글꼴이 늦게 오면 다시 그려요
+  return t;
+}
 export function board(str, { w = 3, h = 0.9, bg = '#FFF8EC', fg = '#4A3426', edge = 0x4A3426, post = 0 } = {}) {
   const t = paint(Math.round(w * 128), Math.round(h * 128), (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; const L = str.split('\n'); let f = (H * 0.68) / L.length; const set = () => { c.font = `${f}px Jua, sans-serif`; }; set(); while (Math.max(...L.map((l) => c.measureText(l).width)) > W * 0.9) { f *= 0.94; set(); } L.forEach((l, i) => c.fillText(l, W / 2, H / 2 + (i - (L.length - 1) / 2) * f * 1.2 + f * 0.05)); });
   const g = new THREE.Group(), p = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }), 0, 0, 0.09); p.castShadow = false; g.add(mesh(rbox(w + 0.2, h + 0.2, 0.16, 0.12), mat(edge)), p);

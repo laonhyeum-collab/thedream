@@ -278,3 +278,13 @@ footer {
 .panel { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
 .btn, .level { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
 .btn:active, .level:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+
+/* 3D 카드 판: 그림 위에 투명 단추를 겹쳐요 */
+#snow3d[hidden] { display: none; }
+.in3d { position: relative; }
+.in3d #snow3d { width: 100%; height: min(72dvh, 88vw); display: block; border: 3px solid var(--td-ink); border-radius: 22px; background: #CFE6EF; }
+.in3d .board { position: absolute; inset: 3px; display: block; pointer-events: none; }
+.in3d .card { position: absolute; height: auto; min-height: 0; margin: 0; background: none; border-color: transparent; box-shadow: none; animation: none; transform: none; pointer-events: auto; }
+.in3d .card:hover:not(.up) { transform: none; }
+.in3d .card .back, .in3d .card .face { opacity: 0 !important; background: none; animation: none; }
+@media (min-width: 900px) and (orientation: landscape) { main:has(.in3d) { max-width: 1280px; } .in3d #snow3d { height: calc(100dvh - 215px); min-height: 320px; } }

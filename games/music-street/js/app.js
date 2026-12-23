@@ -2,11 +2,17 @@
 import { SHOPS, LEVELS, noteById, HotteokRound, GRIDDLE_SLOTS,
   GOGUMA_LEVELS, GogumaRound, isCount, countOf, parseRhythm, questionTimes } from './logic.js';
 import { drawStaff } from './staff.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
+import { StreetView } from './view3d.js';
 import { playNote, sfx, setMuted, isMuted, drum } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['shops', 'play', 'result'];
-const show = (id) => screens.forEach((s) => { $(s).hidden = s !== id; });
+// 3D 골목(안 되는 기기는 평면 그림 그대로)
+let view = null;
+try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new StreetView($('street3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
+if (view) { $('street3d').hidden = false; $('stall').classList.add('in3d'); }
+const show = (id) => { screens.forEach((s) => { $(s).hidden = s !== id; }); if (view) { if (id === 'play') view.start(); else view.stop(); } };
 
 // 이번에 화면을 연 동안만 기억해요(저장 안 함)
 const session = { best: {}, weak: { hotteok: {}, goguma: {} }, unlockAll: false };
@@ -22,11 +28,11 @@ const bestKey = (lv) => `${shop}:${lv}`;
 const unlocked = (lv) => session.unlockAll || lv === 1 || (session.best[bestKey(lv - 1)] || 0) >= 1;
 
 const CUSTOMER_LOOKS = [
-  { coat: '#E8543F', hat: '#FFD86B', scarf: '#3CC4B0' },
-  { coat: '#4D7CFE', hat: '#FF9DB5', scarf: '#FFD86B' },
+  { coat: '#E8543F', hat: '#FFD86B', scarf: '#FFF6E6' },
+  { coat: '#F2B33D', hat: '#FF9DB5', scarf: '#FFD86B' },
   { coat: '#3CA370', hat: '#E8543F', scarf: '#FFF6E6' },
-  { coat: '#9B6BE0', hat: '#7FD4FF', scarf: '#E8543F' },
-  { coat: '#F29E38', hat: '#1E2350', scarf: '#9BE07A' },
+  { coat: '#D9487D', hat: '#FFD86B', scarf: '#E8543F' },
+  { coat: '#F29E38', hat: '#4A3426', scarf: '#9BE07A' },
 ];
 
 // ---------- 가게 고르기 ----------
@@ -115,6 +121,7 @@ function startRound(level) {
   lastQuestionKey = '';
   buildKeys();
   buildGriddle();
+  if (view) view.build(shop);
   show('play');
   render();
   toast(ui().start);
@@ -226,6 +233,8 @@ function render() {
   $('timeFill').classList.toggle('low', secs <= 10);
   $('soldNum').textContent = r.sold;
   $('plateNum').textContent = r.plate;
+
+  if (view) { view.sync(r, shop === 'goguma' ? '🍠' : '🥞'); view.place([...$('griddle').children], $('plate')); }
 
   // 손님 줄
   const q = $('queue');

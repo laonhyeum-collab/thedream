@@ -200,9 +200,9 @@ button { font: inherit; cursor: pointer; }
 .k-re { background: #F08A24; }
 .k-mi { background: #E8B400; }
 .k-fa { background: #3FA34D; }
-.k-sol { background: var(--td-c); }
-.k-la { background: var(--td-c); }
-.k-si { background: var(--td-c); }
+.k-sol { background: #1F9C94; }
+.k-la { background: #9A5B2E; }
+.k-si { background: #6E8F2A; }
 .k-hido { background: #C2365E; }
 
 @media (max-width: 760px) {
@@ -289,3 +289,27 @@ button { font: inherit; cursor: pointer; }
 .level-panel, .order, .ledger { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
 .btn { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+
+/* 3D 골목: 그림 위에 철판 칸 단추를 겹쳐요 */
+#street3d[hidden] { display: none; }
+.in3d { position: relative; grid-template-columns: minmax(270px, 1fr) minmax(0, 2.1fr); grid-template-rows: auto; align-items: stretch; }
+.in3d #street3d { grid-column: 2; grid-row: 1; width: 100%; height: clamp(300px, calc(100dvh - 215px), 720px); display: block; border: 3px solid var(--td-ink); border-radius: 20px; background: #35506B; }
+.in3d .queue { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.in3d .order { grid-column: 1; grid-row: 1; align-self: center; }
+.in3d .griddle-wrap { grid-column: 2; grid-row: 1; position: relative; display: block; margin: 3px; pointer-events: none; }
+.in3d .griddle { position: static; display: block; padding: 0; background: none; box-shadow: none; }
+.in3d .slot { position: absolute; transform: translate(-50%, -50%); aspect-ratio: auto; min-width: 0; background: none; pointer-events: auto; border-radius: 40%; }
+.in3d .slot .cake, .in3d .slot::after { display: none !important; }
+.in3d .slot .tag { bottom: -4px; font-size: clamp(.62rem, 1.1vw, .85rem); }
+.in3d .plate { white-space: nowrap; position: absolute; transform: translate(-50%, -50%); width: auto; flex-direction: row; gap: 5px; background: var(--cream); color: var(--ink); border: 2.5px solid var(--td-ink); border-radius: 99px; padding: 1px 10px; }
+.in3d .plate span { width: auto; height: auto; box-shadow: none; background: none; font-size: 1.15rem; }
+.in3d .plate small { margin: 0; order: -1; }
+#play:has(.in3d) { max-width: 1400px; }
+@media (max-width: 760px) {
+  .in3d { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .in3d #street3d, .in3d .griddle-wrap { grid-column: 1; grid-row: 1; }
+  .in3d #street3d { height: clamp(230px, 38dvh, 360px); }
+  .in3d .order { grid-row: 2; }
+  .in3d .staff { max-width: 180px; }
+  .in3d .slot .tag { font-size: .6rem; padding: 0 4px; }
+}

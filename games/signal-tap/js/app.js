@@ -2,6 +2,8 @@
 import {
   GAME_MS, SignalGame, validateWordFile, safeSetName, stageAt, ruleText, gapMs,
 } from './game.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
+import { RoadView } from './view3d.js';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -11,6 +13,11 @@ const el = {
   signal: $('signal'), lamp: $('lamp'), word: $('word'), feedback: $('feedback'),
   stop: $('stop'), final: $('final'), result: $('result'), again: $('again'), toStart: $('to-start'),
 };
+
+// 3D 길(안 되는 기기는 평면 신호등 그대로)
+let view = null;
+try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new RoadView($('road3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
+if (view) { $('road3d').hidden = false; el.play.classList.add('in3d'); }
 
 let wordFile = null;
 let chosen = 0;
@@ -30,6 +37,7 @@ const FEEDBACK = {
 
 function show(section) {
   for (const s of [el.start, el.play, el.end]) s.hidden = s !== section;
+  if (view) { if (section === el.play) view.start(); else view.stop(); }
 }
 
 function notice(msg) {
@@ -86,6 +94,7 @@ function clearTimers() {
 }
 
 function setSignal(sig) {
+  if (view) view.signal(sig);
   el.signal.className = 'signal';
   if (!sig) {
     el.word.textContent = '';
@@ -100,6 +109,7 @@ function flash(kind) {
   el.feedback.textContent = FEEDBACK[kind] || ' ';
   el.feedback.className = `feedback ${kind}`;
   el.score.textContent = String(game.score);
+  if (view) view.result(kind);
 }
 
 function updateRule(now) {

@@ -44,7 +44,8 @@
   </header>
   <div class="timebar"><i id="timeFill"></i></div>
 
-  <div class="stall">
+  <div class="stall" id="stall">
+    <canvas id="street3d" hidden aria-hidden="true"></canvas>
     <div class="queue" id="queue" aria-label="손님 줄"></div>
 
     <div class="order" id="orderCard">
@@ -57,7 +58,7 @@
 
     <div class="griddle-wrap">
       <div class="griddle" id="griddle" aria-label="철판"></div>
-      <div class="plate" aria-label="접시"><span id="plateNum">0</span><small>접시</small></div>
+      <div class="plate" id="plate" aria-label="접시"><span id="plateNum">0</span><small>접시</small></div>
     </div>
   </div>
 

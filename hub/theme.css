@@ -1,7 +1,7 @@
 /* 🎨 모든 앱이 같이 쓰는 색과 글꼴 — 과목 색을 바꾸려면 이 파일만 고치면 돼요.
    쓰는 법: <html data-cat="coding"> + <link rel="stylesheet" href="…/hub/theme.css">
    --td-c 과목 색 · --td-on 과목 색 위 글자 · --td-deep 흰 바탕에 쓰는 진한 글자색 · --td-mid 연한 색 · --td-pale 아주 연한 바탕 · --td-rgb 비치는 색 만들 때 */
-@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
+@import url("./fonts/jua.css");
 :root { --td-ink: #4A3426; --td-ink-rgb: 74, 52, 38; --td-paper: #FFF8EC; --td-soft: #7A5C46; --td-line: #E5D2B4; --td-font: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
 :root, [data-cat="common"] { --td-c: #F2C14E; --td-on: #4A3426; --td-deep: #856127; --td-mid: #FAE0A8; --td-pale: #FEF4DF; --td-rgb: 242, 193, 78; }   /* 공통 */
 [data-cat="coding"] { --td-c: #5B8C1A; --td-on: #FFFFFF; --td-deep: #537317; --td-mid: #C1CC94; --td-pale: #EDEED9; --td-rgb: 91, 140, 26; }   /* 코딩 */
