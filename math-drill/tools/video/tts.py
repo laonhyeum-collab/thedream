@@ -80,7 +80,7 @@ for turn in range(int(os.environ.get('TURNS', '4'))):
     todo = [j for j in jobs if best.get(j['key'], (0,))[0] < .93]
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
     for i in range(0, len(todo), 4):
-        part = todo[i:i + 4]; torch.manual_seed(11 + turn)
+        part = todo[i:i + 4]; torch.manual_seed(int(os.environ.get('SEED', '11')) + turn)
         ws, sr = tts.generate_custom_voice(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), speaker=[VOICE] * len(part), temperature=.7,
                                             max_new_tokens=int(max(len(' '.join(j['texts'])) for j in part) * 3.2) + 40)  # 끝없이 말하지 않게
         for j, w in zip(part, ws):
