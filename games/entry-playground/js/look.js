@@ -5,11 +5,11 @@ import { COLORS } from './animals.js';
 export const LOOK_OPTS = {
   color: Object.keys(COLORS),   // 옷 색(친구 목록 점 색과 같아요)
   hair: [
-    { ko: '갈색', hex: 0x6B4430 }, { ko: '검정', hex: 0x2B2B38 }, { ko: '밤색', hex: 0x8A5A3B },
-    { ko: '금색', hex: 0xE8C266 }, { ko: '분홍', hex: 0xF29BC0 }, { ko: '파랑', hex: 0x6FA8F0 },
+    { ko: '흑갈색', hex: 0x33261F }, { ko: '검정', hex: 0x1F1B1D }, { ko: '밤색', hex: 0x4A3026 },
+    { ko: '갈색', hex: 0x6A4632 }, { ko: '연갈색', hex: 0x805A40 }, { ko: '붉은 갈색', hex: 0x5E332A },
   ],
   style: [{ ko: '짧은 머리' }, { ko: '양쪽 묶음' }, { ko: '긴 머리' }, { ko: '뾰족 머리' }],
-  skin: [{ ko: '밝게', hex: 0xFFE0C9 }, { ko: '보통', hex: 0xF2C29B }, { ko: '진하게', hex: 0xC98E64 }],
+  skin: [{ ko: '밝게', hex: 0xFFE3CF }, { ko: '보통', hex: 0xF5CDA8 }, { ko: '진하게', hex: 0xCF9A70 }],
   hat: [{ ko: '탐험 모자' }, { ko: '야구 모자' }, { ko: '헤드폰' }, { ko: '리본' }, { ko: '왕관' }],
 };
 const PARTS = ['hair', 'style', 'skin', 'hat'];
