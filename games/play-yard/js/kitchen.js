@@ -3,6 +3,7 @@ import { ING, BUTTONS, BURN, jo, KLEVELS, kGroup, codeOrder, mathOrder, doneLine
 import { icon, layer, H, plateSvg } from './kitchen-art.js';
 import { CAFE_ING, CAFE_BUTTONS, cafeCode, cafeMath } from './cafe-logic.js';
 import { cafeIcon, cupSvg } from './cafe-art.js';
+import { make, KitchenView } from './view3d.js';
 
 let A;   // app.js에서 받은 도구들 { $, el, bt, st, save, show, sfx, tone, done, goHome, setStop }
 const SHOPS = [
@@ -80,6 +81,7 @@ export function openKitchen() {
 }
 
 // ---------- 근무 ----------
+let view;   // 3D 주방(안 되는 기기는 평면 그림)
 export function startShift(mode, lv) {
   const { $, el, bt, sfx } = A;
   const SH = shop(), R = rec(SH), ING = SH.ING;
@@ -102,7 +104,9 @@ export function startShift(mode, lv) {
   const acts = el('div', 'kacts');
   const serve = bt('🛎 내보내기', 'btn go kserve'), undo = bt('↩️ 맨 위 빼기', 'btn ghost'), trash = bt('🗑 접시 비우기', 'btn ghost');
   acts.append(serve, undo, trash);
-  mid.append(grill, plateBox, acts);
+  if (view === undefined) view = make(KitchenView, A.canvas());
+  if (view) { const stage = el('div', 'kstage'); stage.append(view.canvas, grill, plateBox); mid.append(stage, acts); mid.classList.add('k3'); }
+  else mid.append(grill, plateBox, acts);
   const say = el('p', 'say ksay'); say.setAttribute('aria-live', 'polite');
   const btns = el('div', 'kbtns');
   box.append(top, queue, mid, say, btns);
@@ -260,7 +264,7 @@ export function startShift(mode, lv) {
     paintBars();
     if (S.left <= 0) finish();
   }, 100);
-  A.setStop(() => { clearInterval(iv); S.over = true; S.closeMoney?.(); });
+  A.setStop(() => { clearInterval(iv); view?.stop(); S.over = true; S.closeMoney?.(); });
 
   const finish = () => {
     S.over = true; clearInterval(iv); S.closeMoney?.();
@@ -279,6 +283,7 @@ export function startShift(mode, lv) {
   };
 
   paintPlate(); paintGrill(); paintQueue();
+  if (view) { view.build(SH.id, S, { slots, note: plateNote }); view.start(); }
   if (tut) { newCustomer(); tutNext(); } else { tell(mode === 'code' && lv + 1 === kGroup(lv).from ? `💡 ${SH.id === 'cafe' ? kGroup(lv).hint.replace('아래 빵부터 쌓아요', SH.hint).replace('쌓으라는', '담으라는') : kGroup(lv).hint}` : '손님이 와요! 주문서를 읽고 만들어요'); newCustomer(); }
   window.__kitchen = S;   // 시험용
 }

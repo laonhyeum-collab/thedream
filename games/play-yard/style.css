@@ -284,3 +284,27 @@ body.kcafe .kplate svg { max-height: 210px; }
 .kticket { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
 .kticket:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
 .band, .ktab, .pill { border: 2.5px solid var(--td-ink); }
+
+/* ---------- 3D 그림(js/view3d.js) ---------- */
+.v3 { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.in3d .sea { background: #BFE3EE; box-shadow: none; border: 3px solid var(--td-ink); }
+.in3d .bub { background: none; box-shadow: none; border: 0; font-size: clamp(30px, 5.4vw, 52px); text-shadow: 0 0 6px #fff, 0 0 3px #fff, 0 2px 0 #fff; }
+.in3d .bub.pop { animation: none; opacity: 0; }
+.in3d .bub.bad { background: none; color: #6E6258; }
+.in3d #robot .board, .in3d .board { background: #6CCBD8; overflow: hidden; padding: 8px; }
+.in3d .board .cell, .in3d .board .bot { opacity: 0; }
+.in3d .board .v3 { z-index: 1; }
+.kmid.k3 { grid-template-columns: minmax(0, 1fr) minmax(150px, .27fr); }
+.kstage { position: relative; min-height: 0; border-radius: 16px; overflow: hidden; border: 3px solid var(--td-ink); }
+.k3 .kgrill, .k3 .kplate { display: block; padding: 0; background: none !important; position: static; }
+.k3 .kplate .art { display: none; }
+.k3 .kplate .pn { position: absolute; transform: translateX(-50%); background: rgba(255,253,246,.92); border-radius: 12px; padding: 1px 12px; white-space: nowrap; }
+.kplay .k3 .kslot, .k3 .kslot { position: absolute; min-height: 0; padding: 0; background: none !important; border-radius: 14px; }
+.k3 .kslot svg { display: none; }
+.k3 .kslot .empty { opacity: 0; }
+.k3 .kslot .gl { top: auto; bottom: 14px; left: 50%; right: auto; transform: translateX(-50%); background: rgba(58,40,26,.88); border-radius: 10px; padding: 0 9px; white-space: nowrap; }
+.k3 .kslot.cooked .gl { background: #FFD34E; color: #4A3426; }
+.k3 .kslot .gbar { left: 12%; right: 12%; bottom: 4px; height: 8px; }
+.k3 .kslot.cooked { box-shadow: 0 0 0 4px #FFD34E inset; }
+.kplay:has(.k3) .kticket .face { display: none; }
+@media (max-width: 760px) { .kmid.k3 { grid-template-columns: 1fr; } .kstage { height: 66vw; } .k3 .kslot .gl { font-size: 14px; padding: 0 5px; bottom: 11px; } .k3 .kslot .gbar { height: 6px; } }

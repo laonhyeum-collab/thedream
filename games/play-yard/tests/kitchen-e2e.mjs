@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const SHOT = (process.env.SHOT || '/tmp') + '/';
-const ROOT = new URL('../', import.meta.url).pathname;
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg' };
+const ROOT = new URL('../../../', import.meta.url).pathname;
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', json: 'application/json', jpg: 'image/jpeg' };
 const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✔', m); };
-const b = await chromium.launch(); const errors = [];
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); const errors = [];
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {
   const c = await b.newContext({ viewport: vp });
   await c.route('http://yard.test/**', async (r) => {
@@ -15,9 +15,9 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     try { await r.fulfill({ status: 200, contentType: TYPES[p.split('.').pop()] || 'text/plain', body: readFileSync(ROOT + p) }); } catch { await r.fulfill({ status: 404, body: '' }); }
   });
   const s = await c.newPage(); s.on('pageerror', (e) => errors.push(e.message)); s.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await s.goto('http://yard.test/index.html');
+  await s.goto('http://yard.test/games/play-yard/index.html');
   await s.waitForSelector('.card');
-  ok((await s.$$('.card')).length === 3, '처음: 게임 카드 3개');
+  ok((await s.$$('.card')).length === 4, '처음: 게임 카드 4개');
   await s.screenshot({ path: `${SHOT}${vp.name}-home.png` });
   await s.click('.card:nth-child(3)');
   await s.waitForSelector('.kshop');

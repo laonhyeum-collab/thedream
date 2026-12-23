@@ -1,6 +1,7 @@
 // 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(js/kitchen.js) · 보드게임(숫자 콩콩이, 따로 열려요). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
 import { initKitchen, openKitchen, kitchenStars, kitchenTotal } from './kitchen.js';
 import { BANDS, bubbleQ, bubbleStars, CODE_LEVELS, CODE_GROUPS, parseMap, run, shortest, robotStars } from './logic.js';
+import { make, can3d, BubbleView, TurtleView } from './view3d.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== '') e.textContent = text; return e; };
@@ -36,6 +37,12 @@ const sfx = {
 };
 $('#sound').onclick = () => { st.sound = !st.sound; save(); paintSound(); };
 const paintSound = () => { $('#sound').textContent = st.sound ? '🔊' : '🔇'; $('#sound').setAttribute('aria-pressed', String(st.sound)); $('#sound').setAttribute('aria-label', st.sound ? '소리 끄기' : '소리 켜기'); };
+
+// ---------- 3D (안 되는 기기는 평면 그림 그대로) ----------
+document.body.classList.toggle('in3d', can3d);
+const canvas = () => { const c = el('canvas', 'v3'); c.setAttribute('aria-hidden', 'true'); return c; };
+const lazy = (View) => { let v; return () => { if (v === undefined) { v = make(View, canvas()); if (!v) document.body.classList.remove('in3d'); } return v; }; };
+const bubble3 = lazy(BubbleView), turtle3 = lazy(TurtleView);
 
 // ---------- 화면 ----------
 let screen = 'home', stop = null;
@@ -97,7 +104,7 @@ const ROUND = 10, COLORS = ['#FF8A80', '#F2B45B', '#FFD166', '#7ED9A8', '#E8A07A
 function startBubble() {
   show('bubble', '🫧 숫자 버블팡');
   $('#bBand').textContent = bandName();
-  const sea = $('#sea');
+  const sea = $('#sea'), v3 = bubble3();
   let qi = 0, miss = 0, q = null, bubbles = [], raf = 0, last = 0, locked = false;
   const speed = [0, 46, 40, 34][st.band] * (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1);   // 위로 떠오르는 빠르기(px/초) — 계산이 어려울수록 천천히
   const paintBar = () => { $('#bNo').textContent = `${Math.min(qi + 1, ROUND)} / ${ROUND}`; $('#bMiss').textContent = `❌ ${miss}`; };
@@ -117,23 +124,23 @@ function startBubble() {
     }
     q = bubbleQ(st.band); curAns = q.ans; locked = false; paintBar();
     setQ(q.text.includes('□') ? q.text : `${q.text} = ?`);
-    sea.replaceChildren(); bubbles = [];
+    sea.replaceChildren(...(v3 ? [v3.canvas] : [])); bubbles = [];
     q.opts.forEach((v, i) => {
       const b = { v, lane: i, el: bt(v, 'bub', `${v}`) };
-      b.el.style.setProperty('--c', COLORS[(qi + i) % COLORS.length]);
+      b.color = COLORS[(qi + i) % COLORS.length]; b.el.style.setProperty('--c', b.color);
       if (v.includes('/')) { const [n, d] = v.split('/'); b.el.replaceChildren(fracEl(n, d)); }
       b.el.dataset.v = v; b.el.onclick = () => tap(b);
       sea.append(b.el); bubbles.push(b); spawn(b, true);
     });
-    place();
+    place(); if (v3) { v3.set(bubbles); v3.start(); }
   };
   const tap = (b) => {
     if (locked || b.el.disabled) return;
     if (b.v === q.ans) {
-      locked = true; b.el.classList.add('pop'); sfx.pop();
+      locked = true; b.el.classList.add('pop'); sfx.pop(); if (v3) v3.pop(b);
       bubbles.forEach((o) => { if (o !== b) o.el.classList.add('fade'); });
       qi++; setTimeout(next, 650);
-    } else { miss++; paintBar(); sfx.miss(); b.el.classList.add('bad'); b.el.disabled = true; }
+    } else { miss++; paintBar(); sfx.miss(); b.el.classList.add('bad'); b.el.disabled = true; if (v3) v3.bad(b); }
   };
   const place = () => { for (const b of bubbles) b.el.style.transform = `translate(${b.x}px, ${b.y}px)`; };
   const tick = (t) => {
@@ -145,7 +152,7 @@ function startBubble() {
     place(); raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
-  stop = () => cancelAnimationFrame(raf);
+  stop = () => { cancelAnimationFrame(raf); if (v3) v3.stop(); };
   next();
 }
 // 문제 글자 속 3/4 같은 분수를 세로 분수로(나누기 표시처럼 보이지 않게)
@@ -217,11 +224,13 @@ function startRobot(i) {
   }
   const bot = el('div', 'bot'), spin = el('span', 'spin'); spin.innerHTML = turtleSvg(); bot.append(spin);
   board.append(bot);
+  const v3 = turtle3(); if (v3) { board.append(v3.canvas); v3.build(map); v3.start(); }
   const cellAt = (x, y) => cells[y * map.w + x];
-  const put = (s, bump = false) => {
+  const put = (s, bump = false, home = false) => {
     bot.style.setProperty('--x', s.x); bot.style.setProperty('--y', s.y);
     let d = s.dir - dirNow; if (d === 3) d = -1; if (d === -3) d = 1; if (d === 2 || d === -2) d = 2;   // 가까운 쪽으로 돌아요
     angle += d * 90; dirNow = s.dir; spin.style.transform = `rotate(${angle}deg)`;
+    if (v3) { if (home) v3.reset(s); else v3.put(s, bump); }
     if (bump) { bot.classList.remove('bump'); void bot.offsetWidth; bot.classList.add('bump'); }
   };
   const reset = () => {
@@ -230,7 +239,7 @@ function startRobot(i) {
       const c = map.at(x, y), d = cellAt(x, y); d.classList.remove('path', 'open');
       if (c === 'K') d.textContent = '🔑'; if (c === 'D') d.textContent = '🚪';
     }
-    bot.classList.remove('win', 'bump'); put({ ...map.start, dir: 0 });
+    bot.classList.remove('win', 'bump'); put({ ...map.start, dir: 0 }, false, true);
     prog.querySelectorAll('li').forEach((li) => li.classList.remove('now', 'err'));
     $('#runBtn').disabled = false;
   };
@@ -266,12 +275,12 @@ function startRobot(i) {
           say.textContent = s.ev === 'wall' ? `쿵! ${k + 1}번째 명령에서 나무에 부딪혔어요. 그 블록을 바꿔 봐요` : `잠겨 있어요! 🔑 열쇠를 먼저 주워요`;
           running = false; $('#runBtn').disabled = false; return;
         }
-        if (s.ev !== 'turn') cellAt(s.x, s.y).classList.add('path');
+        if (s.ev !== 'turn') { cellAt(s.x, s.y).classList.add('path'); if (v3) v3.mark(s.x, s.y); }
         put(s); sfx.step();
-        if (s.ev === 'key') { cellAt(s.x, s.y).textContent = ''; sfx.key(); say.textContent = '🔑 열쇠를 주웠어요!'; }
-        if (map.at(s.x, s.y) === 'D') { cellAt(s.x, s.y).classList.add('open'); cellAt(s.x, s.y).textContent = ''; }
+        if (s.ev === 'key') { cellAt(s.x, s.y).textContent = ''; sfx.key(); if (v3) v3.key3(); say.textContent = '🔑 열쇠를 주웠어요!'; }
+        if (map.at(s.x, s.y) === 'D') { cellAt(s.x, s.y).classList.add('open'); cellAt(s.x, s.y).textContent = ''; if (v3) v3.open(); }
         if (s.ev === 'goal') {
-          bot.classList.add('win'); running = false;
+          bot.classList.add('win'); running = false; if (v3) v3.win();
           const stars = robotStars(cmds.length, best);
           st.code[i] = Math.max(codeStars(i), stars); save();
           const last = i + 1 >= CODE_LEVELS.length;
@@ -279,17 +288,17 @@ function startRobot(i) {
             title: '🚩 도착했어요!', stars,
             text: stars === 3 ? `명령 ${cmds.length}개 — 가장 짧은 길이에요!` : `명령 ${cmds.length}개로 도착 · ${best}개로도 갈 수 있어요`,
             next: last ? '🎡 단계 고르기' : '다음 단계 ▶', onNext: last ? openStages : () => startRobot(i + 1), onAgain: () => startRobot(i),
-          }), 500));
+          }), v3 ? 1500 : 500));
           return;
         }
         if (end) { say.textContent = '명령이 끝났는데 아직 🚩에 못 갔어요. 블록을 더 넣어요'; running = false; $('#runBtn').disabled = false; }
       }, 420 * (k + 1)));
     });
   };
-  stop = () => { timers.forEach(clearTimeout); timers = []; };
+  stop = () => { timers.forEach(clearTimeout); timers = []; if (v3) v3.stop(); };
   reset(); paintProg(); say.textContent = (i + 1 === grp.from) ? `💡 ${grp.hint}` : '';
 }
 
-initKitchen({ $, el, bt, st, save, show, sfx, tone, done, goHome, setStop: (f) => { stop = f; } });
+initKitchen({ canvas, $, el, bt, st, save, show, sfx, tone, done, goHome, setStop: (f) => { stop = f; } });
 paintSound(); goHome();
 window.__yard = { get ans() { return curAns; }, st, startBubble, startRobot, openStages, goHome, openKitchen };   // 시험용

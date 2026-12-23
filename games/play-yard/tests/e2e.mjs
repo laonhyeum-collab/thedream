@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const SHOT = process.env.SHOT || '/tmp';
-const ROOT = new URL('../', import.meta.url);
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg' };
+const ROOT = new URL('../../../', import.meta.url);
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', json: 'application/json', jpg: 'image/jpeg' };
 const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✔', m); };
-const b = await chromium.launch(); const errors = [];
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); const errors = [];
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {
   const c = await b.newContext({ viewport: vp });
   await c.route('http://yard.test/**', async (r) => {
@@ -15,10 +15,10 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     try { await r.fulfill({ status: 200, contentType: TYPES[p.split('.').pop()] || 'text/plain', body: readFileSync(new URL(p, ROOT)) }); } catch { await r.fulfill({ status: 404, body: '' }); }
   });
   const s = await c.newPage(); s.on('pageerror', (e) => errors.push(e.message)); s.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await s.goto('http://yard.test/index.html');
+  await s.goto('http://yard.test/games/play-yard/index.html');
   await s.waitForSelector('.card');
   if (vp.name === 'tab') {
-    ok((await s.$$('.card')).length === 3 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 3개');
+    ok((await s.$$('.card')).length === 4 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 4개');
     await s.screenshot({ path: `${SHOT}/yard-home.png` });
     // 버블팡: 정답만 눌러 10문제
     for (const band of [1, 2, 3]) {
@@ -52,7 +52,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     ok(await s.locator('.program li.err').count() === 1, '벽에 부딪히면 그 블록이 빨갛게');
     ok(JSON.parse(await s.evaluate(() => localStorage.getItem('play-yard.v1'))).code['0'] === 3, '기록은 기기에 저장');
     // 학년을 바꿔도 코딩은 같은 단계(1단계 깼으니 2단계 열림, 3단계 잠김)
-    await s.goto('http://yard.test/index.html'); await s.click('.band:nth-child(3)'); await s.click('.card:nth-child(2)');
+    await s.goto('http://yard.test/games/play-yard/index.html'); await s.click('.band:nth-child(3)'); await s.click('.card:nth-child(2)');
     ok(!(await s.locator('.stage').nth(1).isDisabled()) && await s.locator('.stage').nth(2).isDisabled(), '코딩은 학년 상관없이 단계로');
     await s.screenshot({ path: `${SHOT}/yard-stages.png`, fullPage: true });
     // 6단계(앞으로·돌기): 오른쪽 돌기하면 거북이도 돌아요
@@ -68,7 +68,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   } else {
     await s.click('.card:nth-child(1)'); await s.waitForSelector('.bub'); await s.waitForTimeout(1000);
     await s.screenshot({ path: `${SHOT}/yard-phone-bubble.png` });
-    await s.goto('http://yard.test/index.html'); await s.click('.card:nth-child(2)'); await s.locator('.stage').first().click();
+    await s.goto('http://yard.test/games/play-yard/index.html'); await s.click('.card:nth-child(2)'); await s.locator('.stage').first().click();
     await s.screenshot({ path: `${SHOT}/yard-phone-robot.png`, fullPage: true });
   }
   await c.close();
