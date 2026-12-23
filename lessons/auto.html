@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko" data-cat="common">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 교안</title>
+<link rel="stylesheet" href="common/shell.css">
+<link rel="stylesheet" href="../hub/theme.css">
+<link rel="stylesheet" href="common/auto.css">
+</head>
+<body>
+<script src="common/qrcode.js"></script>
+<script type="module">
+// 「교안 만들기」로 넣은 교안을 여는 화면: ?id=교안번호 · ?draft=1 은 넣기 전 미리보기(이 컴퓨터에만 있는 초안)
+import { runLesson } from './common/shell.js';
+import { buildPages, subjectOf } from './common/auto.js';
+import { hubPost } from '../hub/account.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || '';
+const show = (t) => { document.body.innerHTML = `<div style="color:#fff;font-size:24px;padding:60px;text-align:center">${t}</div>`; };
+const cat = (m) => { document.documentElement.dataset.cat = subjectOf(m.subject).cat; };
+async function boot() {
+  if (q.get('draft')) {
+    document.documentElement.classList.add('draft');
+    let d; try { d = JSON.parse(localStorage.getItem('lesson-make.draft')); } catch { /* 없음 */ }
+    if (!d?.content) return show('아직 만든 교안이 없어요.');
+    cat(d.meta);
+    const run = await runLesson({ meta: { ...d.meta, id: 'draft', title: d.content.title }, ...buildPages(d.content, d.meta) });
+    addEventListener('message', (e) => {
+      if (e.origin !== location.origin || !e.data?.lessonDraft) return;
+      const x = e.data.lessonDraft; cat(x.meta);
+      run.update({ ...buildPages(x.content, x.meta), p: x.p });
+    });
+    if (parent !== window) parent.postMessage({ lessonReady: true }, location.origin);
+    return;
+  }
+  if (!/^[a-z0-9]{8}$/.test(id)) return show('교안 주소를 다시 확인해 주세요.');
+  // 한 번 연 교안은 이 컴퓨터에 남겨 둬서, 인터넷이 끊겨도 열려요
+  const KEY = 'lesson-auto:' + id; let d;
+  try { d = await hubPost({ action: 'lessonGet', id }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* 자리 없음 */ } }
+  catch (e) { try { d = JSON.parse(localStorage.getItem(KEY)); } catch { /* 없음 */ } if (!d) { show(''); document.body.firstChild.textContent = e.message; return; } }
+  cat(d.meta);
+  await runLesson({ meta: { ...d.meta, id: 'auto/' + id, title: d.content.title }, ...buildPages(d.content, d.meta) });
+}
+boot();
+</script>
+</body>
+</html>

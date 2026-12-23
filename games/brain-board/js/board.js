@@ -28,7 +28,7 @@ export const GOAL = BOARD.length - 1;
 
 export const TEAM_LOOK = [
   { name: '1팀', color: '#e8505b', token: '🔴' },
-  { name: '2팀', color: '#2f80ed', token: '🔵' },
+  { name: '2팀', color: '#8a5a33', token: '🟤' },
   { name: '3팀', color: '#27ae60', token: '🟢' },
   { name: '4팀', color: '#f2a516', token: '🟡' },
 ];

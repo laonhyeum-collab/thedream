@@ -18,3 +18,14 @@
 - 제출함은 우리 반 저장소(`games/entry-playground/backend/Code.gs` 의 `subSubmit`·`subList`…)가 과목 상관없이 함께 써요.
 
 시험: `npm test`
+
+## 🪄 교안 만들기 (`make/`)
+선생님이 과목·학년·차시·주요 내용만 적으면 AI(Gemini)가 내용을 모두 쓰고, 선생님은 살펴보고 고친 뒤 「넣기」를 눌러요. 넣은 교안은 수업 교안 목록에 바로 보여요.
+
+| 파일 | 하는 일 |
+|---|---|
+| `common/auto.js`·`auto.css` | 기본 템플릿(표지 → 목표 → 활동 → 미션 → 정리). 고치면 이미 만든 교안까지 한꺼번에 바뀌어요 |
+| `auto.html?id=…` | 넣은 교안을 여는 화면 |
+| `../hub/backend/Code.gs` | AI 부르기 · 교안 저장(드라이브 파일) |
+
+AI 열쇠는 코드가 아니라 저장소(Apps Script)의 **스크립트 속성 `GEMINI_API_KEY`** 에만 넣어요. 화면 시험: `node hub/tests/e2e-lesson.mjs`

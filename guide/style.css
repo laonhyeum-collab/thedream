@@ -1,11 +1,11 @@
 :root {
-  --ink: #2b3550; --muted: #5b6680; --bg: #fbfaf6; --card: #fff;
-  --lime: #b9e07a; --lime-pale: #f1f9e3; --lemon: #ffe78a; --lemon-pale: #fff8d9;
-  --sky: #9fd3f0; --sky-pale: #e8f5fc; --peach: #ffc9a8; --peach-pale: #fff0e6; --green: #3e9b4f;
+  --ink: var(--td-ink); --muted: var(--td-soft); --bg: #fbfaf6; --card: #fff;
+  --lime: var(--td-c); --lime-pale: var(--td-pale); --lemon: #ffe78a; --lemon-pale: #fff8d9;
+  --sky: var(--td-mid); --sky-pale: var(--td-pale); --peach: #ffc9a8; --peach-pale: #fff0e6; --green: var(--td-c);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; font-size: 18px; line-height: 1.55; overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--td-font); font-size: 18px; line-height: 1.55; overflow-x: hidden; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: var(--lime-pale); }
 .brand { white-space: nowrap; font-weight: 800; color: var(--ink); text-decoration: none; font-size: 20px; }
 .where { color: var(--muted); font-size: 16px; text-align: right; }
@@ -14,7 +14,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 60px; }
 .muted { color: var(--muted); }
 h1 { font-size: 26px; margin: 8px 0 4px; }
 h2 { font-size: 21px; margin: 18px 0 8px; }
-.card { background: var(--card); border-radius: 22px; padding: 20px; margin: 14px 0; box-shadow: 0 2px 0 rgba(43,53,80,.06); }
+.card { background: var(--card); border-radius: 22px; padding: 20px; margin: 14px 0; box-shadow: 0 2px 0 rgba(var(--td-ink-rgb), 0.06); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 10px 20px; border: 0; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; background: var(--sky-pale); color: var(--ink); text-decoration: none; }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .btn.main { background: var(--lime); }
@@ -26,9 +26,9 @@ h2 { font-size: 21px; margin: 18px 0 8px; }
 .lesson { border: 3px solid transparent; text-align: left; background: var(--card); border-radius: 22px; padding: 16px 18px; font: inherit; color: var(--ink); cursor: pointer; }
 .lesson[aria-pressed="true"] { border-color: var(--green); background: var(--lime-pale); }
 .lesson b { display: block; font-size: 19px; }
-input.seat { width: 120px; min-height: 52px; font: inherit; font-size: 24px; text-align: center; border: 2px solid #d7dbe5; border-radius: 16px; }
+input.seat { width: 120px; min-height: 52px; font: inherit; font-size: 24px; text-align: center; border: 2px solid var(--td-line); border-radius: 16px; }
 .dots { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
-.dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; background: #eceef3; color: var(--muted); }
+.dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; background: var(--td-line); color: var(--muted); }
 .dot.done { background: var(--lime); color: var(--ink); }
 .dot.now { background: var(--peach); color: var(--ink); }
 .step-no { display: inline-block; background: var(--peach-pale); border-radius: 999px; padding: 2px 14px; font-weight: 800; color: #b5532a; }
@@ -39,7 +39,7 @@ input.seat { width: 120px; min-height: 52px; font: inherit; font-size: 24px; tex
 .hintbox.answer { background: var(--lime-pale); }
 .hintbox b { display: block; }
 .bar-row { display: grid; grid-template-columns: 70px 1fr 120px; gap: 10px; align-items: center; padding: 6px 0; }
-.bar { height: 22px; border-radius: 999px; background: #eceef3; overflow: hidden; }
+.bar { height: 22px; border-radius: 999px; background: var(--td-line); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--lime); border-radius: 999px; }
 .bar-row.stuck .bar > i { background: var(--peach); }
 .bar-row.finished .bar > i { background: var(--green); }
@@ -55,9 +55,9 @@ input.seat { width: 120px; min-height: 52px; font: inherit; font-size: 24px; tex
 
 /* 직접 만들기 */
 .card label { display: grid; gap: 4px; margin: 8px 0; font-size: 14px; font-weight: 700; }
-input.wide { width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid #E3E6EE; border-radius: 10px; font-size: 16px; font-family: inherit; }
-.paste { position: relative; margin: 8px 0; min-height: 110px; border: 3px dashed #C9D3E6; border-radius: 14px; display: grid; place-items: center; text-align: center; padding: 10px; color: #6E6A7C; cursor: pointer; }
-.paste:focus { outline: none; border-color: #4F7BE8; background: #F2F6FF; }
+input.wide { width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid var(--td-line); border-radius: 10px; font-size: 16px; font-family: inherit; }
+.paste { position: relative; margin: 8px 0; min-height: 110px; border: 3px dashed var(--td-mid); border-radius: 14px; display: grid; place-items: center; text-align: center; padding: 10px; color: var(--td-soft); cursor: pointer; }
+.paste:focus { outline: none; border-color: var(--td-c); background: var(--td-pale); }
 .paste img { max-width: 100%; max-height: 260px; border-radius: 8px; }
 .paste .x { position: absolute; top: 6px; right: 6px; }
 .paste label.btn { position: absolute; bottom: 6px; right: 6px; margin: 0; }
@@ -65,3 +65,8 @@ input.wide { width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid
 .row.sticky { position: sticky; bottom: 0; z-index: 5; background: #fff; padding: 10px 0; box-shadow: 0 -6px 12px rgba(0,0,0,.06); }
 .step-edit .step-no { margin-right: auto; }
 .card label.btn { display: inline-flex; margin: 0; font-size: inherit; }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.card { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.btn, .lesson { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
+.btn:active, .lesson:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }

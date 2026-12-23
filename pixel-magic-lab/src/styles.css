@@ -5,18 +5,18 @@
 :root {
   --cream: #fff8ec;
   --paper: #fffdf7;
-  --paper-a: #fbf8fe;
-  --paper-b: #f3eefa;
+  --paper-a: var(--td-pale);
+  --paper-b: var(--td-pale);
   --line: #eadfcb;
   --line-d: #dccdb4;
   --brown: #5b4038;
   --brown-m: #8a6f64;
   --brown-l: #b6a196;
-  --lav: #b9a3e8;
-  --lav-l: #efe8fb;
-  --lav-m: #d9ccf4;
-  --lav-d: #8c6fd6;
-  --lav-dd: #6a50b5;
+  --lav: var(--td-c);
+  --lav-l: var(--td-pale);
+  --lav-m: var(--td-mid);
+  --lav-d: var(--td-deep);
+  --lav-dd: var(--td-deep);
   --mint: #a8e3d3;
   --mint-l: #e3f6f0;
   --mint-d: #5fbfa5;
@@ -27,13 +27,13 @@
   --butter: #fbe7a1;
   --butter-l: #fff6d8;
   --butter-d: #e6c25b;
-  --sky-l: #dfeffb;
-  --sky: #9fcff2;
-  --sky-d: #5ea7dc;
+  --sky-l: #EFF1DC;
+  --sky: #C9D3A0;
+  --sky-d: #7D9A45;
   --red: #e2595c;
   --red-l: #ffe5e3;
   --radius: 20px;
-  --font: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --font: var(--td-font);
   --shadow-card: 0 4px 0 #efe3cf, 0 12px 26px rgba(120, 90, 60, 0.07);
   --topbar: 66px;
   --gap: 12px;
@@ -175,7 +175,7 @@ button:disabled {
 .mode-tab.tone-lav.on .tab-icon {
   background: var(--lav);
   border-color: var(--lav-d);
-  color: #fff;
+  color: var(--td-on);
 }
 .mode-tab.tone-mint.on .tab-icon {
   background: var(--mint-d);
@@ -362,7 +362,7 @@ button:disabled {
 .btn.primary {
   background: var(--lav-d);
   border-color: var(--lav-dd);
-  color: #fff;
+  color: var(--td-on);
   box-shadow: 0 3px 0 var(--lav-dd);
 }
 .btn.lav {
@@ -568,7 +568,7 @@ button:disabled {
   box-shadow: 0 3px 0 var(--sky);
 }
 .blk-move .blk-icon {
-  color: #2f78b3;
+  color: var(--td-deep);
 }
 .blk-paint {
   background: var(--pink-l);
@@ -778,13 +778,13 @@ button:disabled {
   padding: 0 0 4px 10px;
   border-left: 8px solid var(--lav);
   min-height: 34px;
-  background: rgba(239, 232, 251, 0.45);
+  background: rgba(var(--td-rgb), 0.45);
 }
 .repeat-shell.looping > .repeat-body {
   border-left-color: var(--lav-d);
 }
 .repeat-shell.sel > .repeat-body {
-  background: rgba(217, 204, 244, 0.45);
+  background: rgba(var(--td-rgb), 0.45);
 }
 .repeat-empty {
   font-size: 13px;
@@ -805,7 +805,7 @@ button:disabled {
   border-radius: 3px;
   background: var(--lav-d);
   margin: 4px 0 -2px;
-  box-shadow: 0 0 0 3px rgba(140, 111, 214, 0.25);
+  box-shadow: 0 0 0 3px rgba(var(--td-rgb), 0.25);
 }
 .insert-cursor {
   display: flex;
@@ -883,8 +883,8 @@ body.dragging-block * {
   background: var(--paper);
   padding: 8px;
   border-radius: 18px;
-  border: 5px solid #e7dcf6;
-  box-shadow: 0 0 0 3px var(--lav), 0 6px 0 3px var(--lav), 0 14px 26px rgba(106, 80, 181, 0.15);
+  border: 5px solid var(--td-line);
+  box-shadow: 0 0 0 3px var(--lav), 0 6px 0 3px var(--lav), 0 14px 26px rgba(var(--td-rgb), 0.15);
   touch-action: none;
   overflow: visible;
 }
@@ -895,7 +895,7 @@ body.dragging-block * {
   cursor: crosshair;
 }
 .grid-lines line {
-  stroke: rgba(140, 111, 180, 0.2);
+  stroke: rgba(var(--td-rgb), 0.2);
   stroke-width: 0.035;
 }
 .canvas-edge {
@@ -1511,7 +1511,7 @@ body.dragging-block * {
 /* 극장 */
 .stage {
   position: relative;
-  background: linear-gradient(#6a50b5, #8c6fd6);
+  background: linear-gradient(var(--td-c), var(--td-c));
   border-radius: 16px;
   padding: 12px 12px 0;
   overflow: hidden;
@@ -1600,7 +1600,7 @@ body.dragging-block * {
 }
 .film-cell.on {
   border-color: #f6d25e;
-  background: #8c6fd6;
+  background: var(--td-c);
 }
 .film-num {
   position: absolute;
@@ -2371,15 +2371,15 @@ body.dragging-block * {
 
 /* 오늘 수업 모드 */
 .lesson-banner { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: #fff3c4; border: 2px solid #f1d77a; color: #6b4d00; font-size: 16px; }
-.lesson-maker { margin-top: 8px; padding-top: 10px; border-top: 2px dashed #e5dcf3; }
+.lesson-maker { margin-top: 8px; padding-top: 10px; border-top: 2px dashed var(--td-line); }
 .lesson-maker h3 { margin: 0 0 4px; font-size: 17px; }
 .lesson-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 210px; overflow: auto; padding: 4px 0; }
-.lesson-pick { display: flex; gap: 6px; align-items: center; font-size: 13px; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #e5dcf3; background: #fff; cursor: pointer; }
-.lesson-pick.on { border-color: #8e6fe0; background: #f4eefe; }
+.lesson-pick { display: flex; gap: 6px; align-items: center; font-size: 13px; padding: 5px 8px; border-radius: 10px; border: 1.5px solid var(--td-line); background: #fff; cursor: pointer; }
+.lesson-pick.on { border-color: var(--td-c); background: var(--td-pale); }
 .lesson-out { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
-.lesson-out img { border: 1.5px solid #e5dcf3; border-radius: 12px; background: #fff; }
+.lesson-out img { border: 1.5px solid var(--td-line); border-radius: 12px; background: #fff; }
 .lesson-out-text { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; }
-.lesson-out-text input { font: inherit; font-size: 13px; padding: 7px 9px; border-radius: 10px; border: 1.5px solid #e5dcf3; }
+.lesson-out-text input { font: inherit; font-size: 13px; padding: 7px 9px; border-radius: 10px; border: 1.5px solid var(--td-line); }
 
 /* ── 누가 할까요 (이름·별명으로 저장) ── */
 .player-gate {
@@ -2880,3 +2880,9 @@ body.dragging-block * {
     min-height: 0;
   }
 }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.map-card, .gal-card, .guide-hero { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.btn, .icon-btn { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
+.btn:active, .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+.mini-btn, .seg button, .speed button, .lesson-pick, .player-now, .mode-tabs { border: 2.5px solid var(--td-ink); }

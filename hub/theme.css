@@ -1,0 +1,23 @@
+/* 🎨 모든 앱이 같이 쓰는 색과 글꼴 — 과목 색을 바꾸려면 이 파일만 고치면 돼요.
+   쓰는 법: <html data-cat="coding"> + <link rel="stylesheet" href="…/hub/theme.css">
+   --td-c 과목 색 · --td-on 과목 색 위 글자 · --td-deep 흰 바탕에 쓰는 진한 글자색 · --td-mid 연한 색 · --td-pale 아주 연한 바탕 · --td-rgb 비치는 색 만들 때 */
+@import url("./fonts/jua.css");
+:root { --td-ink: #4A3426; --td-ink-rgb: 74, 52, 38; --td-paper: #FFF8EC; --td-soft: #7A5C46; --td-line: #E5D2B4; --td-font: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+:root, [data-cat="common"] { --td-c: #F2C14E; --td-on: #4A3426; --td-deep: #856127; --td-mid: #FAE0A8; --td-pale: #FEF4DF; --td-rgb: 242, 193, 78; }   /* 공통 */
+[data-cat="coding"] { --td-c: #5B8C1A; --td-on: #FFFFFF; --td-deep: #537317; --td-mid: #C1CC94; --td-pale: #EDEED9; --td-rgb: 91, 140, 26; }   /* 코딩 */
+[data-cat="math"] { --td-c: #F2A033; --td-on: #4A3426; --td-deep: #965F1F; --td-mid: #FAD39E; --td-pale: #FEF0DC; --td-rgb: 242, 160, 51; }   /* 수학 */
+[data-cat="music"] { --td-c: #D9487D; --td-on: #FFFFFF; --td-deep: #B43E63; --td-mid: #F1B2BA; --td-pale: #FBE6E4; --td-rgb: 217, 72, 125; }   /* 음악 */
+[data-cat="play"] { --td-c: #CF4430; --td-on: #FFFFFF; --td-deep: #BA3F2B; --td-mid: #EDB09C; --td-pale: #FAE6DC; --td-rgb: 207, 68, 48; }   /* 놀이·대결 */
+[data-cat="make"] { --td-c: #0B7D78; --td-on: #FFFFFF; --td-deep: #0D7873; --td-mid: #A2C6B8; --td-pale: #E4ECE4; --td-rgb: 11, 125, 120; }   /* 만들기·발명 */
+[data-cat="life"] { --td-c: #8A6A2F; --td-on: #FFFFFF; --td-deep: #86662D; --td-mid: #D3BF9C; --td-pale: #F2EADC; --td-rgb: 138, 106, 47; }   /* 생활 */
+
+/* 공통 모양: 앱 스타일보다 약하게 걸려 있어서(:where) 앱이 따로 정한 크기·배치는 그대로예요 */
+:where(body) { font-family: var(--td-font); color: var(--td-ink); }
+:where(button, input, select, textarea) { font-family: inherit; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--td-c); outline-offset: 2px; }
+/* 눌리는 버튼 · 종이 카드 */
+.td-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 16px; border: 3px solid var(--td-ink); border-radius: 16px; background: #fff; color: var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); font: inherit; text-decoration: none; cursor: pointer; }
+.td-btn:hover { background: var(--td-pale); }
+.td-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+.td-btn.go { background: var(--td-c); color: var(--td-on); }
+.td-card { background: #fff; border: 3px solid var(--td-ink); border-radius: 24px; box-shadow: 0 6px 0 var(--td-ink); }

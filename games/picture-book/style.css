@@ -1,5 +1,5 @@
 /* 꼬마 그림책 작가 — 1~2학년: 큰 글씨·큰 단추. 디자인 색에 파랑·보라는 쓰지 않아요(하늘·눈 그림은 원래 색) */
-:root { --bg: #FFF7EC; --card: #FFFFFF; --ink: #4A3426; --soft: #8A6F57; --coral: #E8604F; --yellow: #F2C230; --green: #6BAF5B; --pink: #F08DA6; --line: #F1E2CC; color-scheme: light; }
+:root { --bg: #FFF7EC; --card: #FFFFFF; --ink: #4A3426; --soft: var(--td-soft); --coral: var(--td-c); --yellow: #F2C230; --green: #6BAF5B; --pink: #F08DA6; --line: #F1E2CC; color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-size: 18px; -webkit-tap-highlight-color: transparent; }
 button, input { font: inherit; color: inherit; }
@@ -13,7 +13,7 @@ button { cursor: pointer; border: 0; }
 .bdg.on { background: #FFE7A3; filter: none; opacity: 1; box-shadow: 0 3px 0 #E6C35A; }
 .steps { display: flex; gap: 8px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; }
 .steps button { flex: none; background: #fff; border-radius: 18px; padding: 10px 16px; font-size: 19px; box-shadow: 0 4px 0 var(--line); }
-.steps button[aria-current="true"] { background: var(--coral); color: #fff; box-shadow: 0 4px 0 #B8473A; }
+.steps button[aria-current="true"] { background: var(--coral); color: var(--td-on); box-shadow: 0 4px 0 var(--td-ink); }
 .steps button .ok { margin-left: 4px; }
 main { max-width: 1180px; margin: 0 auto; padding: 6px 16px 24px; }
 .panel { animation: pop .2s ease-out; }
@@ -21,8 +21,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 6px 16px 24px; }
 .center { justify-content: center; margin-top: 14px; }
 .btn { background: #fff; border-radius: 18px; padding: 10px 18px; font-size: 20px; box-shadow: 0 4px 0 var(--line); min-height: 48px; }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
-.btn.go { background: var(--coral); color: #fff; box-shadow: 0 4px 0 #B8473A; }
-.btn.ok { background: var(--green); color: #fff; box-shadow: 0 4px 0 #4C8A3F; }
+.btn.go { background: var(--coral); color: var(--td-on); box-shadow: 0 4px 0 var(--td-ink); }
+.btn.ok { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--td-ink); }
 .btn.big { font-size: 24px; padding: 12px 26px; }
 .btn.sm { font-size: 17px; padding: 8px 14px; min-height: 44px; }
 .btn:disabled { opacity: .45; }
@@ -56,7 +56,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 6px 16px 24px; }
 .blk.rep { background: #FFE7A3; }
 .blk.rep + .blk { box-shadow: 0 4px 0 #E6C35A, 0 0 0 3px #F2C230; }
 .blk.now { outline: 4px solid var(--coral); transform: translateY(-4px); }
-.blk .x { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%; background: var(--coral); color: #fff; font-size: 15px; display: grid; place-items: center; box-shadow: 0 2px 0 #B8473A; }
+.blk .x { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%; background: var(--coral); color: var(--td-on); font-size: 15px; display: grid; place-items: center; box-shadow: 0 2px 0 var(--td-ink); }
 .palette { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .palette button { background: #fff; border-radius: 18px; padding: 8px 4px; box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .palette button b { line-height: 0; }
@@ -94,17 +94,17 @@ main { max-width: 1180px; margin: 0 auto; padding: 6px 16px 24px; }
 
 /* 출판하기 */
 .sendbox { background: var(--card); border-radius: 28px; padding: 22px; max-width: 640px; margin: 0 auto; text-align: center; }
-.sendbox h2 { margin: 0 0 10px; font-weight: normal; font-size: 28px; color: var(--coral); }
+.sendbox h2 { margin: 0 0 10px; font-weight: normal; font-size: 28px; color: var(--td-deep); }
 .sendbox p { font-size: 19px; line-height: 1.5; margin: 8px 0; }
 .sendbox input { font-size: 22px; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--line); width: 100%; margin: 6px 0; background: #FFFDF8; }
 .state { display: inline-block; background: #FFF3E0; border-radius: 14px; padding: 8px 16px; font-size: 20px; margin: 8px 0; }
-.err { color: var(--coral); min-height: 26px; }
+.err { color: var(--td-deep); min-height: 26px; }
 
 /* 창 */
 .over { position: fixed; inset: 0; background: rgba(46,34,25,.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
 .card { background: #FFFBF2; border-radius: 28px; padding: 22px 24px; max-width: 460px; width: 100%; text-align: center; animation: pop .25s ease-out; }
 .card .big { font-size: 46px; }
-.card h3 { margin: 6px 0; font-weight: normal; font-size: 26px; color: var(--coral); }
+.card h3 { margin: 6px 0; font-weight: normal; font-size: 26px; color: var(--td-deep); }
 .card p { font-size: 19px; margin: 6px 0; }
 .card input { font-size: 24px; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--line); width: 100%; margin: 8px 0; }
 .card .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -123,3 +123,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 6px 16px 24px; }
   .ico { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* 공통 모양(모든 앱 같은 선·그림자) — 색은 hub/theme.css */
+.herobox, .card, .sendbox, .coverbox { border: 3px solid var(--td-ink); box-shadow: 0 5px 0 var(--td-ink); }
+.btn, .steps button { border: 3px solid var(--td-ink); box-shadow: 0 4px 0 var(--td-ink); }
+.btn:active, .steps button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
+.bgs button, .palette button { border: 2.5px solid var(--td-ink); }
+a.btn, .steps a { color: var(--td-ink); text-decoration: none; }

@@ -1,4 +1,4 @@
-:root { --ink: #4A3126; --soft: #7A5A44; --sun: #FFD23F; --paper: #FFFBF0; --cream: #FFF1CF; --red: #D8401F; --green: #1F7A45; --line: #E8D3AE; color-scheme: light; }
+:root { --ink: var(--td-ink); --soft: var(--td-soft); --sun: #FFD23F; --paper: #FFFBF0; --cream: #FFF1CF; --red: var(--td-c); --green: #1F7A45; --line: #E8D3AE; color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; font: 18px/1.5 Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink); background: var(--cream); word-break: keep-all; overflow-wrap: anywhere; }
@@ -10,7 +10,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px 14px 60px; }
 h2 { font-weight: 400; font-size: 28px; line-height: 1.25; margin: 0 0 6px; } h3 { font-weight: 400; font-size: 20px; margin: 18px 0 8px; } p { margin: 0 0 10px; }
 .btn { min-height: 52px; padding: 8px 20px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; cursor: pointer; box-shadow: 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
 .btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); } .btn:disabled { opacity: .55; cursor: default; }
-.btn.small { min-height: 48px; padding: 4px 14px; } .btn.go { background: var(--green); color: #fff; } .btn.hot { background: var(--red); color: #fff; } .btn.xl { font-size: 26px; min-height: 72px; padding: 10px 34px; }
+.btn.small { min-height: 48px; padding: 4px 14px; } .btn.go { background: var(--green); color: #fff; } .btn.hot { background: var(--red); color: var(--td-on); } .btn.xl { font-size: 26px; min-height: 72px; padding: 10px 34px; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 /* 오락실 첫 화면 */
 .hero { display: flex; align-items: center; gap: 20px; background: var(--sun); border: 4px solid var(--ink); border-radius: 28px; padding: 18px 26px; margin-bottom: 20px; }

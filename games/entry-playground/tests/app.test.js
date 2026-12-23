@@ -136,14 +136,22 @@ test('월드: 가운데 홀로그램은 못 지나가고, 친구 좌표·게임�
 
 test('내 캐릭터: 글자 몇 개로 친구에게 보내고 그대로 돌아와요(영문 소문자만)', async () => {
   const { LOOK_OPTS, defaultLook, cleanLook, encodeLook, decodeLook, sameLook } = await import('../js/look.js');
-  const l = { color: 'mint', hair: 4, style: 3, skin: 2, hat: 4 };
+  const l = { color: 'mint', hair: 4, style: 3, skin: 2, hat: 4, top: 3, bottom: 2 };
   const s = encodeLook(l);
   assert.match(s, /^[a-z]{1,12}$/);
   assert.ok(sameLook(decodeLook(s, 'mint', '01'), l));
+  // 모든 꾸미기 조합이 서로 다른 네 글자로 가고 그대로 돌아와요(저장소 규칙 l + a~j 네 글자)
+  const seen = new Set(), N = (k) => LOOK_OPTS[k].map((_, i) => i);
+  for (const hair of N('hair')) for (const style of N('style')) for (const skin of N('skin')) for (const hat of N('hat')) for (const top of N('top')) for (const bottom of N('bottom')) {
+    const v = { color: 'mint', hair, style, skin, hat, top, bottom }, c = encodeLook(v);
+    assert.match(c, /^l[a-j]{4}$/); assert.ok(sameLook(decodeLook(c, 'mint', '01'), v), c); seen.add(c);
+  }
+  assert.equal(seen.size, 6 * 4 * 3 * 6 * 4 * 3);
+  assert.equal(encodeLook({ color: 'mint', hair: 1, style: 2, skin: 1, hat: 3, top: 0, bottom: 0 }), 'lbcbd', '예전 글자 그대로');
   assert.deepEqual(defaultLook('탕정초01'), defaultLook('탕정초01'), '아이디가 같으면 처음 모습도 같아요');
   assert.ok(sameLook(decodeLook('fox', 'pink', '01'), { ...defaultLook('01'), color: 'pink' }), '예전 값은 처음 모습으로');
   assert.ok(sameLook(cleanLook({ color: 'evil', hair: 99, style: -1, skin: 'x', hat: 2 }, '01'), { ...defaultLook('01'), hat: 2 }));
-  for (const k of ['hair', 'style', 'skin', 'hat']) assert.ok(LOOK_OPTS[k].length <= 10);
+  for (const k of ['hair', 'style', 'skin', 'hat', 'top', 'bottom']) assert.ok(LOOK_OPTS[k].length <= 10);
 });
 
 test('반 연결: 이 기기에 예전 값이 남아 있어도 우리 반 공용 설정(config.js)으로 들어가요', async () => {

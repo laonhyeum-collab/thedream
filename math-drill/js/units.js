@@ -59,11 +59,13 @@
     { id: 'm12_polygon', school: '중', grade: 1, sem: 2, unit: '평면도형의 성질 (다각형)', topic: '대각선의 개수, 내각과 외각의 크기', inst: '물음에 답하세요.' },
     { id: 'm12_sector', school: '중', grade: 1, sem: 2, unit: '평면도형의 성질 (부채꼴)', topic: '부채꼴의 호의 길이·넓이·둘레 (π 사용)', inst: '원주율은 π로 계산하세요.', fig: true },
     // ---------- 중학교 2학년 ----------
-    { id: 'm21_repeating', school: '중', grade: 2, sem: 1, unit: '유리수와 순환소수', topic: '순환마디, 순환소수를 분수로', inst: '물음에 답하세요.' },
-    { id: 'm21_exp', school: '중', grade: 2, sem: 1, unit: '식의 계산 (지수법칙·단항식)', topic: '지수법칙, 단항식의 곱셈과 나눗셈', inst: '간단히 하세요.' },
-    { id: 'm21_poly', school: '중', grade: 2, sem: 1, unit: '식의 계산 (다항식)', topic: '다항식의 덧셈과 뺄셈, (단항식) × (다항식), (다항식) ÷ (단항식)', inst: '간단히 하세요.' },
-    { id: 'm21_ineq', school: '중', grade: 2, sem: 1, unit: '일차부등식', topic: '일차부등식의 풀이', inst: '부등식을 푸세요.' },
-    { id: 'm21_system', school: '중', grade: 2, sem: 1, unit: '연립일차방정식', topic: '가감법·대입법으로 연립방정식 풀기', inst: '연립방정식을 푸세요.' },
+    { id: 'm21_repeating', school: '중', grade: 2, sem: 1, unit: '유리수와 순환소수', topic: '순환마디, 순환소수를 분수로, 유한소수 찾기, 몇 번째 숫자, 크기 비교, 계산', inst: '물음에 답하세요.' },
+    { id: 'm21_exp', school: '중', grade: 2, sem: 1, unit: '식의 계산 (지수법칙·단항식)', topic: '지수법칙, 단항식의 곱셈과 나눗셈, □ 구하기, 자릿수, 도형에 활용', inst: '물음에 답하세요. 식만 있으면 간단히 하세요.' },
+    { id: 'm21_poly', school: '중', grade: 2, sem: 1, unit: '식의 계산 (다항식)', topic: '다항식의 덧셈과 뺄셈, (단항식) × (다항식), (다항식) ÷ (단항식), 식의 값, 잘못 계산한 식, 도형에 활용', inst: '물음에 답하세요. 식만 있으면 간단히 하세요.' },
+    { id: 'm21_ineq', school: '중', grade: 2, sem: 1, unit: '일차부등식', topic: '부등식의 성질, 일차부등식의 풀이, 상수 구하기, 일차부등식의 활용', inst: '물음에 답하세요. 식만 있으면 부등식을 푸세요.' },
+    { id: 'm21_system', school: '중', grade: 2, sem: 1, unit: '연립일차방정식', topic: '가감법·대입법, A = B = C 꼴, 해의 조건, 연립방정식의 활용', inst: '물음에 답하세요. 식만 있으면 연립방정식을 푸세요.' },
+    { id: 'm21_func', school: '중', grade: 2, sem: 1, unit: '일차함수와 그래프', topic: '함숫값, 평행이동, 절편, 기울기, 식 구하기, 일차함수의 활용', inst: '물음에 답하세요.', fig: true },
+    { id: 'm21_funceq', school: '중', grade: 2, sem: 1, unit: '일차함수와 일차방정식의 관계', topic: '일차방정식의 그래프, 축에 평행한 직선, 두 직선의 교점, 해의 개수', inst: '물음에 답하세요.', fig: true },
     { id: 'm22_pyth', school: '중', grade: 2, sem: 2, unit: '피타고라스 정리', topic: '직각삼각형의 변의 길이, 직사각형의 대각선', inst: '그림에서 x의 값을 구하세요.', fig: true },
     // ---------- 중학교 3학년 ----------
     { id: 'm31_sqrt', school: '중', grade: 3, sem: 1, unit: '제곱근과 실수', topic: '근호를 포함한 식의 계산, 분모의 유리화', inst: '간단히 하세요.' },

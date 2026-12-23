@@ -4,6 +4,8 @@ import {
   BoardGame, QuestionDeck, validateQuestionFile, safeSetName, subjectFor, cellGrid,
   makeMemory, makeReflex, judgeReflex, reflexPassed, makeThink,
 } from './board.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
+import { BoardView, ROLL_MS, HOP_MS } from './view3d.js';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -15,6 +17,10 @@ const el = {
   endH: $('end-h'), result: $('result'), again: $('again'), toSetup: $('to-setup'),
 };
 
+// 3D 말판(안 되는 기기는 평면 말판 그대로)
+let view = null;
+try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new BoardView($('board3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
+if (view) { $('board3d').hidden = false; el.board.classList.add('only-label'); $('board3d').addEventListener('click', () => rollDice()); }
 const DICE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 let questionFile = null;
 let teamCount = 4;
@@ -26,7 +32,7 @@ let keyHandler = null;
 
 const wait = (ms) => new Promise((r) => { timers.push(setTimeout(r, ms)); });
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
-function show(section) { for (const s of [el.setup, el.play, el.end]) s.hidden = s !== section; }
+function show(section) { for (const s of [el.setup, el.play, el.end]) s.hidden = s !== section; if (view) { if (section === el.play) view.start(); else view.stop(); } }
 function notice(msg) { el.notice.textContent = msg; el.notice.hidden = !msg; }
 function h(tag, attrs = {}, text) {
   const n = document.createElement(tag);
@@ -100,6 +106,7 @@ function renderBoard() {
 }
 
 function renderTokens() {
+  if (view) view.sync(game.teams, game.teams.indexOf(game.current));
   for (const li of el.board.children) {
     const i = Number(li.dataset.i);
     const here = game.teams.filter((t) => t.pos === i);
@@ -131,6 +138,7 @@ function newGame() {
   game = new BoardGame({ teams: teamCount });
   deck = new QuestionDeck(questionFile.questions);
   show(el.play);
+  if (view) view.build(game.teams);
   renderBoard();
   renderTeams();
   el.diceFace.textContent = '🎲';
@@ -144,21 +152,25 @@ async function rollDice() {
   if (el.dice.disabled) return;
   el.dice.disabled = true;
   el.dice.classList.add('rolling');
-  for (let k = 0; k < 7; k += 1) { el.diceFace.textContent = DICE[Math.floor(Math.random() * 6)]; await wait(90); }
   const steps = game.roll();
+  if (view) { el.diceMsg.textContent = '데굴데굴…'; view.roll(steps); }
+  for (let k = 0; k < (view ? 14 : 7); k += 1) { el.diceFace.textContent = DICE[Math.floor(Math.random() * 6)]; await wait(90); }
+  if (view) { el.dice.classList.remove('rolling'); el.diceFace.textContent = DICE[steps - 1]; await wait(ROLL_MS - 1260); }
   el.dice.classList.remove('rolling');
   el.diceFace.textContent = DICE[steps - 1];
   el.diceMsg.textContent = `${steps}칸 앞으로!`;
+  if (view) view.mode = 'walk';
   const t = game.current;
   const target = Math.min(GOAL, t.pos + steps);
   // 한 칸씩 걸어가는 모습
   const start = t.pos;
-  for (let p = start + 1; p <= target; p += 1) { t.pos = p; renderTokens(); await wait(220); }
+  for (let p = start + 1; p <= target; p += 1) { t.pos = p; renderTokens(); await wait(view ? HOP_MS : 220); }
   t.pos = start;
   const moved = game.move(steps);
   renderAll();
-  if (moved.finished) { await wait(500); finish(); return; }
+  if (moved.finished) { if (view) { view.win(game.teams.indexOf(t)); await wait(3200); } else await wait(500); finish(); return; }
   await wait(350);
+  if (view) view.mode = 'all';
   startCell(moved.cell, moved.to);
 }
 
@@ -181,6 +193,7 @@ function done(success, msg) {
   el.chResult.className = `ch-result ${success ? 'ok' : 'no'}`;
   el.chResult.textContent = success ? `⭕ 성공! ${r.bonus ? '한 칸 더 앞으로' : ''}` : `❌ 아쉬워요${msg ? ` · ${msg}` : ''}`;
   renderAll();
+  if (view) view.cheer(game.teams.indexOf(game.current), success);
   el.chNext.textContent = r.finished ? '결과 보기 🏁' : '다음 팀';
   el.chNext.hidden = false;
   el.chNext.focus();
@@ -348,9 +361,9 @@ function thinkChallenge() {
   timers.push(setTimeout(tick, 1000));
 }
 
-el.chNext.addEventListener('click', () => {
+el.chNext.addEventListener('click', async () => {
   el.overlay.hidden = true;
-  if (game.winner) { finish(); return; }
+  if (game.winner) { if (view) { const g = game; view.win(game.teams.indexOf(game.winner)); await wait(3200); if (game !== g) return; } finish(); return; }
   game.nextTurn();
   renderAll();
   el.diceFace.textContent = '🎲';

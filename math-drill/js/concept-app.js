@@ -47,7 +47,7 @@
       h += '<section class="cbox"><h3><span class="step">1</span> 개념 설명</h3><p class="soon">이 단원 개념 설명은 준비 중이에요. 문제지는 지금도 만들 수 있어요.</p></section>';
     }
     h += '<section class="cbox" aria-labelledby="c3"><h3 id="c3"><span class="step">' + (c ? 3 : 2) + '</span> 개념 영상</h3>' +
-      (c && c.video ? '<div class="vwrap"><iframe src="' + esc(c.video) + '" title="' + esc(u.unit) + ' 개념 영상" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>' : '<p class="soon">🎬 영상 준비 중이에요.</p>') + '</section>';
+      (c && c.video ? '<div class="vwrap"><video src="' + esc(c.video) + '" poster="' + esc(c.video.replace(/mp4$/, 'jpg')) + '" title="' + esc(u.unit) + ' 개념 영상" controls playsinline preload="none"></video></div>' : '<p class="soon">🎬 영상 준비 중이에요.</p>') + '</section>';
     h += '<section class="cbox go" aria-labelledby="c4"><h3 id="c4"><span class="step">' + (c ? 4 : 3) + '</span> 문제 풀기</h3><p>개념을 봤으면 같은 단원 문제지를 만들어 풀어 봐요. 난이도·문제 수를 골라 인쇄하거나 PDF로 저장할 수 있어요.</p>' +
       '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>';
     h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';

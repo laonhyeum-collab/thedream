@@ -1,5 +1,5 @@
 /* 세상에 없던 앱 발명 — 5~6학년. 디자인 색에 파랑·보라는 쓰지 않아요. 굵은 갈색 테두리 + 아래 그림자로 통일 */
-:root { --bg: #FFF7EA; --card: #FFFFFF; --ink: #5B3E2E; --soft: #9A7B62; --coral: #F0705A; --yellow: #FFD45C; --green: #7CC56A; --pink: #FFB3BE; --cream: #FFF1DA; --line: #5B3E2E; color-scheme: light; }
+:root { --bg: #FFF7EA; --card: #FFFFFF; --ink: var(--td-ink); --soft: var(--td-soft); --coral: var(--td-c); --yellow: #FFD45C; --green: #7CC56A; --pink: #FFB3BE; --cream: var(--td-pale); --line: var(--td-ink); color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-size: 17px; -webkit-tap-highlight-color: transparent; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -13,7 +13,7 @@ small { color: var(--soft); font-size: .85em; }
 .who:empty { display: none; }
 .steps { display: flex; gap: 8px; padding: 8px 16px 10px; overflow-x: auto; scrollbar-width: none; }
 .steps button { flex: none; background: #fff; border: 3px solid var(--line); border-radius: 18px; padding: 8px 14px; font-size: 18px; box-shadow: 0 4px 0 var(--line); }
-.steps button[aria-current="true"] { background: var(--coral); color: #fff; }
+.steps button[aria-current="true"] { background: var(--coral); color: var(--td-on); }
 .steps button:disabled { opacity: .45; }
 main { max-width: 1180px; margin: 0 auto; padding: 4px 16px 40px; }
 .panel { animation: pop .2s ease-out; }
@@ -24,7 +24,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 4px 16px 40px; }
 .center { justify-content: center; margin-top: 16px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 8px 16px; font-size: 18px; min-height: 46px; box-shadow: 0 4px 0 var(--line); text-decoration: none; color: var(--ink); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
-.btn.go { background: var(--coral); color: #fff; }
+.btn.go { background: var(--coral); color: var(--td-on); }
 .btn.ok { background: var(--green); color: #fff; }
 .btn.big { font-size: 21px; padding: 10px 22px; }
 .btn.sm { font-size: 15px; padding: 5px 10px; min-height: 38px; border-width: 2.5px; box-shadow: 0 3px 0 var(--line); }

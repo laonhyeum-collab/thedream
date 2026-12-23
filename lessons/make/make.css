@@ -1,0 +1,39 @@
+main { max-width: 1240px; }
+h1 { font-size: 30px; }
+.flow { display: flex; gap: 6px; list-style: none; margin: 0 auto 0 0; padding: 0; counter-reset: f; }
+.flow li { counter-increment: f; padding: 4px 12px; border-radius: 99px; color: var(--soft); font-family: Jua, sans-serif; }
+.flow li::before { content: counter(f) ' '; } .flow li.on { background: var(--ink); color: var(--card); }
+#write { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; align-items: start; } #write[hidden] { display: none; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.subs { display: flex; flex-wrap: wrap; gap: 8px; }
+.subs label { margin: 0; cursor: pointer; border: 3px solid var(--td-line); background: #fff; border-radius: 14px; padding: 8px 14px; font: 18px Jua, sans-serif; }
+.subs input { position: absolute; opacity: 0; width: 1px; min-height: 0; padding: 0; border: 0; }
+.subs label:has(:checked) { background: var(--td-c); color: var(--td-on); border-color: var(--ink); }
+.subs label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .two select { display: block; width: 100%; margin-top: 4px; }
+textarea { display: block; width: 100%; margin-top: 4px; border: 3px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; font: inherit; font-weight: 400; color: inherit; resize: vertical; }
+textarea:focus { outline: none; border-color: var(--ink); }
+label input, label textarea { font-weight: 400; }
+summary { cursor: pointer; font-weight: 700; color: var(--soft); padding: 8px 0; }
+.btn.go { width: 100%; min-height: 58px; font-size: 22px; margin-top: 12px; }
+.need { background: #FFE9E4; border: 3px solid #B23A22; border-radius: 14px; padding: 10px 14px; }
+.mine h2 { font-size: 24px; } .mine .it { border-top: 2px dashed var(--line); padding: 10px 0; } .mine .it b { display: block; } .mine .it small { color: var(--soft); display: block; margin-bottom: 6px; }
+.mine .it .btn { margin-right: 4px; }
+.rbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; } .rbar .hint { flex: 1; font-size: 16px; }
+.rbar .main { font-size: 20px; min-height: 50px; padding: 6px 26px; }
+.rgrid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
+.left { position: sticky; top: 84px; min-width: 0; }
+#tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+#tabs button { border: 2.5px solid var(--ink); background: #fff; border-radius: 12px; min-height: 42px; padding: 4px 12px; font: 16px Jua, sans-serif; cursor: pointer; }
+#tabs button.on { background: var(--ink); color: var(--card); }
+.tv { position: relative; aspect-ratio: 16 / 9; border: 4px solid var(--ink); border-radius: 18px; overflow: hidden; background: #3b2a20; }
+.tv iframe { position: absolute; left: 0; top: 0; width: 1600px; height: 964px; border: 0; transform-origin: 0 0; }
+.ask { display: flex; gap: 8px; align-items: end; margin-top: 14px; padding: 12px 16px; } .ask label { flex: 1; margin: 0; }
+.edit h3 { font-size: 22px; margin-bottom: 4px; } .edit label { margin: 10px 0; } .edit textarea { min-height: 44px; }
+.edit .box { border: 2px solid var(--line); border-radius: 14px; padding: 6px 12px 10px; margin: 12px 0; background: #fff; }
+.edit .em { display: grid; grid-template-columns: 74px 1fr; gap: 8px; }
+.edit .opt { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .edit .opt input[type=radio] { width: 24px; min-height: 24px; flex: none; accent-color: #2F7F56; } .edit .opt input[type=text] { flex: 1; min-width: 0; }
+#wait { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(74, 52, 38, .55); } #wait[hidden] { display: none; }
+#wait .sheet { text-align: center; min-width: 320px; } #wait b { display: block; font: 26px Jua, sans-serif; }
+#done .btn { width: 100%; margin-top: 10px; justify-content: center; min-height: 50px; }
+@media (max-width: 900px) { #write, .rgrid { grid-template-columns: 1fr; } .left { position: static; } .flow { display: none; } .two { grid-template-columns: 1fr; } .ask { flex-wrap: wrap; } .ask label { flex: 1 0 100%; } }

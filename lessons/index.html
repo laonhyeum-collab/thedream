@@ -1,27 +1,34 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-cat="coding">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>수업 교안</title>
 <link rel="stylesheet" href="common/pages.css">
+<link rel="stylesheet" href="../hub/theme.css">
 </head>
 <body>
 <main>
   <h1>📺 수업 교안</h1>
   <p class="sub">선생님 TV로 띄우는 교안 · 아이들은 「자료 받기」 QR로 파일을 받아요</p>
   <div class="list" id="list">불러오는 중…</div>
+  <a class="back" href="make/" style="margin-right:18px">🪄 교안 만들기 (선생님)</a>
   <a class="back" href="../">← 처음 화면</a>
 </main>
 <script type="module">
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const box = document.getElementById('list');
-fetch('catalog.json', { cache: 'no-cache' }).then((r) => r.json()).then((list) => {
+const paint = (list) => {
   const groups = {};
-  list.forEach((l) => { const k = `${l.school || ''} · ${l.course} (${l.grade})`; (groups[k] = groups[k] || []).push(l); });
-  box.innerHTML = Object.entries(groups).map(([k, ls]) => `<h2>${esc(k)}</h2>${ls.map((l) => `<div class="row"><span class="t">${l.n}차시 · ${esc(l.title)}</span>
-    <a href="${esc(l.id)}/">📺 교안 열기</a><a class="g" href="get.html?${l.code ? 'c=' + l.code : 'id=' + l.id}">📂 자료 받기</a></div>`).join('')}`).join('');
-}).catch(() => { box.textContent = '수업 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
+  list.forEach((l) => { const k = `${l.school ? l.school + ' · ' : ''}${l.course}${l.grade ? ` (${l.grade})` : ''}`; (groups[k] = groups[k] || []).push(l); });
+  box.innerHTML = Object.entries(groups).map(([k, ls]) => `<h2>${esc(k)}</h2>${ls.sort((a, b) => a.n - b.n).map((l) => `<div class="row"><span class="t">${l.n}차시 · ${esc(l.title)}</span>
+    <a href="${l.auto ? 'auto.html?id=' + esc(l.auto) : esc(l.id) + '/'}">📺 교안 열기</a>${l.auto ? '' : `<a class="g" href="get.html?${l.code ? 'c=' + l.code : 'id=' + l.id}">📂 자료 받기</a>`}</div>`).join('')}`).join('');
+};
+// 「교안 만들기」로 넣은 교안은 저장소에서 받아 아래에 붙여요. 저장소가 안 되면 원래 목록만 보여요
+const made = import('../hub/account.js').then((m) => m.hubPost({ action: 'lessonCards' }))
+  .then((d) => d.list.map((c) => ({ auto: c.id, title: c.title, n: c.meta.n, course: c.meta.course || c.meta.subjectName || '교안', school: c.meta.school, grade: c.meta.grade }))).catch(() => []);
+fetch('catalog.json', { cache: 'no-cache' }).then((r) => r.json()).then(async (list) => { paint(list); const m = await made; if (m.length) paint([...list, ...m]); })
+  .catch(() => { box.textContent = '수업 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
 </script>
 </body>
 </html>

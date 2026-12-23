@@ -655,6 +655,8 @@ window.addEventListener('pagehide', () => store.leave(SID));
 let draft = null, wdraft = null, preview = null;
 const LOOK_ROWS = [
   ['color', '옷 색', LOOK_OPTS.color.map((c) => ({ ko: COLORS[c].ko, sw: COLORS[c].hex, v: c }))],
+  ['top', '윗옷', LOOK_OPTS.top.map((h, i) => ({ ko: h.ko, v: i }))],
+  ['bottom', '아래옷', LOOK_OPTS.bottom.map((h, i) => ({ ko: h.ko, v: i }))],
   ['hair', '머리 색', LOOK_OPTS.hair.map((h, i) => ({ ko: h.ko, sw: '#' + h.hex.toString(16).padStart(6, '0'), v: i }))],
   ['style', '머리 모양', LOOK_OPTS.style.map((h, i) => ({ ko: h.ko, v: i }))],
   ['skin', '피부', LOOK_OPTS.skin.map((h, i) => ({ ko: h.ko, sw: '#' + h.hex.toString(16).padStart(6, '0'), v: i }))],

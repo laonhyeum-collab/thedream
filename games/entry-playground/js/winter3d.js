@@ -33,12 +33,12 @@ export function dressWinter(kid, wear) {
   const u = kid.userData, c = wearHex(wear.color);
   const knit = mat(c, { roughness: 0.9 }), white = mat(0xFFFFFF, { roughness: 0.95 });
   if (wear.scarf) {
-    kid.add(mesh(new THREE.TorusGeometry(0.33, 0.12, 10, 24), knit, { y: 1.24, rx: Math.PI / 2 }));
-    kid.add(mesh(new THREE.BoxGeometry(0.2, 0.46, 0.08), knit, { x: 0.18, y: 1.02, z: 0.38, rz: 0.12, rx: -0.2 }));
-    for (const y of [0.86, 0.94]) kid.add(mesh(new THREE.BoxGeometry(0.21, 0.03, 0.09), white, { x: 0.2, y, z: 0.4, rz: 0.12, rx: -0.2, cast: false }));
+    kid.add(mesh(new THREE.TorusGeometry(0.19, 0.085, 10, 28), knit, { y: 1.77, rx: Math.PI / 2 }));
+    kid.add(mesh(new THREE.BoxGeometry(0.14, 0.4, 0.06), knit, { x: 0.13, y: 1.56, z: 0.25, rz: 0.12, rx: -0.2 }));
+    for (const y of [1.41, 1.47]) kid.add(mesh(new THREE.BoxGeometry(0.15, 0.025, 0.07), white, { x: 0.145, y, z: 0.28, rz: 0.12, rx: -0.2, cast: false }));
   }
   if (wear.beanie) {
-    u.head.add(mesh(new THREE.SphereGeometry(0.7, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), knit, { y: 0.08, s: [1.05, 1, 1] }));
+    u.head.add(mesh(new THREE.SphereGeometry(0.72, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), knit, { y: 0.08, s: [1.05, 1, 1] }));
     u.head.add(mesh(new THREE.TorusGeometry(0.66, 0.1, 10, 32), white, { y: 0.16, rx: Math.PI / 2, s: [1.05, 1, 1] }));
     u.head.add(mesh(new THREE.SphereGeometry(0.2, 14, 10), white, { y: 0.8 }));
   }
@@ -48,7 +48,7 @@ export function dressWinter(kid, wear) {
   }
   if (wear.gloves) for (const a of [u.armL, u.armR]) { const h = a.children[1]; if (h) h.material = knit; }
   if (wear.mug) {   // ☕ 손에 든 코코아
-    const m = new THREE.Group(); m.position.set(0.02, -0.5, 0.18);
+    const m = new THREE.Group(); m.position.set(0.02, -0.56, 0.15); m.scale.setScalar(0.85);
     m.add(mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.26, 16), mat(0xFFFFFF, { roughness: 0.3 })));
     m.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), mat(0x7A4A2A), { y: 0.12, cast: false }));
     m.add(mesh(new THREE.TorusGeometry(0.07, 0.025, 6, 12), mat(0xFFFFFF), { x: 0.14, ry: Math.PI / 2, cast: false }));

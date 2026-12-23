@@ -95,12 +95,13 @@ let pages = [], QUIZ = [], META = {}, LS = '';
 
 export async function runLesson(opts) {
   pages = opts.pages; QUIZ = opts.quiz || [];
-  try { META = await (await fetch('lesson.json', { cache: 'no-cache' })).json(); } catch { META = { id: location.pathname, version: 1, files: [] }; }
+  if (opts.meta) META = opts.meta;   // 「교안 만들기」로 만든 교안은 수업 카드를 바로 넘겨줘요
+  else try { META = await (await fetch('lesson.json', { cache: 'no-cache' })).json(); } catch { META = { id: location.pathname, version: 1, files: [] }; }
   LS = `lesson:${META.id}:`;
   document.title = `${META.title || '수업 교안'} · ${META.course || ''} ${META.n ? META.n + '차시' : ''}`.trim();
   document.body.insertAdjacentHTML('afterbegin', CHROME);
   if (META.scene) document.documentElement.style.setProperty('--scene', `url("${new URL(META.scene, location.href).href}")`);
-  boot();
+  return boot();
 }
 
 function boot() {
@@ -133,7 +134,7 @@ function go(n) {
   saveMemo();
   cur = n;
   stage.innerHTML = pages[cur].html(META);
-  history.replaceState(null, '', `?p=${cur + 1}`);
+  const u = new URL(location.href); u.searchParams.set('p', cur + 1); history.replaceState(null, '', u);
   $('#count').textContent = `${cur + 1} / ${pages.length}`;
   $('#dots').innerHTML = pages.map((_, i) => `<i class="${i === cur ? 'on' : i < cur ? 'done' : ''}" data-i="${i}" title="${i + 1}쪽"></i>`).join('');
   $('#prev').disabled = cur === 0; $('#next').disabled = cur === pages.length - 1;
@@ -259,8 +260,8 @@ $('#memoBtn').onclick = () => { $('#memoBox').hidden = !$('#memoBox').hidden; $(
 $('#memoClose').onclick = () => { saveMemo(); $('#memoBox').hidden = true; };
 $('#memoText').addEventListener('input', saveMemo);
 let memoReady = false;
-function saveMemo() { if (!memoReady) return; try { localStorage.setItem(LS + pages[cur].id, $('#memoText').value); } catch { /* 저장 못 함 */ } }
-function loadMemo() { let v = ''; try { v = localStorage.getItem(LS + pages[cur].id) || ''; } catch { /* */ } $('#memoText').value = v; memoReady = true; $('#memoBtn').textContent = v.trim() ? '📝 메모 ●' : '📝 메모'; }
+function saveMemo() { if (!memoReady) return; const v = $('#memoText').value; try { if (v === (pages[cur].memo || '')) localStorage.removeItem(LS + pages[cur].id); else localStorage.setItem(LS + pages[cur].id, v); } catch { /* 저장 못 함 */ } }
+function loadMemo() { let v = null; try { v = localStorage.getItem(LS + pages[cur].id); } catch { /* */ } if (v == null) v = pages[cur].memo || ''; $('#memoText').value = v; memoReady = true; $('#memoBtn').textContent = v.trim() ? '📝 메모 ●' : '📝 메모'; }
 
 // ───────── 화면 크기 맞추기 ─────────
 function fit() {
@@ -270,4 +271,6 @@ function fit() {
 addEventListener('resize', fit); fit();
 go(cur);
 addEventListener('pagehide', () => { try { stop(); } catch { /* 무대 없음 */ } });
+// 미리보기: 고친 내용을 바로 다시 그려요
+return { update(o) { memoReady = false; pages = o.pages; QUIZ = o.quiz || []; cur = Math.min(cur, pages.length - 1); go(o.p ?? cur); } };
 }

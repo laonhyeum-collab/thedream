@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-cat="music">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,6 +10,7 @@
   <meta name="description" content="뮤직 플레이 팩토리 다음 단계 — 겨울밤 골목 가게에서 음표를 읽어 호떡을 굽고, 북소리 리듬을 듣고 군고구마를 굽는 음악 게임">
   <meta name="theme-color" content="#1E2350">
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../hub/theme.css">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -43,7 +44,8 @@
   </header>
   <div class="timebar"><i id="timeFill"></i></div>
 
-  <div class="stall">
+  <div class="stall" id="stall">
+    <canvas id="street3d" hidden aria-hidden="true"></canvas>
     <div class="queue" id="queue" aria-label="손님 줄"></div>
 
     <div class="order" id="orderCard">
@@ -56,7 +58,7 @@
 
     <div class="griddle-wrap">
       <div class="griddle" id="griddle" aria-label="철판"></div>
-      <div class="plate" aria-label="접시"><span id="plateNum">0</span><small>접시</small></div>
+      <div class="plate" id="plate" aria-label="접시"><span id="plateNum">0</span><small>접시</small></div>
     </div>
   </div>
 

@@ -25,17 +25,26 @@
     if (keepId && list.some((u) => u.id === keepId)) $('unit').value = keepId;
     showTopic();
   }
+  // 유형이 정리된 단원(중2-1)은 유형 하나만 골라서도 만들 수 있어요
+  function fillTypes(keep) {
+    const list = GEN.typesOf($('unit').value, Number(radio('level')));
+    const cur = keep || $('type').value;
+    $('typeBox').hidden = !list.length;
+    $('type').innerHTML = '<option value="">여러 유형 섞기</option>' + list.map((t) => '<option value="' + t.id + '">' + esc(t.name) + '</option>').join('');
+    if (list.some((t) => t.id === cur)) $('type').value = cur;
+  }
   function showTopic() {
+    fillTypes();
     const u = UNITS.find((x) => x.id === $('unit').value);
     $('topic').textContent = u ? '나오는 문제: ' + u.topic + (u.fig ? ' (그림 문제 포함)' : '') : '';
     if (u) $('toConcept').href = './concept.html#u=' + u.id; // 같은 단원의 개념 화면으로
   }
 
   function settings() {
-    return { unit: $('unit').value, level: Number(radio('level')), count: Number($('count').value), space: $('space').value, seed: ($('seed').value || '').replace(/[^0-9]/g, '').slice(0, 8) || newSeed() };
+    return { unit: $('unit').value, type: $('type').value, level: Number(radio('level')), count: Number($('count').value), space: $('space').value, seed: ($('seed').value || '').replace(/[^0-9]/g, '').slice(0, 8) || newSeed() };
   }
   function saveHash(st) {
-    const h = 'u=' + st.unit + '&d=' + st.level + '&n=' + st.count + '&s=' + st.seed + '&sp=' + st.space;
+    const h = 'u=' + st.unit + '&d=' + st.level + '&n=' + st.count + '&s=' + st.seed + '&sp=' + st.space + (st.type ? '&t=' + st.type : '');
     try { history.replaceState(null, '', '#' + h); } catch (e) { /* file:// 등에서는 무시 */ }
   }
   function loadHash() {
@@ -44,6 +53,7 @@
     if (!u) return false;
     setRadio('school', u.school); fillGrades(); $('grade').value = String(u.grade); $('sem').value = String(u.sem); fillUnits(u.id);
     if (['1', '2', '3'].includes(p.get('d'))) setRadio('level', p.get('d'));
+    fillTypes(p.get('t'));
     if (['10', '15', '20', '30'].includes(p.get('n'))) $('count').value = p.get('n');
     if (['s', 'm', 'l'].includes(p.get('sp'))) $('space').value = p.get('sp');
     if (/^\d{1,8}$/.test(p.get('s') || '')) $('seed').value = p.get('s');
@@ -58,6 +68,7 @@
     return '<header class="sh">' +
       '<div class="sh-top"><span class="sh-logo">Block &amp; Bit</span><span class="sh-kind">' + (kind === 'ans' ? '정답지' : '연산 문제지') + '</span></div>' +
       '<h2 class="sh-title">' + esc(info) + '</h2>' +
+      (st.type ? '<p class="sh-type">유형: ' + esc(GEN.typesOf(u.id, st.level).find((t) => t.id === st.type).name) + '</p>' : '') +
       '<div class="sh-meta"><span>난이도: <b>' + lv + '</b></span><span>문제 수: <b>' + st.count + '</b></span><span>문제 번호: <b>' + st.seed + '</b></span></div>' +
       (kind === 'ans' ? '' :
         '<div class="sh-fill"><label>날짜 <input class="f-date" type="text" value="' + esc(dateVal) + '" aria-label="날짜" /></label>' +
@@ -72,7 +83,7 @@
     const u = UNITS.find((x) => x.id === st.unit);
     if (!u) return;
     let probs;
-    try { probs = GEN.makeProblems(u.id, st.level, st.count, st.seed); } catch (e) { toast('문제를 만들지 못했어요. 다른 번호로 해 볼까요?'); console.error(e); return; }
+    try { probs = GEN.makeProblems(u.id, st.level, st.count, st.seed, st.type); } catch (e) { toast('문제를 만들지 못했어요. 다른 번호로 해 볼까요?'); console.error(e); return; }
     current = { u, st, probs };
     $('seed').value = st.seed;
     const items = probs.map((p, i) => '<article class="prob' + (p.svg ? ' has-fig' : '') + '">' +
@@ -112,6 +123,7 @@
   $('grade').addEventListener('change', () => fillUnits());
   $('sem').addEventListener('change', () => fillUnits());
   $('unit').addEventListener('change', showTopic);
+  document.querySelectorAll('input[name="level"]').forEach((el) => el.addEventListener('change', () => fillTypes()));
   $('make').addEventListener('click', () => { $('seed').value = newSeed(); render(settings()); toast('새 문제지를 만들었어요'); });
   $('remake').addEventListener('click', () => { render(settings()); toast('문제 번호 ' + $('seed').value + '(으)로 만들었어요'); });
   $('space').addEventListener('change', () => { if (current) { current.st.space = $('space').value; render(current.st); } });

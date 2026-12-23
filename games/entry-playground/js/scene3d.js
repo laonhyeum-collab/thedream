@@ -105,8 +105,8 @@ function animateKid(k, dt, moving, dance) {
   const s = moving ? Math.sin(u.t) * 0.6 : 0;
   u.legL.rotation.x = s; u.legR.rotation.x = -s; u.armL.rotation.x = -s * 0.8; u.armR.rotation.x = s * 0.8;
   u.head.position.y = u.headY + (moving ? Math.abs(Math.cos(u.t)) * 0.05 : Math.sin(u.t) * 0.02);
-  if (dance) { u.armL.rotation.z = u.armZ + Math.sin(u.t * 3) * 0.9; u.armR.rotation.z = -u.armZ - Math.sin(u.t * 3) * 0.9; k.rotation.y += dt * 4; }
-  else { u.armL.rotation.z = u.armZ; u.armR.rotation.z = -u.armZ; }
+  if (dance) { u.armL.rotation.z = -u.armZ - 0.9 - Math.sin(u.t * 3) * 0.9; u.armR.rotation.z = u.armZ + 0.9 + Math.sin(u.t * 3) * 0.9; k.rotation.y += dt * 4; }
+  else { u.armL.rotation.z = -u.armZ; u.armR.rotation.z = u.armZ; }
 }
 
 // 길잡이 로봇(광장)
