@@ -83,7 +83,7 @@ function stage(p) { if (part === p && city) return; city?.end(); part = p; city 
 let miss = 0, hinted = false, step = 0, prog = [], uid = 1, cur = null, sel = null, busy = false, hist = [], got = [], saved = {}, deco = {}, trick = null, playing = false;
 const make = (x) => ({ id: uid++, type: x.type, v: x.v ?? TYPES[x.type].def, ...(TYPES[x.type].body ? { body: (x.body || []).map(make) } : {}) });
 const find = (id, list = prog) => { for (let i = 0; i < list.length; i++) { if (list[i].id === id) return { list, i, x: list[i] }; if (list[i].body) { const r = find(id, list[i].body); if (r) return r; } } return null; };
-const snap = () => { hist.push(JSON.stringify(prog)); if (hist.length > 40) hist.shift(); };
+const snap = () => { document.body.classList.add('work'); hist.push(JSON.stringify(prog)); if (hist.length > 40) hist.shift(); };
 const endCur = () => ({ list: prog, i: prog.length });
 
 const wide = () => innerWidth > 760;
@@ -116,7 +116,7 @@ function draw() {
       if (x.body) {
         const n = el('div', 'in'); put(x.body, n);
         if (!x.body.length) { const e = el('div', 'void', '여기에 블록을 넣어요'); n.append(e); e.onclick = () => { if (busy) return; cur = { list: x.body, i: 0 }; draw(); }; }
-        d.append(n, el('div', 'foot'));
+        const ft = el('div', 'foot'); grab(ft, x, false); grab(n, x, false, (e) => e.target === n || e.target.classList.contains('void')); d.append(n, ft);
       }
       into.append(d);
     });
@@ -136,7 +136,7 @@ function add(type) {
   document.querySelector('.cur')?.scrollIntoView({ block: 'nearest' });
 }
 function remove() { if (busy || !sel) return; const f = find(sel); if (!f) return; snap(); f.list.splice(f.i, 1); sel = null; cur = endCur(); draw(); }
-$('delBtn').onclick = remove;
+$('delBtn').onclick = remove; $('mTitle').onclick = () => document.body.classList.toggle('work');
 $('undoBtn').onclick = () => { if (!hist.length || busy) return; prog = JSON.parse(hist.pop()); sel = null; cur = endCur(); draw(); };
 
 // 값 고르기
@@ -152,21 +152,22 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
 
 // 끌어서 끼우기 (누르기만 해도 돼요)
 let drag = null, skip = false;
-function grab(node, x, fresh) {
-  node.addEventListener('pointerdown', (e) => { if (busy || e.button || e.target.closest('button.val')) return; drag = { node, x, fresh, sx: e.clientX, sy: e.clientY, id: e.pointerId }; });
+function grab(node, x, fresh, only) {
+  node.addEventListener('pointerdown', (e) => { if (busy || e.button || (only && !only(e))) return; if (drag?.on) endDrag(true); drag = { node, x, fresh, sx: e.clientX, sy: e.clientY, id: e.pointerId }; });
   node.addEventListener('click', (e) => { if (skip) { skip = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 // 놓을 수 있는 자리: 모든 블록 사이(끌고 있는 블록 안쪽은 빼고)
 function places(banned) {
   const out = [];
-  (function go(list, box, dx) {
+  (function go(list, box) {
+    const inn = box.id === 'list' ? null : box.parentElement;
     const kids = [...box.children].filter((k) => k.classList.contains('blk'));
     list.forEach((b, i) => {
-      if (!kids[i]) return; const r = kids[i].getBoundingClientRect(); out.push({ list, i, x: r.left, y: r.top });
+      if (!kids[i]) return; const r = kids[i].getBoundingClientRect(); out.push({ list, i, x: r.left, y: r.top, el: inn });
       if (b.body && b.id !== banned) go(b.body, kids[i].querySelector(':scope > .in'));
-      if (i === list.length - 1) out.push({ list, i: i + 1, x: r.left, y: r.bottom });
+      if (i === list.length - 1) out.push({ list, i: i + 1, x: r.left, y: r.bottom, el: inn });
     });
-    if (!list.length) { const r = box.getBoundingClientRect(); out.push({ list, i: 0, x: r.left + 16, y: r.top + 6 }); }
+    if (!list.length) { const r = box.getBoundingClientRect(); out.push({ list, i: 0, x: r.left + 4, y: r.top + 6, el: inn }); }
   })(prog, $('list'));
   return out;
 }
@@ -174,16 +175,20 @@ addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.on) {
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 7) return;
-    drag.on = true; closePop(); cur = null; draw();
+    drag.on = true; closePop(); cur = null; sel = null; dim();
+    // 끄는 동안에는 다시 그리지 않아요: 손가락이 누른 블록이 사라지면 뗀 신호가 오지 않아 잔상이 남아요
+    document.querySelectorAll('#list .cur').forEach((x) => x.remove()); document.querySelectorAll('.blk.sel').forEach((x) => x.classList.remove('sel')); try { document.body.setPointerCapture(e.pointerId); } catch { /* 이미 뗐어요 */ }
     const src = drag.fresh ? drag.node : document.querySelector(`[data-id="${drag.x.id}"]`), r = src.getBoundingClientRect();
-    drag.g = src.cloneNode(true); drag.g.id = 'ghostblk'; drag.g.style.width = r.width + 'px'; document.body.append(drag.g); if (!drag.fresh) src.classList.add('dragging');
-    drag.ox = drag.sx - r.left; drag.oy = drag.sy - r.top; drag.spots = places(drag.fresh ? null : drag.x.id); drag.hint = el('div', 'cur hot');
+    document.querySelectorAll('#ghostblk').forEach((x) => x.remove()); drag.g = src.cloneNode(true); drag.g.id = 'ghostblk'; drag.g.style.width = r.width + 'px'; document.body.append(drag.g); if (!drag.fresh) src.classList.add('dragging');
+    drag.ox = drag.sx - r.left; drag.oy = drag.sy - r.top; drag.hint = el('div', 'cur hot');
   }
   const x = e.clientX - drag.ox, y = e.clientY - drag.oy; drag.g.style.left = x + 'px'; drag.g.style.top = y + 'px';
-  const c = $('code').getBoundingClientRect(), inside = e.clientX > c.left - 20 && e.clientX < c.right + 20 && e.clientY > c.top - 20 && e.clientY < c.bottom + 20;
-  drag.to = inside ? drag.spots.reduce((a, s) => { const d = Math.abs(s.y - y) + Math.abs(s.x - x) * 0.5; return !a || d < a.d ? { ...s, d } : a; }, null) : null;
+  // 고르는 칸 아래쪽이면 어디에 놓아도 가장 가까운 자리에 붙어요. 위아래 끝에서는 코드 칸이 저절로 넘어가요
+  const box = $('code'), c = box.getBoundingClientRect(), inside = e.clientX > c.left - 30 && e.clientX < c.right + 30 && e.clientY > c.top - 12;
+  if (inside && e.clientY > c.bottom - 10) box.scrollTop += 8; else if (inside && !drag.fresh && e.clientY < c.top + 24) box.scrollTop -= 8;
+  drag.to = inside ? places(drag.fresh ? null : drag.x.id).reduce((a, s) => { const d = Math.abs(s.y - y) + Math.abs(s.x - x) * 0.5; return !a || d < a.d ? { ...s, d } : a; }, null) : null;
   document.body.classList.toggle('kill', !inside && !drag.fresh);
-  drag.hint.remove(); if (drag.to) { drag.hint.style.cssText = `position:fixed;z-index:20;margin:0;pointer-events:none;height:10px;left:${drag.to.x}px;top:${drag.to.y - 5}px`; document.body.append(drag.hint); }
+  document.querySelectorAll('.into').forEach((n) => n.classList.remove('into')); drag.hint.remove(); if (drag.to) { drag.to.el?.classList.add('into'); drag.hint.style.cssText = `position:fixed;z-index:20;margin:0;pointer-events:none;height:10px;left:${drag.to.x}px;top:${drag.to.y - 5}px`; document.body.append(drag.hint); }
 });
 function endDrag(cancel) {
   if (!drag) return; const d = drag; drag = null; document.body.classList.remove('kill');
@@ -195,7 +200,8 @@ function endDrag(cancel) {
   }
   sel = null; cur = endCur(); draw();
 }
-addEventListener('pointerup', () => endDrag(false)); addEventListener('pointercancel', () => endDrag(true));
+addEventListener('pointerup', () => endDrag(false)); addEventListener('pointercancel', () => endDrag(true)); addEventListener('blur', () => endDrag(true));
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, (e) => { if (!e.touches.length) setTimeout(() => endDrag(true), 60); });   // 뗀 신호를 놓쳐도 잔상을 치워요
 
 // ───── 공사 순서 ─────
 function say(t, no) { $('say').firstElementChild.textContent = t || ''; $('say').classList.toggle('no', !!no); }
