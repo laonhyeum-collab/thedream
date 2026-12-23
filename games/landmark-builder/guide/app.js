@@ -31,11 +31,20 @@ function blocks(list, was) {
 const box = (cls, name, code, was) => `<div class="codebox ${cls}"><p class="t">${name}</p>${blocks(code, was)}</div>`;
 
 // ───── 사진과 영상 ─────
-const file = (n) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(n)}`, photo = (n) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(n)}?width=960`;
+const file = (n) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(n)}`, at2 = (n, h, small) => `https://${small ? 'thumb' : 'upload'}.wikimedia.org/wikipedia/commons/${small ? 'thumb/' : ''}${h[0]}/${h}/${encodeURIComponent(n)}`;
+const photo = (n) => { const [, , h, w] = CREDIT[n]; return w ? `${at2(n, h, true)}/${w}px-${encodeURIComponent(n)}` : at2(n, h); };
+const whole = (n) => at2(n, CREDIT[n][2]);
 const cred = (n) => { const [a, l] = CREDIT[n] || ['', '']; return `사진: ${a ? `${esc(a)}, ` : ''}${l ? `${l}, ` : ''}<a href="${file(n)}" target="_blank" rel="noopener">위키미디어 공용</a>`; };
-const img = ([n, cap], cls = 'ph') => `<img class="${cls}" loading="lazy" alt="${esc(cap)}" src="${esc(photo(n))}" data-photo="${esc(cap)}">`;
+const img = ([n, cap], cls = 'ph') => `<img class="${cls}" loading="lazy" alt="${esc(cap)}" src="${esc(photo(n))}" referrerpolicy="origin-when-cross-origin" data-photo="${esc(cap)}" data-whole="${esc(whole(n))}">`;
 const fig = (p) => `<figure><button data-zoom="${esc(p[0])}" aria-label="${esc(p[1])} 크게 보기">${img(p)}</button><figcaption>${esc(p[1])}<em>${esc(p[2])}</em><small>${cred(p[0])}</small></figcaption></figure>`;
-addEventListener('error', (e) => { const x = e.target; if (x.tagName === 'IMG' && x.dataset.photo) { if (x.src.includes('?width=')) { x.src = x.src.split('?')[0]; return; } const d = document.createElement('div'); d.className = `${x.className} off`; d.textContent = `${x.dataset.photo}: 사진을 불러오지 못했어요. 인터넷 연결을 확인해요.`; x.replaceWith(d); } }, true);
+// 사진이 안 오면: 원본 주소로 한 번, 그다음 4초·10초 뒤에 다시. 그래도 안 되면 사진 쪽지에 여는 단추를 둬요
+addEventListener('error', (e) => {
+  const x = e.target; if (x.tagName !== 'IMG' || !x.dataset.photo) return;
+  const n = +(x.dataset.n || 0), src = x.dataset.src || (x.dataset.src = x.src); x.dataset.n = n + 1;
+  if (n < 3) { setTimeout(() => { if (x.isConnected) x.src = n ? `${src}?again=${n}` : x.dataset.whole; }, [300, 4000, 10000][n]); return; }
+  const d = document.createElement('div'); d.className = `${x.className} off`; d.innerHTML = `<p>${esc(x.dataset.photo)}<br>사진을 불러오지 못했어요. 인터넷을 확인하거나 조금 뒤에 다시 열어요.</p>`;
+  if (!x.closest('button')) d.innerHTML += `<a class="btn" href="${esc(x.dataset.whole)}" target="_blank" rel="noopener">사진 새 창으로 보기</a>`; x.replaceWith(d);
+}, true);
 const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
 // 파일로 연 화면에서는 유튜브가 안에서 틀어지지 않아서 새 창으로 열어요
 const frame = (v) => `<a class="frame" data-video="${v[0]}" href="${watch(v[0])}" target="_blank" rel="noopener" aria-label="${esc(v[1])} 영상 보기" style="background-image:url(https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg)"></a>`;
