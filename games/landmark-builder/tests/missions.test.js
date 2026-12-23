@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { TYPES, flatten, judge, count, nextStep, b } from '../core.js';
 import { MISSIONS } from '../lands/eiffel/missions.js';
 import { MISSIONS as PAR } from '../lands/parthenon/missions.js';
+import { stones, jump } from '../warm/stones.js';
 const IDS = ['wall', 'canyon', 'pyramid', 'star', 'taj', 'mill', 'jeju', 'geyser', 'savanna', 'reef', 'henge', 'suwon', 'iguazu', 'causeway'];
 const NEW = await Promise.all(IDS.map(async (k) => (await import(`../lands/${k}/missions.js`)).default));
-const ALL = [...MISSIONS, ...PAR, ...NEW.flatMap((d) => d.missions.map((m) => ({ ...m, id: `${d.id}/${m.id}` })))];
+const WARM = stones({ to: '성벽', go: '가기' }).missions;
+const ALL = [...WARM.map((m) => ({ ...m, id: `연습/${m.id}` })), ...MISSIONS, ...PAR, ...NEW.flatMap((d) => d.missions.map((m) => ({ ...m, id: `${d.id}/${m.id}` })))];
 const j = (i, l) => judge(MISSIONS[i], flatten(l));
 
 test('예시 답은 통과하고 별 3개 기준 안이에요', () => ALL.forEach((m) => { assert.equal(judge(m, flatten(m.answer)).ok, true, m.id); assert.ok(count(m.answer) <= m.par); }));
@@ -60,4 +62,10 @@ test('신호·조건·약속은 부를 때만 움직여요', () => {
   assert.equal(flatten([b('jeju_recv', '쉬기', [b('jeju_flower')]), b('jeju_send', '폭발')]).filter((o) => o.type === 'jeju_flower').length, 0);
   assert.equal(flatten([b('jeju_recv', '폭발', [b('jeju_send', '폭발'), b('jeju_grow')]), b('jeju_send', '폭발')]).length < 20, true);
   assert.equal(flatten([b('causeway_call'), b('causeway_call'), b('causeway_fn', undefined, [b('causeway_hex'), b('causeway_up')])]).filter((o) => o.type === 'causeway_up').length, 2);
+});
+test('징검다리: 어디서 멈추는지에 따라 까닭이 달라요', () => {
+  const [a, c, d] = WARM, r = (n, l) => [b('repeat', n, l)], end = (m, l) => jump(m, flatten(l)).end;
+  assert.equal(end(c, r(7, [b('hop')])), 'stone'); assert.equal(end(c, r(9, [b('hop')])), 'mud'); assert.equal(end(a, []), 'none');
+  assert.equal(end(d, r(3, [b('hop')])), 'water'); assert.equal(end(d, r(4, [b('hop'), b('leap')])), 'mud'); assert.equal(end(d, r(3, [b('hop'), b('leap')])), 'ok');
+  assert.ok(judge(d, flatten([1, 2, 3].flatMap(() => [b('hop'), b('leap')]))).ok); assert.match(judge(c, flatten(c.start)).why, /2번 뛰고/);
 });

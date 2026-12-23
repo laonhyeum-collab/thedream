@@ -34,6 +34,7 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 #top > * { pointer-events:auto; flex:none; } #top #route { flex:0 1 auto; min-width:0; overflow-x:auto; }
 #route { list-style:none; padding:5px; display:flex; background:var(--paper); border:3px solid var(--ink); border-radius:20px; }
 #route button { min-height:48px; border:0; background:none; border-radius:13px; padding:4px 14px; color:var(--soft); white-space:nowrap; }
+#route button.warm { color:#8A5A00; } #route li:has(.warm) + li:not(:has(.warm)) { border-left:3px solid var(--line); }
 #route button.now { background:var(--ink); color:var(--paper); }
 #route button.ok::after { content:" ★"; color:#B87700; } #route button.now.ok::after { color:var(--gold); }
 

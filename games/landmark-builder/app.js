@@ -41,6 +41,7 @@ const P = {
   line: '<path d="M5 25L25 5M5 25V25.1M25 5V5.1"/>',
   fn: '<path d="M8 3H22V27H8ZM12 9H18M12 14H18M12 19H16"/>',
   hex: '<path d="M15 3L25 9V21L15 27L5 21V9Z"/>',
+  hop: '<path d="M4 21Q15 1 25 17M25 17L26 9M25 17L18 14M3 26H9M20 26H27"/>', leap: '<path d="M3 20Q10 5 15 17Q20 5 26 17M26 17L27 10M26 17L20 15M2 26H7M23 26H28"/>',
   leg: '<path d="M8 27Q9 14 17 4H23Q17 15 17 27ZM9 20H17M11 13H19"/>', turn: '<path d="M23 17A9 9 0 1 0 15 25M23 17L27 12M23 17L18 13"/>',
   floor: '<path d="M4 25L8 7H22L26 25ZM4 25L22 7M26 25L8 7"/>', var: '<path d="M4 15H26M9 10L4 15L9 20M21 10L26 15L21 20"/>',
   loop: '<path d="M6 13Q7 6 15 6H24M20 2L24 6L20 10M24 17Q23 24 15 24H6M10 20L6 24L10 28"/>', top: '<path d="M15 2V10M10 18Q10 10 15 10Q20 10 20 18ZM6 18H24V26H6Z"/>',
@@ -57,12 +58,14 @@ $('chief').innerHTML = `<svg viewBox="0 0 120 128" role="img" aria-label="공사
 // ───── 소리(눌러서 시작했을 때만) ─────
 let AC = null, sound = true;
 function tone(f, t, d, v, type = 'sine') { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + t + d); o.connect(g).connect(AC.destination); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + d); }
-function play(k) {
+function play(k, n = 0) {
   if (!sound) return; try { AC ??= new AudioContext(); AC.resume(); } catch { return; }
   if (k === 'hit') { tone(760 + Math.random() * 60, 0, 0.28, 0.07, 'triangle'); tone(1910, 0, 0.16, 0.03); tone(95, 0, 0.14, 0.22); }
   if (k === 'snap') { tone(520, 0, 0.05, 0.07, 'triangle'); tone(780, 0.04, 0.06, 0.06, 'triangle'); }
   if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.4, 0.09, 'triangle'));
   if (k === 'no') { tone(300, 0, 0.18, 0.08, 'triangle'); tone(235, 0.16, 0.25, 0.08, 'triangle'); }
+  if (k === 'hop') tone(330 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16][n % 10] / 12), 0, 0.16, 0.1, 'triangle');
+  if (k === 'splash') for (let i = 0; i < 9; i++) tone(620 - i * 52 + Math.random() * 160, i * 0.035, 0.14, 0.06, i % 2 ? 'sine' : 'triangle');
   if (k === 'light') tone(1320, 0, 0.5, 0.05);
 }
 
@@ -71,6 +74,10 @@ const only = (new URLSearchParams(location.search).get('work') || '').split(',')
 const shown = only.length ? LANDS.filter((l) => only.includes(l.id)) : [...LANDS].sort((a, b) => a.star - b.star);
 const LEVEL = ['', '쉬움', '보통', '도전'], WORK = {};
 let land = null, city = null, MISSIONS = [];
+// 작품 앞에 연습 마당(land.warm)이 있으면 공사 순서 맨 앞에 붙어요. part: 지금 화면(연습 마당 또는 작품), at: 그 안에서 몇 번째
+let part = null, at = 0, base = 0;
+const words = () => part.words || { run: '지어 보기', busy: '짓는 중…', again: '다시 지어 보기', next: '다음 공사 하기', count: '지었어요' };
+function stage(p) { if (part === p && city) return; city?.end(); part = p; city = p.create($('view')); city.onHit = () => play('hit'); city.onBoom = () => play('hit'); city.onTap = p === land ? surprise : null; }
 
 // ───── 상태 ─────
 let miss = 0, hinted = false, step = 0, prog = [], uid = 1, cur = null, sel = null, busy = false, hist = [], got = [], saved = {}, deco = {}, trick = null, playing = false;
@@ -194,22 +201,22 @@ addEventListener('pointerup', () => endDrag(false)); addEventListener('pointerca
 function say(t, no) { $('say').firstElementChild.textContent = t || ''; $('say').classList.toggle('no', !!no); }
 function route() {
   const r = $('route'); r.innerHTML = '';
-  MISSIONS.forEach((m, i) => { const b = el('button', (i === step ? 'now ' : '') + (got[i] ? 'ok' : ''), wide() || i === step ? `${i + 1} ${m.name}` : i + 1); b.setAttribute('aria-label', `${i + 1}번째 공사 ${m.name}${got[i] ? ', 별 ' + got[i] + '개' : ''}`); if (i === step) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (!busy) open(i); }; const li = el('li'); li.append(b); r.append(li); });
+  MISSIONS.forEach((m, i) => { const b = el('button', (i === step ? 'now ' : '') + (got[i] ? 'ok' : ''), (wide() && (!base || innerWidth > 1500)) || i === step ? i < base ? m.name : `${i - base + 1} ${m.name}` : i < base ? `연습 ${i + 1}` : i - base + 1); if (i < base) b.classList.add('warm'); b.setAttribute('aria-label', `${i < base ? '' : `${i - base + 1}번째 공사 `}${m.name}${got[i] ? ', 별 ' + got[i] + '개' : ''}`); if (i === step) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (!busy) open(i); }; const li = el('li'); li.append(b); r.append(li); });
   const now = r.querySelector('.now'); if (now) r.scrollLeft = now.offsetLeft - r.offsetLeft - 20;
 }
-function gauge(m, c) { const g = $('gauge'), v = land.gauge(m, c); g.classList.toggle('hide', !v); if (!v) return; $('gName').textContent = v[0]; $('gUnit').textContent = v[2]; if ($('gVal').textContent !== String(v[1])) { $('gVal').textContent = v[1]; g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); } }
+function gauge(m, c) { const g = $('gauge'), v = part.gauge(m, c); g.classList.toggle('hide', !v); if (!v) return; $('gName').textContent = v[0]; $('gUnit').textContent = v[2]; if ($('gVal').textContent !== String(v[1])) { $('gVal').textContent = v[1]; g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); } }
 // 앞 공사에서 고른 색·장소·기둥 수를 그대로 이어 가요
 async function dress(all) { for (const k in deco) if (all || k === 'place') { if (k === 'place') await city.place(deco[k], true); else await land.exec({ type: k, v: deco[k] }, {}, {}, city, play); } }
 function open(i) {
   if (!document.body.matches('.intro,.end')) saved[step] = JSON.stringify(prog);
-  miss = 0; hinted = false; step = i; trick = null; const m = MISSIONS[i]; document.body.className = ''; $('done').classList.add('hide'); $('finale').classList.add('hide'); closePop();
+  miss = 0; hinted = false; step = i; trick = null; const m = MISSIONS[i]; stage(i < base ? land.warm : land); at = i < base ? i : i - base; document.body.className = ''; $('done').classList.add('hide'); $('finale').classList.add('hide'); closePop();
   prog = saved[i] ? JSON.parse(saved[i]) : m.start.map(make); hist = []; sel = null; cur = endCur();
   $('mTitle').textContent = m.title; $('mSay').textContent = m.say;
   const p = $('palette'); p.innerHTML = '';
   m.palette.forEach((t) => { const x = { type: t, v: TYPES[t].def }, b = face(x, true); b.dataset.type = t; grab(b, x, true); b.addEventListener('click', () => add(t)); p.append(b); });
-  city.night(false); city.reset(); city.crane?.(true); land.prepare(city, i); city.clear(i, MISSIONS); city.show(m.id); fit();
+  city.night(false); city.reset(); city.crane?.(true); part.prepare(city, at); city.clear(at, part.missions); city.show(m.id); fit();
   if (i === MISSIONS.length - 1) dress(true);
-  gauge(m, land.begin(m, [])); say(m.tip); route(); draw();
+  $('runBtn').textContent = words().run; document.querySelector('.hat').textContent = words().hat || '공사를 시작하면'; gauge(m, part.begin(m, [])); say(m.tip); route(); draw();
 }
 
 // ───── 힌트: 처음엔 생각할 거리, 그다음부터는 할 일 하나를 반짝여서 알려 줘요 ─────
@@ -220,7 +227,7 @@ function hint() {
   if (!hinted) { hinted = true; dim(); return say(`${m.think} 더 알고 싶으면 힌트를 한 번 더 눌러요.`); }
   const h = nextStep(m, prog); sel = h.do === 'del' ? h.id : null; cur = h.do === 'add' ? { list: h.list, i: h.i } : endCur(); draw();
   const name = (t) => TYPES[t].label.replace('□', TYPES[t].def);
-  if (h.do === 'run') { shine($('runBtn')); say('코드가 다 됐어요. 「지어 보기」를 눌러요!'); }
+  if (h.do === 'run') { shine($('runBtn')); say(`코드가 다 됐어요. 「${words().run}」를 눌러요!`); }
   if (h.do === 'add') { shine(document.querySelector(`.pal[data-type="${h.type}"]`)); document.querySelector('.cur')?.classList.add('glow'); say(`반짝이는 「${name(h.type)}」 블록을 눌러요. 노란 줄 자리에 들어가요.`); }
   if (h.do === 'val') { shine(document.querySelector(`[data-id="${h.id}"] > .face .val`)); say(`반짝이는 칸을 눌러서 「${h.v}」로 바꿔요.`); }
   if (h.do === 'del') { shine($('delBtn')); say('테두리가 생긴 블록은 없어도 돼요. 「지우기」를 눌러요.'); }
@@ -241,10 +248,10 @@ async function surprise() {                     // 다 지은 작품을 누르�
   playing = false;
 }
 async function run() {
-  if (busy) return; const m = MISSIONS[step], ops = flatten(prog), res = m.judge(ops), c = land.begin(m, ops);
-  busy = true; sel = null; cur = null; draw(); closePop(); $('runBtn').disabled = true; $('runBtn').textContent = '짓는 중…'; say(''); play('snap');
+  if (busy) return; const m = MISSIONS[step], ops = flatten(prog), res = m.judge(ops), c = part.begin(m, ops), w = words();
+  busy = true; sel = null; cur = null; draw(); closePop(); $('runBtn').disabled = true; $('runBtn').textContent = w.busy; say(''); play('snap');
   if (m.palette.some((t) => KEEP.includes(t))) { m.palette.forEach((t) => { if (KEEP.includes(t)) delete deco[t]; }); city.reset(); await dress(true); }
-  city.clear(step, MISSIONS); city.noGuest(); land.before?.(m, city); gauge(m, c); trick = null;
+  city.clear(at, part.missions); city.noGuest(); part.before?.(m, city); c.show = () => gauge(m, c); gauge(m, c); trick = null;
   for (const o of ops) {
     document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
     const node = document.querySelector(`[data-id="${o.id}"]`); node?.classList.add('run'); node?.scrollIntoView({ block: 'nearest' });
@@ -252,18 +259,18 @@ async function run() {
     if (o.type === 'loop') await wait(m.id === 'side' || c.many_ ? 30 : 110);
     else if (o.type === 'secret') { trick = o.todo; await wait(300); }
     else if (DECO.includes(o.type)) await extra(o);
-    else if (await land.exec(o, c, m, city, play) === false) break;
+    else if (await part.exec(o, c, m, city, play) === false) break;
     gauge(m, c);
   }
   document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
-  if (res.ok) await land.after(m, city);
-  busy = false; $('runBtn').disabled = false; $('runBtn').textContent = '지어 보기'; cur = endCur(); draw();
+  if (res.ok) await part.after(m, city, play); else await part.fail?.(m, city, c, play);
+  busy = false; $('runBtn').disabled = false; $('runBtn').textContent = w.run; cur = endCur(); draw();
   if (!res.ok) { play('no'); if (++miss > 1) shine($('hintBtn')); return say(res.why + (miss > 1 ? ' 「힌트 보기」를 눌러 봐요.' : ''), true); }
   play('win'); const nb = count(prog), st = nb <= m.par ? 3 : 2; got[step] = Math.max(got[step], st); saved[step] = JSON.stringify(prog); route();
   if (step === MISSIONS.length - 1) return finale();
   $('stars').innerHTML = `<b>${'★'.repeat(st)}</b>${'★'.repeat(3 - st)}`; $('stars').setAttribute('aria-label', `별 ${st}개`);
   $('dTitle').textContent = m.done; $('dFact').textContent = m.fact;
-  $('dHint').textContent = st < 3 ? `블록 ${nb}개로 지었어요. ${m.par}개로 줄이면 별이 3개예요.` : ''; $('done').classList.remove('hide'); $('nextBtn').focus({ preventScroll: true });
+  $('dHint').textContent = st < 3 ? `블록 ${nb}개로 ${w.count}. ${m.par}개로 줄이면 별이 3개예요.` : ''; $('againBtn').textContent = w.again; $('nextBtn').textContent = (step === base - 1 && w.last) || w.next; $('done').classList.remove('hide'); $('nextBtn').focus({ preventScroll: true });
 }
 // 작품 소개 한 줄: 내가 바꾼 것
 function story() { const g = (trick || []).filter((o) => o.type === 'guest').map((o) => o.v); return [deco.place && deco.place !== '원래 자리' && (deco.place === '노을' || deco.place === '밤' ? `${deco.place} 풍경` : deco.place), ...land.story(deco), g.length && `손님은 ${[...new Set(g)].join(', ')}`].filter(Boolean).join(' · '); }
@@ -273,7 +280,7 @@ function finale() {
   city.crane?.(false); city.show('end', true); city.boom(); fit();
 }
 $('runBtn').onclick = run; $('hintBtn').onclick = hint;
-$('againBtn').onclick = () => { $('done').classList.add('hide'); city.clear(step, MISSIONS); };
+$('againBtn').onclick = () => { $('done').classList.add('hide'); city.clear(at, part.missions); };
 $('nextBtn').onclick = () => open(step + 1);
 $('startBtn').onclick = () => { play('snap'); open(0); };
 $('remixBtn').onclick = () => open(MISSIONS.length - (land.id === 'eiffel' ? 1 : 2));
@@ -289,15 +296,15 @@ $('soundBtn').onclick = () => { sound = !sound; $('soundBtn').textContent = soun
 
 // ───── 첫 화면: 작품 탭 ─────
 function choose(id) {
-  if (busy) return; if (land) WORK[land.id] = { got, saved, deco }; const same = land?.id === id; land = LANDS.find((l) => l.id === id); MISSIONS = land.missions; trick = null;
+  if (busy) return; if (land) WORK[land.id] = { got, saved, deco }; land = LANDS.find((l) => l.id === id); MISSIONS = [...(land.warm?.missions || []), ...land.missions]; base = MISSIONS.length - land.missions.length; trick = null;
   ({ got, saved, deco } = WORK[id] || { got: MISSIONS.map(() => 0), saved: {}, deco: {} }); step = 0; prog = [];
-  if (!same) { city?.end(); city = land.create($('view')); city.onHit = () => play('hit'); city.onBoom = () => play('hit'); city.onTap = surprise; }
-  city.night(false); city.reset(); land.prepare(city, MISSIONS.length); city.crane?.(false); city.lights(false); city.show('show', true);
+  stage(land);
+  city.night(false); city.reset(); land.prepare(city, land.missions.length); city.crane?.(false); city.lights(false); city.show('show', true);
   document.body.className = 'intro'; $('finale').classList.add('hide'); $('done').classList.add('hide'); fit(); $('fName').value = ''; $('fName').placeholder = `예: 바닷속 ${land.name}`; $('view').setAttribute('aria-label', land.alt);
   info(land); tabs();
 }
 function info(l) {
-  $('cWhere').textContent = l.where; $('cLead').textContent = l.lead; $('cLearn').textContent = `${'★'.repeat(l.star)} ${LEVEL[l.star]} · ${l.learn}`;
+  $('cWhere').textContent = l.where; $('cLead').textContent = l.lead; $('cLearn').textContent = `${'★'.repeat(l.star)} ${LEVEL[l.star]} · ${l.learn}${l.warm ? ' · 연습 3판' : ''}`;
 }
 const art = (l) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${l.art}</svg>`;
 function tabs() {
@@ -326,4 +333,4 @@ $('tCopy').onclick = async () => { try { await navigator.clipboard.writeText($('
 $('tOpen').onclick = () => { location.href = $('tUrl').value; };
 
 choose(shown[0].id);
-window.__app = { get step() { return step; }, get busy() { return busy; }, get playing() { return playing; }, get land() { return land.id; }, get city() { return city; }, load(l) { prog = l.map(make); cur = endCur(); draw(); }, get MISSIONS() { return MISSIONS; } };
+window.__app = { get step() { return step; }, get busy() { return busy; }, get playing() { return playing; }, get land() { return land.id; }, get city() { return city; }, load(l) { prog = l.map(make); cur = endCur(); draw(); }, get MISSIONS() { return MISSIONS; }, get base() { return base; } };

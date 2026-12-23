@@ -6,6 +6,7 @@ import { MISSIONS as M2 } from './parthenon/missions.js';
 import { createAthens } from './parthenon/scene.js';
 import { land } from '../kit.js';
 import wall from './wall/missions.js'; import * as wallS from './wall/scene.js';
+import { stones } from '../warm/stones.js'; import { warmStones } from '../warm/stones-scene.js';
 import canyon from './canyon/missions.js'; import * as canyonS from './canyon/scene.js';
 import pyramid from './pyramid/missions.js'; import * as pyramidS from './pyramid/scene.js';
 import star from './star/missions.js'; import * as starS from './star/scene.js';
@@ -59,5 +60,6 @@ export const LANDS = [
     after: (m, city) => city.bonus(m.id),
     story: (d) => [(d.pcol || d.cols) && `${d.pcol ? d.pcol + ' ' : ''}기둥${d.cols ? ` ${d.cols}개` : ''}`, d.proof && `${d.proof} 지붕`],
   },
-  land(wall, wallS.conf, wallS.scene), land(canyon, canyonS.conf, canyonS.scene), land(pyramid, pyramidS.conf, pyramidS.scene), land(star, starS.conf, starS.scene), land(taj, tajS.conf, tajS.scene), land(mill, millS.conf, millS.scene), land(jeju, jejuS.conf, jejuS.scene), land(geyser, geyserS.conf, geyserS.scene), land(savanna, savannaS.conf, savannaS.scene), land(reef, reefS.conf, reefS.scene), land(henge, hengeS.conf, hengeS.scene), land(suwon, suwonS.conf, suwonS.scene), land(iguazu, iguazuS.conf, iguazuS.scene), land(causeway, causewayS.conf, causewayS.scene),
+  { ...land(wall, wallS.conf, wallS.scene), warm: warmStones(stones({ to: '성벽', go: '성벽 쌓으러 가기' })) },
+  land(canyon, canyonS.conf, canyonS.scene), land(pyramid, pyramidS.conf, pyramidS.scene), land(star, starS.conf, starS.scene), land(taj, tajS.conf, tajS.scene), land(mill, millS.conf, millS.scene), land(jeju, jejuS.conf, jejuS.scene), land(geyser, geyserS.conf, geyserS.scene), land(savanna, savannaS.conf, savannaS.scene), land(reef, reefS.conf, reefS.scene), land(henge, hengeS.conf, hengeS.scene), land(suwon, suwonS.conf, suwonS.scene), land(iguazu, iguazuS.conf, iguazuS.scene), land(causeway, causewayS.conf, causewayS.scene),
 ];
