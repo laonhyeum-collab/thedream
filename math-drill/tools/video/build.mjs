@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, '../../video'), FPS = 15, GAP = 0.45, TAIL = 0.7;
+const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, '../../video'), FPS = 15, GAP = 0.12, TAIL = 0.6;
 const { FRIENDS, friendSvg } = await import(pathToFileURL(path.join(here, '../../../friends/friends.js')).href);
-const work = process.env.WORK || path.join(os.tmpdir(), 'math-video'); fs.mkdirSync(path.join(work, 'tts'), { recursive: true }); fs.mkdirSync(out, { recursive: true });
+const work = process.env.WORK || path.join(os.tmpdir(), 'math-video'); const voice = path.join(work, 'voice'); fs.mkdirSync(voice, { recursive: true }); fs.mkdirSync(out, { recursive: true });
 const run = (c, a) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 await page.goto(pathToFileURL(path.join(here, 'page.html')).href);
@@ -18,11 +18,13 @@ const data = await page.evaluate(() => Object.fromEntries(Object.entries(VIDEOS)
 const preview = process.argv.includes('--preview'); // 장면마다 마지막 그림만 (확인용)
 const ids = process.argv.slice(2).filter((a) => !a.startsWith('--')); 
 for (const id of ids.length ? ids : Object.keys(data)) {
-  const v = data[id], jobs = [], say = v.scenes.map((s) => s.map((x) => { const [cap, text] = Array.isArray(x) ? x : [x, x]; const f = path.join(work, 'tts', crypto.createHash('sha1').update(text).digest('hex').slice(0, 16) + '.mp3'); jobs.push({ text, out: f }); return { cap, f }; }));
-  const jf = path.join(work, id + '.json'); fs.writeFileSync(jf, JSON.stringify(jobs)); run('python3', [path.join(here, 'tts.py'), jf]);
-  const dur = (f) => Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
+  const v = data[id], jobs = [];
+  // 한 장면을 한 번에 말하게 하고(말이 자연스럽게 이어져요) 문장마다 잘라 둬요. 대사가 바뀌면 이름(key)도 바뀌어요.
+  const say = v.scenes.map((s, si) => { const x = s.map((z) => (Array.isArray(z) ? z : [z, z])), texts = x.map((z) => z[1]), key = id + '_' + si + '_' + crypto.createHash('sha1').update(texts.join(' ')).digest('hex').slice(0, 8); jobs.push({ key, texts }); return x.map((z, k) => ({ cap: z[0], text: z[1], f: path.join(voice, key + '_' + k + '.wav') })); });
+  if (!preview) { const jf = path.join(work, id + '.json'); fs.writeFileSync(jf, JSON.stringify(jobs)); run(process.env.PYTHON || 'python3', [path.join(here, 'tts.py'), jf, voice]); }
+  const dur = (f, text) => !fs.existsSync(f) && preview ? text.length * 0.13 : Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
   // 시간표
-  let T0 = 0; const scenes = say.map((s, si) => { let t = 0.35; const b = [], e = []; s.forEach((x) => { b.push(t); t += dur(x.f); e.push(t); t += GAP; }); const D = t - GAP + TAIL, z = { si, s, b, e, D, T: T0 }; T0 += D; return z; });
+  let T0 = 0; const scenes = say.map((s, si) => { let t = 0.35; const b = [], e = []; s.forEach((x) => { b.push(t); t += dur(x.f, x.text); e.push(t); t += GAP; }); const D = t - GAP + TAIL, z = { si, s, b, e, D, T: T0 }; T0 += D; return z; });
   const total = T0, dir = path.join(work, id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
   const fr = FRIENDS[v.friend], faces = Object.fromEntries(['smile', 'open', 'cheer'].map((m) => [m, friendSvg(fr.id, { mood: m, size: 150 })]));
   await page.evaluate(() => document.fonts.ready);

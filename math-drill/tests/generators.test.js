@@ -202,6 +202,20 @@ function check(u, p) {
     case 'same': { const root = ([l, r]) => { const f = (x) => EX.sub(ex(l, { x: Rat(BigInt(x)) }), ex(r)), s = EX.sub(f(1), f(0)); assert.ok(s.n > 0n); return EX.div(EX.neg(f(0)), s); }; assert.ok(req(root(c.p), root(c.q))); assert.ok(req(val(p.ans), ex(c.q[1]))); break; }
     case 'lines': { const [a, b, k] = c.p, [d, e, f] = c.q, par = a * e === b * d, on = a * f === d * k && b * f === e * k; assert.equal(c.rel, !par ? 'one' : on ? 'same' : 'none'); break; }
     case 'linear': { const ok = c.s.map((h, i) => { const f = (x) => ex(asciiOf(h.split(' = ').slice(1).join(' = ')), { x: Rat(BigInt(x)) }), d = [1, 2, 3, 4].map((x) => EX.sub(f(x + 1), f(x))); return d.every((z) => req(z, d[0])) && d[0].n !== 0n ? i : -1; }).filter((i) => i >= 0); assert.equal(p.ans, ok.map((i) => CIR[i]).join(', ')); break; }
+    case 'kind': { const ok = c.s.map((h, i) => (h.endsWith('…') === !c.w ? i : -1)).filter((i) => i >= 0); assert.equal(p.ans, ok.map((i) => '①②③④⑤'[i]).join(', ')); assert.ok(p.q.includes(c.w ? '유한소수인' : '무한소수인')); break; }
+    case 'firstorder': { // 양변의 차를 여러 점에서 계산해 정말 일차인지 봐요
+      const ok = c.s.map((h, i) => {
+        const m = h.match(/^(.*?) (=|&lt;|&gt;|≤|≥|<|>) (.*)$/); if (!m || (c.vars === 1) === (m[2] === '=')) return -1;
+        const f = (x, y) => EX.sub(ex(asciiOf(m[1]), { x: Rat(BigInt(x)), y: Rat(BigInt(y)) }), ex(asciiOf(m[3]), { x: Rat(BigInt(x)), y: Rat(BigInt(y)) }));
+        const flat = (g) => { const d = [0, 1, 2, 3].map((v) => EX.sub(g(v + 1), g(v))); return d.every((z) => req(z, d[0])) ? d[0].n !== 0n : null; };
+        const dx = flat((v) => f(v, 1)), dy = flat((v) => f(1, v)); return dx === true && (c.vars === 1 ? dy === false : dy === true) ? i : -1;
+      }).filter((i) => i >= 0);
+      assert.equal(p.ans, ok.map((i) => '①②③④⑤'[i]).join(', '), c.s.join(' / ')); break;
+    }
+    case 'isfunc': { // 함수가 아닌 것: x 하나에 y가 여러 개이거나 없을 수 있는 말
+      const no = /약수 <i>y<\/i>$|보다 작은 자연수|절댓값이|몸무게|배수/, ok = c.s.map((h, i) => (no.test(h) ? -1 : i)).filter((i) => i >= 0);
+      assert.equal(p.ans, ok.map((i) => '①②③④⑤'[i]).join(', '), c.s.join(' / ')); assert.equal(new Set(c.s).size, 5); break;
+    }
     case 'shift': {
       const f = (x) => EX.add(ex('(' + c.a + ')*(' + x + ')+(' + c.b + ')'), Rat(BigInt(c.k)));
       if (c.to) for (const x of [-2, 1, 4]) assert.ok(req(f(x), ex(c.to, { x: Rat(BigInt(x)) }))); else { assert.ok(req(f(c.x), Rat(BigInt(c.y)))); assert.ok([c.k, c.y].includes(Number(val(p.ans).n))); }

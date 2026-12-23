@@ -20,6 +20,9 @@
   const pt = (x, y) => '(' + n(x) + ', ' + n(y) + ')';
   const OPS = { '<': '&lt;', '>': '&gt;', '<=': '≤', '>=': '≥' }, FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
   const CIR = ['①', '②', '③', '④', '⑤'];
+  // [문장, 함수인가] — x의 값이 변할 때 y의 값이 오직 하나씩 정해지면 함수
+  const FUNCS = [['한 개에 {won}원인 지우개 x개의 값 y원', 1], ['한 변의 길이가 x cm인 정사각형의 둘레 y cm', 1], ['자연수 x의 약수 y', 0], ['자연수 x의 약수의 개수 y', 1], ['자연수 x보다 작은 자연수 y', 0], ['절댓값이 x인 수 y', 0], ['자연수 x를 {k}로 나눈 나머지 y', 1], ['넓이가 24 cm²인 직사각형의 가로 x cm와 세로 y cm', 1], ['키가 x cm인 사람의 몸무게 y kg', 0], ['자연수 x의 배수 y', 0]];
+  const pickAll = (R, I, q, chk) => { for (;;) { const s = R.shuffle(I).slice(0, 5).map((f) => f()), ok = s.map((z, i) => (z[1] ? i : -1)).filter((i) => i >= 0); if (ok.length < 2 || ok.length > 4) continue; return Q(q + list(s.map((z) => z[0])), ok.map((i) => CIR[i]).join(', '), chk(s, ok)); } };
   const list = (arr) => '<br>' + arr.map((s, i) => '<span class="opt">' + CIR[i] + ' ' + s + '</span>').join(' ');
   // 수·식 뒤 조사: 마지막에 읽는 소리에 받침이 있는지(분수는 분자를, 거듭제곱은 '제곱'을 마지막에 읽어요)
   const lastCh = (h) => { h = String(h).replace(/\)$/, ''); if (/<\/sup>$/.test(h)) return '1'; const nu = /<\/span><\/span>$/.test(h) && [...h.matchAll(/class="nu">(.*?)<\/span>/g)].pop(); return (nu ? nu[1] : h).replace(/<[^>]+>/g, '').slice(-1); };
@@ -84,6 +87,12 @@
     /* ===== 유리수와 순환소수 ===== */
     m21_repeating: [
       { id: 'calc', name: '순환마디 · 순환소수를 분수로', lv: [1, 2, 3], base: true },
+      { id: 'kind', name: '유한소수와 무한소수 구분', lv: [1], gen(R) {
+        const w = R.chance(0.5), rep = () => { const k = R.pick(['3', '27', '45', '123', '08', '6']), h = R.pick(['', '1', '4']); return R.int(0, 3) + '.' + h + k.repeat(k.length > 1 ? 3 : 4) + '…'; };
+        const end = () => { const v = String(R.int(11, 999)); return R.int(0, 5) + '.' + (v.endsWith('0') ? v.slice(0, -1) + '5' : v); };
+        const I = [() => [rep(), !w], () => [rep(), !w], () => [end(), w], () => [end(), w], () => [MINUS + end(), w], () => [MINUS + rep(), !w], () => [R.pick(['3.141592653…', '0.1010010001…', '2.313313331…']), !w]];
+        return pickAll(R, I, '다음 중 ' + (w ? '유한소수' : '무한소수') + '인 것을 모두 고르세요.', (z, ok) => ({ t: 'kind', w, s: z.map((v) => v[0]), ok }));
+      } },
       { id: 'finite', name: '유한소수로 나타낼 수 있는 분수', lv: [1, 2], gen(R, d) {
         for (;;) {
           const fs = [], seen = {};
@@ -133,11 +142,12 @@
     m21_exp: [
       { id: 'calc', name: '지수법칙 · 단항식의 계산', lv: [1, 2, 3], base: true },
       { id: 'box', name: '□ 안에 알맞은 지수', lv: [1, 2], gen(R, d) {
-        const a = R.int(2, 6), b = R.int(2, 5), c = R.int(2, 4), k = R.int(0, d === 1 ? 2 : 4), V = R.pick([X, a_]);
+        const a = R.int(2, 6), b = R.int(2, 5), c = R.int(2, 4), k = R.int(0, d === 1 ? 2 : 5), V = R.pick([X, a_]);
         if (k === 0) return Q('□ 안에 알맞은 수를 구하세요.<br>' + pw(V, a) + ' × ' + pw(V, '□') + ' = ' + pw(V, a + b), b, claims(['3^' + a + '*3^' + b, '=', '3^' + (a + b)]));
         if (k === 1) return Q('□ 안에 알맞은 수를 구하세요.<br>(' + pw(V, '□') + ')<sup>' + c + '</sup> = ' + pw(V, b * c), b, claims(['(3^' + b + ')^' + c, '=', '3^' + b * c]));
         if (k === 2) return Q('□ 안에 알맞은 수를 구하세요.<br>' + pw(V, a + b) + ' ÷ ' + pw(V, '□') + ' = ' + (a === 1 ? V : pw(V, a)), b, claims(['3^' + (a + b) + '/3^' + b, '=', '3^' + a]));
         if (k === 3) return Q('□ 안에 알맞은 수를 구하세요.<br>(' + pw(V, '□') + ')<sup>' + c + '</sup> × ' + pw(V, a) + ' = ' + pw(V, b * c + a), b, claims(['(3^' + b + ')^' + c + '*3^' + a, '=', '3^' + (b * c + a)]));
+        if (k === 5) return Q('□ 안에 알맞은 수를 구하세요.<br>(' + fracH(pw(X, '□'), pw(Y, a)) + ')<sup>' + c + '</sup> = ' + fracH(pw(X, b * c), pw(Y, a * c)), b, claims(['(3^' + b + '/5^' + a + ')^' + c, '=', '3^' + b * c + '/5^' + a * c]));
         return Q('□ 안에 알맞은 수를 구하세요.<br>(' + pw(X, '□') + pw(Y, a) + ')<sup>' + c + '</sup> = ' + pw(X, b * c) + pw(Y, a * c), b, claims(['(3^' + b + '*5^' + a + ')^' + c, '=', '3^' + b * c + '*5^' + a * c]));
       } },
       { id: 'base', name: '밑을 같게 하기', lv: [2, 3], gen(R, d) {
@@ -207,6 +217,11 @@
     /* ===== 일차부등식 ===== */
     m21_ineq: [
       { id: 'calc', name: '일차부등식의 풀이', lv: [1, 2, 3], base: true },
+      { id: 'which', name: '일차부등식 찾기', lv: [1], gen(R) {
+        const a = () => R.nz(-5, 5), b = () => R.nz(-9, 9), o = () => ' ' + OPS[R.pick(['<', '>', '<=', '>='])] + ' ', L = (p, q) => pH(P([[p, 1, 0], [q, 0, 0]]));
+        const I = [() => [L(a(), b()) + o() + n(b()), 1], () => { const p = a(); return [L(p, b()) + o() + L(nz(R, -5, 5, [p]), b()), 1]; }, () => { const p = a(), q = b(); return [L(p, q) + o() + L(p, nz(R, -9, 9, [q])), 0]; }, () => [pH(P([[1, 2, 0], [b(), 0, 0]])) + o() + L(a(), b()), 0], () => [L(a(), b()) + ' = ' + n(b()), 0], () => { const v = R.int(1, 5); return [n(v) + ' &lt; ' + n(v + R.int(1, 4)), 0]; }, () => [pH(P([[1, 2, 0], [a(), 1, 0]])) + o() + pH(P([[1, 2, 0], [b(), 0, 0]])), 1]];
+        return pickAll(R, I, '다음 중 일차부등식인 것을 모두 고르세요.', (z, ok) => ({ t: 'firstorder', vars: 1, s: z.map((v) => v[0]), ok }));
+      } },
       { id: 'express', name: '부등식으로 나타내기', lv: [1], gen(R) {
         const a = R.int(2, 6), b = R.int(2, 9), c = R.int(10, 30), o = R.pick([['보다 작아요', '<'], ['보다 커요', '>'], ['보다 작거나 같아요', '<='], ['보다 크거나 같아요', '>='], ['보다 크지 않아요', '<='], ['보다 작지 않아요', '>=']]), m = R.chance(0.5);
         return Q(X + '의 ' + a + '배에' + (m ? '서 ' + J(b, '을', '를') + ' 뺀' : ' ' + J(b, '을', '를') + ' 더한') + ' 수는 ' + c + o[0] + '. 부등식으로 나타내세요.', a + X + (m ? ' ' + MINUS + ' ' : ' + ') + b + ' ' + OPS[o[1]] + ' ' + c, { t: 'words', w: o[0], op: o[1] });
@@ -268,6 +283,11 @@
     /* ===== 연립일차방정식 ===== */
     m21_system: [
       { id: 'calc', name: '연립방정식의 풀이', lv: [1, 2, 3], base: true },
+      { id: 'which', name: '미지수가 2개인 일차방정식 찾기', lv: [1], gen(R) {
+        const a = () => R.nz(-5, 5), b = () => R.nz(-9, 9), E = (p, q, r) => pH(P([[p, 1, 0], [q, 0, 1], [r, 0, 0]]));
+        const I = [() => [E(a(), a(), 0) + ' = ' + n(b()), 1], () => [E(a(), a(), b()) + ' = 0', 1], () => [Y + ' = ' + pH(P([[a(), 1, 0], [b(), 0, 0]])), 1], () => [E(a(), a(), b()), 0], () => [pH(P([[1, 2, 0], [a(), 0, 1]])) + ' = ' + n(b()), 0], () => { const p = a(); return [E(p, a(), 0) + ' = ' + pH(P([[p, 1, 0], [b(), 0, 0]])), 0]; }, () => [pH(P([[a(), 1, 0], [b(), 0, 0]])) + ' = 0', 0]];
+        return pickAll(R, I, '다음 중 미지수가 2개인 일차방정식을 모두 고르세요.', (z, ok) => ({ t: 'firstorder', vars: 2, s: z.map((v) => v[0]), ok }));
+      } },
       { id: 'natural', name: '자연수인 해 모두 찾기', lv: [1], gen(R) {
         for (;;) { const a = R.int(1, 4), b = R.int(1, 4), c = R.int(6, 18), s = []; if (a === b && a > 1) continue; for (let x = 1; x < 20; x++) for (let y = 1; y < 20; y++) if (a * x + b * y === c) s.push([x, y]); if (s.length < 2 || s.length > 4) continue;
           return Q(X + ', ' + Y + '가 자연수일 때, 일차방정식 ' + e2(a, b, c) + '의 해를 순서쌍으로 모두 나타내세요.', s.map((p) => pt(p[0], p[1])).join(', '), { t: 'brute', vars: { x: [1, 30], y: [1, 30] }, cond: [[a + '*x+' + b + '*y', '=', String(c)]], sols: s }); }
@@ -316,6 +336,10 @@
 
     /* ===== 일차함수와 그래프 ===== */
     m21_func: [
+      { id: 'isfunc', name: '함수인지 알아보기', lv: [1], gen(R) {
+        const k = R.int(3, 9), won = R.int(3, 12) * 100, I = FUNCS.map((f) => () => [f[0].replace('{k}', k).replace('{won}', won).replace(/x/g, X).replace(/y/g, Y), f[1]]);
+        return pickAll(R, I, '다음 중 ' + Y + '가 ' + X + '의 함수인 것을 모두 고르세요.', (z, ok) => ({ t: 'isfunc', s: z.map((v) => v[0]), ok }));
+      } },
       { id: 'value', name: '함숫값 구하기', lv: [1, 2], gen(R, d) {
         const a = nz(R, -6, 6), b = R.nz(-9, 9), x = R.int(-5, 5), f = lin(a, b), y = a * x + b;
         if (d === 1) return Q('함수 <i>f</i>(' + X + ') = ' + pH(f) + '에 대하여 <i>f</i>(' + n(x) + ')의 값을 구하세요.', n(y), { t: 'num', expr: pA(f), vars: { x: A(x) }, val: A(y) });

@@ -1,21 +1,82 @@
-"""자막 문장마다 목소리 파일을 만들어요. 쓰는 법: python3 tts.py 문장목록.json  ([{"text":…,"out":…}])"""
-import asyncio, json, os, sys
-import certifi
-if os.environ.get('SSL_CERT_FILE'):
-    certifi.where = lambda: os.environ['SSL_CERT_FILE']  # 회사·학교 인터넷처럼 인증서 묶음이 따로 있을 때
-import edge_tts
+"""영상의 목소리를 만들어요. 쓰는 법: python3 tts.py 일감.json 폴더
+일감 = [{"key": 장면 이름, "texts": [문장, …]}]  →  폴더/<key>_0.wav, _1.wav … (문장마다 한 파일)
+한 장면을 통째로 말하게 한 뒤 문장 사이 쉬는 곳에서 잘라요(문장마다 따로 만들면 말이 뚝뚝 끊겨요).
+다 만들면 받아쓰기로 다시 들어 보고, 대본과 많이 다르면 다시 만들어요. 준비: pip install qwen-tts faster-whisper soundfile
+"""
+import difflib, json, os, re, sys
+import librosa, numpy as np, soundfile as sf, torch
+from faster_whisper import WhisperModel
+from qwen_tts import Qwen3TTSModel
 
-async def one(sem, j):
-    async with sem:
-        if os.path.exists(j['out']) and os.path.getsize(j['out']) > 500: return
-        for k in range(5):
-            try:
-                await edge_tts.Communicate(j['text'], 'ko-KR-SunHiNeural', rate='-6%').save(j['out']); return
-            except Exception as e:
-                err = e; await asyncio.sleep(1 + 2 * k)
-        raise err
+VOICE = os.environ.get('VOICE', 'Sohee')
+torch.set_num_threads(int(os.environ.get('THREADS', '4')))
+jobs, out = json.load(open(sys.argv[1])), sys.argv[2]
+os.makedirs(out, exist_ok=True)
+jobs = [j for j in jobs if not os.path.exists(f"{out}/{j['key']}.ok")]
+if not jobs: sys.exit()
+tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice', device_map='cpu', dtype=torch.float32)
+ear = WhisperModel('deepdml/faster-whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8', cpu_threads=4)
 
-async def main():
-    sem = asyncio.Semaphore(6)
-    await asyncio.gather(*[one(sem, j) for j in json.load(open(sys.argv[1]))])
-asyncio.run(main())
+DIG = '영일이삼사오육칠팔구'
+def num(s):  # 받아쓰기의 숫자를 한글로
+    def f(m):
+        n = m[0]
+        if len(n) > 1 and n[0] == '0' or len(n) > 5: return ''.join(DIG[int(c)] for c in n)
+        r, v = '', int(n)
+        if v == 0: return '영'
+        if v >= 10000: r += ('' if v // 10000 == 1 else DIG[v // 10000]) + '만'; v %= 10000
+        for u, k in ((1000, '천'), (100, '백'), (10, '십')):
+            if v >= u: r += ('' if v // u == 1 else DIG[v // u]) + k; v %= u
+        return r + (DIG[v] if v else '')
+    return re.sub(r'\d+', f, s)
+def norm(s):
+    s = s.lower()
+    for a, b in (('cm', '센티미터'), ('x', '엑스'), ('y', '와이'), ('a', '에이'), ('b', '비'), ('f', '에프'), ('=', '는'), ('+', '더하기'), ('-', '마이너스'), ('−', '마이너스'), ('×', '곱하기'), ('÷', '나누기'), ('²', '제곱'), ('³', '세제곱')): s = s.replace(a, b)
+    return re.sub(r'[^가-힣]', '', num(s))
+
+def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글자 수로 어림한 자리에 가깝고 긴 곳
+    h = int(sr * .01); e = np.array([np.sqrt(np.mean(w[i:i + h] ** 2)) for i in range(0, len(w) - h, h)]); q = e < max(.004, .04 * np.percentile(e, 95))
+    gaps, i = [], 0
+    while i < len(q):
+        if q[i]:
+            j = i
+            while j < len(q) and q[j]: j += 1
+            if j - i >= 12 and i > 0 and j < len(q): gaps.append(((i + j) / 2, j - i))
+            i = j
+        else: i += 1
+    voice = np.flatnonzero(~q); a, b = voice[0], voice[-1]; L = [len(re.sub(r'[^가-힣]', '', t)) + 2.5 * len(re.findall(r'[,.!?]', t)) for t in texts]
+    want = [a + (b - a) * sum(L[:k]) / sum(L) for k in range(1, len(L))]; best = {-1: (0, [])}
+    for k, x in enumerate(want):
+        nxt = {}
+        for g, (pos, n) in enumerate(gaps):
+            c = [(v + min(n, 80) - abs(pos - x) * .45, p + [g]) for last, (v, p) in best.items() if last < g]
+            if c: nxt[g] = max(c)
+        best = nxt
+    if not best: return None
+    g = max(best.values())[1]; edge = [max(0, a - 5)] + [gaps[k][0] for k in g] + [min(len(e), b + 12)]
+    if any(gaps[k][1] < 18 for k in g): return None
+    return [w[int(edge[k] * h):int(edge[k + 1] * h)] for k in range(len(texts))]
+
+best = {}
+for turn in range(5):
+    todo = [j for j in jobs if best.get(j['key'], (0,))[0] < .93]
+    todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
+    for i in range(0, len(todo), 4):
+        part = todo[i:i + 4]; torch.manual_seed(11 + turn)
+        ws, sr = tts.generate_custom_voice(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), speaker=[VOICE] * len(part), temperature=.7,
+                                            max_new_tokens=int(max(len(' '.join(j['texts'])) for j in part) * 3.2) + 40)  # 끝없이 말하지 않게
+        for j, w in zip(part, ws):
+            clips = cut(w, sr, j['texts'])
+            if not clips: print(j['key'], turn, '문장 사이를 못 찾음', flush=True); continue
+            low, said = 1, []
+            for t, c in zip(j['texts'], clips):
+                h = ''.join(s.text for s in ear.transcribe(librosa.resample(np.asarray(c, dtype=np.float32), orig_sr=sr, target_sr=16000), language='ko', beam_size=3)[0])
+                r = difflib.SequenceMatcher(None, norm(t), norm(h), autojunk=False).ratio(); said.append((round(r, 2), h.strip())); low = min(low, r)
+            print(j['key'], turn, round(low, 2), said, flush=True)
+            if low > best.get(j['key'], (0,))[0]:
+                best[j['key']] = (low,)
+                for k, c in enumerate(clips): sf.write(f"{out}/{j['key']}_{k}.wav", c, sr)
+for j in jobs:
+    low = best.get(j['key'], (0,))[0]
+    if low >= .8: open(f"{out}/{j['key']}.ok", 'w').write(str(low))
+    if low < .93: print('확인 필요', j['key'], round(low, 2), flush=True)
