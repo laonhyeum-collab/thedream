@@ -1,6 +1,6 @@
 // 게임에서 같이 쓰는 우리 반 아이(3D) — 배움섬 아이와 같은 모습. act(k, t, 자세)
 import { makeExplorer } from '../../games/learning-island/js/explorer.js';
-const LOOK = [{ hair: 1, style: 0, skin: 0, hat: -1 }, { hair: 0, style: 1, skin: 0, hat: 3 }, { hair: 2, style: 2, skin: 1, hat: -1 }, { hair: 1, style: 3, skin: 1, hat: 1 }, { hair: 0, style: 0, skin: 1, hat: 2 }, { hair: 2, style: 1, skin: 0, hat: -1 }];
+const LOOK = [{ hair: 1, style: 0, skin: 0, hat: -1, top: 1, bottom: 0 }, { hair: 0, style: 1, skin: 0, hat: 3, top: 3, bottom: 2 }, { hair: 2, style: 2, skin: 1, hat: -1, top: 2, bottom: 1 }, { hair: 1, style: 3, skin: 1, hat: 1, top: 0, bottom: 1 }, { hair: 0, style: 0, skin: 1, hat: 2, top: 3, bottom: 1 }, { hair: 2, style: 1, skin: 0, hat: -1, top: 1, bottom: 2 }];
 export function kid(i, color) { const k = makeExplorer(color, i + 3, LOOK[i % LOOK.length]); k.userData.i = i; k.userData.now = ''; k.userData.y = 0; return k; }
 export function act(k, t, how = 'idle') {
   const u = k.userData, p = t * 2 + u.i * 1.7, m = how === 'cheer' || (how === 'talk' && Math.floor(t * 5) % 2) ? 'cheer' : 'smile'; if (u.now !== m) { u.mood(m); u.now = m; }

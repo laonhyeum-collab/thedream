@@ -54,8 +54,8 @@ const FACE = 'M52 84 C49 52 72 36 100 36 C128 36 151 52 148 84 C148 105 139 122 
 const P = (d, o = '') => `<path d="${d}" ${o}/>`;
 
 // 눈: 0 또렷 · 1 웃는 눈 · 2 반짝 큰 눈 · 3 윙크
-const openEye = (x, big, iris, k) => { const w = big ? 11.5 : 10.5, h = big ? 11.5 : 9, y = 99; return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#fff"/><ellipse cx="${x + k}" cy="${y + 1}" rx="${big ? 8.6 : 7.4}" ry="${h * 0.92}" fill="url(#${iris})"/><ellipse cx="${x + k}" cy="${y}" rx="${w * 0.4}" ry="${h * 0.48}" fill="#1d1210"/><ellipse cx="${x + 3.6 + k}" cy="${y - 3.6}" rx="${big ? 3.4 : 2.6}" ry="${big ? 3.8 : 2.9}" fill="#fff"/><circle cx="${x - 3.6 + k}" cy="${y + 4}" r="${big ? 2.4 : 1.7}" fill="#fff" opacity=".85"/>` +
-  P(`M${x - w - 1.5} ${y - 3} C${x - w + 2} ${y - h - 3} ${x + w - 2} ${y - h - 3} ${x + w + 1.5} ${y - 3}`, 'fill="none" stroke="#3A2620" stroke-width="3.6" stroke-linecap="round"') + P(k > 0 ? `M${x - w - 1} ${y - 3} l-2.6 -1.6` : `M${x + w + 1} ${y - 3} l2.6 -1.6`, 'stroke="#3A2620" stroke-width="2.4" stroke-linecap="round"') + P(`M${x - w + 2} ${y - h - 3.4} Q${x} ${y - h - 6.4} ${x + w - 2} ${y - h - 3.4}`, 'fill="none" stroke="#A8705A" stroke-width="1.3" stroke-linecap="round" opacity=".7"'); };
+const openEye = (x, big, iris, k) => { const w = big ? 8.6 : 7.6, h = big ? 11 : 9.6, y = 101, d = k > 0 ? -1 : 1; return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="url(#${iris})"/><ellipse cx="${x + 2.6}" cy="${y - 4}" rx="${big ? 3.2 : 2.6}" ry="${big ? 3.7 : 3}" fill="#fff"/><circle cx="${x - 2.8}" cy="${y + 4.4}" r="${big ? 2 : 1.5}" fill="#fff" opacity=".85"/>` +
+  P(`M${x - d * (w - 0.5)} ${y - h * 0.62} Q${x + d} ${y - h * 1.36} ${x + d * (w + 1)} ${y - h * 0.5} l${d * 2.6} -1.6`, 'fill="none" stroke="#3A2620" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"'); };
 const smileEye = (x) => P(`M${x - 11} 101 C${x - 7} 90 ${x + 7} 90 ${x + 11} 101`, 'fill="none" stroke="#3A2620" stroke-width="4" stroke-linecap="round"') + P(`M${x - 11} 100 l-3.5 -2.5 M${x + 11} 100 l3.5 -2.5`, 'stroke="#3A2620" stroke-width="2.2" stroke-linecap="round"');
 const eyesArt = (e, iris) => (e === 1 ? smileEye(77) + smileEye(123) : e === 3 ? openEye(77, true, iris, 0.8) + smileEye(123) : openEye(77, e === 2, iris, 0.8) + openEye(123, e === 2, iris, -0.8));
 const MOUTH = [
@@ -77,6 +77,7 @@ function clothes(t, top, dark, light, skin, skinD) {
   return P(TORSO, `fill="${top}"`) + shade2 + sheen + fold + `<g fill="none" stroke="${light}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".95">${P('M62 206 l9 -9 9 9 9 -9 9 9 9 -9 9 9 9 -9 9 9 9 -9')}</g><g fill="none" stroke="${dark}" stroke-width="3" opacity=".7">${P('M60 220 C80 224 120 224 142 220')}</g>` + P('M78 158 C80 148 120 148 122 158 C122 168 78 168 78 158Z', `fill="${light}" stroke="${dark}" stroke-width="2"`) + P(rib, `stroke="${dark}" stroke-width="1.6" opacity=".6"`);
 }
 
+const HEAD = 'translate(100 150) scale(.83) translate(-100 -146)';   // 얼굴이 너무 크지 않게
 let uid = 0;
 export function lookSvg(code) {
   const [s, h, hc, e, m, t, tc, a] = PARTS.map((_, i) => pick(code, i));
@@ -94,15 +95,15 @@ export function lookSvg(code) {
     `<g transform="translate(143 50) rotate(12)">${[0, 72, 144, 216, 288].map((d) => `<path transform="rotate(${d})" d="M0 -2 C-9 -6 -9 -17 0 -18 C9 -17 9 -6 0 -2Z" fill="#F6A5B8" stroke="#C9607C" stroke-width="1.4"/><path transform="rotate(${d})" d="M0 -5 L0 -12" stroke="#C9607C" stroke-width="1.2" stroke-linecap="round"/>`).join('')}<circle r="5" fill="#F6CF5A" stroke="#B98A1E" stroke-width="1.4"/></g>`,
     `<path d="M45 94 C36 34 62 8 100 8 C138 8 164 34 155 94" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M50 62 C56 32 76 16 100 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>${[[31, 0], [147, 1]].map(([x, r]) => `<rect x="${x}" y="80" width="22" height="36" rx="10" fill="${top}" stroke="${INK}" stroke-width="3"/><rect x="${r ? x + 3 : x + 13}" y="86" width="6" height="24" rx="3" fill="${dark}"/>`).join('')}`,
   ][a];
-  return `<svg viewBox="-3 -8 206 243" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="내 캐릭터">${defs}
-${bun}${P(H.back, `fill="url(#${id}b)"`)}
+  return `<svg viewBox="6 17 188 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="내 캐릭터">${defs}
+<g transform="${HEAD}">${bun}${P(H.back, `fill="url(#${id}b)"`)}</g>
 ${P('M84 126 L84 152 C88 166 112 166 116 152 L116 126Z', `fill="${skin}"`)}${P('M84 136 C92 146 108 146 116 136 L116 146 C108 155 92 155 84 146Z', `fill="${skinD}" opacity=".8"`)}
 ${clothes(t, top, dark, light, skin, skinD)}
-${ear(53, 1)}${ear(147, -1)}${P(FACE, `fill="url(#${id}s)"`)}
+<g transform="${HEAD}">${ear(53, 1)}${ear(147, -1)}${P(FACE, `fill="url(#${id}s)"`)}
 <g clip-path="url(#${id}f)">${P(H.front, `fill="${skinD}" opacity=".55" transform="translate(0 6)"`)}<ellipse cx="65" cy="115" rx="14" ry="10" fill="url(#${id}c)"/><ellipse cx="135" cy="115" rx="14" ry="10" fill="url(#${id}c)"/></g>
 ${P('M97 111 C99 114 102 114 104 111.5', `fill="none" stroke="${shade(skin, 0.7)}" stroke-width="2.4" stroke-linecap="round"`)}
 ${eyesArt(e, id + 'i')}${MOUTH[m]}
-${front}${P('M64 81 C71 77 80 76 88 79 M112 79 C120 76 129 77 136 81', `fill="none" stroke="${brow}" stroke-width="4" stroke-linecap="round" opacity=".9"`)}${ties}${acc}</svg>`;
+${front}${P('M64 81 C71 77 80 76 88 79 M112 79 C120 76 129 77 136 81', `fill="none" stroke="${brow}" stroke-width="3" stroke-linecap="round" opacity=".85"`)}${ties}${acc}</g></svg>`;
 }
 
 // <kid-look code="…" size="64">

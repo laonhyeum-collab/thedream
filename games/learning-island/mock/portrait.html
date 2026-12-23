@@ -7,7 +7,7 @@ const n=+new URLSearchParams(location.search).get('n')||0,W=620,H=780;
 const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,W/H,.1,50);cam.position.set(0,1.7,7.2);cam.lookAt(0,1.32,0);
 S.add(new THREE.HemisphereLight(0xffffff,0xf3d9b0,2.1));const s=new THREE.DirectionalLight(0xfff0d8,1.7);s.position.set(n?-3:3,5,5);s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.bias=-.0006;s.shadow.normalBias=.03;S.add(s);
-const L=[['#E0573F',{hair:1,style:0,skin:0,hat:0}],['#F2B33D',{hair:0,style:1,skin:0,hat:3}]][n];
+const L=[['#E0573F',{hair:1,style:0,skin:0,hat:0,top:1,bottom:0}],['#F2B33D',{hair:0,style:1,skin:0,hat:3,top:3,bottom:2}]][n];
 const k=makeExplorer(L[0],3,L[1]),u=k.userData;u.mood('cheer');k.rotation.y=n?-.28:.28;
 const hi=n?u.armL:u.armR,lo=n?u.armR:u.armL;hi.rotation.z=n?-2.02:2.02;lo.rotation.x=-.35;u.legL.rotation.x=.25;u.legR.rotation.x=-.2;u.head.rotation.z=n?.07:-.07;S.add(k);R.render(S,cam);window.done=1;
 </script>

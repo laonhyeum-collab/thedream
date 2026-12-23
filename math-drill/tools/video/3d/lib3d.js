@@ -98,7 +98,7 @@ export function world({ ground = 0x9CCB6B, top = '#8FD0EE', bottom = '#FFF3D6', 
   S.userData.clouds = cs; return S;
 }
 // 아이들: act(k, t, 'idle' | 'talk' | 'cheer' | 'point')
-export function kid(i) { const P = [['#E0573F', { hair: 1, style: 0, skin: 0, hat: -1 }], ['#F2B33D', { hair: 0, style: 1, skin: 0, hat: 3 }], ['#3E9B5F', { hair: 2, style: 2, skin: 1, hat: -1 }], ['#F08A5B', { hair: 1, style: 3, skin: 1, hat: 1 }]][i]; const k = makeExplorer(P[0], i + 3, P[1]); k.userData.i = i; k.userData.now = ''; return k; }
+export function kid(i) { const P = [['#E0573F', { hair: 1, style: 0, skin: 0, hat: -1, top: 1, bottom: 0 }], ['#F2B33D', { hair: 0, style: 1, skin: 0, hat: 3, top: 3, bottom: 2 }], ['#3E9B5F', { hair: 2, style: 2, skin: 1, hat: -1, top: 2, bottom: 1 }], ['#F08A5B', { hair: 1, style: 3, skin: 1, hat: 1, top: 0, bottom: 1 }]][i]; const k = makeExplorer(P[0], i + 3, P[1]); k.userData.i = i; k.userData.now = ''; return k; }
 export function act(k, t, how = 'idle') {
   const u = k.userData, p = t * 2 + u.i * 1.7, y0 = k.userData.y || 0, mood = how === 'cheer' || (how === 'talk' && Math.floor(t * 5) % 2) ? 'cheer' : 'smile'; if (u.now !== mood) { u.mood(mood); u.now = mood; }
   u.head.rotation.z = Math.sin(p * 0.7) * 0.05; u.head.rotation.x = 0; u.armL.rotation.set(Math.sin(p) * 0.08, 0, -0.42); u.armR.rotation.set(-Math.sin(p) * 0.08, 0, 0.42); k.position.y = y0;

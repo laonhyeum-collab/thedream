@@ -116,9 +116,11 @@ await s.evaluate(() => window.__pg.openLook());
 await s.waitForSelector('#lookDlg:not([hidden])');
 ok(await s.locator('button:has-text("🔒 귀마개")').isDisabled(), '귀마개는 별 15개부터');
 await s.click('button:has-text("🧣 목도리")'); await s.click('button:has-text("🧶 털모자")'); await s.click('[aria-label="겨울 색 빨강"]');
+for (const b of ['윗옷 멜빵옷', '아래옷 치마', '모자·소품 없음']) await s.click(`[aria-label="${b}"]`);   // 👕 옷 고르기
 await s.waitForTimeout(600);
 await s.screenshot({ path: SHOT + '/winter-look.png' });
 await s.click('#lookSave');
+ok(await s.evaluate(() => { const l = JSON.parse(localStorage.getItem('entry-playground.look.' + window.__pg.me.id)); return l.top === 3 && l.bottom === 2 && l.hat === 5; }), '윗옷·아래옷·모자 없음 저장');
 ok(await s.evaluate(() => { const w = window.__pg.me.look.w; return w.scarf && w.beanie && w.mug; }), '겨울 꾸미기 저장');
 await s.evaluate(() => window.__pg.winter.teleport('snowman'));
 await s.waitForTimeout(1200);
