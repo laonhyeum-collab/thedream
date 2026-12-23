@@ -2,7 +2,7 @@
 import { course } from '../../course.js';
 const R = 'repeat', U = ['up'], W = (v) => ['wait', v], fixed = '솟는 시간';
 const G = ['timer'], ON = ['rope'], OFF = ['clear'], T = (v) => ['till', v];
-const guard = { dayName: '구경', dayUnit: '번', storm: 6, dawn(c) { if (c.clock !== undefined) c.clock += 3; c.fresh = 0; c.on = c.on0 = c.off = undefined; }, dusk(c, w, did) {
+const guard = { dayName: '구경', dayUnit: '번', storm: 6, dawn(c, w, k) { if (k > 1) { if (c.clock !== undefined) c.clock += 3; c.fresh = 0; } c.on = c.on0 = c.off = undefined; }, dusk(c, w, did) {
   if (!did.includes('rope')) return '물이 솟는데 줄이 없어서 구경꾼이 너무 가까이 갔어요. 「줄 치기」가 필요해요.';
   if (c.late) return '물이 솟은 다음에 줄을 쳤어요. 기다리기 전에 먼저 쳐야 해요.';
   if (!did.includes('till')) return '기다리지 않고 줄을 걷었어요. 초시계로 재고 기다려요.';
@@ -19,7 +19,7 @@ export default course({
     wait: { label: '□초 기다리기', kind: 'move', icon: 'clock', opts: [1, 2, 3, 4, 5], def: 3, act: (c, v) => { c.t += v; } },
     up: { label: '물기둥 솟기', kind: 'build', icon: 'water', act: (c) => (c.t > 13 ? { why: '구경 시간은 13초까지예요. 기다리는 시간이나 반복하는 수를 줄여 봐요.' } : { t: c.t, h: c.h }) },
     set: { label: '높이를 □m로 정하기', kind: 'var', icon: 'set', opts: [10, 20, 30, 40, 50], def: 20, act: (c, v) => { c.h = v; } },
-    timer: { label: '초시계 0부터 시작하기', kind: 'var', icon: 'clock', act: (c) => { c.clock = 0; c.fresh = 1; return { k: 'timer' }; } },
+    timer: { label: '초시계 0부터 시작하기', kind: 'var', icon: 'clock', pre: true, act: (c) => { c.clock = 0; c.fresh = 1; return { k: 'timer' }; } },
     till: { label: '초시계가 □보다 클 때까지 기다리기', kind: 'loop', icon: 'hear', opts: [1, 2, 3, 4, 5, 6, 7, 8, fixed], def: 1, act: (c, v, m) => { if (c.clock === undefined) return { why: '초시계가 멈춰 있어서 영영 기다려요. 「초시계 시작하기」를 먼저 넣어요.' }; const n = v === fixed ? m.days[c.day - 1] : v, a = c.clock; c.clock = Math.max(a, n + 1); return { k: 'till', from: a, to: c.clock, up: m.days[c.day - 1] }; } },
     rope: { label: '안전 줄 치기', kind: 'build', icon: 'gate', act: (c) => { c.late = c.on === undefined && c.fresh && c.clock > 0 ? 1 : 0; c.on = c.clock; return { k: 'rope', on: 1 }; } },
     clear: { label: '안전 줄 걷기', kind: 'move', icon: 'go', act: (c) => { if (c.on === undefined && !c.on0) c.on0 = 1; c.off = c.clock ?? 0; return { k: 'rope', on: 0 }; } },

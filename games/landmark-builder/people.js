@@ -1,5 +1,6 @@
-// 앱에 나오는 친구들: 꼬마 건축가와 손님 4명. 얼굴은 +z 쪽을 봐요.
+// 앱에 나오는 친구들: 작품 속 인물과 손님 4명. 얼굴은 +z 쪽을 봐요.
 import { THREE, unit, V } from './stage.js';
+import { makeHero } from './heroes.js';
 
 const mats = {}, M = (c, o) => { const k = c + JSON.stringify(o || ''); return mats[k] ??= new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, ...o }); };
 const S = (r) => new THREE.SphereGeometry(r, 30, 22), CAP = (r, h) => new THREE.CapsuleGeometry(r, h, 6, 18), CYL = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 28);
@@ -16,26 +17,9 @@ function face(g, y, R, k = 1) {               // 사람 얼굴: 머리 반지름
 }
 const curve = (pts, r, c, g, m) => put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), 24, r, 10), c, [0, 0, 0], { m });
 
-// ───── 꼬마 건축가: 안전모, 멜빵바지, 말아 쥔 설계도 (키 2.5쯤) ─────
-export function makeBuilder() {
-  const g = new THREE.Group(), legs = [], arms = [];
-  for (const s of [-1, 1]) { const l = part(g, [s * 0.2, 0.62, 0]); put(l, CAP(0.17, 0.22), '#7A5236', [0, -0.2, 0]); put(l, S(0.21), '#E9A93A', [0, -0.47, 0.08], { s: [0.95, 0.68, 1.35] }); put(l, CYL(0.19, 0.19, 0.07), '#FFF3DC', [0, -0.36, 0.01]); legs.push(l); }
-  put(g, CAP(0.38, 0.16), '#D9503C', [0, 1.06, 0]); put(g, S(0.42), '#7A5236', [0, 0.8, 0], { s: [1, 0.72, 0.98] }); put(g, unit, '#7A5236', [0, 1.02, 0.33], { s: [0.44, 0.36, 0.13], r: [-0.12, 0, 0] });
-  put(g, unit, '#8F6344', [0, 0.98, 0.41], { s: [0.24, 0.16, 0.04], r: [-0.12, 0, 0] });
-  for (const s of [-1, 1]) { curve([[s * 0.19, 1.17, 0.37], [s * 0.25, 1.36, 0.2], [s * 0.2, 1.3, -0.25], [s * 0.1, 0.95, -0.4]], 0.05, '#7A5236', g); put(g, S(0.055), '#F2C14E', [s * 0.17, 1.15, 0.41], { m: { metalness: 0.4, roughness: 0.3 } }); }
-  put(g, new THREE.TorusGeometry(0.4, 0.06, 10, 28), '#4A2F20', [0, 0.72, 0], { r: [Math.PI / 2, 0, 0] }); put(g, unit, '#F2C14E', [0, 0.72, 0.42], { s: [0.15, 0.13, 0.05] });
-  put(g, CYL(0.035, 0.035, 0.4), '#C98F55', [0.42, 0.62, 0.1], { r: [0.15, 0, 0.1] }); put(g, unit, '#8D8378', [0.42, 0.83, 0.12], { s: [0.12, 0.11, 0.28], m: { metalness: 0.5, roughness: 0.35 } });
-  for (const s of [-1, 1]) { const a = part(g, [s * 0.4, 1.2, 0]); a.rotation.z = s * 0.38; put(a, CAP(0.115, 0.3), '#D9503C', [0, -0.18, 0]); put(a, CYL(0.13, 0.13, 0.07), '#FFF3DC', [0, -0.37, 0]); put(a, S(0.14), SKIN, [0, -0.48, 0.02]); arms.push(a); }
-  const roll = part(arms[0], [0, -0.5, 0.12]); roll.rotation.set(1.2, 0, 0.3); put(roll, CYL(0.095, 0.095, 0.78), '#FFFDF4', [0, 0, 0]); put(roll, new THREE.TorusGeometry(0.1, 0.02, 8, 20), '#D9503C', [0, 0, 0], { r: [Math.PI / 2, 0, 0] });
-  const h = part(g, [0, 1.92, 0]); put(h, S(0.56), SKIN, [0, 0, 0], { s: [1.04, 0.96, 0.98] }); face(h, -0.05, 0.55);
-  for (const s of [-1, 1]) { put(h, S(0.12), SKIN, [s * 0.57, -0.06, 0], { s: [0.6, 1, 0.8] }); put(h, S(0.19), '#6B4027', [s * 0.47, 0.08, -0.03], { s: [0.55, 1.25, 1.1] }); }
-  put(h, S(0.55), '#6B4027', [0, 0.02, -0.09], { s: [1.04, 0.98, 0.95] }); for (let i = -2; i <= 2; i++) put(h, S(0.13), '#6B4027', [i * 0.17, 0.24 - Math.abs(i) * 0.03, 0.44 - Math.abs(i) * 0.07], { s: [1, 0.75, 0.7], r: [0, 0, i * 0.3] });
-  put(h, new THREE.SphereGeometry(0.62, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), '#F6C445', [0, 0.2, -0.02], { s: [1, 0.86, 1.02], m: { roughness: 0.35 } }); put(h, CYL(0.64, 0.66, 0.07), '#E5AB2C', [0, 0.22, -0.02], { m: { roughness: 0.35 } }); put(h, S(0.36), '#E5AB2C', [0, 0.24, 0.5], { s: [1.15, 0.14, 0.85], m: { roughness: 0.35 } });
-  for (const x of [-0.2, 0, 0.2]) put(h, new THREE.TorusGeometry(0.6 - Math.abs(x) * 0.28, 0.04, 8, 28, Math.PI), '#FFDC7A', [x, 0.2, -0.02], { r: [0, Math.PI / 2, 0], s: [1.02, 0.88, 1], m: { roughness: 0.35 } });
-  put(h, CYL(0.13, 0.13, 0.05), '#FFF8EC', [0, 0.45, 0.555], { r: [1.05, 0, 0] }); put(h, unit, '#D9503C', [0, 0.462, 0.582], { s: [0.13, 0.05, 0.04], r: [-0.5, 0, 0] });
-  g.userData.move = (T, go) => { const k = go ? Math.sin(T * 15) : 0; legs[0].rotation.x = k * 0.75; legs[1].rotation.x = -k * 0.75; arms[0].rotation.x = -k * 0.6; arms[1].rotation.x = go ? k * 0.8 : 0; arms[1].rotation.z = go ? 0.38 : 0.45 + Math.sin(T * 2) * 0.05; h.rotation.z = go ? k * 0.05 : Math.sin(T * 1.6) * 0.04; h.position.y = 1.92 + (go ? Math.abs(k) * 0.04 : Math.sin(T * 2.2) * 0.012); };
-  return g;
-}
+// ───── 작품 속 인물: 지금 고른 작품의 사람 (heroes.js) ─────
+export const who = { id: 'eiffel' };
+export const makeBuilder = () => makeHero(who.id);
 
 // ───── 손님 ─────
 const GUEST = {
@@ -56,16 +40,7 @@ const GUEST = {
     return (T) => { wings.forEach((w, i) => { const s = i ? 1 : -1; w.rotation.z = s * (0.18 + (i ? 0 : Math.max(0, Math.sin(T * 5)) * 0.7)); }); h.rotation.z = Math.sin(T * 1.7) * 0.1; };
   },
   관광객(g) {                                  // 밀짚모자, 사진기, 배낭, 손에 든 지도
-    for (const s of [-1, 1]) { put(g, CAP(0.17, 0.34), SKIN, [s * 0.25, 0.48, 0]); put(g, CYL(0.19, 0.19, 0.16), '#FFFFFF', [s * 0.25, 0.24, 0]); put(g, S(0.24), '#D9503C', [s * 0.25, 0.12, 0.1], { s: [0.95, 0.62, 1.4] }); put(g, CYL(0.27, 0.29, 0.32), '#C99A5E', [s * 0.23, 0.76, 0]); }
-    put(g, CAP(0.48, 0.3), '#5DA981', [0, 1.34, 0]); put(g, S(0.5), '#C99A5E', [0, 0.98, 0], { s: [1.02, 0.62, 1.02] }); for (const [x, y, a] of [[-0.3, 1.5, 0.3], [0.28, 1.58, 1], [0.34, 1.05, 2], [-0.33, 1.02, 0.8]]) for (let i = 0; i < 5; i++) put(g, S(0.07), '#FFE9A8', [x + Math.cos(a + i * 1.257) * 0.08, y + Math.sin(a + i * 1.257) * 0.08, 0.4 - Math.abs(x) * 0.18], { s: [1, 1, 0.35], flat: 1 });
-    put(g, CAP(0.38, 0.35), '#E9A93A', [0, 1.35, -0.48], { s: [1.05, 1, 0.75] }); put(g, unit, '#C98524', [0, 1.2, -0.76], { s: [0.46, 0.34, 0.14] });
-    for (const s of [-1, 1]) curve([[s * 0.3, 1.72, -0.25], [s * 0.36, 1.68, 0.25], [s * 0.42, 1.3, 0.3], [s * 0.36, 1.0, -0.2]], 0.055, '#C98524', g);
-    curve([[-0.24, 1.78, 0.18], [-0.2, 1.5, 0.46], [0, 1.3, 0.52], [0.2, 1.5, 0.46], [0.24, 1.78, 0.18]], 0.03, INK, g); put(g, new THREE.BoxGeometry(0.52, 0.34, 0.2, 1, 1, 1), '#4A3426', [0, 1.24, 0.57]); put(g, unit, '#E8DCC6', [0, 1.4, 0.57], { s: [0.52, 0.07, 0.205] }); put(g, CYL(0.13, 0.15, 0.17), '#2B1D15', [0, 1.22, 0.72], { r: [Math.PI / 2, 0, 0] }); put(g, S(0.1), '#8ED0B8', [0, 1.22, 0.79], { s: [1, 1, 0.4], m: { roughness: 0.1 } }); put(g, S(0.035), '#D9503C', [0.19, 1.45, 0.6]);
-    const arms = [-1, 1].map((s) => { const a = part(g, [s * 0.5, 1.62, 0]); put(a, CAP(0.15, 0.18), '#5DA981', [0, -0.12, 0]); put(a, CAP(0.105, 0.35), SKIN, [0, -0.42, 0]); put(a, S(0.15), SKIN, [0, -0.7, 0]); return a; }); arms[0].rotation.set(-0.8, 0, -0.35);
-    const map = part(arms[0], [0, -0.78, 0.12]); map.rotation.set(1.35, 0, 0); for (const i of [-1, 0, 1]) put(map, unit, i ? '#FFF3D6' : '#F7E2B0', [i * 0.2, 0.02, 0], { s: [0.21, 0.46, 0.02], r: [0, i * 0.35, 0] }); put(map, S(0.05), '#D9503C', [0.05, 0.08, 0.03], { flat: 1 });
-    const h = part(g, [0, 2.3, 0]); put(h, S(0.6), SKIN, [0, 0, 0], { s: [1.04, 0.97, 0.98] }); face(h, -0.05, 0.59); put(h, S(0.61), '#8A4B2A', [0, 0.05, -0.1], { s: [1.05, 0.98, 0.95] }); for (const s of [-1, 1]) { put(h, S(0.13), SKIN, [s * 0.62, -0.08, 0], { s: [0.6, 1, 0.8] }); put(h, S(0.24), '#8A4B2A', [s * 0.62, -0.36, -0.12], { s: [0.8, 1.35, 0.8] }); put(h, S(0.09), '#D9503C', [s * 0.61, -0.13, -0.08]); } for (let i = -2; i <= 2; i++) put(h, S(0.15), '#8A4B2A', [i * 0.19, 0.25 - Math.abs(i) * 0.04, 0.46 - Math.abs(i) * 0.07], { s: [1, 0.7, 0.7] });
-    put(h, CYL(1.02, 1.06, 0.07), '#F0CE7E', [0, 0.3, 0], { r: [-0.08, 0, 0] }); put(h, new THREE.TorusGeometry(1.04, 0.045, 8, 40), '#DDB45C', [0, 0.3, 0], { r: [Math.PI / 2 - 0.08, 0, 0] }); put(h, new THREE.SphereGeometry(0.6, 30, 14, 0, 6.3, 0, 1.57), '#F0CE7E', [0, 0.32, -0.01], { s: [1, 0.88, 1] }); put(h, CYL(0.605, 0.615, 0.14), '#D9503C', [0, 0.4, -0.01]);
-    return (T) => { arms[1].rotation.z = 2.5 + Math.sin(T * 6) * 0.3; h.rotation.z = Math.sin(T * 2) * 0.07; };
+    const p = makeHero('tour'); p.scale.setScalar(1.16); g.add(p); return (T) => p.userData.move(T, false, true);
   },
   물고기(g) {                                  // 통통한 흰동가리: 줄무늬, 하늘거리는 지느러미
     const O = '#F68F35', b = part(g, [0, 1.6, 0]); b.rotation.y = -0.75; put(b, S(1.05), O, [0, 0, 0], { s: [1.18, 1, 0.82] });

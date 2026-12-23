@@ -69,8 +69,8 @@ export function secretJudge(ops) {
 // 「3가지 바꾸기」 블록: 장소 · 손님 · 폭죽 · 불
 export const HOME = '원래 자리';
 Object.assign(TYPES, {
-  place: { label: '장소는 □', kind: 'move', icon: 'place', opts: [HOME, '노을', '밤', '바닷속', '달나라', '눈 나라', '운동장'], def: '노을' },
-  guest: { label: '손님 □ 부르기', kind: 'deco', icon: 'guest', opts: ['올빼미', '관광객', '물고기', '우주인'], def: '올빼미' },
-  boom: { label: '폭죽 터뜨리기', kind: 'light', icon: 'boom' },
-  glow: { label: '불 켜기', kind: 'light', icon: 'on' },
+  place: { label: '장소는 □', pre: true, kind: 'move', icon: 'place', opts: [HOME, '노을', '밤', '바닷속', '달나라', '눈 나라', '운동장'], def: '노을' },
+  guest: { label: '손님 □ 부르기', pre: true, kind: 'deco', icon: 'guest', opts: ['올빼미', '관광객', '물고기', '우주인'], def: '올빼미' },
+  boom: { label: '폭죽 터뜨리기', pre: true, kind: 'light', icon: 'boom' },
+  glow: { label: '불 켜기', pre: true, kind: 'light', icon: 'on' },
 });

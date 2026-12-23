@@ -1,5 +1,5 @@
 // 이구아수 폭포: 둥근 절벽과 쏟아지는 물
-export const conf = { sky: ['#CFDDB4', '#FFF4DC'], paint: ['#9B6B4A', '#DFF7EC'], mat1: { flatShading: true }, mat2: { transparent: true, opacity: 0.86, roughness: 0.3, emissive: '#A9DCC6', emissiveIntensity: 0.22 }, count: 9, spot: [11, 14, 1.35, 0.4, 18], show: { az: 0.15, el: 0.2, d: 60, y: 5.5, wide: 18 }, focus: [{ az: 0.1, el: 0.14, d: 46, y: 5.5 }, { az: 0.1, el: 0.22, d: 52, y: 6 }, { az: 0.1, el: 0.18, d: 52, y: 5.5 }], fires: [[0, 4, 6], [-9, 4, 6], [9, 4, 6]] };
+export const conf = { sky: ['#CFDDB4', '#FFF4DC'], paint: ['#9B6B4A', '#DFF7EC'], mat1: { flatShading: true }, mat2: { transparent: true, opacity: 0.86, roughness: 0.3, emissive: '#A9DCC6', emissiveIntensity: 0.22 }, count: 9, spot: [11, 14, 1.35, 0.4, 18], show: { az: 0.15, el: 0.2, d: 60, y: 5.5, wide: 18 }, focus: [0, 1, 2].map(() => ({ az: 0.1, el: 0.2, d: 50, y: 5.5 })), fall: { az: 0.12, el: 0.2, d: 52, y: 5.5 }, guard: { az: 0.1, el: 0.24, d: 48, y: 3.4, z: 8 }, fires: [[0, 4, 6], [-9, 4, 6], [9, 4, 6]] };
 export function scene(K) {
   const { add, many, dm, group, c1, c2, B, Cy, THREE, E } = K, H = 10, R = 13, ang = (x) => (x - 4.5) * 0.262, pos = (a, r = R) => [Math.sin(a) * r, 4 - Math.cos(a) * r], dropM = K.mat('#BDEBDB', { roughness: 0.15, emissive: '#6FC4AA', emissiveIntensity: 0.3 });
   // 절벽: 기둥 바위를 둥글게
@@ -10,17 +10,35 @@ export function scene(K) {
   add(K.solid, new THREE.CircleGeometry(R + 0.6, 48), K.mat('#7FC7B0', { roughness: 0.2 }), 0, 0.12, 4, { r: [-Math.PI / 2, 0, 0], cast: false }); K.ring(16, 3, 12.4, 0, 6.28).forEach(([x, z], i) => add(K.solid, K.Ic(0.7 + (i % 3) * 0.35, 0), K.m('#8B6A52', { flatShading: true }), x, 0.15, z + 4));
   const mist = K.mat('#FFFFFF', { transparent: true, opacity: 0.5, depthWrite: false }); let falls = [], fog = [];
   const strip = (a, w) => { const g = group(), [x, z] = pos(a, R + 0.05), q = group(); q.position.set(x, 0, z); q.rotation.y = -a; g.add(q); const sh = new THREE.PlaneGeometry(w, H, 6, 10), p = sh.attributes.position; for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / H; p.setZ(i, 0.35 + t * t * 0.9 + Math.sin(p.getX(i) * 6) * 0.08); } sh.computeVertexNormals(); add(q, sh, c2, 0, H / 2 + 0.05, 0, { cast: false }).material.side = THREE.DoubleSide; const n = 10, s = many(q, B(0.09, 1.3, 0.06), K.m('#FFFFFF'), [...Array(n)].map((_, i) => i), () => {}); s.castShadow = false; falls.push([s, w, n, a]); for (let i = 0; i < 4; i++) { const f = add(q, K.Ic(0.75, 1), mist, (i - 1.5) * w * 0.3, 0.4, 1.6, { cast: false }); fog.push([f, i + a * 3]); } return g; };
-  const bead = (bad) => add(group(), K.Sp(0.62, 18), bad ? '#E0432B' : dropM), beads = new Map();
+  const rainbow = () => { const g = group(); ['#E4523C', '#F29A3C', '#F6D65A', '#A9CF74', '#6FC4A4'].forEach((c, i) => add(g, K.To(9.4 - i * 0.34, 0.17, 60, Math.PI), K.mat(c, { transparent: true, opacity: 0.6, depthWrite: false, emissive: c, emissiveIntensity: 0.3 }), 0, 0.2, 3, { cast: false })); return g; };
+  const bead = (bad) => add(group(), K.Sp(0.62, 18), bad ? '#E0432B' : dropM), beads = new Map(), used = new Set();
+  let rail = null, river = null, board = null, plate = null, balls = [], hits = 0, goal = 0; const show = (n) => { if (plate) board.remove(plate); plate = K.label(board, `센 수 ${n}`, -11.8, 4.6, 12.4, 1.9); K.dirty(); };
   return {
-    make: () => group(), kid: (c, s) => [0.5, 0.4, 14.6], base(g) { add(g, Cy(2, 2.3, 0.8, 9), K.m('#A98458', { flatShading: true }), 0.5, 0, 14.6); }, start() { beads.clear(); falls = []; fog = []; },
+    make: () => group(), kid: () => [0.5, 0.4, 14.6], base(g) { add(g, Cy(2, 2.3, 0.8, 9), K.m('#A98458', { flatShading: true }), 0.5, 0, 14.6); }, start() { beads.clear(); used.clear(); falls = []; fog = []; },
     ghost(it) { if (it.k !== 'new') return null; const [x, z] = pos(ang(it.x), R + 0.4), g = group(); add(g, K.To(0.62, 0.11, 24), '#E8A100', x, H + 0.72, z + 0.2, { cast: false }); return g; },
     act(it, c, bad) {
-      const fast = c.many_ ? 0.16 : 0.5; if (it.k === 'new') { const m = bead(bad), [x, z] = pos(ang(it.x), R + 0.4); m.position.set(x, H + 0.7, z); K.now.add(m); beads.set(it.x, m); return K.anim(fast, (k) => { m.scale.setScalar(Math.max(0.01, k)); K.dirty(); }); }
+      if (it.k === 'bow') { K.now.add(rainbow()); K.dirty(); return K.wait(500); }
+      const fast = c.many_ ? 0.16 : 0.5; if (it.k === 'new') { const m = bead(bad), [x, z] = pos(ang(it.x), R + 0.4); m.position.set(x, H + 0.7, z); K.now.add(m); beads.set(it.x, m); used.add(it.x); return K.anim(fast, (k) => { m.scale.setScalar(Math.max(0.01, k)); K.dirty(); }); }
       const m = beads.get(it.x); if (!m) return K.wait(200); const [x, z] = pos(ang(it.x), R - 1.4);
-      if (it.k === 'fall') { const a = m.position.clone(); return K.anim(c.many_ ? 0.3 : 0.9, (k) => { m.position.set(a.x + (x - a.x) * Math.min(1, k * 2), a.y + (0.7 - a.y) * k * k, a.z + (z - a.z) * Math.min(1, k * 2)); K.dirty(); if (k >= 1) { E.onHit?.(); E.spark(x, 0.8, z, K.calm ? 4 : 16, 3, '#E9FFF4', 0.7, 6); } }); }
+      if (it.k === 'mist') { const f = add(K.now, K.Ic(1, 1), mist, x, 0.7, z + 0.6, { cast: false }); E.spark(x, 1, z, 14, 4, '#FFFFFF', 0.8, 3); return K.anim(0.3, (k) => { f.scale.setScalar(0.3 + k * 0.7); K.dirty(); }); } if (it.k === 'fall') { const a = m.position.clone(); return K.anim(c.many_ ? 0.3 : 0.9, (k) => { m.position.set(a.x + (x - a.x) * Math.min(1, k * 2), a.y + (0.7 - a.y) * k * k, a.z + (z - a.z) * Math.min(1, k * 2)); K.dirty(); if (k >= 1) { E.onHit?.(); E.spark(x, 0.8, z, K.calm ? 4 : 16, 3, '#E9FFF4', 0.7, 6); } }); }
       beads.delete(it.x); return K.anim(c.many_ ? 0.12 : 0.4, (k) => { m.scale.setScalar(Math.max(0.01, 1 - k)); if (k >= 1) { m.visible = false; } K.dirty(); });
     },
-    async bonus(g, s) { for (const m of beads.values()) m.visible = false; if (!s) g.add(strip(0, 1.8)); else for (let i = 0; i < 10; i++) { g.add(strip(ang(i), 2.6)); await K.wait(70); } await K.wait(900); },
+    async bonus(g, s, m) { for (const b of beads.values()) b.visible = false; const xs = [...new Set([...beads.keys(), ...used])], L = s === 'mine' ? xs : s === 0 ? [0, 1, 2] : s === 1 ? [0, 1, 2, 3, 4, 5] : [...Array(10).keys()]; for (const i of L) { g.add(strip(ang(i), 2.6)); await K.wait(60); } await K.wait(700); },
+    ruin(big) { K.wipe(big); falls = []; fog = []; const g = group(); g.add(strip(-0.35, 0.7), strip(0.5, 0.5)); big.add(g); K.weather('heat'); for (let i = 0; i < 12; i++) add(g, K.Ic(0.8 + (i % 3) * 0.4, 0), K.m('#A98458', { flatShading: true }), -8 + (i * 5 % 16), 0.4, 5 + (i * 3 % 8)); },
+    guard: {
+      kid: () => [9.6, 1.35, 13.4, -0.5], daily: false,
+      base(g) {
+        for (let i = 0; i < 9; i++) add(g, B(2.3, 0.25, 2.6), i % 2 ? '#A9763E' : '#B98A4E', -9.6 + i * 2.4, 1.2, 12.6); for (let i = 0; i < 5; i++) add(g, Cy(0.22, 0.26, 1.6, 8), '#7A5236', -9.6 + i * 4.8, 0.5, 12.6);
+        rail = group(); g.add(rail); rail.position.set(0, 1.3, 11.5); for (let i = 0; i < 9; i++) add(rail, Cy(0.09, 0.09, 1.5, 8), '#D9503C', -9.6 + i * 2.4, 0.75, 0); for (const y of [0.75, 1.45]) add(rail, B(19.6, 0.14, 0.14), '#D9503C', 0, y, 0); river = add(g, new THREE.PlaneGeometry(26, 9), K.mat('#8FD0BA', { roughness: 0.15, transparent: true, opacity: 0.85 }), 0, 0.3, 12, { r: [-Math.PI / 2, 0, 0], cast: false }); board = g; plate = null; show(0); balls = [];
+      },
+      day(w) { rail.position.set(0, 1.3, 11.5); rail.rotation.x = 0; rail.visible = true; river.position.y = 0.3; hits = 0; goal = +w; balls.forEach((b) => b.removeFromParent()); balls = []; K.weather(+w > 5 ? 'rain' : ''); K.dirty(); return K.wait(350); },
+      act(it) {
+        if (it.k === 'num') { const up = it.n > 0; show(it.n); if (!up) return K.wait(200); const b = bead(); board.add(b); balls.push(b); const x = -8 + (hits++ * 2.3) % 17; river.position.y = 0.3 + Math.min(1, hits * 0.1); return K.anim(0.26, (k) => { b.position.set(x, 9 - 6.6 * k * k, 6 + 5 * k); if (k >= 1) { E.onHit?.(); E.spark(x, 2.6, 11.2, 8, 2, '#E9FFF4', 0.5, 3); } K.dirty(); }); }
+        if (it.k === 'off') { E.onHit?.(); return K.anim(0.5, (k) => { rail.rotation.x = k * 1.5; rail.position.set(0, 1.3 + k * 0.15, 11.5 + k * 0.5); K.dirty(); }); } return null;
+      },
+      dusk() { if (goal > 5) river.position.y = 1.5; K.dirty(); return K.wait(450); },
+      async harm(w) { river.position.y = +w > 5 ? 1.7 : river.position.y; const x0 = rail.position.x; if (+w > 5) await K.anim(0.9, (k) => { rail.position.set(x0 + k * 9, 1.6 - k * 0.7, 11.5 + k * 7); rail.rotation.set(k * 1.2, k * 0.6, 0); K.dirty(); }); else await K.quake(0.4, 0.15); },
+    },
     full(n) { falls = []; fog = []; const g = group(); for (let i = 0; i < n; i++) g.add(strip((i - (n - 1) / 2) * 2.6 / n, Math.min(5, 24 / n) * (0.78 + (i % 3) * 0.13))); const col = ['#E4523C', '#F29A3C', '#F6D65A', '#A9CF74', '#6FC4A4']; col.forEach((c, i) => add(g, K.To(9.4 - i * 0.34, 0.17, 60, Math.PI), K.mat(c, { transparent: true, opacity: 0.55, depthWrite: false, emissive: c, emissiveIntensity: 0.3 }), 0, 0.2, 3, { cast: false })); return g; },
     frame(T) { falls.forEach(([s, w, n, a]) => { for (let i = 0; i < n; i++) { const t = (i / n + T * 0.42 + a) % 1; dm.position.set((((i * 0.37 + a) % 1 + 1) % 1 - 0.5) * w * 0.9, H * (1 - t * t), 0.45 + Math.pow(t, 4) * 0.95); dm.rotation.set(0, 0, 0); dm.scale.set(1, 0.6 + t, 1); dm.updateMatrix(); s.setMatrixAt(i, dm.matrix); } s.instanceMatrix.needsUpdate = true; }); fog.forEach(([f, i]) => { f.scale.setScalar(0.9 + Math.sin(T * 2.2 + i * 2) * 0.35); }); },
     home(g) {

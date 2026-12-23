@@ -14,8 +14,8 @@ export default course({
   art: '<path d="M6 48L24 25H40L58 48ZM24 25Q32 31 40 25M32 20V6M24 17L19 9M40 17L45 9M4 56Q11 51 18 56T32 56T46 56T60 56"/>', init: { n: 0, h: 0, f: 0 }, tint: ['섬', '꽃'],
   chips: { 위험: ['위험', 'shake'], 맑음: ['맑음', 'sun'], 안개: ['안개', 'smoke'] },
   types: {
-    recv: { label: '「□」 신호를 받으면', kind: 'event', icon: 'hear', opts: S, def: '청소', body: true, when: 'sig' },
-    send: { label: '「□」 신호 보내기', kind: 'event', icon: 'signal', opts: S, def: '청소', send: 'sig' },
+    recv: { label: '□ 신호를 받으면', kind: 'event', icon: 'hear', opts: S, def: '청소', body: true, when: 'sig' },
+    send: { label: '□ 신호 보내기', kind: 'event', icon: 'signal', opts: S, def: '청소', send: 'sig' },
     pick: { label: '쓰레기 줍기', kind: 'build', icon: 'trash', act: (c, v, m) => (c.n >= (m.trash || 0) ? { why: '쓰레기를 이미 다 주웠어요. 신호를 너무 많이 보냈어요.' } : { k: 'pick', n: c.n++ }) },
     wipe: { label: '바다 닦기', kind: 'deco', icon: 'water', act: (c) => (c.n > c.h ? { k: 'wipe', n: c.h++ } : { why: '쓰레기가 그대로 있어서 바다를 닦을 수 없어요. 먼저 주워요.' }) },
     flower: { label: '유채꽃 피우기', kind: 'deco', icon: 'flower', act: (c) => (c.f > 5 ? { why: '꽃밭은 6곳까지예요.' } : { k: 'flower', i: c.f++ }) },

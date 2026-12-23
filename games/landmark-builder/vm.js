@@ -4,7 +4,9 @@
 //   act(c, v, m)       할 일 하나. 놓은 것이 있으면 돌려줘요
 //   test(c, v, m)      몸통이 있는 「만약」.  elif: 「아니고 만약」,  orelse: 「아니면」 — 바로 위 「만약」에 이어져요
 //   until(c, m)        「~할 때까지 반복」.  times(c): 숫자를 변수에서 꺼내는 반복.  forever: 「계속 반복」
+//   pre: 첫 칸이 열리기 전에 해도 되는 일(재기·초시계 시작)
 //   when / send        신호·약속·복제. send 블록이 같은 이름의 when 블록을 불러요
+//   param: 약속에 넣은 수를 c.p 로,  mark: 신호 이름을 c.at 으로 알려 줘요.  m.quiet(c, v): 다시 보내지 않아도 되는 신호
 // 위험 칸(m.days): 칸 하나가 하루·한 시간·돌 하나예요. m.dawn(c, 칸) 으로 시작하고 m.dusk(c, 칸, 한 일들) 이 까닭을 돌려주면 거기서 멈춰요
 import { TYPES, COND, count } from './core.js';
 
@@ -15,7 +17,7 @@ export function simulate(m, prog) {
   const put = (type, x, more) => { S.push({ type, id: x?.id, v: x?.v, ...more, s: { ...c } }); if (S.length > MAX) { stop = true; r.why ||= '코드가 끝없이 돌고 있어요. 무엇이 되면 멈추는지 살펴봐요.'; } };
   const end = () => { if (!open) return; open = false; const w = days[day - 1], bad = m.dusk?.(c, w, did, r) || null; const short = !m.dusk && m.goal && new Set(items.map(key)).size < m.goal.length; put('end', null, { k: day, w, bad: bad || (short ? '!' : null) }); if (bad) { r.why ||= bad; stop = true; } else if (short) stop = true; else r.days = day; };
   const dawn = (x) => { end(); if (stop) return; day++; if (day > days.length) { r.why ||= `${m.dayName || '날'}은 ${days.length}${m.dayUnit || '일'}인데 더 많이 반복했어요. 반복하는 수를 ${days.length}에 맞춰요.`; stop = true; return; } open = true; did = []; c.day = day; m.dawn?.(c, days[day - 1], day); put('day', x, { k: day, w: days[day - 1] }); };
-  const call = (T, v) => { if (deep > 7) return; deep++; let heard = 0; for (const h of hats) if (TYPES[h.type].when === T.send && (h.v === undefined || h.v === v || TYPES[h.type].param)) { heard++; const p = c.p; if (TYPES[h.type].param) c.p = v; put('hear', h); go(h.body, 1, 1); c.p = p; } deep--; if (!heard) { r.deaf = v ?? true; if (m.deaf) put('deaf', null, { v }); } };
+  const call = (T, v) => { if (deep > 7 || m.quiet?.(c, v)) return; deep++; let heard = 0; for (const h of hats) if (TYPES[h.type].when === T.send && (h.v === undefined || h.v === v || TYPES[h.type].param)) { heard++; const p = c.p, q = c.at; if (TYPES[h.type].param) c.p = v; if (TYPES[h.type].mark) c.at = h.v; put('hear', h); go(h.body, 1, 1); c.p = p; if (TYPES[h.type].mark) c.at = q; } deep--; if (!heard) { r.deaf = v ?? true; if (m.deaf) put('deaf', null, { v }); } };
   const isDays = (lv) => days && !m.fire && !m.walk && lv === 0;
   function go(l, lv, k) {
     let took = null;                                // 바로 위 「만약」 묶음에서 이미 맞은 것이 있나
@@ -38,7 +40,7 @@ export function simulate(m, prog) {
         }
         continue;
       }
-      if (isDays(lv) && !day) { dawn(null); if (stop) return; }
+      if (isDays(lv) && !day && !T.pre) { dawn(null); if (stop) return; }
       const it = T.act?.(c, x.v, m, r); did.push(T.short || x.type); if (it) items.push(it); put(x.type, x, { item: it || null }); if (it?.why) { r.why ||= it.why; stop = true; return; }
       if (T.send) call(T, x.v);
     }

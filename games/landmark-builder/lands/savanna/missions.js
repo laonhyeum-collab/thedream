@@ -2,7 +2,7 @@
 import { course } from '../../course.js';
 const R = 'repeat', G = (v) => ['go', v], all = '1~12', low = '7~12', up = '1~6';
 const F = '울타리', ok = '풀밭', at = (...h) => Array.from({ length: 12 }, (_, i) => (h.includes(i + 1) ? F : ok));
-const guard = { walk: true, redraw: true, chips: { 풀밭: ['풀밭', 'flower'], 울타리: ['울타리', 'henge'] }, late(r) {
+const guard = { walk: true, hop: true, redraw: true, chips: { 풀밭: ['풀밭', 'flower'], 울타리: ['울타리', 'henge'] }, late(r) {
   const L = r.items.filter((x) => x.k === 'look'), n = L.filter((x) => x.f).length, only = new Set(L.map((x) => x.cell));
   if (!L.length) return '드론이 날기만 하고 살피지 않았어요. 「아래 살피기」를 넣어요.';
   if (n < L.length && only.size === 1) return `${L.length}번 모두 ${L[0].cell}번 자리만 살폈어요. 살필 때마다 새 자리로 가야 해요.`;

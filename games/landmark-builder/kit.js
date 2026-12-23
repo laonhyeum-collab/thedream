@@ -104,7 +104,7 @@ export function createLand(el, info, conf, scene) {
       const g = g8.make?.(item, step, c); if (!g) return wait(200); if (bad) recolor(g, wrong, true); now.add(g); const p = g8.at?.(item, step) || [0, 0]; await drop(g, X.high || 8, g8.dust?.(item) ?? 0.3, 1.2, quick ? 0.24 : 0.48, p[0], p[1]);
     },
     async day(w, k, M) { if (!M.walk && G.daily !== false) wipe(now); if (G.day) await G.day(w, k, M); else await wait(300); },
-    async dusk(w, bad, M) { if (bad) { E.onHit?.(); E.spark(0, 5, 0, 30, 4, '#E0562F', 0.8, 5); if (G.harm) await G.harm(w, M); else await quake(); } else { if (G.dusk) await G.dusk(w, M); else await wait(450); E.spark(0, 9, 3, 20, 4, '#FFD25A', 0.8, 1); } },
+    async dusk(w, bad, M) { if (bad) { E.onHit?.(); E.spark(0, 5, 0, 30, 4, '#E0562F', 0.8, 5); if (step === 'keep' && G.harm) await G.harm(w, M); else await quake(); } else { if (G.dusk) await G.dusk(w, M); else await wait(450); E.spark(0, 9, 3, 20, 4, '#FFD25A', 0.8, 1); } },
     async keep(k, v) { if (k === 'c1') return paint(c1, COLORS[v]); if (k === 'c2') return paint(c2, COLORS[v]); return wait(60); },
     async bonus(M) { ghost.visible = false; weather(''); if (M.guard) { E.spark(0, 10, 2, 60, 6, '#FFD25A', 1.1, 3); return wait(500); } if (X.bonus && (typeof M.view === 'number' || X.mineToo)) await X.bonus(now, M.view, M); else await wait(400); },
     // 이야기 쪽: fall 망가진 모습,  storm 두 번째 위험

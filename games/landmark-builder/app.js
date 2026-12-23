@@ -1,5 +1,7 @@
 import { TYPES, SWATCH, flatten, count, nextStep } from './core.js';
 import { LANDS } from './lands/index.js';
+import { who } from './people.js';
+import { hero } from './portrait.js';
 import { DAY } from './lands/eiffel/missions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -56,7 +58,8 @@ const P = {
 };
 const eul = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c % 28 > 0 ? '을' : '를'); };
 const icon = (k) => `<svg class="ic" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
-$('chief').innerHTML = `<svg viewBox="0 0 120 128" role="img" aria-label="공사 소장님"><defs><linearGradient id="hat" x2="0" y2="1"><stop stop-color="#FFDE7D"/><stop offset="1" stop-color="#EFB02E"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#FBD9BB"/><stop offset="1" stop-color="#F2BE97"/></linearGradient></defs><path d="M14 128Q14 96 60 92Q106 96 106 128Z" fill="#D9503C"/><path d="M34 98L46 128H30L22 105ZM86 98L74 128H90L98 105Z" fill="#F6C445"/><path d="M32 112H43M88 112H77" stroke="#FFF6DE" stroke-width="4"/><path d="M44 93L60 111L76 93L67 87H53Z" fill="#FFF8EC"/><path d="M56 103L60 100L64 103L67 124L60 128L53 124Z" fill="#2F7F56"/><g transform="rotate(24 98 108)"><rect x="91" y="84" width="15" height="42" rx="7" fill="#FFFDF4" stroke="#D9C7A4" stroke-width="2"/><rect x="90" y="102" width="17" height="6" fill="#D9503C"/></g><circle cx="98" cy="114" r="8" fill="#F2BE97"/><circle cx="26" cy="62" r="8" fill="#F2BE97"/><circle cx="94" cy="62" r="8" fill="#F2BE97"/><path d="M27 52Q26 95 60 95T93 52Z" fill="url(#skin)"/><path d="M28 48H36V62Q29 62 28 54ZM92 48H84V62Q91 62 92 54Z" fill="#8A6A52"/><path d="M38 53Q44 49 50 52M70 52Q76 49 82 53" fill="none" stroke="#7A5236" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="45" cy="62" rx="5" ry="6.2" fill="#33211A"/><ellipse cx="75" cy="62" rx="5" ry="6.2" fill="#33211A"/><circle cx="47" cy="59.5" r="2" fill="#fff"/><circle cx="77" cy="59.5" r="2" fill="#fff"/><ellipse cx="36" cy="73" rx="6.5" ry="4.2" fill="#F08F80" opacity=".65"/><ellipse cx="84" cy="73" rx="6.5" ry="4.2" fill="#F08F80" opacity=".65"/><path d="M50 81Q60 93 70 81Z" fill="#A8433A"/><path d="M55 86Q60 83 65 86Q60 91 55 86Z" fill="#F59A8C"/><path d="M60 76Q54 71 47 74Q41 77 37 74Q40 84 50 83Q57 82 60 79Q63 82 70 83Q80 84 83 74Q79 77 73 74Q66 71 60 76Z" fill="#8A6A52"/><ellipse cx="60" cy="70" rx="6" ry="4.8" fill="#EBA57C"/><ellipse cx="58.5" cy="68.4" rx="2" ry="1.3" fill="#fff" opacity=".6"/><path d="M23 46Q24 10 60 10T97 46Z" fill="url(#hat)"/><path d="M53 10Q60 6 67 10V44H53Z" fill="#FFE9A6"/><path d="M36 20Q31 28 30 38M84 20Q89 28 90 38" fill="none" stroke="#DDA02A" stroke-width="3" stroke-linecap="round"/><path d="M16 45Q60 34 104 45Q107 53 100 53Q60 43 20 53Q13 53 16 45Z" fill="#DE9F27"/><circle cx="60" cy="30" r="8.5" fill="#FFF8EC" stroke="#D9503C" stroke-width="2.6"/><path d="M60 24L62 33H58ZM56 34.5H64" fill="#D9503C" stroke="#D9503C" stroke-width="1.6"/></svg>`;
+// 안내 인물: 첫 화면과 이야기에서는 크게, 코드 화면에서는 얼굴 사진으로 나와요
+function guide() { who.id = land.id; hero.use($('hero'), land.id); $('chief').innerHTML = `<img alt="${hero.name(land.id)}" src="${hero.face(land.id)}">`; }
 
 // ───── 소리(눌러서 시작했을 때만) ─────
 let AC = null, sound = true;
@@ -91,7 +94,7 @@ const snap = () => { document.body.classList.add('work'); hist.push(JSON.stringi
 const endCur = () => ({ list: prog, i: prog.length });
 
 const wide = () => innerWidth > 760;
-const fit = () => city.setPad(wide() && !document.body.matches('.intro,.end') ? $('desk').offsetWidth + 16 : 0, document.body.matches('.end') ? $('finale').querySelector('.card').offsetHeight : 0);
+const fit = () => city.setPad(wide() && !document.body.matches('.intro,.end') ? $('desk').offsetWidth + 16 : wide() && document.body.matches('.intro') ? -innerWidth * 0.12 : 0, document.body.matches('.end') ? $('finale').querySelector('.card').offsetHeight : 0);
 addEventListener('resize', fit);
 
 // ───── 블록 그리기 ─────
@@ -245,7 +248,7 @@ function ask(q) {
 }
 async function tell(m) {
   for (const p of m.pages) {
-    $('mTitle').textContent = p.title; $('mSay').textContent = p.say; say(''); city.page?.(p.act);
+    $('mTitle').textContent = p.title; $('mSay').textContent = p.say; hero.say(p.say); say(''); city.page?.(p.act);
     const next = { o: [p.go || '다음'] }, wrap = (q) => { const a = ask(q); document.body.classList.add('story'); return a; };
     if (p.quiz) { await wrap({ ...p.quiz, strict: true }); say(p.quiz.yes); } await wrap(next);
   }
@@ -261,9 +264,9 @@ async function pickWork(m) {                    // 지난 시간에 지은 탑 �
 }
 // 날씨 칸. 재난 시험에서는 친구가 눌러서 바꿔요
 function sky(k = 0, bad) {
-  const m = MISSIONS[step], S = $('sky'), CH = m.chips || DAY, all = Object.keys(CH), num = typeof m.days?.[0] === 'number'; S.classList.toggle('hide', !m.days); S.innerHTML = '';
+  const m = MISSIONS[step], S = $('sky'), CH = m.chips || DAY, all = Object.keys(CH), num = typeof m.days?.[0] === 'number'; S.classList.toggle('hide', !m.days); S.innerHTML = ''; S.classList.toggle('tight', (m.days?.length || 0) > 8);
   m.days?.forEach((d, i) => {
-    const b = el(m.own ? 'button' : 'span', i + 1 === k ? (bad ? 'now bad' : 'now') : i + 1 < k ? 'past' : '', `${icon(CH[d][1]).replace('#fff', 'currentColor')}<small>${CH[d][0]}</small>`), li = el('li');
+    const b = el(m.own ? 'button' : 'span', i + 1 === k ? (bad ? 'now bad' : 'now') : i + 1 < k && !m.hop ? 'past' : '', `${icon(CH[d][1]).replace('#fff', 'currentColor')}<small>${m.days.length > 8 ? i + 1 : CH[d][0]}</small>`), li = el('li');
     if (m.own) { b.setAttribute('aria-label', `${i + 1}번째 칸 ${CH[d][0]}, 바꾸기`); b.onclick = () => { if (busy) return; const nx = all[(all.indexOf(String(m.days[i])) + 1) % all.length]; m.days[i] = num ? +nx : nx; play('snap'); sky(); if (m.walk || m.redraw) part.prepare(city, at); }; } li.append(b); S.append(li);
   });
 }
@@ -355,9 +358,9 @@ function enter(n, first) {
   ({ got, saved, deco } = WORK[land.id + les] || { got: MISSIONS.map(() => 0), saved: {}, deco: {} });
 }
 function choose(id) {
-  if (busy) return; askOff(); keepWork(); land = LANDS.find((l) => l.id === id); trick = null; enter(land.lessons ? les : 0, true); step = 0; prog = [];
+  if (busy) return; askOff(); keepWork(); land = LANDS.find((l) => l.id === id); trick = null; guide(); enter(land.lessons ? les : 0, true); step = 0; prog = [];
   stage(land);
-  city.night(false); city.reset(); land.prepare(city, land.missions.length); city.crane?.(false); city.lights(false); city.show('show', true);
+  city.night(false); city.reset(); land.prepare(city, land.missions.length); hero.say(land.lead); city.crane?.(false); city.lights(false); city.show('show', true);
   document.body.className = 'intro'; $('finale').classList.add('hide'); $('done').classList.add('hide'); fit(); $('fName').value = ''; $('fName').placeholder = `예: 바닷속 ${land.name}`; $('view').setAttribute('aria-label', land.alt);
   info(land); tabs();
 }
