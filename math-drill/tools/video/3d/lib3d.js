@@ -17,7 +17,7 @@ function glyph(c) {
   if (cache[c]) return cache[c];
   const bar = (x, y, w, h, rot = 0) => { const s = new THREE.Shape(), C = Math.cos(rot), S = Math.sin(rot); [[-w, -h], [w, -h], [w, h], [-w, h]].forEach(([a, b], i) => s[i ? 'lineTo' : 'moveTo'](x + (a * C - b * S) / 2, y + (a * S + b * C) / 2)); return s; };
   const dot = (x, y, r) => { const s = new THREE.Shape(); s.absarc(x, y, r, 0, Math.PI * 2); return s; };
-  const own = { '−': [0.62, [bar(0.31, 0.36, 0.44, 0.11)]], '×': [0.62, [bar(0.31, 0.36, 0.5, 0.11, 0.785), bar(0.31, 0.36, 0.5, 0.11, -0.785)]], '÷': [0.66, [bar(0.33, 0.36, 0.48, 0.1), dot(0.33, 0.58, 0.075), dot(0.33, 0.14, 0.075)]], '…': [0.8, [dot(0.15, 0.08, 0.065), dot(0.4, 0.08, 0.065), dot(0.65, 0.08, 0.065)]] }[c];
+  const own = { '−': [0.62, [bar(0.31, 0.36, 0.44, 0.11)]], '×': [0.62, [bar(0.31, 0.36, 0.5, 0.11, 0.785), bar(0.31, 0.36, 0.5, 0.11, -0.785)]], '÷': [0.66, [bar(0.33, 0.36, 0.48, 0.1), dot(0.33, 0.58, 0.075), dot(0.33, 0.14, 0.075)]], '≠': [0.62, [bar(0.31, 0.47, 0.44, 0.1), bar(0.31, 0.25, 0.44, 0.1), bar(0.31, 0.36, 0.62, 0.09, 1.1)]], '≤': [0.62, [bar(0.31, 0.56, 0.44, 0.1, 0.4), bar(0.31, 0.4, 0.44, 0.1, -0.4), bar(0.31, 0.13, 0.44, 0.1)]], '≥': [0.62, [bar(0.31, 0.56, 0.44, 0.1, -0.4), bar(0.31, 0.4, 0.44, 0.1, 0.4), bar(0.31, 0.13, 0.44, 0.1)]], '…': [0.8, [dot(0.15, 0.08, 0.065), dot(0.4, 0.08, 0.065), dot(0.65, 0.08, 0.065)]] }[c];
   let w, shapes;
   if (own) [w, shapes] = own; else {
     const p = new THREE.ShapePath(); w = G[c][0];
@@ -37,6 +37,27 @@ export function text(str, size = 1, color = COL.K, o = {}) {
 export function frac(a, b, size = 1, color = COL.K) {
   const g = new THREE.Group(), t = text(a, size, color), u = text(b, size, color), w = Math.max(t.userData.w, u.userData.w) + 0.2 * size;
   t.position.y = 0.56 * size; u.position.y = -0.56 * size; g.add(t, u, mesh(rbox(w, 0.1 * size, 0.2 * size, 0.04 * size), mat(color))); g.userData.w = w; return g;
+}
+// 식 한 줄: '^2' 위첨자, '^{2+3}' 여러 글자, '[R|…]' 색(R G Y K W) — userData.part[i] = [ ] 로 묶은 조각
+export function rich(str, size = 1, color = COL.K) {
+  const g = new THREE.Group(), out = new THREE.Group(), part = []; let x = 0;
+  const put = (c, sup, col, box) => { if (c === ' ') { x += 0.26; return; } const q = glyph(c), k = mesh(q.geo, col, 0, 0, 0), z = sup ? 0.62 : 1; k.scale.setScalar(z); k.position.set(x + (q.w * z) / 2, sup ? 0.46 : 0, 0); box.add(k); x += q.w * z; };
+  const run = (t, col, box) => { const m = mat(col, { roughness: 0.35 }); for (let i = 0; i < t.length; i++) { if (t[i] !== '^') { put(t[i], 0, m, box); continue; } if (t[i + 1] === '{') { const e = t.indexOf('}', i); for (const c of t.slice(i + 2, e)) put(c, 1, m, box); i = e; } else put(t[++i], 1, m, box); } };
+  for (const z of str.split(/(\[[A-Z]\|[^\]]*\])/)) if (z) { const b = new THREE.Group(); g.add(b); if (z[0] === '[' && z[2] === '|') { run(z.slice(3, -1), COL[z[1]], b); part.push(b); } else run(z, color, b); }
+  g.children.forEach((b) => { b.position.x -= x / 2; }); g.scale.setScalar(size); out.add(g); out.userData.w = x * size; out.userData.part = part; return out;
+}
+// 글자 뒤에 크림색 판을 대요(나무에 묻히지 않게)
+export const plate = (o, h = 1.3) => { const w = (o.userData.w || 1.5) + 0.6; o.add(mesh(rbox(w + 0.14, h + 0.14, 0.12, 0.2), mat(COL.K), 0, 0.02, -0.34), mesh(rbox(w, h, 0.14, 0.18), mat(COL.W), 0, 0.02, -0.28)); return o; };
+// 순서대로 톡톡 나타나는 것들: [[물건, 나올 때, 사라질 때], …]
+export const cue = (t, L) => L.forEach(([o, a, z = 1e9]) => show(o, pop(t, a) * (1 - sm(t, z, 0.35))));
+// 마지막 정리 장면: signs = [[글, 색, 높이], …셋] — 셋째 다음 문장(b[3])에서 색종이
+export function finale(seed, signs) {
+  const S = world({ seed, top: '#9ED8EE', bottom: '#FFE9B8' }), bs = signs.map(([s, c], i) => { const x = (i - 1) * 3.95, h = i === 1 ? 1.45 : 1; const p = mesh(rbox(3.5, h, 2.2, 0.16), mat([0xF2B33D, 0xF7D58A, 0xF2B33D][i]), x, h / 2 - 0.05, -0.6), g = sign(s, { w: 3.6, h: 1.6, bg: '#FFF8EC', fg: c, edge: new THREE.Color(c).getHex() }); S.add(p, g); const k = kid((seed + i) % 4); k.userData.y = h - 0.05; k.position.set(x, h, -0.6); S.add(k); return { g, k, x, h }; });
+  const cf = confetti(120); S.add(cf);
+  return { S, draw(t, b, D, cam) {
+    bs.forEach(({ g, k, x, h }, i) => { g.position.set(x, h + 3.45, -0.7); show(g, pop(t, b[i] + 0.25)); g.rotation.z = Math.sin(t * 1.6 + i) * 0.02; act(k, t, t > b[3] ? 'cheer' : t > b[i] && t < (b[i + 1] || 1e9) ? 'talk' : 'idle'); }); cf.userData.run(t, t > b[3] ? 1 : 0);
+    camPath(cam, t, [[0, -3.0, 3.2, 8.8, -3.0, 2.75, 0], [b[1] - 0.3, -2.7, 3.2, 8.8, -2.9, 2.75, 0], [b[1] + 0.9, 0, 3.4, 9, 0, 3.0, 0], [b[2] - 0.3, 0.2, 3.4, 9, 0.1, 3.0, 0], [b[2] + 0.9, 2.9, 3.2, 8.8, 3.0, 2.75, 0], [b[3] - 0.3, 2.7, 3.2, 8.8, 2.9, 2.75, 0], [b[3] + 1, 0, 3.1, 12.4, 0, 2.7, 0], [D, 0, 3.1, 12, 0, 2.7, 0]], S);
+  } };
 }
 export function rbox(w, h, d, r = 0.12) {
   const s = new THREE.Shape(), x = w / 2 - r, y = h / 2 - r, b = Math.min(r * 0.7, d * 0.3);
