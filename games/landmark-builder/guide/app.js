@@ -14,7 +14,7 @@ const PLAN = globalThis.GUIDE === 'plan', PIC = globalThis.PIC || ((k) => `img/$
 const $ = (s, el = document) => el.querySelector(s), LV = ['', '쉬움', '보통', '도전'], stars = (n) => `<span class="star">${'★'.repeat(n)}</span> ${LV[n]}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const last = (w) => { const m = w.match(/[가-힣](?=[^가-힣]*$)/); return m ? (m[0].charCodeAt(0) - 0xac00) % 28 > 0 : false; }, eul = (w) => w + (last(w) ? '을' : '를');
-const online = location.protocol.startsWith('http');
+let online = location.protocol.startsWith('http') && window.top === window;
 
 // ───── 블록 그림 ─────
 const flat = (l, up = '') => l.flatMap((x) => { const k = `${up}/${x.type}`; return [`${k}:${x.v ?? ''}`, ...(x.body ? flat(x.body, k) : [])]; });
@@ -31,23 +31,14 @@ function blocks(list, was) {
 const box = (cls, name, code, was) => `<div class="codebox ${cls}"><p class="t">${name}</p>${blocks(code, was)}</div>`;
 
 // ───── 사진과 영상 ─────
-const file = (n) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(n)}`, at2 = (n, h, small) => `https://${small ? 'thumb' : 'upload'}.wikimedia.org/wikipedia/commons/${small ? 'thumb/' : ''}${h[0]}/${h}/${encodeURIComponent(n)}`;
-const photo = (n) => { const [, , h, w] = CREDIT[n]; return w ? `${at2(n, h, true)}/${w}px-${encodeURIComponent(n)}` : at2(n, h); };
-const whole = (n) => at2(n, CREDIT[n][2]);
+const file = (n) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(n)}`;
 const cred = (n) => { const [a, l] = CREDIT[n] || ['', '']; return `사진: ${a ? `${esc(a)}, ` : ''}${l ? `${l}, ` : ''}<a href="${file(n)}" target="_blank" rel="noopener">위키미디어 공용</a>`; };
-const mine = (n) => { const id = Object.keys(DATA).find((k) => DATA[k].photo.some((p) => p[0] === n)); return PIC(`${id}-${DATA[id].photo.find((p) => p[0] === n)[3] === 'harm' ? 1 : 2}`); };
-const img = ([n, cap], cls = 'ph') => `<img class="${cls}" loading="lazy" alt="${esc(cap)}" src="${esc(photo(n))}" referrerpolicy="origin-when-cross-origin" data-photo="${esc(cap)}" data-whole="${esc(whole(n))}" data-draw="${mine(n)}">`;
-// 사진이 안 오면: 원본 주소로 한 번, 그다음 4초·10초 뒤에 다시. 그래도 안 되면 우리 그림에 진짜 사진을 여는 단추를 둬요
-addEventListener('error', (e) => {
-  const x = e.target; if (x.tagName !== 'IMG' || !x.dataset.photo) return;
-  const n = +(x.dataset.n || 0), src = x.dataset.src || (x.dataset.src = x.src); x.dataset.n = n + 1;
-  x.style.background = `url(${x.dataset.draw}) center/cover`;
-  if (n < 3) { setTimeout(() => { if (x.isConnected) x.src = n ? `${src}?again=${n}` : x.dataset.whole; }, [300, 4000, 10000][n]); return; }
-  const d = document.createElement('div'); d.className = `${x.className} off`; d.style.backgroundImage = `url(${x.dataset.draw})`; d.innerHTML = `<a class="btn" href="${esc(x.dataset.whole)}" target="_blank" rel="noopener">진짜 사진 보기</a>`; x.replaceWith(d);
-}, true);
+const real = (n) => { for (const k in DATA) { const i = DATA[k].photo.findIndex((p) => p[0] === n); if (i >= 0) return PIC(`real-${k}-${i}`); } return ''; };
+const img = ([n, cap], cls = 'ph') => `<img class="${cls}" alt="${esc(cap)}" src="${real(n)}">`;
 const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
-// 파일로 연 화면에서는 유튜브가 안에서 틀어지지 않아서 새 창으로 열어요
-const frame = (v) => `<a class="frame" data-video="${v[0]}" href="${watch(v[0])}" target="_blank" rel="noopener" aria-label="${esc(v[1])} 영상 보기" style="background-image:url(https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg)"></a>`;
+// 유튜브는 새 창으로 열어요. 새 창을 막는 화면(메신저·파일 미리보기)도 있어서 QR과 주소를 함께 보여 줘요
+const qr = (t) => { if (typeof window.qrcode !== 'function') return ''; const q = window.qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); };
+const frame = (v, id) => `<a class="frame" data-video="${v[0]}" href="${watch(v[0])}" target="_blank" rel="noopener" aria-label="${esc(v[1])} 영상 보기" style="background-image:url(https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg),url(${PIC(`${id}-${v[4] || 1}`)})"></a>`;
 
 // ───── 한 차시에 쓰는 재료 모으기 ─────
 function lesson(id, n) {
@@ -120,7 +111,7 @@ function slides(id, n) {
   const opts = (q, after = '') => `<div class="opts" data-a="${q.a}" data-yes="${esc(`${q.yes || q.then || '맞아요!'}${after}`)}" data-no="${esc(q.no || '다시 생각해 봐요.')}">${q.o.map((o) => `<button>${esc(o)}</button>`).join('')}</div><p class="say" aria-live="polite"></p>`;
   const two = (l, r, c = '') => `<div class="row ${c}"><div>${l}</div><div>${r}</div></div>`, pic = (k) => `<img class="${k.startsWith('who') ? 'guy' : 'big'}" alt="" src="${PIC(k)}">`;
   const album = (list, head) => `<div class="album" data-list="${esc(JSON.stringify(list.map((p) => p[0])))}"><div class="now">${one(list[0])}</div>${list.length > 1 ? `<div class="thumbs" aria-label="${head}">${list.map((p, i) => `<button data-pic="${i}" class="${i ? '' : 'on'}">${i + 1}</button>`).join('')}</div>` : ''}</div>`;
-  const video = (v) => add(0, 'look', `<h2>${esc(v[6])}</h2><div class="bvid">${frame(v)}</div>`);
+  const video = (v) => add(0, 'look', `<h2>${esc(v[6])}</h2><div class="vid"><div class="bvid">${frame(v, id)}</div><div class="vqr"><div class="qr" role="img" aria-label="영상 주소 QR">${qr(`https://youtu.be/${v[0]}`)}</div><p>안 열리면 QR을 찍어요.</p><p class="addr">youtu.be/${v[0]}</p><button class="btn" data-copy="https://youtu.be/${v[0]}">영상 주소 복사하기</button></div></div>`);
   const step = (list) => `<ol class="steps">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
   add(0, 'look', `<div class="cover-slide" style="background-image:url(${PIC(`${id}-${n}`)})"><div><p>${n}차시 ${s.head}</p><h2>${esc(land.name)}</h2></div></div>`);
   if (n === 1) {
@@ -156,6 +147,12 @@ function fit() {
   const code = () => { for (const c of el.querySelectorAll('.codebox')) { const g = $('.stacks', c); for (let z = 1.5; z >= 0.45; z -= 0.05) { g.style.zoom = z; if (!c.clientHeight || (c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1)) break; } } };
   for (let k = 1; k >= 0.55; k -= 0.05) { el.style.setProperty('--k', k); if (!wide || el.scrollHeight <= el.clientHeight + 1) break; } code();
 }
+async function copy(b) {
+  let ok = false; try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch { const t = document.createElement('textarea'); t.value = b.dataset.copy; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { /* 아래에서 알려 줘요 */ } t.remove(); }
+  b.textContent = ok ? '복사했어요!' : '위 주소를 길게 눌러 복사해요';
+}
+// 화면 안 재생을 막는 곳이면 처음 그림으로 되돌려요
+addEventListener('securitypolicyviolation', (e) => { if (/youtube/.test(e.blockedURI) && $('iframe')) { online = false; route(); } });
 const mmss = (t) => `${t < 0 ? '+' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.abs(t) % 60).padStart(2, '0')}`;
 function clock() { const c = $('#clock'); if (c) { c.innerHTML = `${mmss(left)} <small>${tick ? '멈추기' : '시작'}</small>`; c.classList.toggle('over', left < 0); c.classList.toggle('run', !!tick); c.setAttribute('aria-label', `남은 시간 ${mmss(left)}. 누르면 ${tick ? '멈춰요' : '시간을 재요'}`); } }
 function setClock(min) { clearInterval(tick); tick = 0; left = min * 60; clock(); }
@@ -174,6 +171,7 @@ addEventListener('keydown', (e) => { if ($('#board').hidden) return; if (['Arrow
 addEventListener('click', (e) => {
   const t = e.target.closest('[data-pic]'); if (t) { const a = t.closest('.album'), n = JSON.parse(a.dataset.list)[+t.dataset.pic]; $('.now', a).innerHTML = one(everyPhoto().find((p) => p[0] === n)); a.querySelectorAll('[data-pic]').forEach((x) => x.classList.toggle('on', x === t)); return; }
   const v = e.target.closest('[data-video]'); if (v && online) { e.preventDefault(); const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; fullscreen; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = v.getAttribute('aria-label'); v.replaceWith(f); return; }
+  const c = e.target.closest('[data-copy]'); if (c) { copy(c); return; }
   const o = e.target.closest('.opts button'); if (o) { const list = o.parentElement, ok = [...list.children].indexOf(o) === +list.dataset.a; o.classList.add(ok ? 'ok' : 'no'); list.nextElementSibling.textContent = ok ? list.dataset.yes : list.dataset.no; fit(); return; }
   if (e.target.closest('[data-show]')) { const a = e.target.closest('.ans'); a.firstElementChild.hidden = true; a.lastElementChild.hidden = false; fit(); }
 });
