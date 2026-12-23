@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-export function loadHub(key = 't1') {
+export function loadHub(key = 't1', ai = null) {   // ai: (주소, 옵션) → [상태 코드, 답]
   const props = new Map(), files = new Map(); let fid = 0;
   const ctx = {
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k), getProperties: () => Object.fromEntries(props) }) },
@@ -12,6 +12,7 @@ export function loadHub(key = 't1') {
       getFileById: (id) => { if (!files.has(id)) throw new Error('no file'); const f = files.get(id); return { getId: () => id, setTrashed: (t) => { f.trashed = t; }, setContent: (t) => { f.text = t; }, getBlob: () => ({ getDataAsString: () => f.text, getBytes: () => f.bytes }) }; },
     },
     Utilities: { getUuid: () => 'u-' + Math.random().toString(36).slice(2), base64Decode: (b) => [...Buffer.from(b, 'base64')], base64Encode: (a) => Buffer.from(a).toString('base64'), newBlob: (bytes, mime, name) => ({ bytes, mime, name }) },
+    UrlFetchApp: { fetch: (u, o) => { const [code, d] = ai(u, o); return { getResponseCode: () => code, getContentText: () => (typeof d === 'string' ? d : JSON.stringify(d)) }; } },
     ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
   };
   vm.createContext(ctx);

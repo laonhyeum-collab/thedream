@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko" data-cat="common">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>교안 만들기 · 선생님</title>
+<link rel="stylesheet" href="../../hub/teacher/teacher.css">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="make.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><ttok-friend size="44" who="gae"></ttok-friend><div><b>교안 만들기</b><span>선생님만 보는 화면</span></div></div>
+  <ol class="flow" id="flow" hidden><li>적기</li><li>살펴보기</li><li>넣기 완료</li></ol>
+  <a class="btn small" href="../">📺 수업 교안 목록</a>
+  <a class="btn small" href="../../hub/teacher/">교실 관리</a>
+</header>
+<main>
+  <section id="gate" class="sheet gate" hidden>
+    <h1>선생님 열쇠로 들어가요</h1>
+    <p class="hint">교실 관리에서 쓰는 열쇠와 같아요. 이 탭을 닫으면 잊어버려요.</p>
+    <label>선생님 열쇠<input id="tkey" type="password" autocomplete="new-password"></label>
+    <button class="btn main" id="enter">들어가기</button>
+    <p class="say" id="gateSay" aria-live="polite"></p>
+  </section>
+
+  <section id="write" hidden>
+    <form class="sheet" id="form">
+      <h1>무엇을 가르칠까요?</h1>
+      <p class="hint">네 칸만 적으면 AI가 교안을 다 써요. 선생님은 살펴보고 넣기만 하면 돼요.</p>
+      <p class="need" id="noAi" hidden>🔑 AI 열쇠(GEMINI_API_KEY)가 아직 없어서 새 교안을 쓸 수 없어요. 저장소의 스크립트 속성에 넣어 주세요.</p>
+      <fieldset><legend>과목</legend><div class="subs" id="subs"></div></fieldset>
+      <div class="two">
+        <label>학년<input id="grade" list="grades" maxlength="20" placeholder="예: 3~4학년" autocomplete="off"></label>
+        <label>차시<input id="n" type="number" min="1" max="99" value="1"></label>
+      </div>
+      <label>주요 내용 <small>자세히 적을수록 딱 맞게 나와요</small>
+        <textarea id="topic" rows="6" maxlength="3000" placeholder="예: 반복하기 블록 배우기. 고양이가 계속 걷게 만들기. 벽에 닿으면 튕기기까지."></textarea></label>
+      <details id="more"><summary>더 적기 (안 적어도 돼요)</summary>
+        <div class="two">
+          <label>과정 이름<input id="course" maxlength="40" placeholder="예: 엔트리 게임 메이커 캠프" autocomplete="off"></label>
+          <label>학교<input id="school" list="schools" maxlength="30" autocomplete="off"></label>
+          <label>수업 시간(분)<input id="minutes" type="number" min="10" max="240" value="40"></label>
+          <label>수업에서 여는 앱<select id="app"></select></label>
+        </div>
+      </details>
+      <datalist id="grades"><option>1~2학년<option>3~4학년<option>5~6학년<option>1학년<option>2학년<option>3학년<option>4학년<option>5학년<option>6학년<option>중학교 1학년<option>중학교 2학년<option>중학교 3학년</datalist>
+      <datalist id="schools"></datalist>
+      <button class="btn main go" id="make">🪄 AI로 교안 만들기</button>
+      <p class="say" id="makeSay" aria-live="polite"></p>
+    </form>
+    <div class="sheet mine"><h2>넣은 교안</h2><div id="mine"><p class="hint">불러오는 중…</p></div></div>
+  </section>
+
+  <section id="review" hidden>
+    <div class="rbar">
+      <button class="btn" id="back">← 처음으로</button>
+      <p class="hint">AI가 쓴 글이에요. 틀린 곳이 없는지 살펴보고 넣어 주세요.</p>
+      <button class="btn" id="big">⛶ 크게 보기</button>
+      <button class="btn main" id="put">✅ 넣기</button>
+    </div>
+    <div class="rgrid">
+      <div class="left">
+        <nav id="tabs"></nav>
+        <div class="tv"><iframe id="view" title="교안 미리보기"></iframe></div>
+        <form class="sheet ask" id="askForm"><label>AI에게 고쳐 달라고 하기<input id="ask" maxlength="500" placeholder="예: 활동 2를 더 쉽게 바꿔 줘" autocomplete="off"></label><button class="btn">고치기</button><button class="btn" type="button" id="undo" hidden>되돌리기</button></form>
+        <p class="say" id="reSay" aria-live="polite"></p>
+      </div>
+      <div class="sheet edit" id="edit"></div>
+    </div>
+  </section>
+
+  <section id="done" class="sheet gate" hidden>
+    <h1>✅ 수업 목록에 넣었어요</h1>
+    <p id="doneT"></p>
+    <a class="btn main" id="doneOpen">📺 교안 열기</a>
+    <button class="btn" id="nextN"></button>
+    <button class="btn" id="newOne">처음으로</button>
+  </section>
+</main>
+<div id="wait" hidden><div class="sheet"><ttok-friend size="120" who="gae" mood="cheer"></ttok-friend><b id="waitT"></b><p class="hint" id="waitS"></p></div></div>
+<script type="module" src="make.js"></script>
+</body>
+</html>

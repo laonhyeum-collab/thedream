@@ -10,6 +10,9 @@
  *  - 아이 이름·사진 같은 개인정보는 받지 않아요. 아이디는 번호예요(예: 01).
  *  - 아이가 만든 앱(HTML)은 드라이브 「블록앤비트 수업 저장소」 폴더에 파일로 둬요.
  *
+ *  - 「교안 만들기」는 Gemini AI 를 써요. 열쇠는 코드가 아니라 프로젝트 설정 → 스크립트 속성 → GEMINI_API_KEY 에 넣어요.
+ *    넣은 뒤 위쪽 함수 고르기에서 aiTest 를 한 번 실행해 권한을 허용해 주세요.
+ *
  * ▼ 선생님이 바꾸는 곳: 선생님 열쇠(학생에게 알려 주면 안 돼요)
  */
 var TEACHER_KEY = 'CHANGE-ME-TEACHER';
@@ -44,6 +47,7 @@ var TEACHER_ = {
   msgList: inClass_(msgList_), msgSend: inClass_(msgSend_), msgReadAll: inClass_(msgReadAll_), msgRemove: inClass_(msgRemove_),
   hereList: inClass_(hereList_),
   fileList: inClass_(fileList_), fileAdd: inClass_(fileAdd_), fileEdit: inClass_(fileEdit_), fileRemove: inClass_(fileRemove_), fileGetT: inClass_(fileGetT_),
+  lessonReady: lessonReady_, lessonDraft: lessonDraft_, lessonSave: lessonSave_, lessonRemove: lessonRemove_,
 };
 var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
   myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_ };
@@ -54,6 +58,8 @@ function route_(p) {
   CUR_ = null;
   if (a === 'ping') return { time: new Date().toISOString() };
   if (a === 'classList') return classList_();
+  if (a === 'lessonCards') return lessonCards_();   // 수업 교안 목록·교안 열기(개인정보 없음, 열쇠 없이)
+  if (a === 'lessonGet') return lessonGet_(p);
   if (TEACHER_[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return TEACHER_[a](p);
@@ -559,4 +565,111 @@ function hereList_() {
   Object.keys(h).forEach(function (id) { if (now - new Date(h[id].at).getTime() < 120000) out.push({ id: id, place: h[id].place, at: h[id].at, look: get_('look_' + id, '') }); });
   out.sort(function (a, b) { return String(a.id).localeCompare(String(b.id), 'ko', { numeric: true }); });
   return { here: out, total: accList_().length };
+}
+
+// ---------- 🪄 교안 만들기(선생님) ----------
+// AI 가 교안 내용을 모두 쓰고, 선생님은 살펴보고 고친 뒤 「넣기」. 모양은 사이트의 템플릿(lessons/common/auto.js)이 맡아요.
+// 카드 하나 = 저장 이름 하나(hub_les:번호), 내용은 드라이브 폴더의 파일
+var LES = 'hub_les:', MAX_LESSONS = 200, LES_MAX = 40000;
+var AI_MODELS = ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];   // 앞에서부터 써 보고, 없어졌거나 바쁘면 다음 것
+function aiKey_() { return raw_().getProperty('GEMINI_API_KEY') || ''; }
+function aiTest() { Logger.log(aiKey_() ? ai_({ contents: [{ role: 'user', parts: [{ text: '「준비 됐어요」라고만 답해 줘' }] }] }) : 'GEMINI_API_KEY 가 아직 없어요'); }
+function ai_(body) {
+  var last;
+  for (var i = 0; i < AI_MODELS.length; i++) {
+    var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + AI_MODELS[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': aiKey_() }, payload: JSON.stringify(body),
+    });
+    var code = res.getResponseCode(), d = {};
+    try { d = JSON.parse(res.getContentText() || '{}'); } catch (e) { /* 아래에서 알려요 */ }
+    if (code < 300) {
+      var c = d.candidates && d.candidates[0], parts = (c && c.content && c.content.parts) || [];
+      var t = parts.filter(function (x) { return !x.thought; }).map(function (x) { return x.text || ''; }).join('');
+      if (t) return t;
+      last = 'AI가 답을 쓰지 못했어요. 주요 내용을 조금 바꿔서 다시 해 주세요';
+    } else if (code === 400 || code === 401 || code === 403) {
+      throw new Error('Gemini 열쇠를 확인해 주세요 (' + code + ') ' + str_(d.error && d.error.message, 120));
+    } else last = code === 429 ? 'AI를 오늘 쓸 만큼 다 썼거나 잠깐 바빠요. 조금 뒤에 다시 해 주세요' : 'AI가 잠깐 쉬고 있어요 (' + code + '). 조금 뒤에 다시 해 주세요';
+  }
+  throw new Error(last);
+}
+var S_ = { type: 'STRING' }, N_ = { type: 'INTEGER' };
+function obj_(props) { return { type: 'OBJECT', properties: props, required: Object.keys(props) }; }
+function arr_(x) { return { type: 'ARRAY', items: x }; }
+var LES_SCHEMA = obj_({
+  title: S_, sub: S_, emoji: S_, memo: S_,
+  goals: arr_(obj_({ emoji: S_, text: S_ })),
+  acts: arr_(obj_({ title: S_, emoji: S_, minutes: N_, steps: arr_(S_), point: S_, tip: S_, memo: S_ })),
+  missions: arr_(obj_({ title: S_, emoji: S_, steps: arr_(S_) })),
+  quiz: arr_(obj_({ q: S_, opts: arr_(S_), a: N_, why: S_ })),
+  learned: arr_(obj_({ emoji: S_, word: S_, text: S_ })),
+});
+function lessonMeta_(m) {
+  m = m || {};
+  var o = { subject: /^[a-z]{1,12}$/.test(String(m.subject)) ? String(m.subject) : 'etc', subjectName: str_(m.subjectName, 20), course: str_(m.course, 40), school: str_(m.school, 30), grade: str_(m.grade, 20),
+    n: Math.max(1, Math.min(99, Math.floor(Number(m.n) || 1))), minutes: Math.max(10, Math.min(240, Math.floor(Number(m.minutes) || 40))) };
+  if (m.app && /^https:\/\/[^\s<>"']{4,300}$/.test(String(m.app.url || ''))) o.app = { url: String(m.app.url), label: str_(m.app.label, 30) };
+  return o;
+}
+function lessonReady_() { return { ai: !!aiKey_() }; }
+function lessonDraft_(p) {
+  if (!aiKey_()) throw new Error('AI 열쇠가 아직 없어요. 스크립트 속성에 GEMINI_API_KEY 를 넣어 주세요');
+  var m = lessonMeta_(p.meta), topic = String(p.topic || '').trim().slice(0, 3000), ask = String(p.ask || '').trim().slice(0, 500);
+  if (!topic) throw new Error('주요 내용을 적어 주세요');
+  var t = [
+    '너는 초등·중학생을 오래 가르친 수업 설계 전문가야. 선생님이 교실 TV에 띄울 교안의 내용을 한국어로 써.',
+    '과목: ' + (m.subjectName || m.subject) + (m.course ? ' · 과정 이름: ' + m.course : ''), '학년: ' + (m.grade || '초등학생'), '차시: ' + m.n + '차시', '수업 시간: ' + m.minutes + '분',
+    m.app ? '수업에서 여는 앱: ' + m.app.label + ' (앱을 여는 쪽은 따로 있으니 활동에 다시 쓰지 마)' : '',
+    '선생님이 적은 주요 내용(여기에 근거해서만 써):', '"""', topic, '"""', '',
+    '규칙:',
+    '- 주요 내용에 없는 날짜·학교·사람·앱 이름·버튼 이름·블록 코드·조립 순서·통계는 지어내지 마. 자세히 모르면 "선생님 화면을 보고 따라 해요"처럼 안전하게 써.',
+    '- 선생님이 적은 순서를 바꾸지 마. 사실과 계산은 두 번 확인해.',
+    '- 그 학년 아이가 혼자 읽을 수 있는 쉬운 말, 짧은 문장, "~해요"체. 글에 HTML 이나 별표 같은 기호는 쓰지 마.',
+    '- title: 표지 제목(14자 안). sub: 오늘 무엇을 하는지 한 줄. emoji: 주제를 나타내는 이모지 1개. memo: 수업을 여는 선생님 말 2~3문장.',
+    '- goals: 꼭 3개. "~할 수 있어요"로 끝나는 짧은 문장(25자 안).',
+    '- acts: 3~5개. minutes 를 모두 더하면 ' + Math.max(5, m.minutes - 10) + '분쯤. steps 는 아이가 바로 따라 할 수 있는 행동 3~5개(한 줄 35자 안). point 는 핵심 한마디(20자 안). tip 은 막힐 때 도움말. memo 는 선생님이 할 말·물어볼 질문·살필 점.',
+    '- missions: 꼭 2개. 먼저 끝낸 아이가 하는 도전. 하나는 쉬운 것, 하나는 어려운 것. steps 2~3개이고 마지막은 성공 조건.',
+    '- quiz: 꼭 3개. 오늘 배운 것만 물어봐. opts 는 꼭 3개, a 는 정답 번호(0, 1, 2 가운데 하나)이고 자리가 골고루 섞이게. 정답은 하나뿐이어야 해. why 는 까닭 한 줄.',
+    '- learned: 꼭 3개. word 는 배운 낱말, text 는 쉬운 풀이.',
+  ];
+  if (p.prev && ask) t.push('', '아래는 지금 교안이야. 선생님이 고쳐 달라는 곳만 고치고 나머지는 글자 그대로 둬.', '고칠 것: ' + ask, JSON.stringify(p.prev).slice(0, LES_MAX));
+  var out = ai_({ contents: [{ role: 'user', parts: [{ text: t.filter(function (x, i) { return x || i > 5; }).join('\n') }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: LES_SCHEMA, temperature: 0.6 } });
+  var c; try { c = JSON.parse(out); } catch (e) { throw new Error('AI가 쓰다가 멈췄어요. 한 번 더 눌러 주세요'); }
+  return { content: c };
+}
+function lessonKeys_() { return Object.keys(raw_().getProperties()).filter(function (k) { return k.indexOf(LES) === 0; }); }
+function lessonCard_(id) { id = String(id || ''); var c = /^[a-z0-9]{8}$/.test(id) ? rget_(LES + id, null) : null; if (!c) throw new Error('교안을 찾지 못했어요. 지워진 교안일 수 있어요'); return c; }
+function lessonPub_(c) { return { id: c.id, title: c.title, meta: c.meta, at: c.at }; }
+function lessonCards_() {
+  var out = lessonKeys_().map(function (k) { return rget_(k, null); }).filter(Boolean).map(lessonPub_);
+  out.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+  return { list: out };
+}
+function lessonGet_(p) {
+  var c = lessonCard_(p.id), d = JSON.parse(DriveApp.getFileById(c.fileId).getBlob().getDataAsString());
+  return { id: c.id, meta: c.meta, content: d.content, topic: d.topic || '' };
+}
+function lessonSave_(p) {
+  var c = p.content, m = lessonMeta_(p.meta), title = c && typeof c === 'object' ? str_(c.title, 30) : '';
+  if (!title) throw new Error('교안 제목을 써 주세요');
+  var text = JSON.stringify({ content: c, topic: String(p.topic || '').slice(0, 3000) });
+  if (text.length > LES_MAX) throw new Error('교안 글이 너무 길어요. 조금 줄여 주세요');
+  return withLock_(function () {
+    var old = p.id ? lessonCard_(p.id) : null, card;
+    if (old) { DriveApp.getFileById(old.fileId).setContent(text); card = old; }
+    else {
+      if (lessonKeys_().length >= MAX_LESSONS) throw new Error('교안은 ' + MAX_LESSONS + '개까지 넣을 수 있어요. 안 쓰는 교안을 지워 주세요');
+      card = { id: newCode_(), at: new Date().toISOString(), fileId: folder_().createFile('교안-' + title.replace(/[\\/:*?"<>|]/g, '') + '.json', text).getId() };
+    }
+    card.title = title; card.meta = m;
+    rset_(LES + card.id, card);
+    return { card: lessonPub_(card) };
+  });
+}
+function lessonRemove_(p) {
+  return withLock_(function () {
+    var c = lessonCard_(p.id);
+    try { DriveApp.getFileById(c.fileId).setTrashed(true); } catch (e) { /* 이미 없음 */ }
+    raw_().deleteProperty(LES + c.id); return { removed: true };
+  });
 }

@@ -1,0 +1,57 @@
+/* 「교안 만들기」 템플릿 모양 — 색은 hub/theme.css 의 과목 색(data-cat) */
+.pg { --k: 1; overflow: hidden; }
+.pg h2 { font-size: 56px; }
+.draft .pg { animation: none; }
+.pg .check li { font-size: calc(34px * var(--k)); padding-top: calc(16px * var(--k)); padding-bottom: calc(16px * var(--k)); word-break: keep-all; }
+.pg .tip { font-size: calc(28px * var(--k)); word-break: keep-all; }
+.pg [data-fit] { min-height: 0; overflow: hidden; }
+.pg .card { border: 3px solid var(--td-ink); box-shadow: 0 6px 0 var(--td-ink); }
+.pg i { font-style: normal; }
+
+.au-cover { flex-direction: row; padding: 0; background: var(--td-pale); }
+.au-txt { flex: 1; align-self: center; padding: 40px 20px 40px 84px; }
+.au-txt .tag { font-size: 30px; padding: 8px 24px; }
+.au-txt h1 { font-size: calc(104px * var(--k)); line-height: 1.12; margin: 26px 0 20px; font-weight: 400; word-break: keep-all; }
+.au-sub { font-size: calc(38px * var(--k)); line-height: 1.4; margin: 0; color: var(--td-deep); word-break: keep-all; }
+.au-who { font-size: 28px; color: var(--soft); margin: 26px 0 0; }
+.au-pic { flex: none; width: 700px; position: relative; overflow: hidden; background: var(--td-mid); border-left: 5px solid var(--td-ink); }
+.au-sun { position: absolute; left: 110px; top: 60px; width: 480px; height: 480px; border-radius: 50%; background: #FFF8EC; opacity: .75; }
+.au-em { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 230px; line-height: 1.2; font-weight: 400; filter: drop-shadow(0 12px 0 rgba(74, 52, 38, .18)); animation: aubob 3s ease-in-out infinite; }
+@keyframes aubob { 50% { transform: translateY(-16px); } }
+.au-hill { position: absolute; left: -80px; right: -80px; bottom: -230px; height: 420px; border-radius: 50%; background: var(--td-c); border: 5px solid var(--td-ink); }
+.au-pic img { position: absolute; bottom: 60px; height: 400px; } .au-pic .k0 { left: 36px; } .au-pic .k1 { right: 36px; }
+
+.au-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 28px; padding-bottom: 12px; }
+.au-cards .card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; border-top-width: 3px; background: linear-gradient(var(--td-pale) 0 46%, #fff 46%); word-break: keep-all; }
+.au-cards i { font-size: calc(140px * var(--k)); line-height: 1.2; } .au-cards b { font-size: calc(40px * var(--k)); line-height: 1.35; font-weight: 400; } .au-cards span { font-size: calc(28px * var(--k)); color: var(--soft); line-height: 1.4; }
+.au-cards.low i { font-size: calc(96px * var(--k)); }
+.au-star { margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 28px; padding: 14px 28px; }
+.au-star .stars5 { color: #E0A21B; }
+
+.au-head { display: flex; gap: 12px; }
+.au-steps { flex: 1.5; justify-content: center; }
+.pg .au-steps .check li { border: 3px solid var(--td-line); }
+.au-side { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; background: var(--td-c); color: var(--td-on); border: 4px solid var(--td-ink); border-radius: 36px; box-shadow: 0 8px 0 var(--td-ink); padding: 30px; margin-bottom: 14px; }
+.au-side i { width: 300px; height: 300px; border-radius: 50%; background: #FFF8EC; border: 4px solid var(--td-ink); display: grid; place-items: center; font-size: 160px; flex: none; }
+.au-side p { margin: 0; font-size: calc(40px * var(--k)); line-height: 1.35; word-break: keep-all; }
+.au-num { position: absolute; left: 24px; top: 14px; font-size: 64px; font-weight: 400; opacity: .85; }
+
+.au-miss { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 28px; padding-bottom: 12px; }
+.au-miss .card { padding: 28px 34px; } .au-miss i { font-size: calc(96px * var(--k)); line-height: 1.2; display: block; }
+.au-miss b { display: block; font-size: calc(42px * var(--k)); font-weight: 400; margin: 10px 0 18px; word-break: keep-all; }
+.au-miss ol { font-size: calc(34px * var(--k)); line-height: 1.6; margin: 0; padding-left: 1.2em; word-break: keep-all; }
+.quiz .q { font-weight: 400; word-break: keep-all; margin-top: 10px; } .quiz .opt { word-break: keep-all; min-height: 200px; justify-content: center; }
+
+/* 카드: 위는 그림 띠, 아래는 글 */
+.au-cards .card { padding: 0; gap: 0; background: #fff; justify-content: flex-start; }
+.au-cards .card i { align-self: stretch; flex: 1.1; min-height: 0; display: grid; place-items: center; background: var(--td-mid); border-bottom: 3px solid var(--td-ink); font-size: calc(170px * var(--k)); }
+.au-cards .card b { padding: 0 26px; flex: 1; display: grid; place-items: center; font-size: calc(46px * var(--k)); }
+.au-cards.low .card i { flex: 1.2; font-size: calc(110px * var(--k)); } .au-cards.low .card b { flex: none; padding: 18px 22px 4px; } .au-cards.low .card span { flex: .5; padding: 0 22px 14px; font-size: calc(32px * var(--k)); }
+.au-miss .card { display: flex; flex-direction: column; padding: 0; }
+.au-miss .card i { background: var(--td-mid); border-bottom: 3px solid var(--td-ink); text-align: center; font-size: calc(130px * var(--k)); padding: 14px; }
+.au-miss .card b { margin: 26px 34px 12px; font-size: calc(48px * var(--k)); } .au-miss .card ol { margin: 0 34px 20px; font-size: calc(40px * var(--k)); }
+.quiz { margin-top: 20px; gap: 30px; } .quiz .q { font-size: 54px; line-height: 1.3; } .quiz .opt { min-height: 300px; font-size: 44px; gap: 24px; } .quiz .opt .no { width: 76px; height: 76px; font-size: 42px; } .quiz .why { font-size: 38px; }
+.au-steps .check { gap: 20px; } .pg .au-steps .check li { font-size: calc(38px * var(--k)); }
+.long .quiz { gap: 20px; margin-top: 14px; } .long .quiz .q { font-size: 38px; } .long .quiz .opt { min-height: 200px; font-size: 32px; gap: 14px; } .long .quiz .opt .no { width: 56px; height: 56px; font-size: 32px; } .long .quiz .why { font-size: 30px; }
+.au-steps { justify-content: safe center; }
+.au-cards .card i { line-height: 1.15; } .au-side p { max-width: 100%; }
