@@ -1,5 +1,5 @@
 // 중2-1 1단원 「유리수와 순환소수」 입체 장면. b[i] = i번째 문장이 시작되는 때(초) — 대사는 ../say.js
-import { THREE, COL, sm, mix, cl, pop, drop, show, mat, mesh, text, frac, rbox, block, sign, car, loco, chug, roll, track, world, kid, act, confetti, burst, camPath } from './lib3d.js';
+import { THREE, COL, sm, mix, cl, pop, drop, show, mat, mesh, text, frac, rbox, block, sign, car, loco, chug, roll, track, world, kid, act, confetti, burst, camPath, finale } from './lib3d.js';
 const { R, G, Y, K } = COL;
 
 // 피자 한 조각(중심이 뾰족한 끝)
