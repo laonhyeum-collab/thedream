@@ -5,10 +5,11 @@
   'use strict';
   const GEN = (typeof module !== 'undefined' && module.exports) ? require('./generators.js') : root.MD_GEN;
   const clockSvg = GEN.HELP.clockSvg;
+  const plane = ((typeof module !== 'undefined' && module.exports) ? require('./m21.js') : root.MD_M21).plane;
   const svg = (w, h, body, label) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">' + body + '</svg>';
-  const T = (x, y, s, size, fill) => '<text x="' + x + '" y="' + y + '" font-size="' + (size || 18) + '" text-anchor="middle" dominant-baseline="middle" fill="' + (fill || '#24345c') + '" font-weight="700">' + s + '</text>';
-  const dot = (x, y, fill) => '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + fill + '" stroke="#24345c" stroke-width="1.5"/>';
-  const BLUE = '#3a7bd5', YEL = '#ffb627', GRAY = '#e9edf5';
+  const T = (x, y, s, size, fill) => '<text x="' + x + '" y="' + y + '" font-size="' + (size || 18) + '" text-anchor="middle" dominant-baseline="middle" fill="' + (fill || '#4A3426') + '" font-weight="700">' + s + '</text>';
+  const dot = (x, y, fill) => '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + fill + '" stroke="#4A3426" stroke-width="1.5"/>';
+  const BLUE = '#2F8F62', YEL = '#ffb627', GRAY = '#F3E8D6';
 
   // ● ● ● + ● ● = ● ● ● ● ●
   function dotsAdd(a, b) {
@@ -22,9 +23,9 @@
   }
   // 가르기 나무: n → a, b
   function splitTree(n, a, b) {
-    const body = '<rect x="70" y="6" width="56" height="44" rx="10" fill="' + GRAY + '" stroke="#24345c" stroke-width="2"/>' + T(98, 29, n, 24) +
-      '<line x1="88" y1="50" x2="52" y2="88" stroke="#24345c" stroke-width="2.5"/><line x1="108" y1="50" x2="144" y2="88" stroke="#24345c" stroke-width="2.5"/>' +
-      '<rect x="18" y="88" width="56" height="44" rx="10" fill="#e4efff" stroke="' + BLUE + '" stroke-width="2"/>' + T(46, 111, a, 24) +
+    const body = '<rect x="70" y="6" width="56" height="44" rx="10" fill="' + GRAY + '" stroke="#4A3426" stroke-width="2"/>' + T(98, 29, n, 24) +
+      '<line x1="88" y1="50" x2="52" y2="88" stroke="#4A3426" stroke-width="2.5"/><line x1="108" y1="50" x2="144" y2="88" stroke="#4A3426" stroke-width="2.5"/>' +
+      '<rect x="18" y="88" width="56" height="44" rx="10" fill="#FDEBD0" stroke="' + BLUE + '" stroke-width="2"/>' + T(46, 111, a, 24) +
       '<rect x="122" y="88" width="56" height="44" rx="10" fill="#fff3d4" stroke="' + YEL + '" stroke-width="2"/>' + T(150, 111, b, 24);
     return svg(196, 140, body, n + '은 ' + a + '와 ' + b + '로 가를 수 있어요');
   }
@@ -32,8 +33,8 @@
   function baseTen(n, x0, color) {
     const t = Math.floor(n / 10), o = n % 10;
     let body = '', x = x0;
-    for (let i = 0; i < t; i++) { for (let k = 0; k < 10; k++) body += '<rect x="' + x + '" y="' + (10 + k * 11) + '" width="16" height="10" fill="' + color + '" stroke="#24345c" stroke-width="1"/>'; x += 22; }
-    for (let i = 0; i < o; i++) body += '<rect x="' + (x + (i % 3) * 14) + '" y="' + (76 + Math.floor(i / 3) * 14) + '" width="10" height="10" fill="' + color + '" stroke="#24345c" stroke-width="1"/>';
+    for (let i = 0; i < t; i++) { for (let k = 0; k < 10; k++) body += '<rect x="' + x + '" y="' + (10 + k * 11) + '" width="16" height="10" fill="' + color + '" stroke="#4A3426" stroke-width="1"/>'; x += 22; }
+    for (let i = 0; i < o; i++) body += '<rect x="' + (x + (i % 3) * 14) + '" y="' + (76 + Math.floor(i / 3) * 14) + '" width="10" height="10" fill="' + color + '" stroke="#4A3426" stroke-width="1"/>';
     return { body, w: x + 46 - x0 };
   }
   function tensAdd(a, b) {
@@ -45,16 +46,16 @@
   function vertical(a, b, op, ans) {
     const cols = [60, 90];
     const digit = (n, y, col) => String(n).padStart(2, ' ').split('').map((d, i) => d === ' ' ? '' : T(cols[i], y, d, 26, col)).join('');
-    const body = T(cols[0], 22, '십', 13, '#3e4a66') + T(cols[1], 22, '일', 13, '#3e4a66') +
-      digit(a, 52, '#24345c') + T(24, 86, op, 26) + digit(b, 86, '#24345c') +
-      '<line x1="14" y1="106" x2="112" y2="106" stroke="#24345c" stroke-width="2.5"/>' + digit(ans, 130, '#c0392b');
+    const body = T(cols[0], 22, '십', 13, '#7A5C46') + T(cols[1], 22, '일', 13, '#7A5C46') +
+      digit(a, 52, '#4A3426') + T(24, 86, op, 26) + digit(b, 86, '#4A3426') +
+      '<line x1="14" y1="106" x2="112" y2="106" stroke="#4A3426" stroke-width="2.5"/>' + digit(ans, 130, '#c0392b');
     return svg(126, 150, body, a + ' ' + op + ' ' + b + ' 세로셈');
   }
   // 10칸 상자(10 만들기): a 에 b 를 더할 때 10 을 채우고 남은 것
   function tenFrame(a, b) {
     let body = '';
     const fill = (i) => (i < a ? BLUE : i < 10 && i < a + b ? YEL : '#fff');
-    for (let i = 0; i < 10; i++) { const x = 14 + (i % 5) * 34, y = 14 + Math.floor(i / 5) * 34; body += '<rect x="' + x + '" y="' + y + '" width="34" height="34" fill="#fff" stroke="#24345c" stroke-width="2"/>' + (fill(i) !== '#fff' ? dot(x + 17, y + 17, fill(i)) : ''); }
+    for (let i = 0; i < 10; i++) { const x = 14 + (i % 5) * 34, y = 14 + Math.floor(i / 5) * 34; body += '<rect x="' + x + '" y="' + y + '" width="34" height="34" fill="#fff" stroke="#4A3426" stroke-width="2"/>' + (fill(i) !== '#fff' ? dot(x + 17, y + 17, fill(i)) : ''); }
     const rest = a + b - 10;
     for (let i = 0; i < rest; i++) body += dot(214 + (i % 3) * 28, 31 + Math.floor(i / 3) * 34, YEL);
     body += T(100, 100, '10', 20) + T(240, 100, String(rest), 20);
@@ -108,20 +109,20 @@
   /* ---------- 2차(대표님 지시 순서: 중1 → 초6 → 초4) 그림 ---------- */
   const H = GEN.HELP;
   const PINK = '#ff8fab', MINT = '#5cc8a8', ORANGE = '#ff9f43';
-  const box = (x, y, w, h, fill, stroke) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="' + fill + '" stroke="' + (stroke || '#24345c') + '" stroke-width="1.6"/>';
-  const ln = (x1, y1, x2, y2, c, w) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || '#24345c') + '" stroke-width="' + (w || 2) + '"/>';
+  const box = (x, y, w, h, fill, stroke) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="' + fill + '" stroke="' + (stroke || '#4A3426') + '" stroke-width="1.6"/>';
+  const ln = (x1, y1, x2, y2, c, w) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || '#4A3426') + '" stroke-width="' + (w || 2) + '"/>';
   // 글 상자 두 개를 화살표로 잇기 (위 → 아래)
   function relate(top, bottom, how, label) {
     const w = 230;
-    const body = box(10, 8, w, 40, '#e4efff', BLUE) + T(10 + w / 2, 29, top, 18) + ln(125, 50, 125, 84, PINK, 2.5) + '<path d="M118 78 l7 10 l7 -10 z" fill="' + PINK + '"/>' +
+    const body = box(10, 8, w, 40, '#FDEBD0', BLUE) + T(10 + w / 2, 29, top, 18) + ln(125, 50, 125, 84, PINK, 2.5) + '<path d="M118 78 l7 10 l7 -10 z" fill="' + PINK + '"/>' +
       T(190, 68, how, 14, '#c2185b') + box(10, 90, w, 40, '#fff3d4', YEL) + T(10 + w / 2, 111, bottom, 18);
     return svg(w + 20, 138, body, label);
   }
   // 칸 막대: parts 칸 중 앞에서부터 색칠 (colors: [개수, 색] 목록)
   function bar(parts, colors, caption, label) {
     const W = 260, w = W / parts; let body = '', i = 0;
-    colors.forEach(([n, c]) => { for (let k = 0; k < n; k++, i++) body += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="36" fill="' + c + '" stroke="#24345c" stroke-width="1.4"/>'; });
-    for (; i < parts; i++) body += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="36" fill="#fff" stroke="#24345c" stroke-width="1.4"/>';
+    colors.forEach(([n, c]) => { for (let k = 0; k < n; k++, i++) body += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="36" fill="' + c + '" stroke="#4A3426" stroke-width="1.4"/>'; });
+    for (; i < parts; i++) body += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="36" fill="#fff" stroke="#4A3426" stroke-width="1.4"/>';
     body += T(10 + W / 2, 66, caption, 15);
     return svg(W + 20, 78, body, label);
   }
@@ -131,15 +132,15 @@
     const yOf = (k) => 26 + k * 34 + lines.filter((l) => l < k).length * 10;
     let body = '';
     rows.forEach((r, k) => {
-      body += '<text x="' + (right - 6) + '" y="' + yOf(k) + '" font-size="22" text-anchor="end" dominant-baseline="middle" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="3" font-weight="700" fill="' + (k === rows.length - 1 ? '#e8590c' : '#24345c') + '">' + r + '</text>';
+      body += '<text x="' + (right - 6) + '" y="' + yOf(k) + '" font-size="22" text-anchor="end" dominant-baseline="middle" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="3" font-weight="700" fill="' + (k === rows.length - 1 ? '#e8590c' : '#4A3426') + '">' + r + '</text>';
     });
     body += T(18, yOf(opRow), opSign, 22);
-    lines.forEach((l) => { const y = yOf(l) + 19; body += ln(8, y, right, y, '#24345c', 2.5); });
+    lines.forEach((l) => { const y = yOf(l) + 19; body += ln(8, y, right, y, '#4A3426', 2.5); });
     return svg(right + 12, yOf(rows.length - 1) + 24, body, label);
   }
   // 소인수분해 나무
   function factorTree() {
-    const node = (x, y, s, prime) => '<circle cx="' + x + '" cy="' + y + '" r="17" fill="' + (prime ? '#ffe3ec' : '#e4efff') + '" stroke="' + (prime ? PINK : BLUE) + '" stroke-width="2"/>' + T(x, y + 1, s, 15);
+    const node = (x, y, s, prime) => '<circle cx="' + x + '" cy="' + y + '" r="17" fill="' + (prime ? '#ffe3ec' : '#FDEBD0') + '" stroke="' + (prime ? PINK : BLUE) + '" stroke-width="2"/>' + T(x, y + 1, s, 15);
     const body = ln(110, 26, 70, 66) + ln(110, 26, 150, 66) + ln(150, 66, 115, 106) + ln(150, 66, 185, 106) + ln(185, 106, 155, 146) + ln(185, 106, 215, 146) +
       node(110, 26, '60') + node(70, 66, '2', 1) + node(150, 66, '30') + node(115, 106, '2', 1) + node(185, 106, '15') + node(155, 146, '3', 1) + node(215, 146, '5', 1) +
       T(120, 186, '60 = 2² × 3 × 5', 17, '#e8590c');
@@ -147,8 +148,8 @@
   }
   // 정수 수직선: 출발점에서 화살표로 더하기
   function intLine(from, step) {
-    const x = (v) => 20 + (v + 6) * 22; let body = ln(8, 60, 292, 60, '#24345c', 2);
-    for (let v = -6; v <= 6; v++) body += ln(x(v), 54, x(v), 66, '#24345c', v === 0 ? 2.5 : 1.4) + T(x(v), 82, v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0', 12, v === 0 ? '#24345c' : '#3e4a66');
+    const x = (v) => 20 + (v + 6) * 22; let body = ln(8, 60, 292, 60, '#4A3426', 2);
+    for (let v = -6; v <= 6; v++) body += ln(x(v), 54, x(v), 66, '#4A3426', v === 0 ? 2.5 : 1.4) + T(x(v), 82, v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0', 12, v === 0 ? '#4A3426' : '#7A5C46');
     const to = from + step;
     body += '<path d="M' + x(0) + ' 44 Q' + ((x(0) + x(from)) / 2) + ' 18 ' + x(from) + ' 44" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>' + T((x(0) + x(from)) / 2, 14, '+' + from, 13, BLUE);
     body += '<path d="M' + x(from) + ' 44 Q' + ((x(from) + x(to)) / 2) + ' 0 ' + x(to) + ' 44" fill="none" stroke="' + PINK + '" stroke-width="2.5"/>' + '<circle cx="' + x(to) + '" cy="60" r="6" fill="' + PINK + '"/>' + T((x(from) + x(to)) / 2, 100, '(+' + from + ') + (−' + (-step) + ') = −' + (-to), 15, '#c2185b');
@@ -156,38 +157,38 @@
   }
   // 부호 표
   function signTable() {
-    const c = (x, y, s, f) => box(x, y, 52, 34, f, '#24345c') + T(x + 26, y + 18, s, 18);
-    const body = c(10, 8, '×', '#f1f3f8') + c(64, 8, '+', '#e4efff') + c(118, 8, '−', '#ffe3ec') +
-      c(10, 44, '+', '#e4efff') + c(64, 44, '+', '#e6f7f1') + c(118, 44, '−', '#fff3d4') +
+    const c = (x, y, s, f) => box(x, y, 52, 34, f, '#4A3426') + T(x + 26, y + 18, s, 18);
+    const body = c(10, 8, '×', '#F8F0E2') + c(64, 8, '+', '#FDEBD0') + c(118, 8, '−', '#ffe3ec') +
+      c(10, 44, '+', '#FDEBD0') + c(64, 44, '+', '#e6f7f1') + c(118, 44, '−', '#fff3d4') +
       c(10, 80, '−', '#ffe3ec') + c(64, 80, '−', '#fff3d4') + c(118, 80, '+', '#e6f7f1');
     return svg(180, 122, body, '곱셈의 부호: 같은 부호끼리는 +, 다른 부호끼리는 −');
   }
   // 대수 막대: x 막대와 1 칸
   function tiles() {
     let body = '', x = 10;
-    const xb = (c) => { const s = '<rect x="' + x + '" y="14" width="16" height="50" rx="3" fill="' + c + '" stroke="#24345c" stroke-width="1.3"/>'; x += 20; return s; };
-    for (let i = 0; i < 3; i++) body += xb('#8fb8f0');
+    const xb = (c) => { const s = '<rect x="' + x + '" y="14" width="16" height="50" rx="3" fill="' + c + '" stroke="#4A3426" stroke-width="1.3"/>'; x += 20; return s; };
+    for (let i = 0; i < 3; i++) body += xb('#E3B77A');
     body += T(x + 8, 40, '+', 20); x += 22;
-    for (let i = 0; i < 5; i++) body += xb('#8fb8f0');
+    for (let i = 0; i < 5; i++) body += xb('#E3B77A');
     body += T(x + 8, 40, '=', 20); x += 22;
-    for (let i = 0; i < 8; i++) body += xb(i < 3 ? '#8fb8f0' : '#a5dcc8');
+    for (let i = 0; i < 8; i++) body += xb(i < 3 ? '#E3B77A' : '#a5dcc8');
     body += T(x / 2 + 5, 84, '3x + 5x = 8x (x 막대끼리 모아요)', 14);
     return svg(x + 10, 96, body, '동류항 모으기: 3x + 5x = 8x');
   }
   // 저울(등식)
   function balance() {
-    const body = ln(150, 40, 150, 120, '#24345c', 3) + '<path d="M130 128 h40 l-20 -12 z" fill="#24345c"/>' + ln(40, 40, 260, 40, '#24345c', 3) +
-      ln(70, 40, 70, 58, '#24345c', 1.5) + ln(230, 40, 230, 58, '#24345c', 1.5) +
-      box(22, 58, 96, 40, '#e4efff', BLUE) + T(70, 79, 'x + 5', 18) + box(182, 58, 96, 40, '#fff3d4', YEL) + T(230, 79, '12', 18) +
+    const body = ln(150, 40, 150, 120, '#4A3426', 3) + '<path d="M130 128 h40 l-20 -12 z" fill="#4A3426"/>' + ln(40, 40, 260, 40, '#4A3426', 3) +
+      ln(70, 40, 70, 58, '#4A3426', 1.5) + ln(230, 40, 230, 58, '#4A3426', 1.5) +
+      box(22, 58, 96, 40, '#FDEBD0', BLUE) + T(70, 79, 'x + 5', 18) + box(182, 58, 96, 40, '#fff3d4', YEL) + T(230, 79, '12', 18) +
       T(150, 148, '양쪽에서 5를 빼면 x = 7', 15, '#e8590c');
     return svg(300, 160, body, '저울로 보는 등식 x + 5 = 12, 양쪽에서 5를 빼면 x = 7');
   }
   // 오각형을 한 꼭짓점에서 대각선으로 삼각형 3개
   function pentagon() {
     const P = [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [110 + 70 * Math.cos(a), 84 + 70 * Math.sin(a)]; });
-    const fills = ['#e4efff', '#fff3d4', '#ffe3ec'];
+    const fills = ['#FDEBD0', '#fff3d4', '#ffe3ec'];
     let body = '';
-    for (let i = 0; i < 3; i++) body += '<polygon points="' + [P[0], P[i + 1], P[i + 2]].map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="' + fills[i] + '" stroke="#24345c" stroke-width="1.6"/>';
+    for (let i = 0; i < 3; i++) body += '<polygon points="' + [P[0], P[i + 1], P[i + 2]].map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="' + fills[i] + '" stroke="#4A3426" stroke-width="1.6"/>';
     body += T(110, 172, '삼각형 3개 → 180° × 3 = 540°', 15, '#e8590c');
     return svg(220, 184, body, '오각형은 한 꼭짓점에서 그은 대각선으로 삼각형 3개로 나뉘어요');
   }
@@ -288,7 +289,7 @@
         '분자가 자연수로 나누어떨어지면 분자끼리 나누어도 돼요. 6/7 ÷ 3 = 2/7',
         '대분수는 가분수로 바꾼 뒤 계산하고, 답은 기약분수로 나타내요.',
       ],
-      figs: [bar(4, [[3, '#8fb8f0']], '3 ÷ 4 = 3/4 (1을 4로 나눈 것 3개)', '3 나누기 4는 4분의 3')],
+      figs: [bar(4, [[3, '#E3B77A']], '3 ÷ 4 = 3/4 (1을 4로 나눈 것 3개)', '3 나누기 4는 4분의 3')],
       ex: { q: '2와 2/3 ÷ 4 를 계산하세요.', steps: ['대분수를 가분수로: 2와 2/3 = 8/3', '8/3 ÷ 4 = 8/3 × 1/4 = 8/12', '약분: 8/12 = 2/3'], ans: '2/3' },
     },
     e61_decdiv: {
@@ -308,7 +309,7 @@
         '기준량을 100으로 할 때의 비율을 백분율이라고 하고 %를 붙여요. 0.6 = 60%',
         '비율에 100을 곱하면 백분율이에요. 3/4 = 0.75 → 75%',
       ],
-      figs: [bar(8, [[3, '#8fb8f0'], [5, '#ffd27a']], '파랑 3 : 노랑 5 → 비율 3/5 = 0.6 = 60%', '파랑 3칸과 노랑 5칸의 비 3 대 5')],
+      figs: [bar(8, [[3, '#E3B77A'], [5, '#ffd27a']], '파랑 3 : 노랑 5 → 비율 3/5 = 0.6 = 60%', '파랑 3칸과 노랑 5칸의 비 3 대 5')],
       ex: { q: '우리 반 20명 중 7명이 안경을 썼어요. 안경 쓴 학생의 비율을 백분율로 나타내세요.', steps: ['비교하는 양 7, 기준량 20 → 7/20', '7/20 = 35/100 = 0.35', '0.35 × 100 = 35 → 35%'], ans: '35%' },
     },
     e61_box: {
@@ -328,7 +329,7 @@
         '(자연수) ÷ (분수)도 같아요. 6 ÷ 3/4 = 6 × 4/3 = 8',
         '대분수는 가분수로 바꾸어 계산하고, 답은 기약분수(가분수는 대분수)로 나타내요.',
       ],
-      figs: [bar(7, [[2, '#8fb8f0'], [2, '#ffd27a'], [2, '#a5dcc8']], '6/7 안에 2/7가 3번 → 6/7 ÷ 2/7 = 3', '7분의 6 안에 7분의 2가 3번 들어가요')],
+      figs: [bar(7, [[2, '#E3B77A'], [2, '#ffd27a'], [2, '#a5dcc8']], '6/7 안에 2/7가 3번 → 6/7 ÷ 2/7 = 3', '7분의 6 안에 7분의 2가 3번 들어가요')],
       ex: { q: '1과 1/2 ÷ 3/8 을 계산하세요.', steps: ['대분수를 가분수로: 1과 1/2 = 3/2', '나누는 분수를 뒤집어 곱하기: 3/2 × 8/3 = 24/6', '24/6 = 4'], ans: '4' },
     },
     e62_decdiv: {
@@ -348,7 +349,7 @@
         '비례식에서 외항의 곱과 내항의 곱은 같아요. 2 × 6 = 3 × 4',
         '비례배분: 전체를 주어진 비로 나누어요. 20을 2 : 3으로 → 20 × 2/5 = 8, 20 × 3/5 = 12',
       ],
-      figs: [bar(5, [[2, '#8fb8f0'], [3, '#ffd27a']], '20을 2 : 3으로 → 8 과 12', '20을 2 대 3으로 나누면 8과 12')],
+      figs: [bar(5, [[2, '#E3B77A'], [3, '#ffd27a']], '20을 2 : 3으로 → 8 과 12', '20을 2 대 3으로 나누면 8과 12')],
       ex: { q: '3 : 5 = □ : 20 에서 □ 안에 알맞은 수를 구하세요.', steps: ['외항의 곱 = 내항의 곱: 3 × 20 = 5 × □', '60 = 5 × □', '□ = 60 ÷ 5 = 12'], ans: '12' },
     },
     e62_circle: {
@@ -390,7 +391,7 @@
         '계산 결과가 가분수이면 대분수로 나타내요. 5/6 + 4/6 = 9/6 = 1과 3/6',
         '대분수끼리는 자연수끼리, 분수끼리 계산해요. 분수끼리 뺄 수 없으면 자연수 1을 분수로 바꿔요. 3과 1/5 − 1과 3/5 = 2와 6/5 − 1과 3/5 = 1과 3/5',
       ],
-      figs: [bar(7, [[2, '#8fb8f0'], [3, '#ffd27a']], '2/7 + 3/7 = 5/7 (1/7이 2개 + 3개 = 5개)', '7분의 2 더하기 7분의 3은 7분의 5')],
+      figs: [bar(7, [[2, '#E3B77A'], [3, '#ffd27a']], '2/7 + 3/7 = 5/7 (1/7이 2개 + 3개 = 5개)', '7분의 2 더하기 7분의 3은 7분의 5')],
       ex: { q: '4/9 + 7/9 를 계산하세요.', steps: ['분모는 그대로, 분자끼리: 4 + 7 = 11 → 11/9', '11/9 는 가분수 → 9/9 = 1 과 2/9', '대분수로: 1과 2/9'], ans: '1과 2/9' },
     },
     e42_dec: {
@@ -410,12 +411,12 @@
   function ladder(a, b, divs) {
     let body = '', y = 24, x = a, z = b;
     divs.forEach((d) => {
-      body += T(26, y, d, 18, '#c2185b') + '<path d="M38 ' + (y - 14) + ' q8 14 0 28" fill="none" stroke="#24345c" stroke-width="2"/>' + ln(40, y + 14, 150, y + 14) + T(74, y, x, 18) + T(124, y, z, 18);
+      body += T(26, y, d, 18, '#c2185b') + '<path d="M38 ' + (y - 14) + ' q8 14 0 28" fill="none" stroke="#4A3426" stroke-width="2"/>' + ln(40, y + 14, 150, y + 14) + T(74, y, x, 18) + T(124, y, z, 18);
       x /= d; z /= d; y += 34;
     });
     body += T(74, y, x, 18, '#e8590c') + T(124, y, z, 18, '#e8590c');
     const g = divs.reduce((p, q) => p * q, 1);
-    body += T(130, y + 32, '최대공약수 ' + divs.join(' × ') + ' = ' + g, 14, '#3a7bd5') + T(130, y + 54, '최소공배수 ' + g + ' × ' + x + ' × ' + z + ' = ' + g * x * z, 14, '#c2185b');
+    body += T(130, y + 32, '최대공약수 ' + divs.join(' × ') + ' = ' + g, 14, '#2F8F62') + T(130, y + 54, '최소공배수 ' + g + ' × ' + x + ' × ' + z + ' = ' + g * x * z, 14, '#c2185b');
     return svg(260, y + 66, body, a + '와 ' + b + '를 공약수로 나누기: 최대공약수 ' + g + ', 최소공배수 ' + g * x * z);
   }
   // 넓이 모형: cols × rows 칸 중 sc × sr 칸 색칠 (분수의 곱셈)
@@ -423,7 +424,7 @@
     const w = 36, h = 26; let body = '';
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const on = c < sc && r < sr, half = c < sc || r < sr;
-      body += '<rect x="' + (14 + c * w) + '" y="' + (10 + r * h) + '" width="' + w + '" height="' + h + '" fill="' + (on ? '#8fb8f0' : half ? '#fff3d4' : '#fff') + '" stroke="#24345c" stroke-width="1.4"/>';
+      body += '<rect x="' + (14 + c * w) + '" y="' + (10 + r * h) + '" width="' + w + '" height="' + h + '" fill="' + (on ? '#E3B77A' : half ? '#fff3d4' : '#fff') + '" stroke="#4A3426" stroke-width="1.4"/>';
     }
     body += T(14 + cols * w / 2, 30 + rows * h, caption, 15);
     return svg(Math.max(cols * w + 28, 280), rows * h + 44, body, label);
@@ -432,15 +433,15 @@
   function avgBars(vals) {
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length, u = 12, base = 120;
     let body = ln(20, base, 40 + vals.length * 46, base);
-    vals.forEach((v, i) => { const x = 34 + i * 46; body += '<rect x="' + x + '" y="' + (base - v * u) + '" width="30" height="' + v * u + '" rx="4" fill="' + [BLUE, YEL, MINT, PINK][i % 4] + '" stroke="#24345c" stroke-width="1.2"/>' + T(x + 15, base - v * u - 10, v, 14); });
+    vals.forEach((v, i) => { const x = 34 + i * 46; body += '<rect x="' + x + '" y="' + (base - v * u) + '" width="30" height="' + v * u + '" rx="4" fill="' + [BLUE, YEL, MINT, PINK][i % 4] + '" stroke="#4A3426" stroke-width="1.2"/>' + T(x + 15, base - v * u - 10, v, 14); });
     body += '<line x1="20" y1="' + (base - avg * u) + '" x2="' + (40 + vals.length * 46) + '" y2="' + (base - avg * u) + '" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="6 4"/>';
     body += T((40 + vals.length * 46) / 2 + 10, base + 22, '평균 = (' + vals.join(' + ') + ') ÷ ' + vals.length + ' = ' + avg, 14, '#e8590c');
     return svg(Math.max(60 + vals.length * 46, 270), base + 36, body, '자료 ' + vals.join(', ') + '의 평균은 ' + avg);
   }
   // 부등식 수직선: x ≥ v (closed) 또는 x > v, dir: 1 오른쪽, −1 왼쪽
   function ineqLine(v, dir, closed, caption) {
-    const x = (t) => 150 + (t - v) * 26; let body = ln(14, 50, 286, 50, '#24345c', 2);
-    for (let t = v - 5; t <= v + 5; t++) body += ln(x(t), 44, x(t), 56, '#24345c', 1.4) + T(x(t), 72, t < 0 ? '−' + (-t) : t, 12, '#3e4a66');
+    const x = (t) => 150 + (t - v) * 26; let body = ln(14, 50, 286, 50, '#4A3426', 2);
+    for (let t = v - 5; t <= v + 5; t++) body += ln(x(t), 44, x(t), 56, '#4A3426', 1.4) + T(x(t), 72, t < 0 ? '−' + (-t) : t, 12, '#7A5C46');
     body += ln(x(v), 28, x(v), 36, PINK, 3) + ln(x(v), 28, dir > 0 ? 280 : 20, 28, PINK, 3) + '<path d="M' + (dir > 0 ? '280 22 l10 6 l-10 6' : '20 22 l-10 6 l10 6') + ' z" fill="' + PINK + '"/>';
     body += '<circle cx="' + x(v) + '" cy="50" r="7" fill="' + (closed ? PINK : '#fff') + '" stroke="' + PINK + '" stroke-width="2.5"/>' + T(150, 94, caption, 15, '#c2185b');
     return svg(300, 106, body, '수직선에 나타낸 ' + caption);
@@ -448,7 +449,7 @@
   // (a + b)² 넓이 모형
   function sqArea() {
     const A = 90, B = 50, x0 = 14, y0 = 10;
-    const body = box(x0, y0, A, A, '#e4efff', BLUE) + T(x0 + A / 2, y0 + A / 2, 'a²', 20) + box(x0 + A, y0, B, A, '#fff3d4', YEL) + T(x0 + A + B / 2, y0 + A / 2, 'ab', 18) +
+    const body = box(x0, y0, A, A, '#FDEBD0', BLUE) + T(x0 + A / 2, y0 + A / 2, 'a²', 20) + box(x0 + A, y0, B, A, '#fff3d4', YEL) + T(x0 + A + B / 2, y0 + A / 2, 'ab', 18) +
       box(x0, y0 + A, A, B, '#fff3d4', YEL) + T(x0 + A / 2, y0 + A + B / 2, 'ab', 18) + box(x0 + A, y0 + A, B, B, '#e6f7f1', MINT) + T(x0 + A + B / 2, y0 + A + B / 2, 'b²', 18) +
       T(x0 + A / 2, y0 + A + B + 16, 'a', 15) + T(x0 + A + B / 2, y0 + A + B + 16, 'b', 15) + T(x0 + A + B + 76, y0 + 50, '(a + b)²', 16, '#e8590c') + T(x0 + A + B + 76, y0 + 76, '= a² + 2ab + b²', 15, '#e8590c');
     return svg(x0 + A + B + 150, y0 + A + B + 30, body, '한 변이 a + b 인 정사각형 넓이는 a제곱 더하기 2ab 더하기 b제곱');
@@ -457,7 +458,7 @@
   function trigTable() {
     const rows = [['', '30°', '45°', '60°'], ['sin', '1/2', '√2/2', '√3/2'], ['cos', '√3/2', '√2/2', '1/2'], ['tan', '√3/3', '1', '√3']];
     let body = '';
-    rows.forEach((r, i) => r.forEach((s, j) => { body += box(8 + j * 62, 8 + i * 32, 60, 30, i === 0 || j === 0 ? '#e4efff' : '#fff', '#24345c') + T(38 + j * 62, 24 + i * 32, s, 15); }));
+    rows.forEach((r, i) => r.forEach((s, j) => { body += box(8 + j * 62, 8 + i * 32, 60, 30, i === 0 || j === 0 ? '#FDEBD0' : '#fff', '#4A3426') + T(38 + j * 62, 24 + i * 32, s, 15); }));
     return svg(264, 140, body, '30도 45도 60도의 삼각비 표');
   }
 
@@ -602,7 +603,7 @@
         '분자가 분모보다 작은 분수는 진분수, 분자가 분모와 같거나 큰 분수는 가분수예요. 2/3 (진분수), 7/3 (가분수)',
         '자연수와 진분수로 된 분수는 대분수예요. 7/3 = 2와 1/3 (3/3 = 1 이 2개, 1/3 이 1개)',
       ],
-      figs: [GEN.HELP.groupsSvg(4, 3), bar(3, [[2, '#8fb8f0']], '12의 2/3 → 3묶음 중 2묶음 = 8', '12의 3분의 2는 8')],
+      figs: [GEN.HELP.groupsSvg(4, 3), bar(3, [[2, '#E3B77A']], '12의 2/3 → 3묶음 중 2묶음 = 8', '12의 3분의 2는 8')],
       ex: { q: '3과 2/5 를 가분수로 나타내세요.', steps: ['자연수 3 = 15/5 (1 = 5/5 가 3개)', '15/5 + 2/5 = 17/5', '답 17/5 (3 × 5 + 2 = 17)'], ans: '17/5' },
     },
 
@@ -634,7 +635,7 @@
         '최대공약수로 나누면 한 번에 기약분수가 돼요. 12/18 → 6으로 나누면 2/3',
         '분모를 같게 만드는 것을 통분이라고 해요. 두 분모의 최소공배수를 공통분모로 하면 간단해요. 크기 비교는 통분한 뒤 분자를 비교해요.',
       ],
-      figs: [bar(3, [[2, '#8fb8f0']], '2/3', '3분의 2'), bar(6, [[4, '#8fb8f0']], '4/6 (2/3와 크기가 같아요)', '6분의 4는 3분의 2와 같아요')],
+      figs: [bar(3, [[2, '#E3B77A']], '2/3', '3분의 2'), bar(6, [[4, '#E3B77A']], '4/6 (2/3와 크기가 같아요)', '6분의 4는 3분의 2와 같아요')],
       ex: { q: '5/6 와 3/4 중 어느 분수가 더 큰가요?', steps: ['6과 4의 최소공배수 12를 공통분모로 통분해요.', '5/6 = 10/12, 3/4 = 9/12', '10 > 9 이므로 5/6 이 더 커요.'], ans: '5/6' },
     },
     e51_fracaddsub: {
@@ -644,7 +645,7 @@
         '대분수는 자연수끼리, 분수끼리 계산해요. 분수끼리 뺄 수 없으면 자연수 1을 분수로 바꿔 더해 줘요.',
         '답은 기약분수로, 가분수가 나오면 대분수로 나타내요.',
       ],
-      figs: [bar(6, [[3, '#8fb8f0'], [2, '#ffd27a']], '1/2 + 1/3 = 3/6 + 2/6 = 5/6', '2분의 1 더하기 3분의 1은 6분의 5')],
+      figs: [bar(6, [[3, '#E3B77A'], [2, '#ffd27a']], '1/2 + 1/3 = 3/6 + 2/6 = 5/6', '2분의 1 더하기 3분의 1은 6분의 5')],
       ex: { q: '2와 1/4 − 1과 5/6 을 계산하세요.', steps: ['통분(공통분모 12): 2와 3/12 − 1과 10/12', '3/12 에서 10/12 를 뺄 수 없어요 → 2와 3/12 = 1과 15/12', '1과 15/12 − 1과 10/12 = 5/12'], ans: '5/12' },
     },
     e51_area: {
@@ -692,18 +693,20 @@
     /* ===== 중학교 2학년 ===== */
     m21_repeating: {
       lines: [
-        '소수점 아래가 유한 개인 소수는 유한소수, 끝없이 계속되는 소수는 무한소수예요. 기약분수의 분모의 소인수가 2와 5뿐이면 유한소수가 돼요.',
-        '소수점 아래에서 같은 숫자의 배열이 한없이 되풀이되는 소수가 순환소수, 되풀이되는 부분이 순환마디예요. 0.272727… 의 순환마디는 27',
-        '순환소수는 순환마디의 처음과 끝 숫자 위에 점을 찍어 나타내요. 0.272727… = 0.2̇7̇',
-        '분수로 바꾸기: x = 0.2727… 이라 하면 100x = 27.2727… → 두 식을 빼면 99x = 27 → x = 27/99 = 3/11',
+        '소수점 아래에 0이 아닌 숫자가 유한 번 나타나면 유한소수, 무한 번 나타나면 무한소수예요.',
+        '무한소수 중에서 소수점 아래의 어떤 자리부터 일정한 숫자의 배열이 한없이 되풀이되는 소수가 순환소수예요. 되풀이되는 가장 짧은 부분이 순환마디이고, 양 끝 숫자 위에 점을 찍어 나타내요. 0.272727… = 0.2̇7̇',
+        '정수가 아닌 유리수를 기약분수로 나타냈을 때, 분모의 소인수가 2 또는 5뿐이면 유한소수, 2와 5 이외의 소인수가 있으면 순환소수로 나타낼 수 있어요.',
+        '분수로 바꾸기: 10의 거듭제곱을 곱해 소수점 아래 부분이 같은 두 식을 만들고 빼요. x = 0.2727… → 100x − x = 27 → x = 27/99 = 3/11',
+        '유한소수와 순환소수는 모두 유리수예요. π처럼 순환하지 않는 무한소수는 유리수가 아니에요.',
       ],
       figs: [relate('100x = 27.2727…', '99x = 27 → x = 3/11', '− x = 0.2727…', '100x는 27.2727…, 여기서 x를 빼면 99x는 27이고 x는 11분의 3')],
       ex: { q: '0.4555… (= 0.45̇) 를 기약분수로 나타내세요.', steps: ['x = 0.4555… 라 하면 100x = 45.555…, 10x = 4.555…', '빼면 90x = 41', 'x = 41/90'], ans: '41/90' },
     },
     m21_exp: {
       lines: [
-        '지수법칙 ① aᵐ × aⁿ = aᵐ⁺ⁿ (a² × a³ = a⁵)  ② (aᵐ)ⁿ = aᵐⁿ ((a²)³ = a⁶)',
-        '지수법칙 ③ aᵐ ÷ aⁿ = aᵐ⁻ⁿ (m > n), 1 (m = n), 1/aⁿ⁻ᵐ (m < n)  ④ (ab)ⁿ = aⁿbⁿ',
+        'm, n이 자연수일 때 ① aᵐ × aⁿ = aᵐ⁺ⁿ (a² × a³ = a⁵)  ② (aᵐ)ⁿ = aᵐⁿ ((a²)³ = a⁶)',
+        '③ a ≠ 0일 때 aᵐ ÷ aⁿ = aᵐ⁻ⁿ (m > n), 1 (m = n), 1/aⁿ⁻ᵐ (m < n)',
+        '④ n이 자연수일 때 (ab)ⁿ = aⁿbⁿ, (a/b)ⁿ = aⁿ/bⁿ (b ≠ 0)',
         '단항식의 곱셈: 계수는 계수끼리, 문자는 문자끼리 곱해요. 2x² × 3x = 6x³',
         '단항식의 나눗셈: 분수 꼴로 나타내거나 나누는 식의 역수를 곱해요. 8a³ ÷ 2a = 8a³/2a = 4a²',
       ],
@@ -714,17 +717,18 @@
       lines: [
         '다항식의 덧셈과 뺄셈은 괄호를 풀고 동류항끼리 모아 계산해요. 괄호 앞이 −이면 괄호 안 모든 항의 부호를 바꿔요.',
         '(2x + 3y) + (x − 5y) = 3x − 2y, (2x + 3y) − (x − 5y) = 2x + 3y − x + 5y = x + 8y',
-        '(단항식) × (다항식)은 분배법칙으로 전개해요. 2x(3x − 4) = 6x² − 8x',
-        '(다항식) ÷ (단항식)은 각 항을 단항식으로 나눠요. (6x² − 9x) ÷ 3x = 2x − 3',
+        '(단항식) × (다항식)은 분배법칙으로 괄호를 풀어 하나의 다항식으로 나타내요. 이것을 전개한다고 해요. 2x(3x − 4) = 6x² − 8x',
+        '(다항식) ÷ (단항식)은 분수 꼴로 나타내거나 나누는 식의 역수를 곱해요. (6x² − 9x) ÷ 3x = 2x − 3',
       ],
       figs: [relate('2x(3x − 4)', '6x² − 8x', '분배법칙', '2x 곱하기 괄호 3x 빼기 4는 분배법칙으로 6x제곱 빼기 8x')],
       ex: { q: '2(3a − b) − (a − 4b) 를 간단히 하세요.', steps: ['괄호 풀기: 6a − 2b − a + 4b', '동류항끼리: (6a − a) + (−2b + 4b)', '= 5a + 2b'], ans: '5a + 2b' },
     },
     m21_ineq: {
       lines: [
-        '부등식의 양변에 같은 수를 더하거나 빼도, 양수를 곱하거나 양수로 나누어도 부등호 방향은 그대로예요.',
-        '양변에 음수를 곱하거나 음수로 나누면 부등호 방향이 바뀌어요. −2x < 6 → x > −3',
-        '풀이: ① 괄호 풀기 ② x항은 왼쪽, 수는 오른쪽으로 이항 ③ ax < b 꼴로 정리 ④ 양변을 a로 나누기 (a < 0이면 방향 바꾸기)',
+        '부등호 <, >, ≤, ≥를 써서 수 또는 식의 대소 관계를 나타낸 식이 부등식이에요. 부등식을 참이 되게 하는 미지수의 값을 그 부등식의 해라고 해요.',
+        '양변에 같은 수를 더하거나 빼도, 같은 양수를 곱하거나 나누어도 부등호 방향은 그대로예요. 같은 음수를 곱하거나 나누면 방향이 바뀌어요. −2x < 6 → x > −3',
+        '모든 항을 좌변으로 이항해 정리했을 때 (일차식) < 0, > 0, ≤ 0, ≥ 0 중 하나의 꼴이 되면 일차부등식이에요.',
+        '풀이: ① 괄호는 분배법칙으로 풀고, 계수가 소수나 분수이면 양변에 알맞은 수를 곱해 정수로 고치기 ② 일차항은 좌변, 상수항은 우변으로 이항해 정리하기 ③ 양변을 x의 계수로 나누기 (음수이면 방향 바꾸기)',
         '해를 수직선에 나타낼 때 ≥, ≤ 는 ●(포함), >, < 는 ○(포함하지 않음)로 그려요.',
       ],
       figs: [ineqLine(-3, 1, true, 'x ≥ −3')],
@@ -732,13 +736,35 @@
     },
     m21_system: {
       lines: [
-        '미지수가 2개인 일차방정식 두 개를 한 쌍으로 묶은 것을 연립일차방정식이라고 하고, 두 방정식을 모두 만족하는 x, y의 값이 해예요.',
-        '가감법: 두 식을 더하거나 빼서 한 미지수를 없애요. 계수가 다르면 먼저 알맞은 수를 곱해 계수의 절댓값을 맞춰요.',
+        '미지수가 2개인 일차방정식은 ax + by + c = 0 (a ≠ 0, b ≠ 0) 꼴로 나타낼 수 있어요. 식을 참이 되게 하는 x, y의 값 또는 순서쌍 (x, y)가 해예요.',
+        '두 일차방정식을 한 쌍으로 묶은 것이 연립일차방정식이고, 두 방정식의 공통인 해가 연립방정식의 해예요.',
         '대입법: 한 식을 x = … 또는 y = … 꼴로 바꾸어 다른 식에 대입해요.',
-        '구한 값을 처음 식에 넣어 나머지 미지수를 구하고, 두 식에 모두 넣어 확인해요.',
+        '가감법: 두 식을 더하거나 빼서 한 미지수를 없애요. 계수의 절댓값이 다르면 먼저 알맞은 수를 곱해 같게 만들어요.',
+        '미지수를 없앴을 때 0 = 0처럼 항상 참이면 해가 무수히 많고, 0 = 3처럼 거짓이면 해가 없어요.',
       ],
       figs: [columns(['x + y = 7', 'x − y = 1', '2x    = 8'], '+', 1, [1], 'x 더하기 y는 7과 x 빼기 y는 1을 더하면 2x는 8')],
       ex: { q: '2x + y = 8, x − y = 1 을 푸세요.', steps: ['두 식을 더하면 y가 없어져요: 3x = 9 → x = 3', 'x − y = 1 에 x = 3 대입: 3 − y = 1 → y = 2', '확인: 2 × 3 + 2 = 8 ✔, 3 − 2 = 1 ✔'], ans: 'x = 3, y = 2' },
+    },
+    m21_func: {
+      lines: [
+        'x의 값이 변함에 따라 y의 값이 오직 하나씩 정해질 때, y를 x의 함수라 하고 y = f(x)로 나타내요. f(4)는 x = 4에서의 함숫값이에요. y = ax + b (a ≠ 0) 꼴이면 일차함수예요.',
+        '한 도형을 일정한 방향으로 일정한 거리만큼 옮기는 것이 평행이동이에요. y = ax + b의 그래프는 y = ax의 그래프를 y축의 방향으로 b만큼 평행이동한 직선이에요.',
+        'x절편은 그래프가 x축과 만나는 점의 x좌표 (y = 0일 때 x의 값), y절편은 y축과 만나는 점의 y좌표 (x = 0일 때 y의 값)예요. y = ax + b의 y절편은 b예요.',
+        '기울기 = (y의 값의 증가량) ÷ (x의 값의 증가량) = a. a > 0이면 오른쪽 위로, a < 0이면 오른쪽 아래로 향해요. 기울기가 같으면 평행하거나 일치해요.',
+        '식 구하기: 두 점으로 기울기 a를 구하고, 한 점의 좌표를 y = ax + b에 넣어 b를 구해요.',
+      ],
+      figs: [plane({ ticks: true, lines: [{ a: 2, b: 0, dash: true, name: '㉠' }, { a: 2, b: 3, name: '㉡' }], pts: [{ x: 0, y: 3 }], label: '점선은 y = 2x, 실선은 y = 2x를 위로 3만큼 평행이동한 y = 2x + 3의 그래프' })],
+      ex: { q: '두 점 (1, 3), (3, 7)을 지나는 직선을 그래프로 하는 일차함수의 식을 구하세요.', steps: ['기울기 = (7 − 3) ÷ (3 − 1) = 2 → y = 2x + b', '(1, 3)을 넣으면 3 = 2 × 1 + b → b = 1', '확인: x = 3일 때 2 × 3 + 1 = 7 ✔'], ans: 'y = 2x + 1' },
+    },
+    m21_funceq: {
+      lines: [
+        '일차방정식 ax + by + c = 0 (a ≠ 0, b ≠ 0)의 그래프는 일차함수 y = −(a/b)x − c/b의 그래프와 같은 직선이에요.',
+        'x = p (p ≠ 0)의 그래프는 점 (p, 0)을 지나고 y축에 평행한 직선, y = q (q ≠ 0)의 그래프는 점 (0, q)를 지나고 x축에 평행한 직선이에요. x = 0은 y축, y = 0은 x축이에요.',
+        '연립방정식의 해는 두 일차방정식의 그래프의 교점의 좌표와 같아요.',
+        '두 그래프가 한 점에서 만나면 해가 1개, 평행하면 해가 없고, 일치하면 해가 무수히 많아요.',
+      ],
+      figs: [plane({ ticks: true, lines: [{ a: -1, b: 5 }, { a: 1, b: -1, dash: true }], pts: [{ x: 3, y: 2, lab: '(3, 2)', dx: 22, dy: 0 }], label: 'x + y = 5와 x − y = 1의 그래프가 점 (3, 2)에서 만나요' })],
+      ex: { q: '두 직선 x + y = 5, x − y = 1의 교점의 좌표를 구하세요.', steps: ['교점의 좌표는 연립방정식의 해와 같아요.', '두 식을 더하면 2x = 6 → x = 3', 'x + y = 5에 넣으면 y = 2 → 확인: 3 − 2 = 1 ✔'], ans: '(3, 2)' },
     },
     m22_pyth: {
       lines: [
@@ -803,6 +829,9 @@
       ex: { q: 'sin 30° × cos 60° + tan 45° 의 값을 구하세요.', steps: ['sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1', '1/2 × 1/2 + 1 = 1/4 + 1', '= 5/4'], ans: '5/4' },
     },
   });
+
+  // 우리가 만든 개념 영상 (math-drill/video/<단원 id>.mp4 · 표지 .jpg — 만드는 법: tools/video/README.md)
+  ['m21_repeating', 'm21_exp', 'm21_poly', 'm21_ineq', 'm21_system', 'm21_func', 'm21_funceq'].forEach((id) => { C[id].video = './video/' + id + '.mp4'; });
 
   const API = { CONCEPTS: C };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

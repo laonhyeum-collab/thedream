@@ -26,7 +26,7 @@
   // 띠 그림(테이프 다이어그램): parts = [[길이, 글자], ...] 를 이어 붙이고, 아래에 전체 글자
   function tapeSvg(parts, totalLabel, opt) {
     opt = opt || {}; const W = 250, x0 = 10, sum = parts.reduce((s, p) => s + p[0], 0); let x = x0, b = '';
-    const colors = ['#cfe2ff', '#ffe3b3', '#d7f5dd'];
+    const colors = ['#FBDFB4', '#ffe3b3', '#d7f5dd'];
     parts.forEach((p, i) => {
       const w = p[0] / sum * W;
       b += '<rect x="' + x.toFixed(1) + '" y="22" width="' + w.toFixed(1) + '" height="26" fill="' + (p[2] ? '#fff' : colors[i % 3]) + '" stroke="#222" stroke-width="1.4"' + (p[2] ? ' stroke-dasharray="4 3"' : '') + '/>';

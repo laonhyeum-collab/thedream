@@ -59,7 +59,7 @@ test('2차 예제 답을 다시 계산해 봐요', () => {
 
 test('3차(나머지 학년): 초2·초3·초5·중2·중3 — 이제 모든 단원에 개념이 있어요', () => {
   const want = UNITS.filter((x) => (x.school === '초' && [2, 3, 5].includes(x.grade)) || (x.school === '중' && [2, 3].includes(x.grade)));
-  assert.equal(want.length, 33);
+  assert.equal(want.length, 35);
   for (const u of want) assert.ok(CONCEPTS[u.id], '개념 없음: ' + u.id);
   for (const u of UNITS) assert.ok(CONCEPTS[u.id], '개념 없음: ' + u.id);
 });
@@ -89,4 +89,14 @@ test('3차 예제 답을 다시 계산해 봐요', () => {
   for (const x of [-2, 0, 1, 5]) { assert.equal((2 * x - 3) ** 2, 4 * x * x - 12 * x + 9); assert.equal(x * x - x - 12, (x - 4) * (x + 3)); }
   const x1 = (-3 + Math.sqrt(13)) / 2; assert.ok(Math.abs(x1 * x1 + 3 * x1 - 1) < 1e-9);
   assert.equal(0.5 * 0.5 + 1, 5 / 4);
+});
+
+test('중2-1: 단원마다 우리 개념 영상 파일과 표지가 있어요', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  for (const u of UNITS.filter((x) => x.school === '중' && x.grade === 2 && x.sem === 1)) {
+    const v = CONCEPTS[u.id].video; assert.ok(v, '영상 없음: ' + u.id);
+    for (const f of [v, v.replace(/mp4$/, 'jpg')]) assert.ok(fs.statSync(path.join(__dirname, '..', f)).size > 10000, f);
+  }
+  // 새 단원 예제
+  assert.equal((7 - 3) / (3 - 1), 2); assert.equal(2 * 1 + 1, 3); assert.equal(2 * 3 + 1, 7); assert.equal(3 + 2, 5); assert.equal(3 - 2, 1);
 });

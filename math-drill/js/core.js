@@ -192,7 +192,7 @@
   }
   function poly(pts, o) {
     o = o || {};
-    return '<polygon points="' + pts.map((p) => r1(p[0]) + ',' + r1(p[1])).join(' ') + '" fill="' + (o.fill || '#eef4ff') + '" stroke="' + (o.stroke || '#222') + '" stroke-width="' + (o.w || 1.6) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + '/>';
+    return '<polygon points="' + pts.map((p) => r1(p[0]) + ',' + r1(p[1])).join(' ') + '" fill="' + (o.fill || '#FEF4E3') + '" stroke="' + (o.stroke || '#222') + '" stroke-width="' + (o.w || 1.6) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + '/>';
   }
   function rightMark(cx, cy, ux, uy, vx, vy, s) { // 직각 표시: 꼭짓점과 두 방향(단위벡터)
     s = s || 9;
