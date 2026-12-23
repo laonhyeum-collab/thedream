@@ -1,5 +1,5 @@
 /* 수학 개념 설명 — 단원별 개념(문제은행 units.js 와 같은 단원 id)
- * lines: 핵심 개념 3~5줄 · figs: 그림 1~2개(SVG) · ex: 예제 1개 풀이 · video: 우리 개념 영상 주소(없으면 '영상 준비 중')
+ * lines: 핵심 개념 3~5줄 · figs: 그림 1~2개(SVG) · ex: 예제 1개 풀이
  * 1차: 초1 → 2차: 중1·초6·초4 → 3차: 초2·초3·초5·중2·중3 (모든 단원). 응용문제는 나중에 넣어요. */
 (function (root) {
   'use strict';
@@ -830,8 +830,6 @@
     },
   });
 
-  // 우리가 만든 개념 영상 (math-drill/video/<단원 id>.mp4 · 표지 .jpg — 만드는 법: tools/video/README.md)
-  ['m21_repeating', 'm21_exp', 'm21_poly', 'm21_ineq', 'm21_system', 'm21_func', 'm21_funceq'].forEach((id) => { C[id].video = './video/' + id + '.mp4'; });
 
   const API = { CONCEPTS: C };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

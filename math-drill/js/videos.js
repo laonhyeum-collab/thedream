@@ -1,0 +1,83 @@
+/* 개념 영상 목록 — 단원 id 마다 소단원 순서대로 [영상 이름, 소단원 제목]. 파일은 video/<영상 이름>.mp4 와 .jpg(표지)
+ * MORE: 문제지는 아직 없고 개념과 영상만 있는 단원. 새 단원 영상은 여기에 줄만 더하면 화면에 나와요. */
+(function (root) {
+  'use strict';
+  // 아직 파일을 만드는 중인 영상(화면에는 안 나와요). 다 만들면 여기서 지워요.
+  const SOON = [];
+  const PLAN = {
+    e11_num9: [['e11_num1', '1부터 5까지의 수'], ['e11_num2', '6부터 9까지의 수'], ['e11_num3', '몇째일까? 수의 순서'], ['e11_num4', '1만큼 더 큰 수, 0, 크기 비교']],
+    e21_num3: [['e21_num1', '백, 몇백, 세 자리 수'], ['e21_num2', '자리의 값, 뛰어 세기, 크기 비교']],
+    e31_addsub: [['e31_add1', '세 자리 수의 덧셈'], ['e31_add2', '세 자리 수의 뺄셈']],
+    e41_big: [['e41_big1', '만부터 천만까지'], ['e41_big2', '억과 조, 뛰어 세기, 크기 비교']],
+    e51_mixed: [['e51_mix1', '섞인 식, 무엇부터 계산할까?'], ['e51_mix2', '괄호가 있는 식, 넷이 다 섞인 식']],
+    e61_fracdiv: [['e61_div1', '나눗셈의 몫을 분수로 나타내기'], ['e61_div2', '분수를 자연수로 나누기']],
+    m11_prime: [['m11_p1', '소수와 합성수, 거듭제곱'], ['m11_p2', '소인수분해'], ['m11_p3', '최대공약수와 최소공배수']],
+    m21_repeating: [['m21_repeating', '유리수와 순환소수']],
+    m21_exp: [['m21_exp', '지수법칙과 단항식의 계산']],
+    m21_poly: [['m21_poly', '다항식의 계산']],
+    m21_ineq: [['m21_ineq', '일차부등식']],
+    m21_system: [['m21_system', '연립일차방정식']],
+    m21_func: [['m21_func', '일차함수와 그래프']],
+    m21_funceq: [['m21_funceq', '일차함수와 일차방정식의 관계']],
+  };
+  const VIDEOS = Object.fromEntries(Object.entries(PLAN).map(([id, l]) => [id, l.filter((v) => !SOON.includes(v[0]))]));
+
+  const INK = '#4A3426', RED = '#E0573F', ORG = '#E58A35', GRN = '#2F8F62', YEL = '#ffb627', CREAM = '#FFF6E6';
+  const svg = (w, h, body, label) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">' + body + '</svg>';
+  const T = (x, y, s, size, fill) => '<text x="' + x + '" y="' + y + '" font-size="' + (size || 18) + '" text-anchor="middle" dominant-baseline="middle" fill="' + (fill || INK) + '" font-weight="700">' + s + '</text>';
+  const box = (x, y, w, h, fill, r) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r === undefined ? 8 : r) + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="1.5"/>';
+  // 수마다 점 개수와 두 가지 읽기
+  function countTable() {
+    const A = ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'], B = '일이삼사오육칠팔구'; let s = '';
+    for (let i = 0; i < 9; i++) {
+      const x = 6 + i * 52; s += box(x, 6, 46, 40, i < 5 ? '#FDE3DA' : '#FFF0C9') + T(x + 23, 28, i + 1, 24);
+      for (let k = 0; k <= i; k++) s += '<circle cx="' + (x + 11 + (k % 3) * 12) + '" cy="' + (60 + Math.floor(k / 3) * 12) + '" r="4.6" fill="' + (i < 5 ? RED : ORG) + '"/>';
+      s += T(x + 23, 104, A[i], 14) + T(x + 23, 124, B[i], 14, GRN);
+    }
+    return svg(478, 138, s, '1부터 9까지 수만큼의 점과 하나 둘, 일 이로 읽는 법');
+  }
+  // 짝짓기로 크기 비교
+  function pairUp(a, b) {
+    let s = T(20, 28, a, 24, RED) + T(20, 84, b, 24, GRN);
+    for (let i = 0; i < a; i++) { const x = 60 + i * 38; if (i < b) s += '<line x1="' + x + '" y1="38" x2="' + x + '" y2="74" stroke="' + INK + '" stroke-width="2"/>'; s += '<circle cx="' + x + '" cy="28" r="12" fill="' + RED + '"/>'; if (i < b) s += '<circle cx="' + x + '" cy="84" r="12" fill="' + GRN + '"/>'; }
+    s += '<rect x="' + (60 + b * 38 - 18) + '" y="10" width="' + ((a - b) * 38 - 2) + '" height="36" rx="16" fill="none" stroke="' + INK + '" stroke-width="2" stroke-dasharray="5 4"/>';
+    return svg(60 + a * 38, 106, s, a + '개와 ' + b + '개를 하나씩 짝지으면 ' + a + ' 쪽이 남아요');
+  }
+  // 자리표: 이름과 숫자, 나타내는 값
+  function places(names, digits, vals) {
+    const C = ['#FDE3DA', '#FFE7CC', '#FFF0C9', '#DFF1E6', '#FBE2EA'], w = 84; let s = '';
+    names.forEach((n, i) => { const x = 6 + i * w; s += box(x, 6, w - 6, 28, CREAM) + T(x + w / 2 - 3, 21, n, 14) + box(x, 38, w - 6, 46, C[i % 5]) + T(x + w / 2 - 3, 62, digits[i], 28) + T(x + w / 2 - 3, 102, vals[i], 16, GRN); });
+    return svg(names.length * w + 6, 118, s, digits.join('') + '의 각 자리 숫자가 나타내는 값');
+  }
+  // 백·십·일 모형
+  function blocks(h, t, o) {
+    let s = '', x = 10;
+    for (let i = 0; i < h; i++) { s += '<rect x="' + x + '" y="10" width="80" height="80" fill="' + ORG + '" stroke="' + INK + '" stroke-width="1.5"/>'; for (let k = 1; k < 10; k++) s += '<path d="M' + (x + k * 8) + ' 10v80M' + x + ' ' + (10 + k * 8) + 'h80" stroke="' + INK + '" stroke-width=".5"/>'; x += 88; }
+    x += 6; for (let i = 0; i < t; i++) { for (let k = 0; k < 10; k++) s += '<rect x="' + x + '" y="' + (10 + k * 8) + '" width="9" height="8" fill="' + GRN + '" stroke="' + INK + '" stroke-width=".8"/>'; x += 15; }
+    x += 8; for (let i = 0; i < o; i++) s += '<rect x="' + (x + (i % 2) * 14) + '" y="' + (80 - Math.floor(i / 2) * 14) + '" width="10" height="10" fill="' + YEL + '" stroke="' + INK + '" stroke-width=".8"/>';
+    return svg(x + 34, 118, s + T((x + 34) / 2, 106, '백 ' + h + '개, 십 ' + t + '개, 일 ' + o + '개 → ' + (h * 100 + t * 10 + o), 15), '백 모형 ' + h + '개, 십 모형 ' + t + '개, 일 모형 ' + o + '개');
+  }
+  // 네 자리씩 끊어 읽기
+  function fours(groups) {
+    const F = ['#DFF1E6', '#FFE7CC', '#FDE3DA', '#FFF0C9'], g = groups.slice(); let x = 6, s = '';
+    g.forEach(([d, n], i) => { const w = 26 + d.length * 17; s += box(x, 6, w, 28, CREAM) + T(x + w / 2, 21, n, 14) + box(x, 38, w, 44, F[(i + 4 - g.length) % 4]) + T(x + w / 2, 61, d, 25); x += w + 8; });
+    return svg(x, 90, s, '큰 수를 오른쪽부터 네 자리씩 끊은 그림');
+  }
+
+  const MORE = [
+    { id: 'e11_num9', school: '초', grade: 1, sem: 1, unit: '9까지의 수', topic: '1부터 9까지 세고 읽고 쓰기, 순서, 1만큼 더 큰 수, 0, 크기 비교', concept: {
+      lines: ['물건을 셀 때는 하나씩 짚으면서 세어요. 맨 끝에 말한 수가 모두의 수예요.', '수는 두 가지로 읽어요. 3은 「셋」 또는 「삼」이라고 읽어요.', '순서는 첫째, 둘째, 셋째…로 말해요. 「셋」은 모두 세 개, 「셋째」는 셋째 자리에 있는 딱 하나예요.', '수를 순서대로 놓으면 바로 뒤의 수가 1만큼 더 큰 수, 바로 앞의 수가 1만큼 더 작은 수예요.', '아무것도 없는 것을 0이라 쓰고 「영」이라고 읽어요.'],
+      figs: [countTable(), pairUp(6, 4)],
+      ex: { q: '5보다 1만큼 더 큰 수와 1만큼 더 작은 수는?', steps: ['수를 순서대로 말해요. 3, 4, 5, 6, 7', '5 바로 뒤의 수는 6이에요. → 1만큼 더 큰 수', '5 바로 앞의 수는 4예요. → 1만큼 더 작은 수'], ans: '큰 수 6, 작은 수 4' } } },
+    { id: 'e21_num3', school: '초', grade: 2, sem: 1, unit: '세 자리 수', topic: '백, 몇백, 세 자리 수 읽고 쓰기, 자리의 값, 뛰어 세기, 크기 비교', concept: {
+      lines: ['10이 10개이면 100이에요. 「백」이라고 읽어요.', '100이 2개, 10이 3개, 1이 4개이면 234예요. 「이백삼십사」라고 읽어요.', '같은 숫자라도 자리에 따라 값이 달라요. 222의 2는 앞에서부터 200, 20, 2예요.', '비어 있는 자리에는 0을 써요. 100이 3개, 1이 5개이면 305예요.', '크기를 비교할 때는 백의 자리부터 보고, 같으면 십의 자리, 일의 자리를 차례로 봐요.'],
+      figs: [blocks(2, 3, 4), places(['백의 자리', '십의 자리', '일의 자리'], [2, 3, 4], [200, 30, 4])],
+      ex: { q: '356과 362 중에서 더 큰 수는?', steps: ['백의 자리: 3과 3, 같아요.', '십의 자리: 5와 6, 6이 더 커요.', '십의 자리에서 정해졌으니 일의 자리는 보지 않아도 돼요.'], ans: '362' } } },
+    { id: 'e41_big', school: '초', grade: 4, sem: 1, unit: '큰 수', topic: '만, 십만·백만·천만, 억과 조, 뛰어 세기, 크기 비교', concept: {
+      lines: ['1000이 10개이면 10000이에요. 「만」 또는 「일만」이라고 읽어요.', '1000만이 10개이면 1억, 1000억이 10개이면 1조예요.', '큰 수는 오른쪽(일의 자리)부터 네 자리씩 끊고 만, 억, 조를 붙여 읽어요.', '뛰어 셀 때는 어느 자리 숫자가 변하는지 보면 얼마씩 뛰는지 알 수 있어요.', '크기 비교는 자리 수가 많은 쪽이 커요. 자리 수가 같으면 가장 높은 자리부터 비교해요.'],
+      figs: [places(['만', '천', '백', '십', '일'], [5, 2, 7, 3, 8], [50000, 2000, 700, 30, 8]), fours([['2', '조'], ['3456', '억'], ['7000', '만'], ['0000', '일']])],
+      ex: { q: '37254816을 읽어 보세요.', steps: ['오른쪽부터 네 자리씩 끊어요. 3725 / 4816', '앞의 네 자리에 「만」을 붙여요. 3725만 4816', '차례로 읽어요.'], ans: '삼천칠백이십오만 사천팔백십육' } } },
+  ];
+  const API = { VIDEOS, PLAN, MORE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MD_VIDEOS = API;
+})(typeof window !== 'undefined' ? window : this);
