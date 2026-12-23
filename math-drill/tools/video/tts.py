@@ -39,6 +39,17 @@ def norm(s):
     for a, b in NAT: s = s.replace(a, b)
     return s
 
+def heard(w, sr, texts):  # 받아쓰기의 단어 시각으로 문장이 바뀌는 때(초) 찾기 — 못 찾으면 None
+    segs = ear.transcribe(librosa.resample(np.asarray(w, dtype=np.float32), orig_sr=sr, target_sr=16000), language='ko', beam_size=1, word_timestamps=True)[0]
+    H = [(c, x.start + (x.end - x.start) * i / len(n), x.start + (x.end - x.start) * (i + 1) / len(n)) for s in segs for x in s.words for n in [norm(x.word)] for i, c in enumerate(n)]
+    T = [norm(t) for t in texts]; blocks = [b for b in difflib.SequenceMatcher(None, ''.join(T), ''.join(h[0] for h in H), autojunk=False).get_matching_blocks() if b.size]
+    res, c = [], 0
+    for t in T[:-1]:
+        c += len(t); before = [(b.b + min(b.size, c - b.a) - 1, c - min(b.a + b.size, c)) for b in blocks if b.a < c]; after = [(b.b + max(0, c - b.a), max(b.a, c) - c) for b in blocks if b.a + b.size > c]
+        if not before or not after or before[-1][1] > 4 or after[0][1] > 4: return None
+        res.append((H[before[-1][0]][2] + H[after[0][0]][1]) / 2)
+    return res
+
 def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글자 수로 어림한 자리에 가깝고 긴 곳
     h = int(sr * .01); e = np.array([np.sqrt(np.mean(w[i:i + h] ** 2)) for i in range(0, len(w) - h, h)]); q = e < max(.004, .04 * np.percentile(e, 95))
     gaps, i = [], 0
@@ -50,11 +61,12 @@ def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글�
             i = j
         else: i += 1
     voice = np.flatnonzero(~q); a, b = voice[0], voice[-1]; L = [len(re.sub(r'[^가-힣]', '', t)) + 2.5 * len(re.findall(r'[,.!?]', t)) for t in texts]
-    want = [a + (b - a) * sum(L[:k]) / sum(L) for k in range(1, len(L))]; best = {-1: (0, [])}
+    want = [a + (b - a) * sum(L[:k]) / sum(L) for k in range(1, len(L))]; at = heard(w, sr, texts) if len(texts) > 1 else None; pull = .45; best = {-1: (0, [])}
+    if at: want, pull = [x * 100 for x in at], 2
     for k, x in enumerate(want):
         nxt = {}
         for g, (pos, n) in enumerate(gaps):
-            c = [(v + min(n, 80) - abs(pos - x) * .45, p + [g]) for last, (v, p) in best.items() if last < g]
+            c = [(v + min(n, 80) - abs(pos - x) * pull, p + [g]) for last, (v, p) in best.items() if last < g]
             if c: nxt[g] = max(c)
         best = nxt
     if not best: return None
@@ -76,6 +88,14 @@ for j in jobs:  # 만들다 멈춘 것이 있으면 다시 들어 보고 이어�
     fs = [f"{out}/{j['key']}_{k}.wav" for k in range(len(j['texts']))]
     if all(map(os.path.exists, fs)):
         a = [sf.read(f) for f in fs]; low, said = score(j['texts'], [x[0] for x in a], a[0][1]); best[j['key']] = (low,); print(j['key'], '이어서', round(low, 2), said, flush=True); done(j)
+        if low < .93:  # 말은 맞는데 자른 자리만 틀렸을 때: 다시 이어 붙여 새로 자르기
+            sr = a[0][1]; clips = cut(np.concatenate([x[0] for x in a]), sr, j['texts'])
+            if clips:
+                low2, said = score(j['texts'], clips, sr); print(j['key'], '다시 자름', round(low2, 2), said, flush=True)
+                if low2 > low:
+                    best[j['key']] = (low2,)
+                    for f, c in zip(fs, clips): sf.write(f, c, sr)
+                    done(j)
 for turn in range(int(os.environ.get('TURNS', '4'))):
     todo = [j for j in jobs if best.get(j['key'], (0,))[0] < .93]
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리

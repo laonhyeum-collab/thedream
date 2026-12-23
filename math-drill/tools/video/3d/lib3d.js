@@ -52,11 +52,11 @@ export const plate = (o, h = 1.3) => { const w = (o.userData.w || 1.5) + 0.6; o.
 export const cue = (t, L) => L.forEach(([o, a, z = 1e9]) => show(o, pop(t, a) * (1 - sm(t, z, 0.35))));
 // 마지막 정리 장면: signs = [[글, 색, 높이], …셋] — 셋째 다음 문장(b[3])에서 색종이
 export function finale(seed, signs) {
-  const S = world({ seed, top: '#9ED8EE', bottom: '#FFE9B8' }), bs = signs.map(([s, c], i) => { const x = (i - 1) * 3.95, h = i === 1 ? 1.45 : 1; const p = mesh(rbox(3.5, h, 2.2, 0.16), mat([0xF2B33D, 0xF7D58A, 0xF2B33D][i]), x, h / 2 - 0.05, -0.6), g = sign(s, { w: 3.6, h: 1.6, bg: '#FFF8EC', fg: c, edge: new THREE.Color(c).getHex() }); S.add(p, g); const k = kid((seed + i) % 4); k.userData.y = h - 0.05; k.position.set(x, h, -0.6); S.add(k); return { g, k, x, h }; });
+  const S = world({ seed, top: '#9ED8EE', bottom: '#FFE9B8' }), bs = signs.map(([s, c], i) => { const x = (i - 1) * 3.95, h = i === 1 ? 1.25 : 1; const p = mesh(rbox(3.5, h, 2.2, 0.16), mat([0xF2B33D, 0xF7D58A, 0xF2B33D][i]), x, h / 2 - 0.05, -0.6), g = sign(s, { w: 3.6, h: 1.6, bg: '#FFF8EC', fg: c, edge: new THREE.Color(c).getHex() }); S.add(p, g); const k = kid((seed + i) % 4); k.userData.y = h - 0.05; k.position.set(x, h, -0.6); S.add(k); return { g, k, x, h }; });
   const cf = confetti(120); S.add(cf);
   return { S, draw(t, b, D, cam) {
     bs.forEach(({ g, k, x, h }, i) => { g.position.set(x, h + 3.72, -0.7); show(g, pop(t, b[i] + 0.25)); g.rotation.z = Math.sin(t * 1.6 + i) * 0.02; act(k, t, t > b[3] ? 'cheer' : t > b[i] && t < (b[i + 1] || 1e9) ? 'talk' : 'idle'); }); cf.userData.run(t, t > b[3] ? 1 : 0);
-    camPath(cam, t, [[0, -4.5, 3.25, 9.2, -4.5, 2.85, 0], [b[1] - 0.3, -4.2, 3.25, 9.2, -4.4, 2.85, 0], [b[1] + 0.9, 0, 3.4, 9, 0, 3.0, 0], [b[2] - 0.3, 0.2, 3.4, 9, 0.1, 3.0, 0], [b[2] + 0.9, 2.9, 3.2, 8.8, 3.0, 2.75, 0], [b[3] - 0.3, 2.7, 3.2, 8.8, 2.9, 2.75, 0], [b[3] + 1, 0, 3.1, 12.4, 0, 2.7, 0], [D, 0, 3.1, 12, 0, 2.7, 0]], S);
+    camPath(cam, t, [[0, -4.4, 3.5, 10, -4.4, 3.2, 0], [b[1] - 0.3, -4.1, 3.5, 10, -4.3, 3.2, 0], [b[1] + 0.9, 0, 3.6, 10, 0, 3.3, 0], [b[2] - 0.3, 0.2, 3.6, 10, 0.1, 3.3, 0], [b[2] + 0.9, 3.2, 3.5, 10, 3.3, 3.2, 0], [b[3] - 0.3, 3.0, 3.5, 10, 3.2, 3.2, 0], [b[3] + 1, 0, 3.3, 12.6, 0, 3.0, 0], [D, 0, 3.3, 12.2, 0, 3.0, 0]], S);
   } };
 }
 export function rbox(w, h, d, r = 0.12) {

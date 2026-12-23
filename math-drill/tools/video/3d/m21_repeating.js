@@ -115,13 +115,5 @@ function tails() {
   } };
 }
 
-function finish() {
-  const S = world({ seed: 20, top: '#9ED8EE', bottom: '#FFE9B8' }), bs = [['순환마디\n가장 짧은 되풀이', '#E0573F', -3.95, 1.0], ['유한소수\n기약분수 분모에 2·5뿐', '#3E9B5F', 0, 1.45], ['분수로 바꾸기\n곱해서 빼기', '#C9792A', 3.95, 1.0]].map(([s, c, x, h], i) => { const p = mesh(rbox(3.5, h, 2.2, 0.16), mat([0xF2B33D, 0xF7D58A, 0xF2B33D][i]), x, h / 2 - 0.05, -0.6), g = sign(s, { w: 3.6, h: 1.6, bg: '#FFF8EC', fg: c, edge: new THREE.Color(c).getHex() }); S.add(p, g); const k = kid([0, 1, 2][i]); k.userData.y = h - 0.05; k.position.set(x, h, -0.6); S.add(k); return { g, k, x, h }; });
-  const cf = confetti(120); S.add(cf);
-  return { S, draw(t, b, D, cam) {
-    bs.forEach(({ g, k, x, h }, i) => { const v = pop(t, b[i] + 0.25); g.position.set(x, h + 3.35, -0.7); show(g, v); g.rotation.z = Math.sin(t * 1.6 + i) * 0.02; act(k, t, t > b[3] ? 'cheer' : t > b[i] && t < (b[i + 1] || 1e9) ? 'talk' : 'idle'); });
-    cf.userData.run(t, t > b[3] ? 1 : 0);
-    camPath(cam, t, [[0, -3.2, 3.2, 8.2, -3.4, 2.7, 0], [b[1] - 0.3, -2.9, 3.2, 8.2, -3.3, 2.7, 0], [b[1] + 0.9, 0, 3.4, 8.6, 0, 3.0, 0], [b[2] - 0.3, 0.2, 3.4, 8.6, 0.1, 3.0, 0], [b[2] + 0.9, 3.1, 3.2, 8.2, 3.4, 2.7, 0], [b[3] - 0.3, 2.9, 3.2, 8.2, 3.3, 2.7, 0], [b[3] + 1, 0, 3.1, 12.2, 0, 2.6, 0], [D, 0, 3.1, 11.8, 0, 2.6, 0]], S);
-  } };
-}
+const finish = () => finale(20, [['순환마디\n가장 짧은 되풀이', '#E0573F'], ['유한소수\n기약분수 분모에 2·5뿐', '#3E9B5F'], ['분수로 바꾸기\n곱해서 빼기', '#C9792A']]);
 export default { name: '유리수와 순환소수', scenes: [pizza, trains, bead, gate, tails, finish] };
