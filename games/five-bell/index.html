@@ -5,44 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>다섯이면 땡!</title>
     <meta name="description" content="같은 간식이 모두 다섯 개가 되면 종을 땡! 혼자 또는 넷이 한 화면에서 하는 수 세기 카드 보드게임" />
-    <meta name="theme-color" content="#1F4A3C" />
+    <meta name="theme-color" content="#8A4A2A" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%8E%EF%B8%8F%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="../../hub/theme.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
     <!-- 시작 화면 -->
     <main id="start">
-      <div class="hero" id="hero" aria-hidden="true"></div>
-      <div class="setup">
-        <h1>다섯이면 땡!</h1>
+      <div class="panel">
+        <h1><span>다섯이면</span> <em>땡!</em></h1>
         <p class="lead">같은 간식이 <b>모두 다섯 개</b>가 되면 종을 쳐요.</p>
-        <div class="field" role="group" aria-labelledby="l-mode">
-          <h2 id="l-mode">누구와 할까요?</h2>
-          <div class="seg" id="mode"></div>
-        </div>
-        <div class="field" role="group" aria-labelledby="l-num">
-          <h2 id="l-num">몇 명이 할까요?</h2>
-          <div class="seg" id="num"></div>
-        </div>
-        <div class="field" id="f-level" role="group" aria-labelledby="l-level">
-          <h2 id="l-level">로봇 실력</h2>
-          <div class="seg" id="level"></div>
-        </div>
-        <div class="field" id="f-face" role="group" aria-labelledby="l-face">
-          <h2 id="l-face">어떻게 앉았나요?</h2>
-          <div class="seg" id="face"></div>
-        </div>
-        <div class="two">
-          <div class="field" role="group" aria-labelledby="l-speed">
-            <h2 id="l-speed">카드 빠르기</h2>
-            <div class="seg" id="speed"></div>
-          </div>
-          <div class="field" role="group" aria-labelledby="l-time">
-            <h2 id="l-time">한 판 시간</h2>
-            <div class="seg" id="time"></div>
-          </div>
-        </div>
+        <p class="lead" id="no3d" hidden>이 기기에서는 입체 화면이 나오지 않아요. 다른 기기에서 열어 주세요.</p>
+        <div class="seg big" id="mode" role="group" aria-label="누구와 할까요?"></div>
+        <div class="field" role="group" aria-labelledby="l-num"><h2 id="l-num">사람 수</h2><div class="seg" id="num"></div></div>
+        <div class="field" id="f-level" role="group" aria-labelledby="l-level"><h2 id="l-level">로봇 실력</h2><div class="seg" id="level"></div></div>
+        <div class="field" id="f-face" role="group" aria-labelledby="l-face"><h2 id="l-face">앉는 법</h2><div class="seg" id="face"></div></div>
+        <details>
+          <summary>빠르기와 시간 고르기</summary>
+          <div class="field" role="group" aria-labelledby="l-speed"><h2 id="l-speed">빠르기</h2><div class="seg" id="speed"></div></div>
+          <div class="field" role="group" aria-labelledby="l-time"><h2 id="l-time">한 판</h2><div class="seg" id="time"></div></div>
+        </details>
         <button type="button" class="go" id="go">게임 시작</button>
         <button type="button" class="link" id="help">놀이 방법 보기</button>
       </div>
@@ -50,7 +35,7 @@
 
     <!-- 놀이 화면 -->
     <section id="play" aria-label="놀이 화면" hidden>
-      <header class="bar">
+      <header class="bar" id="bar">
         <button type="button" class="tool" id="quit">나가기</button>
         <p class="clock" id="clock"></p>
         <div class="tools">
@@ -58,18 +43,16 @@
           <button type="button" class="tool" id="pause">잠깐 멈춤</button>
         </div>
       </header>
-      <div class="table" id="table">
-        <div class="mid">
-          <button type="button" class="bell" id="bell" aria-label="종 치기"></button>
-          <p class="say" id="say" role="status"></p>
-        </div>
-      </div>
+      <button type="button" class="bell" id="bell" aria-label="종 치기"></button>
+      <div id="tags"></div>
+      <div id="hits"></div>
+      <p class="say" id="say" role="status"></p>
       <p class="count" id="count" aria-hidden="true" hidden></p>
     </section>
 
     <!-- 끝 화면 -->
     <main id="end" hidden>
-      <div class="sheet">
+      <div class="panel">
         <h2 id="end-h" tabindex="-1"></h2>
         <p class="lead" id="end-p"></p>
         <ol class="rank" id="rank"></ol>

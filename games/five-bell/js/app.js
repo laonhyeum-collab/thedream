@@ -1,9 +1,9 @@
 import { newGame, flip, ring, fiveKind, totals, counts, isOver, ranking, KIND_NAME } from './game.js';
-import { face, back, bell } from './art.js';
+import { TableView, SEAT } from './table.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
 import { wake, setSound, dingSound, missSound, flipSound, endSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const FLIP_MS = { slow: 2800, mid: 2000, fast: 1400 };
 const ROBOT_MS = { easy: [2000, 3200], mid: [1200, 2100], hard: [650, 1250] };
 const KEYS = ['a', 'l', 'f', 'j']; // 여럿이 할 때 자리별 글자판
@@ -36,10 +36,31 @@ function paint() {
   $('f-face').hidden = pick.mode !== 'friends';
 }
 paint();
-$('hero').innerHTML = [['donut', 2], ['fish', 1], ['donut', 3]].map(([kind, n], i) => `<div class="card h${i}">${face({ kind, n })}</div>`).join('') + `<div class="hbell">${bell()}</div>`;
-$('bell').innerHTML = bell();
+if (!hasWebGL()) document.body.classList.add('no3d');
+const test = location.search.startsWith('?test');
+const view = document.body.classList.contains('no3d') ? null : new TableView($('stage'), { still: test });
+if (!view) { $('go').disabled = true; $('no3d').hidden = false; }
 
-function show(id) { for (const s of ['start', 'play', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); }
+/** 화면마다 식탁이 보일 자리를 알려 줘요(글·버튼에 가리지 않게) */
+function room() {
+  if (!view) return;
+  const W = innerWidth, H = innerHeight, wide = W > H, now = ['start', 'play', 'end'].find((s) => !$(s).hidden);
+  if (now === 'play') {
+    const box = (e) => e.getBoundingClientRect(), top = box($('bar')).bottom, far = [...$('hits').children].filter((h) => box(h).top < H / 2).map((h) => box(h).bottom), low = [...$('hits').children].filter((h) => box(h).top >= H / 2).map((h) => box(h).top);
+    view.pad = { l: 10, r: 10, t: Math.max(top, ...far) + 8, b: H - Math.min(H - 46, ...low) + 10 };
+  } else { const s = document.querySelector(`#${now} .panel`).getBoundingClientRect(); view.pad = wide ? { l: 24, r: W - s.left + 24, t: 40, b: 40 } : { l: 14, r: 14, t: 14, b: H - Math.max(H * 0.24, s.top) + 62 }; }
+}
+let shape = '';
+function resize() {
+  room(); if (!view) return;
+  const next = innerWidth > innerHeight ? 'w' : 'h';
+  if (shape && next !== shape && view.cfg) { view.set(...view.cfg); if (running) { update(); g.piles.forEach((p, i) => p.length && view.flip(i, p.at(-1))); } else if (!$('start').hidden) view.demo(); }
+  shape = next;
+}
+addEventListener('resize', resize);
+if (view) { room(); view.demo(); shape = innerWidth > innerHeight ? 'w' : 'h'; document.fonts?.ready.then(room); }
+
+function show(id) { for (const s of ['start', 'play', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); room(); }
 
 /* ── 시간 재기: 멈추면 모두 함께 멈춰요 ── */
 function after(ms, fn, tag) { timers.push({ ms, fn, tag }); }
@@ -75,8 +96,7 @@ function start() {
   robot = names.map((_, i) => solo && i > 0);
   best = names.map(() => Infinity);
   left = Number(pick.time) * 1000; openedAt = 0; busy = true; paused = false;
-  seats(n, solo);
-  show('play'); clock(); say('');
+  seats(n, solo); clock(); say('');
   $('pause').textContent = '잠깐 멈춤';
   running = true; last = performance.now(); requestAnimationFrame(loop);
   let c = 3;
@@ -88,23 +108,25 @@ function start() {
 }
 
 function seats(n, solo) {
-  const table = $('table');
-  table.querySelectorAll('.seat').forEach((s) => s.remove());
-  table.className = `table n${n} ${solo ? 'solo' : 'friends'} ${!solo && pick.face === 'round' ? 'round' : ''}`;
-  $('bell').disabled = !solo;
+  const round = !solo && pick.face === 'round';
+  $('hits').className = `hits n${n} ${round ? 'round' : 'same'}`; $('hits').replaceChildren(); $('tags').replaceChildren();
+  $('bell').hidden = !solo;
   names.forEach((name, i) => {
-    const s = document.createElement('div');
-    s.className = `seat s${i}`; s.id = `seat${i}`;
-    s.innerHTML = `<p class="who"><b></b><span class="left"></span></p>
-      <div class="cards"><div class="card deck" aria-hidden="true">${back}</div><div class="pile"></div></div>
-      ${solo ? '' : `<button type="button" class="hit"><span>땡!</span>${pick.face === 'same' ? `<kbd>${KEYS[i].toUpperCase()}</kbd>` : ''}</button>`}`;
-    s.querySelector('b').textContent = name;
-    const hit = s.querySelector('.hit');
-    if (hit) { hit.setAttribute('aria-label', `${name} 종 치기`); press(hit, () => strike(i)); }
-    table.append(s);
+    const el = document.createElement(solo ? 'p' : 'button');
+    el.id = `seat${i}`; el.style.setProperty('--c', SEAT[i]); el.className = solo ? 'tag' : `hit h${i}`;
+    el.innerHTML = '<b></b><span class="left"></span>'; el.querySelector('b').textContent = name;
+    if (solo) return $('tags').append(el);
+    el.type = 'button'; el.insertAdjacentHTML('beforeend', `<strong>땡!</strong>${pick.face === 'same' ? `<kbd>${KEYS[i].toUpperCase()}</kbd>` : ''}`);
+    press(el, () => strike(i)); $('hits').append(el);
   });
-  update();
+  show('play'); view.set(n, solo, round); update();
 }
+view && (view.after = () => { // 이름표와 종 버튼을 3D 자리에 맞춰요
+  if ($('play').hidden || pick.mode !== 'robot') return;
+  view.seats.forEach((s, i) => { const el = $(`seat${i}`); if (!el) return; const [x, y] = s.robot ? view.at(s.robot[0], 0.95, s.robot[1] + 1.2) : view.at(0, 0, s.pile[1] + 1.95); el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; });
+  const [x, y] = view.at(0, 1, 0), [x2] = view.at(2.3, 1, 0), d = Math.max(96, (x2 - x) * 2);
+  Object.assign($('bell').style, { width: `${d}px`, height: `${d}px`, transform: `translate(${x - d / 2}px, ${y - d / 2}px)` });
+});
 /** 여러 손가락이 함께 눌러도 바로 받아요. 글자판(엔터)도 돼요. */
 function press(el, fn) {
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
@@ -114,28 +136,15 @@ press($('bell'), () => { if (pick.mode === 'robot') strike(0); });
 
 function update() {
   const c = counts(g);
-  names.forEach((_, i) => {
-    const s = $(`seat${i}`), n = g.decks[i].length;
-    s.querySelector('.left').textContent = `${c[i]}장`;
-    s.querySelector('.deck').style.setProperty('--h', Math.min(9, Math.ceil(n / 4)));
-    s.classList.toggle('empty', n === 0);
-    s.classList.toggle('turn', g.turn === i && n > 0);
-  });
+  names.forEach((_, i) => { $(`seat${i}`).querySelector('.left').textContent = `${c[i]}장`; view.count(i, g.decks[i].length, g.piles[i].length); });
 }
 
 function turn() {
   if (busy) return;
   if (isOver(g)) return finish();
   const f = flip(g);
-  const pile = $(`seat${f.who}`).querySelector('.pile'), card = document.createElement('div');
-  card.className = 'card open'; card.setAttribute('role', 'img');
-  card.setAttribute('aria-label', `${names[f.who]} 카드 ${KIND_NAME[f.card.kind]} ${f.card.n}개`);
-  card.innerHTML = `<div class="turner"><div class="f">${face(f.card)}</div><div class="b">${back}</div></div>`;
-  card.style.setProperty('--r', `${(Math.random() * 5 - 2.5).toFixed(1)}deg`);
-  while (pile.children.length > 1) pile.firstChild.remove();
-  pile.append(card);
-  flipSound(); update();
-  watch();
+  update(); view.flip(f.who, f.card); view.turn(f.who); flipSound();
+  say(''); watch();
   after(FLIP_MS[pick.speed], turn, 'flip');
 }
 
@@ -155,36 +164,23 @@ function watch() {
 function strike(i) {
   if (!running || busy || paused) return;
   busy = true; drop('flip'); drop('robot');
-  const seat = $(`seat${i}`), five = fiveKind(g), seen = totals(g), took = performance.now() - openedAt, cards = [...document.querySelectorAll('.pile .open:last-child')];
+  const five = fiveKind(g), seen = totals(g), took = performance.now() - openedAt;
   const r = ring(g, i);
-  restart($('bell'), 'rung');
-  seat.classList.add(r.ok ? 'win' : 'miss');
+  view.ring(i, r.ok, five);
   if (r.ok) {
     dingSound(); if (took > 0) best[i] = Math.min(best[i], took);
-    for (const c of cards) if (c.getAttribute('aria-label').includes(KIND_NAME[five])) c.classList.add('glow');
     say(`${names[i]} 땡! ${r.parts.length > 1 ? `${r.parts.join(' + ')} = 5` : `${KIND_NAME[five]} 5개`}`, 'ok');
-    after(1250, () => collect(i));
-    after(1900, () => { seat.classList.remove('win'); busy = false; openedAt = 0; if (isOver(g)) return finish(); say(`${names[i]} ${r.won}장 가져갔어요`); after(500, turn, 'flip'); });
+    after(1300, () => { view.collect(i); update(); });
+    after(2050, () => { busy = false; openedAt = 0; if (isOver(g)) return finish(); say(`${names[i]} ${r.won}장 가져갔어요`); after(500, turn, 'flip'); });
   } else {
     missSound();
     const near = Object.entries(seen).filter(([, n]) => n).sort((a, b) => Math.abs(5 - a[1]) - Math.abs(5 - b[1]))[0];
-    say(near ? `앗! ${KIND_NAME[near[0]]} ${near[1]}개예요` : '앗! 아직 카드가 없어요', 'no'); update();
-    after(1700, () => { seat.classList.remove('miss'); busy = false; if (isOver(g)) return finish(); say('카드를 잘 봐요'); after(500, turn, 'flip'); });
+    say(near ? `앗! ${KIND_NAME[near[0]]} ${near[1]}개예요` : '앗! 아직 카드가 없어요', 'no'); view.give(i, r.gave); after(700, update);
+    after(1700, () => { busy = false; if (isOver(g)) return finish(); say('카드를 잘 봐요'); after(500, turn, 'flip'); });
   }
 }
 
-function collect(i) {
-  const to = $(`seat${i}`).querySelector('.deck').getBoundingClientRect();
-  document.querySelectorAll('.pile .open').forEach((c) => {
-    if (calm.matches) return c.remove();
-    const from = c.getBoundingClientRect(), up = c.closest('.round .s1, .round.n4 .s2, .round.n3 .s2') ? -1 : 1;
-    c.style.zIndex = 9;
-    c.animate([{}, { transform: `translate(${up * (to.x - from.x)}px, ${up * (to.y - from.y)}px) scale(.9)`, opacity: .6 }], { duration: 480, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = () => c.remove();
-  });
-  update();
-}
-
-function say(text, kind = '') { const p = $('say'); p.textContent = text; p.className = `say ${kind}`; }
+function say(text, kind = '') { const p = $('say'); p.textContent = text; p.className = `say ${kind}`; if (kind) restart(p, 'pop'); }
 function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
 function finish() {
@@ -198,7 +194,7 @@ function finish() {
     for (const [cls, t] of [['r', `${x.rank}등`], ['n', names[x.who]], ['d', `맞은 땡 ${g.hits[x.who]}번`], ['c', `${x.cards}장`]]) { const e = document.createElement('span'); e.className = cls; e.textContent = t; li.append(e); }
     return li;
   }));
-  endSound(); show('end'); $('end-h').focus({ preventScroll: true });
+  endSound(); show('end'); view.party(first.map((x) => x.who)); $('end-h').focus({ preventScroll: true });
 }
 
 /* ── 창 ── */
@@ -225,16 +221,17 @@ $('help').addEventListener('click', () => ask('놀이 방법', `<ol class="how">
   <li>딱 <b>다섯 개</b>면 종을 땡! 펼친 카드를 모두 가져가요.</li>
   <li>다섯이 아닌데 치면 다른 사람에게 한 장씩 줘요.</li>
   <li>끝났을 때 카드가 가장 많은 사람이 이겨요.</li></ol>
-  <div class="ex"><div class="card">${face({ kind: 'fish', n: 2 })}</div><b>+</b><div class="card">${face({ kind: 'fish', n: 3 })}</div><b>= 땡!</b></div>
+  <p class="ex">붕어빵 2개 + 붕어빵 3개 = 땡!</p>
   <p class="tip">로봇과 할 때는 스페이스 키로도 종을 칠 수 있어요.</p>`, [['알겠어요', null, true]]));
 $('go').addEventListener('click', start);
 $('again').addEventListener('click', start);
-$('home').addEventListener('click', () => show('start'));
+const home = () => { show('start'); view.demo(); };
+$('home').addEventListener('click', home);
 $('pause').addEventListener('click', hold);
 $('quit').addEventListener('click', () => {
   if (!running) return;
   paused = true; if (openedAt) openedAt = Infinity;
-  ask('게임을 그만할까요?', '<p>이번 판은 사라져요.</p>', [['계속하기', resume, true], ['그만하기', () => { running = false; run++; timers = []; show('start'); }]]);
+  ask('게임을 그만할까요?', '<p>이번 판은 사라져요.</p>', [['계속하기', resume, true], ['그만하기', () => { running = false; run++; timers = []; home(); }]]);
 });
 $('sound').addEventListener('click', () => { soundOn = !soundOn; setSound(soundOn); $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); });
@@ -245,4 +242,4 @@ document.addEventListener('keydown', (e) => {
   if (i >= 0 && i < names.length) strike(i);
 });
 // 시험용: 주소 끝에 ?test 를 붙였을 때만
-if (location.search === '?test') window.__five = { get g() { return g; }, get busy() { return busy; }, strike };
+if (test) window.__five = { view, get g() { return g; }, get busy() { return busy; }, strike };
