@@ -432,3 +432,11 @@ footer {
   .robot, .robot svg, .tile .star { transition: none; }
   .robot.bump svg, .robot.happy svg { animation: none; }
 }
+
+/* 3D 교실 */
+.board3d { width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; display: block; border-radius: 12px; background: #FFF3D6; }
+.board3d[hidden] { display: none; }
+.board.only-label { position: absolute; width: 1px !important; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.board-wrap { position: relative; }
+@media (max-width: 899px) { .board3d { aspect-ratio: 16 / 11; max-height: 40vh; } }
+@media (min-width: 900px) { .board3d { aspect-ratio: auto; height: clamp(300px, calc(100dvh - 250px), 760px); max-height: none; } main { max-width: 1280px; } .play-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }

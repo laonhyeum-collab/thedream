@@ -3,6 +3,8 @@ import {
   COMMANDS, validateLevelSet, runProgram, stepView, resultMessage, starRating, safeSetName,
 } from './game.js';
 import DEFAULT_LEVELS from './default-levels.js';
+import { hasWebGL } from '../../../hub/3d/stage.js';
+import { MazeView } from './view3d.js';
 
 const STEP_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 180 : 450;
 const SAVE_KEY = 'robot-maze-progress-v1';
@@ -62,22 +64,27 @@ async function loadSet() {
   }
 }
 
+/* ---------- 3D 교실 (안 되는 기기는 아래 평면 그림 그대로) ---------- */
+let view3d = null;
+try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view3d = new MazeView($('board3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
+if (view3d) { $('board3d').hidden = false; $('board').classList.add('only-label'); }
+
 /* ---------- 그림 ---------- */
 const ROBOT_SVG = `
 <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect x="29" y="3" width="6" height="9" rx="2" fill="#24345c"/>
-  <circle cx="32" cy="4" r="4" fill="#ff5d73"/>
-  <rect x="10" y="11" width="44" height="30" rx="7" fill="#ffb627" stroke="#24345c" stroke-width="3"/>
-  <rect x="18" y="19" width="10" height="10" rx="2" fill="#24345c"/>
-  <rect x="38" y="19" width="10" height="10" rx="2" fill="#24345c"/>
+  <rect x="29" y="3" width="6" height="9" rx="2" fill="#4A3426"/>
+  <circle cx="32" cy="4" r="4" fill="#E0573F"/>
+  <rect x="10" y="11" width="44" height="30" rx="7" fill="#ffb627" stroke="#4A3426" stroke-width="3"/>
+  <rect x="18" y="19" width="10" height="10" rx="2" fill="#4A3426"/>
+  <rect x="38" y="19" width="10" height="10" rx="2" fill="#4A3426"/>
   <rect x="21" y="21" width="4" height="4" fill="#fff"/>
   <rect x="44" y="21" width="4" height="4" fill="#fff"/>
-  <rect x="24" y="33" width="16" height="3" rx="1.5" fill="#24345c"/>
-  <rect x="16" y="43" width="32" height="15" rx="4" fill="#3a7bd5" stroke="#24345c" stroke-width="3"/>
+  <rect x="24" y="33" width="16" height="3" rx="1.5" fill="#4A3426"/>
+  <rect x="16" y="43" width="32" height="15" rx="4" fill="#5B8C1A" stroke="#4A3426" stroke-width="3"/>
   <circle cx="26" cy="50" r="3" fill="#fff"/>
   <circle cx="38" cy="50" r="3" fill="#ffb627"/>
-  <rect x="5" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#24345c" stroke-width="2.5"/>
-  <rect x="50" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#24345c" stroke-width="2.5"/>
+  <rect x="5" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#4A3426" stroke-width="2.5"/>
+  <rect x="50" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#4A3426" stroke-width="2.5"/>
 </svg>`;
 
 let tiles = new Map();   // "r,c" → 별 요소
@@ -114,6 +121,7 @@ function buildBoard() {
   robotEl.className = 'robot';
   robotEl.innerHTML = ROBOT_SVG;
   board.append(robotEl);
+  if (view3d) view3d.build(level);
 }
 
 function describeMap() {
@@ -160,6 +168,7 @@ function render() {
   robotEl.classList.toggle('happy', Boolean(view && view.done && trace.result === 'success'));
   const got = new Set(view ? view.stars : []);
   for (const [k, el] of tiles) el.classList.toggle('got', got.has(k));
+  if (view3d) view3d.set(view, lastCmd, { ms: STEP_MS, happy: Boolean(view && view.done && trace.result === 'success'), following: mode === 'run' || mode === 'step' });
   renderProgram(view);
   renderControls();
 }
@@ -224,7 +233,7 @@ function finish() {
     const k = progressKey(level.number);
     progress[k] = Math.max(progress[k] || 0, stars);
     saveProgress();
-    setTimeout(() => showCleared(stars, msg), STEP_MS + 200);
+    setTimeout(() => showCleared(stars, msg), view3d ? 1700 : STEP_MS + 200);
   } else {
     say(msg, 'bad');
   }
@@ -277,6 +286,7 @@ function hideCleared() {
 /* ---------- 화면 바꾸기 ---------- */
 function show(name) {
   for (const [k, el] of Object.entries(screens)) el.hidden = k !== name;
+  if (view3d) { if (name === 'play') view3d.start(); else view3d.stop(); }
 }
 
 function renderLevels() {

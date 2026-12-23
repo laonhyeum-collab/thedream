@@ -56,11 +56,11 @@ function bead() {
   const ring = new THREE.Group(), rm = mat(R, { emissive: R, emissiveIntensity: 0.25 }), fr = [[0, 0.78, 2.6, 0.14], [0, -0.78, 2.6, 0.14], [-1.3, 0, 0.14, 1.7], [1.3, 0, 0.14, 1.7]]; fr.forEach(([x, y, w, h]) => ring.add(mesh(rbox(w, h, 0.3, 0.06), rm, x, y, 0))); S.add(ring);
   const lab = sign('순환마디', { w: 2.5, h: 0.75, bg: '#E0573F', fg: '#fff' }); S.add(lab);
   const sh = new THREE.Group(), eq = text('=', 1.25, K), z = text('0.', 1.35, K), d2 = text('2', 1.35, R), d7 = text('7', 1.35, R), p = [0, 1].map(() => mesh(new THREE.SphereGeometry(0.17, 24, 18), mat(R, { roughness: 0.25 }))); sh.add(eq, z, d2, d7, ...p); S.add(sh); eq.position.x = -1.75; z.position.x = -0.6; d2.position.x = 0.45; d7.position.x = 1.3;
-  const kd = kid(0), kd2 = kid(2); kd.userData.y = kd2.userData.y = 0.42; kd.position.set(-5.3, 0.42, 0.9); kd.rotation.y = 0.55; kd2.position.set(5.6, 0.42, 1.1); kd2.rotation.y = -0.55; S.add(kd, kd2); const bu = [burst(12), burst(12)]; S.add(...bu);
+  const kd = kid(0), kd2 = kid(2); kd.userData.y = kd2.userData.y = 0.42; kd.position.set(-5.2, 0.42, 1.0); kd.rotation.y = 0.55; kd2.position.set(6.6, 0.42, -0.6); kd2.rotation.y = -0.55; S.add(kd, kd2); const bu = [burst(12), burst(12)]; S.add(...bu);
   return { S, draw(t, b, D, cam) {
     const up = sm(t, b[1] + 0.4, 0.9), back = sm(t, b[2], 0.9), lift = up * (1 - back) * 1.15, fly = sm(t, b[2], 1);
     bl.forEach((k, i) => { const at = 0.25 + i * 0.32, mine = i === 2 || i === 3; k.position.set(-3.9 + i * 1.16 + (i > 1 ? -0.1 : 0), 1.0 + drop(t, at, 6) + (mine ? lift : 0) + Math.abs(Math.sin(t * 4 - (i >> 1) * 1.1)) * 0.13 * sm(t, 3.2) * (1 - up), mine ? lift * 0.9 - fly * 1.2 : -fly * 1.2); k.visible = t > at; });
-    dots.position.set(5.3, 0.9, -fly * 1.2); show(dots, pop(t, 3));
+    dots.position.set(5.0, 0.9, -fly * 1.2); show(dots, pop(t, 3));
     ring.position.set(-1.1, 1.0 + lift, lift * 0.9 - fly * 1.2 + 0.1); show(ring, pop(t, b[1] + 1.1) * (1 - fly)); lab.position.set(-1.1, 2.3 + lift, 0.3 + lift * 0.6 - fly * 1.2); show(lab, pop(t, b[1] + 1.7) * (1 - fly));
     sh.position.set(-0.1, 3.6, 0.2); show(sh, pop(t, b[2] + 0.4) * 1.05);
     p.forEach((q, i) => { const at = b[2] + 2.5 + i * 0.75, f = drop(t, at, 3, 0.8), s = 1 + Math.sin(cl((t - at - 0.4) / 0.3) * Math.PI) * 0.35; q.position.set(i ? 1.3 : 0.45, 0.78 + f, 0); q.scale.set(s, 2 - s, s); q.visible = t > at; bu[i].position.set(-0.1 + (i ? 1.3 : 0.45), 4.4, 0.4); bu[i].userData.run(t, at + 0.42); });
@@ -100,7 +100,7 @@ function tails() {
   const mk = (l, a, n) => { const L = text(l, 1.05, K); S.add(L); const H = [...a].map((c) => { const k = block(c, Y, 1); S.add(k); return k; }), D = [...'2727'].map((c) => { const k = block(c, R, 1); S.add(k); return k; }), e = text('…', 1.1, R), p = text('.', 1.5, K); S.add(e, p); return { L, H, D, e, p }; };
   const u = mk('100x=', '27'), d = mk('x=', '0'), X = 2.15, minus = text('−', 1.5, G); S.add(minus);
   const res = text('99x=27', 1.25, K), f1 = new THREE.Group(), a1 = text('x=', 1.15, K), a2 = frac('27', '99', 0.98, K), a3 = text('=', 1.15, K), a4 = frac('3', '11', 0.98, R); a1.position.x = -2.5; a2.position.x = -0.8; a3.position.x = 0.7; a4.position.x = 1.95; f1.add(a1, a2, a3, a4); const card = mesh(rbox(9.6, 4.5, 0.3, 0.3), mat(0xFFF8EC), 0, 0, -0.45); const board = new THREE.Group(); board.add(card, mesh(rbox(9.9, 4.8, 0.2, 0.34), mat(K), 0, 0, -0.6)); S.add(board, res, f1);
-  const bs = [...Array(8)].map(() => { const z = burst(14); S.add(z); return z; }), kd = kid(2), k2 = kid(0); kd.position.set(-6.3, 0, 1.9); kd.rotation.y = 0.6; k2.position.set(7.9, 0, -0.2); k2.rotation.y = -0.6; S.add(kd, k2);
+  const bs = [...Array(8)].map(() => { const z = burst(14); S.add(z); return z; }), kd = kid(2), k2 = kid(0); kd.position.set(-6.3, 0, 1.9); kd.rotation.y = 0.6; k2.position.set(9.1, 0, -0.9); k2.rotation.y = -0.6; S.add(kd, k2);
   return { S, draw(t, b, D, cam) {
     const gone = b[2] + 2.0;
     [[u, 3.2, -1.4, b[1] + 1.1], [d, 1.4, 0.4, 0.7]].forEach(([r, y, z, at], q) => {
@@ -108,7 +108,7 @@ function tails() {
       r.p.position.set(X - 0.16, y + 0.15, z + 0.2); show(r.p, pop(t, at + 0.6) * (1 - sm(t, gone, 0.3)));
       r.D.forEach((k, i) => { const a2 = at + 0.8 + i * 0.22, g = gone + i * 0.22, sh = cl((t - b[2] - 0.9) * 2) * (t < g ? 1 : 0); k.position.set(X + 0.62 + i * 1.05 + Math.sin(t * 38 + i) * 0.035 * sh, y + drop(t, a2, 3) + (q ? sm(t, g - 0.5, 0.5) * 0.55 : -sm(t, g - 0.5, 0.5) * 0.25), z + (q ? 0 : 0)); show(k, t > a2 ? 1 - sm(t, g, 0.18) : 0); bs[q * 4 + i].position.set(k.position.x, y, z + 0.5); bs[q * 4 + i].userData.run(t, g); });
       r.e.position.set(X + 5.0, y, z + 0.1); show(r.e, pop(t, at + 1.7) * (1 - sm(t, gone + 0.9, 0.2))); });
-    minus.position.set(-3.95, 1.45, 1.0); show(minus, pop(t, b[2] + 0.2));
+    minus.position.set(-3.3, 1.45, 1.0); show(minus, pop(t, b[2] + 0.2));
     board.position.set(0.8, 2.95, 1.5); show(board, pop(t, b[3] - 0.15)); res.position.set(0.8, 4.05, 1.55); show(res, pop(t, b[3] + 0.1)); f1.position.set(0.8, 2.2, 1.55); show(f1, t > b[3] + 1.6 ? 1 : 0); show(a1, pop(t, b[3] + 2)); show(a2, pop(t, b[3] + 2.4)); show(a3, pop(t, b[3] + 5)); show(a4, pop(t, b[3] + 5.3));
     act(kd, t, t > gone + 0.6 && t < b[3] ? 'cheer' : t < 3 ? 'talk' : 'look'); act(k2, t, (t > gone + 0.6 && t < b[3]) || t > b[3] + 5.5 ? 'cheer' : 'look');
     camPath(cam, t, [[0, -2.4, 2.3, 8, -0.6, 1.6, 0], [2.4, 0.9, 2.8, 12, 1.1, 2.1, 0], [b[1] + 1, 0.9, 3.3, 13, 1.1, 2.5, 0], [b[2] - 0.2, 0.9, 3.3, 12.8, 1.1, 2.5, 0], [b[2] + 1.6, 1.9, 3.2, 11.4, 1.7, 2.4, 0], [gone + 1.3, 1.2, 3.2, 12, 1.2, 2.4, 0], [b[3] + 0.6, 0.8, 3.1, 11.4, 0.8, 2.6, 0], [D, 1, 3.0, 10.2, 0.8, 2.65, 0]], S);

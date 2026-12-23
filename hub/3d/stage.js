@@ -83,7 +83,7 @@ export class Bits {
 export class Confetti {
   constructor(S, n = 260) { this.m = new Many(S, new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.6 }), n, false); this.n = n; this.on = false; const r = rng(4), C = [0xE0573F, 0xF2B33D, 0x3E9B5F, 0xF08AA0, 0xFFF8EC]; this.p = Array.from({ length: n }, (_, i) => { this.m.color(i, C[i % 5]); return [r() - 0.5, r(), r() - 0.5, 1.5 + r() * 2, r() * 6]; }); this.hide(); }
   hide() { this.on = false; for (let i = 0; i < this.n; i++) this.m.set(i, 0, -99, 0, 0, 0, 0, 0.001); }
-  start(x, y, z, w = 26, t = 0) { this.on = true; this.at = [x, y, z, w]; this.t0 = t; }
-  move(t) { if (!this.on) return; const [x, y, z, w] = this.at; this.p.forEach(([a, b, c, v, q], i) => { const h = (b * 14 + (t - this.t0) * v) % 14; this.m.set(i, x + a * w + Math.sin(t * 2 + q) * 0.5, y + 13 - h, z + c * w * 0.7, t * 3 + q, t * 2 + q, q); }); }
+  start(x, y, z, w = 26, t = 0) { this.sc = Math.min(1, w / 16); this.on = true; this.at = [x, y, z, w]; this.t0 = t; }
+  move(t) { if (!this.on) return; const [x, y, z, w] = this.at; this.p.forEach(([a, b, c, v, q], i) => { const h = (b * 14 + (t - this.t0) * v) % 14; this.m.set(i, x + a * w + Math.sin(t * 2 + q) * 0.5, y + 13 - h, z + c * w * 0.7, t * 3 + q, t * 2 + q, q, this.sc); }); }
 }
 export function balloons(S, list) { const m = new Many(S, new THREE.SphereGeometry(1, 20, 16), mat(0xffffff, { roughness: 0.25 }), list.length), C = [0xE0573F, 0xF2B33D, 0x3E9B5F, 0xF08AA0]; list.forEach(([x, y, z, s = 0.7], i) => { m.set(i, x, y, z, 0, 0, 0, s, s * 1.15, s); m.color(i, C[i % 4]); }); return m; }
