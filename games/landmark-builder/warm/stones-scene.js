@@ -7,7 +7,7 @@ const G = 2.5, KS = 1.2, cam = (n) => ({ az: 0.2, el: 0.32, d: 15, y: 0.6, x: 3.
 const conf = { sky: ['#EFC896', '#FFF2D8'], paint: ['#CDB48A', '#B4553A'], sun: [18, 34, 26], count: 0, show: cam(4), focus: [cam(4), cam(8), cam(9)], spot: [0, 1, 0, 0, 10] };
 function scene(K) {
   const { add, many, B, Sp, Cy, Co, Ic, dm, E, c1, c2, group, anim, dirty, calm } = K;
-  const water = K.mat('#6FC2A4', { roughness: 0.25, transparent: true, opacity: 0.93 }), rock = K.mat('#CDBFA6', { flatShading: true }), mud = K.mat('#7B4F30', { roughness: 0.4 }), clay = K.mat('#DB8A4E'), PI = Math.PI;
+  const water = K.mat('#6FC2A4', { roughness: 0.25, transparent: true, opacity: 0.93 }), rock = K.mat('#CDBFA6', { flatShading: true }), mud = K.mat('#7B4F30', { roughness: 0.4 }), clay = K.mat(K.E.info.clay || '#DB8A4E'), PI = Math.PI;
   let far = 4, step = 0, stones = {}, rip = [], pos = 0, hopping = false, sunk = 0, frog = null, pig = null, T0 = 0, wall = null;
   const X = (n) => (n - far / 2) * G, top = (n) => (n <= 0 || n >= far ? 0.7 : 0.5);
   const kid = makeBuilder(); K.S.add(kid); const load = add(kid, B(1.15, 0.62, 0.7), clay, 0, 3.02, 0); load.userData.home = kid;
@@ -66,6 +66,7 @@ function scene(K) {
     frame(T, dt) { T0 = T; kid.userData.move(T, kid.userData.go); if (sunk) { kid.position.y = -1.67 + Math.sin(T * 3) * 0.08; if (frog) frog.position.y = kid.position.y + 3.22; } else if (frog && !hopping) frog.scale.y = 1 + Math.max(0, Math.sin(T * 2.4)) * 0.1; if (pig) pig.head.rotation.z = Math.sin(T * 1.8) * 0.12; const h = half(); for (const r of rip) { r.position.set(Math.max(-h, Math.min(h, r.userData.x)), 0.03, -18 + ((r.userData.z + T * 1.1) % 28)); } },
     home(g) {                                     // 멀리 보이는 산과 성벽
       const ridge = (x) => 7 + Math.sin(x * 0.12) * 3 + Math.sin(x * 0.27 + 1) * 1.5; K.terrain(g, 170, 26, 60, 8, (x, z) => ridge(x) * Math.max(0, 1 - Math.abs(z + 42) / 13) + Math.sin(x * 1.3 + z) * 0.3, (x, y) => (y < 3 ? '#A3B56A' : '#96A862'), 0, -42);
+      if (E.info.back === 'tower') { for (const [r, R2, h, y] of [[2.6, 4.6, 5, 2.5], [1.5, 2.4, 6, 8.4]]) add(g, Cy(r, R2, h, 4), '#9C6B4A', -6, ridge(-6) + y - 1, -42, { r: [0, PI / 4, 0] }); add(g, B(5.4, 0.5, 5.4), '#8A5A3C', -6, ridge(-6) + 4.2, -42); K.hills(g, ['#C9C28C', '#B9B87E', '#D3C796'], 14, 30, 120); K.sky(g); return; }   // 멀리 보이는, 윗부분이 무너진 탑
       const wl = Array.from({ length: 58 }, (_, i) => -70 + i * 2.5); many(g, K.unit, c1, wl, (x) => { dm.position.set(x, ridge(x) + 0.6, -42); dm.scale.set(2.7, 2, 1.4); dm.rotation.z = Math.atan(Math.cos(x * 0.12) * 0.36 + Math.cos(x * 0.27 + 1) * 0.4); });
       for (let i = 0; i < 9; i++) { const x = -68 + i * 17; add(g, B(3, 5, 3), c1, x, ridge(x) + 1.8, -42); add(g, Co(2.6, 1.8, 4), c2, x, ridge(x) + 5.2, -42, { r: [0, PI / 4, 0] }); }
       K.hills(g, ['#C9C28C', '#B9B87E', '#D3C796'], 14, 30, 120); K.sky(g);
@@ -74,7 +75,7 @@ function scene(K) {
 }
 // 작품 앞에 붙이는 연습 마당 하나
 export function warmStones(info) {
-  const S = info.missions, L = land(info, conf, (K) => { K.E.warm = S; return scene(K); });
+  const S = info.missions, L = land(info, conf, (K) => { K.E.warm = S; K.E.info = info; return scene(K); });
   return {
     ...L, begin: () => ({ n: 0, at: 0 }), gauge: (m, c) => ['뛴 횟수', c.n || 0, '번'],
     async exec(o, c, m, city, play) { const by = TYPES[o.type]?.by; if (!by) return undefined; c.n++; c.at += by; c.show?.(); return city.trip.hop(by, m, play, c.n); },

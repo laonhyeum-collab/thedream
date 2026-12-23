@@ -17,6 +17,7 @@ export function flatten(list) {
       const T = TYPES[x.type]; if (out.length > LIMIT) break;
       if (x.type === 'repeat') for (let n = 1; n <= x.v; n++) { out.push({ type: 'loop', id: x.id, k: n }); go(x.body, n, deep); }
       else if (x.type === 'secret') out.push({ type: 'secret', id: x.id, todo: flatten(x.body || []).filter((o) => o.type !== 'secret' && o.type !== 'loop') });
+      else if (T.ask) out.push({ type: x.type, v: x.v, id: x.id, todo: flatten(x.body || []) });   // 날씨처럼 그때 가서 물어보는 블록
       else if (T.when) continue;
       else if (T.cond) { if (COND[x.v](k)) go(x.body, k, deep); }
       else { out.push({ type: x.type, v: x.v, id: x.id }); if (T.send && deep < 4) for (const w of wait) if (TYPES[w.type].when === T.send && w.v === x.v) go(w.body, k, deep + 1); }

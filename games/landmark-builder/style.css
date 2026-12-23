@@ -94,6 +94,18 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 #stamp { position:absolute; right:6vw; top:6vh; width:clamp(120px,19vw,230px); color:#C8442F; transform:rotate(-13deg); animation:slam .5s .8s backwards cubic-bezier(.3,1.5,.6,1); } @keyframes slam { from { transform:rotate(12deg) scale(2.6); opacity:0; } }
 .end #desk,.end #top,.end #gauge { display:none; }
 
+/* 물음 카드: 고르는 칸과 단추 줄 자리에 나와서 코드를 보며 답해요 */
+#starts { display:flex; gap:12px; flex-wrap:wrap; } #starts .btn { flex:1 1 auto; } #starts:not(:has(.hide)) .btn { font-size:22px; padding:12px 16px; }
+#ask { display:none; flex:none; background:#F3E4C9; border-radius:18px; padding:14px; } .asking #ask { display:block; } .asking :is(#palette,.bar,#hintBtn) { display:none; } #askQ { font-size:20px; margin-bottom:10px; } #askQ:empty { display:none; } #askO { display:grid; gap:10px; } #askO .btn { text-align:left; } #askO .btn.go { text-align:center; font-size:22px; }
+.story #code { display:none; } .story #desk { bottom:auto; } .story #mSay { font-size:20px; color:var(--ink); } .story #ask { background:none; padding:0; }
+/* 실행하는 동안에는 고르는 칸을 접어서 코드가 움직이는 것을 크게 봐요 */
+.running #palette { display:none; } #palette.many { gap:8px 6px; padding:10px; } #palette.many .ic { display:none; } #palette.many .pal { font-size:16px; padding:4px 12px; min-height:46px; }
+/* 몇 번째 반복인지, 물음이 맞는지 */
+.face[data-k]::before { content:attr(data-k); position:absolute; right:-10px; top:-14px; z-index:3; background:var(--gold); color:var(--ink); border:2px solid var(--ink); border-radius:99px; padding:0 9px; font-size:16px; }
+#sky { list-style:none; padding:0; position:fixed; left:calc(var(--desk) + 32px); top:92px; display:flex; gap:6px; }
+#sky :is(span,button) { display:grid; justify-items:center; min-width:58px; min-height:62px; padding:4px 6px; background:var(--paper); color:var(--ink); border:3px solid var(--ink); border-radius:16px; line-height:1; } #sky small { font-size:16px; } #sky button { box-shadow:0 4px 0 var(--ink); }
+#sky .now { background:var(--gold); } #sky .now.bad { background:#D9604C; color:#fff; } #sky .past { opacity:.6; } .intro #sky,.end #sky { display:none; }
+
 @media (max-width:1400px) and (min-width:761px) { #route button { padding:4px 8px; font-size:16px; } #top { gap:8px; } #top .btn { padding:4px 9px; font-size:16px; } }
 @media (max-width:1180px) and (min-width:761px) { :root { --desk:372px; } #route button { padding:4px 5px; font-size:15px; } }
 @media (max-width:760px) {
@@ -102,6 +114,7 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
   #cover { padding:12px 12px 16px; } #cover .head { gap:8px; } #cover h1 { font-size:31px; } #teachBtn { font-size:16px; padding:4px 10px; line-height:1.15; } .tab { font-size:18px; min-height:60px; padding:4px 14px 4px 8px; } .tab svg { width:38px; height:38px; } #cover .go-box { padding:14px 18px 18px; } #cLearn { margin-bottom:10px; }
   #top { left:8px; right:8px; top:8px; } #route { padding:3px; border-radius:16px; min-width:0; overflow-x:auto; } #route button { padding:4px 8px; font-size:16px; } #soundBtn,#homeBtn { padding:4px 8px; font-size:16px; white-space:nowrap; }
   #gauge { left:auto; right:8px; top:72px; padding:0 12px 2px; } #gauge b { font-size:26px; margin-left:6px; }
+  #sky { left:8px; top:72px; gap:4px; } #sky :is(span,button) { min-width:48px; min-height:54px; padding:2px 3px; border-width:2px; border-radius:12px; } #askQ { font-size:18px; margin-bottom:8px; } #ask { padding:10px; } #askO { gap:8px; } #askO .btn { min-height:48px; padding:4px 14px; } .story #desk { bottom:0; } .story #mSay { font-size:18px; } #starts:not(:has(.hide)) .btn { font-size:19px; padding:10px 8px; }
   #desk { left:0; right:0; width:auto; bottom:0; top:38%; border-radius:24px 24px 0 0; border-width:3px 0 0; box-shadow:none; padding:12px 12px 14px; gap:8px; overflow:auto; }
   .letter h2 { font-size:21px!important; } .letter p { font-size:16px; line-height:1.35; } #chief,#chief svg { width:58px; } #code { flex:1 0 108px; }
   .work #mSay,.work #chief { display:none; } .work .letter { grid-template-columns:1fr auto; } .work .letter h2 { grid-column:1; } .work #hintBtn { grid-column:2; min-height:48px; } .work #hintBtn br { display:none; } .work .letter h2 { font-size:18px!important; }

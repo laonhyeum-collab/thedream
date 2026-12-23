@@ -1,7 +1,7 @@
 // 파리 풍경과 에펠탑. 1칸 = 진짜 10m
 import { THREE, createStage, unit, dm, UP, C, V, mat, rnd, calm } from '../../stage.js';
 import { addWorlds } from '../../worlds.js';
-import { PAINT } from './missions.js';
+import { PAINT, UMBRELLA, SECTION } from './missions.js';
 
 // ───── 철골: 막대 목록 [시작, 끝, 굵기] 을 만들어 한 번에 그려요 ─────
 function tube(out, A, B, t, n = 1) {        // A·B = 네모 네 꼭짓점(아래·위), 옆면마다 X자
@@ -155,7 +155,7 @@ export function createParis(box) {
 
   // ───── 탑 ─────
   const iron = mat(PAINT.갈색, { roughness: 0.55, metalness: 0.15 }), wrong = mat('#E0432B', { roughness: 0.6 });
-  const base = new THREE.Group(), now = new THREE.Group(), ghost = new THREE.Group(); S.add(base, now, ghost);
+  const tower = new THREE.Group(), base = new THREE.Group(), now = new THREE.Group(), ghost = new THREE.Group(), wreck = new THREE.Group(), gear = new THREE.Group(); tower.add(base, now); S.add(tower, ghost, wreck, gear);
   const gm = new THREE.LineBasicMaterial({ color: '#C98500', transparent: true, opacity: 0.6, depthWrite: false });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 3.4), mat('#CDB68D')); m.position.set(sx * 5, 0.2, sz * 5); m.receiveShadow = m.castShadow = true; S.add(m); }
   const legMesh = (m = iron) => { const g = new THREE.Group(); g.add(sticks(legSticks(), m)); return g; };
@@ -178,6 +178,11 @@ export function createParis(box) {
     add(new THREE.CylinderGeometry(0.42, 0.55, 0.6, 12), y + 1.4); add(new THREE.SphereGeometry(0.44, 12, 8, 0, 7, 0, 1.6), y + 1.7);
     add(new THREE.CylinderGeometry(0.05, 0.15, 2.9, 8), y + 3.5); return g;
   }
+  // 꼭대기를 탑 너비에 맞춰요
+  const hat = (y, w) => { const g = crownTop(y), k = Math.min(3, Math.max(1, w / 16)); g.children.forEach((m, i) => { if (i < 3) m.scale.set(k, 1, k); }); return g; };
+  // 무너져 떨어진 녹슨 철골
+  const rust = mat('#A9562B', { roughness: 0.95 });
+  function debris(n) { wipe(wreck); [[10.5, 8, 0.5], [-9, 9.5, 2.1], [4, 12.5, 1.1]].slice(0, n).forEach(([x, z, r], i) => { const g = new THREE.Group(); g.add(sticks(floorSticks(34 - i * 4, 30 - i * 4, 0), rust)); g.position.set(x, 1.3, z); g.rotation.set(1.25, r, 0.35 + i * 0.3); wreck.add(g); }); }
   // 전구
   const LP = []; for (let i = 0; i < 900; i++) {
     const y = Math.pow(rnd(), 1.5) * 29, i4 = Math.floor(rnd() * 4), u = rnd() * 2 - 1;
@@ -192,43 +197,97 @@ export function createParis(box) {
   const bulbs = new THREE.Points(lg, new THREE.ShaderMaterial({ ...additive, uniforms: LU,
     vertexShader: 'attribute float ph; uniform float t,px; varying float a; void main(){ a=.55+.45*sin(t*2.2+ph); vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=px*(330.*(.5+a*.5)/-p.z); gl_Position=projectionMatrix*p; }',
     fragmentShader: 'uniform float k; varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; float s=pow(max(0.,1.-d),2.4); gl_FragColor=vec4(vec3(1.,.82,.42)*(s*1.7), s*a*k); }' }));
-  bulbs.frustumCulled = false; bulbs.visible = false; S.add(bulbs);
+  bulbs.frustumCulled = false; bulbs.visible = false; tower.add(bulbs);
 
   addWorlds(E, { home: town, homeLook: ['#F2B872', '#FFF0D2'], spot: [9.5, 9, 2.4, 0, 30] });
-  const FOCUS = { mine: [64, 15, 0.12, 37], legs: [35, 4, 0.3, 14], lower: [42, 7, 0.24, 17], upper: [58, 14.5, 0.14, 33], light: [66, 16.5, 0.1, 37], show: [70, 16, 0.1, 37], end: [104, 13, 0.1, 37] };
-  const Y0 = { lower: 6, upper: 12 };
+  const FOCUS = { mine: [66, 15, 0.12, 37], fix1: [42, 7, 0.24, 17], fix2: [50, 11, 0.18, 25], fix3: [58, 16, 0.12, 37], show: [70, 16, 0.1, 37], end: [104, 13, 0.1, 37], guard: [92, 18, 0.1, 37] };
+  // ───── 날씨와 지킴 장치 ─────
+  const lines = (n, f, c, o) => { const p = new Float32Array(n * 6); for (let i = 0; i < n; i++) p.set(f(), i * 6); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false })); l.frustumCulled = false; l.visible = false; S.add(l); return l; };
+  const rain = [0, 46].map(() => lines(420, () => { const x = (rnd() - 0.5) * 70, y = rnd() * 46, z = (rnd() - 0.5) * 60; return [x, y, z, x - 0.25, y + 1.7, z]; }, '#F4FBEF', 0.62));
+  const gust = [0, 90].map(() => lines(70, () => { const x = (rnd() - 0.5) * 90, y = 1 + rnd() * 34, z = (rnd() - 0.5) * 44, l = 3 + rnd() * 6; return [x, y, z, x + l, y + 0.2, z]; }, '#FFFDF2', 0.75));
+  const leaf = E.im(new THREE.IcosahedronGeometry(0.34, 0), mat('#C98A3A', { flatShading: true }), 60, false), lp = Array.from({ length: 60 }, () => [rnd() * 90, 1 + rnd() * 26, (rnd() - 0.5) * 40, rnd() * 6]); leaf.visible = false;
+  const flash = new THREE.PointLight('#FFF3C4', 0, 160, 0.8); flash.position.set(8, 44, 14); S.add(flash);
+  const gold = mat('#EDB93C', { emissive: '#7A5200', emissiveIntensity: 0.5 }); let sky = '맑은', H = 28, hue = PAINT.갈색, sway = 0, swayTo = 0, lean = 0, turn = 0, calmSky = null, pieces = [];
+  const tip = () => H + 5;
+  function dim(on) {                              // 흐린 하늘 ↔ 원래 하늘
+    if (on && !calmSky) calmSky = { top: E.look.top.clone(), bot: E.look.bot.clone(), hemi: E.look.hemi, sun: E.look.sun };
+    if (!calmSky) return; const k = calmSky, g = C('#7D7468'), h = C('#C9BCA6'); E.look.top.copy(k.top).lerp(g, on ? 0.75 : 0); E.look.bot.copy(k.bot).lerp(h, on ? 0.7 : 0); E.look.hemi = k.hemi * (on ? 0.72 : 1); E.look.sun = k.sun * (on ? 0.35 : 1); E.light(); if (!on) calmSky = null;
+  }
+  function fair() { sky = '맑은'; swayTo = 0; for (const l of [...rain, ...gust, leaf]) l.visible = false; flash.intensity = 0; dim(false); dirty(); }
+  function calmDown() { turn++; fair(); wipe(gear); sway = lean = 0; tower.rotation.z = 0; iron.color.set(hue); iron.emissive.copy(iron.color); }
+  const Y1 = () => Math.min(20, H * 0.72);
+  function umbrella(name) {
+    const g = new THREE.Group(), r = 13; g.position.y = tip() + 1.6; gear.add(g);
+    for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 4, 8, i * Math.PI / 6, Math.PI / 6, 0, 1.25), mat(i % 2 ? '#FFF6E4' : UMBRELLA[name], { side: THREE.DoubleSide })); m.scale.y = 0.62; m.position.y = -r * 0.62; m.castShadow = true; g.add(m); }
+    const k = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 8), gold); g.add(k); return anim(0.75, (q) => { const e = 1 - Math.pow(1 - q, 3); g.scale.set(0.06 + 0.94 * e, 0.5 + 0.5 * e, 0.06 + 0.94 * e); dirty(); }).then(() => E.onHit?.());
+  }
+  function wires() {
+    const g = new THREE.Group(), L = []; gear.add(g);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) { L.push([V(x * 1.2, Y1(), z * 1.2), V(x * 13, 0.4, z * 13), 0.26]); const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), mat('#C8442F')); m.position.set(x * 13, 0.5, z * 13); m.castShadow = true; g.add(m); }
+    g.add(sticks(L, gold)); swayTo = 0.004; return anim(0.6, (q) => { g.scale.setScalar(0.02 + 0.98 * (1 - Math.pow(1 - q, 3))); dirty(); }).then(() => E.onHit?.());
+  }
+  function rod() {
+    const g = new THREE.Group(); gear.add(g); g.add(sticks([[V(0, tip() - 0.5, 0), V(0, tip() + 3.6, 0), 0.34]], gold)); for (const [y, r] of [[3.8, 0.75], [1.4, 0.5]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), gold); m.position.y = tip() + y; g.add(m); }
+    return drop(g, 8, tip(), 1);
+  }
+  async function strike(safe) {                   // 번개: 피뢰침이 있으면 땅으로 흘러가요
+    const g = new THREE.Group(), y0 = tip() + (safe ? 4.4 : 0), P = [V(9, y0 + 20, -3)]; for (let i = 1; i < 6; i++) P.push(V(9 - i * 1.6 + (i % 2 ? 1.8 : -1.8), y0 + 20 - i * 3.4, -3 + i * 0.5)); P.push(V(0, y0, 0));
+    const lit = mat('#FFF6C8', { emissive: '#FFD84A', emissiveIntensity: 3 }); g.add(sticks(P.slice(1).map((p, i) => [P[i], p, 0.42]), lit)); gear.add(g); E.onHit?.();
+    await anim(0.6, (k) => { flash.intensity = calm ? 40 : 260 * (1 - k); g.visible = k < 0.75; }); gear.remove(g); flash.intensity = 0;
+    if (safe) for (const x of [-5, 5]) spark(x, 0.6, 5, 26, 4, '#FFD84A', 0.8, 2);
+  }
   E.onSize = (px) => { LU.px.value = px; }; E.size();
-  E.onNight = (n) => { wallM.emissiveIntensity = n * 0.95; bulbM.emissiveIntensity = n * 3; glow.intensity = n * 170; clouds.visible = n < 0.6; iron.emissive.copy(iron.color); iron.emissiveIntensity = n * 0.38; };
+  E.onNight = (n) => { wallM.emissiveIntensity = n * 0.95; bulbM.emissiveIntensity = n * 3; glow.intensity = n * 170; clouds.visible = n < 0.6; iron.emissive.copy(iron.color); iron.emissiveIntensity = 1 - n * 0.62; };
   E.onFrame = (dt, T, e) => {
     craneY += (craneTo - craneY) * e; setCrane(craneY);
     LU.t.value = calm ? 0 : T; LU.k.value += ((bulbs.userData.on ? 1 : 0) - LU.k.value) * (1 - Math.pow(0.0001, dt)); bulbs.visible = LU.k.value > 0.01;
-    E.tick(T); if (!calm && town.visible) { people(T); boat.position.x = -45 + (T * 1.6 + 25) % 90; balloons.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(T * 0.5 + i * 2) * 0.8; }); clouds.position.x = Math.sin(T * 0.02) * 14; }
+    E.tick(T);
+    if (sky === '비 오는' && !calm) rain.forEach((r, i) => { r.position.y = 46 - ((T * 34 + i * 46) % 92); });
+    if (sky === '바람 부는' && !calm) { gust.forEach((g, i) => { g.position.x = ((T * 42 + i * 90) % 180) - 90; }); lp.forEach(([x, y, z, a], i) => { dm.rotation.set(T * 4 + a, T * 3, a); dm.scale.set(1.5, 0.35, 1); dm.position.set((x + T * 24) % 90 - 45, y + Math.sin(T * 3 + a) * 1.4, z); dm.updateMatrix(); leaf.setMatrixAt(i, dm.matrix); }); leaf.instanceMatrix.needsUpdate = true; }
+    sway += (swayTo - sway) * e; const tz = (calm ? 0 : Math.sin(T * 3.2) * sway) - lean; if (Math.abs(tz - tower.rotation.z) > 1e-5) { tower.rotation.z = tz; dirty(); }
+    if (!calm && town.visible) { people(T); boat.position.x = -45 + (T * 1.6 + 25) % 90; balloons.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(T * 0.5 + i * 2) * 0.8; }); clouds.position.x = Math.sin(T * 0.02) * 14; }
   };
   const api = Object.assign(E, {
-    show(id, spin) { const f = FOCUS[id]; craneTo = f[3]; E.focus({ d: f[0], y: f[1], el: f[2], az: 0.42 }, spin); },
+    show(id, spin) { const f = FOCUS[id] || FOCUS[id === 'story1' ? 'show' : 'guard']; craneTo = f[3]; E.focus({ d: f[0], y: f[1] + (f === FOCUS.guard && box.clientWidth <= 760 ? 10 : 0), el: f[2], az: 0.42 }, spin); },
     crane(v) { crane.visible = v; dirty(); },
-    // 앞 공사까지 지어 놓기 + 이번 공사 설계도
-    prepare(step, goals) {
-      wipe(base); wipe(now); wipe(ghost); ghost.visible = true;
-      if (step > 0) { for (let i = 0; i < 4; i++) { const l = legMesh(); l.rotation.y = -i * Math.PI / 2; base.add(l); } base.add(platform(7, 6, true)); }
-      const stack = (g, y0, into) => { for (let i = 0; i + 1 < g.length; i++) into(floorSticks(g[i], g[i + 1], y0 + i * 2)); };
-      const solid = (L) => base.add(sticks(L, iron)), dash = (L) => ghost.add(ghostLines(L, gm));
-      if (step > 1) { stack(goals[1], 6, solid); base.add(platform(4, 12)); }
-      if (step > 2) stack(goals[2], 12, solid);
-      if (step > 3) { base.add(crownTop()); ghost.visible = false; }
-      if (step === 0) for (let i = 0; i < 4; i++) { const l = ghostLines(legSticks(), gm); l.rotation.y = i * Math.PI / 2; ghost.add(l); }
-      if (step === 1) stack(goals[1], 6, dash);
-      if (step === 2) stack(goals[2], 12, dash);
-      if (step === 3) { const e = []; tube(e, sq(0, 0, 0.7, 28), sq(0, 0, 0.7, 29), 0.1); e.push([V(0, 29, 0), V(0, 33, 0), 0.1]); dash(e); }
-      dirty();
+    // 앞에서 고친 곳까지 지어 놓기 + 이번에 고칠 곳의 설계도.  own: 1차시에 지은 내 탑
+    build(m, own) {
+      for (const g of [base, now, ghost, wreck]) wipe(g); hue = PAINT.갈색; calmDown(); pieces = []; H = 28; bulbs.userData.on = false;
+      const have = !m ? 3 : m.story ? 3 : m.have, into = (y, g) => { const p = new THREE.Group(); p.userData.y = y; base.add(p); pieces.push(p); g.forEach((k) => p.add(k)); };
+      for (let i = 0; i < 4; i++) { const l = legMesh(); l.rotation.y = -i * Math.PI / 2; base.add(l); } base.add(platform(7, 6, true));
+      if (own) {
+        hue = PAINT[own.paint] || PAINT.갈색; own.W.slice(1).forEach((w, i) => into(6 + i * 2, [sticks(floorSticks(own.W[i], w, 6 + i * 2), iron)])); H = 6 + (own.W.length - 1) * 2; into(H, [hat(H, own.W.at(-1))]); iron.color.set(hue); iron.emissive.copy(iron.color); if (own.place) E.place(own.place, true);
+      } else SECTION.forEach((s, k) => {
+        const L = s.goal.slice(1).map((w, i) => [s.goal[i], w, s.y + i * 2]); if (k < have) into(s.y, [...L.map((l) => sticks(floorSticks(...l), iron)), k === 0 ? platform(4, 12) : k === 2 ? crownTop() : new THREE.Group()]);
+        else if (k === have) L.forEach((l) => ghost.add(ghostLines(floorSticks(...l), gm)));
+      });
+      if (m?.goal) debris(3 - have); if (m?.guard) crane.visible = false; dirty();
     },
-    clear() { wipe(now); ghost.visible = true; bulbs.userData.on = false; },
-    leg(deg, bad) { const g = legMesh(bad ? wrong : iron); g.rotation.y = -deg * Math.PI / 180; now.add(g); const a = (45 + deg) * Math.PI / 180; return drop(g, 11, 0.4, 2).then(() => { spark(Math.cos(a) * 7, 0.5, Math.sin(a) * 7, 8, 1.4, '#FFE7B8', 0.5, 0); }); },
-    layer(id, i, w0, w1, bad) { const y = Y0[id] + i * 2, g = new THREE.Group(); g.add(sticks(floorSticks(w0, Math.max(0.5, w1), y), bad ? wrong : iron)); now.add(g); craneTo = Math.max(craneTo, Math.min(40, y + 9)); return drop(g, 8, y, w0 / 20); },
-    bonus(id) { ghost.visible = false; const g = id === 'legs' ? platform(7, 6, true) : id === 'lower' ? platform(4, 12) : null; if (!g) return Promise.resolve(); now.add(g); return drop(g, 9, id === 'legs' ? 6 : 12, 3); },
-    top() { const g = crownTop(); now.add(g); ghost.visible = false; return drop(g, 8, 28, 1); },
-    paint(name) { const a = iron.color.clone(), b = C(PAINT[name]); return anim(0.7, (k) => { iron.color.copy(a).lerp(b, k); iron.emissive.copy(iron.color); }); },
-    reset() { E.place('원래 자리', true); E.noGuest(); iron.color.set(PAINT.갈색); iron.emissive.copy(iron.color); },
+    sunny() { fair(); wipe(gear); dirty(); },
+    clear() { wipe(now); ghost.visible = true; bulbs.userData.on = false; calmDown(); },
+    // 이야기 장면: 무너지기 · 폭풍
+    async page(act) {
+      calmDown(); if (act === 'storm') { E.device('wire'); const my = turn; await E.weather('비 오는'); if (my !== turn) return; gust.forEach((g) => { g.visible = true; }); wipe(gear); swayTo = 0.035; return; }
+      if (act !== 'fall') return; const P = pieces, old = C('#A9562B'), was = iron.color.clone();
+      await anim(1, (k) => { iron.color.copy(was).lerp(old, k); tower.position.x = calm ? 0 : Math.sin(k * 60) * 0.14; }); tower.position.x = 0; if (P !== pieces) return;
+      for (const p of [...P].reverse()) { const s = p.userData.y % 4 ? 1 : -1; await anim(0.55, (k) => { p.position.set(s * k * 9, -k * k * p.userData.y * 0.9, k * 5); p.rotation.z = -s * k * 0.9; dirty(); }); if (P !== pieces) return; p.visible = false; E.onHit?.(); spark(s * 8, 1.5, 5, 40, 5, '#E8D3AC', 1, 3); }
+      debris(3); iron.color.set(hue); dirty();
+    },
+    async weather(w) { wipe(gear); fair(); sky = w; if (w === '맑은') { await E.pause(0.45); return; } dim(true); if (w === '비 오는') rain.forEach((r) => { r.visible = true; }); if (w === '바람 부는') { [...gust, leaf].forEach((g) => { g.visible = true; }); swayTo = 0.035; } dirty(); await E.pause(0.7); },
+    pause: (t) => anim(t, () => {}),
+    device: (k, v) => (k === 'umb' ? umbrella(v) : k === 'wire' ? wires() : rod()),
+    async dayEnd(w) { if (w === '번개 치는') await strike(true); else await E.pause(0.8); spark(0, H + 3, 3, 24, 4, '#FFD25A', 0.8, 1); },
+    async harm(w) {
+      if (!w) return E.pause(0.7);                 // 필요 없는 날에 장치가 나왔어요
+      if (w === '비 오는') { const a = iron.color.clone(), r = C('#A64A1E'); return anim(1, (k) => { iron.color.copy(a).lerp(r, k); iron.emissive.copy(iron.color); }); }
+      if (w === '바람 부는') { swayTo = 0.07; await E.pause(0.8); return anim(0.6, (k) => { lean = 0.13 * k; dirty(); }); }
+      await strike(false); const a = iron.color.clone(), r = C('#3B2A22'); for (let i = 0; i < 4; i++) spark(0, H - i * 4, 2, 24, 3, '#8A7A6A', 1.4, -1.5); return anim(0.5, (k) => { iron.color.copy(a).lerp(r, k); iron.emissive.copy(iron.color); });
+    },
+    layer(y, w0, w1, bad) { const g = new THREE.Group(); g.add(sticks(floorSticks(w0, Math.max(0.5, w1), y), bad ? wrong : iron)); now.add(g); craneTo = Math.max(craneTo, Math.min(40, y + 9)); return drop(g, 8, y, w0 / 20); },
+    bonus(id) { ghost.visible = false; const g = id === 'fix1' ? platform(4, 12) : id === 'fix3' ? crownTop() : null; if (!g) return Promise.resolve(); now.add(g); return drop(g, 9, id === 'fix1' ? 12 : 28, 3).then(() => { if (id === 'fix3') { wipe(wreck); E.boom(); } }); },
+    top(y, w) { const g = hat(y, w); now.add(g); return drop(g, 8, y, 1); },
+    paint(name) { const a = iron.color.clone(), b = C(PAINT[name]); hue = PAINT[name]; return anim(0.7, (k) => { iron.color.copy(a).lerp(b, k); iron.emissive.copy(iron.color); }); },
+    reset() { hue = PAINT.갈색; calmDown(); E.place('원래 자리', true); E.noGuest(); },
     lights(v) { bulbs.userData.on = v; },
   });
   return api;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TYPES, flatten, judge, count, nextStep, b } from '../core.js';
-import { MISSIONS } from '../lands/eiffel/missions.js';
+import { MISSIONS, STEPS, week } from '../lands/eiffel/missions.js';
 import { MISSIONS as PAR } from '../lands/parthenon/missions.js';
 import { stones, jump } from '../warm/stones.js';
 const IDS = ['wall', 'canyon', 'pyramid', 'star', 'taj', 'mill', 'jeju', 'geyser', 'savanna', 'reef', 'henge', 'suwon', 'iguazu', 'causeway'];
@@ -14,16 +14,16 @@ test('예시 답은 통과하고 별 3개 기준 안이에요', () => ALL.forEac
 test('처음 주는 코드는 아직 통과하지 않아요', () => ALL.forEach((m) => assert.ok(judge(m, flatten(m.start)).why, m.id)));
 test('빈 코드도 안내가 나와요', () => ALL.forEach((m) => assert.ok(judge(m, []).why, m.id)));
 test('다르게 풀어도 통과해요', () => {
-  assert.ok(j(0, [0, 1, 2, 3].flatMap(() => [b('leg'), b('turn', 90)])).ok);
-  assert.ok(j(1, [0, 1, 2].flatMap(() => [b('floor'), b('change', 10)])).ok);
-  assert.ok(j(3, [b('repeat', 3, [b('on'), b('off')]), b('top')]).ok);
+  assert.ok(j(0, [b('repeat', 2, [b('floor'), b('change', 10)]), b('floor'), b('change', 10)]).ok);
+  assert.ok(j(5, [b('repeat', 5, [b('ask', '바람 부는', [b('wire')]), b('ask', '비 오는', [b('umb', '노란')])])]).ok);
 });
 test('틀린 까닭을 알려 줘요', () => {
-  assert.match(j(0, [b('leg'), b('leg')]).why, /겹쳤/);
-  assert.match(j(0, MISSIONS[0].start).why, /2개 더/);
-  assert.match(j(1, [b('repeat', 3, [b('change', 10), b('floor')])]).why, /먼저/);
-  assert.match(j(2, MISSIONS[2].start).why, /0m/);
-  assert.match(j(3, [b('top'), b('repeat', 5, [b('on')])]).why, /반짝이지/);
+  const why = (i, l, re) => assert.match(j(i, l).why, re);
+  why(0, MISSIONS[0].start, /3층인데 2층/); why(0, [b('repeat', 3, [b('change', 10), b('floor')])], /먼저/); why(1, MISSIONS[1].start, /1층부터/);
+  why(2, [b('floor'), b('change', 2), b('floor'), b('change', 2), b('floor'), b('change', 2), b('floor'), b('change', 2)], /반복하기/); why(2, [b('repeat', 4, [b('floor'), b('change', 10)])], /0m/);
+  why(3, [b('repeat', 5, [b('floor')]), b('change', 5), b('top')], /함께/); why(3, [b('top'), b('repeat', 5, [b('floor'), b('grow', 5)])], /맨 마지막/); why(3, [b('repeat', 7, [b('floor'), b('grow', 10)]), b('top')], /넓어/);
+  why(4, MISSIONS[4].start, /1번째 날은 비 오는 날이 아닌데 우산/); why(4, [b('ask', '비 오는', [b('umb')])], /1일만/); why(4, [b('repeat', 5, [b('ask', '비 오는', [b('umb')])])], /5번 반복/);
+  why(5, [b('repeat', 5, [b('ask', '비 오는', [b('umb')])])], /2번째 날 탑이 바람/); why(7, MISSIONS[7].start, /맑은/);
 });
 test('힌트만 따라가도 모든 단계를 끝낼 수 있어요', () => {
   let id = 1; const mk = (x) => ({ id: id++, type: x.type, v: x.v, ...(TYPES[x.type].body ? { body: (x.body || []).map(mk) } : {}) });
@@ -68,4 +68,12 @@ test('징검다리: 어디서 멈추는지에 따라 까닭이 달라요', () =>
   assert.equal(end(c, r(7, [b('hop')])), 'stone'); assert.equal(end(c, r(9, [b('hop')])), 'mud'); assert.equal(end(a, []), 'none');
   assert.equal(end(d, r(3, [b('hop')])), 'water'); assert.equal(end(d, r(4, [b('hop'), b('leap')])), 'mud'); assert.equal(end(d, r(3, [b('hop'), b('leap')])), 'ok');
   assert.ok(judge(d, flatten([1, 2, 3].flatMap(() => [b('hop'), b('leap')]))).ok); assert.match(judge(c, flatten(c.start)).why, /2번 뛰고/);
+});
+test('에펠탑: 두 차시, 단계마다 예상과 까닭이 하나씩이에요', () => {
+  for (const m of MISSIONS.filter((x) => /^(fix|keep)/.test(x.id))) { for (const q of [m.guess, m.why]) assert.ok(q.o[q.a] && q.q, m.id); assert.ok(m.guess.strict || m.guess.run); }
+  for (const p of STEPS.filter((m) => m.story).flatMap((m) => m.pages)) assert.ok(p.title && p.say && (!p.quiz || p.quiz.o[p.quiz.a]));
+});
+test('재난 시험: 날씨를 어떻게 바꿔도 예시 답은 탑을 지켜요', () => {
+  const own = MISSIONS.at(-1), kinds = ['비 오는', '바람 부는', '번개 치는', '맑은'], ops = flatten(own.answer);
+  for (let n = 0; n < 4 ** 5; n++) { const days = [0, 1, 2, 3, 4].map((i) => kinds[Math.floor(n / 4 ** i) % 4]); assert.ok(week(ops, days).every((o) => o.type !== 'end' || (!o.miss && !o.extra && !o.over))); }
 });

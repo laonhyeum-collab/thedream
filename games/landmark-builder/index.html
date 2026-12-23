@@ -15,7 +15,7 @@
   <div class="head"><h1>랜드마크 건축가</h1><button class="btn" id="teachBtn">선생님: 작품 고르기</button></div>
   <div id="tabs" role="tablist" aria-label="작품 고르기"></div>
   <div class="go-box"><p class="trip" id="cWhere"></p><p class="lead" id="cLead"></p><p id="cLearn"></p>
-  <button class="btn go big" id="startBtn">공사 시작하기</button></div>
+  <div id="starts"><button class="btn go big" id="startBtn">공사 시작하기</button><button class="btn go big hide" id="startBtn2"></button></div></div>
 </section>
 
 <dialog id="teach" aria-labelledby="tTitle">
@@ -33,10 +33,13 @@
 
 <div id="gauge"><span id="gName">너비</span><b id="gVal">70</b><span id="gUnit">m</span></div>
 
+<ol id="sky" class="hide" aria-label="날씨"></ol>
+
 <section id="desk" aria-label="코드 만들기">
   <div class="letter"><span id="chief"></span><div><h2 id="mTitle"></h2><p id="mSay"></p></div><button class="btn" id="hintBtn">힌트 <br>보기</button></div>
   <div id="palette" aria-label="블록 고르기"></div>
   <div id="code"><div class="hat">공사를 시작하면</div><div id="list"></div></div>
+  <div id="ask"><p id="askQ"></p><div id="askO"></div></div>
   <div class="bar">
     <button class="btn go" id="runBtn">지어 보기</button>
     <button class="btn" id="undoBtn">되돌리기</button>
