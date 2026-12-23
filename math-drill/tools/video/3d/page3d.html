@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>입체 개념 영상</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;position:relative;background:#FFF8EC;color:#4A3426;font-family:Jua,sans-serif}
+canvas{position:absolute;inset:0;width:1280px;height:720px}
+#head{position:absolute;left:22px;top:18px;display:flex;gap:10px;align-items:center;font-size:25px;background:#FFF8EC;border:3px solid #4A3426;border-radius:99px;padding:6px 20px 6px 7px;box-shadow:0 4px 0 #4A3426}
+#head b{background:#F2A033;border-radius:99px;padding:4px 16px;font-weight:400}
+#cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:1180px;background:rgba(58,40,28,.9);color:#fff;border-radius:22px;padding:13px 34px 12px;font-size:33px;line-height:1.35;text-align:center;word-break:keep-all}
+#bar{position:absolute;left:0;bottom:0;height:7px;background:#F2A033}
+</style><body><canvas id="c"></canvas><div id="head"></div><div id="cap"></div><div id="bar"></div>
+<script src="../say.js"></script>
+<script type="module">
+import { THREE } from './lib3d.js';
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(1280, 720, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 160), made = {};
+await document.fonts.ready;
+window.load3d = async (id) => { const src = await (await fetch('./' + id + '.js')).text(), ko = [...new Set((src + JSON.stringify(SAY[id])).match(/[가-힣0-9?!·.,]/g))].join(''); await document.fonts.load('40px Jua', ko).catch(() => {});  const V = (await import('./' + id + '.js')).default; made[id] = { V, sc: V.scenes.map((f) => f()) }; document.getElementById('head').innerHTML = '<b>중2-1</b>' + V.name; return V.name; };
+window.render3d = (id, si, t, b, D, cap, prog) => { const s = made[id].sc[si]; s.draw(t, b, D, cam); R.render(s.S, cam); document.getElementById('cap').innerHTML = cap || ''; document.getElementById('cap').style.display = cap ? '' : 'none'; document.getElementById('bar').style.width = prog * 1280 + 'px'; };
+window.ready3d = 1;
+</script></body></html>
