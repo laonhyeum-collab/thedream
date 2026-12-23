@@ -14,8 +14,8 @@ def flat(ops):   # 곡선 하나하나로 풀기
         elif a: yield op[0], a
 
 here = os.path.dirname(os.path.abspath(__file__))
-need = set('0123456789+-=.,…/÷×−xyabf()<>≤≥≠²³?!%')
-for f in glob.glob(here + '/m21_*.js') + [here + '/channel.js']:
+need = set('0123456789+-=.,…/÷×−xyabf()<>≤≥≠²³?!%:□●■')
+for f in glob.glob(here + '/m21_*.js') + glob.glob(here + '/units/*.js') + [here + '/channel.js']:
     need |= {c for c in open(f, encoding='utf-8').read() if '가' <= c <= '힣'}
 out = {}
 for f in sorted(glob.glob(sys.argv[1] + '/*.woff2')):
