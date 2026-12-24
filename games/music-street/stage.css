@@ -5,7 +5,7 @@ html, body { background: #FFF8EE; color: var(--td-ink); }
 .back-link, .chip { display: inline-flex; align-items: center; min-height: 48px; padding: 6px 16px; background: #fff; color: var(--td-ink); border: 2px solid #EFE6D8; font-weight: 400; }
 .pick { max-width: 860px; margin: 8px auto 0; padding: 18px 20px; border-radius: 26px; background: #fff; box-shadow: 0 8px 30px rgba(180, 62, 99, .14); }
 .pick-h { margin: 0 0 10px; font-size: 24px; font-weight: 400; }
-.shop-grid { margin: 0; gap: 12px; grid-template-columns: 1.55fr 1.55fr 1fr 1fr; }
+.shop-grid { margin: 0; gap: 12px; grid-template-columns: repeat(4, 1fr); }
 .shop { min-height: 0; padding: 0 0 12px; gap: 2px; justify-content: flex-start; background: #fff; color: var(--td-ink); border: 2.5px solid #EFE6D8; border-radius: 18px; box-shadow: none; }
 .shop img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; display: block; margin-bottom: 6px; }
 .shop b { font-weight: 400; font-size: 21px; } .shop small { opacity: 1; color: var(--td-soft); font-size: 16px; }
@@ -74,3 +74,21 @@ html, body { background: #FFF8EE; color: var(--td-ink); }
 .ledger h2, .stats dd, .weak, .big { font-weight: 400; } .big { min-height: 56px; background: var(--td-ink); font-size: 19px; } .big.warm { background: var(--td-c); } .big.ghost { background: #EADFCB; }
 .stats dt { font-size: 16px; opacity: 1; color: var(--td-soft); } .stats dd { font-size: 20px; }
 .factory-link { color: var(--td-deep); font-weight: 400; padding: 8px; }
+
+/* 어묵 꼬치 · 핫초코: 무대 위 배치 */
+.arena .keys.eomuk .key { background: #B4611F; } .arena .keys.choco .key { background: #8A4A2B; }
+.arena .keys.eomuk .key.num { max-width: clamp(84px, 12vw, 170px); }
+.arena .key.shape { font-size: clamp(16px, 1.5vw, 24px); max-width: clamp(120px, 17vw, 230px); }
+.arena .key.cup { font-size: clamp(20px, 1.9vw, 30px); min-height: clamp(92px, 15vh, 122px); }
+.arena .keys.choco .key.big-pour { max-width: 480px; min-height: clamp(70px, 12vh, 116px); }
+@media (orientation: portrait) {
+  .arena .rhythm.tones { gap: 8px; max-height: 140px; } .arena .tone { width: 40px; }
+  .arena .lens .len { width: 32px; height: 50px; } .arena .rhythm.pouring { column-gap: 4px; } .arena .jug { width: 58px; height: 100px; }
+  .arena .key.shape { flex: 1 1 40%; max-width: 210px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .arena .tone { width: 40px; min-height: 78px; } .arena .tone i { width: 18px; height: 15px; margin-left: -9px; bottom: 40px; } .arena .tones.see .tone i { bottom: calc(24px + var(--h) * 32px); }
+  .arena .lens .len { width: 30px; height: 46px; } .arena .jug { width: 56px; height: 84px; }
+  .arena .key.shape { font-size: 14px; } .arena .key.shape svg { width: 44px; height: 24px; }
+  .arena .key.cup { min-height: 74px; font-size: 16px; padding: 3px; } .arena .mug { zoom: .7; }
+}

@@ -16,12 +16,12 @@ export const NOTES = [
 export const noteById = (id) => NOTES.find((n) => n.id === id);
 
 // ---------- 가게 ----------
-// 1차 제작: 호떡(계이름) · 군고구마(리듬). 어묵·핫초코는 2차.
+// 어묵·핫초코의 문제와 채점은 shops2.js
 export const SHOPS = [
   { id: 'hotteok', name: '호떡 가게', skill: '계이름 읽기', icon: '🥞', open: true },
   { id: 'goguma', name: '군고구마 가게', skill: '리듬 세기', icon: '🍠', open: true },
-  { id: 'eomuk', name: '어묵 꼬치 가게', skill: '높고 낮은 소리', icon: '🍢', open: false, soon: '2차에 열려요' },
-  { id: 'choco', name: '핫초코 카페', skill: '음표 길이', icon: '☕', open: false, soon: '2차에 열려요' },
+  { id: 'eomuk', name: '어묵 꼬치 가게', skill: '높고 낮은 소리', icon: '🍢', open: true },
+  { id: 'choco', name: '핫초코 카페', skill: '음표 길이', icon: '☕', open: true },
 ];
 
 // ---------- 호떡 가게 단계 (1~10) ----------
@@ -163,7 +163,7 @@ export class HotteokRound {
     const slot = this.freeSlot();
     if (slot < 0) return { ok: false, reason: 'full' }; // 철판이 꽉 찼어요: 먼저 뒤집기
     this.correct++;
-    this.slots[slot] = { state: 'cooking', t: 0 };
+    this.slots[slot] = { state: 'cooking', t: 0, q }; // q: 맞힌 문제(핫초코는 컵 크기가 달라요)
     const c = this.orderCustomer;
     c.answered++;
     c.note = null; // 다음 문제는 새로
@@ -210,6 +210,7 @@ export class HotteokRound {
     this.elapsed += dt;
     this.slots.forEach((s, i) => {
       if (!s) return;
+      if (this.hold && s.state === 'golden') return; // 핫초코를 꾹 따르는 동안은 다 된 음식이 기다려 줘요
       s.t += dt;
       if (s.state === 'cooking' && s.t >= this.cfg.cookMs) {
         s.state = 'golden';
