@@ -38,11 +38,16 @@
       </section>
 
       <!-- 1-2. 고른 게임 설정 -->
-      <section id="setup" class="panel setup" hidden aria-labelledby="mapName">
+      <section id="setup" class="panel setup" data-step="who" hidden aria-labelledby="mapName">
         <div class="set-head">
           <button type="button" class="btn ghost" id="back">← 게임 고르기</button>
           <img id="mapPic" src="./img/map-neon.jpg" alt="" width="500" height="300" />
           <div><p class="set-group" id="mapGroup"></p><h2 id="mapName" tabindex="-1"></h2><p class="muted" id="mapNote"></p></div>
+        </div>
+        <div class="steps" role="group" aria-label="설정 종류">
+          <button type="button" data-to="who" aria-pressed="true">누가</button>
+          <button type="button" data-to="how" aria-pressed="false">뽑는 방법</button>
+          <button type="button" data-to="opt" aria-pressed="false">그 밖에</button>
         </div>
         <div class="set-who">
         <h3>누가 할까요?</h3>
