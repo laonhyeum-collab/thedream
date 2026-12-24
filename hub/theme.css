@@ -8,6 +8,7 @@
 [data-cat="math"] { --td-c: #F2A033; --td-on: #4A3426; --td-deep: #965F1F; --td-mid: #FAD39E; --td-pale: #FEF0DC; --td-rgb: 242, 160, 51; }   /* 수학 */
 [data-cat="music"] { --td-c: #D9487D; --td-on: #FFFFFF; --td-deep: #B43E63; --td-mid: #F1B2BA; --td-pale: #FBE6E4; --td-rgb: 217, 72, 125; }   /* 음악 */
 [data-cat="play"] { --td-c: #CF4430; --td-on: #FFFFFF; --td-deep: #BA3F2B; --td-mid: #EDB09C; --td-pale: #FAE6DC; --td-rgb: 207, 68, 48; }   /* 놀이·대결 */
+[data-cat="board"] { --td-c: #B4591C; --td-on: #FFFFFF; --td-deep: #9A4A15; --td-mid: #E8BE9C; --td-pale: #FAEBDD; --td-rgb: 180, 89, 28; }   /* 보드게임 */
 [data-cat="make"] { --td-c: #0B7D78; --td-on: #FFFFFF; --td-deep: #0D7873; --td-mid: #A2C6B8; --td-pale: #E4ECE4; --td-rgb: 11, 125, 120; }   /* 만들기·발명 */
 [data-cat="life"] { --td-c: #8A6A2F; --td-on: #FFFFFF; --td-deep: #86662D; --td-mid: #D3BF9C; --td-pale: #F2EADC; --td-rgb: 138, 106, 47; }   /* 생활 */
 
