@@ -33,9 +33,9 @@ export function dressWinter(kid, wear) {
   const u = kid.userData, c = wearHex(wear.color);
   const knit = mat(c, { roughness: 0.9 }), white = mat(0xFFFFFF, { roughness: 0.95 });
   if (wear.scarf) {
-    kid.add(mesh(new THREE.TorusGeometry(0.19, 0.085, 10, 28), knit, { y: 1.77, rx: Math.PI / 2 }));
-    kid.add(mesh(new THREE.BoxGeometry(0.14, 0.4, 0.06), knit, { x: 0.13, y: 1.56, z: 0.25, rz: 0.12, rx: -0.2 }));
-    for (const y of [1.41, 1.47]) kid.add(mesh(new THREE.BoxGeometry(0.15, 0.025, 0.07), white, { x: 0.145, y, z: 0.28, rz: 0.12, rx: -0.2, cast: false }));
+    kid.add(mesh(new THREE.TorusGeometry(0.19, 0.085, 10, 28), knit, { y: 1.53, z: 0.03, rx: Math.PI / 2, s: [1.18, 1.18, 1] }));
+    kid.add(mesh(new THREE.BoxGeometry(0.14, 0.4, 0.06), knit, { x: 0.13, y: 1.27, z: 0.32, rz: 0.12, rx: -0.12 }));
+    for (const y of [1.11, 1.17]) kid.add(mesh(new THREE.BoxGeometry(0.15, 0.025, 0.07), white, { x: 0.148, y, z: 0.335, rz: 0.12, rx: -0.12, cast: false }));
   }
   if (wear.beanie) {
     u.head.add(mesh(new THREE.SphereGeometry(0.72, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), knit, { y: 0.08, s: [1.05, 1, 1] }));

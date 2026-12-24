@@ -5,10 +5,12 @@
 - `tts.py` — 목소리. 한 장면을 통째로 말하게 하고 문장마다 잘라요. 받아쓰기로 다시 들어 보고 대본과 다르면 다시 만들어요.
 - `build.mjs` — 목소리 · 그림 · 자막을 합쳐 `math-drill/video/<단원 id>.mp4` 와 표지 그림을 만들어요.
 
-글과 그림은 모두 우리가 만들었고, 목소리는 컴퓨터 목소리예요 (Qwen3-TTS 0.6B, Apache-2.0, Sohee).
+- `ending.py` — 말투 다듬기. 올라간 문장 끝을 가볍게 내리고, 밝기·빠르기를 숫자로 바꿔요(다시 녹음하지 않아도 돼요).
+
+글과 그림은 모두 우리가 만들었고, 목소리는 컴퓨터 목소리예요 (Qwen3-TTS 1.7B, Apache-2.0). 본보기 `voice/선생님.wav` 하나를 모든 영상이 같이 써요 — 친절하고 강약이 분명한 선생님 말투로 새로 만든 목소리이고 실제 사람이 아니에요.
 
 - 필요한 것: node, playwright, ffmpeg, python3 + `pip install qwen-tts faster-whisper soundfile`, 글꼴 `npm i --prefix <폴더> @fontsource/jua pretendard`
-- 만들기: `WORK=<폴더> FONTS=<폴더>/node_modules node build.mjs m21_func` (단원을 안 쓰면 전부). 목소리는 `WORK/voice` 에 남아서 대사가 바뀐 장면만 다시 만들어요. 소리 20초에 1분쯤 걸려요.
+- 만들기: `WORK=<폴더> FONTS=<폴더>/node_modules node build.mjs m21_func` (단원을 안 쓰면 전부). 목소리는 `WORK/voice2` 에 남아서 대사가 바뀐 장면만 다시 만들어요. 소리 20초에 1분쯤 걸려요.
 - 그림만 확인: `node build.mjs --preview m21_func` (목소리 없이도 돼요)
 
 ## 입체 영상 (3d 폴더)

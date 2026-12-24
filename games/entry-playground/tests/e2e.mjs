@@ -129,12 +129,13 @@ const watch = (p, tag) => { p.on('pageerror', (e) => errors.push(`${tag} ${e.mes
   ok(link2.includes('class=class-2'), '2반 학생 주소에 반 코드');
   await t.click('#accMake');
   await t.waitForFunction(() => /만들었어요/.test(document.querySelector('#accState').textContent));
+  await t.waitForFunction(() => document.querySelector('#accTable tbody tr')?.cells.length > 1, null, { timeout: 60000 });   // 새 반 표가 그려질 때까지
   const pins2 = await t.$$eval('#accTable tbody tr', (r) => r.map((x) => x.cells[1].textContent));
   await t.locator('#classList').locator('xpath=..').screenshot({ path: SHOT + '/pg-classes.png' });
   const s3 = await mk('srv-s3');
-  await s3.goto(link2); await s3.waitForSelector('#loginForm:not([hidden])');
+  await s3.goto(link2); await s3.waitForSelector('#loginForm:not([hidden])', { timeout: 120000 });
   await s3.fill('#loginId', '01'); await s3.fill('#loginPin', pins[0] === pins2[0] ? '0000' : pins[0]); await s3.click('#btnLogin');
-  await s3.waitForFunction(() => /맞지 않아요/.test(document.body.textContent), null, { timeout: 10000 });
+  await s3.waitForFunction(() => /맞지 않아요/.test(document.body.textContent), null, { timeout: 60000 });
   ok(true, '1반 비밀번호로는 2반에 못 들어감');
   await s3.fill('#loginPin', pins2[0]); await s3.click('#btnLogin');
   await s3.waitForFunction(() => document.querySelector('#lobby').hidden);

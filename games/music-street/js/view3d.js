@@ -30,7 +30,7 @@ export class StreetView {
     this.fly = []; this.people = new Map(); this.leaving = []; this.plate = 0; this.bits = new Bits(S, 150); this.steam = new Bits(S, 90, new THREE.SphereGeometry(1, 10, 8)); this.steam.m.o.material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
     this.flakes = new Many(S, new THREE.SphereGeometry(0.05, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff }), 380, false); this.fl = [...Array(380)].map(() => [r() * 22 - 11, r() * 9, r() * -24 + 0.4, 0.7 + r() * 0.9, r() * 6]); this.fresh = true;
   }
-  person(c) { const i = c.id % 6, k = kid(i, COAT[i]); k.scale.setScalar(0.98); const s = mesh(new THREE.TorusGeometry(0.19, 0.085, 10, 28), mat(SCARF[i], { roughness: 0.95 }), 0, 1.77, 0.01), e = mesh(rbox(0.14, 0.4, 0.07, 0.03), mat(SCARF[i], { roughness: 0.95 }), 0.12, 1.54, 0.24); s.rotation.x = Math.PI / 2 - 0.12; k.add(s, e); this.st.S.add(k); return { k, x: 7.5 + this.people.size * 1.4, z: -2.2, i, txt: '', tag: null, joy: 0 }; }
+  person(c) { const i = c.id % 6, k = kid(i, COAT[i]); k.scale.setScalar(0.98); const s = mesh(new THREE.TorusGeometry(0.19, 0.085, 10, 28), mat(SCARF[i], { roughness: 0.95 }), 0, 1.55, 0.03), e = mesh(rbox(0.14, 0.4, 0.07, 0.03), mat(SCARF[i], { roughness: 0.95 }), 0.13, 1.27, 0.33); s.rotation.x = Math.PI / 2; s.scale.set(1.25, 1.25, 1); k.add(s, e); this.st.S.add(k); return { k, x: 7.5 + this.people.size * 1.4, z: -2.2, i, txt: '', tag: null, joy: 0 }; }
   sync(r, icon) {
     const goguma = this.shop === 'goguma';
     r.slots.forEach((s, i) => { const c = this.cakes[i], n = s ? s.state : 'empty', q = slotAt(i); if (n !== c.s) {
