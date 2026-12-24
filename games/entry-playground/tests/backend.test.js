@@ -106,7 +106,7 @@ test('작품 올리기·같은 번호 바꾸기·링크·내리기', () => {
 test('👍는 아이 한 명당 한 번(창을 여러 개 열어도), 오늘 인기 3개', () => {
   const { call, kid } = load();
   const [a, b, c] = ['01', '02', '03'].map(kid);
-  for (const [no, t] of [[1, 'a'], [2, 'b'], [3, 'c'], [4, 'd']]) call({ action: 'upload', teacherKey: 't1', no, title: t, data: 'AAA=' });
+  for (const [no, t] of [[1, 'a'], [2, 'b'], [3, 'c'], [4, 'd']]) { call({ action: 'upload', teacherKey: 't1', no, title: t, data: 'AAA=' }); for (const t0 = Date.now(); Date.now() === t0;); }   // 작품 번호는 시각으로 만들어서, 같은 순간에 올리면 겹칠 수 있어요
   const ids = call({ ...a, action: 'works' }).works.map((x) => x.id);
   call({ ...a, action: 'like', id: ids[2], sid: 's1' }); call({ ...b, action: 'like', id: ids[2], sid: 's2' });
   const again = call({ ...a, action: 'like', id: ids[2], sid: 'other-window' });
