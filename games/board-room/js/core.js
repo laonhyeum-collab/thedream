@@ -40,3 +40,6 @@ export function think(g, s, r, level = 'mid', ms = 260) {
 export const fan = (n, z, tall, w = 1.4, d = 1.95) => rows(n, w, z, tall ? Math.max(5, Math.ceil(n / Math.ceil(n / 7))) : 14, d);
 /** 바둑판 칸 만들기 */
 export const grid = (W, H, fn, u = 1) => range(W * H).map((i) => { const x = i % W, z = Math.floor(i / W); return { id: `c${i}`, x: (x - (W - 1) / 2) * u, z: (z - (H - 1) / 2) * u, w: u * 0.95, d: u * 0.95, h: 0.16, ...fn(i, x, z) }; });
+
+/** 이름이나 수 뒤에 알맞은 말 붙이기: josa(26, '을', '를') → 26을 */
+export const josa = (w, a, b) => { const c = String(w).at(-1), n = c.charCodeAt(0) - 0xAC00; return `${w}${/\d/.test(c) ? ('013678'.includes(c) ? a : b) : n >= 0 && n < 11172 && n % 28 ? a : b}`; };

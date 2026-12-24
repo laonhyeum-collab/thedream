@@ -1,4 +1,4 @@
-import { range, shuffle, sum, tell, next, SEAT } from '../js/core.js';
+import { range, shuffle, sum, tell, next, SEAT, josa } from '../js/core.js';
 export const pts = (c, k) => sum([...c].sort((a, b) => a - b).filter((v, i, a) => a[i - 1] !== v - 1)) - k;
 export default {
   id: 'no-take', name: '이 카드 받을래', cat: 'math', icon: '🙅', color: '#F6E0B4', place: 'living', n: [2, 4], low: true, line: '칩을 내고 넘길지, 숫자 카드를 받을지 골라요',
@@ -9,5 +9,5 @@ export default {
   bot(s, L, r, lv) { if (L.length < 2) return 'take'; const p = s.turn, cost = pts([...s.got[p], s.now], 0) - pts(s.got[p], 0) - s.pot; return cost < (lv === 'easy' ? 9 : 5) + (s.chip[p] < 3 ? 7 : 0) + r() * 4 - 2 ? 'take' : 'no'; }, chip: (s, i) => (s.over ? `${s.score[i]}점` : `벌점 ${s.score[i]}`),
   draw(s, { me, tall, names }) { const it = []; if (s.now !== null) it.push({ id: `c${s.now}`, k: 'card', w: 2, d: 2.6, h: 0.14, x: 0, z: 0, c: '#FFD766', t: s.now }); it.push({ id: 'dk', k: 'card', back: true, x: -3, z: 0, h: 0.1 + s.d.length * 0.012 }, { id: 'dt', k: 'text', x: -3, z: 1.2, w: 2.2, d: 0.45, t: `${s.d.length}장 남음` }); range(s.pot).forEach((i) => it.push({ id: `p${i}`, k: 'disc', w: 0.6, h: 0.14, x: 2 + (i % 4) * 0.66, z: -0.8 + Math.floor(i / 4) * 0.66, c: '#E0573F' })); it.push({ id: 'pt', k: 'text', x: 3, z: 1.4, w: 2.4, d: 0.45, t: `쌓인 칩 ${s.pot}` });
     let z = 2.5; range(s.n).map((q) => (me + 1 + q) % s.n).forEach((p) => { const g = s.got[p], w = tall ? 7.6 : 11; it.push({ id: `r${p}`, x: 0, z, w, d: 1.15, h: 0.06, c: '#F5E3BE' }, { id: `n${p}`, x: -w / 2 + 0.95, z, y: 0.06, w: 1.7, d: 0.9, h: 0.1, c: SEAT[p], t: names[p], s: p === me ? `칩 ${s.chip[p]}개` : '칩 ?' }); const gap = Math.min(0.95, (w - 2.6) / Math.max(1, g.length)); g.forEach((v, i) => it.push({ id: `c${v}`, k: 'card', w: 0.86, d: 1.02, x: -w / 2 + 2.4 + i * gap, z, y: 0.06 + i * 0.012, c: g[i - 1] === v - 1 ? '#DDE9C0' : '#FFFDF6', t: v })); z += 1.3; });
-    return { items: it, btn: s.turn === me ? [['카드 받기', { go: 'take' }, !s.chip[me]], ...(s.chip[me] ? [['칩 내고 넘기기', { go: 'no' }, true]] : [])] : [], say: s.turn === me ? `${s.now}을(를) 받을까요? 받으면 칩 ${s.pot}개도 가져와요` : '' }; },
+    return { items: it, btn: s.turn === me ? [['카드 받기', { go: 'take' }, !s.chip[me]], ...(s.chip[me] ? [['칩 내고 넘기기', { go: 'no' }, true]] : [])] : [], say: s.turn === me ? `${josa(s.now, '을', '를')} 받을까요? 받으면 칩 ${s.pot}개도 가져와요` : '' }; },
 };
