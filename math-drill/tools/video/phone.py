@@ -51,6 +51,9 @@ def align(E,H):
         elif i and abs(D[i,j]-D[i-1,j]-(.3 if E[i-1]=='H' else 1))<1e-6: i-=1
         else: r[i-1 if i else 0].append(H[j-1]) if i else r[0].insert(0,H[j-1]); j-=1
     return r
+def hard(w):  # 겹받침·거센 받침 뒤에 모음이 오는 낱말: 자주 틀려서 더 촘촘히
+    j=[((ord(c)-44032)//588,(ord(c)-44032)%28) for c in w if '가'<=c<='힣']
+    return any(T[a[1]] in 'ㄳ ㄵ ㄺ ㄻ ㄼ ㄾ ㄿ ㅄ ㅋ ㅌ ㅍ ㅊ'.split() and b[0]==11 for a,b in zip(j,j[1:]))
 def main():
     m=Wav2Vec2ForCTC.from_pretrained(M).eval(); bad=0
     for f,t in json.load(open(sys.argv[1])):
@@ -70,6 +73,6 @@ def main():
             for i in range(len(E)):
                 if own[i]!=k: continue
                 c+=min([cost(E[i],y) for y in r[i]] or [.3 if E[i]=='H' else 1])+max(0,len(r[i])-1)*.8
-            if c>=float(os.environ.get('TH','1.3')) or w in os.environ.get('W','').split(',') or ('몫' in w): out.append(f"{w}({c:.1f}) 표준 {' '.join(e)} | 들림 {' '.join(h)}")
+            if c>=(.7 if hard(w) else float(os.environ.get('TH','1.8'))): out.append(f"{w}({c:.1f}) 표준 {' '.join(e)} | 들림 {' '.join(h)}")
         if out: print(os.path.basename(f),'『'+t+'』');[print('   ',o) for o in out]; sys.stdout.flush()
 if __name__=='__main__': main()
