@@ -485,6 +485,8 @@ function setMsg(t) { msg.textContent = t || ''; msg.hidden = !t; }
 let openSeq = 0;
 function showWorkBtns(on) { for (const id of ['#btnStart', '#btnStop', '#btnLike', '#roomCount']) $(id).hidden = !on; $('#roomNote').hidden = !on; }
 // 게임관 앱: 같은 사이트의 앱을 창 안에(+새 탭)
+// 「광장으로」가 있는 배움섬 앱은 같은 창에서 크게, 나머지(작품·PDF)는 새 탭에서 열어요
+function openLink(same) { const o = $('#btnOpen'); o.textContent = same ? '크게 보기' : '새 탭으로 열기'; if (same) o.removeAttribute('target'); else o.target = '_blank'; }
 function openApp(a) {
   openSeq++;
   state.room = { id: 'app:' + a.id, title: a.name, app: true }; state.myBooth = 0; keys.clear(); target = null;
@@ -495,7 +497,7 @@ function openApp(a) {
   if (a.id.startsWith('island')) { const u = new URL(url); if (className) u.searchParams.set('cname', className); if (subject) u.searchParams.set('subj', subject); if (me.nick && me.nick !== me.id) u.searchParams.set('nick', me.nick); url = u.toString(); }
   const f = document.createElement('iframe'); f.src = url; f.title = a.name; f.allow = 'camera; microphone; autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', '');
   stageBox.append(f); setMsg('');
-  const o = $('#btnOpen'); o.href = url; o.hidden = false;
+  openLink(a.id.startsWith('island') && !/^island-(race|treasure)$/.test(a.id)); const o = $('#btnOpen'); o.href = url; o.hidden = false;
   room.hidden = false; $('#btnExit').focus();
 }
 let docUrl = '';
@@ -508,7 +510,7 @@ async function openRoom(n) {
   $('#roomNo').textContent = `🖼️ ${n}`; $('#roomTitle').textContent = w.title; showWorkBtns(true);
   paintRoomCount();
   const likeBtn = $('#btnLike'); likeBtn.classList.toggle('done', liked.has(w.id)); likeBtn.textContent = liked.has(w.id) ? '👍 눌렀어요' : '👍 재미있어요';
-  $('#btnOpen').hidden = true; $('#btnStart').disabled = true; $('#btnStop').disabled = true;
+  openLink(false); $('#btnOpen').hidden = true; $('#btnStart').disabled = true; $('#btnStop').disabled = true;
   clearDoc();
   hideHowto();
   room.hidden = false;

@@ -8,9 +8,9 @@ const rd = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); 
 const wr = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 // 오락실 안에서 바로 로그인(배움섬과 같은 아이디) — 배움섬에도 그대로 이어져요
 export async function login(id, pin) {
-  const saved = rd('entry-playground.config'), at = saved?.endpoint && saved?.classCode ? saved : CLASS_CONFIG, old = C;
+  const saved = rd('entry-playground.config'), at = saved?.classCode && saved.endpoint === CLASS_CONFIG.endpoint ? saved : CLASS_CONFIG, old = C;
   C = { endpoint: at.endpoint, classCode: at.classCode };
-  try { const r = await call({ action: 'login', loginId: id, pin }); wr('entry-playground.auth', { loginId: r.loginId, token: r.token, classCode: at.classCode }); C = { ...C, loginId: r.loginId, token: r.token }; } catch (e) { C = old; throw e; }
+  try { const r = await call({ action: 'login', loginId: id, pin }); wr('entry-playground.auth', { loginId: r.loginId, token: r.token, classCode: at.classCode }); C = { ...C, loginId: r.loginId, token: r.token }; try { sessionStorage.setItem('island-tab-login', r.loginId); } catch { /* 광장에서 다시 로그인하면 돼요 */ } } catch (e) { C = old; throw e; }
 }
 // 로그인 없이 건 게임: 이 기기에만 있어요(id 가 L 로 시작)
 const LOCAL = 'maker.local', DRAFT = 'maker.draft', isLocal = (id) => String(id || '').startsWith('L');

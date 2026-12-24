@@ -1,8 +1,9 @@
-// 🕹️ 우리 반 오락실 화면: 오락실 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 이기면 걸기
+// 🕹️ 우리 반 오락실 화면: 오락실 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 걸기(이기지 않아도 걸 수 있어요)
 import * as A from './art.js';
 import * as K from './parts.js';
 import { mountPlayer, thumb, sound } from './player.js';
 import { store, online, login } from './store.js';
+import { backToPlaza } from '../../learning-island/js/hud.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const el = (t, p = {}, ...kids) => { const n = document.createElement(t); for (const [k, v] of Object.entries(p)) { if (k === 'class') n.className = v; else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v); } n.append(...kids.filter((x) => x != null)); return n; };
@@ -24,6 +25,8 @@ function askLogin(text, local) {
 let stop = () => {}, D = null, list = null, tab = 'new', seq = 0;   // D: 만들던 게임 { g, won, id(이미 건 게임) }
 function show(title, home, ...nodes) { stop(); stop = () => {}; seq++; $('#title').textContent = title; $('#back').hidden = home; app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 $('#back').onclick = () => { if (D && !D.shown) keep(); location.hash = ''; gallery(); };
+// 배움섬 창 안이면 창을 닫고, 새 탭이면 탭을 닫거나 배움섬으로 가요(만들던 게임은 저장하고)
+$('#plaza').onclick = async () => { clearTimeout(kt); if (D && ready(D.g)) await Promise.race([store.saveDraft(D).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); backToPlaza(); };
 $('#snd').onclick = (e) => { sound.on = !sound.on; e.target.textContent = sound.on ? '🔊' : '🔇'; e.target.setAttribute('aria-label', sound.on ? '소리 끄기' : '소리 켜기'); e.target.setAttribute('aria-pressed', sound.on); };
 let kt = 0; function keep() { clearTimeout(kt); if (D && ready(D.g)) kt = setTimeout(() => store.saveDraft(D).catch(() => {}), 700); }
 const ready = (g) => !!K.cleanGame(g);
@@ -144,7 +147,7 @@ function studio() {
   const g = D.g = K.cleanGame(D.g); if (!g) return newGame(); D.shown = false;
   const box = el('div'), hang = el('div', { class: 'hang' }), why = el('p', { role: 'status' });
   const hb = btn('', hangUp, 'hot'); hang.append(hb, why);
-  const paintHang = () => { hb.disabled = !D.won; hb.textContent = D.won ? (D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기') : '🔒 오락실에 걸기'; why.textContent = D.won ? '이겼어요! 이제 걸 수 있어요.' : '한 번 이기면 걸 수 있어요.'; };
+  const paintHang = () => { hb.disabled = false; hb.textContent = D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기'; why.textContent = D.won ? '이겼어요! 친구들에게 보여 줘요.' : '한 판 해 보고, 마음에 들면 걸어요.'; };
   const change = () => { D.won = false; keep(); studio(); };
   const label = { kind: () => (g.kind === 'sp' ? K.SPECIALS[g.sp].nm : '조립 게임'), move: () => K.MOVES[g.move].nm, goal: () => K.GOALS[g.goal].nm, foe: () => K.FOE_ACTS[g.foe].nm, hero: () => K.heroName(g), foeArt: () => g.foeArt, good: () => g.good, place: () => g.place, level: () => K.LEVELS[g.level].nm };
   const chg = el('div', { class: 'chg' }, ...steps(g).map((k) => el('button', { type: 'button', onclick: () => order(0, k) }, el('small', {}, k === 'name' ? '이름' : Q[k].chg), k === 'name' ? g.name : label[k]())));
@@ -152,7 +155,7 @@ function studio() {
   show(g.name, false, el('div', { class: 'make' }, el('div', {}, el('p', { class: 'say' }, K.sentence(g)), box),
     el('aside', { class: 'side' }, hang, el('h3', {}, '바꾸고 싶은 칸을 눌러요'), chg, g.kind === 'sp' ? null : el('div', { class: 'row', style: 'margin-top:10px' }, btn('🔀 판 모양 바꾸기', () => { g.seed = (g.seed + 1) % K.SEEDS; change(); toast('판 모양이 바뀌었어요'); }, 'small')), tw ? el('h3', {}, '깜짝 카드 (두 장까지)') : null, tw)));
   paintHang();
-  stop = mountPlayer(box, g, { winNote: '이제 오락실에 걸 수 있어요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
+  stop = mountPlayer(box, g, { winNote: '친구들에게도 보여 줘요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
   async function hangUp() {
     let how = online() ? 'in' : await askLogin('아이디로 들어가면 우리 반 친구들도 해 볼 수 있어요', true);
     while (how) {
