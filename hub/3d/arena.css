@@ -1,6 +1,7 @@
 /* 🎇 화면 가득 무대 틀(「랜덤뽑기 경주장」 방식) — 쓰는 법은 arena.js 맨 위. 배경은 앱마다 원래 색 그대로, 떠 있는 판은 크림색이에요. 앱마다 다른 배치는 앱의 style.css 에서 해요 */
 .arena { position: fixed; inset: 0; z-index: 20; overflow: hidden; margin: 0; padding: 0; max-width: none; background: #F6E7CF; color: #4A3426; font-family: var(--td-font); touch-action: manipulation; user-select: none; -webkit-user-select: none; --ar-gap: clamp(8px, 1.4vw, 24px); }
 .arena p, .arena ol { margin: 0; }
+.arena [hidden] { display: none !important; }
 .ar-stage, .ar-bloom { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border: 0; border-radius: 0; }
 .ar-bloom { mix-blend-mode: screen; opacity: .2; pointer-events: none; }
 .ar-left { position: absolute; left: var(--ar-gap); top: var(--ar-gap); z-index: 3; display: grid; justify-items: start; gap: 8px; width: clamp(150px, 19vw, 330px); pointer-events: none; }

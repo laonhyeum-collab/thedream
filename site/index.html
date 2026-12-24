@@ -76,7 +76,7 @@
         { id: 'star-sum', cat: 'board', path: 'games/star-sum/', name: '셈셈 별 따기', desc: '주사위 세 개의 숫자로 셈해서 별탑의 숫자 별을 따요. 3D 밤하늘에서 하는 사칙연산 보드게임 · 로봇과 혼자 하거나 한 화면에서 2~4명 · 쓰는 셈을 + −, + − ×, + − × ÷ 가운데 골라요' },
         { id: 'word-house', cat: 'board', path: 'games/word-house/', name: '낱말 짓는 집', desc: '그림을 보고 떠올린 낱말을 글자 조각으로 가로세로로 지어요. 햇살 좋은 한옥 마당에서 하는 3D 한글 보드게임 · 로봇과 혼자 하거나 한 화면에서 둘이 · 쉬움은 글자 카드, 보통과 어려움은 자음·모음 조각' },
         { id: 'music-street', cat: 'music', path: 'games/music-street/', name: '겨울 골목 음악 가게', desc: '뮤직 플레이 팩토리 다음 단계 · 손님 주문서의 오선 음표를 읽고 계이름을 눌러 호떡을 구워 팔아요 · 1~10단계(1단계 도·레·미) · 자주 틀린 음은 다음 판에 더' },
-        { id: 'math-drill', cat: 'math', path: 'math-drill/', name: '연산 문제은행 · 수학 개념', desc: '단원 개념 설명·예제 풀이(초1부터)를 보고, 초1~중3 학년·학기·단원·난이도·문제 수를 고르면 연산 문제지와 정답지를 만들어요 · 도형·시계·수직선 그림 · 인쇄/PDF 저장' },
+        { id: 'math-drill', cat: 'math', path: 'math-drill/', name: '연산 문제은행', desc: '초1~중3 학년·학기·단원·난이도·문제 수를 고르면 연산 문제지와 정답지를 만들어요 · 도형·시계·수직선 그림 · 인쇄/PDF 저장' },
         { id: 'recipe-chef', cat: 'life', path: 'recipe-chef/', name: '냉장고 셰프', desc: '만들고 싶은 요리와 가진 재료를 넣으면 재료 양·양념·순서가 담긴 레시피, 빼거나 더 넣으면 좋은 재료 · 도시락·토스트·간식·한 그릇 추천 레시피 40개 · AI 연결하면 어떤 요리든 · 마곡초 바이브코딩 예제 앱' },
         { id: 'guide', cat: 'coding', path: 'guide/', name: '따라 만들기 길잡이', desc: '교안 단계를 학생 화면의 단계 카드로 · 자리 번호만 적고 시작 → 단계마다 목표·완성 모습 → 막히면 힌트 1 → 힌트 2 → 정답 · 끝나면 도전 미션 · 선생님은 자리별 진행 막대로 확인',
           teacher: 'guide/?lesson=entry-02&teacher=1' },
@@ -88,6 +88,16 @@
         { id: 'app-invent', cat: 'make', path: 'games/app-invent/', name: '세상에 없던 앱 발명', desc: '발명 카드 3장(장르·특별 시스템·소재)이나 내 아이디어로 앱을 기획하고, Gem으로 프롬프트를 만들어 1인 1앱을 만들고 고쳐요 · 내 아이디로 들어가 선생님께 내면 반 친구들 앱을 해 보고 칭찬 스티커 · 마곡초 5~6학년 4차시',
           teacher: 'hub/teacher/' },
         { id: 'learning-island', cat: 'common', path: 'games/learning-island/', name: '배움섬', desc: '선생님이 준 아이디·비밀번호로 들어가는 우리 반 학습 섬' },
+        { id: 'hub-teacher', cat: 'teacher', path: 'hub/teacher/', name: '교실 관리', desc: '선생님 계정으로 들어가는 화면 · 학교와 반, 학생 아이디·비밀번호, 진도와 테마, 특강, 제출함, 쪽지함, 자료실을 한곳에서 관리해요 · 선생님 열쇠가 있어야 열려요' },
+        { id: 'lesson-make', cat: 'teacher', path: 'lessons/make/', name: '교안 만들기', desc: '과목·학년·차시와 주요 내용을 적으면 AI가 교안을 쓰고, 선생님은 살펴본 뒤 넣어요 · 선생님 열쇠가 있어야 열려요' },
+        { id: 'hub-spike', cat: 'teacher', path: 'hub/spike/', name: '레고 스파이크 교안', desc: '겨울방학 특강 레고 스파이크 수업 화면 · 에센셜(1~2학년)과 프라임(3~6학년) · 회차마다 만들기·코딩과 놀이 미션' },
+        { id: 'world-tv', cat: 'teacher', path: 'hub/world/tv.html', name: '세계여행 교안', desc: '우리 배움 여행에 맞춘 교실 TV용 교안 · 그 주에 여행하는 나라의 3D 섬에서 수업을 시작해요' },
+        { id: 'hub-world', cat: 'common', path: 'hub/world/', name: '우리 배움 여행', desc: '선생님이 준 아이디·비밀번호로 들어가요 · 내 캐릭터로 배를 타고 나라를 돌며 오늘 수업, 활동지, 자유시간 광장을 해요' },
+        { id: 'lego-note-e', cat: 'coding', path: 'hub/spike/note.html?kit=essential', name: '나의 발명 노트 · 에센셜', desc: '레고 스파이크 에센셜(1~2학년) 활동지 앱 · 날마다 만든 것을 기록하고 선생님께 내요' },
+        { id: 'lego-note-p', cat: 'coding', path: 'hub/spike/note.html?kit=prime', name: '나의 발명 노트 · 프라임', desc: '레고 스파이크 프라임(3~6학년) 활동지 앱 · 날마다 만든 것을 기록하고 선생님께 내요' },
+        { id: 'math-concept', cat: 'math', path: 'math-drill/concept.html', name: '수학 개념', desc: '학년·학기·단원을 고르면 개념 설명 → 개념 영상 → 문제지 만들기로 이어져요' },
+        { id: 'island-maker', cat: 'make', path: 'games/island-maker/', name: '우리 반 오락실', desc: '카드를 골라 주문서를 채우면 내 게임이 바로 나와요 · 예시 게임도 바로 해 볼 수 있어요' },
+        { id: 'app-world', cat: 'make', path: 'myappmaker/world/', name: '마곡랜드', desc: 'MY APP MAKER로 만든 게임이 부스로 열리는 섬 · 내 캐릭터로 걸어 다니며 친구 게임을 해요' },
         { id: 'comfort-food', path: 'daeun/comfort-food/', name: '대륙별 Comfort Food', desc: '세계 지도에서 대륙과 나라를 골라 보는 컴포트 푸드 발표 앱 (자료 입력·수정 가능)',
           card: 'daeun/comfort-food/qr-card.png', group: 'daeun' },
       ];
@@ -146,8 +156,8 @@
       }
 
       // 과목 순서와 이름 — 색은 hub/theme.css 에서 가져와요
-      const CATS = [['coding', '코딩'], ['math', '수학'], ['music', '음악'], ['play', '놀이·대결'], ['board', '보드게임'], ['make', '만들기·발명'], ['life', '생활'], ['common', '우리 반'], ['daeun', 'daeun']];
-      const catOf = (app) => { const id = app.group || app.cat || 'common'; return id === 'daeun' ? 'common' : id; };
+      const CATS = [['coding', '코딩'], ['math', '수학'], ['music', '음악'], ['play', '놀이·대결'], ['board', '보드게임'], ['make', '만들기·발명'], ['life', '생활'], ['common', '우리 반'], ['teacher', '선생님'], ['daeun', 'daeun']];
+      const catOf = (app) => { const id = app.group || app.cat || 'common'; return id === 'daeun' || id === 'teacher' ? 'common' : id; };
       const nav = document.getElementById('cats'), box = document.getElementById('apps');
       for (const [id, name] of CATS) {
         const list = APPS.filter((a) => (a.group || a.cat || 'common') === id);
