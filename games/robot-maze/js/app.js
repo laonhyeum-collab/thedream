@@ -4,6 +4,7 @@ import {
 } from './game.js';
 import DEFAULT_LEVELS from './default-levels.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
+import { Arena } from '../../../hub/3d/arena.js';
 import { MazeView } from './view3d.js';
 
 const STEP_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 180 : 450;
@@ -67,7 +68,20 @@ async function loadSet() {
 /* ---------- 3D 교실 (안 되는 기기는 아래 평면 그림 그대로) ---------- */
 let view3d = null;
 try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view3d = new MazeView($('board3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
-if (view3d) { $('board3d').hidden = false; $('board').classList.add('only-label'); }
+let ar = null;   // 화면 가득 무대 틀
+if (view3d) {
+  $('board3d').hidden = false; $('board').classList.add('only-label');
+  ar = new Arena($('play'), $('board3d'), { stop: toStart });
+  view3d.onStar = () => ar.flash('#FFD23D');
+  addEventListener('resize', fitStage);
+  new ResizeObserver(fitStage).observe(document.querySelector('.coder'));
+}
+/** 명령 블록 판과 아래 단추가 차지한 자리를 빼고 교실을 보여 줘요 */
+function fitStage() {
+  if (!ar || $('play').hidden) return;
+  const W = innerWidth, H = innerHeight, c = document.querySelector('.coder').getBoundingClientRect(), b = ar.btns.getBoundingClientRect(), t = ar.goalEl.getBoundingClientRect(), wide = W > H;
+  view3d.pad = wide ? { l: 0, r: W - c.left, t: Math.max(t.bottom, H < 480 ? 0 : $('tip').getBoundingClientRect().bottom), b: H - b.top } : { l: 0, r: 0, t: $('tip').getBoundingClientRect().bottom, b: H - c.top };
+}
 
 /* ---------- 그림 ---------- */
 const ROBOT_SVG = `
@@ -130,6 +144,7 @@ function describeMap() {
   return `로봇은 ${p(level.start)}, 깃발은 ${p(level.goal)}${stars ? `, ${stars}` : ''}.`;
 }
 
+let shownStars = 0;
 function renderProgram(view) {
   const list = $('program');
   const items = program.map((cmd, i) => {
@@ -153,6 +168,7 @@ function renderProgram(view) {
     return li;
   });
   list.replaceChildren(...items);
+  if (ar) { const box = list.parentElement, on = list.querySelector('.active, .wrong') || (mode === 'edit' && list.lastElementChild); if (on) box.scrollTop = on.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - box.clientHeight / 2; }
   $('count').textContent = `${program.length}/${level.maxBlocks}`;
 }
 
@@ -168,6 +184,10 @@ function render() {
   robotEl.classList.toggle('happy', Boolean(view && view.done && trace.result === 'success'));
   const got = new Set(view ? view.stars : []);
   for (const [k, el] of tiles) el.classList.toggle('got', got.has(k));
+  if (ar) {
+    view3d.calm = ar.calm; const n = level.stars.length, k = got.size; ar.goal(`${level.number}단계 · ${level.name}`); ar.time(`별 ${k}/${n}`); ar.rest('');
+    if (k > shownStars && k) ar.say(k === n ? '별을 다 모았어요! 깃발로!' : `별 ${k}개!`, '#FFD23D', 1300); shownStars = k;
+  }
   if (view3d) view3d.set(view, lastCmd, { ms: STEP_MS, happy: Boolean(view && view.done && trace.result === 'success'), following: mode === 'run' || mode === 'step' });
   renderProgram(view);
   renderControls();
@@ -229,13 +249,16 @@ function finish() {
   const msg = resultMessage(level, trace);
   if (trace.result === 'success') {
     say(msg, 'good');
+    if (ar) { ar.shout('도착!', '#8CFFB0'); ar.flash('#5BC46C'); }
     const stars = starRating(level, trace.used);
     const k = progressKey(level.number);
     progress[k] = Math.max(progress[k] || 0, stars);
     saveProgress();
-    setTimeout(() => showCleared(stars, msg), view3d ? 1700 : STEP_MS + 200);
+    const run = ar?.run, now = trace;
+    setTimeout(() => { if (trace === now && (!ar || run === ar.run) && !$('play').hidden) showCleared(stars, msg); }, view3d ? (ar.calm ? 1500 : 2600) : STEP_MS + 200);
   } else {
     say(msg, 'bad');
+    if (ar) ar.flash('#E0412F');
   }
 }
 
@@ -243,6 +266,7 @@ function run() {
   if (mode === 'run' || !program.length) return;
   startTrace();
   mode = 'run';
+  if (ar) ar.shout('출발!');
   say('로봇이 블록을 차례대로 실행해요…', 'info');
   render();
   timer = setInterval(() => {
@@ -311,6 +335,8 @@ function renderLevels() {
 
 function openLevel(n) {
   hideCleared();
+  ar?.open();
+  shownStars = 0;
   level = levelSet.levels[n - 1];
   program = [];
   resetRun();
@@ -320,7 +346,8 @@ function openLevel(n) {
   say('');
   render();
   show('play');
-  document.querySelector('.cmd').focus();
+  fitStage();
+  document.querySelector('.cmd').focus({ preventScroll: true });
 }
 
 function toStart() {
@@ -364,3 +391,4 @@ $('title').textContent = levelSet.title;
 document.title = levelSet.title;
 renderLevels();
 show('start');
+window.__game = { get level() { return level; }, get view() { return view3d; }, get ar() { return ar; } };   // 화면 시험용

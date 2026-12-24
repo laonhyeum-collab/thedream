@@ -1,8 +1,9 @@
-// 🕹️ 우리 반 오락실 화면: 오락실 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 이기면 걸기
+// 🕹️ 우리 반 오락실 화면: 오락실 → 주문서(한 화면에 하나씩) → 뚝딱 → 해 보고 바꾸기 → 걸기(이기지 않아도 걸 수 있어요)
 import * as A from './art.js';
 import * as K from './parts.js';
 import { mountPlayer, thumb, sound } from './player.js';
-import { store, online } from './store.js';
+import { store, online, login } from './store.js';
+import { backToPlaza } from '../../learning-island/js/hud.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const el = (t, p = {}, ...kids) => { const n = document.createElement(t); for (const [k, v] of Object.entries(p)) { if (k === 'class') n.className = v; else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v); } n.append(...kids.filter((x) => x != null)); return n; };
@@ -11,9 +12,21 @@ const img = (svg, alt = '') => { const i = el('img', { alt, width: 90, height: 1
 let tt = 0; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
 function ask(text, yes) { const d = $('#ask'); $('#askText').textContent = text; $('#askYes').textContent = yes; d.showModal(); return new Promise((res) => { const end = (v) => { d.close(); res(v); }; $('#askYes').onclick = () => end(true); $('#askNo').onclick = () => end(false); d.oncancel = () => res(false); }); }
 
+// 로그인 창: 'in' 로그인함 · 'local' 로그인 없이 이 기기에 걸기 · '' 닫음
+function askLogin(text, local) {
+  const d = $('#login'), say = $('#logSay'), go = $('#logGo'); $('#logText').textContent = text; say.textContent = ''; $('#logPin').value = ''; $('#logLocal').hidden = !local; d.showModal();
+  return new Promise((res) => {
+    const end = (v) => { d.close(); res(v); };
+    $('#logForm').onsubmit = async (e) => { e.preventDefault(); const id = $('#logId').value.trim(), pin = $('#logPin').value.trim(); if (!id || !pin) { say.textContent = '아이디와 비밀번호를 써 주세요'; return; } go.disabled = true; say.textContent = '들어가는 중…'; try { await login(id, pin); end('in'); } catch (er) { say.textContent = er.message; } go.disabled = false; };
+    $('#logLocal').onclick = () => end('local'); $('#logNo').onclick = () => end(''); d.oncancel = () => res('');
+  });
+}
+
 let stop = () => {}, D = null, list = null, tab = 'new', seq = 0;   // D: 만들던 게임 { g, won, id(이미 건 게임) }
 function show(title, home, ...nodes) { stop(); stop = () => {}; seq++; $('#title').textContent = title; $('#back').hidden = home; app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 $('#back').onclick = () => { if (D && !D.shown) keep(); location.hash = ''; gallery(); };
+// 배움섬 창 안이면 창을 닫고, 새 탭이면 탭을 닫거나 배움섬으로 가요(만들던 게임은 저장하고)
+$('#plaza').onclick = async () => { clearTimeout(kt); if (D && ready(D.g)) await Promise.race([store.saveDraft(D).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); backToPlaza(); };
 $('#snd').onclick = (e) => { sound.on = !sound.on; e.target.textContent = sound.on ? '🔊' : '🔇'; e.target.setAttribute('aria-label', sound.on ? '소리 끄기' : '소리 켜기'); e.target.setAttribute('aria-pressed', sound.on); };
 let kt = 0; function keep() { clearTimeout(kt); if (D && ready(D.g)) kt = setTimeout(() => store.saveDraft(D).catch(() => {}), 700); }
 const ready = (g) => !!K.cleanGame(g);
@@ -29,7 +42,7 @@ const SAMPLES = [
 ].map((x) => K.cleanGame({ kind: 'mix', level: 'easy', ...x }));
 function frame(x, sample) {
   const cv = el('canvas', { width: 480, height: 288 }); thumb(cv, x.g).catch(() => {});
-  const o = el('button', { type: 'button', class: 'open', onclick: () => playFriend(x, sample) }, cv, el('span', { class: 't' }, x.g.name || '이름 없는 게임'), el('span', { class: 'm' }, sample ? K.kindName(x.g) : `${x.mine ? '내 게임' : x.by} · 👍 ${x.likes}`));
+  const o = el('button', { type: 'button', class: 'open', onclick: () => playFriend(x, sample) }, cv, el('span', { class: 't' }, x.g.name || '이름 없는 게임'), el('span', { class: 'm' }, sample ? K.kindName(x.g) : x.local ? '내 게임 · 이 기기에만 있어요' : `${x.mine ? '내 게임' : x.by} · 👍 ${x.likes}`));
   const f = el('div', { class: 'frame' }, o);
   if (x.mine) f.append(el('div', { class: 'row' }, btn('고치기', async () => { if (D && ready(D.g) && D.id !== x.id && !await ask('만들던 게임이 있어요. 그 게임 대신 이걸 고칠까요?', '이걸 고칠래요')) return; D = { g: x.g, won: false, id: x.id }; studio(); }), btn('내리기', async (e) => { if (!await ask(`「${x.g.name}」을 오락실에서 내릴까요?`, '내릴래요')) return; e.target.disabled = true; try { await store.del(x.id); if (D?.id === x.id) D.id = ''; toast('게임을 내렸어요'); gallery(true); } catch (er) { toast(er.message); e.target.disabled = false; } })));
   return f;
@@ -43,15 +56,15 @@ async function gallery(fresh = true) {
   const me = seq;
   const paint = () => {
     if (me !== seq) return;
-    if (!online) { tabs.replaceChildren(el('h2', {}, '예시 게임')); grid.className = 'grid'; grid.replaceChildren(...SAMPLES.map((g) => frame({ g }, true))); return; }
-    tabs.replaceChildren(...[['new', '🆕 새 게임'], ['hot', '👍 인기 게임'], ['mine', '🙂 내 게임'], ['ex', '💡 예시 게임']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)));
+    tabs.replaceChildren(...[['new', '🆕 새 게임'], ['hot', '👍 인기 게임'], ['mine', '🙂 내 게임'], ['ex', '💡 예시 게임']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)), ...(online() ? [] : [el('button', { type: 'button', onclick: async () => { if (await askLogin('로그인하면 우리 반 친구들 게임도 보여요') === 'in') { list = null; gallery(); } } }, '🔑 로그인')]));
     if (tab === 'ex') { grid.className = 'grid'; grid.replaceChildren(...SAMPLES.map((g) => frame({ g }, true))); return; }
     if (!list) return;
     const l = tab === 'mine' ? list.filter((x) => x.mine) : [...list].sort((a, b) => (tab === 'hot' ? b.likes - a.likes : 0) || String(b.at).localeCompare(String(a.at)));
     if (l.length) { grid.className = 'grid'; grid.replaceChildren(...l.map((x) => frame(x))); } else { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, tab === 'mine' ? '아직 건 게임이 없어요. 「게임 만들기」를 눌러 첫 게임을 만들어요!' : '아직 걸린 게임이 없어요. 첫 번째 주인공이 되어 봐요!')); }
   };
-  paint(); if (!online) return;
-  if (!list || fresh) { if (!list && tab !== 'ex') { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, '친구들 게임을 불러오는 중…')); } try { list = await store.list(); paint(); } catch (e) { if (me === seq && !list) { grid.className = ''; grid.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), btn('다시 불러오기', () => gallery()))); } } }
+  if (!online() && !list && tab === 'new') { list = await store.list(); if (!list.length) tab = 'ex'; }
+  paint();
+  if (!list || fresh) { if (!list && tab !== 'ex') { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, '친구들 게임을 불러오는 중…')); } try { list = await store.list(); paint(); } catch (e) { if (me === seq && !list) { grid.className = ''; grid.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), e.relogin ? btn('🔑 로그인', async () => { if (await askLogin('다시 로그인해 주세요') === 'in') gallery(); }) : btn('다시 불러오기', () => gallery()))); } } }
 }
 function playFriend(x, sample) {
   const box = el('div'), row = el('div', { class: 'row', style: 'margin-top:16px;justify-content:center' });
@@ -134,7 +147,7 @@ function studio() {
   const g = D.g = K.cleanGame(D.g); if (!g) return newGame(); D.shown = false;
   const box = el('div'), hang = el('div', { class: 'hang' }), why = el('p', { role: 'status' });
   const hb = btn('', hangUp, 'hot'); hang.append(hb, why);
-  const paintHang = () => { hb.disabled = !D.won; hb.textContent = D.won ? (D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기') : '🔒 오락실에 걸기'; why.textContent = D.won ? '이겼어요! 이제 걸 수 있어요.' : '한 번 이기면 걸 수 있어요.'; };
+  const paintHang = () => { hb.disabled = false; hb.textContent = D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기'; why.textContent = D.won ? '이겼어요! 친구들에게 보여 줘요.' : '한 판 해 보고, 마음에 들면 걸어요.'; };
   const change = () => { D.won = false; keep(); studio(); };
   const label = { kind: () => (g.kind === 'sp' ? K.SPECIALS[g.sp].nm : '조립 게임'), move: () => K.MOVES[g.move].nm, goal: () => K.GOALS[g.goal].nm, foe: () => K.FOE_ACTS[g.foe].nm, hero: () => K.heroName(g), foeArt: () => g.foeArt, good: () => g.good, place: () => g.place, level: () => K.LEVELS[g.level].nm };
   const chg = el('div', { class: 'chg' }, ...steps(g).map((k) => el('button', { type: 'button', onclick: () => order(0, k) }, el('small', {}, k === 'name' ? '이름' : Q[k].chg), k === 'name' ? g.name : label[k]())));
@@ -142,13 +155,19 @@ function studio() {
   show(g.name, false, el('div', { class: 'make' }, el('div', {}, el('p', { class: 'say' }, K.sentence(g)), box),
     el('aside', { class: 'side' }, hang, el('h3', {}, '바꾸고 싶은 칸을 눌러요'), chg, g.kind === 'sp' ? null : el('div', { class: 'row', style: 'margin-top:10px' }, btn('🔀 판 모양 바꾸기', () => { g.seed = (g.seed + 1) % K.SEEDS; change(); toast('판 모양이 바뀌었어요'); }, 'small')), tw ? el('h3', {}, '깜짝 카드 (두 장까지)') : null, tw)));
   paintHang();
-  stop = mountPlayer(box, g, { winNote: '이제 오락실에 걸 수 있어요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
+  stop = mountPlayer(box, g, { winNote: '친구들에게도 보여 줘요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
   async function hangUp() {
-    if (!online) return toast('배움섬에 로그인하고 들어오면 걸 수 있어요');
-    hb.disabled = true; hb.textContent = '거는 중…';
-    try {
-      const r = await store.put(g, D.id); clearTimeout(kt); D = null; store.saveDraft(null).catch(() => {}); tab = 'new'; list = null; toast(`🕹️ 「${g.name}」이 오락실에 걸렸어요!`); gallery(); void r;
-    } catch (e) { paintHang(); why.textContent = e.message; toast(e.message); }
+    let how = online() ? 'in' : await askLogin('아이디로 들어가면 우리 반 친구들도 해 볼 수 있어요', true);
+    while (how) {
+      hb.disabled = true; hb.textContent = '거는 중…';
+      try {
+        if (how === 'local') store.putLocal(g, D.id); else await store.put(g, D.id);
+        clearTimeout(kt); D = null; store.saveDraft(null).catch(() => {}); tab = 'new'; list = null; toast(`🕹️ 「${g.name}」이 오락실에 걸렸어요!`); gallery(); return;
+      } catch (e) {
+        paintHang(); if (e.relogin) { how = await askLogin('로그인이 풀렸어요. 다시 들어가면 바로 걸려요', true); continue; }
+        why.textContent = e.message; toast(e.message); return;
+      }
+    }
   }
 }
 

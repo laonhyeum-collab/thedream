@@ -158,12 +158,12 @@ jobs:
           mkdir -p _site/myappmaker/docs && cp myappmaker/docs/*.docx _site/myappmaker/docs/
           mkdir -p _site/daeun/comfort-food && cp daeun/comfort-food/index.html daeun/comfort-food/qr.png daeun/comfort-food/qr-card.png _site/daeun/comfort-food/
           mkdir -p _site/games/snow-match && cp -r games/snow-match/index.html games/snow-match/style.css games/snow-match/stage.css games/snow-match/img games/snow-match/js games/snow-match/data _site/games/snow-match/
-          mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
+          mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/stage.css games/robot-maze/img games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
           mkdir -p _site/games/signal-tap && cp -r games/signal-tap/index.html games/signal-tap/style.css games/signal-tap/stage.css games/signal-tap/img games/signal-tap/js games/signal-tap/data _site/games/signal-tap/
           mkdir -p _site/guide && cp -r guide/index.html guide/style.css guide/js guide/lessons _site/guide/
           cp -r lessons _site/lessons && rm -rf _site/lessons/tests _site/lessons/package.json
           mkdir -p _site/games/entry-playground && cp -r games/entry-playground/index.html games/entry-playground/teacher.html games/entry-playground/together.html games/entry-playground/style.css games/entry-playground/js games/entry-playground/vendor games/entry-playground/samples games/entry-playground/img games/entry-playground/lessons _site/games/entry-playground/
-          mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/js games/brain-board/data _site/games/brain-board/
+          mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/stage.css games/brain-board/img games/brain-board/js games/brain-board/data _site/games/brain-board/
           mkdir -p _site/games/random-race && cp -r games/random-race/index.html games/random-race/style.css games/random-race/drop.css games/random-race/js games/random-race/img _site/games/random-race/
           mkdir -p _site/games/five-bell && cp -r games/five-bell/index.html games/five-bell/style.css games/five-bell/js _site/games/five-bell/
           mkdir -p _site/games/lunch-fit && cp -r games/lunch-fit/index.html games/lunch-fit/style.css games/lunch-fit/js _site/games/lunch-fit/
@@ -171,9 +171,9 @@ jobs:
           mkdir -p _site/games/word-house && cp -r games/word-house/index.html games/word-house/style.css games/word-house/js _site/games/word-house/
           mkdir -p _site/games/learning-island && cp -r games/learning-island/*.html games/learning-island/style.css games/learning-island/js games/learning-island/lessons _site/games/learning-island/
           mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/js _site/games/island-maker/
-          mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/js _site/games/number-jelly/
+          mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/stage.css games/number-jelly/img games/number-jelly/js _site/games/number-jelly/
           mkdir -p _site/games/music-street && cp -r games/music-street/index.html games/music-street/style.css games/music-street/stage.css games/music-street/img games/music-street/js _site/games/music-street/
-          mkdir -p _site/games/play-yard && cp -r games/play-yard/index.html games/play-yard/style.css games/play-yard/js games/play-yard/img _site/games/play-yard/
+          mkdir -p _site/games/play-yard && cp -r games/play-yard/index.html games/play-yard/style.css games/play-yard/stage.css games/play-yard/js games/play-yard/img _site/games/play-yard/
           mkdir -p _site/math-drill && cp -r math-drill/*.html math-drill/style.css math-drill/js math-drill/video _site/math-drill/
           mkdir -p _site/games/game-workshop && cp games/game-workshop/index.html games/game-workshop/sample.html games/game-workshop/play.html games/game-workshop/games.html games/game-workshop/engine.js games/game-workshop/gw.js _site/games/game-workshop/
           mkdir -p _site/games/picture-book && cp -r games/picture-book/index.html games/picture-book/read.html games/picture-book/shelf.html games/picture-book/style.css games/picture-book/js _site/games/picture-book/

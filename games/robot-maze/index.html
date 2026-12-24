@@ -9,15 +9,18 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='20' y='28' width='60' height='50' rx='10' fill='%23ffb627'/%3E%3Crect x='32' y='42' width='12' height='12' fill='%2324345c'/%3E%3Crect x='56' y='42' width='12' height='12' fill='%2324345c'/%3E%3Crect x='46' y='10' width='8' height='18' fill='%2324345c'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="../../hub/theme.css">
+    <link rel="stylesheet" href="../../hub/3d/arena.css">
+    <link rel="stylesheet" href="./stage.css">
   </head>
-  <body>
+  <body class="lobby-on">
     <header class="top">
       <h1><span class="logo" aria-hidden="true"></span> <span id="title">블록 로봇 교실 미로</span></h1>
     </header>
 
     <main>
       <!-- 시작 화면 -->
-      <section id="start" class="panel" aria-labelledby="start-h">
+      <section id="start" class="panel lobby-card" aria-labelledby="start-h">
+        <img class="lobby-pic" src="./img/play.jpg" alt="블록 로봇이 교실에서 별을 모으는 모습" width="960" height="420" />
         <h2 id="start-h">화살표 블록으로 길을 알려 줘요</h2>
         <p class="how">
           블록 로봇은 놓은 블록을 <b>차례대로 한 칸씩</b> 움직여요.<br />
