@@ -1,4 +1,4 @@
-:root { --cream: #FFFFFF; --ink: #231F52; --soft: #5F5A8C; --line: #DED9F5; --coral: #D6336C; --leaf: #5B47B8; --gold: #FFD23F; }
+:root { --cream: #FFFFFF; --ink: #231F52; --soft: #6B5D50; --line: #EDE0CA; --coral: #D6336C; --leaf: #BF4F17; --gold: #FFD23F; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -52,7 +52,7 @@ details[open] summary::after { margin-top: 5px; transform: rotate(-135deg); }
 .say { position: absolute; left: 50%; bottom: 84px; z-index: 3; width: max-content; max-width: calc(100vw - 20px); text-align: center; padding: 6px 26px; border-radius: 99px; background: var(--ink); color: #FFF6E2; font-size: 22px; line-height: 1.3; transform: translateX(-50%); pointer-events: none; }
 .say:empty { display: none; }
 .say.ok { padding: 6px 30px; background: #FFD04A; color: var(--ink); font-size: clamp(24px, 6vw, 36px); line-height: 1.2; box-shadow: 0 6px 0 #D08400, 0 16px 34px rgba(20, 17, 60, .4); }
-.say.no { background: var(--cream); color: #C22F61; font-size: clamp(24px, 6vw, 40px); box-shadow: 0 6px 0 #C9C2EA; }
+.say.no { background: var(--cream); color: #C22F61; font-size: clamp(24px, 6vw, 40px); box-shadow: 0 6px 0 #E8D9BF; }
 .say.pop { animation: say .34s cubic-bezier(.3, 1.7, .5, 1); }
 @keyframes say { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
 .mid { text-align: center; }
@@ -78,7 +78,7 @@ details[open] summary::after { margin-top: 5px; transform: rotate(-135deg); }
 .steps { min-height: 34px; margin-top: 4px; font-size: 21px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .keys { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
 .num, .op { flex: 0 1 104px; min-height: 70px; border: 0; border-radius: 20px; font-size: 38px; line-height: 1; box-shadow: inset 0 -6px 0 rgba(20, 17, 60, .16); }
-.num { background: #FFF0B8; } .op { min-height: 58px; background: #E6E0FB; font-size: 34px; }
+.num { background: #FFF0B8; } .op { min-height: 58px; background: #FFDFC8; font-size: 34px; }
 .num[aria-pressed='true'], .op[aria-pressed='true'] { background: var(--leaf); color: #fff; }
 .num:disabled { opacity: .25; }
 .proof .row { display: flex; gap: 10px; margin-top: 12px; } .proof .row .tool { flex: 1; border: 2px solid var(--line); background: #fff; font-size: 18px; }
