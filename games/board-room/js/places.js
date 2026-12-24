@@ -53,7 +53,7 @@ const PLACES = {
   lab: { g: ['#F4F0E0', '#E4E8D2'], k: 'tile', far: '#EFF5E6', wall: '#DDEBD2', props: ['flask', 'plant', 'shelf', 'flask', 'plant', 'shelf'], t: ['#FFFDF4', '#8FB48A'], fly: ['bubble', ['#A8DCC0', '#FBD07A', '#F5AE9E']] },
   street: { g: ['#DDD3C2', '#D0C5B2'], k: 'tile', far: '#FBEFD8', props: ['bus', 'tree', 'bench', 'tent', 'bus', 'tree'], t: ['#CDD3B4', '#D9A23C'], fly: ['petal', ['#FFFFFF', '#F3C65C']] },
   harbor: { g: ['#E9CFA0', '#DEC08C'], k: 'wood', far: '#DDF0E6', props: ['boat', 'barrel', 'crate', 'boat', 'lantern', 'barrel'], t: ['#BFDCC8', '#A8683C'], fly: ['petal', ['#FFFFFF']] },
-  gym: { g: ['#EDB877', '#E5AC68'], k: 'wood', far: '#FFF0D4', wall: '#FCE9C9', props: ['bench', 'crate', 'bench', 'barrel', 'bench', 'plant'], t: ['#F0957A', '#B84F38'], fly: ['dust', ['#FFF4D0']] },
+  gym: { g: ['#EDB877', '#E5AC68'], k: 'wood', far: '#FFF0D4', wall: '#FCE9C9', props: ['bench', 'crate', 'bench', 'barrel', 'bench', 'plant'], t: ['#F6C9A2', '#C9603F'], fly: ['dust', ['#FFF4D0']] },
   sea: { g: ['#8FD6C4', '#7FCBB8'], far: '#D8F4EA', props: ['boat', 'rock', 'palm', 'boat', 'rock', 'palm'], t: ['#F3D79C', '#C99B58'], fly: ['bubble', ['#FFFFFF', '#D6F5EA']] },
   night: { g: ['#4C5B4A', '#445343'], far: '#2F3A3A', props: ['pine', 'lantern', 'pine', 'lantern', 'tree', 'lantern'], t: ['#CF9A6C', '#855433'], fly: ['bubble', ['#FFD97A', '#FFF2B8']], dark: true },
 };

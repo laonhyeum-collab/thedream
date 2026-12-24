@@ -58,4 +58,11 @@ export const GAMES = [
   {"id":"story-memory","name":"이야기로 기억하기","cat":"memory","icon":"💭","color":"#F6D9C6","line":"그림을 이어 이야기를 짓고, 나중에 떠올려요"},
   {"id":"keep-match","name":"이어서 뒤집기","cat":"memory","icon":"🐧","color":"#DCEBD0","line":"앞 카드와 동물이나 색이 같은 카드를 이어 뒤집어요"},
   {"id":"cup-order","name":"컵 놓고 땡","cat":"memory","icon":"🥤","color":"#F9D9B6","line":"그림 속 색 차례대로 컵을 놓고 종을 울려요"},
+  {"id":"life-road","name":"나의 길","cat":"money","icon":"🛤️","color":"#F9DFC0","line":"돌림판을 돌리며 일하고 고르고, 돈과 행복을 모아요"},
+  {"id":"island","name":"마을 짓는 섬","cat":"money","icon":"🏝️","color":"#E8E3AE","line":"재료를 모아 길을 놓고 마을과 도시를 지어요"},
+  {"id":"gem-shop","name":"보석 가게","cat":"money","icon":"💎","color":"#F8DCB6","line":"보석을 모아 가게를 사고, 가게가 준 보석으로 더 큰 가게를 사요"},
+  {"id":"world-trip","name":"세계 여행 땅 사기","cat":"money","icon":"✈️","color":"#F8E2B8","line":"세계 도시를 돌며 땅을 사고 별장과 호텔을 지어요"},
+  {"id":"town-buy","name":"우리 동네 사장님","cat":"money","icon":"🏪","color":"#FBDDB0","line":"동네를 돌며 가게 땅을 사고 이용료를 받아요"},
+  {"id":"money-wheel","name":"자산 돌림판","cat":"money","icon":"🎡","color":"#FBE2A6","line":"번 돈을 저금·집·회사·농장에 나누어 불려요"},
+  {"id":"bean-farm","name":"콩밭 장수","cat":"money","icon":"🌱","color":"#E6E0A2","line":"콩을 심고 서로 바꾸며 알맞은 때에 거두어 팔아요"},
 ];
