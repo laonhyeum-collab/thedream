@@ -38,7 +38,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     const st = await s.evaluate(() => window.__kitchen.cust[window.__kitchen.sel].o.stack);
     for (const id of st) {
       await ing(id);
-      if (COOK.includes(id)) { await s.evaluate(() => { for (const g of window.__kitchen.grill) if (g) g.t = Math.max(g.t, 4700); }); await s.waitForSelector('.kslot.cooked'); await s.click('.kslot.cooked >> nth=0'); }
+      if (COOK.includes(id)) { await s.evaluate(() => { for (const g of window.__kitchen.grill) if (g) Object.defineProperty(g, 't', { get: () => 4700, set() {} }); /* 다 된 채로 멈춰 두기 */ }); await s.waitForSelector('.kslot.cooked'); await s.click('.kslot.cooked >> nth=0'); }
     }
     await s.screenshot({ path: `${SHOT}${vp.name}-cafe-cup.png` });
     await s.click('.kserve');
