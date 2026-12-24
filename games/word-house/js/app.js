@@ -1,6 +1,6 @@
 import { deal, dealCards, dealPics, planCards, nextSpot, words, put, pop, swap, used, score, worth, plan, ranking, read, COLS, ROWS, BONUS } from './game.js';
 import { PICS } from './pics.js'; import { isVowel, heads } from './hangul.js'; import { parse } from './dict.js'; import { HouseView, SEAT } from './view.js';
-import { hasWebGL } from '../../../hub/3d/stage.js';
+import { hasWebGL, calm } from '../../../hub/3d/stage.js';
 import { wake, setSound, dingSound, missSound, flipSound, endSound } from '../../../hub/3d/boardsound.js';
 
 const $ = (id) => document.getElementById(id), ROBOTS = ['기와봇', '꽃님봇', '감돌봇'];
@@ -13,7 +13,7 @@ const OPTIONS = {
   rounds: [['1', '1판'], ['3', '3판'], ['5', '5판']],
 };
 const pick = { mode: 'robot', num: '3', level: 'easy', time: '300', rounds: '1' };
-let dic, names, humans, boards, total, round, sel, ready, bots, helps, left, spent, phase, paused, running = false, soundOn = true, timers = [], run = 0, last = 0;
+let dic, names, humans, boards, total, round, sel, ready, bots, helps, left, spent, phase, paused, running = false, soft = calm, soundOn = true, timers = [], run = 0, last = 0;
 const known = (w) => dic.has(w);
 
 /* ── 시작 화면 ── */
@@ -129,7 +129,7 @@ function ask(title, body, buttons) {
   if (!$('dlg').open) $('dlg').showModal();
 }
 const resume = () => { paused = false; last = performance.now(); };
-function hold() { if (!running || paused || $('dlg').open) return; paused = true; $('dlg').classList.add('hide'); ask('잠깐 멈췄어요', '<p>글자 조각은 가려 두었어요.</p>', [['이어서 하기', resume, true]]); }
+function hold() { if (!running || paused || $('dlg').open) return; paused = true; $('dlg').classList.add('hide'); ask('잠깐 멈췄어요', '<p>글자 조각은 가려 두었어요.</p>', [[`편안한 화면 ${soft ? '끄기' : '켜기'}`, () => { setCalm(!soft); resume(); }], ['이어서 하기', resume, true]]); }
 $('dlg').addEventListener('close', () => $('dlg').classList.remove('hide'));
 $('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg-r').querySelector('.go').click(); });
 $('help').addEventListener('click', () => ask('놀이 방법', `<ol class="how">
@@ -144,6 +144,9 @@ $('go').addEventListener('click', start); $('again').addEventListener('click', s
 const home = () => { show('start'); paint(); demo(); }; $('home').addEventListener('click', home);
 $('pause').addEventListener('click', hold);
 $('quit').addEventListener('click', () => { if (!running || paused) return; paused = true; ask('게임을 그만할까요?', '<p>지금까지 지은 낱말은 사라져요.</p>', [['계속하기', resume, true], ['그만하기', () => { running = false; run++; timers = []; home(); }]]); });
+/* 편안한 화면: 흔들림과 번쩍임을 줄여요 */
+function setCalm(on) { soft = on; if (view) view.calm = on; $('calm').setAttribute('aria-pressed', String(on)); $('calm').textContent = on ? '편안한 화면 켜짐' : '편안한 화면 꺼짐'; }
+setCalm(soft); $('calm').addEventListener('click', () => setCalm(!soft));
 $('sound').addEventListener('click', () => { soundOn = !soundOn; setSound(soundOn); $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); });
 if (test) window.__g = { view, get boards() { return boards; }, set boards(v) { boards = v; }, get phase() { return phase; }, get sel() { return sel; }, get total() { return total; }, get helps() { return helps; }, get left() { return left; }, set left(v) { left = v; }, set spent(v) { spent = v; }, refresh, score: (i) => score(boards[i], known) };
