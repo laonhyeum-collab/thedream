@@ -2,6 +2,7 @@
 import { FIELD, MAX_RUNNERS, parseNames, parsePicks, goalText, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { createDrop, MAPS } from './drop.js';
+import { PARTY, createParty, stepParty, partyStandings } from './party.js';
 import { capsuleUrl } from './chars.js';
 import { DropShow } from './drop-ui.js';
 import { TRACK, LAP, ITEM_BOXES, PUDDLES, trackPoint, createKart, stepKart, kartStandings, lapOf } from './kart.js';
@@ -14,7 +15,7 @@ let mapKind = 'neon';
 document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
   mapKind = b.dataset.map;
   document.querySelectorAll('.map').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
-  $('#dropOpts').hidden = !MAPS[mapKind];
+  for (const s of ['#lenBox', '#skillBox']) $(s).hidden = !MAPS[mapKind];   // 코스 길이·스킬은 데굴데굴 레이스에서만
 }));
 
 const $ = (s) => document.querySelector(s);
@@ -82,7 +83,7 @@ const cv = $('#field'), ctx = cv.getContext('2d');
 // 3D 화면(안 되는 기기는 아래 평면 그림으로 그대로 달려요)
 const solid = !new URLSearchParams(location.search).has('flat') && hasWebGL();
 // 밤 무대에서 달린 경주인가(평면 화면만 예전 모습 그대로)
-const nightRace = () => !!race && (race.kind === 'drop' || solid);
+const nightRace = () => !!race && (race.kind === 'drop' || race.kind === 'party' || solid);
 let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
 const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && nightRace())); for (const s of ['#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
 
@@ -95,6 +96,7 @@ function startRace() {
     race = createDrop(entrants, { ...opts, map: mapKind, len: Number(document.querySelector('input[name=len]:checked').value), skills: $('#optSkill').checked });
     show('#dropView'); drop.start(race); return;
   }
+  if (PARTY[mapKind]) { race = createParty(entrants, { ...opts, game: mapKind }); show('#dropView'); drop.start(race, { step: stepParty, standings: partyStandings }); return; }
   eng = ENGINES[mapKind];
   race = eng.create(entrants, opts);
   if (solid) { show('#dropView'); try { drop.start(race, eng); return; } catch (e) { console.warn('입체 화면을 못 켜서 평면으로 달려요', e); drop.end(); } }
@@ -281,7 +283,7 @@ function showResult() {
     ul.append(li);
   });
   const full = $('#full'); full.replaceChildren();
-  race.order.forEach((id) => { const p = race.runners.find((q) => q.id === id); const li = document.createElement('li'); li.textContent = p.label; full.append(li); });
+  race.order.forEach((id, i) => { const p = race.runners.find((q) => q.id === id); const li = document.createElement('li'); li.textContent = p.label; li.value = i + 1; full.append(li); });
   $('#fullBox').hidden = race.order.length < 2;
   $('#fullBox').open = mode === 'order';
   $('#againOut').hidden = mode === 'order' || entrants.length - lastWinners.length < 2;

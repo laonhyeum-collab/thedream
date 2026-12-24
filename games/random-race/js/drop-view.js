@@ -184,7 +184,7 @@ export class DropView {
   }
   badge(p) { const { g } = this, w = 16 + p.short.length * 11; g.beginPath(); g.roundRect(p.x - w / 2, p.y + p.r * 0.45, w, 24, 9); g.fillStyle = '#0B0626D8'; g.fill(); text(g, p.short, p.x, p.y + p.r * 0.45 + 13, 18, '#FFFFFF'); }
   tag(p, x, y, first) {
-    const { g } = this, f = first ? 28 : 23, c = capColor(p.id); g.font = `${f}px Jua, sans-serif`; const w = g.measureText(p.label).width + 24, h = f + 14; x = clamp(x, w / 2 + 4, DW - w / 2 - 4);
+    const { g } = this, f = first ? 28 : 23, c = capColor(p.id); g.font = `${f}px Jua, sans-serif`; const w = g.measureText(p.label).width + 24, h = f + 14; if (this.race.kind === 'drop') x = clamp(x, w / 2 + 4, DW - w / 2 - 4);
     g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 11); g.fillStyle = first ? c : '#0B0626E0'; g.fill(); g.lineWidth = 3; g.strokeStyle = first ? '#FFFFFF' : c; g.stroke(); text(g, p.label, x, y + 1, f, first ? '#1B0B2E' : '#FFFFFF');
   }
 
