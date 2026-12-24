@@ -3,11 +3,11 @@ import { THREE, paint, rbox, mat, mesh, damp, ease, rng } from '../../../hub/3d/
 import { BoardStage, M, fuse, makeRobot, moveRobot } from '../../../hub/3d/boardgame.js';
 import { food, outline, path, area } from './foods.js';
 import { SHAPES, turn, fits, put, lift, taken } from './game.js';
-// 봄 소풍 색: 연하고 부드럽게
-const SEAT = ['#F3A998', '#A9CFA6', '#F8D88A', '#F2B3C4'], MAT = ['#FBD9CF', '#DCECD3', '#FCEBBF', '#FADCE4'];
+// 색의 역할: 반찬이 가장 선명하고, 빈칸은 짙은 남색이라 모양이 한눈에 보이고, 배경은 화창한 소풍날이에요
+const SEAT = ['#FF7F5C', '#3FAE6A', '#FFB92E', '#F2719A'], MAT = ['#FFA184', '#7CCB8C', '#FFD05E', '#F79BB8'];
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), TRAY = 0.8;
 export const SYMBOL = ['별', '하트', '구름', '달', '꽃', '물방울'];
-const SIGN = ['#F5C451', '#EE8A9C', '#9CC4B4', '#F2A766', '#E9917F', '#86B98C'];
+const SIGN = ['#FFB92E', '#F0567E', '#4C9BD6', '#FF8A3C', '#E8553F', '#35A66A'];
 export function drawSymbol(c, i, x, y, r) {
   c.fillStyle = SIGN[i]; c.beginPath();
   if (i === 0) for (let k = 0; k < 10; k++) { const a = -PI / 2 + (k * PI) / 5, q = k % 2 ? r * 0.48 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
@@ -22,20 +22,20 @@ const UP = [[0, 0, PI / 2], [0, 0, -PI / 2], [0, 0, 0], [PI, 0, 0], [-PI / 2, 0,
 
 export class LunchView extends BoardStage {
   constructor(canvas, { still = false } = {}) {
-    super(canvas, { still, room: null }); this.st.sun.color.set(0xFFFDF6); this.st.sun.intensity = 1.9; this.st.hemi.intensity = 2; this.st.S.environmentIntensity = 0.3; this.st.hemi.groundColor.set(0xF1F4E4); this.st.S.background = new THREE.Color(0xDDEBCF);
+    super(canvas, { still, room: null }); this.st.sun.color.set(0xFFFDF6); this.st.sun.intensity = 1.9; this.st.hemi.intensity = 2; this.st.S.environmentIntensity = 0.3; this.st.hemi.groundColor.set(0xEAF0E6); this.st.S.background = new THREE.Color(0x79B95C);
     this.zones = []; this.fingers = new Map(); this.pitch = 1.1; this.sway = false; this.makeDie(); this.go();
   }
   /** 체크무늬 돗자리 */
   cloth(top, w, d, z) {
-    const tex = (this.check ||= paint(256, 256, (c) => { c.fillStyle = '#FFFFFC'; c.fillRect(0, 0, 256, 256); c.fillStyle = 'rgba(168,206,170,.42)'; c.fillRect(0, 0, 128, 256); c.fillRect(0, 0, 256, 128); })); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(0.62, 0.62);
+    const tex = (this.check ||= paint(256, 256, (c) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, 256, 256); c.fillStyle = 'rgba(58,140,214,.5)'; c.fillRect(0, 0, 128, 256); c.fillRect(0, 0, 256, 128); })); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(0.62, 0.62);
     const m = mesh(rbox(w, d, 0.14, 0.9), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }), 0, -0.07, z), e = mesh(rbox(w + 0.4, d + 0.4, 0.1, 1.05), mat(0xFFFFFC, { roughness: 0.95 }), 0, -0.1, z); m.rotation.x = e.rotation.x = -PI / 2; m.userData.own = e.userData.own = 1; top.add(e, m);
   }
   /** 잔디밭: 연한 풀·꽃·둥근 나무·소풍 바구니 */
   garden(back) {
     if (this.yard) { this.yard.position.z = back; return; } const S = this.st.S, y = (this.yard = new THREE.Group()), r = rng(12); S.add(y); y.position.z = back;
-    const lawn = mesh(new THREE.PlaneGeometry(160, 120), new THREE.MeshStandardMaterial({ map: (() => { const t = paint(512, 512, (c) => { c.fillStyle = '#CFE4C4'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 26; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,240,.28)' : 'rgba(178,208,150,.22)'; c.beginPath(); c.ellipse(r() * 512, r() * 512, 40 + r() * 60, 24 + r() * 34, r() * 3, 0, 7); c.fill(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 5); return t; })(), roughness: 1 }), 0, -0.16, 10); lawn.rotation.x = -PI / 2; lawn.castShadow = false; y.add(lawn);
-    const pet = new THREE.SphereGeometry(0.17, 10, 8), col = ['#FFFFFF', '#FBD3DC', '#FFE9A8'], parts = [], bush = []; for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 60, z = -9 + r() * 38; if (Math.abs(x) < 11 && z > -1) continue; const c = col[i % 3]; for (let k = 0; k < 5; k++) { const a = (k / 5) * PI * 2; parts.push([pet, c, M(x + Math.cos(a) * 0.2, -0.04, z + Math.sin(a) * 0.2, 0, 0, 0, [1, 0.5, 1])]); } parts.push([pet, '#F8CB62', M(x, 0, z, 0, 0, 0, [0.75, 0.6, 0.75])]); }
-    const leaf = new THREE.IcosahedronGeometry(1, 3); for (const [x, z, s] of [[-13, -4, 1.9], [-9, -7, 2.6], [-3.5, -8.4, 2.2], [3, -8.6, 2.5], [9, -6.8, 2.8], [13.5, -3.6, 1.9], [-18, -1, 2.4], [19, -1, 2.5]]) for (const [a, b, c, q] of [[0, 0.7, 0, 1], [0.9, 0.4, 0.3, 0.72], [-0.9, 0.45, 0.2, 0.76]]) bush.push([leaf, ['#C4DCA8', '#D3E6B8', '#B8D5A4'][Math.floor(r() * 3)], M(x + a * s, b * s - 0.3, z + c * s, 0, 0, 0, q * s)]);
+    const lawn = mesh(new THREE.PlaneGeometry(160, 120), new THREE.MeshStandardMaterial({ map: (() => { const t = paint(512, 512, (c) => { c.fillStyle = '#79B95C'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 26; i++) { c.fillStyle = i % 2 ? 'rgba(190,220,130,.26)' : 'rgba(70,160,70,.18)'; c.beginPath(); c.ellipse(r() * 512, r() * 512, 40 + r() * 60, 24 + r() * 34, r() * 3, 0, 7); c.fill(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 5); return t; })(), roughness: 1 }), 0, -0.16, 10); lawn.rotation.x = -PI / 2; lawn.castShadow = false; y.add(lawn);
+    const pet = new THREE.SphereGeometry(0.17, 10, 8), col = ['#FFFFFF', '#FF9FBD', '#FFE066'], parts = [], bush = []; for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 60, z = -9 + r() * 38; if (Math.abs(x) < 11 && z > -1) continue; const c = col[i % 3]; for (let k = 0; k < 5; k++) { const a = (k / 5) * PI * 2; parts.push([pet, c, M(x + Math.cos(a) * 0.2, -0.04, z + Math.sin(a) * 0.2, 0, 0, 0, [1, 0.5, 1])]); } parts.push([pet, '#FFB92E', M(x, 0, z, 0, 0, 0, [0.75, 0.6, 0.75])]); }
+    const leaf = new THREE.IcosahedronGeometry(1, 3); for (const [x, z, s] of [[-13, -4, 1.9], [-9, -7, 2.6], [-3.5, -8.4, 2.2], [3, -8.6, 2.5], [9, -6.8, 2.8], [13.5, -3.6, 1.9], [-18, -1, 2.4], [19, -1, 2.5]]) for (const [a, b, c, q] of [[0, 0.7, 0, 1], [0.9, 0.4, 0.3, 0.72], [-0.9, 0.45, 0.2, 0.76]]) bush.push([leaf, ['#5DB552', '#79C65A', '#4AA552'][Math.floor(r() * 3)], M(x + a * s, b * s - 0.3, z + c * s, 0, 0, 0, q * s)]);
     for (const L of [parts, bush]) { const m = mesh(fuse(L), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })); y.add(m); }
   }
   makeDie() { const ms = SYMBOL.map((_, i) => new THREE.MeshStandardMaterial({ roughness: 0.35, map: paint(256, 256, (c) => { c.fillStyle = '#FFFCF2'; c.fillRect(0, 0, 256, 256); drawSymbol(c, i, 128, 128, 82); }) })), g = new THREE.Group(), body = mesh(rbox(2.3, 2.3, 2.3, 0.34), mat(0xFFFCF2, { roughness: 0.35 })); g.add(body); const at = [[1, 0, 0, 0, PI / 2], [-1, 0, 0, 0, -PI / 2], [0, 1, 0, -PI / 2, 0], [0, -1, 0, PI / 2, 0], [0, 0, 1, 0, 0], [0, 0, -1, 0, PI]]; at.forEach(([x, y, z, a, b], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 1.72), ms[i]); p.position.set(x * 1.158, y * 1.158, z * 1.158); p.rotation.set(a, b, 0); g.add(p); }); g.visible = false; this.st.S.add(g); this.die = g; }
@@ -61,8 +61,8 @@ export class LunchView extends BoardStage {
       if (z.box) z.g.remove(z.box); z.ps?.forEach((p) => z.g.remove(p.o)); const b = (z.b = boards[i]), g = (z.box = new THREE.Group()), cells = [...b.holes].map((k) => k.split(',').map(Number)), W = this.size[0], H = this.size[1]; z.ox = z.bx - b.w / 2; z.oz = z.bz - b.h / 2; z.sel = -1; z.ps = [];
       const loops = outline(cells), at = (g) => { g.rotateX(-PI / 2); g.translate(z.ox, 0.33, z.oz); return g; }, opt = { depth: 0.3, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 5 }, x0 = b.w / 2 - W / 2 - 0.5, y0 = b.h / 2 - H / 2 - 0.5, rim = path([[x0, y0], [x0 + W + 1, y0], [x0 + W + 1, y0 + H + 1], [x0, y0 + H + 1]], 0, 0.55); rim.holes = loops.filter((l) => area(l) > 0).map((l) => path(l, -0.06, 0.1, THREE.Path));
       const wood = (this.lid ||= mat(0xFFFFFB, { roughness: 0.45 })), plate = mesh(at(new THREE.ExtrudeGeometry(rim, opt)), wood); g.add(plate); loops.filter((l) => area(l) < 0).forEach((l) => g.add(mesh(at(new THREE.ExtrudeGeometry(path(l.slice().reverse(), 0.06, 0.1), opt)), wood)));
-      const edge = mesh(rbox(W + 1.42, H + 1.42, 0.3, 0.66), (this.edge ||= new THREE.MeshPhysicalMaterial({ color: 0x9DBF9C, roughness: 0.25, clearcoat: 0.8 })), z.bx, 0.19, z.bz); edge.rotation.x = -PI / 2; edge.position.y = 0.17; g.add(edge); const fl = mesh(rbox(W + 0.9, H + 0.9, 0.05, 0.5), (this.hole ||= mat(0x86A886, { roughness: 0.9 })), z.bx, 0.325, z.bz); fl.rotation.x = -PI / 2; g.add(fl); for (const [x, y] of cells) { const q = mesh((this.cg ||= rbox(0.9, 0.9, 0.03, 0.14)), (this.cm ||= mat(0xB3CDAE, { roughness: 0.9 })), z.ox + x + 0.5, 0.355, z.oz + y + 0.5); q.rotation.x = -PI / 2; q.castShadow = false; g.add(q); }
-      z.ghost = Array.from({ length: 5 }, () => { const q = new THREE.Mesh(this.cg, (z.gm ||= new THREE.MeshBasicMaterial({ color: 0xFFC94F, transparent: true, opacity: 0.9 }))); q.rotation.x = -PI / 2; q.visible = false; g.add(q); return q; }); z.g.add(g); g.position.y = 3; g.scale.setScalar(0.001); this.tween(0.4, (v) => { const e = ease(v); g.scale.setScalar(Math.max(0.001, e)); g.position.y = 3 * (1 - e); }, null, i * 0.08);
+      const edge = mesh(rbox(W + 1.42, H + 1.42, 0.3, 0.66), (this.edge ||= new THREE.MeshPhysicalMaterial({ color: 0x2F7FC2, roughness: 0.25, clearcoat: 0.8 })), z.bx, 0.19, z.bz); edge.rotation.x = -PI / 2; edge.position.y = 0.17; g.add(edge); const fl = mesh(rbox(W + 0.9, H + 0.9, 0.05, 0.5), (this.hole ||= mat(0x1F3B5C, { roughness: 0.9 })), z.bx, 0.325, z.bz); fl.rotation.x = -PI / 2; g.add(fl); for (const [x, y] of cells) { const q = mesh((this.cg ||= rbox(0.9, 0.9, 0.03, 0.14)), (this.cm ||= mat(0x34597F, { roughness: 0.9 })), z.ox + x + 0.5, 0.355, z.oz + y + 0.5); q.rotation.x = -PI / 2; q.castShadow = false; g.add(q); }
+      z.ghost = Array.from({ length: 5 }, () => { const q = new THREE.Mesh(this.cg, (z.gm ||= new THREE.MeshBasicMaterial({ color: 0xFFE066, transparent: true, opacity: 0.9 }))); q.rotation.x = -PI / 2; q.visible = false; g.add(q); return q; }); z.g.add(g); g.position.y = 3; g.scale.setScalar(0.001); this.tween(0.4, (v) => { const e = ease(v); g.scale.setScalar(Math.max(0.001, e)); g.position.y = 3 * (1 - e); }, null, i * 0.08);
     });
   }
   /** 주사위 굴리기 */

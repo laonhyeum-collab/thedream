@@ -38,11 +38,11 @@ const TOP = {
   corn: () => { const L = [[cyl(0.33, 0.18), '#F4B92C', M(0, 0.09)], [cyl(0.15, 0.03), '#FFF3C4', M(0, 0.19)]]; for (let i = 0; i < 11; i++) { const a = (i / 11) * PI * 2; L.push([ball(0.085, 12, 10), '#FFD84A', M(Math.cos(a) * 0.27, 0.15, Math.sin(a) * 0.27)]); } return L; },
   meatball: () => [[new THREE.IcosahedronGeometry(0.31, 3), '#93522D', M(0, 0.26, 0)], [bend(ball(0.29), (v) => { v.y = Math.max(v.y, 0.04) * 1.12; }), '#6E3517', M(0, 0.28)], ...[[0.05, 0.1], [-0.12, -0.02], [0.1, -0.09], [-0.02, -0.16]].map(([x, z], i) => [ball(0.024, 8, 6), '#FFF0CE', M(x, 0.585 - (x * x + z * z) * 1.6, z, 0, i, 0, [1.7, 0.7, 1])])],
 };
-export const FOOD = { I2: ['sausage', '#FBCFC2'], I3: ['egg', '#FBE3A2'], V3: ['broccoli', '#CDE5B8'], I4: ['cucumber', '#B5D9A6'], L4: ['carrot', '#FCD3A9'], T4: ['tomato', '#F6B5A9'], S4: ['rice', '#E9D6BC'], O4: ['cheese', '#FFF0BA'], P5: ['berry', '#FBCBD6'], L5: ['kimbap', '#CBDDC6'], Y5: ['corn', '#F3D07C'], V5: ['meatball', '#DDBB9E'] };
+export const FOOD = { I2: ['sausage', '#FFAE9A'], I3: ['egg', '#FFCB45'], V3: ['broccoli', '#8ED168'], I4: ['cucumber', '#4DB48A'], L4: ['carrot', '#FFA54D'], T4: ['tomato', '#FF7C66'], S4: ['rice', '#EAD2A6'], O4: ['cheese', '#FFE675'], P5: ['berry', '#FF9DB9'], L5: ['kimbap', '#9DB7A2'], Y5: ['corn', '#F0AE2A'], V5: ['meatball', '#C9834C'] };
 const geo = {};
 /** 조각 하나. 가운데가 원점, 바닥 y=0 */
 export function food(id) {
   if (!geo[id]) { const cs = SHAPES[id], [top, color] = FOOD[id], w = Math.max(...cs.map((c) => c[0])) + 1, h = Math.max(...cs.map((c) => c[1])) + 1, parts = [[slab(cs), color, M(-w / 2, 0, -h / 2)]]; const t = fuseTop(top); for (const [x, y] of cs) parts.push([t, null, M(x + 0.5 - w / 2, 0.42, y + 0.5 - h / 2)]); geo[id] = fuse(parts); }
   const m = new THREE.Mesh(geo[id], new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.35, emissive: 0xFFE3A0, emissiveIntensity: 0 })); m.castShadow = m.receiveShadow = true; return m;
 }
-const SOFT = C('#FFF6EA'), soft = (c) => C(c).lerp(SOFT, 0.2), tops = {}, fuseTop = (k) => (tops[k] ||= fuse(TOP[k]().map(([g, c, m]) => [g, `#${soft(c).getHexString()}`, m])));
+const tops = {}, fuseTop = (k) => (tops[k] ||= fuse(TOP[k]()));
