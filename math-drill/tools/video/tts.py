@@ -8,13 +8,16 @@ import librosa, numpy as np, soundfile as sf, torch
 from faster_whisper import WhisperModel
 from qwen_tts import Qwen3TTSModel
 
-VOICE = os.environ.get('VOICE', 'Sohee')
+# 본보기 목소리(voice/선생님.wav: 「친절하고 강약이 분명한 선생님」으로 새로 만든 AI 목소리, 실제 사람 아님)를 모든 영상이 똑같이 써요
+VOICE = os.environ.get('VOICE', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice', '선생님.wav'))
+VOICE_TEXT = '음수를 곱하거나 음수로 나누면, 부등호의 방향이 반대로 바뀌어요. 이게 가장 중요해요. 왜 그런지, 수직선에서 차근차근 확인해 볼게요.'
 torch.set_num_threads(int(os.environ.get('THREADS', '4')))
 jobs, out = json.load(open(sys.argv[1])), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 jobs = [j for j in jobs if not os.path.exists(f"{out}/{j['key']}.ok")]
 if not jobs: sys.exit()
-tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice', device_map='cpu', dtype=torch.float32)
+tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
+like = tts.create_voice_clone_prompt(ref_audio=VOICE, ref_text=VOICE_TEXT)
 ear = WhisperModel('deepdml/faster-whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8', cpu_threads=4)
 
 DIG = '영일이삼사오육칠팔구'
@@ -101,7 +104,7 @@ for turn in range(int(os.environ.get('TURNS', '4'))):
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
     for i in range(0, len(todo), 4):
         part = todo[i:i + 4]; torch.manual_seed(int(os.environ.get('SEED', '11')) + turn)
-        ws, sr = tts.generate_custom_voice(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), speaker=[VOICE] * len(part), temperature=.7,
+        ws, sr = tts.generate_voice_clone(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), voice_clone_prompt=like * len(part), temperature=.7,
                                             max_new_tokens=int(max(len(' '.join(j['texts'])) for j in part) * 3.2) + 40)  # 끝없이 말하지 않게
         for j, w in zip(part, ws):
             clips = cut(w, sr, j['texts'])
