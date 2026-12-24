@@ -530,5 +530,25 @@
 "race4h": [
 "caster",
 "삼 번이 자리를 바꿉니다! 순위가 또 뒤집힙니다!"
+],
+"word2h": [
+"teller",
+"비행기!"
+],
+"word3h": [
+"teller",
+"무지개!"
+],
+"word4h": [
+"teller",
+"우산!"
+],
+"word5h": [
+"teller",
+"기린!"
+],
+"word6h": [
+"teller",
+"로켓!"
 ]
 }
