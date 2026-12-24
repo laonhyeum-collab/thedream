@@ -1,6 +1,6 @@
 // 네모 땅 채우기 진행: 주사위 → 곱셈 고르기 → 몇 포기인지 구하기 → 땅 놓기
 import { newLand, rollLand, fits, spots, canPut, put, skip, robotLand } from './land.js';
-import { hint, solution } from './quiz.js';
+import { hint, solution } from './times.js';
 import { makePad, edit, keyOf } from './pad.js';
 export function runLand(G) {
   const { view, ar, h } = G, g = (G.g = newLand(G.set, G.players, G.upright)), area = g.w * g.h; let held = null, ask = null, off = [0, 0], drag = false;
@@ -19,8 +19,8 @@ export function runLand(G) {
     G.put(T('어떤 땅을 받을까요?'), box);
   }
   function question(a, b) {
-    const p = { chk: { t: 'num', expr: `${a}*${b}`, val: String(a * b) } }, big = h('p', 'big', `${a} × ${b} = `), o = h('output'), why = h('div', 'why'), pad = h('div', 'pad'); let v = '', miss = 0; big.append(o); o.textContent = '\u00a0';
-    const press = (k) => { v = edit(v, k, { max: 3 }); o.textContent = v || '\u00a0'; }, more = () => { why.innerHTML = `<span>${hint(p).text}</span>${miss > 1 ? solution(p) : hint(p).html}`; };
+    const big = h('p', 'big', `${a} × ${b} = `), o = h('output'), why = h('div', 'why'), pad = h('div', 'pad'); let v = '', miss = 0; big.append(o); o.textContent = '\u00a0';
+    const press = (k) => { v = edit(v, k, { max: 3 }); o.textContent = v || '\u00a0'; }, more = () => { why.innerHTML = `<span>${hint(a, b).text}</span>${miss > 1 ? solution(a, b) : hint(a, b).html}`; };
     const ok = () => { if (!v) return; if (Number(v) === a * b) { ask = null; G.sfx.ding(); ar.say(miss ? '맞았어요!' : '한 번에 맞았어요!'); place(a, b); } else { miss++; v = ''; o.textContent = '\u00a0'; G.sfx.miss(); more(); } };
     makePad(pad, press); ask = { press, ok }; const row = h('div', 'row'); row.append(G.btn('btn', '힌트 보기', more), G.btn('go', '확인', ok)); G.put(T('모두 몇 포기를 심을까요?'), big, why, pad, row);
   }

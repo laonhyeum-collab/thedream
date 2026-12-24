@@ -1,10 +1,14 @@
-// 놀이상자 고르기 → 개념 보고 문제 풀기(수학 개념 화면) → 게임하기. 아무것도 저장하지 않아요
+// 놀이상자 고르기 → 개념 보기(수학 개념 화면) → 게임하기. 아무것도 저장하지 않아요
 import { BOXES, LEVELS, boxOf } from './units.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { play, stopPlay } from './play.js';
-const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), edu = q.get('from') === 'eduland';
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), edu = q.get('from') === 'eduland', emb = q.get('in') === 'concept';   // emb: 개념 화면 안에 들어가 있을 때
 const SCREENS = ['home', 'ready', 'play', 'done'], did = new Set(), ok3d = hasWebGL();
-function show(id, focus) { for (const s of SCREENS) $(s).hidden = s !== id; scrollTo(0, 0); const h = focus && $(focus); h?.focus({ preventScroll: true }); }
+let seen = false, at = '';
+// 개념 화면에 높이와 놀이 중인지를 알려 줘요. 놀이 중에는 개념 화면이 게임을 화면 가득 펼쳐요
+function tell(id = at) { at = id; if (emb && parent !== window) parent.postMessage({ mathbox: id === 'play' ? 'play' : 'rest', height: Math.ceil($(id).getBoundingClientRect().height) }, location.origin); }
+if (emb) { document.documentElement.classList.add('emb'); const ro = new ResizeObserver(() => at && at !== 'play' && tell()); for (const s of ['ready', 'done']) ro.observe($(s)); }
+function show(id, focus) { for (const s of SCREENS) $(s).hidden = s !== id; scrollTo(0, 0); const h = focus && $(focus); if (!emb || seen) h?.focus({ preventScroll: true }); seen = true; tell(id); }
 const now = { box: BOXES[0], level: 0, mode: 'robot' };
 const concept = (b) => `../../math-drill/concept.html#u=${b.id}`;
 
@@ -12,7 +16,7 @@ function home() {
   stopPlay(); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 파일로 열었을 때 */ }
   $('boxes').replaceChildren(...BOXES.map((b) => {
     const a = document.createElement('article'); a.className = 'box';
-    a.innerHTML = `<img class="shot" src="./img/${b.game}.jpg" alt="${b.title} 놀이 화면" width="960" height="600"><div class="in"><p class="where">${b.where}</p><h2>${b.name}</h2><p>${b.line}</p><div class="steps"><a href="${concept(b)}"><b>1</b>개념 보고 문제 풀기</a><button type="button" class="main"><b>2</b>${b.title}</button></div></div>`;
+    a.innerHTML = `<img class="shot" src="./img/${b.game}.jpg" alt="${b.title} 놀이 화면" width="960" height="600"><div class="in"><p class="where">${b.where}</p><h2>${b.name}</h2><p>${b.line}</p><div class="steps"><a href="${concept(b)}"><b>1</b>개념 보기</a><button type="button" class="main"><b>2</b>${b.title}</button></div></div>`;
     const g = a.querySelector('.main'); if (did.has(b.id)) { g.classList.add('did'); g.firstChild.textContent = '✓'; } g.addEventListener('click', () => ready(b)); return a;
   })); show('home');
 }
@@ -22,12 +26,12 @@ function ready(b) {
   stopPlay(); if (now.box !== b) now.level = 0; now.box = b;
   $('r-where').textContent = `${b.where} · ${b.name}`; $('r-title').textContent = b.title; $('r-pic').src = `./img/${b.game}.jpg`; $('r-pic').alt = `${b.title} 놀이 화면`; $('r-line').textContent = b.line;
   seg($('r-level'), LEVELS.map((t, i) => [i, t, b.play[i]]), 'level'); seg($('r-mode'), MODES[b.game], 'mode');
-  $('r-go').textContent = '출발!'; $('r-go').disabled = !ok3d; $('no3d').hidden = ok3d; $('d-quiz').href = `${concept(b)}&s=quiz`;
+  $('r-go').textContent = '출발!'; $('r-go').disabled = !ok3d; $('no3d').hidden = ok3d; $('d-concept').href = concept(b);
   $('r-how').querySelector('ol').replaceChildren(...b.how.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  try { history.replaceState(null, '', `#u=${b.id}&s=game`); } catch { /* 파일로 열었을 때 */ } show('ready', 'r-title');
+  try { history.replaceState(null, '', `#u=${b.id}`); } catch { /* 파일로 열었을 때 */ } show('ready', 'r-title');
 }
 $('r-go').addEventListener('click', () => game());
-const game = () => play(now, { quit: () => ready(now.box), end: (r) => { did.add(now.box.id); $('d-title').textContent = r.title; $('d-line').textContent = r.line; $('d-list').replaceChildren(...r.rows.map(([n, v, win]) => { const li = document.createElement('li'); if (win) li.className = 'win'; li.textContent = n; const e = document.createElement('b'); e.textContent = v; li.append(e); return li; })); show('done', 'd-title'); } });
+const game = () => { tell('play'); return play(now, { quit: () => ready(now.box), end: (r) => { did.add(now.box.id); $('d-title').textContent = r.title; $('d-line').textContent = r.line; $('d-list').replaceChildren(...r.rows.map(([n, v, win]) => { const li = document.createElement('li'); if (win) li.className = 'win'; li.textContent = n; const e = document.createElement('b'); e.textContent = v; li.append(e); return li; })); show('done', 'd-title'); } }); };
 $('d-again').addEventListener('click', game); $('d-change').addEventListener('click', () => ready(now.box));
 document.querySelectorAll('[data-home]').forEach((e) => e.addEventListener('click', () => { if (edu) location.href = '../play-yard/'; else home(); }));
 $('eduland').hidden = !edu;

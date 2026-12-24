@@ -1,4 +1,4 @@
-/* 수학 개념 — 화면 (학년·학기·단원 → ① 개념 설명 → ② 예제 → ③ 개념 영상 → ④ 바로 문제 풀기 → 게임 → 응용문제 자리) */
+/* 수학 개념 — 화면 (학년·학기·단원 → ① 개념 설명 → ② 예제 → ③ 개념 영상 → ④ 문제지 만들기 → 응용문제 자리) */
 (function () {
   'use strict';
   // 문제지가 아직 없는 단원(MORE)은 학기 맨 앞 단원이라 목록 앞에 놓아요
@@ -26,7 +26,6 @@
     const p = new URLSearchParams(location.hash.slice(1));
     const u = UNITS.find((x) => x.id === p.get('u'));
     if (!u) return false;
-    toQuiz = p.get('s') === 'quiz';
     setRadio('school', u.school); fillGrades(); $('grade').value = String(u.grade); $('sem').value = String(u.sem); fillUnits(u.id);
     return true;
   }
@@ -54,11 +53,11 @@
       (vids.length > 1 ? '<div class="vlist" role="group" aria-label="영상 고르기">' + vids.map((v, i) => '<button type="button" class="vbtn" data-v="' + i + '" aria-pressed="' + (i === 0) + '"><img src="./video/' + v[0] + '.jpg" alt="" loading="lazy" /><span><b>' + (i + 1) + '</b> ' + esc(v[1]) + '</span></button>').join('') + '</div>' : '') +
       (vids.length ? '<div class="vwrap"><video id="vid" src="./video/' + vids[0][0] + '.mp4" poster="./video/' + vids[0][0] + '.jpg" title="' + esc(vids[0][1]) + ' 개념 영상" controls playsinline preload="none"></video></div>' : '<p class="soon">🎬 영상 준비 중이에요.</p>') + '</section>';
     h += '<section class="cbox go" aria-labelledby="c4"><h3 id="c4"><span class="step">' + (c ? 4 : 3) + '</span> 문제 풀기</h3>' +
-      (noSheet ? '<p class="soon">이 단원 문제는 준비 중이에요.</p></section>' : '<div id="solve"></div>' +
-      '<p class="sheetlink"><a id="makeSheet" href="' + drill + '">🖨 종이로 풀고 싶으면 문제지 만들기</a></p></section>');
+      (noSheet ? '<p class="soon">이 단원 문제지는 준비 중이에요.</p></section>' : '<p>개념을 봤으면 같은 단원 문제지를 만들어 풀어 봐요. 난이도·문제 수를 골라 인쇄하거나 PDF로 저장할 수 있어요.</p>' +
+      '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>');
     h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
     $('concept').innerHTML = h;
-    playBox(u.id, c, noSheet);
+    playBox(u.id);
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {
       const n = vids[Number(el.dataset.v)], v = $('vid');
       document.querySelectorAll('.vbtn').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));
@@ -68,18 +67,25 @@
     if (b) b.addEventListener('click', () => { const s = $('sol'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); b.textContent = s.hidden ? '풀이 보기' : '풀이 접기'; });
   }
 
-  // 문제 풀기는 이 화면에서 바로 해요. 수학 놀이상자에 게임이 있는 단원이면 게임으로 이어 줘요
-  let mods = null, toQuiz = false;
-  function playBox(id, c, noSheet) {
-    mods = mods || Promise.all([import('../../games/math-box/js/units.js').then((m) => m.BOXES).catch(() => []), import('./solve.mjs')]);
-    mods.then(([list, S]) => {
-      if ($('unit').value !== id || $('boxGame') || (!noSheet && (!$('solve') || $('solve').firstChild))) return;
-      const b = list.find((x) => x.id === id), href = '../games/math-box/#u=' + id + '&s=game', at = document.querySelector('.cbox.go');
-      if (b) at.insertAdjacentHTML('afterend', '<section class="cbox go" aria-labelledby="c5"><h3 id="c5"><span class="step">5</span> 게임하기</h3><p>' + esc(b.title) + ': ' + esc(b.line) + '</p><a class="btn main" id="boxGame" href="' + href + '">' + esc(b.title) + ' 하기</a></section>');
-      if (!noSheet) S.mountSolve($('solve'), { id, lines: c ? c.lines : [], GEN: window.MD_GEN, box: b && { title: b.title, href } });
-      if (toQuiz) { toQuiz = false; at.scrollIntoView({ block: 'start' }); }
-    }).catch(() => { const el = $('solve'); if (el) el.innerHTML = '<p class="soon">문제를 불러오지 못했어요. 새로고침해 주세요.</p>'; });
+  // 수학 놀이상자에 게임이 있는 단원이면 개념 설명 바로 아래에 게임을 넣어요. 출발하면 이 자리에서 화면 가득 펼쳐지고, 끝나면 돌아와요
+  let boxes = null;
+  function playBox(id) {
+    document.body.classList.remove('playing');
+    (boxes = boxes || import('../../games/math-box/js/units.js').then((m) => m.BOXES).catch(() => [])).then((list) => {
+      const b = list.find((x) => x.id === id), first = document.querySelector('.concept .cbox'); if (!b || !first || $('unit').value !== id || $('boxGame')) return;
+      first.insertAdjacentHTML('afterend', '<section class="cbox go gamebox" aria-labelledby="c5"><h3 id="c5"><span class="step">2</span> 게임하기</h3><div class="gwrap"><img src="../games/math-box/img/' + b.game + '.jpg" alt="' + esc(b.title) + ' 놀이 화면" width="960" height="600" /><iframe id="boxGame" title="' + esc(b.title) + '" src="../games/math-box/?in=concept#u=' + id + '" allow="fullscreen; autoplay"></iframe></div></section>');
+      const paper = document.querySelector('.cbox.go:not(.gamebox)'), c4 = $('c4');
+      if (c4 && $('makeSheet')) { c4.lastChild.textContent = ' 종이 문제지'; paper.querySelector('p').textContent = '종이로 더 풀어 보고 싶을 때 문제지를 만들어 인쇄해요.'; $('makeSheet').classList.remove('main'); }
+      document.querySelectorAll('.concept .step').forEach((el, i) => { el.textContent = i + 1; });
+    });
   }
+  window.addEventListener('message', (e) => {
+    const f = $('boxGame'); if (!f || e.source !== f.contentWindow || !e.data || !e.data.mathbox) return;
+    const play = e.data.mathbox === 'play', was = document.body.classList.contains('playing');
+    if (!play) f.style.height = Math.max(200, Math.min(1400, Number(e.data.height) || 0)) + 'px';
+    document.body.classList.toggle('playing', play);
+    if (was && !play) document.querySelector('.gamebox').scrollIntoView({ block: 'start' });
+  });
 
   document.querySelectorAll('input[name="school"]').forEach((el) => el.addEventListener('change', () => { fillGrades(); fillUnits(); }));
   $('grade').addEventListener('change', () => fillUnits());

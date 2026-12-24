@@ -1,6 +1,6 @@
 # 수학 놀이상자
 
-단원마다 **① 개념 보고 문제 풀기 → ② 게임하기** 로 이어지는 앱이에요. ①은 수학 개념 화면(`math-drill/concept.html`)에서 해요. 로그인이 없고 아무것도 저장하지 않아요.
+단원마다 **① 개념 보기(`math-drill/concept.html`) → ② 바로 게임하기** 로 이어지는 앱이에요. 화면에서 따로 문제를 푸는 단계는 없어요. 로그인이 없고 아무것도 저장하지 않아요.
 
 | 단원 | 게임 | 하는 일 |
 |---|---|---|
@@ -16,11 +16,9 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `js/land.js` · `path.js` · `scale.js` · `quiz.js` | 규칙과 그림 힌트(그림 없음, `npm test`로 시험) |
+| `js/land.js` · `path.js` · `scale.js` · `times.js` | 규칙과 그림 힌트(그림 없음, `npm test`로 시험) |
 | `js/*-view.js` · `world.js` | 3D 그림 |
 | `js/play.js` · `play-*.js` | 차례와 단추 |
 | `js/pad.js` · `app.js` | 숫자판, 고르는 화면 |
 
 보드게임 둘은 에듀랜드에서도 열려요(`?from=eduland`).
-
-개념 화면의 문제 풀기: `math-drill/js/light.mjs`(가벼운 문제 고르기) · `answer.mjs`(칸과 채점) · `solve.mjs`(화면). 식이 길거나 계산이 어려운 문제는 여기에 넣지 않고 나중에 응용문제로 만들어요.

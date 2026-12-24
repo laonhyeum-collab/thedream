@@ -5,9 +5,9 @@ import { BOXES } from '../js/units.js';
 import { newLand, rollLand, canPut, spots, fits, put, skip, robotLand } from '../js/land.js';
 import { newPath, moves, reason, step, robotPath, divisors } from '../js/path.js';
 import { makeScale, newScale, tilt, level, solved, touch, both, divide, advise, doStep, stars, eq, robotStep, side } from '../js/scale.js';
-import { fields, judge, hint, solution, solveSteps, makeSet, listNote } from '../js/quiz.js';
+import { hint, solution } from '../js/times.js';
 import { josa } from '../js/words.js';
-const need = createRequire(import.meta.url), GEN = need('../../../math-drill/js/generators.js'), UNITS = need('../../../math-drill/js/units.js'), CON = need('../../../math-drill/js/concepts.js');
+const need = createRequire(import.meta.url), UNITS = need('../../../math-drill/js/units.js'), CON = need('../../../math-drill/js/concepts.js');
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 test('단원 번호가 문제은행과 같고 개념도 있어요', () => {
@@ -62,20 +62,4 @@ test('저울: 한쪽만 덜면 기울고, 다른 쪽도 덜면 한 단계로 적
 });
 test('저울: 로봇은 언제나 끝까지 풀어요', () => { for (let s = 1; s < 200; s++) { const r = rng(s), g = makeScale(1 + (s % 3), r); let n = 0; while (!solved(g)) { const a = robotStep(g, s % 3, r); assert.ok(doStep(g, a).ok); assert.ok(++n < 20); } } });
 
-test('문제 풀기: 모든 문제에 칸·힌트·풀이가 있고, 정답은 맞고 다른 답은 틀려요', () => {
-  let n = 0;
-  for (const b of BOXES) for (const lv of [1, 2, 3]) for (let s = 1; s <= 80; s++) {
-    const set = makeSet(GEN, b.id, lv, 5, s); assert.equal(set.length, 5);
-    for (const p of set) {
-      const f = fields(p), right = f.map((q) => (q.list ? q.list.join(', ') : String(q.val).replace('-', '−'))); n++;
-      assert.ok(judge(p, right).every(Boolean), p.q); assert.ok(judge(p, f.map((q) => (q.list ? '7, 8, 100' : String(q.val + 1)))).some((v) => !v), p.q); assert.ok(judge(p, f.map(() => '')).some((v) => !v));
-      const h = hint(p), so = solution(p), all = h.text + h.html + so; assert.ok(h.text && so, p.q); assert.ok(!/NaN|undefined|Infinity|은\(는\)|null/.test(all), p.q + all);
-      if (p.chk.t === 'eq' && b.id === 'm11_lineq') { const last = solveSteps(p.chk).at(-1)[1]; assert.equal(last, `x = ${p.chk.x.replace('-', '−')}`, p.q); }
-    }
-  }
-  console.log('확인한 문제', n);
-});
-test('약수 쓰기: 순서는 달라도 되고, 빠지면 몇 개 남았는지 알려 줘요', () => {
-  const p = { q: '', ans: '', chk: { t: 'divisors', n: 12, list: [1, 2, 3, 4, 6, 12] } };
-  assert.deepEqual(judge(p, ['12 1 2 6 3 4']), [true]); assert.deepEqual(judge(p, ['1,2,3,4,6,6']), [false]); assert.match(listNote(p, '1, 2, 3'), /3개/); assert.match(listNote(p, '1, 5'), /12 ÷ 5는/);
-});
+test('곱셈 힌트: 점의 수는 곱과 같고, 답은 물음표로 가려요', () => { for (let a = 1; a < 10; a++) for (let b = 1; b < 10; b++) { const x = hint(a, b); assert.equal(x.html.split('<circle').length - 1, a * b); assert.match(x.html, />\?</); assert.ok(solution(a, b).includes(`<span>${a * b}</span>`)); } });
