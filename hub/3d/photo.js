@@ -33,7 +33,7 @@ const STYLE = [0, 4, 2, 1, 5, 6], TOP = [2, 1, 3, 0], ACC = [-1, 6, 1, 3, 2];
 export function lookPhoto(code, { skin, hair, top }, want) {
   return ask('f' + code, () => {
     const [, h, , e, m, t, , a] = [...code].map(Number);
-    const k = makeExplorer(top, 1, { hair: 0, style: STYLE[h] ?? 0, skin: 0, hat: ACC[a] ?? -1, top: TOP[t] ?? 1, bottom: 0 }, { pack: false, shadow: false, skin, hair, bun: h === 5, eyes: [null, 'happy', 'big', 'wink'][e], mouth: ['line', null, 'talk', 'grin'][m] });
+    const k = makeExplorer(top, 1, { hair: 0, style: STYLE[h] ?? 0, skin: 0, hat: ACC[a] ?? -1, top: TOP[t] ?? 1, bottom: 0 }, { pack: false, shadow: false, skin, hair, bun: h === 5, eyes: [null, 'happy', 'big', 'wink'][e], mouth: ['line', null, 'talk', 'wide'][m] });
     k.userData.mood('smile'); k.rotation.y = -0.12; return shoot(k, 1.95, 5.75);
   }, want);
 }

@@ -64,25 +64,18 @@ def arcs(up): t = np.linspace(-1, 1, 17); return join([tube(onface(s*EX+t*.078, 
 def brows(up=0): u = np.linspace(-1, 1, 13); return join([tube(onface(s*EX+s*u*.075, EZ+.163+up+.022*(1-u*u)-.010*u, .006), .0165*(1-.72*np.abs(u)**2.5)) for s in (-1, 1)])
 for k in ('white', 'iris', 'ink', 'glint'): raw('eyes', k, lambda k=k: eyes(k), HC, HS)
 raw('eyes', 'lash', lash, HC, HS); raw('eyesHappy', 'lash', lambda: arcs(1), HC, HS); raw('eyesShut', 'lash', lambda: arcs(0), HC, HS); raw('brows', 'hair', brows, HC, HS)
-# 입: 위는 살짝 웃는 곡선, 아래는 둥근 그릇 모양. (반너비, 깊이)
+# 입: 이는 그리지 않아요(웃을 때 이가 보이면 무서워 보여요). 위는 살짝 웃는 곡선, 아래는 둥근 그릇 모양. (반너비, 깊이)
 for nm, (w, dp) in {'mouthSmile': (.105, .088), 'mouthTalk': (.078, .118), 'mouthCheer': (.135, .150)}.items():
     top = lambda x: Z-.172+1.1*x*x*(.105/.135)**0
     low = lambda x, w=w, dp=dp: top(np.full_like(x, w))-(dp+1.1*w*w)*np.sqrt(np.clip(1-(x/w)**2, 0, 1))**.85
     def area(U, V, w=w, low=low): x = w*np.sin((U-.5)*math.pi); return x, top(x)+(low(x)-top(x))*V
-    def teeth(U, V, w=w, low=low): x = w*.80*np.sin((U-.5)*math.pi); return x, top(x)-np.minimum(.036, (top(x)-low(x))*.8)*V
     def tongue(U, V, w=w, dp=dp, low=low): x = w*.62*np.sin((U-.5)*math.pi); a = low(x)+.006; b = low(np.zeros_like(x))+dp*.50*np.sqrt(np.clip(1-(x/(w*.62))**2, 0, 1))+.006; return x, a+(np.maximum(a, b)-a)*V
-    raw(nm, 'mouth', lambda f=area: patch(f, .0035), HC, HS); raw(nm, 'teeth', lambda f=teeth: patch(f, .008, (20, 4)), HC, HS); raw(nm, 'tongue', lambda f=tongue: patch(f, .0065, (16, 6)), HC, HS)
+    raw(nm, 'mouth', lambda f=area: patch(f, .0035), HC, HS); raw(nm, 'tongue', lambda f=tongue: patch(f, .0065, (16, 6)), HC, HS)
     def rim(w=w, low=low): x = w*np.sin(np.linspace(-1, 1, 25)*math.pi/2); xx = np.concatenate([x, x[::-1][1:-1]]); zz = np.concatenate([top(x), low(x)[::-1][1:-1]]); xx, zz = np.append(xx, xx[0]), np.append(zz, zz[0]); return tube(onface(xx, zz, .003), np.full(len(xx), .0045), 6)
     raw(nm, 'mouth', rim, HC, HS)
 
 def smile(): t = np.linspace(-1, 1, 19); x = .088*t; return tube(onface(x, Z-.222+.052*t*t, .006), .0095*(1-.45*np.abs(t)**3))
 raw('mouthLine', 'mouth', smile, HC, HS)
-def grin(k):
-    w = .108; tp = lambda x: Z-.176+1.3*x*x; lw = lambda x: tp(np.full_like(x, w))-(.062+.6*w*w)*np.sqrt(np.clip(1-(x/w)**2, 0, 1))**.7
-    if k == 'teeth': return patch(lambda U, V: (w*np.sin((U-.5)*math.pi), tp(w*np.sin((U-.5)*math.pi))+(lw(w*np.sin((U-.5)*math.pi))-tp(w*np.sin((U-.5)*math.pi)))*V), .005)
-    x = w*np.sin(np.linspace(-1, 1, 25)*math.pi/2); xx = np.concatenate([x, x[::-1][1:-1], x[:1]]); zz = np.concatenate([tp(x), lw(x)[::-1][1:-1], tp(x)[:1]]); y = np.linspace(-.92, .92, 15)*w; return join([tube(onface(xx, zz, .005), np.full(len(xx), .0065), 6), tube(onface(y, (tp(y)+lw(y))/2, .0065), [.0025]*15, 5)])
-raw('mouthGrin', 'teeth', lambda: grin('teeth'), HC, HS); raw('mouthGrin', 'mouth', lambda: grin('line'), HC, HS)
-
 # ── 머리카락
 def shell(th, ph, k=1.0): return v3(math.sin(ph)*math.sin(th)*.50*k, -math.cos(ph)*math.sin(th)*.49*k+.02, math.cos(th)*.50*k+Z+.05)
 def strand(ph0, ph1, th0, th1, r0, k0=1.0, k1=1.06, n=9):

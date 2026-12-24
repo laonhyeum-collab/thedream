@@ -63,9 +63,9 @@ const smileEye = (x) => P(`M${x - 11} 101 C${x - 7} 90 ${x + 7} 90 ${x + 11} 101
 const eyesArt = (e, iris) => (e === 1 ? smileEye(77) + smileEye(123) : e === 3 ? openEye(77, true, iris, 0.8) + smileEye(123) : openEye(77, e === 2, iris, 0.8) + openEye(123, e === 2, iris, -0.8));
 const MOUTH = [
   P('M88 120 C93 127 107 127 112 120', 'fill="none" stroke="#7A3B30" stroke-width="3" stroke-linecap="round"') + P('M86 119 l2.4 1.6 M114 119 l-2.4 1.6', 'stroke="#7A3B30" stroke-width="2" stroke-linecap="round"'),
-  P('M85 118 C92 121 108 121 115 118 C115 130 108 135 100 135 C92 135 85 130 85 118Z', 'fill="#8E2F2B"') + P('M91 130 C95 125 105 125 109 130 C106 134 103 135 100 135 C97 135 94 134 91 130Z', 'fill="#F28B82"') + P('M88 119.2 C95 121.4 105 121.4 112 119.2 L111 122.8 C104 124.4 96 124.4 89 122.8Z', 'fill="#fff"'),
+  P('M85 118 C92 121 108 121 115 118 C115 130 108 135 100 135 C92 135 85 130 85 118Z', 'fill="#8E2F2B"') + P('M91 130 C95 125 105 125 109 130 C106 134 103 135 100 135 C97 135 94 134 91 130Z', 'fill="#F28B82"'),
   '<ellipse cx="100" cy="124" rx="5.6" ry="6.8" fill="#8E2F2B"/><ellipse cx="100" cy="127.6" rx="3.6" ry="2.6" fill="#F28B82"/>',
-  P('M84 118 C92 121 108 121 116 118 C115 128 109 132 100 132 C91 132 85 128 84 118Z', 'fill="#fff" stroke="#7A3B30" stroke-width="2.4" stroke-linejoin="round"') + P('M86 124.6 C94 126.6 106 126.6 114 124.6', 'fill="none" stroke="#D9C9C0" stroke-width="1.2"'),
+  P('M82 117 C91 121 109 121 118 117 C118 133 110 139 100 139 C90 139 82 133 82 117Z', 'fill="#A8403A"') + P('M89 133 C94 127 106 127 111 133 C107 137.6 104 139 100 139 C96 139 93 137.6 89 133Z', 'fill="#FF9A90"'),
 ];
 
 // 옷: 어깨·소매·주름까지

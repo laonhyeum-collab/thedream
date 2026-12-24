@@ -49,20 +49,20 @@ const HALF = {};
 const half = (name, side) => (HALF[name + side] ||= PARTS[name].map(({ slot, geo }) => { const g = geo.clone(), x = geo.index.array, p = geo.attributes.position, out = []; for (let i = 0; i < x.length; i += 3) if (p.getX(x[i]) * side > 0) out.push(x[i], x[i + 1], x[i + 2]); g.setIndex(out); return { slot, geo: g }; }));
 function put(list, mats, cast = true) { const g = new THREE.Group(); for (const { slot, geo } of list) { const m = new THREE.Mesh(geo, mats[slot]); m.castShadow = cast; g.add(m); } return g; }
 
-// opt: { pack: 배낭(기본 있음), shadow: 바닥 그림자, skin·hair: 색을 직접, eyes: 'happy'|'big'|'wink', mouth: 'line'|'talk'|'grin', bun: 올림머리 }
+// opt: { pack: 배낭(기본 있음), shadow: 바닥 그림자, skin·hair: 색을 직접, eyes: 'happy'|'big'|'wink', mouth: 'line'|'talk'|'wide', bun: 올림머리 }
 export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
   const r = rand(seed * 7919 + 13);
   const lk = look || { hair: Math.floor(r() * 3), style: Math.floor(r() * 7), skin: Math.floor(r() * 3), hat: 0, top: Math.floor(r() * 4), bottom: Math.floor(r() * 3) };
-  const main = C(colorHex), skin = C(opt.skin ?? LOOK_OPTS.skin[lk.skin]?.hex ?? 0xFFE0C9).multiply(C(0xFFE4CC)), hair = C(opt.hair ?? LOOK_OPTS.hair[lk.hair]?.hex ?? 0x6B4430);
+  const main = C(colorHex), skin = C(opt.skin ?? LOOK_OPTS.skin[lk.skin]?.hex ?? 0xFFE0C9).multiply(C(0xFFEDDD)), hair = C(opt.hair ?? LOOK_OPTS.hair[lk.hair]?.hex ?? 0x6B4430);
   const v = (c, o = {}) => mat(c, { vertexColors: true, ...o });
   const top = PARTS['top' + (lk.top | 0)] ? lk.top | 0 : 0, bottom = lk.bottom | 0, overall = top === 3, style = PARTS['hair' + (lk.style | 0)] ? lk.style | 0 : 0;
   const darkC = main.clone().offsetHSL(0, 0.02, -0.12), pantC = C([0x6B5038, 0x4F5648, 0x7A4038][bottom] ?? 0x6B5038);
   const clothM = mat(main, { roughness: 0.85 }), darkM = mat(darkC, { roughness: 0.85 }), cream = mat(0xFFF4DF), gold = mat(0xF2C14E, { roughness: 0.35, metalness: 0.35 });
   const mats = {
-    skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiplyScalar(0.13) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
+    skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiply(C(0xFFD2B4)).multiplyScalar(0.34) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
     pants: v(overall ? main : pantC, { roughness: 0.88 }), pantsD: v(overall ? darkC : pantC.clone().multiplyScalar(0.72), { roughness: 0.88 }),
     white: mat(0xFFFFFF, { roughness: 0.18, emissive: 0x2A2624 }), iris: mat(0x4A2A18, { roughness: 0.15 }), ink: mat(0x140B08, { roughness: 0.12 }), glint: new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), lash: mat(0x24140F),
-    mouth: mat(0x7A1F1F, { side: THREE.DoubleSide }), teeth: mat(0xFFFDF8, { roughness: 0.3, side: THREE.DoubleSide, emissive: 0x33302C }), tongue: mat(0xEE7F7A, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }),
+    mouth: mat(0xA8403A, { side: THREE.DoubleSide }), tongue: mat(0xFF9A90, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }),
   };
   const armMats = overall ? { ...mats, main: mats.cream, dark: mat(0xE8D8BA) } : mats;
   const g = new THREE.Group();
@@ -88,8 +88,8 @@ export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
   const head = new THREE.Group(); head.position.y = 2.125; head.scale.setScalar(0.72); g.add(head);
   const brows = put(PARTS.brows, mats, false), under = !!lk.beanie || lk.hat === 0 || lk.hat === 1, face = {};
   head.add(put(PARTS.head, mats), put(under ? pressed('hair' + (style === 3 ? 0 : style)) : PARTS['hair' + (style === 3 && lk.hat === 4 ? 0 : style)], mats), brows);
-  for (const n of ['eyes', 'eyesHappy', 'eyesShut', 'mouthSmile', 'mouthTalk', 'mouthCheer', 'mouthLine', 'mouthGrin']) { face[n] = put(PARTS[n], mats, false); head.add(face[n]); }
-  const mood = (m) => { const e = m === 'cheer' || (m === 'smile' && opt.eyes === 'happy') ? 'eyesHappy' : m === 'blink' ? 'eyesShut' : 'eyes', q = m === 'cheer' ? 'mouthCheer' : m === 'talk' || opt.mouth === 'talk' ? 'mouthTalk' : opt.mouth === 'line' ? 'mouthLine' : opt.mouth === 'grin' ? 'mouthGrin' : 'mouthSmile'; for (const n in face) face[n].visible = n === e || n === q; }; mood('smile');
+  for (const n of ['eyes', 'eyesHappy', 'eyesShut', 'mouthSmile', 'mouthTalk', 'mouthCheer', 'mouthLine']) { face[n] = put(PARTS[n], mats, false); head.add(face[n]); }
+  const mood = (m) => { const e = m === 'cheer' || (m === 'smile' && opt.eyes === 'happy') ? 'eyesHappy' : m === 'blink' ? 'eyesShut' : 'eyes', q = m === 'cheer' ? 'mouthCheer' : m === 'talk' || opt.mouth === 'talk' ? 'mouthTalk' : opt.mouth === 'line' ? 'mouthLine' : opt.mouth === 'wide' ? 'mouthCheer' : 'mouthSmile'; for (const n in face) face[n].visible = n === e || n === q; }; mood('smile');
   if (style === 1) head.add(put(PARTS.tails, mats), put(PARTS.ties, mats));
   if (style === 6 && !opt.bun) head.add(put(PARTS.pony, mats), put(PARTS.tie, mats));
   if (opt.bun) { for (const [x, y, z, q] of [[0, 0.84, -0.12, 0.27], [0.1, 0.9, -0.05, 0.19], [-0.1, 0.8, -0.02, 0.18]]) head.add(M(new THREE.SphereGeometry(q, 20, 14), mat(hair, { roughness: 0.5 }), { x, y, z })); head.add(M(new THREE.TorusGeometry(0.2, 0.05, 8, 24), clothM, { y: 0.7, z: -0.1, rx: Math.PI / 2 - 0.15 })); }
