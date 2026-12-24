@@ -24,7 +24,7 @@ function fitStage() {
   if (!view || $('play').hidden) return; const W = innerWidth, H = innerHeight, card = $('orderCard').getBoundingClientRect(), keys = $('keys').getBoundingClientRect();
   view.pad = W > H ? { l: card.right, r: 0, t: H < 480 ? 56 : 0, b: H - keys.top } : { l: 0, r: 0, t: card.bottom, b: H - keys.top };
 }
-const show = (id) => { screens.forEach((s) => { $(s).hidden = s !== id; }); document.documentElement.classList.toggle('night', id !== 'shops'); if (view) { if (id === 'play') view.start(); else view.stop(); } };
+const show = (id) => { screens.forEach((s) => { $(s).hidden = s !== id; }); if (view) { if (id === 'play') view.start(); else view.stop(); } };
 
 // 이번에 화면을 연 동안만 기억해요(저장 안 함)
 const session = { best: {}, weak: { hotteok: {}, goguma: {} }, unlockAll: false };
@@ -164,7 +164,7 @@ function hud() {
   const got = need.filter((n) => r.sold >= n).length; if (got > reached) { reached = got; ar.shout(`별 ${got}개!`); ar.flash('#FFD23D'); }
 }
 /** 답을 맞혔을 때와 틀렸을 때의 무대 효과 */
-function cheer(slot, color) { combo++; if (!view) return; view.hit(slot, color, combo); if (combo >= 3 && combo % 3 === 0 && round.sold < round.cfg.stars[2]) { ar.shout(`${combo}번 연속!`, '#7FE9FF'); ar.flash(color); } }
+function cheer(slot, color) { combo++; if (!view) return; view.hit(slot, color, combo); if (combo >= 3 && combo % 3 === 0 && round.sold < round.cfg.stars[2]) { ar.shout(`${combo}번 연속!`, '#8CFFB0'); ar.flash(color); } }
 function oops() { combo = 0; view?.miss(); }
 
 let keysFor = '';
@@ -494,7 +494,7 @@ function handleAnswer(r, btn, wrongText) {
 }
 
 
-/** 장사 끝: 불꽃놀이를 잠깐 보고 정산으로 */
+/** 장사 끝: 별과 색종이를 잠깐 보고 정산으로 */
 function closeShop() {
   if (!ar) { finish(); return; }
   const id = ar.run; setKeysEnabled(false); $('play').classList.add('won'); view.finale(); sfx.end(); ar.shout('장사 끝!', '#FFE45C');

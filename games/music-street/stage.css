@@ -1,5 +1,5 @@
-/* 밝은 고르기 화면 + 화면 가득 네온 야시장(hub/3d/arena.css 위에 얹는 배치). 평면 화면과 정산은 style.css */
-html:not(.night), html:not(.night) body { background: #FFF8EE; color: var(--td-ink); }
+/* 밝은 고르기 화면 + 화면 가득 골목 가게(hub/3d/arena.css 위에 얹는 배치). 평면 화면과 정산은 style.css */
+html, body { background: #FFF8EE; color: var(--td-ink); }
 .street-head h1 { color: var(--td-deep); text-shadow: none; }
 .sub { color: var(--td-soft); opacity: 1; font-size: 18px; }
 .back-link, .chip { display: inline-flex; align-items: center; min-height: 48px; padding: 6px 16px; background: #fff; color: var(--td-ink); border: 2px solid #EFE6D8; font-weight: 400; }
@@ -26,23 +26,23 @@ html:not(.night), html:not(.night) body { background: #FFF8EE; color: var(--td-i
 /* 놀이 */
 #play.arena { display: block; max-width: none; }
 .arena .play-head, .arena > .toast { display: none; }
-.arena .timebar { position: absolute; inset: 0 0 auto; z-index: 5; height: 6px; margin: 0; border-radius: 0; background: #0B062680; }
+.arena .timebar { position: absolute; inset: 0 0 auto; z-index: 5; height: 6px; margin: 0; border-radius: 0; background: #4A342640; }
 .arena .stall { position: static; display: block; background: none; }
 .arena .griddle-wrap { position: absolute; inset: 0; margin: 0; }
-.arena #street3d { height: 100%; border: 0; border-radius: 0; background: #1B0B45; }
-.arena .slot .tag { bottom: 0; min-width: 0; padding: 1px 9px; background: #0B0626EE; color: #fff; font-weight: 400; font-size: clamp(14px, 1.15vw, 20px); }
+.arena #street3d { height: 100%; border: 0; border-radius: 0; background: #D9A982; }
+.arena .slot .tag { bottom: 0; min-width: 0; padding: 1px 9px; background: #FFFBF2EE; color: #4A3426; font-weight: 400; font-size: clamp(14px, 1.15vw, 20px); }
 .arena .slot[data-state="cooking"] .tag { display: none; }
-.arena .slot[data-state="golden"] .tag { background: #FFD23D; color: #4A2418; } .arena .slot[data-state="burnt"] .tag { background: #D9336F; }
-.arena .plate { background: #0B0626EE; color: #fff; border: 2px solid #fff; } .arena .plate span { color: #FFE58A; font-weight: 400; }
-.arena .order { position: absolute; z-index: 3; left: var(--ar-gap); top: calc(var(--ar-gap) + clamp(150px, 16.5vw, 262px)); width: clamp(230px, 25vw, 420px); padding: 14px 14px 12px; border: 4px solid #FF6FA8; border-radius: 24px; background: #FFFBF2; box-shadow: 0 0 34px #FF3DA599; transition: opacity .2s; }
-.arena .order::before { left: 50%; top: -17px; translate: -50% 0; padding: 2px 18px; background: #D9336F; font-weight: 400; font-size: 17px; }
+.arena .slot[data-state="golden"] .tag { background: #FFD23D; color: #4A2418; } .arena .slot[data-state="burnt"] .tag { background: #D93A2B; color: #fff; }
+.arena .plate { background: #FFFBF2; } .arena .plate span { font-weight: 400; }
+.arena .order { position: absolute; z-index: 3; left: var(--ar-gap); top: calc(var(--ar-gap) + clamp(150px, 16.5vw, 262px)); width: clamp(230px, 25vw, 420px); padding: 14px 14px 12px; border: 4px solid #4A3426; border-radius: 24px; background: #FFFBF2; box-shadow: 0 6px 0 #4A342699; transition: opacity .2s; }
+.arena .order::before { left: 50%; top: -17px; translate: -50% 0; padding: 2px 18px; background: #D93A2B; font-weight: 400; font-size: 17px; }
 .arena .order.hush { opacity: .55; }
 .arena .order-label { font-weight: 400; font-size: clamp(17px, 1.5vw, 26px); line-height: 1.25; word-break: keep-all; } .arena .order-qty { font-size: 16px; opacity: 1; color: var(--td-soft); }
 .arena .staff { max-width: 100%; max-height: 25vh; }
 .arena .hint { min-height: 48px; padding: 6px 20px; font-weight: 400; font-size: 18px; border: 2px solid #E8B64C; }
 .arena .keys { position: absolute; z-index: 4; left: 0; right: 0; bottom: 74px; padding: 0 var(--ar-gap); gap: clamp(6px, 1vw, 14px); pointer-events: none; }
-.arena .key { pointer-events: auto; max-width: clamp(90px, 12vw, 190px); min-height: clamp(58px, 9.5vh, 96px); border: 4px solid #fff; border-radius: 22px; font-weight: 400; font-size: clamp(22px, 2.5vw, 40px); text-shadow: 0 2px 3px #0007; box-shadow: 0 6px 0 #0B0626, 0 0 22px #ffffff3d; }
-.arena .key:active, .arena .key.good { transform: translateY(5px); box-shadow: 0 1px 0 #0B0626, 0 0 34px #fff; }
+.arena .key { pointer-events: auto; max-width: clamp(90px, 12vw, 190px); min-height: clamp(58px, 9.5vh, 96px); border: 4px solid #fff; border-radius: 22px; font-weight: 400; font-size: clamp(22px, 2.5vw, 40px); text-shadow: 0 2px 3px #0007; box-shadow: 0 6px 0 #4A3426, 0 0 22px #ffffff3d; }
+.arena .key:active, .arena .key.good { transform: translateY(5px); box-shadow: 0 1px 0 #4A3426, 0 0 34px #fff; }
 .arena .key:disabled { opacity: .5; }
 .arena .keys.goguma .key { background: #B4481F; } .arena .keys.goguma .key.num { max-width: clamp(64px, 9vw, 130px); }
 .arena .keys.goguma .key.big-drum { max-width: 420px; min-height: clamp(66px, 11vh, 110px); background: radial-gradient(circle at 50% 35%, #FF6A5C, #B02A4A); }
@@ -70,7 +70,7 @@ html:not(.night), html:not(.night) body { background: #FFF8EE; color: var(--td-i
 }
 
 /* 정산 */
-.night #result { min-height: 100dvh; display: grid; align-content: center; } .night .ledger { margin: 0 auto; width: 100%; border-radius: 26px; }
-.night .ledger h2, .night .stats dd, .night .weak, .night .big { font-weight: 400; } .night .big { min-height: 56px; background: #2A1466; font-size: 19px; } .night .big.warm { background: var(--td-c); } .night .big.ghost { background: #EADFCB; }
-.night .stats dt { font-size: 16px; opacity: 1; color: var(--td-soft); } .night .stats dd { font-size: 20px; }
-.night .factory-link { color: var(--td-deep); font-weight: 400; padding: 8px; }
+#result { min-height: 100dvh; display: grid; align-content: center; } .ledger { margin: 0 auto; width: 100%; border-radius: 26px; }
+.ledger h2, .stats dd, .weak, .big { font-weight: 400; } .big { min-height: 56px; background: var(--td-ink); font-size: 19px; } .big.warm { background: var(--td-c); } .big.ghost { background: #EADFCB; }
+.stats dt { font-size: 16px; opacity: 1; color: var(--td-soft); } .stats dd { font-size: 20px; }
+.factory-link { color: var(--td-deep); font-weight: 400; padding: 8px; }
