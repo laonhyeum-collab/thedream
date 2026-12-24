@@ -19,6 +19,7 @@ const login = async (p, id) => { await p.fill('#bbId', id); await p.fill('#bbPin
 
 async function essential(vp, tag, who) {
   const p = await open(vp); await p.goto(`${BASE}hub/spike/note.html?kit=essential&${Q}`); await p.waitForSelector('.days a'); await shot(p, tag + '-menu');
+  await p.click('.days a:nth-child(3)'); await p.click('.bb-acc .x'); await p.waitForSelector('.days a'); ok(!(await p.$('#nm')) && /kit=essential/.test(p.url()), '로그인 화면에서 닫으면 활동지 고르는 화면으로 돌아가요');
   await p.click('.days a:nth-child(3)'); await login(p, who);
   const b = await p.locator('canvas').boundingBox();
   for (const [c, pts] of [[1, [[.2, .7], [.5, .75], [.8, .7]]], [4, [[.3, .3], [.4, .5], [.6, .5], [.7, .3]]]]) { await p.click(`[data-p="${c}"]`); await p.mouse.move(b.x + b.width * pts[0][0], b.y + b.height * pts[0][1]); await p.mouse.down(); for (const [x, y] of pts.slice(1)) await p.mouse.move(b.x + b.width * x, b.y + b.height * y, { steps: 6 }); await p.mouse.up(); }
