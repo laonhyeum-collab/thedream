@@ -75,7 +75,7 @@ export class RaceView {
 
   // 결정적인 순간인가? (다음 한 명이 들어오면 결과가 나오는 때) → 느린 화면
   decisive() {
-    const r = this.race, need = r.mode === 'win' ? 1 : r.mode === 'top' ? r.k : r.runners.length - (r.mode === 'last' ? 1 : 0); if (r.finishedCount !== need - 1 && !(r.mode === 'order' && r.finishedCount === 0)) return false;
+    const r = this.race, need = r.mode === 'last' ? r.runners.length - 1 : r.targets.at(-1); if (r.finishedCount !== need - 1 && !(r.mode === 'order' && r.finishedCount === 0)) return false;
     const live = r.runners.filter((p) => !p.finished); return live.some((p) => (this.kart ? TRACK.laps * LAP - p.prog < 260 : FIELD.finish - p.x < 90));
   }
   pace(raw) { this.slowmo = damp(this.slowmo, this.race.done ? 0.5 : this.decisive() ? 0.32 : 1, 8, raw); return this.slowmo; }
@@ -118,7 +118,7 @@ export class RaceView {
   }
   camera(dt, waiting, first, standings) {
     const st = this.st, race = this.race, t = this.t; let p, l, k = 3.2, zoom = 1; this.shotT -= dt;
-    if (race.done) { const w = race.mode === 'last' ? standings.at(-1) : standings[0], x = X(w.x), z = Z(w.y), a = t * 0.9; p = V(x + 6 + Math.cos(a) * 1.5, 3.4, z + Math.sin(a) * 3); l = V(x, 1.6, z); k = 4; this.shot = -1; }
+    if (race.done) { const w = standings[race.mode === 'order' ? 0 : race.targets[0] - 1] || standings[0], x = X(w.x), z = Z(w.y), a = t * 0.9; p = V(x + 6 + Math.cos(a) * 1.5, 3.4, z + Math.sin(a) * 3); l = V(x, 1.6, z); k = 4; this.shot = -1; }
     else if (!this.kart) {
       const pack = standings.filter((q) => !q.finished).slice(0, 5), z = Z(first.y) * 0.65 + 0.35 * (pack.reduce((a, q) => a + Z(q.y), 0) / (pack.length || 1)), x = X(first.x);
       if (waiting) { const v = ease(1 - this.wait / 3.2); p = V(lerp(-19, -27, v), lerp(3.2, 6.5, v), lerp(13, 9, v)); l = V(-36, 1.4, lerp(5, 0, v)); if (this.wait < 0.7) { p = V(-47, 9, 5); l = V(-30, 0, 0); } }
