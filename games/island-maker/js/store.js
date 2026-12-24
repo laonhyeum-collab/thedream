@@ -2,6 +2,7 @@
 import { cleanGame } from './parts.js';
 import { conn } from '../../learning-island/js/cloud.js';
 import { CLASS_CONFIG } from '../../entry-playground/js/config.js';
+import { myGroupGames } from '../../entry-playground/js/group.js';
 let C = conn();
 export const online = () => !!C;
 const rd = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -35,7 +36,7 @@ const safe = (s) => String(s).replace(/[^A-Za-z0-9가-힣_-]/g, '').slice(0, 40)
 const KEY = () => `maker.draft.${safe(C.loginId)}`;
 const parse = (s) => { try { return cleanGame(JSON.parse(s)); } catch { return null; } };
 export const store = {
-  async list() { if (!C) return localList(); return [...localList(), ...((await call({ action: 'mkList' })).list || []).map((x) => ({ ...x, g: parse(x.data) })).filter((x) => x.g)]; },
+  async list() { if (!C) return localList(); return [...localList(), ...myGroupGames((await call({ action: 'mkList' })).list, C.loginId).map((x) => ({ ...x, g: parse(x.data) })).filter((x) => x.g)]; },
   async put(g, id) { const r = await call({ action: 'mkPut', title: g.name, data: JSON.stringify(g), ...(id && !isLocal(id) ? { id } : {}) }); if (isLocal(id)) localDel(id); return r; },
   putLocal(g, id) {
     const l = locals().filter((x) => x.id !== id); if (l.length >= 12) throw new Error('이 기기에는 12개까지 걸 수 있어요. 「내 게임」에서 하나를 내려 주세요');
