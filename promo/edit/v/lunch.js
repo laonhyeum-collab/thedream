@@ -1,7 +1,7 @@
 // 꼭 맞는 도시락 — 말 없이 소리로 보는 빈칸 채우기
 export default (v, E) => {
   const { clamp, back, spring, ease } = E, C = v ? 'lunch_v' : 'lunch_h', F = 'Gowun Batang', cx = v ? 540 : 960, M = () => E.M.meta[C].marks;
-  const sm = (g, s, t, d, y) => (!v ? g.tag(s, cx, 985, 66, { f: F, wt: 700, bg: 'rgba(24,46,34,.86)', a: Math.min(clamp(t / 0.4), clamp((d - t) / 0.4)), hi: '#FFE08A', r: 26, pad: 44 }) : g.text(s, cx, v ? 170 : 1000, v ? 92 : 62, { f: F, wt: 700, col: v ? '#24507a' : '#fff', st: v ? null : 'rgba(30,60,90,.75)', sw: 14, a: Math.min(clamp(t / 0.4), clamp((d - t) / 0.4)), hi: '#D2452B', max: v ? 980 : 1700 }));
+  const sm = (g, s, t, d, y) => !s ? 0 : (!v ? g.tag(s, cx, 985, 66, { f: F, wt: 700, bg: 'rgba(24,46,34,.86)', a: Math.min(clamp(t / 0.4), clamp((d - t) / 0.4)), hi: '#FFE08A', r: 26, pad: 44 }) : g.text(s, cx, v ? 170 : 1000, v ? 92 : 62, { f: F, wt: 700, col: v ? '#24507a' : '#fff', st: v ? null : 'rgba(30,60,90,.75)', sw: 14, a: Math.min(clamp(t / 0.4), clamp((d - t) / 0.4)), hi: '#D2452B', max: v ? 980 : 1700 }));
   const CR = v ? [0, 0.2, 1, 0.72] : [0.12, 0.12, 0.76, 0.86];
   const view = (g, m, t, o = {}) => { if (v) { g.fill('#5DAF3C'); g.clip(C, m, t, { x: 0, y: 260, w: 1080, h: 1660, crop: [0, 0.1354, 1, 0.8646], ...o, zoom: Math.max(1, o.zoom || 1) }); g.box(-10, -100, 1100, 362, 0, '#F6F1E2'); } else g.clip(C, m, t, { crop: CR, fy: 0.6, zoom: 1.02, ...o }); };
   const put = (r, i, txt, sp = 1) => ({ get d() { return 1; }, r, i, txt, sp });
