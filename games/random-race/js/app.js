@@ -12,13 +12,14 @@ const ENGINES = {
   kart: { create: createKart, step: stepKart, standings: kartStandings, name: '🏎️ 카트 레이스' },
 };
 let mapKind = 'neon';
-document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
-  mapKind = b.dataset.map;
-  document.querySelectorAll('.map').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
-  for (const s of ['#lenBox', '#skillBox']) $(s).hidden = !MAPS[mapKind];   // 코스 길이·스킬은 데굴데굴 레이스에서만
-}));
-
 const $ = (s) => document.querySelector(s);
+// 게임을 누르면 그 게임의 설정 화면으로
+document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
+  mapKind = b.dataset.map; $('#mapPic').src = b.querySelector('img').src; $('#mapName').textContent = b.textContent.trim(); $('#mapGroup').textContent = b.dataset.group; $('#mapNote').textContent = b.dataset.note;
+  for (const s of ['#lenBox', '#skillBox']) $(s).hidden = !MAPS[mapKind];   // 코스 길이·스킬은 데굴데굴 레이스에서만
+  show('#setup'); scrollTo(0, 0); $('#mapName').focus({ preventScroll: true });
+}));
+const toPick = () => { show('#pick'); $(`.map[data-map=${mapKind}]`).focus(); };
 const COLORS = ['#E0573F', '#F2B33D', '#3E9B5F', '#F08AA0', '#1F9C94', '#A5683A', '#A8C93A', '#F0813A', '#8E2F3C', '#5F7F2E', '#E8CF9A', '#D9487D'];
 export const colorOf = (id) => COLORS[(id - 1) % COLORS.length];
 
@@ -85,7 +86,7 @@ const solid = !new URLSearchParams(location.search).has('flat') && hasWebGL();
 // 밤 무대에서 달린 경주인가(평면 화면만 예전 모습 그대로)
 const nightRace = () => !!race && (race.kind === 'drop' || race.kind === 'party' || solid);
 let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
-const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && nightRace())); for (const s of ['#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
+const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && nightRace())); document.body.classList.toggle('picking', id === '#pick'); $('#top').hidden = id === '#setup'; for (const s of ['#pick', '#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
 
 function startRace() {
   const mode = modeNow();
@@ -296,6 +297,6 @@ $('#againOut').onclick = () => {
   entrants = entrants.filter((e) => !out.has(e.id));
   if (entrants.length >= 2) startRace();
 };
-$('#home').onclick = () => show('#setup');
+$('#home').onclick = $('#back').onclick = toPick;
 
 window.__race = { get race() { return race; } };
