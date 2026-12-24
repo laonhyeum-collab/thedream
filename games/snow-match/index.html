@@ -8,16 +8,19 @@
     <title>눈송이 짝 맞추기</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="../../hub/theme.css">
+    <link rel="stylesheet" href="../../hub/theme.css">
+    <link rel="stylesheet" href="../../hub/3d/arena.css">
+    <link rel="stylesheet" href="./stage.css">
   </head>
-  <body>
+  <body class="lobby-on">
     <header class="top">
       <h1><span aria-hidden="true">❄️</span> <span id="title">눈송이 짝 맞추기</span></h1>
     </header>
 
     <main>
       <!-- 시작 화면 -->
-      <section id="start" class="panel" aria-labelledby="start-h">
+      <section id="start" class="panel lobby-card" aria-labelledby="start-h">
+        <img class="lobby-pic" src="./img/play.jpg" alt="눈밭 위 나무 판에서 카드 짝을 맞추는 모습" width="960" height="420" />
         <h2 id="start-h">같은 짝 카드 두 장을 찾아요</h2>
         <p class="how">카드를 두 장씩 뒤집어 보세요. 낱말과 그림, 코딩 낱말과 뜻이 짝이에요.</p>
         <p class="notice" id="notice" role="status" hidden></p>
