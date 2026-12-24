@@ -8,6 +8,6 @@
 - 저장·로그인·이름 입력 없음
 - 화면은 3D 간식 가게 식탁이에요. 간식 모형은 `js/snacks.js`, 식탁·종·로봇은 `js/table.js`(무대는 `hub/3d/stage.js`를 같이 써요), 규칙은 `js/game.js`
 
-앱 모음(site/index.html)에는 대표님 확인을 받은 뒤 「보드게임」 묶음에 올려요. 그때 QR·미리보기 그림·배포 시험도 함께 넣어요.
+앱 모음(site/index.html)의 「보드게임」 묶음에 있어요.
 
 시험: `npm test`
