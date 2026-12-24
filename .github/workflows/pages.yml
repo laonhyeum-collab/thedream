@@ -163,7 +163,7 @@ jobs:
           mkdir -p _site/guide && cp -r guide/index.html guide/style.css guide/js guide/lessons _site/guide/
           cp -r lessons _site/lessons && rm -rf _site/lessons/tests _site/lessons/package.json
           mkdir -p _site/games/entry-playground && cp -r games/entry-playground/index.html games/entry-playground/teacher.html games/entry-playground/together.html games/entry-playground/style.css games/entry-playground/js games/entry-playground/vendor games/entry-playground/samples games/entry-playground/img games/entry-playground/lessons _site/games/entry-playground/
-          mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/js games/brain-board/data _site/games/brain-board/
+          mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/stage.css games/brain-board/img games/brain-board/js games/brain-board/data _site/games/brain-board/
           mkdir -p _site/games/random-race && cp -r games/random-race/index.html games/random-race/style.css games/random-race/drop.css games/random-race/js games/random-race/img _site/games/random-race/
           mkdir -p _site/games/five-bell && cp -r games/five-bell/index.html games/five-bell/style.css games/five-bell/js _site/games/five-bell/
           mkdir -p _site/games/lunch-fit && cp -r games/lunch-fit/index.html games/lunch-fit/style.css games/lunch-fit/js _site/games/lunch-fit/
