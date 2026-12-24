@@ -17,6 +17,6 @@
 ## 파일
 - `js/game.js` 규칙과 로봇, `js/hangul.js` 글자 합치기, `js/easy.js` 로봇이 쓰는 쉬운 낱말, `js/pics.js` 그림 낱말
 - `js/words.js` 낱말 사전. mecab-ko-dic 2.1.1(Apache License 2.0)에서 `tools/make-words.py`로 골라 만들었어요. 표준국어대사전이 아니라서 드물게 빠졌거나 낯선 말이 있을 수 있어요.
-- `js/market.js` 한옥 밤 장터 배경(불빛·효과는 랜덤뽑기 경주장의 `neon3d.js`를 같이 써요), `js/view.js` 3D 화면, `js/app.js` 놀이 진행
+- `js/yard.js` 낮의 한옥 마당 배경, 효과는 `hub/3d/fx.js`, `js/view.js` 3D 화면, `js/app.js` 놀이 진행
 
 시험: `npm test`
