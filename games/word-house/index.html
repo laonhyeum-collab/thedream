@@ -19,9 +19,10 @@
         <p class="lead">자음과 모음 조각으로 <b>낱말</b>을 지어요.</p>
         <p class="lead" id="no3d" hidden>이 기기에서는 입체 화면이 나오지 않아요. 다른 기기에서 열어 주세요.</p>
         <div class="seg big" id="mode" role="group" aria-label="누구와 할까요?"></div>
-        <p class="lead" id="small" hidden>친구와 둘이 하기는 태블릿이나 컴퓨터에서 할 수 있어요.</p>
+        <p class="lead" id="small" hidden>친구와 둘이 하기는 태블릿에서 해요.</p>
         <div class="field" id="f-num" role="group" aria-labelledby="l-num"><h2 id="l-num">사람 수</h2><div class="seg" id="num"></div></div>
-        <div class="field" id="f-level" role="group" aria-labelledby="l-level"><h2 id="l-level">로봇 실력</h2><div class="seg" id="level"></div></div>
+        <div class="field" id="f-level" role="group" aria-labelledby="l-level"><h2 id="l-level">어려운 정도</h2><div class="seg" id="level"></div></div>
+        <p class="lead" id="tip"></p>
         <details>
           <summary>시간과 판 수 고르기</summary>
           <div class="field" role="group" aria-labelledby="l-time"><h2 id="l-time">한 판</h2><div class="seg" id="time"></div></div>
@@ -43,6 +44,7 @@
       </header>
       <div id="tags"></div>
       <p class="say" id="say" role="status"></p>
+      <p class="sr" id="hear" aria-live="polite"></p>
     </section>
 
     <main id="end" hidden>

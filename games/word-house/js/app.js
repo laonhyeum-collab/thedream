@@ -1,4 +1,4 @@
-import { deal, put, pop, swap, used, score, worth, plan, ranking, read, COLS, ROWS, BONUS } from './game.js';
+import { deal, clear, dealEasy, suggest, nextStep, put, pop, swap, used, score, worth, plan, ranking, read, COLS, ROWS, BONUS } from './game.js';
 import { isVowel } from './hangul.js'; import { parse } from './dict.js'; import { HouseView, SEAT } from './view.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { wake, setSound, dingSound, missSound, flipSound, endSound } from '../../../hub/3d/boardsound.js';
@@ -12,13 +12,13 @@ const OPTIONS = {
   time: [['60', '1분'], ['180', '3분'], ['300', '5분']],
   rounds: [['1', '1판'], ['3', '3판'], ['5', '5판']],
 };
-const pick = { mode: 'robot', num: '3', level: 'easy', time: '180', rounds: '1' };
-let dic, names, humans, boards, total, round, sel, ready, bots, left, spent, phase, paused, running = false, soundOn = true, timers = [], run = 0, last = 0;
+const pick = { mode: 'robot', num: '3', level: 'easy', time: '300', rounds: '1' };
+let dic, names, humans, boards, total, round, sel, ready, bots, helps, left, spent, phase, paused, running = false, soundOn = true, timers = [], run = 0, last = 0;
 const known = (w) => dic.has(w);
 
 /* ── 시작 화면 ── */
 for (const [key, list] of Object.entries(OPTIONS)) for (const [value, t] of list) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = value; b.addEventListener('click', () => { pick[key] = value; paint(); }); $(key).append(b); }
-function paint() { const small = Math.max(innerWidth, innerHeight) < 1000 || innerWidth < 760; if (small && !running) pick.mode = 'robot'; const fr = pick.mode === 'friends'; for (const key of Object.keys(OPTIONS)) for (const b of $(key).children) b.setAttribute('aria-pressed', String(b.dataset.v === pick[key])); $('mode').children[1].disabled = small; $('small').hidden = !small; $('f-level').hidden = $('f-num').hidden = fr; }
+function paint() { const small = Math.max(innerWidth, innerHeight) < 1000 || innerWidth < 760; if (small && !running) pick.mode = 'robot'; const fr = pick.mode === 'friends'; for (const key of Object.keys(OPTIONS)) for (const b of $(key).children) b.setAttribute('aria-pressed', String(b.dataset.v === pick[key])); $('mode').children[1].disabled = small; $('small').hidden = !small; $('f-num').hidden = fr; $('tip').textContent = { easy: '지을 낱말을 보여 줘요.', mid: '도움을 세 번 받을 수 있어요.', hard: '도움 없이 혼자 지어요.' }[pick.level]; }
 paint();
 const test = location.search.startsWith('?test'), view = hasWebGL() ? new HouseView($('stage'), { still: test }) : null;
 if (!view) { $('go').disabled = true; $('no3d').hidden = false; }
@@ -36,7 +36,7 @@ function demo() {
   boards = [mk('ㄱㄱㄴㄴㄷㄹㅁㅅㅇㅈㅎㅏㅏㅏㅓㅗㅜㅡㅣㅣ', [[13, 'ㅎㅏㄴ'], [14, 'ㄱㅡㄹ'], [20, 'ㅈㅏ']]), mk('ㄴㅏㅁㅜ', [[13, 'ㄴㅏ'], [14, 'ㅁㅜ']]), mk('ㅂㅏㄷㅏ', [[14, 'ㅂㅏ'], [20, 'ㄷㅏ']])]; view.deal(boards); boards.forEach((b, i) => view.sync(i, new Set(b.cells.flatMap((c, k) => (c.length ? [k] : [])))));
 }
 let shape = innerWidth > innerHeight;
-addEventListener('resize', () => { room(); paint(); const now = innerWidth > innerHeight; if (!view || now === shape) return; shape = now; if (!$('start').hidden) return demo(); if (!view.cfg || !boards) return; view.set(...view.cfg); view.deal(boards); names.forEach((_, i) => refresh(i)); if (running) humans.forEach((i) => view.pick(i, sel[i])); });
+addEventListener('resize', () => { room(); paint(); const now = innerWidth > innerHeight; if (!view || now === shape) return; shape = now; if (!$('start').hidden) return demo(); if (!view.cfg || !boards) return; view.set(...view.cfg); view.deal(boards); names.forEach((_, i) => refresh(i)); if (running && phase === 'play') humans.forEach((i) => { if (ready.has(i)) return; view.pick(i, sel[i]); steer(i); }); });
 demo(); document.fonts?.ready.then(room);
 function show(id) { for (const s of ['start', 'play', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); room(); }
 
@@ -60,15 +60,15 @@ async function start() {
 /** 칸·조각 버튼과 이름표 */
 function build() {
   const box = $('tags'); box.replaceChildren(); names.forEach((name, i) => {
-    const tag = document.createElement('p'); tag.className = 'name'; tag.id = `name${i}`; tag.style.setProperty('--c', SEAT[i]); tag.innerHTML = '<span></span><span class="pt"></span>'; tag.firstChild.textContent = name;
+    const tag = document.createElement('p'); tag.className = `name${names.length > 3 && !humans.includes(i) ? ' many' : ''}`; tag.id = `name${i}`; tag.style.setProperty('--c', SEAT[i]); tag.innerHTML = '<span></span><span class="pt"></span>'; tag.firstChild.textContent = name;
     if (!humans.includes(i)) return box.append(tag);
     for (let c = 0; c < COLS * ROWS; c++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cell'; b.dataset.i = i; b.dataset.c = c; box.append(b); }
     for (let t = 0; t < 20; t++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'bit'; b.dataset.i = i; b.dataset.t = t; press(b, () => add(i, t)); box.append(b); }
-    const bar = document.createElement('div'); bar.className = 'acts'; bar.id = `acts${i}`; bar.append(tag); for (const [t, c, fn] of [['지우기', 'act', () => undo(i)], ['다 됐어요', 'act ok', () => finish(i)]]) { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; if (humans.length > 1) b.setAttribute('aria-label', `${name} ${t}`); press(b, fn); bar.append(b); } box.append(bar);
+    const bar = document.createElement('div'); bar.className = 'acts'; bar.id = `acts${i}`; box.append(tag); for (const [t, c, fn] of [...(pick.level === 'hard' ? [] : [[pick.level === 'easy' ? '다른 낱말' : '도움 3', 'act aid', () => help(i, true)]]), ['지우기', 'act', () => undo(i)], ['다 됐어요', 'act ok', () => finish(i)]]) { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; if (humans.length > 1) b.setAttribute('aria-label', `${name} ${t}`); press(b, fn); bar.append(b); } box.append(bar);
   });
 }
 function begin() {
-  round++; phase = 'play'; boards = deal(names.length); sel = names.map(() => 2 * COLS + 2); ready = new Set(); left = Number(pick.time) * 1000; spent = 0; view.deal(boards); names.forEach((_, i) => refresh(i)); humans.forEach((i) => view.pick(i, sel[i])); $('round').textContent = `${round}판 / ${pick.rounds}판`; room(); clock(); flipSound(); say('칸을 고르고 조각을 눌러요'); after(2200, () => phase === 'play' && say(''));
+  round++; phase = 'play'; boards = pick.level === 'easy' ? dealEasy(names.length, humans) : deal(names.length); helps = names.map(() => ({ g: null, seen: new Set(), n: 3 })); sel = names.map(() => 2 * COLS + 2); ready = new Set(); left = Number(pick.time) * 1000; spent = 0; view.deal(boards); names.forEach((_, i) => refresh(i)); humans.forEach((i) => view.pick(i, sel[i])); $('round').textContent = `${round}판 / ${pick.rounds}판`; room(); clock(); flipSound(); if (pick.level === 'easy') humans.forEach((i) => after(1300, () => help(i))); else document.querySelectorAll('.aid').forEach((b) => { b.textContent = '도움 3'; b.disabled = false; }); say(pick.level === 'easy' ? '테두리가 있는 조각을 눌러요' : '칸을 고르고 조각을 눌러요'); after(2200, () => phase === 'play' && say(''));
   const T = left, o = SMART[pick.level]; bots = names.map((_, i) => { if (humans.includes(i)) return null; const p = plan(boards[i], o), steps = p.flatMap((g) => g.put); return steps.map(([c, t], k) => ({ c, t, at: T * (0.06 + (0.84 * (k + 1)) / steps.length * (0.75 + Math.random() * 0.25)) })).sort((a, b) => a.at - b.at || 0); });
 }
 /** 점수와 색 다시 칠하기 */
@@ -78,12 +78,24 @@ function refresh(i, from = null, party = false) {
 }
 function labels(i) { document.querySelectorAll(`.cell[data-i="${i}"]`).forEach((b) => { const c = Number(b.dataset.c), x = boards[i].cells[c].length ? read(boards[i], c) : null; b.setAttribute('aria-label', `${Math.floor(c / COLS) + 1}줄 ${(c % COLS) + 1}칸 ${x ? x.ch : '빈칸'}`); b.setAttribute('aria-pressed', String(sel[i] === c)); }); document.querySelectorAll(`.bit[data-i="${i}"]`).forEach((b) => { const t = Number(b.dataset.t); b.hidden = used(boards[i], t); b.setAttribute('aria-label', `${isVowel(boards[i].tiles[t]) ? '모음' : '자음'} ${boards[i].tiles[t]}`); }); }
 const can = (i) => phase === 'play' && !paused && !ready.has(i);
-function choose(i, c) { sel[i] = c; view.pick(i, c); labels(i); }
-function add(i, t) { if (!can(i)) return; if (!put(boards[i], sel[i], t)) { missSound(); say('이 칸에는 못 넣어요. 다른 칸을 골라요', 'no'); after(1500, () => $('say').textContent.startsWith('이 칸') && say('')); return; } flipSound(); refresh(i, [t, sel[i]], true); }
-function undo(i) { if (!can(i) || !boards[i].cells[sel[i]].length) return; pop(boards[i], sel[i]); flipSound(); refresh(i, null, true); }
-function finish(i) { if (!can(i)) return; ready.add(i); view.pick(i, -1); $(`acts${i}`).classList.add('done'); flipSound(); if (humans.every((k) => ready.has(k))) { bots.forEach((l, k) => { if (!l) return; for (const s of l) if (s.at <= spent + left) put(boards[k], s.c, s.t); l.length = 0; refresh(k, null, true); }); close('다 지었어요!'); } else { say(`${names[i]} 다 됐어요`); after(1500, () => phase === 'play' && say('')); } }
+function choose(i, c, tap = false) { sel[i] = c; view.pick(i, c); labels(i); if (tap) steer(i); }
+function add(i, t) { if (!can(i)) return; if (!put(boards[i], sel[i], t)) { missSound(); say('이 칸에는 못 넣어요. 다른 칸을 골라요', 'no'); after(1500, () => $('say').textContent.startsWith('이 칸') && say('')); return; } flipSound(); refresh(i, [t, sel[i]], true); steer(i, true); }
+function undo(i) { if (!can(i) || !boards[i].cells[sel[i]].length) return; pop(boards[i], sel[i]); flipSound(); refresh(i, null, true); steer(i); }
+/** 도움: 지을 수 있는 낱말 하나를 흐리게 보여 줘요. 쉬움은 계속, 보통은 세 번 */
+function help(i, asked = false) {
+  if (!can(i)) return; const h = helps[i], easy = pick.level === 'easy'; if (asked && !easy && h.n < 1) return; if (asked && h.g) { const keep = new Set(score(boards[i], known).good.filter((x) => x.cells.length > 1).flatMap((x) => x.cells)); for (const c of h.g.cells) if (!keep.has(c)) clear(boards[i], c); refresh(i); } // 짓다 만 글자는 돌려놓아요
+  let g = suggest(boards[i], h.seen); if (!g && h.seen.size) { h.seen.clear(); g = suggest(boards[i]); }
+  h.g = g; if (!g) { view.guide(i, null); if (asked || easy) { say('남은 조각으로 더 생각해 봐요. 다 했으면 「다 됐어요」를 눌러요'); after(2600, () => $('say').textContent.startsWith('남은') && say('')); } return; }
+  h.seen.add(g.w); if (asked) { flipSound(); if (!easy) { h.n--; const b = document.querySelector(`#acts${i} .aid`); b.textContent = `도움 ${h.n}`; b.disabled = !h.n; } } $('hear').textContent = `${g.w}, 이 낱말을 지어 봐요`; if (asked) choose(i, g.cells[0]); steer(i, true);
+}
+/** 도움 낱말의 다음 칸과 조각을 알려 줘요. move: 칸도 옮겨 줄지 */
+function steer(i, move = false) {
+  const h = helps[i]; if (!h.g) return; const s = nextStep(boards[i], h.g); if (s && s !== 'done') { const mine = h.g.cells.includes(sel[i]) || !boards[i].cells[sel[i]].length || boards[i].cells[sel[i]].length > 1; if (move && mine && s.cell !== sel[i]) choose(i, s.cell); return view.guide(i, h.g, s.cell === sel[i] ? s.tile : -1); }
+  h.g = null; view.guide(i, null); if (pick.level === 'easy') after(900, () => !h.g && help(i));
+}
+function finish(i) { if (!can(i)) return; ready.add(i); view.pick(i, -1); view.guide(i, null); $(`acts${i}`).classList.add('done'); flipSound(); if (humans.every((k) => ready.has(k))) { bots.forEach((l, k) => { if (!l) return; for (const s of l) if (s.at <= spent + left) put(boards[k], s.c, s.t); l.length = 0; refresh(k, null, true); }); close('다 지었어요!'); } else { say(`${names[i]} 다 됐어요`); after(1500, () => phase === 'play' && say('')); } }
 function robots() { bots.forEach((l, i) => { if (!l?.length || spent < l[0].at) return; const s = l.shift(); put(boards[i], s.c, s.t); refresh(i, null, true); }); }
-function close(text) { phase = 'over'; clock(); say(text, 'ok'); dingSound(); humans.forEach((i) => view.pick(i, -1)); after(1700, results); }
+function close(text) { phase = 'over'; clock(); say(text, 'ok'); dingSound(); humans.forEach((i) => { view.pick(i, -1); view.guide(i, null); }); after(1700, results); }
 function results() {
   say(''); document.querySelectorAll('.acts').forEach((e) => e.classList.remove('done')); const box = document.createElement('div'), lastOne = round >= Number(pick.rounds);
   names.map((name, i) => ({ name, i, s: score(boards[i], known) })).sort((a, b) => b.s.pt - a.s.pt).forEach(({ name, i, s }) => {
@@ -103,15 +115,15 @@ function say(t, kind = '') { const p = $('say'); p.textContent = t; p.className 
 /* ── 누르기와 끌기 ── */
 function press(el, fn) { el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); el.addEventListener('click', (e) => { if (e.detail === 0) fn(); }); }
 const drags = new Map(); // 놓은 글자는 끌어서 다른 칸으로 옮길 수 있어요
-$('tags').addEventListener('pointerdown', (e) => { const b = e.target.closest('.cell'); if (!b) return; e.preventDefault(); const i = Number(b.dataset.i), c = Number(b.dataset.c); if (!can(i)) return; choose(i, c); if (boards[i].cells[c].length) drags.set(e.pointerId, { i, c, x: e.clientX, y: e.clientY }); });
-$('tags').addEventListener('click', (e) => { const b = e.target.closest('.cell'); if (b && e.detail === 0 && can(Number(b.dataset.i))) choose(Number(b.dataset.i), Number(b.dataset.c)); });
+$('tags').addEventListener('pointerdown', (e) => { const b = e.target.closest('.cell'); if (!b) return; e.preventDefault(); const i = Number(b.dataset.i), c = Number(b.dataset.c); if (!can(i)) return; choose(i, c, true); if (boards[i].cells[c].length) drags.set(e.pointerId, { i, c, x: e.clientX, y: e.clientY }); });
+$('tags').addEventListener('click', (e) => { const b = e.target.closest('.cell'); if (b && e.detail === 0 && can(Number(b.dataset.i))) choose(Number(b.dataset.i), Number(b.dataset.c), true); });
 addEventListener('pointermove', (e) => { const d = drags.get(e.pointerId); if (!d || !can(d.i)) return; if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) return; d.on = true; const g = view.ground(d.i, e.clientX, e.clientY); if (g) { view.lift(d.i, d.c, true, g.x, g.z); if (g.cell >= 0) view.pick(d.i, g.cell); } });
-const drop = (cancel) => (e) => { const d = drags.get(e.pointerId); drags.delete(e.pointerId); if (!d?.on) return; view.lift(d.i, d.c, false); const g = view.ground(d.i, e.clientX, e.clientY); if (cancel || !can(d.i) || !g || g.cell < 0) return view.pick(d.i, sel[d.i]); swap(boards[d.i], d.c, g.cell); choose(d.i, g.cell); flipSound(); refresh(d.i, null, true); };
+const drop = (cancel) => (e) => { const d = drags.get(e.pointerId); drags.delete(e.pointerId); if (!d?.on) return; view.lift(d.i, d.c, false); const g = view.ground(d.i, e.clientX, e.clientY); if (cancel || !can(d.i) || !g || g.cell < 0) return view.pick(d.i, sel[d.i]); swap(boards[d.i], d.c, g.cell); choose(d.i, g.cell); flipSound(); refresh(d.i, null, true); steer(d.i); };
 addEventListener('pointerup', drop(false)); addEventListener('pointercancel', drop(true));
 view && (view.after = () => { // 버튼과 이름표를 3D 자리에 맞춰요
   if ($('play').hidden || !names) return; const put = (el, [x, y, s], d = 0) => { if (d) el.style.width = el.style.height = `${(s * d).toFixed(1)}px`; el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; };
   document.querySelectorAll('.cell').forEach((b) => { const z = view.zones[b.dataset.i]; if (z) put(b, view.spot(z.i, ...view.cellAt(z, Number(b.dataset.c))), 0.98); }); document.querySelectorAll('.bit').forEach((b) => { const z = view.zones[b.dataset.i]; if (z) put(b, view.spot(z.i, ...view.trayAt(z, Number(b.dataset.t))), 1); });
-  view.zones.forEach((z, i) => { const el = $(z.bot ? `name${i}` : `acts${i}`); if (!el) return; put(el, z.bot ? view.spot(i, 0, 3.9) : view.spot(i, ...z.bar)); });
+  view.zones.forEach((z, i) => { const el = $(z.bot ? `name${i}` : `acts${i}`); if (!el) return; put(el, z.bot ? view.spot(i, 0, 3.9) : view.spot(i, ...z.bar)); if (!z.bot) put($(`name${i}`), view.tall && view.robots ? view.spot(i, 0, z.bar[1] + 1.12) : view.spot(i, z.bx, z.bz + (view.tall ? -1 : 1) * (ROWS / 2 + 0.42))); });
 });
 
 /* ── 창 ── */
@@ -126,6 +138,7 @@ $('dlg').addEventListener('close', () => $('dlg').classList.remove('hide'));
 $('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg-r').querySelector('.go').click(); });
 $('help').addEventListener('click', () => ask('놀이 방법', `<ol class="how">
   <li>자음 조각 11개와 모음 조각 9개를 받아요.</li>
+  <li>쉬움에서는 지을 낱말이 흐리게 보여요. <b>테두리가 있는 조각</b>을 차례로 누르면 돼요. 다른 낱말을 지어도 좋아요.</li>
   <li>칸을 고르고 조각을 누르면 <b>글자</b>가 돼요. ㅏ와 ㅣ를 합치면 ㅐ, ㄱ을 두 번 넣으면 ㄲ이에요.</li>
   <li>글자를 가로나 세로로 이어 <b>낱말</b>을 지어요. 맞는 낱말은 노랗게 변해요.</li>
   <li>놓은 글자는 끌어서 옮길 수 있어요.</li>
@@ -137,4 +150,4 @@ $('pause').addEventListener('click', hold);
 $('quit').addEventListener('click', () => { if (!running || paused) return; paused = true; ask('게임을 그만할까요?', '<p>지금까지 지은 낱말은 사라져요.</p>', [['계속하기', resume, true], ['그만하기', () => { running = false; run++; timers = []; home(); }]]); });
 $('sound').addEventListener('click', () => { soundOn = !soundOn; setSound(soundOn); $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); });
-if (test) window.__g = { view, get boards() { return boards; }, set boards(v) { boards = v; }, get phase() { return phase; }, get sel() { return sel; }, get total() { return total; }, get left() { return left; }, set left(v) { left = v; }, set spent(v) { spent = v; }, refresh, score: (i) => score(boards[i], known) };
+if (test) window.__g = { view, get boards() { return boards; }, set boards(v) { boards = v; }, get phase() { return phase; }, get sel() { return sel; }, get total() { return total; }, get helps() { return helps; }, get left() { return left; }, set left(v) { left = v; }, set spent(v) { spent = v; }, refresh, score: (i) => score(boards[i], known) };

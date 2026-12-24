@@ -53,4 +53,27 @@ function free(w, grid) { for (const s of MIDDLE) for (const down of [false, true
 const touch = (c) => { const r = Math.floor(c / COLS), x = c % COLS, o = []; if (r) o.push(c - COLS); if (r < ROWS - 1) o.push(c + COLS); if (x) o.push(c - 1); if (x < COLS - 1) o.push(c + 1); return o; };
 /** 한 글자를 같이 쓰며 엇갈리는 자리 */
 function cross(w, grid) { for (const [c, ch] of Object.entries(grid)) for (let i = 0; i < w.length; i++) if (w[i] === ch) for (const down of [false, true]) { const r = Math.floor(c / COLS) - (down ? i : 0), x = (c % COLS) - (down ? 0 : i); if (r < 0 || x < 0) continue; const l = line(r, x, w.length, down); if (!l) continue; const inside = new Set(l); if (l.every((y, k) => (k === i ? touch(y).every((z) => inside.has(z) || !grid[z] || (down ? Math.abs(z - y) === 1 : Math.abs(z - y) === COLS)) : !grid[y] && touch(y).every((z) => inside.has(z) || !grid[z])))) return { w, cells: l, fresh: [...w].filter((_, k) => k !== i) }; } return null; }
+/* ── 도움: 남은 조각으로 지을 수 있는 쉬운 낱말 ── */
+const simple = (w) => w.length < 4 && [...w].every((ch) => split(ch).length === 2), STEP = [VOCAB.filter((v) => simple(v.w)), VOCAB.filter((v) => v.w.length < 3 && !simple(v.w)), VOCAB.filter((v) => v.w.length > 2 && !simple(v.w))];
+const minus = (have, need) => { const o = { ...have }; for (const j in need) o[j] -= need[j]; return o; }, room = (have, need) => { for (const j in need) if ((have[j] || 0) < need[j]) return false; return true; };
+/** 이 조각들로 목록의 낱말을 몇 개까지 지을 수 있는지(여러 번 해 본 값) */
+function most(have, list, rnd, tries = 6) { const l = list.filter((v) => room(have, v.need)); let top = 0; for (let k = 0; k < tries; k++) { let h = have, c = 0; for (const v of mix(l, rnd)) if (room(h, v.need)) { h = minus(h, v.need); c++; } top = Math.max(top, c); } return top; }
+/** 지금 판에 놓을 수 있는 낱말 {w, cells}. 받침 없는 쉬운 낱말부터 골라요. 없으면 null */
+export function suggest(b, skip = new Set(), rnd = Math.random) {
+  const grid = {}, have = count(b.tiles.filter((_, t) => !used(b, t))), fits = (n) => Object.entries(n).every(([j, c]) => (have[j] || 0) >= c); b.cells.forEach((c, i) => { if (c.length) grid[i] = read(b, i).ch; });
+  const made = new Set(words(b, () => true).map((x) => x.w)), can = (l) => mix(l.filter((v) => !skip.has(v.w) && !made.has(v.w)), rnd);
+  for (const list of STEP) {
+    // 이 낱말을 짓고 나서도 쉬운 낱말을 가장 많이 더 지을 수 있는 것으로
+    let best = null, top = -1; for (const v of can(list).filter((v) => fits(v.need)).slice(0, 24)) { const cells = free(v.w, grid); if (!cells) continue; const n = most(minus(have, v.need), list, rnd); if (n > top) { top = n; best = { w: v.w, cells }; } } if (best) return best;
+    for (const v of can(list)) { const p = cross(v.w, grid); if (p && p.fresh.length && fits(count(p.fresh.flatMap(split)))) return { w: v.w, cells: p.cells }; }
+  } return null;
+}
+/** 도움 낱말에서 다음에 할 일: {cell, tile}, 다 지었으면 'done', 이제 지을 수 없으면 null */
+export function nextStep(b, { w, cells }) {
+  for (let i = 0; i < w.length; i++) { const left = split(w[i]); for (const t of b.cells[cells[i]]) { const k = left.indexOf(b.tiles[t]); if (k < 0) return null; left.splice(k, 1); } if (!left.length) continue; const tile = b.tiles.findIndex((j, t) => j === left[0] && !used(b, t)); return tile < 0 ? null : { cell: cells[i], tile }; } return 'done';
+}
+/** 쉬운 판: 여러 번 나눠 보고, 사람마다 쉬운 낱말을 가장 많이 지을 수 있는 것을 골라요 */
+export function dealEasy(n, humans, rnd = Math.random) {
+  let best, top = -1; for (let k = 0; k < 30; k++) { const d = deal(n, rnd), low = Math.min(...humans.map((i) => most(count(d[i].tiles), STEP[0], rnd))); if (low > top) { top = low; best = d; } } return best;
+}
 export function ranking(pts) { const l = pts.map((score, who) => ({ who, score })).sort((a, b) => b.score - a.score); l.forEach((x, i) => { x.rank = i && l[i - 1].score === x.score ? l[i - 1].rank : i + 1; }); return l; }
