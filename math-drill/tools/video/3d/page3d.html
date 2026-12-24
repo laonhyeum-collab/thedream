@@ -5,16 +5,22 @@ body{width:1280px;height:720px;overflow:hidden;position:relative;background:#FFF
 canvas{position:absolute;inset:0;width:1280px;height:720px}
 #head{position:absolute;left:22px;top:18px;display:flex;gap:10px;align-items:center;font-size:25px;background:#FFF8EC;border:3px solid #4A3426;border-radius:99px;padding:6px 20px 6px 7px;box-shadow:0 4px 0 #4A3426}
 #head b{background:#F2A033;border-radius:99px;padding:4px 16px;font-weight:400}
-#cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:1180px;background:rgba(58,40,28,.9);color:#fff;border-radius:22px;padding:13px 34px 12px;font-size:33px;line-height:1.35;text-align:center;word-break:keep-all}
+#cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:1180px;background:rgba(58,40,28,.9);color:#fff;border-radius:22px;padding:13px 34px 12px;font-size:33px;line-height:1.35;text-align:center;word-break:keep-all;text-wrap:balance}
 #bar{position:absolute;left:0;bottom:0;height:7px;background:#F2A033}
+/* 저학년: 글씨를 더 크게, 밝고 둥근 말풍선 */
+.low #cap{background:#FFFDF6;color:#4A3426;border:5px solid #F2A033;border-radius:36px;font-size:40px;padding:12px 40px 10px;box-shadow:0 6px 0 rgba(74,52,38,.28);bottom:24px}
+.low #head{font-size:29px;border-color:#F2A033;box-shadow:0 5px 0 #F2A033;padding:7px 24px 7px 8px}.low #head b{background:#E0573F;color:#fff}
+.low #bar{height:12px;background:linear-gradient(90deg,#E0573F,#F2A033,#3E9B5F);border-radius:0 9px 9px 0}
 </style><body><canvas id="c"></canvas><div id="head"></div><div id="cap"></div><div id="bar"></div>
 <script src="../say.js"></script>
 <script type="module">
-import { THREE } from './lib3d.js';
+import { THREE } from './lib3d.js'; import U, { say } from './units/index.js'; import { scene } from './kit.js';
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(1280, 720, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 160), made = {};
 await document.fonts.ready;
-window.load3d = async (id) => { const src = await (await fetch('./' + id + '.js')).text(), ko = [...new Set((src + JSON.stringify(SAY[id])).match(/[가-힣0-9?!·.,]/g))].join(''); await document.fonts.load('40px Jua', ko).catch(() => {});  const V = (await import('./' + id + '.js')).default; made[id] = { V, sc: V.scenes.map((f) => f()) }; document.getElementById('head').innerHTML = '<b>중2-1</b>' + V.name; return V.name; };
+const head = (g, n) => { document.getElementById('head').innerHTML = '<b>' + g + '</b>' + n; };
+window.load3d = async (id) => { if (U[id]) { const V = U[id], ko = [...new Set(JSON.stringify(V).match(/[^"\\]/g))].join(''); await document.fonts.load('40px Jua', ko).catch(() => {}); const made1 = []; made[id] = { V, sc: V.scenes.map((z, i) => { let s; return { get S() { return (s ??= scene(z, V, i)).S; }, draw(...a) { for (const k of made1) if (k !== this) k.free(); if (!made1.includes(this)) made1.push(this); (s ??= scene(z, V, i)).draw(...a); }, free() { s?.S.traverse((o) => { o.geometry?.dispose(); if (o.material) [o.material].flat().forEach((m) => { m.map?.dispose(); m.dispose(); }); }); s = null; made1.splice(made1.indexOf(this), 1); } }; }) }; document.body.classList.toggle('low', !!V.low); head(V.grade, V.name); return V.name; }
+  const src = await (await fetch('./' + id + '.js')).text(), ko = [...new Set((src + JSON.stringify(SAY[id])).match(/[가-힣0-9?!·.,]/g))].join(''); await document.fonts.load('40px Jua', ko).catch(() => {});  const V = (await import('./' + id + '.js')).default; made[id] = { V, sc: V.scenes.map((f) => f()) }; head('중2-1', V.name); return V.name; };
 window.render3d = (id, si, t, b, D, cap, prog) => { const s = made[id].sc[si]; s.draw(t, b, D, cam); R.render(s.S, cam); document.getElementById('cap').innerHTML = cap || ''; document.getElementById('cap').style.display = cap ? '' : 'none'; document.getElementById('bar').style.width = prog * 1280 + 'px'; };
 window.ready3d = 1;
 </script></body></html>

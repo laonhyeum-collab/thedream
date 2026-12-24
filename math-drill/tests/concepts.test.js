@@ -91,12 +91,30 @@ test('3차 예제 답을 다시 계산해 봐요', () => {
   assert.equal(0.5 * 0.5 + 1, 5 / 4);
 });
 
-test('중2-1: 단원마다 우리 개념 영상 파일과 표지가 있어요', () => {
-  const fs = require('node:fs'), path = require('node:path');
-  for (const u of UNITS.filter((x) => x.school === '중' && x.grade === 2 && x.sem === 1)) {
-    const v = CONCEPTS[u.id].video; assert.ok(v, '영상 없음: ' + u.id);
-    for (const f of [v, v.replace(/mp4$/, 'jpg')]) assert.ok(fs.statSync(path.join(__dirname, '..', f)).size > 10000, f);
-  }
+const VID = require('../js/videos.js');
+const exists = (id) => { const fs = require('node:fs'), path = require('node:path'); for (const e of ['mp4', 'jpg']) assert.ok(fs.statSync(path.join(__dirname, '../video', id + '.' + e)).size > 10000, id + '.' + e); };
+
+test('중2-1: 단원마다 우리 개념 영상이 있어요', () => {
+  for (const u of UNITS.filter((x) => x.school === '중' && x.grade === 2 && x.sem === 1)) assert.ok(VID.VIDEOS[u.id], '영상 없음: ' + u.id);
   // 새 단원 예제
   assert.equal((7 - 3) / (3 - 1), 2); assert.equal(2 * 1 + 1, 3); assert.equal(2 * 3 + 1, 7); assert.equal(3 + 2, 5); assert.equal(3 - 2, 1);
+});
+
+test('초1~중1: 1학기 1단원마다 소단원 영상 계획이 있어요', () => {
+  const n = { e11_num9: 4, e21_num3: 2, e31_addsub: 2, e41_big: 2, e51_mixed: 2, e61_fracdiv: 2, m11_prime: 3 };
+  for (const [id, k] of Object.entries(n)) assert.equal(VID.PLAN[id].length, k, id);
+});
+
+test('목록의 영상은 파일과 표지가 있고, 단원 id 도 맞아요', () => {
+  const ids = new Set(UNITS.concat(VID.MORE).map((u) => u.id)), seen = new Set();
+  for (const [id, list] of Object.entries(VID.VIDEOS)) { assert.ok(ids.has(id), '없는 단원: ' + id); for (const [v, name] of list) { assert.ok(name); assert.ok(!seen.has(v), '겹침: ' + v); seen.add(v); exists(v); } }
+});
+
+test('문제지가 아직 없는 단원도 개념 · 그림 · 예제가 있어요', () => {
+  for (const { id, concept: c } of VID.MORE) {
+    assert.ok(!UNITS.some((u) => u.id === id), '문제은행에 이미 있는 단원: ' + id);
+    assert.ok(c.lines.length >= 3 && c.lines.length <= 5); assert.ok(c.figs.length <= 2 && c.ex.steps.length >= 2 && c.ex.ans);
+    for (const f of c.figs) { assert.match(f, /^<svg [^>]*role="img"[^>]*aria-label="[^"]+"/); assert.doesNotMatch(f, /NaN|undefined/); }
+  }
+  assert.ok(362 > 356); assert.equal(50000 + 2000 + 700 + 30 + 8, 52738);
 });

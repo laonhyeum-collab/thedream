@@ -1,6 +1,6 @@
 // 입체 개념 영상 무대 도구: 글자 · 블록 · 표지판 · 기차 · 바깥 풍경 · 아이들 · 반짝이 · 카메라
 import * as THREE from '../../../../games/entry-playground/vendor/three/three.module.min.js';
-import { makeExplorer } from '../../../../games/learning-island/js/explorer.js';
+import { makeKid } from './kid.js';
 export { THREE };
 export const COL = { R: 0xE0573F, G: 0x3E9B5F, Y: 0xF2B33D, K: 0x4A3426, W: 0xFFF8EC, P: 0xF2A033 };
 export const cl = (v) => Math.max(0, Math.min(1, v));
@@ -52,11 +52,11 @@ export const plate = (o, h = 1.3) => { const w = (o.userData.w || 1.5) + 0.6; o.
 export const cue = (t, L) => L.forEach(([o, a, z = 1e9]) => show(o, pop(t, a) * (1 - sm(t, z, 0.35))));
 // 마지막 정리 장면: signs = [[글, 색, 높이], …셋] — 셋째 다음 문장(b[3])에서 색종이
 export function finale(seed, signs) {
-  const S = world({ seed, top: '#9ED8EE', bottom: '#FFE9B8' }), bs = signs.map(([s, c], i) => { const x = (i - 1) * 3.95, h = i === 1 ? 1.45 : 1; const p = mesh(rbox(3.5, h, 2.2, 0.16), mat([0xF2B33D, 0xF7D58A, 0xF2B33D][i]), x, h / 2 - 0.05, -0.6), g = sign(s, { w: 3.6, h: 1.6, bg: '#FFF8EC', fg: c, edge: new THREE.Color(c).getHex() }); S.add(p, g); const k = kid((seed + i) % 4); k.userData.y = h - 0.05; k.position.set(x, h, -0.6); S.add(k); return { g, k, x, h }; });
+  const S = world({ seed, top: '#9ED8EE', bottom: '#FFE9B8' }), bs = signs.map(([s, c], i) => { const x = (i - 1) * 3.95, h = i === 1 ? 1.25 : 1; const p = mesh(rbox(3.5, h, 2.2, 0.16), mat([0xF2B33D, 0xF7D58A, 0xF2B33D][i]), x, h / 2 - 0.05, -0.6), g = sign(s, { w: 3.6, h: 1.6, bg: '#FFF8EC', fg: c, edge: new THREE.Color(c).getHex() }); S.add(p, g); const k = kid((seed + i) % 4); k.userData.y = h - 0.05; k.position.set(x, h, -0.6); S.add(k); return { g, k, x, h }; });
   const cf = confetti(120); S.add(cf);
   return { S, draw(t, b, D, cam) {
-    bs.forEach(({ g, k, x, h }, i) => { g.position.set(x, h + 3.45, -0.7); show(g, pop(t, b[i] + 0.25)); g.rotation.z = Math.sin(t * 1.6 + i) * 0.02; act(k, t, t > b[3] ? 'cheer' : t > b[i] && t < (b[i + 1] || 1e9) ? 'talk' : 'idle'); }); cf.userData.run(t, t > b[3] ? 1 : 0);
-    camPath(cam, t, [[0, -3.0, 3.2, 8.8, -3.0, 2.75, 0], [b[1] - 0.3, -2.7, 3.2, 8.8, -2.9, 2.75, 0], [b[1] + 0.9, 0, 3.4, 9, 0, 3.0, 0], [b[2] - 0.3, 0.2, 3.4, 9, 0.1, 3.0, 0], [b[2] + 0.9, 2.9, 3.2, 8.8, 3.0, 2.75, 0], [b[3] - 0.3, 2.7, 3.2, 8.8, 2.9, 2.75, 0], [b[3] + 1, 0, 3.1, 12.4, 0, 2.7, 0], [D, 0, 3.1, 12, 0, 2.7, 0]], S);
+    bs.forEach(({ g, k, x, h }, i) => { g.position.set(x, h + 3.72, -0.7); show(g, pop(t, b[i] + 0.25)); g.rotation.z = Math.sin(t * 1.6 + i) * 0.02; act(k, t, t > b[3] ? 'cheer' : t > b[i] && t < (b[i + 1] || 1e9) ? 'talk' : 'idle'); }); cf.userData.run(t, t > b[3] ? 1 : 0);
+    camPath(cam, t, [[0, -4.4, 3.5, 10, -4.4, 3.2, 0], [b[1] - 0.3, -4.1, 3.5, 10, -4.3, 3.2, 0], [b[1] + 0.9, 0, 3.6, 10, 0, 3.3, 0], [b[2] - 0.3, 0.2, 3.6, 10, 0.1, 3.3, 0], [b[2] + 0.9, 3.2, 3.5, 10, 3.3, 3.2, 0], [b[3] - 0.3, 3.0, 3.5, 10, 3.2, 3.2, 0], [b[3] + 1, 0, 3.3, 12.6, 0, 3.0, 0], [D, 0, 3.3, 12.2, 0, 3.0, 0]], S);
   } };
 }
 export function rbox(w, h, d, r = 0.12) {
@@ -119,14 +119,16 @@ export function world({ ground = 0x9CCB6B, top = '#8FD0EE', bottom = '#FFF3D6', 
   S.userData.clouds = cs; return S;
 }
 // 아이들: act(k, t, 'idle' | 'talk' | 'cheer' | 'point')
-export function kid(i) { const P = [['#E0573F', { hair: 1, style: 0, skin: 0, hat: -1, top: 1, bottom: 0 }], ['#F2B33D', { hair: 0, style: 1, skin: 0, hat: 3, top: 3, bottom: 2 }], ['#3E9B5F', { hair: 2, style: 2, skin: 1, hat: -1, top: 2, bottom: 1 }], ['#F08A5B', { hair: 1, style: 3, skin: 1, hat: 1, top: 0, bottom: 1 }]][i]; const k = makeExplorer(P[0], i + 3, P[1]); k.userData.i = i; k.userData.now = ''; return k; }
+export const kid = (i) => makeKid(i);
+// 자세: idle · talk · cheer · point · look — 눈 깜빡임, 숨쉬기, 고개 갸웃은 늘 함께
 export function act(k, t, how = 'idle') {
-  const u = k.userData, p = t * 2 + u.i * 1.7, y0 = k.userData.y || 0, mood = how === 'cheer' || (how === 'talk' && Math.floor(t * 5) % 2) ? 'cheer' : 'smile'; if (u.now !== mood) { u.mood(mood); u.now = mood; }
-  u.head.rotation.z = Math.sin(p * 0.7) * 0.05; u.head.rotation.x = 0; u.armL.rotation.set(Math.sin(p) * 0.08, 0, -0.42); u.armR.rotation.set(-Math.sin(p) * 0.08, 0, 0.42); k.position.y = y0;
-  if (how === 'cheer') { const j = Math.abs(Math.sin(t * 5 + u.i)); k.position.y = y0 + j * 0.35; u.armL.rotation.z = -2.1 - j * 0.3; u.armR.rotation.z = 2.1 + j * 0.3; }
-  if (how === 'talk') { u.armR.rotation.x = -0.9 + Math.sin(t * 6) * 0.25; u.armL.rotation.x = -0.5 - Math.sin(t * 5) * 0.2; }
-  if (how === 'point') { u.armR.rotation.z = 1.9 + Math.sin(t * 6) * 0.08; }
-  if (how === 'look') { u.head.rotation.x = -0.28; }
+  const Z = 1.12, u = k.userData, p = t * 2 + u.i * 1.7, y0 = u.y || 0, bl = (t + u.i * 1.3) % 3.1 < 0.13, mood = how === 'cheer' ? 'cheer' : bl ? 'blink' : how === 'talk' && Math.sin(t * 17) + Math.sin(t * 11.3) > 0 ? 'talk' : 'smile'; if (u.now !== mood) { u.mood(mood); u.now = mood; }
+  const br = Math.sin(p * 1.3) * 0.012; k.scale.set(Z * (1 - br * 0.6), Z * (1 + br), Z * (1 - br * 0.6)); k.position.y = y0;
+  u.head.rotation.set(0, 0, Math.sin(p * 0.7) * 0.08); u.armL.rotation.set(Math.sin(p) * 0.12, 0, -0.42); u.armR.rotation.set(-Math.sin(p) * 0.12, 0, 0.42);
+  if (how === 'cheer') { const j = Math.abs(Math.sin(t * 5 + u.i)), q = 0.09 * (1 - Math.min(1, j * 4)); k.position.y = y0 + j * 0.35; k.scale.set(Z * (1 + q * 0.6), Z * (1 - q), Z * (1 + q * 0.6)); u.armL.rotation.z = -2.2 - j * 0.3; u.armR.rotation.z = 2.2 + j * 0.3; }
+  if (how === 'talk') { u.head.rotation.x = Math.sin(t * 5) * 0.05; u.armR.rotation.set(-0.95 + Math.sin(t * 6) * 0.25, 0, 0.3); u.armL.rotation.set(-0.55 - Math.sin(t * 5) * 0.2, 0, -0.3); }
+  if (how === 'point') { u.armR.rotation.z = 2.0 + Math.sin(t * 6) * 0.1; }
+  if (how === 'look') { u.head.rotation.x = -0.18; }
 }
 // 색종이 · 펑
 export function confetti(n = 90, seed = 5) { const g = new THREE.Group(); let q = seed * 131; const r = () => ((q = (q * 16807) % 2147483647) / 2147483647); for (let i = 0; i < n; i++) { const m = mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshStandardMaterial({ color: [COL.R, COL.Y, COL.G, 0xF08AA0, 0xffffff][i % 5], side: THREE.DoubleSide })); m.userData = { x: (r() - 0.5) * 13, y: r() * 9, z: (r() - 0.5) * 6, s: 1.2 + r(), a: r() * 6 }; g.add(m); } g.userData.run = (t, on) => { g.visible = on > 0; g.children.forEach((m) => { const d = m.userData; m.position.set(d.x + Math.sin(t * 2 + d.a) * 0.3, 9 - ((d.y + t * d.s * 1.6) % 9), d.z); m.rotation.set(t * 3 + d.a, t * 2, d.a); }); }; return g; }
