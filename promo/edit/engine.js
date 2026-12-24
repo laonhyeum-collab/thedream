@@ -66,9 +66,9 @@ export class G {
     if (o.hero && v) { const [hn, hf, hc] = o.hero, hk = back((t - 0.05) / 0.35), hw = o.hw || 860, hh = o.hh || 560; if (hk > 0) this.at(W / 2, 450, hk, -0.025, () => this.clip(hn, hf, t, { x: -hw / 2, y: -hh / 2, w: hw, h: hh, crop: hc, r: 46, sh: 40, line: o.hl || '#fff', lw: 14, vol: 0, speed: o.hs ?? 1, max: o.hm })); }
     if (o.top) this.text(o.top, cx, v && o.hero ? 812 : y0 - sz * 1.05, sz * 0.4, { col: o.sub || col, f, wt, a: clamp(t / 0.2), max: v ? W * 0.86 : W * 0.62 });
     this.lines(n, cx, y0, sz, t - 0.08, { col, hi: o.hi, st: o.st, sw: o.sw, f, wt, max: v ? W * 0.88 : W * 0.62, sh: o.sh ?? 0, lh: sz * 1.12 });
-    const y1 = y0 + n.length * sz * 1.12 + (v ? 26 : 8); (Array.isArray(o.say) ? o.say : [o.say]).filter(Boolean).forEach((s, i) => this.text(s, cx, y1 + i * sz * 0.52, sz * 0.4, { col: o.sub || col, f: o.f2 || f, wt: o.wt2 || wt, a: clamp((t - 0.35) / 0.25), max: v ? W * 0.86 : W * 0.62 }));
-    const k = back((t - 0.55) / 0.3), y2 = y1 + (Array.isArray(o.say) ? o.say.length : 1) * sz * 0.52 + (v ? 60 : 40);
-    if (t > 0.55) this.tag(o.cta || (v ? '설치 없이 바로! 주소는 설명란에' : '설치 없이 바로! 주소는 아래 설명란에'), cx, y2, v ? 50 : 42, { bg: o.btn || '#FFD83D', col: o.btnc || '#2b2118', f: o.f2 || f, wt: o.wt2 || wt, sc: k, r: 60, pad: 44, sh: 14 });
+    const gk = o.gap || 1, y1 = y0 + n.length * sz * 1.12 * gk + (v ? 26 : 8); (Array.isArray(o.say) ? o.say : [o.say]).filter(Boolean).forEach((s, i) => this.text(s, cx, y1 + i * sz * 0.52 * gk, sz * 0.4, { col: o.sub || col, f: o.f2 || f, wt: o.wt2 || wt, a: clamp((t - 0.35) / 0.25), max: v ? W * 0.86 : W * 0.62 }));
+    const k = back((t - 0.55) / 0.3), y2 = y1 + (Array.isArray(o.say) ? o.say.length : 1) * sz * 0.52 * gk + (v ? 60 : 40);
+    if (t > 0.55) this.tag(o.cta || (v ? '설치 없이 바로! 주소는 설명란에' : '설치 없이 바로! 주소는 아래 설명란에'), cx, y2, o.cs || (v ? 50 : 42), { bg: o.btn || '#FFD83D', col: o.btnc || '#2b2118', f: o.f2 || f, wt: o.wt2 || wt, sc: k, r: 60, pad: 44, sh: 14 });
     if (!v && this.qr && t > 0.4) { const s = 330, q = back((t - 0.4) / 0.35); this.at(qx, H * 0.42, q, 0, () => { this.box(-s / 2 - 26, -s / 2 - 26, s + 52, s + 118, 34, '#fff', { sh: 30 }); this.image('qr', { x: -s / 2, y: -s / 2, w: s, h: s }); this.text('찍으면 바로 열려요', 0, s / 2 + 44, 36, { col: '#2b2118', f: 'Pretendard', wt: 800 }); }); }
     this.logo(v ? W / 2 : cx, v ? Math.max(H * 0.79, y2 + 150) : H * 0.87, v ? 104 : 92, { a: clamp((t - 0.7) / 0.3) });
   }
