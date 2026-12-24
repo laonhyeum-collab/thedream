@@ -2,7 +2,7 @@
 export default (v, E) => {
   const { clamp, back, spring, ease } = E, C = v ? 'mugung_v' : 'mugung_h', F = 'Black Han Sans', cx = v ? 540 : 960, G0 = '#0F3D2E', PK = '#FF3D7F';
   const cam = v ? [0.055, 0.145, 0.89, 0.375] : [0.036, 0.15, 0.62, 0.82], gm = v ? [0.055, 0.615, 0.89, 0.36] : [0.697, 0.15, 0.29, 0.82];
-  const both = (g, m, t, o = {}) => { g.fill(G0); const A = v ? { x: 0, y: 330, w: 1080, h: 760 } : { x: 150, y: 215, w: 1080, h: 800 }, B = v ? { x: 0, y: 1110, w: 1080, h: 640 } : { x: 1262, y: 215, w: 508, h: 800 }, fr = o.fr; g.clip(C, m, t, { ...A, crop: cam, r: v ? 0 : 40, ...(v ? {} : { fy: 0 }), ...o }); g.clip(C, m, t, { ...B, crop: gm, r: v ? 0 : 40, ...o, vol: 0, zoom: o.z2 || 1, fy: 0.3 });
+  const both = (g, m, t, o = {}) => { g.fill(G0); const A = v ? { x: 0, y: 330, w: 1080, h: 760 } : { x: 150, y: 215, w: 1080, h: 800 }, B = v ? { x: 0, y: 1110, w: 1080, h: 640 } : { x: 1262, y: 215, w: 508, h: 800 }, fr = o.fr; g.clip(C, m, t, { ...A, crop: cam, r: v ? 0 : 40, fy: 0, ...o }); g.clip(C, m, t, { ...B, crop: gm, r: v ? 0 : 40, ...o, vol: 0, zoom: o.z2 || 1, fy: 0.3 });
     if (fr) { g.box(A.x + 12, A.y + 12, A.w - 24, A.h - 24, v ? 0 : 34, null, { line: '#FF2B2B', lw: 24 }); }
     g.tag('진짜 나', A.x + (v ? 150 : 130), A.y + 70, 54, { bg: PK, f: F, wt: 400 }); g.tag('게임 속 나', B.x + (v ? 180 : 254), v ? B.y + 70 : B.y + B.h - 50, 54, { bg: '#1E9E5A', f: F, wt: 400 }); };
   const cap = (g, t, l, o = {}) => g.lines(v ? l : [l.join(' ')], cx, v ? (l.length > 1 ? 110 : 170) : 110, v ? 118 : 112, t, { f: F, wt: 400, hi: '#FFE14D', max: v ? 1000 : 1700, lh: 130, ...o });
