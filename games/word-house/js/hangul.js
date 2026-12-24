@@ -8,11 +8,14 @@ const one = (l, list) => { if (!l.length) return ''; const c = l.length === 1 ? 
 
 /** 놓은 차례대로 읽어요. 모음 앞의 자음은 첫소리, 첫소리가 있으면 그 뒤 자음은 받침 → {ch, full} 또는 만들 수 없으면 null */
 export function compose(tiles) {
+  if (tiles.some((t) => t >= '가')) return tiles.length === 1 ? { ch: tiles[0], full: true } : null; // 이미 완성된 글자 카드
   const cho = [], jung = [], jong = []; for (const t of tiles) if (isV(t)) jung.push(t); else if (jung.length && cho.length) jong.push(t); else cho.push(t);
   const a = one(cho, CHO), b = one(jung, JUNG), c = one(jong, JONG); if (a === null || b === null || c === null) return null;
   if (a && b) return { ch: String.fromCharCode(0xAC00 + (CHO.indexOf(a) * 21 + JUNG.indexOf(b)) * 28 + JONG.indexOf(c)), full: true }; return { ch: a + b, full: false };
 }
 /** 글자 → 조각들. '꽃' → ㄱㄱㅗㅊ */
 export function split(ch) { const n = ch.charCodeAt(0) - 0xAC00; return [CHO[Math.floor(n / 588)], JUNG[Math.floor((n % 588) / 28)], JONG[n % 28]].flatMap((j) => (j ? [...(PARTS[j] ?? j)] : [])); }
+/** 첫소리만: 나무 → ㄴㅁ */
+export const heads = (word) => [...word].map((ch) => CHO[Math.floor((ch.charCodeAt(0) - 0xAC00) / 588)]).join('');
 export const pieces = (word) => [...word].flatMap(split);
 export const isVowel = isV;

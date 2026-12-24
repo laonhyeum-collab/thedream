@@ -1,6 +1,6 @@
 // 규칙만 있어요(화면 없음). 자음 11개와 모음 9개를 받아 정해진 시간 동안 가로세로로 낱말을 만들어요.
 import { CON, VOW, compose, split, pieces } from './hangul.js';
-import { EASY } from './easy.js';
+import { EASY } from './easy.js'; import { PICS } from './pics.js';
 export const COLS = 6, ROWS = 6, NC = 11, NV = 9, BONUS = 10;
 const BAG_C = { ㄱ: 5, ㄴ: 4, ㄷ: 4, ㄹ: 4, ㅁ: 4, ㅂ: 3, ㅅ: 4, ㅇ: 6, ㅈ: 3, ㅊ: 1, ㅋ: 1, ㅌ: 1, ㅍ: 2, ㅎ: 2 }, BAG_V = { ㅏ: 7, ㅑ: 1, ㅓ: 4, ㅕ: 2, ㅗ: 5, ㅛ: 1, ㅜ: 5, ㅠ: 1, ㅡ: 3, ㅣ: 7 }; // 자음 44개, 모음 36개
 const bag = (o) => Object.entries(o).flatMap(([j, n]) => Array(n).fill(j)), mix = (l, rnd) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -53,27 +53,21 @@ function free(w, grid) { for (const s of MIDDLE) for (const down of [false, true
 const touch = (c) => { const r = Math.floor(c / COLS), x = c % COLS, o = []; if (r) o.push(c - COLS); if (r < ROWS - 1) o.push(c + COLS); if (x) o.push(c - 1); if (x < COLS - 1) o.push(c + 1); return o; };
 /** 한 글자를 같이 쓰며 엇갈리는 자리 */
 function cross(w, grid) { for (const [c, ch] of Object.entries(grid)) for (let i = 0; i < w.length; i++) if (w[i] === ch) for (const down of [false, true]) { const r = Math.floor(c / COLS) - (down ? i : 0), x = (c % COLS) - (down ? 0 : i); if (r < 0 || x < 0) continue; const l = line(r, x, w.length, down); if (!l) continue; const inside = new Set(l); if (l.every((y, k) => (k === i ? touch(y).every((z) => inside.has(z) || !grid[z] || (down ? Math.abs(z - y) === 1 : Math.abs(z - y) === COLS)) : !grid[y] && touch(y).every((z) => inside.has(z) || !grid[z])))) return { w, cells: l, fresh: [...w].filter((_, k) => k !== i) }; } return null; }
-/* ── 도움: 남은 조각으로 지을 수 있는 쉬운 낱말 ── */
-const simple = (w) => w.length < 4 && [...w].every((ch) => split(ch).length === 2), STEP = [VOCAB.filter((v) => simple(v.w)), VOCAB.filter((v) => v.w.length < 3 && !simple(v.w)), VOCAB.filter((v) => v.w.length > 2 && !simple(v.w))];
-const minus = (have, need) => { const o = { ...have }; for (const j in need) o[j] -= need[j]; return o; }, room = (have, need) => { for (const j in need) if ((have[j] || 0) < need[j]) return false; return true; };
-/** 이 조각들로 목록의 낱말을 몇 개까지 지을 수 있는지(여러 번 해 본 값) */
-function most(have, list, rnd, tries = 6) { const l = list.filter((v) => room(have, v.need)); let top = 0; for (let k = 0; k < tries; k++) { let h = have, c = 0; for (const v of mix(l, rnd)) if (room(h, v.need)) { h = minus(h, v.need); c++; } top = Math.max(top, c); } return top; }
-/** 지금 판에 놓을 수 있는 낱말 {w, cells}. 받침 없는 쉬운 낱말부터 골라요. 없으면 null */
-export function suggest(b, skip = new Set(), rnd = Math.random) {
-  const grid = {}, have = count(b.tiles.filter((_, t) => !used(b, t))), fits = (n) => Object.entries(n).every(([j, c]) => (have[j] || 0) >= c); b.cells.forEach((c, i) => { if (c.length) grid[i] = read(b, i).ch; });
-  const made = new Set(words(b, () => true).map((x) => x.w)), can = (l) => mix(l.filter((v) => !skip.has(v.w) && !made.has(v.w)), rnd);
-  for (const list of STEP) {
-    // 이 낱말을 짓고 나서도 쉬운 낱말을 가장 많이 더 지을 수 있는 것으로
-    let best = null, top = -1; for (const v of can(list).filter((v) => fits(v.need)).slice(0, 24)) { const cells = free(v.w, grid); if (!cells) continue; const n = most(minus(have, v.need), list, rnd); if (n > top) { top = n; best = { w: v.w, cells }; } } if (best) return best;
-    for (const v of can(list)) { const p = cross(v.w, grid); if (p && p.fresh.length && fits(count(p.fresh.flatMap(split)))) return { w: v.w, cells: p.cells }; }
-  } return null;
+/* ── 그림 낱말 ── */
+const PIC = Object.keys(PICS), PICV = PIC.map((w) => ({ w, need: count(pieces(w)) }));
+/** 쉬움: 글자 카드 12장. 그림 낱말 다섯 개(두 글자 셋, 세 글자 둘)를 글자로 나눠 섞어요 */
+export function dealCards(n, rnd = Math.random) { const l = mix(PIC, rnd), two = l.filter((w) => w.length === 2), three = l.filter((w) => w.length === 3); return Array.from({ length: n }, () => { const pics = mix([...two.splice(0, 3), ...three.splice(0, 2)], rnd); return { tiles: mix(pics.flatMap((w) => [...w]), rnd), cells: Array.from({ length: COLS * ROWS }, () => []), pics }; }); }
+/** 보통: 자음·모음 20개. 그림 낱말 세 개를 함께 지을 수 있는 판으로 나눠요 */
+export function dealPics(n, humans, rnd = Math.random) {
+  const three = (b) => { let top = []; for (let k = 0; k < 6 && top.length < 3; k++) { const have = count(b.tiles), got = []; for (const v of mix(PICV, rnd)) if (got.length < 3 && Object.entries(v.need).every(([j, m]) => (have[j] || 0) >= m)) { got.push(v.w); for (const j in v.need) have[j] -= v.need[j]; } if (got.length > top.length) top = got; } return top; };
+  let best, low = -1; for (let k = 0; k < 200 && low < 3; k++) { const d = deal(n, rnd); const m = Math.min(...humans.map((i) => (d[i].pics = three(d[i])).length)); if (m > low) { low = m; best = d; } } return best;
 }
-/** 도움 낱말에서 다음에 할 일: {cell, tile}, 다 지었으면 'done', 이제 지을 수 없으면 null */
-export function nextStep(b, { w, cells }) {
-  for (let i = 0; i < w.length; i++) { const left = split(w[i]); for (const t of b.cells[cells[i]]) { const k = left.indexOf(b.tiles[t]); if (k < 0) return null; left.splice(k, 1); } if (!left.length) continue; const tile = b.tiles.findIndex((j, t) => j === left[0] && !used(b, t)); return tile < 0 ? null : { cell: cells[i], tile }; } return 'done';
+/** 다음 낱말을 놓기 좋은 첫 칸: 왼쪽 세 줄을 먼저 쓰고, 그다음 오른쪽 넓은 자리부터. 없으면 -1 */
+export function nextSpot(b) {
+  const empty = (r, c) => c < COLS && c >= 0 && !b.cells[r * COLS + c].length, clean = (r, c) => empty(r, c) && (!r || !b.cells[(r - 1) * COLS + c].length) && (r === ROWS - 1 || !b.cells[(r + 1) * COLS + c].length); let top = 1, at = -1;
+  for (const r of [2, 0, 4]) if ([0, 1, 2].every((c) => clean(r, c))) return r * COLS;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS - 1; c++) { if (c && !empty(r, c - 1)) continue; let n = 0; while (clean(r, c + n)) n++; if (n > top) { top = n; at = r * COLS + c; } } return at;
 }
-/** 쉬운 판: 여러 번 나눠 보고, 사람마다 쉬운 낱말을 가장 많이 지을 수 있는 것을 골라요 */
-export function dealEasy(n, humans, rnd = Math.random) {
-  let best, top = -1; for (let k = 0; k < 30; k++) { const d = deal(n, rnd), low = Math.min(...humans.map((i) => most(count(d[i].tiles), STEP[0], rnd))); if (low > top) { top = low; best = d; } } return best;
-}
+/** 로봇(쉬움): 그림 낱말 두 개만 지어요 */
+export function planCards(b, most = 2) { const c = { tiles: b.tiles, cells: b.cells.map((x) => [...x]) }; return b.pics.slice(0, most).map((w) => { const s = nextSpot(c); return { w, put: [...w].map((ch, k) => { const t = c.tiles.findIndex((x, i) => x === ch && !used(c, i)); c.cells[s + k].push(t); return [s + k, t]; }) }; }); }
 export function ranking(pts) { const l = pts.map((score, who) => ({ who, score })).sort((a, b) => b.score - a.score); l.forEach((x, i) => { x.rank = i && l[i - 1].score === x.score ? l[i - 1].rank : i + 1; }); return l; }
