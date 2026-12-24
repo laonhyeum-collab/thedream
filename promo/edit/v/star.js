@@ -10,5 +10,5 @@ export default (v, E) => {
     ...(v ? [] : [{ say: 'star7', draw(g, t, D) { g.clip(C, 'open2', t, { speed: Math.min(1, 190 / 30 / D), vol: 0.6 }); g.tag(t < D * 0.5 ? '주사위 굴리고 → 셈하고 → [별 따기]' : '쓰는 셈은 [골라서!]', cx, 985, 78, { bg: 'rgba(14,42,36,.94)', hi: Y, f: F, wt: 400, r: 30, pad: 50 }); } }]),
     q(2, 'star5', [2, 9, 6], 36, v ? 5 : 6.4),
     { say: 'star6', at: 0.2, d: v ? 4.4 : 6, sfx: [['whoosh', 0], ['up', 0.3, 0.7]], draw(g, t) { sky(g); g.end(t, { name: '셈셈 별 따기', top: '36 만드는 법은 댓글로!', say: ['주사위 숫자로 셈해서 별을 따는', '사칙연산 보드게임'], f: F, sz: v ? 160 : 140, y: 0.35, hero: [C, 'roll1', [0, 0.1, 1, 0.66]], hl: Y, hh: 580 }); } }];
-  return { clips: [C], fonts: [F], qr: 'star-sum', music: 'star', scenes: s, mix: { app: 0.5 }, shift: 20, thumb(g) { sky(g); dice(g, 9, [8, 2, 10], 270, 210, 440); g.text('→', 860, 270, 130, { f: F, wt: 400 }); star(g, 1080, 280, 150, 60); g.text('30초 안에 [만들 수] 있어요?', 640, 580, 110, { f: F, wt: 400, hi: Y, max: 1200 }); } };
+  return { clips: [C], fonts: [F], qr: 'star-sum', music: 'star', scenes: s, mix: { app: 0.5 }, shift: 20, thumb(g) { sky(g); dice(g, 9, [8, 2, 10], 270, 210, 440); g.text('→', 860, 270, 130, { f: F, wt: 400 }); star(g, 1080, 280, 150, 60); g.text('숫자 세 개로 [만들 수] 있어요?', 640, 580, 110, { f: F, wt: 400, hi: Y, max: 1200 }); } };
 };
