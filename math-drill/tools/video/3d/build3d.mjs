@@ -11,6 +11,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q
 const jobs = [], say = (unit ? unitSay(id) : SAY[id]).map((s, si) => { const texts = s.map((z) => z[1]), key = id + '_' + si + '_' + crypto.createHash('sha1').update(texts.join(' ')).digest('hex').slice(0, 8); jobs.push({ key, texts }); return s.map((z, k) => ({ cap: z[0], f: path.join(voice, key + '_' + k + '.wav') })); });
 if (say.flat().some((x) => !fs.existsSync(x.f))) { const jf = path.join(work, id + '.json'); fs.writeFileSync(jf, JSON.stringify(jobs)); run(process.env.PYTHON || 'python3', [path.join(here, '../tts.py'), jf, voice]); }
 if (process.argv[3] === '--voice') process.exit(); // 목소리만
+run(process.env.PYTHON || 'python3', ['-W', 'ignore', path.join(here, '../ending.py'), voice, ...say.flat().map((x) => path.basename(x.f, '.wav'))]); for (const x of say.flat()) x.f = x.f.replace('.wav', '_s.wav'); // 말투 다듬기 (밝기·빠르기·말끝)
 if (LOW) for (const x of say.flat()) { const q = x.f.replace('.wav', '_slow.wav'); if (!fs.existsSync(q)) run('ffmpeg', ['-y', '-v', 'error', '-i', x.f, '-af', 'atempo=0.92', q]); x.f = q; }
 const dur = (f) => Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
 let T0 = 0; const scenes = say.map((s, si) => { let t = 0.35; const b = []; for (const x of s) { b.push(t); t += dur(x.f) + GAP; } const D = t - GAP + TAIL, z = { si, s, b, D, T: T0 }; T0 += Math.round(D * FPS) / FPS; return z; }), total = T0;

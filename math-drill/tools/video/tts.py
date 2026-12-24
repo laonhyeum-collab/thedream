@@ -79,13 +79,9 @@ def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글�
     if any(gaps[k][1] < 18 for k in g): return None
     return [w[int(edge[k] * h):int(edge[k + 1] * h)] for k in range(len(texts))]
 
-def finish(texts, clips, sr):  # 문장 끝 내리기 (ending.py)
-    out = []
-    for t, c in zip(texts, clips):
-        P = ending.pieces(t); at = heard(c, sr, P) if len(P) > 1 else []; n = len(c) / sr
-        spans = [(0, n, P[-1])] if at is None else list(zip([0] + at, at + [n], P)); y = ending.lower(c, sr, spans)
-        print('  끝', [x[1] for x in ending.falls(c, sr, spans)], '→', [x[1] for x in ending.falls(y, sr, spans)], P if at is not None else '통째', flush=True); out.append(y)
-    return out
+def rests(text, c, sr):  # 쉬는 곳마다 [시작, 끝, 말] → 말투를 다듬을 때 써요 (ending.py)
+    P = ending.pieces(text); at = heard(c, sr, P) if len(P) > 1 else []; n = len(c) / sr
+    return [[0, n, P[-1]]] if at is None else [[float(a), float(b), p] for a, b, p in zip([0] + at, at + [n], P)]
 
 def score(texts, clips, sr):  # 받아 적어서 대본과 비교
     low, said = 1, []
@@ -107,23 +103,24 @@ for j in jobs:  # 만들다 멈춘 것이 있으면 다시 들어 보고 이어�
                 low2, said = score(j['texts'], clips, sr); print(j['key'], '다시 자름', round(low2, 2), said, flush=True)
                 if low2 > low:
                     best[j['key']] = (low2,)
-                    for f, c in zip(fs, clips): sf.write(f, c, sr)
+                    for f, c, t in zip(fs, clips, j['texts']): sf.write(f, c, sr); json.dump(rests(t, c, sr), open(f[:-4] + '.json', 'w'), ensure_ascii=False)
                     done(j)
 for turn in range(int(os.environ.get('TURNS', '4'))):
     todo = [j for j in jobs if best.get(j['key'], (0,))[0] < .93]
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
     for i in range(0, len(todo), 4):
         part = todo[i:i + 4]; torch.manual_seed(int(os.environ.get('SEED', '11')) + turn)
-        ws, sr = tts.generate_voice_clone(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), voice_clone_prompt=like * len(part), temperature=.7,
+        ws, sr = tts.generate_voice_clone(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), voice_clone_prompt=like * len(part), temperature=.8,
                                             max_new_tokens=int(max(len(' '.join(j['texts'])) for j in part) * 3.2) + 40)  # 끝없이 말하지 않게
         for j, w in zip(part, ws):
             clips = cut(w, sr, j['texts'])
             if not clips: print(j['key'], turn, '문장 사이를 못 찾음', flush=True); continue
-            clips = finish(j['texts'], clips, sr); low, said = score(j['texts'], clips, sr)
+            low, said = score(j['texts'], clips, sr)
             print(j['key'], turn, round(low, 2), said, flush=True)
             if low > best.get(j['key'], (0,))[0]:
                 best[j['key']] = (low,)
-                for k, c in enumerate(clips): sf.write(f"{out}/{j['key']}_{k}.wav", c, sr)
+                for k, c in enumerate(clips):
+                    sf.write(f"{out}/{j['key']}_{k}.wav", c, sr); json.dump(rests(j['texts'][k], c, sr), open(f"{out}/{j['key']}_{k}.json", 'w'), ensure_ascii=False)
                 done(j)
 for j in jobs:
     low = best.get(j['key'], (0,))[0]
