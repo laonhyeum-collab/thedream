@@ -57,6 +57,7 @@
       '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>');
     h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
     $('concept').innerHTML = h;
+    playBox(u.id);
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {
       const n = vids[Number(el.dataset.v)], v = $('vid');
       document.querySelectorAll('.vbtn').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));
@@ -65,6 +66,26 @@
     const b = $('showSol');
     if (b) b.addEventListener('click', () => { const s = $('sol'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); b.textContent = s.hidden ? '풀이 보기' : '풀이 접기'; });
   }
+
+  // 수학 놀이상자에 게임이 있는 단원이면 개념 설명 바로 아래에 게임을 넣어요. 출발하면 이 자리에서 화면 가득 펼쳐지고, 끝나면 돌아와요
+  let boxes = null;
+  function playBox(id) {
+    document.body.classList.remove('playing');
+    (boxes = boxes || import('../../games/math-box/js/units.js').then((m) => m.BOXES).catch(() => [])).then((list) => {
+      const b = list.find((x) => x.id === id), first = document.querySelector('.concept .cbox'); if (!b || !first || $('unit').value !== id || $('boxGame')) return;
+      first.insertAdjacentHTML('afterend', '<section class="cbox go gamebox" aria-labelledby="c5"><h3 id="c5"><span class="step">2</span> 게임하기</h3><div class="gwrap"><img src="../games/math-box/img/' + b.game + '.jpg" alt="' + esc(b.title) + ' 놀이 화면" width="960" height="600" /><iframe id="boxGame" title="' + esc(b.title) + '" src="../games/math-box/?in=concept#u=' + id + '" allow="fullscreen; autoplay"></iframe></div></section>');
+      const paper = document.querySelector('.cbox.go:not(.gamebox)'), c4 = $('c4');
+      if (c4 && $('makeSheet')) { c4.lastChild.textContent = ' 종이 문제지'; paper.querySelector('p').textContent = '종이로 더 풀어 보고 싶을 때 문제지를 만들어 인쇄해요.'; $('makeSheet').classList.remove('main'); }
+      document.querySelectorAll('.concept .step').forEach((el, i) => { el.textContent = i + 1; });
+    });
+  }
+  window.addEventListener('message', (e) => {
+    const f = $('boxGame'); if (!f || e.source !== f.contentWindow || !e.data || !e.data.mathbox) return;
+    const play = e.data.mathbox === 'play', was = document.body.classList.contains('playing');
+    if (!play) f.style.height = Math.max(200, Math.min(1400, Number(e.data.height) || 0)) + 'px';
+    document.body.classList.toggle('playing', play);
+    if (was && !play) document.querySelector('.gamebox').scrollIntoView({ block: 'start' });
+  });
 
   document.querySelectorAll('input[name="school"]').forEach((el) => el.addEventListener('change', () => { fillGrades(); fillUnits(); }));
   $('grade').addEventListener('change', () => fillUnits());
