@@ -1,5 +1,6 @@
 // 🧩 주문서 부품: 아이가 고르는 카드와 게임 정보 정리(화면 없이 계산만 — 시험하기 쉽게)
 import { HEROES, FOES, GOODS, cleanDrawing } from './art.js';
+import { DUELS, ITEMS, cleanDuel } from './duel/kinds.js';
 
 export const MOVES = {
   walk: { em: '🚶', nm: '사방으로 걷기', key: '방향키로 걸어요', say: '걸어 다니며' },
@@ -63,8 +64,8 @@ const one = (o, k, d) => (typeof k === 'string' && has(o, k) ? k : d);
 // 저장소에서 온 게임도 아는 값만 남겨요. 이상하면 null
 export function cleanGame(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
-  const g = { ver: 1, kind: d.kind === 'sp' ? 'sp' : 'mix' };
-  if (g.kind === 'sp') { g.sp = one(SPECIALS, d.sp, null); if (!g.sp) return null; } else {
+  const g = { ver: 1, kind: ['sp', 'duel'].includes(d.kind) ? d.kind : 'mix' };
+  if (g.kind === 'duel') { /* 친구랑 한판: 아래에서 함께 쓰는 값을 채운 뒤 정리해요 */ } else if (g.kind === 'sp') { g.sp = one(SPECIALS, d.sp, null); if (!g.sp) return null; } else {
     g.move = one(MOVES, d.move, null); g.goal = one(GOALS, d.goal, null); g.foe = one(FOE_ACTS, d.foe, null);
     if (!g.move || !g.goal || !g.foe || !goalsOf(g.move).includes(g.goal)) return null;
   }
@@ -74,11 +75,11 @@ export function cleanGame(d) {
   g.good = GOODS.includes(d.good) ? d.good : '동전';
   g.place = one(PLACES, d.place, '마을');
   g.level = one(LEVELS, d.level, 'normal');
-  g.twist = g.kind === 'sp' ? [] : [...new Set(Array.isArray(d.twist) ? d.twist : [])].filter((t) => typeof t === 'string' && has(TWISTS, t)).slice(0, 2);
+  g.twist = g.kind !== 'mix' ? [] : [...new Set(Array.isArray(d.twist) ? d.twist : [])].filter((t) => typeof t === 'string' && has(TWISTS, t)).slice(0, 2);
   if (g.twist.includes('tiny') && g.twist.includes('giant')) g.twist = g.twist.filter((t) => t !== 'giant');
   g.seed = Number.isInteger(d.seed) && d.seed >= 0 && d.seed < SEEDS ? d.seed : 0;
   g.name = String(d.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
-  return g;
+  return g.kind === 'duel' ? cleanDuel(d, g) : g;
 }
 export function josa(w, pair) {
   const [a, b] = pair.split('/'), c = String(w).charCodeAt(String(w).length - 1);
@@ -91,9 +92,10 @@ export function goalSay(g) {
   return { collect: `${josa(g.good, '을/를')} 모두 모아요`, survive: '끝까지 버텨요', reach: '깃발까지 가요', hit: `${josa(g.foeArt, '을/를')} 맞혀요`, deliver: `${josa(g.good, '을/를')} 집에 배달해요`, rescue: '친구들을 구해요' }[g.goal];
 }
 export function sentence(g) {
+  if (g.kind === 'duel') return `${g.place}에서 ${g.items.map((k) => ITEMS[k].nm).slice(0, 3).join(', ')} 같은 아이템으로 겨루는 ${DUELS[g.duel].nm}`;
   if (g.kind === 'sp') return `${g.place}에서 하는 ${SPECIALS[g.sp].nm} 게임`;
   return `${josa(heroName(g), '이/가')} ${FOE_ACTS[g.foe].say} ${josa(g.foeArt, '을/를')} 피해 ${MOVES[g.move].say} ${goalSay(g)}`;
 }
-export const kindName = (g) => (g.kind === 'sp' ? SPECIALS[g.sp].nm : `${MOVES[g.move].nm} · ${GOALS[g.goal].nm}`);
+export const kindName = (g) => (g.kind === 'duel' ? `친구랑 · ${DUELS[g.duel].nm}` : g.kind === 'sp' ? SPECIALS[g.sp].nm : `${MOVES[g.move].nm} · ${GOALS[g.goal].nm}`);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-export const any = { move: () => pick(Object.keys(MOVES)), goal: (g) => pick(goalsOf(g.move)), foe: () => pick(Object.keys(FOE_ACTS)), sp: () => pick(Object.keys(SPECIALS)), hero: () => pick(Object.keys(HEROES)), foeArt: () => pick(FOES), good: () => pick(GOODS), place: () => pick(Object.keys(PLACES)), level: () => pick(Object.keys(LEVELS)), name: (g) => `${pick(NAME_A)} ${g.draw ? '주인공' : g.hero} ${pick(NAME_B)}`.slice(0, 16) };
+export const any = { move: () => pick(Object.keys(MOVES)), goal: (g) => pick(goalsOf(g.move)), foe: () => pick(Object.keys(FOE_ACTS)), sp: () => pick(Object.keys(SPECIALS)), hero: () => pick(Object.keys(HEROES)), foeArt: () => pick(FOES), good: () => pick(GOODS), place: () => pick(Object.keys(PLACES)), level: () => pick(Object.keys(LEVELS)), name: (g) => `${pick(NAME_A)} ${g.kind === 'duel' ? DUELS[g.duel].nm.split(' ')[0] : g.draw ? '주인공' : g.hero} ${pick(NAME_B)}`.slice(0, 16) };

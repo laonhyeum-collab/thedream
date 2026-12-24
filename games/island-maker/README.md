@@ -5,6 +5,9 @@
 
 - **조립 게임**: 움직임 6 × 이기는 법 6 × 방해꾼 6 가운데 어울리는 짝 192가지 + 깜짝 카드 5장(두 장까지) + 판 모양 6
 - **특별 게임 6가지**: 잡아라! · 탁구 · 벽돌 깨기 · 꼬리 길게 · 레이싱 · 둘이서 술래잡기(`games/game-workshop/engine.js` 를 다시 써요)
+- **친구랑 한판!**: 경주 8(자동차·눈썰매·장애물·보트·비행기·징검다리·다다다·무궁화) + 배틀 3(눈싸움·모으기·밀어내기), 아이템 10가지에서 3~6개
+  - 한 화면에서 2~4명(전화기는 2명까지), 혼자면 컴퓨터 친구 셋, 경주는 만든 친구의 기록(그림자)과 겨루기
+  - 캐릭터는 시작할 때 저마다 골라요. 기기끼리 이어서 동시에 하는 것은 없어요
 - 한 명에 3개까지, 아이디 앞글자가 같은 친구 것만 보여요(`entry-playground/js/group.js`). 댓글 없음. 만들던 게임은 아이 계정에 저장돼요.
 - 선생님 화면(`teacher.html`) 「우리 반 오락실」에서 보고 내릴 수 있어요.
 
@@ -15,9 +18,15 @@
 | `js/sim.js` | 게임 계산(화면 없음, 같은 입력이면 같은 결과) |
 | `js/draw.js` · `js/art.js` | 그리기 · 주인공과 방해꾼 그림(SVG) |
 | `js/player.js` · `special.html` | 게임 한 판 · 특별 게임 |
+| `js/duel/kinds.js` | 친구랑 한판의 종목·아이템·그림자 정리 |
+| `js/duel/race.js` · `battle.js` | 경주·배틀 계산과 컴퓨터 친구(화면 없음) |
+| `js/duel/view3d.js` · `models.js` · `scenery.js` | 입체 그림 (`view2d.js` 는 입체를 못 쓰는 기기) |
+| `js/duel/ui.js` · `duel.css` | 사람 고르기, 글쇠·화면 단추, 순위 |
+| `img/duel-*.jpg` | 종목 카드 그림(실제 경기 화면) |
 | `js/app.js` · `js/store.js` | 화면 · 배움섬 저장소(`mkList mkPut mkDel mkLike`) |
 
 ## 시험
 - `npm test` — 192가지 짝을 봇이 모두 이겨 봐요
 - `node tests/sweep.mjs [easy|normal|hard]` — 판 모양까지 모두(수동)
+- `node tests/e2e-duel.mjs 1` · `2` — 친구랑 한판을 브라우저로(만들기→그림자→걸기 / 넷이서)
 - `node tests/e2e.mjs` — 브라우저로 만들기부터 선생님 내리기까지(루트에서 `python3 -m http.server 8790`)

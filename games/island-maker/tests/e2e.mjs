@@ -20,7 +20,7 @@ async function kid(i, view = { width: 1180, height: 820 }, quick = false, login 
   await c.route('https://script.google.com/**', (q) => q.fulfill({ status: 200, contentType: 'application/json', body: srv(q.request().postData() || '{}') }));
   if (quick) await c.route('**/island-maker/js/sim.js', (q) => q.fulfill({ contentType: 'text/javascript', body: readFileSync(new URL('../js/sim.js', import.meta.url), 'utf8').replace('S.need = N;', 'S.need = 1;') }));   // 1초만 버티면 이기게
   if (login) await c.addInitScript(([api, a]) => { if (!/^http/.test(location.href)) return; localStorage.setItem('entry-playground.config', JSON.stringify({ endpoint: api, classCode: 'c1' })); localStorage.setItem('entry-playground.auth', JSON.stringify({ ...a, classCode: 'c1' })); }, [API, { loginId: r.loginId, token: r.token }]);
-  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => errors.push(e.message)); return p;
+  const p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', (e) => errors.push(e.message)); return p;
 }
 const shot = (p, n, full = false) => SHOT && p.screenshot({ path: `${SHOT}/${n}.png`, fullPage: full });
 const wide = async (p, m) => { const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 0) throw new Error(`실패: ${m} 가로로 ${w}px 넘쳐요`); };
@@ -32,7 +32,7 @@ try {
   const p = await kid(0, { width: 390, height: 844 }, true);
   await p.goto(ROOT + 'island-maker/'); await p.waitForSelector('.empty'); ok(/아직 걸린/.test(await p.textContent('.empty')), '빈 오락실 안내'); await wide(p, '오락실'); await small(p, '오락실'); await shot(p, 'm1', true);
   await p.click('text=🔨 게임 만들기');
-  for (const t of ['내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요']) { await wide(p, t); await small(p, t); await opt(p, t); }
+  for (const t of ['혼자 하기', '내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요']) { await wide(p, t); await small(p, t); await opt(p, t); }
   await shot(p, 'm2', true); await opt(p, '내가 그리기');
   const cv = await p.locator('.paper canvas').boundingBox(); for (const [x, y, x2, y2] of [[.3, .2, .7, .2], [.7, .2, .7, .5], [.5, .5, .5, .9]]) { await p.mouse.move(cv.x + cv.width * x, cv.y + cv.height * y); await p.mouse.down(); await p.mouse.move(cv.x + cv.width * x2, cv.y + cv.height * y2, { steps: 8 }); await p.mouse.up(); }
   await wide(p, '그림판'); await small(p, '그림판'); await shot(p, 'm3', true); await p.click('text=이 그림으로 할래요');
@@ -49,7 +49,7 @@ try {
     const mine = call({ action: 'mkAll', teacherKey: 't1' }).list[0]; const put = call({ action: 'mkPut', ...who, title: '다른 학교 게임', data: JSON.stringify({ ...JSON.parse(mine.data), name: '다른 학교 게임' }) });
     await p1.goto(ROOT + 'island-maker/'); await p1.waitForSelector('.frame >> text=번개 대작전'); ok(put.ok && call({ action: 'mkAll', teacherKey: 't1' }).list.length === 2 && await p1.locator('text=다른 학교 게임').count() === 0, '다른 학교 친구 게임은 안 보여요'); }
   // 1-2) 로그인 없이 연 화면: 이 기기에 걸기, 로그인하고 걸기, 로그인이 풀렸을 때
-  const make = async (q, nm) => { await q.click('text=🔨 게임 만들기'); for (const t of ['내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요', '소방관', '로봇', '숲', '쉬움']) await opt(q, t); await q.fill('#gname', nm); await q.click('text=뚝딱 만들기'); await q.click('text=오락실에 걸기'); };
+  const make = async (q, nm) => { await q.click('text=🔨 게임 만들기'); for (const t of ['혼자 하기', '내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요', '소방관', '로봇', '숲', '쉬움']) await opt(q, t); await q.fill('#gname', nm); await q.click('text=뚝딱 만들기'); await q.click('text=오락실에 걸기'); };
   const n = await kid(1, { width: 390, height: 844 }, true, false); await n.route('**/entry-playground/js/config.js', (q) => q.fulfill({ contentType: 'text/javascript', body: `export const CLASS_CONFIG = { endpoint: '${API}', classCode: 'c1' };` }));
   await n.goto(ROOT + 'island-maker/'); await make(n, '혼자 게임'); await n.waitForSelector('#login[open]'); await wide(n, '로그인 창'); await small(n, '로그인 창'); await shot(n, 'm5'); await n.click('#logLocal'); await n.waitForSelector('.frame >> text=혼자 게임'); ok(true, '로그인 없이도 이 기기에 걸려요');
   await n.reload(); await n.waitForSelector('.frame >> text=혼자 게임'); ok(true, '다시 열어도 남아 있어요');
@@ -66,7 +66,7 @@ try {
   }
   ok(true, '특별 게임 6가지가 열려요');
   await s.goto('about:blank'); await s.goto(ROOT + 'island-maker/'); await s.click('text=🔨 게임 만들기'); const yes = s.locator('#askYes'); if (await yes.isVisible()) await yes.click();
-  await opt(s, '탁구'); await opt(s, '닌자'); await opt(s, '교실'); await opt(s, '보통'); await s.click('text=뚝딱 만들기'); await s.frameLocator('iframe.sp').locator('#startBtn').click();
+  await opt(s, '혼자 하기'); await opt(s, '탁구'); await opt(s, '닌자'); await opt(s, '교실'); await opt(s, '보통'); await s.click('text=뚝딱 만들기'); await s.frameLocator('iframe.sp').locator('#startBtn').click();
   await s.frames().find((q) => /special/.test(q.url())).evaluate(() => end('win', '이겼어요')); await s.waitForFunction(() => /이겼어요/.test(document.querySelector('.hang').textContent)); ok(await s.locator('.hang .btn').isEnabled(), '특별 게임도 걸 수 있어요');
   // 3) 친구가 배움섬 안에서 하고 👍 → 인기 작품관
   const k = await kid(1, undefined, false, false); await k.route('**/entry-playground/js/config.js', (q) => q.fulfill({ contentType: 'text/javascript', body: `export const CLASS_CONFIG = { endpoint: '${API}', classCode: 'c1' };` })); await k.goto(ROOT + 'entry-playground/?class=c1&api=' + encodeURIComponent(API)); await k.fill('#loginId', accs[1].loginId); await k.fill('#loginPin', accs[1].pin); await k.click('#btnLogin'); await k.waitForTimeout(1500); if (await k.locator('#btnEnterWorld').isVisible()) await k.click('#btnEnterWorld'); await k.waitForTimeout(2500); await shot(k, 'k0');
