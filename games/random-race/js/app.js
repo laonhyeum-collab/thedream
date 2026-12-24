@@ -1,17 +1,21 @@
 // 랜덤뽑기 경주장 — 화면
-import { FIELD, MODES, MAX_RUNNERS, parseNames, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
+import { FIELD, MAX_RUNNERS, parseNames, parsePicks, goalText, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { RaceView } from './view3d.js';
+import { createDrop, MAPS } from './drop.js';
+import { capsuleUrl } from './chars.js';
+import { DropShow } from './drop-ui.js';
 import { TRACK, LAP, ITEM_BOXES, PUDDLES, trackPoint, createKart, stepKart, kartStandings, lapOf } from './kart.js';
 
 const ENGINES = {
   field: { create: createRace, step: stepRace, standings, name: '🏃 운동장' },
   kart: { create: createKart, step: stepKart, standings: kartStandings, name: '🏎️ 카트 레이스' },
 };
-let mapKind = 'field';
+let mapKind = 'neon';
 document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
   mapKind = b.dataset.map;
   document.querySelectorAll('.map').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  $('#dropOpts').hidden = !MAPS[mapKind];
 }));
 
 const $ = (s) => document.querySelector(s);
@@ -55,10 +59,22 @@ function currentEntrants() {
 const modeNow = () => document.querySelector('input[name=mode]:checked').value;
 const kNow = (n) => Math.max(1, Math.min(n - 1, Math.floor(Number($('#k').value) || 3)));
 
+// 등수를 누르거나 숫자를 고치면 그 방식이 저절로 골라져요
+for (const [box, mode] of [['#k', 'top'], ['#picks', 'pick']]) $(box).addEventListener('focus', () => { document.querySelector(`input[name=mode][value=${mode}]`).checked = true; });
+function modeProblem(n) {
+  if (modeNow() !== 'pick') return '';
+  const all = parsePicks($('#picks').value, Infinity);
+  if (!all.length) return '당첨 등수를 숫자로 적어 주세요. 예: 3, 7, 15';
+  return all.at(-1) > n ? `${n}명이 달리니까 1등부터 ${n}등까지만 고를 수 있어요.` : '';
+}
+function warnMode(msg) { $('#modeWarn').textContent = msg; $('#modeWarn').hidden = !msg; if (msg) $('#picks').focus(); }
+$('#modes').addEventListener('input', () => warnMode(''));
+
 let entrants = null;
 $('#go').onclick = () => {
   const e = currentEntrants();
   if (!e) { $('#nameCount').textContent = '별명을 2명 이상 넣어 주세요'; $('#names').focus(); return; }
+  const bad = modeProblem(e.length); warnMode(bad); if (bad) return;
   entrants = e; startRace();
 };
 
@@ -68,17 +84,23 @@ const cv = $('#field'), ctx = cv.getContext('2d');
 let view = null;
 if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) { view = new RaceView($('#field3d')); $('#field3d').hidden = $('#mini').hidden = false; cv.hidden = true; }
 let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
-const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); for (const s of ['#setup', '#raceView', '#result']) $(s).hidden = s !== id; };
+const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && race?.kind === 'drop')); for (const s of ['#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
 
 function startRace() {
   const mode = modeNow();
   const seed = (crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()) || 1;
+  // 당첨을 빼고 다시 하면 사람이 줄어요: 없는 등수는 저절로 빠져요
+  const opts = { seed, mode, k: kNow(entrants.length), picks: parsePicks($('#picks').value, entrants.length) };
+  if (MAPS[mapKind]) {
+    race = createDrop(entrants, { ...opts, map: mapKind, len: Number(document.querySelector('input[name=len]:checked').value), skills: $('#optSkill').checked });
+    show('#dropView'); drop.start(race); return;
+  }
   eng = ENGINES[mapKind];
-  race = eng.create(entrants, { seed, mode, k: kNow(entrants.length) });
+  race = eng.create(entrants, opts);
   $('.mapname').textContent = eng.name;
   race.seen = 0; endAt = 0; speedUp = 1; lastMsgT = -9;
-  $('#goal').textContent = mode === 'top' ? `앞 ${race.k}명 당첨` : MODES[mode];
-  $('#caster').textContent = `${entrants.length}명이 출발선에 섰어요!`;
+  $('#goal').textContent = goalText(race);
+  $('#caster').textContent = mode === 'lucky' ? `행운의 등수는 ${race.targets[0]}등이에요!` : `${entrants.length}명이 출발선에 섰어요!`;
   $('#fast').textContent = '⏩ 빨리 감기';
   show('#raceView');
   countdown = 3.2;
@@ -251,15 +273,17 @@ $('#stop').onclick = () => { cancelAnimationFrame(raf); show('#setup'); };
 // ---------- 결과 ----------
 let lastWinners = [];
 function showResult() {
-  if ($('#raceView').hidden) return;
+  if ($('#raceView').hidden && $('#dropView').hidden) return;
   lastWinners = winners(race);
   const mode = race.mode;
-  $('#result-h').textContent = mode === 'order' ? '🔢 순서가 정해졌어요!' : mode === 'last' ? '🐢 꼴등 당첨!' : '🎉 당첨!';
+  $('#result-h').textContent = mode === 'order' ? '🔢 순서가 정해졌어요!' : mode === 'last' ? '🐢 꼴등 당첨!' : mode === 'pick' || mode === 'lucky' ? `🎯 ${goalText(race)}!` : '🎉 당첨!';
   const ul = $('#winners'); ul.replaceChildren();
   const list = mode === 'order' ? lastWinners.slice(0, 3) : lastWinners;
   list.forEach((p, i) => {
     const li = document.createElement('li'); li.style.animationDelay = `${i * 0.15}s`;
-    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = colorOf(p.id); dot.textContent = p.short;
+    let dot;
+    if (race.kind === 'drop') { dot = new Image(72, 72); dot.src = capsuleUrl(p.id); dot.alt = ''; }
+    else { dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = colorOf(p.id); dot.textContent = p.short; }
     li.append(mode === 'order' ? `${i + 1}. ` : '', dot, p.label);
     ul.append(li);
   });
@@ -270,6 +294,7 @@ function showResult() {
   $('#againOut').hidden = mode === 'order' || entrants.length - lastWinners.length < 2;
   show('#result');
 }
+const drop = new DropShow({ onDone: showResult, onStop: () => show('#setup') });
 $('#again').onclick = () => startRace();
 $('#againOut').onclick = () => {
   const out = new Set(lastWinners.map((p) => p.id));
