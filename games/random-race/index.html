@@ -63,6 +63,14 @@
           <button type="button" class="map" data-map="ice" aria-pressed="false"><img src="./img/map-ice.jpg" alt="" width="400" height="240" /><span>얼음 빙수 협곡</span><small>깨지는 얼음판 · 눈보라</small></button>
           <button type="button" class="map" data-map="space" aria-pressed="false"><img src="./img/map-space.jpg" alt="" width="400" height="240" /><span>블랙홀 우주 정거장</span><small>블랙홀 · 도는 행성</small></button>
         </div>
+        <p class="map-group">캡슐 뽑기 한마당 <small>판마다 다른 방법으로 뽑아요</small></p>
+        <div class="maps">
+          <button type="button" class="map" data-map="arena" aria-pressed="false"><img src="./img/map-arena.jpg" alt="" width="500" height="300" /><span>와르르 버티기</span><small>무너지는 바닥에서 끝까지 남으면 1등</small></button>
+          <button type="button" class="map" data-map="claw" aria-pressed="false"><img src="./img/map-claw.jpg" alt="" width="500" height="300" /><span>두근두근 집게</span><small>집게가 당첨 캡슐을 뽑아요</small></button>
+          <button type="button" class="map" data-map="hole" aria-pressed="false"><img src="./img/map-hole.jpg" alt="" width="500" height="300" /><span>블랙홀 탈출</span><small>끝까지 안 빨려 들어가면 1등</small></button>
+          <button type="button" class="map" data-map="cannon" aria-pressed="false"><img src="./img/map-cannon.jpg" alt="" width="500" height="300" /><span>슝 대포</span><small>가장 멀리 날아가면 1등</small></button>
+          <button type="button" class="map" data-map="ladder" aria-pressed="false"><img src="./img/map-ladder.jpg" alt="" width="500" height="300" /><span>번개 사다리</span><small>번개를 타고 내려가 등수를 열어요</small></button>
+        </div>
         <p class="map-group">달리기</p>
         <div class="maps">
           <button type="button" class="map" data-map="field" aria-pressed="false"><img src="./img/map-field.jpg" alt="" width="400" height="240" /><span>운동장 달리기</span><small>밤 운동회 · 회전 막대 · 웅덩이</small></button>
@@ -70,12 +78,12 @@
         </div>
 
         <div class="opts" id="dropOpts">
-          <div class="opt" role="radiogroup" aria-label="코스 길이"><b>코스 길이</b>
+          <div class="opt" id="lenBox" role="radiogroup" aria-label="코스 길이"><b>코스 길이</b>
             <label><input type="radio" name="len" value="1" /> <span>짧게</span></label>
             <label><input type="radio" name="len" value="2" checked /> <span>보통</span></label>
             <label><input type="radio" name="len" value="3" /> <span>길게</span></label>
           </div>
-          <label class="chk"><input type="checkbox" id="optSkill" checked /> <span>스킬 쓰기 <small>(로켓·자석·대역전 등 12가지)</small></span></label>
+          <label class="chk" id="skillBox"><input type="checkbox" id="optSkill" checked /> <span>스킬 쓰기 <small>(로켓·자석·대역전 등 12가지)</small></span></label>
           <label class="chk"><input type="checkbox" id="optSound" /> <span>소리 켜기</span></label>
           <label class="chk"><input type="checkbox" id="optCalm" /> <span>편안한 화면 <small>(흔들림·번쩍임 줄이기)</small></span></label>
         </div>

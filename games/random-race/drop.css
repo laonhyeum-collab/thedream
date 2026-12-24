@@ -29,9 +29,10 @@
 #world3d, #bloomCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #bloomCv { mix-blend-mode: screen; opacity: .45; pointer-events: none; }
 .world #dropCv { pointer-events: none; }
-.world #dMini { height: auto; width: clamp(150px, 19vw, 330px); }
+.wide #dMini { height: auto; width: clamp(150px, 19vw, 330px); }
 .world .d-skill, .world .d-say span { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#dRemain:empty, #dMini[hidden] { display: none; }
 .d-left { position: absolute; left: clamp(8px, 1.4vw, 24px); top: clamp(8px, 1.4vw, 24px); width: clamp(150px, 19vw, 330px); display: grid; gap: 8px; pointer-events: none; }
 .d-goal { justify-self: start; padding: 6px 18px; border-radius: 999px; background: #FFD23D; color: #4A2418; font-size: clamp(18px, 2vw, 32px); }
 .d-rank { list-style: none; padding: 0; display: grid; gap: 6px; }
@@ -73,7 +74,7 @@
 /* 휴대폰 세로: 순위는 앞 3명만, 버튼은 아래에 두 줄 */
 @media (max-width: 700px) and (orientation: portrait) {
   .d-left { width: 44vw; gap: 5px; } .d-rank { gap: 4px; } .d-rank li:nth-child(n+4) { display: none; } .d-rank li { padding: 1px 8px; gap: 6px; } .d-rest { display: none; }
-  #dMini { height: 34dvh; } .world #dMini { width: 42vw; } .d-btns { gap: 6px; } .d-btns button { padding: 4px 11px; font-size: 16px; }
+  #dMini { height: 34dvh; } .wide #dMini { width: 42vw; } .d-btns { gap: 6px; } .d-btns button { padding: 4px 11px; font-size: 16px; }
   .d-say { bottom: 176px; padding: 6px 12px; gap: 8px; }
 }
 @media (max-height: 520px) { .d-rest, #dMini { display: none; } .d-rank li { padding: 0 8px; font-size: 16px; } .d-btns { justify-content: flex-end; flex-direction: column; flex-wrap: wrap; align-content: flex-end; left: auto; top: 70px; background: none; } .d-btns button { padding: 2px 10px; font-size: 16px; } .d-say { bottom: 8px; } .d-rank li:nth-child(n+4) { display: none; } .d-rank .fin::after { content: none; } }
