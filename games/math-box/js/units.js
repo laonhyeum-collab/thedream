@@ -4,7 +4,6 @@ export const LEVELS = ['쉬움', '보통', '어려움'];
 export const BOXES = [
   {
     id: 'e22_times', where: '초등 2학년 2학기', name: '곱셈구구', game: 'land', title: '네모 땅 채우기',
-    quiz: ['2~5단', '6~9단', '□ 찾기, 0과 1의 곱'],
     play: ['2~5단', '6~9단', '2~9단 모두'],
     set: [
       { w: 10, h: 10, dan: [2, 3, 4, 5], times: [1, 2, 3, 4, 5, 6] },
@@ -16,7 +15,6 @@ export const BOXES = [
   },
   {
     id: 'e51_gcdlcm', where: '초등 5학년 1학기', name: '약수와 배수', game: 'path', title: '수 길 막기',
-    quiz: ['약수와 배수', '최대공약수', '최소공배수까지'],
     play: ['30까지', '50까지', '100까지'],
     set: [{ n: 30, cols: 6 }, { n: 50, cols: 10 }, { n: 100, cols: 10 }],
     line: '앞에 밟은 수의 약수나 배수로만 건너가요. 갈 곳이 없는 쪽이 져요.',
@@ -24,7 +22,6 @@ export const BOXES = [
   },
   {
     id: 'm11_lineq', where: '중학교 1학년 1학기', name: '일차방정식', game: 'scale', title: '흔들흔들 저울',
-    quiz: ['ax + b = c 꼴', '양변에 x, 괄호', '분수와 소수'],
     play: ['한쪽에만 x', '양쪽에 x', '음수가 있는 식'],
     set: [{ kind: 1 }, { kind: 2 }, { kind: 3 }],
     line: '저울 양쪽을 똑같이 덜어서 x 상자 하나만 남겨요.',

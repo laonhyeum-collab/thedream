@@ -49,34 +49,13 @@ details ol { margin: 0; padding-left: 26px; }
 .no3d { margin-top: 12px; padding: 10px 16px; border-radius: 14px; background: #FFE3DB; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 6px 20px; border: 2px solid #C9A877; border-radius: 18px; background: #fff; text-decoration: none; font-size: 20px; }
-.dlist, .elist { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
+.dlist { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
 .dlist li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 16px; background: #fff; font-size: 23px; } .dlist li b { margin-left: auto; font-weight: 400; } .dlist li.win { background: #FFDD8A; }
-.elist li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 16px; border-radius: 16px; background: #fff; } .elist .st { color: var(--soft); } .elist .ok .st { color: #3D7A2E; }
-.elist .a { grid-column: 1 / -1; color: var(--soft); }
 
-/* 문제 풀기 */
-.qtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.dots { list-style: none; display: flex; gap: 8px; margin: 0; padding: 0; } .dots li { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #E0C08D; } .dots .now { border-color: #C9771A; background: #FFE3B3; } .dots .ok { background: #5FA14B; border-color: #5FA14B; } .dots .help { background: #F2C14E; border-color: #F2C14E; }
-.sheet .qtext { font-size: clamp(27px, 5vw, 40px); line-height: 1.35; margin: 4px 0 8px; }
-.box-in { display: inline-block; }
-.qtext .box { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; border: 3px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: none; }
-.qtext .frac, .fields .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; } .qtext .frac > :first-child { border-bottom: 3px solid currentColor; }
-.qfig svg { display: block; max-width: 100%; max-height: 24vh; margin: 0 auto; }
-.fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 28px; }
-.fields label { display: inline-flex; align-items: center; gap: 10px; }
-.fields output { display: inline-grid; place-items: center; min-width: 96px; min-height: 62px; padding: 4px 14px; border: 3px solid #C9A877; border-radius: 16px; background: #fff; font-size: 34px; line-height: 1.2; cursor: pointer; }
-.fields .long output { min-width: min(100%, 420px); font-size: 27px; }
-.fields .long { width: 100%; }
-.fields output.on { border-color: #C9771A; box-shadow: 0 0 0 4px #FFDD9E; } .fields output.good { border-color: #4E8F3D; background: #EAF5DC; } .fields output.bad { border-color: var(--red); background: #FFEDE8; }
-.fields output.on::after { content: ''; width: 3px; height: 1em; background: #C9771A; animation: blink 1s steps(2) infinite; } @keyframes blink { 50% { opacity: 0; } }
-.fields output { grid-auto-flow: column; gap: 4px; }
+/* 숫자판·힌트 */
 .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
 .pad button { min-height: 58px; border: 2px solid var(--line); border-radius: 16px; background: #fff; font-size: 27px; box-shadow: 0 3px 0 var(--line); } .pad button:active { transform: translateY(2px); box-shadow: none; background: #FFE9C6; } .pad .w { font-size: 20px; } .pad .two { grid-column: span 2; }
-.note { margin-top: 12px; padding: 12px 16px; border-radius: 18px; background: #fff; font-size: 20px; } .note.good { background: #E3F1CF; } .note.bad { background: #FFE9DF; }
-.note svg { display: block; max-width: 100%; max-height: 26vh; margin: 8px auto 0; }
 .skip, .rowset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .skip span, .rowset span { min-width: 40px; padding: 2px 8px; border-radius: 10px; background: #FBEBCF; text-align: center; } .skip .ask, .rowset .ask { background: var(--c); } .rowset b { font-weight: 400; min-width: 48px; } .rowset .hit { background: #F7B25A; } .rowset .more { background: none; }
-.pairs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; } .pairs li { padding: 2px 12px; border-radius: 10px; background: #FBEBCF; }
-.eqs { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; } .eqs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 4px 12px; border-radius: 10px; background: #FBEBCF; } .eqs b { font-weight: 400; }
 
 /* 놀이: 떠 있는 판 */
 .panel { position: absolute; z-index: 4; left: 50%; bottom: 74px; translate: -50% 0; width: min(94vw, 600px); padding: 12px 14px; border-radius: 24px; background: #FFFBF2F7; box-shadow: 0 8px 28px rgba(90, 55, 25, .28); font-size: 20px; line-height: 1.35; text-align: center; }
@@ -102,4 +81,3 @@ details ol { margin: 0; padding-left: 26px; }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) { .panel { left: auto; right: var(--ar-gap); bottom: auto; top: 50%; translate: 0 -50%; width: clamp(320px, 31vw, 520px); font-size: clamp(20px, 1.6vw, 28px); } .ar-right { display: none; } .panel .row { flex-wrap: wrap; } }
 @media (max-width: 640px) { main { padding: 14px 14px 40px; } .top .back { position: static; margin-bottom: 8px; } .seg button { font-size: 18px; } .pad { grid-template-columns: repeat(4, 1fr); } .panel .pad { grid-template-columns: repeat(6, 1fr); gap: 5px; } .panel { padding: 8px 10px; bottom: 66px; } .ar-left { grid-auto-flow: row; width: auto; } .arena .ar-rows { grid-auto-flow: column; } .ar-btns button { padding: 4px 9px; font-size: 15px; } .panel .t { font-size: 20px; } .panel .pad button { min-height: 46px; } .panel .hist li:not(:last-child) { display: none; } }
 @media (max-height: 520px) and (orientation: landscape) { .panel { left: auto; right: 8px; bottom: auto; top: 56px; max-height: calc(100dvh - 62px); translate: none; width: 44vw; overflow: auto; padding: 8px 10px; font-size: 17px; } .panel .pad button, .panel .btn { min-height: 44px; } .panel .big { font-size: 26px; } .panel .fig { display: none; } .panel .row { margin-top: 6px; } .panel .row button.go, .panel button.go { min-height: 46px; font-size: 21px; } .panel .why { margin-top: 2px; font-size: 16px; } .panel .t { font-size: 17px; } }
-@media (prefers-reduced-motion: reduce) { .fields output.on::after { animation: none; } }
