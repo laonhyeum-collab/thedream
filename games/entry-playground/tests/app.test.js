@@ -146,7 +146,7 @@ test('내 캐릭터: 글자 몇 개로 친구에게 보내고 그대로 돌아�
     const v = { color: 'mint', hair, style, skin, hat, top, bottom }, c = encodeLook(v);
     assert.match(c, /^l[a-j]{4}$/); assert.ok(sameLook(decodeLook(c, 'mint', '01'), v), c); seen.add(c);
   }
-  assert.equal(seen.size, 6 * 4 * 3 * 6 * 4 * 3);
+  assert.equal(seen.size, 6 * 7 * 3 * 6 * 4 * 3);
   assert.equal(encodeLook({ color: 'mint', hair: 1, style: 2, skin: 1, hat: 3, top: 0, bottom: 0 }), 'lbcbd', '예전 글자 그대로');
   assert.deepEqual(defaultLook('탕정초01'), defaultLook('탕정초01'), '아이디가 같으면 처음 모습도 같아요');
   assert.ok(sameLook(decodeLook('fox', 'pink', '01'), { ...defaultLook('01'), color: 'pink' }), '예전 값은 처음 모습으로');

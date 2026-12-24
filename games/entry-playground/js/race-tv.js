@@ -1,6 +1,6 @@
 // 🏁 함께 지식 레이스 — 선생님 TV 화면: 아이 캐릭터가 아래(출발)에서 위(결승)로 멀어지며 달려요
 // 2초마다 새 순위가 와도 화면을 새로 만들지 않고 자리만 옮겨서, 달려가는 모습이 이어져 보여요.
-import { kidSvg, lookFrom } from './kid-svg.js';
+import { putKid, lookFrom } from './kid-svg.js';
 
 const W = 1000, H = 560, CX = W / 2, BY = 535, HY = -180, K = 1.2;   // 원근: 멀수록(위로) 작아져요
 const MEDAL = ['🥇', '🥈', '🥉'];
@@ -53,7 +53,7 @@ export function paintRace(tv, room, S) {
     let k = cur.kids.get(x.id);
     if (!k) {
       const node = el('div', 'runner');
-      node.innerHTML = kidSvg(lookFrom(x.look || looks.get(x.id), x.id));
+      putKid(node, lookFrom(x.look || looks.get(x.id), x.id));
       const tag = el('div', 'rtag'); tag.append(el('span', 'rmed'), el('span', 'rnm', x.n)); node.prepend(tag);
       node.append(el('span', 'rfx'));
       cur.box.append(node);

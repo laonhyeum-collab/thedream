@@ -1,5 +1,6 @@
 // 🧒 내 캐릭터 — 아이가 직접 꾸미는 사람 캐릭터(사진·이름 없이 고른 번호만 저장해요)
 //   코드 8자리: 피부 · 머리 모양 · 머리색 · 눈 · 입 · 옷 · 옷 색 · 소품   예) '01234560'
+//   그림은 입체 아이를 찍은 사진(3d/photo.js)이고, 입체를 못 쓰는 기기에서만 아래 lookSvg 그림이 나와요.
 //   <kid-look code="01234560" size="64"></kid-look> 로 그려요. 만들기 창은 openMaker().
 import { Account } from './account.js';
 
@@ -27,6 +28,8 @@ function shade(hex, k) {   // 색을 조금 어둡게(k<1)·밝게(k>1)
   const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
   return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
+
+export const lookColors = (code) => ({ skin: SKIN[pick(code, 0)], hair: HAIRC[pick(code, 2)], top: TOPC[pick(code, 6)] });
 
 // ---------- 그림 ----------  (200×236 칸. 얼굴 → 옷 → 머리카락 순서로 겹쳐 그리고, 빛·그늘·머릿결을 따로 칠해요)
 // 머리 모양: back 얼굴 뒤 · front 앞머리 · line 머릿결 · shine 윤기
@@ -106,6 +109,7 @@ ${eyesArt(e, id + 'i')}${MOUTH[m]}
 ${front}${P('M64 81 C71 77 80 76 88 79 M112 79 C120 76 129 77 136 81', `fill="none" stroke="${brow}" stroke-width="3" stroke-linecap="round" opacity=".85"`)}${ties}${acc}</g></svg>`;
 }
 
+let studio = null; const photos = () => (studio ||= import('./3d/photo.js'));
 // <kid-look code="…" size="64">
 class KidLook extends HTMLElement {
   static get observedAttributes() { return ['code', 'size']; }
@@ -114,7 +118,9 @@ class KidLook extends HTMLElement {
   paint() {
     const sz = Number(this.getAttribute('size')) || 64;
     this.style.display = 'inline-block'; this.style.width = sz + 'px'; this.style.height = Math.round(sz * 1.18) + 'px'; this.style.verticalAlign = 'middle';
-    this.innerHTML = lookSvg(this.getAttribute('code') || '00000000').replace('<svg ', '<svg width="100%" height="100%" ');
+    const raw = this.getAttribute('code'), code = validLook(raw) ? PARTS.map((_, i) => pick(raw, i)).join('') : '00000000', key = code + sz; if (this.shown === key) return; this.shown = key;
+    const drawn = () => { this.innerHTML = lookSvg(code).replace('<svg ', '<svg width="100%" height="100%" '); }, put = (u) => { let i = this.querySelector('img'); if (!i) { i = new Image(); i.alt = '내 캐릭터'; i.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'; this.replaceChildren(i); } i.src = u; };
+    photos().then(async (p) => { const u = p.readyPhoto(code) || await p.lookPhoto(code, lookColors(code), () => this.isConnected && this.shown === key); if (this.shown === key && u !== undefined) (u ? put(u) : drawn()); }).catch(drawn);
   }
 }
 if (!customElements.get('kid-look')) customElements.define('kid-look', KidLook);
@@ -170,7 +176,7 @@ export function openMaker(me, start, { first = false } = {}) {
       back.querySelector('#lkBig').setAttribute('code', code);
       back.querySelector('#lkRows').innerHTML = PARTS.map((p, i) => `<div class="row"><b>${p.name}</b><div class="opts">${Array.from({ length: p.n }, (_, v) => {
         const on = Number(code[i]) === v ? ' on' : '';
-        const inner = p.color ? `<span class="sw" style="background:${p.color[v]}"></span>` : `<kid-look size="44" code="${code.slice(0, i) + v + code.slice(i + 1)}"></kid-look>`;
+        const inner = p.color ? `<span class="sw" style="background:${p.color[v]}"></span>` : `<kid-look size="58" code="${code.slice(0, i) + v + code.slice(i + 1)}"></kid-look>`;
         return `<button class="op${on}" data-i="${i}" data-v="${v}" aria-label="${p.name} ${v + 1}">${inner}</button>`;
       }).join('')}</div></div>`).join('');
     }
