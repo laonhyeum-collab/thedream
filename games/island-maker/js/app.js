@@ -23,8 +23,10 @@ function askLogin(text, local) {
 }
 
 let stop = () => {}, D = null, list = null, tab = 'new', seq = 0;   // D: 만들던 게임 { g, won, id(이미 건 게임) }
-function show(title, home, ...nodes) { stop(); stop = () => {}; seq++; $('#title').textContent = title; $('#back').hidden = home; app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.focus({ preventScroll: true }); }
+function show(title, home, ...nodes) { stop(); stop = () => {}; seq++; $('#title').textContent = title; $('#back').hidden = home; $('#plaza').hidden = !home; app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 $('#back').onclick = () => { if (D && !D.shown) keep(); location.hash = ''; gallery(); };
+// 배움섬 창의 「나가기」: 게임 중이면 게임만 끝내고 오락실로(true). 오락실 첫 화면이거나 인기 작품관에서 바로 연 게임이면 창을 닫아요(false)
+window.islandBack = () => { if ($('#back').hidden || location.hash.startsWith('#play=')) return false; $('#ask').open && $('#askNo').click(); $('#login').open && $('#logNo').click(); $('#back').click(); return true; };
 // 배움섬 창 안이면 창을 닫고, 새 탭이면 탭을 닫거나 배움섬으로 가요(만들던 게임은 저장하고)
 $('#plaza').onclick = async () => { clearTimeout(kt); if (D && ready(D.g)) await Promise.race([store.saveDraft(D).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); backToPlaza(); };
 $('#snd').onclick = (e) => { sound.on = !sound.on; e.target.textContent = sound.on ? '🔊' : '🔇'; e.target.setAttribute('aria-label', sound.on ? '소리 끄기' : '소리 켜기'); e.target.setAttribute('aria-pressed', sound.on); };
