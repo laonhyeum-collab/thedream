@@ -3,7 +3,7 @@
 
 export const FIELD = { w: 1600, h: 640, start: 70, finish: 1520, top: 40, bottom: 600 };
 export const MAX_RUNNERS = 40;
-export const MODES = { win: '1등 당첨', last: '꼴등 당첨', top: '앞 K명 당첨', order: '전체 순서 정하기' };
+export const MODES = { win: '1등 당첨', last: '꼴등 당첨', top: '앞 K명 당첨', order: '전체 순서 정하기', pick: '원하는 등수 당첨', lucky: '행운의 등수' };
 
 export function rng(seed) {
   let s = (Math.floor(seed) % 2147483647) || 1; if (s < 0) s += 2147483646;
@@ -12,7 +12,7 @@ export function rng(seed) {
 
 // 별명 붙여넣기: 줄마다 하나, 빈 줄·꺾쇠 빼기, 최대 40명, 16글자까지
 export function parseNames(text) {
-  return String(text || '').split(/\r?\n|,/).map((s) => s.replace(/[<>]/g, '').trim().slice(0, 16)).filter(Boolean).slice(0, MAX_RUNNERS);
+  return String(text || '').split(/\r?\n|,|\t/).map((s) => s.replace(/[<>]/g, '').trim().slice(0, 16)).filter(Boolean).slice(0, MAX_RUNNERS);
 }
 export function makeEntrants({ count = 25, names = [] } = {}) {
   if (names.length >= 2) return names.slice(0, MAX_RUNNERS).map((label, i) => ({ id: i + 1, label, short: String(i + 1) }));
@@ -35,7 +35,7 @@ export function makeMap(rand) {
   return { name: '운동장', bars, puddles };
 }
 
-export function createRace(entrants, { seed = Date.now(), mode = 'win', k = 3 } = {}) {
+export function createRace(entrants, { seed = Date.now(), mode = 'win', k = 3, picks = [] } = {}) {
   const rand = rng(seed);
   const n = entrants.length;
   const r = n > 30 ? 15 : n > 20 ? 17 : 21;
@@ -51,7 +51,7 @@ export function createRace(entrants, { seed = Date.now(), mode = 'win', k = 3 } 
     base: 44 + rand() * 10, pace: 1, nextPace: 0.5 + rand(),
     stun: 0, slow: 0, finished: false, finishT: 0, place: 0, splash: 0,
   }));
-  return { runners, map: makeMap(rand), rand, t: 0, finishedCount: 0, order: [], events: [], mode, k: Math.max(1, Math.min(n - 1, Math.floor(k) || 1)), done: false };
+  return { runners, map: makeMap(rand), rand, t: 0, finishedCount: 0, order: [], events: [], mode, k: Math.max(1, Math.min(n - 1, Math.floor(k) || 1)), targets: targetsOf({ mode, k, picks, n, seed }), done: false };
 }
 
 function segDist(px, py, ax, ay, bx, by) {
@@ -63,11 +63,26 @@ function segDist(px, py, ax, ay, bx, by) {
 export function barEnds(b) { const c = Math.cos(b.a) * b.len / 2, s = Math.sin(b.a) * b.len / 2; return [b.x - c, b.y - s, b.x + c, b.y + s]; }
 export const inPuddle = (p, x, y) => ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 < 1;
 
-// 이 경주에서 알고 싶은 결과가 다 나왔나?
-export function needed(race) {
-  const n = race.runners.length;
-  return race.mode === 'win' ? 1 : race.mode === 'top' ? race.k : n;   // 꼴등·전체 순서는 모두 들어와야 알아요
+// 당첨되는 등수들(작은 등수부터)
+export function parsePicks(text, n = MAX_RUNNERS) {
+  return [...new Set((String(text || '').match(/\d+/g) || []).map(Number).filter((v) => v >= 1 && v <= n))].sort((a, b) => a - b);
 }
+export function targetsOf({ mode, k = 3, picks = [], n, seed = 1 }) {
+  const upTo = (m) => Array.from({ length: m }, (_, i) => i + 1);
+  if (mode === 'last') return [n];
+  if (mode === 'top') return upTo(Math.max(1, Math.min(n - 1, Math.floor(k) || 1)));
+  if (mode === 'order') return upTo(n);
+  if (mode === 'pick') { const p = parsePicks(picks.join(','), n); return p.length ? p : [1]; }
+  if (mode === 'lucky') { const r = rng(seed); r(); r(); return [1 + Math.floor(r() * n)]; }   // 행운의 등수도 무작위
+  return [1];
+}
+export function goalText(race) {
+  if (race.mode === 'pick') return race.targets.map((v) => `${v}등`).join('·') + ' 당첨';
+  if (race.mode === 'lucky') return `행운의 ${race.targets[0]}등 당첨`;
+  return race.mode === 'top' ? `앞 ${race.targets.length}명 당첨` : MODES[race.mode];
+}
+// 이 경주에서 알고 싶은 결과가 다 나오려면 몇 명이 들어와야 하나?
+export const needed = (race) => race.targets.at(-1);
 
 export function stepRace(race, dt) {
   if (race.done) return race;
@@ -127,11 +142,7 @@ export function standings(race) {
 // 결과: 당첨자 목록
 export function winners(race) {
   const byId = new Map(race.runners.map((p) => [p.id, p]));
-  const ord = race.order.map((id) => byId.get(id));
-  if (race.mode === 'win') return ord.slice(0, 1);
-  if (race.mode === 'top') return ord.slice(0, race.k);
-  if (race.mode === 'last') return ord.slice(-1);
-  return ord;
+  return race.targets.map((v) => byId.get(race.order[v - 1])).filter(Boolean);
 }
 
 // 중계 문구
@@ -140,6 +151,7 @@ export function commentary(ev, label) {
   if (ev.kind === 'puddle') return `💦 ${label}, 웅덩이에 빠져 첨벙첨벙!`;
   if (ev.kind === 'boost') return `⭐ ${label}, 부스터 별을 먹고 쌩~!`;
   if (ev.kind === 'snow') return `❄️ ${label}의 눈뭉치! ${ev.targetLabel || '앞 카트'}가 빙글빙글~`;
+  if (ev.kind === 'skill') return `✨ ${label}, 스킬 발동!`;
   if (ev.kind === 'finish') return ev.place === 1 ? `🏁 ${label} 1등으로 들어와요!` : `🏁 ${label} ${ev.place}등!`;
   return '';
 }
