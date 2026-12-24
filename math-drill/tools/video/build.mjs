@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, '../../video'), FPS = 15, GAP = 0.12, TAIL = 0.6;
 const { FRIENDS, friendSvg } = await import(pathToFileURL(path.join(here, '../../../friends/friends.js')).href);
-const work = process.env.WORK || path.join(os.tmpdir(), 'math-video'); const voice = path.join(work, 'voice'); fs.mkdirSync(voice, { recursive: true }); fs.mkdirSync(out, { recursive: true });
+const work = process.env.WORK || path.join(os.tmpdir(), 'math-video'); const voice = path.join(work, 'voice2'); fs.mkdirSync(voice, { recursive: true }); fs.mkdirSync(out, { recursive: true });
 const run = (c, a) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 await page.goto(pathToFileURL(path.join(here, 'page.html')).href);

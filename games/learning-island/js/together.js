@@ -7,7 +7,7 @@ import { showCard, mapGrid } from './card.js';
 import { whoAmI, addStars, getStars, savePodium, claimOnce, addHelp } from './progress.js';
 import { toast, backToPlaza } from './hud.js';
 import { cloudReady, roomCall, roomConnected } from './cloud.js';
-import { kidSvg, lookFrom } from '../../entry-playground/js/kid-svg.js';
+import { putKid, lookFrom } from '../../entry-playground/js/kid-svg.js';
 import { loadLook, encodeLook } from '../../entry-playground/js/look.js';
 
 const $ = (s) => document.querySelector(s);
@@ -90,7 +90,7 @@ async function loadMyLook() {
   try { const r = await roomCall({ action: 'me' }); if (r && /^[a-z]{1,12}:l[a-j]{4}$/.test(r.look || '')) { myLook = r.look; return; } } catch { /* 이 기기 값으로 */ }
   const l = loadLook(who.id); myLook = `${l.color}:${encodeLook(l)}`;
 }
-const myKid = () => { const s = el('span', 'mykid'); s.innerHTML = kidSvg(lookFrom(myLook, who.id)); return s; };
+const myKid = () => { const s = el('span', 'mykid'); putKid(s, lookFrom(myLook, who.id)); return s; };
 function raceTrack(n, pos) {
   const t = el('div', 'track'); t.style.setProperty('--n', n);
   for (let i = 0; i < n; i++) { const c = el('span', i < pos ? 'done' : i === pos ? 'me' : '', i === pos && pos < n ? '' : i === n - 1 ? '🚩' : ''); if (i === pos && pos < n) c.append(myKid()); t.append(c); }

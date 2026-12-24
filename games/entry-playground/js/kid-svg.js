@@ -42,3 +42,9 @@ export function kidSvg(look) {
   ${hairBack}${hats[hat] || ''}</g>
 </svg>`;
 }
+
+// 칸(box)에 아이를 넣어요: 그림을 먼저 넣고, 입체 아이 사진(hub/3d/photo.js)이 준비되면 바꿔 끼워요(입체를 못 쓰는 기기는 그림 그대로)
+export function putKid(box, look) {
+  box.insertAdjacentHTML('beforeend', kidSvg(look)); const svg = box.lastElementChild;
+  import('../../../hub/3d/photo.js').then((p) => p.backPhoto(look)).then((u) => { if (!u) return; const i = new Image(); i.alt = ''; i.className = 'kidpic kid'; i.src = u; svg.replaceWith(i); }).catch(() => {});
+}

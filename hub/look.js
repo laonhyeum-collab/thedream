@@ -1,5 +1,6 @@
 // 🧒 내 캐릭터 — 아이가 직접 꾸미는 사람 캐릭터(사진·이름 없이 고른 번호만 저장해요)
 //   코드 8자리: 피부 · 머리 모양 · 머리색 · 눈 · 입 · 옷 · 옷 색 · 소품   예) '01234560'
+//   그림은 입체 아이를 찍은 사진(3d/photo.js)이고, 입체를 못 쓰는 기기에서만 아래 lookSvg 그림이 나와요.
 //   <kid-look code="01234560" size="64"></kid-look> 로 그려요. 만들기 창은 openMaker().
 import { Account } from './account.js';
 
@@ -27,6 +28,8 @@ function shade(hex, k) {   // 색을 조금 어둡게(k<1)·밝게(k>1)
   const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
   return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
+
+export const lookColors = (code) => ({ skin: SKIN[pick(code, 0)], hair: HAIRC[pick(code, 2)], top: TOPC[pick(code, 6)] });
 
 // ---------- 그림 ----------  (200×236 칸. 얼굴 → 옷 → 머리카락 순서로 겹쳐 그리고, 빛·그늘·머릿결을 따로 칠해요)
 // 머리 모양: back 얼굴 뒤 · front 앞머리 · line 머릿결 · shine 윤기
@@ -60,9 +63,9 @@ const smileEye = (x) => P(`M${x - 11} 101 C${x - 7} 90 ${x + 7} 90 ${x + 11} 101
 const eyesArt = (e, iris) => (e === 1 ? smileEye(77) + smileEye(123) : e === 3 ? openEye(77, true, iris, 0.8) + smileEye(123) : openEye(77, e === 2, iris, 0.8) + openEye(123, e === 2, iris, -0.8));
 const MOUTH = [
   P('M88 120 C93 127 107 127 112 120', 'fill="none" stroke="#7A3B30" stroke-width="3" stroke-linecap="round"') + P('M86 119 l2.4 1.6 M114 119 l-2.4 1.6', 'stroke="#7A3B30" stroke-width="2" stroke-linecap="round"'),
-  P('M85 118 C92 121 108 121 115 118 C115 130 108 135 100 135 C92 135 85 130 85 118Z', 'fill="#8E2F2B"') + P('M91 130 C95 125 105 125 109 130 C106 134 103 135 100 135 C97 135 94 134 91 130Z', 'fill="#F28B82"') + P('M88 119.2 C95 121.4 105 121.4 112 119.2 L111 122.8 C104 124.4 96 124.4 89 122.8Z', 'fill="#fff"'),
+  P('M85 118 C92 121 108 121 115 118 C115 130 108 135 100 135 C92 135 85 130 85 118Z', 'fill="#8E2F2B"') + P('M91 130 C95 125 105 125 109 130 C106 134 103 135 100 135 C97 135 94 134 91 130Z', 'fill="#F28B82"'),
   '<ellipse cx="100" cy="124" rx="5.6" ry="6.8" fill="#8E2F2B"/><ellipse cx="100" cy="127.6" rx="3.6" ry="2.6" fill="#F28B82"/>',
-  P('M84 118 C92 121 108 121 116 118 C115 128 109 132 100 132 C91 132 85 128 84 118Z', 'fill="#fff" stroke="#7A3B30" stroke-width="2.4" stroke-linejoin="round"') + P('M86 124.6 C94 126.6 106 126.6 114 124.6', 'fill="none" stroke="#D9C9C0" stroke-width="1.2"'),
+  P('M82 117 C91 121 109 121 118 117 C118 133 110 139 100 139 C90 139 82 133 82 117Z', 'fill="#A8403A"') + P('M89 133 C94 127 106 127 111 133 C107 137.6 104 139 100 139 C96 139 93 137.6 89 133Z', 'fill="#FF9A90"'),
 ];
 
 // 옷: 어깨·소매·주름까지
@@ -106,6 +109,7 @@ ${eyesArt(e, id + 'i')}${MOUTH[m]}
 ${front}${P('M64 81 C71 77 80 76 88 79 M112 79 C120 76 129 77 136 81', `fill="none" stroke="${brow}" stroke-width="3" stroke-linecap="round" opacity=".85"`)}${ties}${acc}</g></svg>`;
 }
 
+let studio = null; const photos = () => (studio ||= import('./3d/photo.js'));
 // <kid-look code="…" size="64">
 class KidLook extends HTMLElement {
   static get observedAttributes() { return ['code', 'size']; }
@@ -114,7 +118,9 @@ class KidLook extends HTMLElement {
   paint() {
     const sz = Number(this.getAttribute('size')) || 64;
     this.style.display = 'inline-block'; this.style.width = sz + 'px'; this.style.height = Math.round(sz * 1.18) + 'px'; this.style.verticalAlign = 'middle';
-    this.innerHTML = lookSvg(this.getAttribute('code') || '00000000').replace('<svg ', '<svg width="100%" height="100%" ');
+    const raw = this.getAttribute('code'), code = validLook(raw) ? PARTS.map((_, i) => pick(raw, i)).join('') : '00000000', key = code + sz; if (this.shown === key) return; this.shown = key;
+    const drawn = () => { this.innerHTML = lookSvg(code).replace('<svg ', '<svg width="100%" height="100%" '); }, put = (u) => { let i = this.querySelector('img'); if (!i) { i = new Image(); i.alt = '내 캐릭터'; i.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'; this.replaceChildren(i); } i.src = u; };
+    photos().then(async (p) => { const u = p.readyPhoto(code) || await p.lookPhoto(code, lookColors(code), () => this.isConnected && this.shown === key); if (this.shown === key && u !== undefined) (u ? put(u) : drawn()); }).catch(drawn);
   }
 }
 if (!customElements.get('kid-look')) customElements.define('kid-look', KidLook);
@@ -170,7 +176,7 @@ export function openMaker(me, start, { first = false } = {}) {
       back.querySelector('#lkBig').setAttribute('code', code);
       back.querySelector('#lkRows').innerHTML = PARTS.map((p, i) => `<div class="row"><b>${p.name}</b><div class="opts">${Array.from({ length: p.n }, (_, v) => {
         const on = Number(code[i]) === v ? ' on' : '';
-        const inner = p.color ? `<span class="sw" style="background:${p.color[v]}"></span>` : `<kid-look size="44" code="${code.slice(0, i) + v + code.slice(i + 1)}"></kid-look>`;
+        const inner = p.color ? `<span class="sw" style="background:${p.color[v]}"></span>` : `<kid-look size="58" code="${code.slice(0, i) + v + code.slice(i + 1)}"></kid-look>`;
         return `<button class="op${on}" data-i="${i}" data-v="${v}" aria-label="${p.name} ${v + 1}">${inner}</button>`;
       }).join('')}</div></div>`).join('');
     }

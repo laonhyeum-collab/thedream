@@ -1,20 +1,25 @@
 """영상의 목소리를 만들어요. 쓰는 법: python3 tts.py 일감.json 폴더
 일감 = [{"key": 장면 이름, "texts": [문장, …]}]  →  폴더/<key>_0.wav, _1.wav … (문장마다 한 파일)
 한 장면을 통째로 말하게 한 뒤 문장 사이 쉬는 곳에서 잘라요(문장마다 따로 만들면 말이 뚝뚝 끊겨요).
-다 만들면 받아쓰기로 다시 들어 보고, 대본과 많이 다르면 다시 만들어요. 준비: pip install qwen-tts faster-whisper soundfile
+다 만들면 받아쓰기로 다시 들어 보고, 대본과 많이 다르면 다시 만들어요. 준비: pip install qwen-tts faster-whisper soundfile pyworld "setuptools<81"
 """
 import difflib, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ending
 import librosa, numpy as np, soundfile as sf, torch
 from faster_whisper import WhisperModel
 from qwen_tts import Qwen3TTSModel
 
-VOICE = os.environ.get('VOICE', 'Sohee')
+# 본보기 목소리(voice/선생님.wav: 「친절하고 강약이 분명한 선생님」으로 새로 만든 AI 목소리, 실제 사람 아님)를 모든 영상이 똑같이 써요
+VOICE = os.environ.get('VOICE', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice', '선생님.wav'))
+VOICE_TEXT = '음수를 곱하거나 음수로 나누면, 부등호의 방향이 반대로 바뀌어요. 이게 가장 중요해요. 왜 그런지, 수직선에서 차근차근 확인해 볼게요.'
 torch.set_num_threads(int(os.environ.get('THREADS', '4')))
 jobs, out = json.load(open(sys.argv[1])), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 jobs = [j for j in jobs if not os.path.exists(f"{out}/{j['key']}.ok")]
 if not jobs: sys.exit()
-tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice', device_map='cpu', dtype=torch.float32)
+tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
+like = tts.create_voice_clone_prompt(ref_audio=VOICE, ref_text=VOICE_TEXT)
 ear = WhisperModel('deepdml/faster-whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8', cpu_threads=4)
 
 DIG = '영일이삼사오육칠팔구'
@@ -74,6 +79,10 @@ def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글�
     if any(gaps[k][1] < 18 for k in g): return None
     return [w[int(edge[k] * h):int(edge[k + 1] * h)] for k in range(len(texts))]
 
+def rests(text, c, sr):  # 쉬는 곳마다 [시작, 끝, 말] → 말투를 다듬을 때 써요 (ending.py)
+    P = ending.pieces(text); at = heard(c, sr, P) if len(P) > 1 else []; n = len(c) / sr
+    return [[0, n, P[-1]]] if at is None else [[float(a), float(b), p] for a, b, p in zip([0] + at, at + [n], P)]
+
 def score(texts, clips, sr):  # 받아 적어서 대본과 비교
     low, said = 1, []
     for t, c in zip(texts, clips):
@@ -94,14 +103,14 @@ for j in jobs:  # 만들다 멈춘 것이 있으면 다시 들어 보고 이어�
                 low2, said = score(j['texts'], clips, sr); print(j['key'], '다시 자름', round(low2, 2), said, flush=True)
                 if low2 > low:
                     best[j['key']] = (low2,)
-                    for f, c in zip(fs, clips): sf.write(f, c, sr)
+                    for f, c, t in zip(fs, clips, j['texts']): sf.write(f, c, sr); json.dump(rests(t, c, sr), open(f[:-4] + '.json', 'w'), ensure_ascii=False)
                     done(j)
 for turn in range(int(os.environ.get('TURNS', '4'))):
     todo = [j for j in jobs if best.get(j['key'], (0,))[0] < .93]
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
     for i in range(0, len(todo), 4):
         part = todo[i:i + 4]; torch.manual_seed(int(os.environ.get('SEED', '11')) + turn)
-        ws, sr = tts.generate_custom_voice(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), speaker=[VOICE] * len(part), temperature=.7,
+        ws, sr = tts.generate_voice_clone(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), voice_clone_prompt=like * len(part), temperature=.8,
                                             max_new_tokens=int(max(len(' '.join(j['texts'])) for j in part) * 3.2) + 40)  # 끝없이 말하지 않게
         for j, w in zip(part, ws):
             clips = cut(w, sr, j['texts'])
@@ -110,7 +119,8 @@ for turn in range(int(os.environ.get('TURNS', '4'))):
             print(j['key'], turn, round(low, 2), said, flush=True)
             if low > best.get(j['key'], (0,))[0]:
                 best[j['key']] = (low,)
-                for k, c in enumerate(clips): sf.write(f"{out}/{j['key']}_{k}.wav", c, sr)
+                for k, c in enumerate(clips):
+                    sf.write(f"{out}/{j['key']}_{k}.wav", c, sr); json.dump(rests(j['texts'][k], c, sr), open(f"{out}/{j['key']}_{k}.json", 'w'), ensure_ascii=False)
                 done(j)
 for j in jobs:
     low = best.get(j['key'], (0,))[0]

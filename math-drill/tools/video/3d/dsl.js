@@ -15,5 +15,7 @@ export const cards = (L, x, dx, y, at, o = {}) => spread(L.length, at).map((a, i
 export const base = (h, t, u, x, y, at, o = {}) => { const L = [], w = o.gap || 0.24; let p = x; const put = (k, dx) => { L.push(it(k, null, p + dx / 2, y, at, { ...o })); p += dx + w; }; for (let i = 0; i < h; i++) put('flat', o.stack ? 0.32 : 1.6); if (h && t) p += 0.25; for (let i = 0; i < t; i++) put('rod', 0.18); if ((h || t) && u) p += 0.2; for (let i = 0; i < u; i++) L.push(it('unit', null, p + 0.12 + Math.floor(i / 5) * 0.36, y + (i % 5) * 0.3, at, { ...o })); return L; };
 // 세로셈: 숫자를 자리에 맞춰. rows = [[글, 나올 때, 옵션], …], 오른쪽 끝 x, 맨 위 y
 export const column = (rows, x, y, o = {}) => { const dx = o.dx || 0.95, dy = o.dy || 1.05; return rows.flatMap(([v, at, p = {}], r) => [...v].map((c, i) => (c === ' ' ? null : T(c, x - (v.length - 1 - i) * dx, y - r * dy, Array.isArray(at) ? at[v.length - 1 - i] : at, { s: o.s || 1.15, ...p }))).filter(Boolean)); };
+// 좌표평면 위 직선 y = ax + b (x0 ~ x1) — O('plane', …, { xr, yr, L: [ln(…)] })
+export const ln = (a, b, x0, x1, at, o = {}) => ({ p: [[x0, a * x0 + b], [x1, a * x1 + b]], at, ...o });
 export const line = (x, y, w, at, o = {}) => it('line', w, x, y, at, o);
 export const end = (say, signs) => ({ say, end: signs });

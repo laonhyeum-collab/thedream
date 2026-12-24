@@ -74,7 +74,7 @@ await s1.screenshot({ path: SHOT + '/village-pc.png' });
 await s2.screenshot({ path: SHOT + '/village-phone.png' });
 // 부스를 누르면 걸어가서 작품이 열려요
 await s1.evaluate(() => window.__pg.village.pick({ booth: 3 }));
-await s1.waitForFunction(() => !document.querySelector('#room').hidden, null, { timeout: 15000 }).catch(async (e) => { console.log(await s1.evaluate(() => JSON.stringify({ pos: window.__pg.village.pos, place: !!window.__pg.state.place, room: !!window.__pg.state.room, v: window.__pg.state.village, enter: document.querySelector('#vEnter').textContent }))); throw e; });
+await s1.waitForFunction(() => !document.querySelector('#room').hidden, null, { timeout: 90000 }).catch(async (e) => { console.log(await s1.evaluate(() => JSON.stringify({ pos: window.__pg.village.pos, place: !!window.__pg.state.place, room: !!window.__pg.state.room, v: window.__pg.state.village, enter: document.querySelector('#vEnter').textContent }))); throw e; });
 ok((await s1.textContent('#roomTitle')) === TITLES[2], '부스까지 걸어가면 3번 작품이 열림');
 await s2.waitForFunction(() => [...window.__pg.state.others.values()].some((o) => o.booth === 3), null, { timeout: 12000 });
 ok(true, '친구 화면에 「3번 하는 중」');

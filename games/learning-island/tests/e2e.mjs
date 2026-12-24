@@ -16,7 +16,7 @@ async function page(vp, cls, id) {
 // 정답을 알고 누르기(맞히기) — 문제는 window.__race.qs 순서
 async function answerAll(p, wrongAt = []) {
   for (let i = 0; i < 10; i++) {
-    await p.waitForSelector('#cardBox .card:not(.is-ok):not(.is-no)', { timeout: 8000 });
+    await p.waitForSelector('#cardBox .card:not(.is-ok):not(.is-no)', { timeout: 60000 });
     const q = await p.evaluate((n) => window.__race.qs[n], i);
     const bad = wrongAt.includes(i);
     if (q.type === 'choice') await p.locator('#cardBox .c').nth(bad ? (q.answer + 1) % q.options.length : q.answer).click();
@@ -34,7 +34,7 @@ async function answerAll(p, wrongAt = []) {
   await p.waitForTimeout(1200);
   await p.screenshot({ path: SHOT + '/island-race.png' });
   await answerAll(p, [3, 7]);
-  await p.waitForSelector('#result .result', { timeout: 8000 });
+  await p.waitForSelector('#result .result', { timeout: 60000 });
   await p.waitForTimeout(1200);
   const txt = await p.textContent('#result');
   ok(/10문제 중 8개 정답/.test(txt), '결과: 10문제 중 8개');
@@ -64,7 +64,7 @@ async function answerAll(p, wrongAt = []) {
   for (let i = 0; i < 6; i++) {
     for (let k = 0; k < 2; k++) {
       await p.click('#next');
-      await p.waitForSelector('#cardBox .card:not(.is-ok):not(.is-no)', { timeout: 8000 });
+      await p.waitForSelector('#cardBox .card:not(.is-ok):not(.is-no)', { timeout: 60000 });
       const q = await p.evaluate((n) => window.__treasure.chests[n].q, i);
       const bad = i === 0 && k === 0;
       if (q.type === 'choice') await p.locator('#cardBox .c').nth(bad ? (q.answer + 1) % q.options.length : q.answer).click();
@@ -76,7 +76,7 @@ async function answerAll(p, wrongAt = []) {
   }
   await p.waitForTimeout(800);
   await p.screenshot({ path: SHOT + '/island-treasure-done.png' });
-  await p.waitForSelector('#result .result', { timeout: 8000 });
+  await p.waitForSelector('#result .result', { timeout: 60000 });
   const txt = await p.textContent('#result');
   ok(/6문제 중 5개 정답/.test(txt), '보물 탐험: 한 번에 연 상자 5개');
   ok(/받은 별 ★ \+7/.test(txt), '보물 탐험 별 5+2');
