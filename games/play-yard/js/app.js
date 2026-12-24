@@ -78,6 +78,8 @@ const GAMES = [
   { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '버거 가게 · 카페! 주문서대로 만들어 내보내요', color: '#D2553F', open: () => openKitchen() },
   // 보드게임은 모두 에듀랜드에 넣어요 (따로 열리는 앱으로 이동)
   { id: 'jelly', area: '보드게임', icon: '🍓', name: '숫자 콩콩이', desc: '교실 TV에서 모둠끼리 숨은 젤리 숫자 추리 대결', color: '#E0782A', board: '👥 2~6모둠 · 교실 TV', open: () => { location.href = '../number-jelly/'; } },
+  { id: 'land', area: '보드게임', icon: '🍅', name: '네모 땅 채우기', desc: '곱셈구구로 받은 네모 땅을 텃밭에 채우는 게임', color: '#C2572B', board: '👥 혼자 · 로봇 · 둘이', open: () => { location.href = '../math-box/?from=eduland#u=e22_times&s=game'; } },
+  { id: 'path', area: '보드게임', icon: '🪨', name: '수 길 막기', desc: '약수와 배수로 징검다리를 건너며 길을 막는 게임', color: '#3E8E6B', board: '👥 혼자 · 로봇 · 둘이', open: () => { location.href = '../math-box/?from=eduland#u=e51_gcdlcm&s=game'; } },
 ];
 function goHome() {
   show('home', '에듀랜드');

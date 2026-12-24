@@ -57,6 +57,7 @@
       '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>');
     h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
     $('concept').innerHTML = h;
+    playBox(u.id);
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {
       const n = vids[Number(el.dataset.v)], v = $('vid');
       document.querySelectorAll('.vbtn').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));
@@ -64,6 +65,17 @@
     }));
     const b = $('showSol');
     if (b) b.addEventListener('click', () => { const s = $('sol'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); b.textContent = s.hidden ? '풀이 보기' : '풀이 접기'; });
+  }
+
+  // 수학 놀이상자에 있는 단원이면 화면에서 문제 풀기와 게임으로 이어 줘요
+  let boxes = null;
+  function playBox(id) {
+    (boxes = boxes || import('../../games/math-box/js/units.js').then((m) => m.BOXES).catch(() => [])).then((list) => {
+      const b = list.find((x) => x.id === id), at = document.querySelector('.cbox.go'); if (!b || !at || $('unit').value !== id || $('boxGame')) return;
+      const go = (s) => '../games/math-box/#u=' + id + '&s=' + s;
+      at.insertAdjacentHTML('afterend', '<section class="cbox go" aria-labelledby="c5"><h3 id="c5"><span class="step">5</span> 게임하기</h3><p>' + esc(b.title) + ': ' + esc(b.line) + '</p><a class="btn main" id="boxGame" href="' + go('game') + '">' + esc(b.title) + ' 하기</a></section>');
+      at.querySelector('.btn').insertAdjacentHTML('beforebegin', '<a class="btn main" href="' + go('quiz') + '">화면에서 다섯 문제 풀기</a> ');
+    });
   }
 
   document.querySelectorAll('input[name="school"]').forEach((el) => el.addEventListener('change', () => { fillGrades(); fillUnits(); }));

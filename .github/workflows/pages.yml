@@ -66,6 +66,9 @@ jobs:
       - name: 셈셈 별 따기 테스트
         working-directory: games/star-sum
         run: npm test
+      - name: 수학 놀이상자 테스트
+        working-directory: games/math-box
+        run: npm test
       - name: 낱말 짓는 집 테스트
         working-directory: games/word-house
         run: npm test
@@ -168,6 +171,7 @@ jobs:
           mkdir -p _site/games/five-bell && cp -r games/five-bell/index.html games/five-bell/style.css games/five-bell/js _site/games/five-bell/
           mkdir -p _site/games/lunch-fit && cp -r games/lunch-fit/index.html games/lunch-fit/style.css games/lunch-fit/js _site/games/lunch-fit/
           mkdir -p _site/games/star-sum && cp -r games/star-sum/index.html games/star-sum/style.css games/star-sum/js _site/games/star-sum/
+          mkdir -p _site/games/math-box && cp -r games/math-box/index.html games/math-box/style.css games/math-box/js games/math-box/img _site/games/math-box/
           mkdir -p _site/games/word-house && cp -r games/word-house/index.html games/word-house/style.css games/word-house/js _site/games/word-house/
           mkdir -p _site/games/learning-island && cp -r games/learning-island/*.html games/learning-island/style.css games/learning-island/js games/learning-island/lessons _site/games/learning-island/
           mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/duel.css games/island-maker/js games/island-maker/img _site/games/island-maker/
