@@ -49,4 +49,13 @@ export const GAMES = [
   {"id":"slide-maze","name":"움직이는 미로","cat":"space","icon":"🌀","color":"#E9DDB4","line":"길을 밀어 미로를 바꾸며 보물을 찾아요"},
   {"id":"hexa-land","name":"육각 땅 넓히기","cat":"space","icon":"⬡","color":"#D8E8B4","line":"육각형 조각을 띄엄띄엄 놓아 자리를 넓혀요"},
   {"id":"quilt","name":"조각 이불","cat":"space","icon":"🪡","color":"#F9DCCB","line":"단추로 천 조각을 사서 이불을 빈틈없이 채워요"},
+  {"id":"three-num","name":"같은 수 셋","cat":"memory","icon":"3️⃣","color":"#F8D7B0","line":"가장 큰 수나 작은 수를 물어 같은 수 셋을 모아요"},
+  {"id":"skewer","name":"꼬치 주문","cat":"memory","icon":"🍢","color":"#FBD5A8","line":"주문 카드와 똑같은 차례로 꼬치를 먼저 꽂아요"},
+  {"id":"one-same","name":"딱 하나 같은 그림","cat":"memory","icon":"👀","color":"#FCE0A6","line":"두 장에서 딱 하나 같은 그림을 가장 먼저 찾아요"},
+  {"id":"egg-run","name":"마당 한 바퀴 기억","cat":"memory","icon":"🐤","color":"#E7EFAE","line":"다음 길의 그림을 기억해 닭을 앞으로 보내요"},
+  {"id":"light-order","name":"반짝 순서 기억","cat":"memory","icon":"🔔","color":"#FCE3A2","line":"빛난 차례를 외워 그대로 눌러요"},
+  {"id":"color-num","name":"색이나 숫자","cat":"memory","icon":"🌈","color":"#FBD2C4","line":"색이나 숫자가 같은 카드를 내며 손을 먼저 비워요"},
+  {"id":"story-memory","name":"이야기로 기억하기","cat":"memory","icon":"💭","color":"#F6D9C6","line":"그림을 이어 이야기를 짓고, 나중에 떠올려요"},
+  {"id":"keep-match","name":"이어서 뒤집기","cat":"memory","icon":"🐧","color":"#DCEBD0","line":"앞 카드와 동물이나 색이 같은 카드를 이어 뒤집어요"},
+  {"id":"cup-order","name":"컵 놓고 땡","cat":"memory","icon":"🥤","color":"#F9D9B6","line":"그림 속 색 차례대로 컵을 놓고 종을 울려요"},
 ];
