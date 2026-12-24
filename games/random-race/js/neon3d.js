@@ -57,6 +57,15 @@ export function nightSky(st, { top, mid, low, ground, hills, seed = 3, moon = [7
   const m = new THREE.Mesh(new THREE.SphereGeometry(9, 28, 20), new THREE.MeshBasicMaterial({ color: 0xFFF3C8, fog: false })); m.position.set(...moon); S.add(m); const halo = new Lights(S, 1, 70, { fog: false }); halo.set(0, ...moon, '#FFD98A', 0.5); halo.push();
   const hs = new Many(S, new THREE.SphereGeometry(1, 28, 16), mat(0xffffff, { roughness: 1 }), 16, false); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, d = 150 + r() * 20; hs.set(i, Math.cos(a) * d, -2, Math.sin(a) * d, 0, 0, 0, 22 + r() * 12, 9 + r() * 10, 22 + r() * 12); hs.color(i, hills[i % hills.length]); }
 }
+// 낮·노을 하늘: 해·구름·먼 산
+export function daySky(st, { top, mid, low, ground, hills, cloud = 0xffffff, sun = '#FFF6C8', at = [70, 62, -130], hemi = 0xffffff, under = 0xE8D9B0, light = 0xFFF2DC, seed = 3, size = 9 }) {
+  const S = st.S, r = rng(seed); S.background = paint(4, 512, (c) => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, top); g.addColorStop(0.42, mid); g.addColorStop(0.62, low); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, 4, 512); }); S.fog = new THREE.Fog(low, 80, 260);
+  st.hemi.color.set(hemi); st.hemi.groundColor.set(under); st.hemi.intensity = 1.9; st.sun.color.set(light); st.sun.intensity = 2.2;
+  const gd = mesh(new THREE.CircleGeometry(260, 48), mat(ground, { roughness: 1 }), 0, -0.05, 0); gd.rotation.x = -Math.PI / 2; gd.castShadow = false; S.add(gd);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(size, 28, 20), new THREE.MeshBasicMaterial({ color: sun, fog: false })); m.position.set(...at); S.add(m);
+  const hs = new Many(S, new THREE.SphereGeometry(1, 28, 16), mat(0xffffff, { roughness: 1 }), 16, false); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, d = 150 + r() * 20; hs.set(i, Math.cos(a) * d, -2, Math.sin(a) * d, 0, 0, 0, 22 + r() * 12, 9 + r() * 10, 22 + r() * 12); hs.color(i, hills[i % hills.length]); }
+  const cl = new Many(S, new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: cloud, fog: false }), 80, false); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283 + r() * 0.2, y = 34 + r() * 40, d = 165, k = 0.7 + r() * 0.7; for (let j = 0; j < 5; j++) { const b = a + (j - 2) * 0.045 * k, s = [4, 6, 7.5, 5.5, 3.6][j] * k; cl.set(i * 5 + j, Math.cos(b) * d, y + s * 0.3, Math.sin(b) * d, 0, 0, 0, s, s * 0.62, s); } }
+}
 // 조명탑: 기둥 + 밝은 판 + 아래로 비추는 빛줄기
 export function lightTower(S, x, z, h, toX, toZ, color = '#FFF3C8') {
   S.add(mesh(new THREE.CylinderGeometry(0.22, 0.36, h, 10), mat(0x4B3F86), x, h / 2, z)); const p = new THREE.Group(); p.position.set(x, h, z); p.lookAt(toX, 0, toZ); p.add(mesh(rbox(4.4, 2.6, 0.4, 0.2), mat(0x2A2358), 0, 0, 0));
@@ -64,7 +73,7 @@ export function lightTower(S, x, z, h, toX, toZ, color = '#FFF3C8') {
   const from = new THREE.Vector3(x, h, z), to = new THREE.Vector3(toX, 0, toZ), L = from.distanceTo(to), g = new THREE.CylinderGeometry(1.2, 7, L, 28, 1, true); g.rotateX(-Math.PI / 2); g.translate(0, 0, L / 2); const c = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, opacity: 0.045, side: THREE.DoubleSide, fog: false, ...add })); c.position.copy(from); c.lookAt(to); S.add(c);
 }
 // 네온 간판(짙은 바탕 + 빛나는 글자)
-export function neonSign(txt, w, h, color, { tall = false } = {}) {
-  const t = paint(Math.round(w * 72), Math.round(h * 72), (c, W, H) => { c.fillStyle = '#100828'; c.fillRect(0, 0, W, H); c.strokeStyle = color; c.lineWidth = 10; c.shadowColor = color; c.shadowBlur = 26; c.beginPath(); c.roundRect(12, 12, W - 24, H - 24, 22); c.stroke(); c.stroke(); c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle'; const L = tall ? [...txt] : [txt]; let f = tall ? Math.min(W * 0.68, (H * 0.86) / L.length) : H * 0.62; c.font = `${f}px Jua, sans-serif`; while (Math.max(...L.map((s) => c.measureText(s).width)) > W * 0.86) { f *= 0.94; c.font = `${f}px Jua, sans-serif`; } L.forEach((s, i) => c.fillText(s, W / 2, H / 2 + (i - (L.length - 1) / 2) * f * 1.12 + f * 0.05)); });
-  const g = new THREE.Group(), face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); face.position.z = 0.14; g.add(mesh(rbox(w + 0.25, h + 0.25, 0.2, 0.14), mat(0x2A1D5C)), face); return g;
+export function neonSign(txt, w, h, color, { tall = false, back = '#2A120C', board = 0x7A3A1E } = {}) {
+  const t = paint(Math.round(w * 72), Math.round(h * 72), (c, W, H) => { c.fillStyle = back; c.fillRect(0, 0, W, H); c.strokeStyle = color; c.lineWidth = 10; c.shadowColor = color; c.shadowBlur = 26; c.beginPath(); c.roundRect(12, 12, W - 24, H - 24, 22); c.stroke(); c.stroke(); c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle'; const L = tall ? [...txt] : [txt]; let f = tall ? Math.min(W * 0.68, (H * 0.86) / L.length) : H * 0.62; c.font = `${f}px Jua, sans-serif`; while (Math.max(...L.map((s) => c.measureText(s).width)) > W * 0.86) { f *= 0.94; c.font = `${f}px Jua, sans-serif`; } L.forEach((s, i) => c.fillText(s, W / 2, H / 2 + (i - (L.length - 1) / 2) * f * 1.12 + f * 0.05)); });
+  const g = new THREE.Group(), face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); face.position.z = 0.14; g.add(mesh(rbox(w + 0.25, h + 0.25, 0.2, 0.14), mat(board)), face); return g;
 }
