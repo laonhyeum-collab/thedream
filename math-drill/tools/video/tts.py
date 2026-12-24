@@ -44,6 +44,12 @@ def norm(s):
     for a, b in NAT: s = s.replace(a, b)
     return s
 
+# 목소리가 자꾸 틀리게 읽는 말은 소리 나는 대로 적어 줘요 (자막과 받아쓰기 비교는 원래 글 그대로)
+READ = [('몫이', '목씨'), ('몫은', '목쓴'), ('몫을', '목쓸'), ('몫', '목')]
+def speak(s):
+    for a, b in READ: s = s.replace(a, b)
+    return s
+
 def heard(w, sr, texts):  # 받아쓰기의 단어 시각으로 문장이 바뀌는 때(초) 찾기 — 못 찾으면 None
     segs = ear.transcribe(librosa.resample(np.asarray(w, dtype=np.float32), orig_sr=sr, target_sr=16000), language='ko', beam_size=1, word_timestamps=True)[0]
     H = [(c, x.start + (x.end - x.start) * i / len(n), x.start + (x.end - x.start) * (i + 1) / len(n)) for s in segs for x in s.words for n in [norm(x.word)] for i, c in enumerate(n)]
@@ -110,7 +116,7 @@ for turn in range(int(os.environ.get('TURNS', '4'))):
     todo.sort(key=lambda j: len(' '.join(j['texts'])))  # 길이가 비슷한 것끼리
     for i in range(0, len(todo), 4):
         part = todo[i:i + 4]; torch.manual_seed(int(os.environ.get('SEED', '11')) + turn)
-        ws, sr = tts.generate_voice_clone(text=[' '.join(j['texts']) for j in part], language=['Korean'] * len(part), voice_clone_prompt=like * len(part), temperature=.8,
+        ws, sr = tts.generate_voice_clone(text=[speak(' '.join(j['texts'])) for j in part], language=['Korean'] * len(part), voice_clone_prompt=like * len(part), temperature=.8,
                                             max_new_tokens=int(max(len(' '.join(j['texts'])) for j in part) * 3.2) + 40)  # 끝없이 말하지 않게
         for j, w in zip(part, ws):
             clips = cut(w, sr, j['texts'])
