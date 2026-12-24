@@ -1,9 +1,11 @@
 """영상의 목소리를 만들어요. 쓰는 법: python3 tts.py 일감.json 폴더
 일감 = [{"key": 장면 이름, "texts": [문장, …]}]  →  폴더/<key>_0.wav, _1.wav … (문장마다 한 파일)
 한 장면을 통째로 말하게 한 뒤 문장 사이 쉬는 곳에서 잘라요(문장마다 따로 만들면 말이 뚝뚝 끊겨요).
-다 만들면 받아쓰기로 다시 들어 보고, 대본과 많이 다르면 다시 만들어요. 준비: pip install qwen-tts faster-whisper soundfile
+다 만들면 받아쓰기로 다시 들어 보고, 대본과 많이 다르면 다시 만들어요. 준비: pip install qwen-tts faster-whisper soundfile pyworld "setuptools<81"
 """
 import difflib, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ending
 import librosa, numpy as np, soundfile as sf, torch
 from faster_whisper import WhisperModel
 from qwen_tts import Qwen3TTSModel
@@ -77,6 +79,14 @@ def cut(w, sr, texts):  # 문장 수만큼 자르기: 쉬는 곳 가운데 글�
     if any(gaps[k][1] < 18 for k in g): return None
     return [w[int(edge[k] * h):int(edge[k + 1] * h)] for k in range(len(texts))]
 
+def finish(texts, clips, sr):  # 문장 끝 내리기 (ending.py)
+    out = []
+    for t, c in zip(texts, clips):
+        P = ending.pieces(t); at = heard(c, sr, P) if len(P) > 1 else []; n = len(c) / sr
+        spans = [(0, n, P[-1])] if at is None else list(zip([0] + at, at + [n], P)); y = ending.lower(c, sr, spans)
+        print('  끝', [x[1] for x in ending.falls(c, sr, spans)], '→', [x[1] for x in ending.falls(y, sr, spans)], P if at is not None else '통째', flush=True); out.append(y)
+    return out
+
 def score(texts, clips, sr):  # 받아 적어서 대본과 비교
     low, said = 1, []
     for t, c in zip(texts, clips):
@@ -109,7 +119,7 @@ for turn in range(int(os.environ.get('TURNS', '4'))):
         for j, w in zip(part, ws):
             clips = cut(w, sr, j['texts'])
             if not clips: print(j['key'], turn, '문장 사이를 못 찾음', flush=True); continue
-            low, said = score(j['texts'], clips, sr)
+            clips = finish(j['texts'], clips, sr); low, said = score(j['texts'], clips, sr)
             print(j['key'], turn, round(low, 2), said, flush=True)
             if low > best.get(j['key'], (0,))[0]:
                 best[j['key']] = (low,)

@@ -5,6 +5,8 @@
 - `tts.py` — 목소리. 한 장면을 통째로 말하게 하고 문장마다 잘라요. 받아쓰기로 다시 들어 보고 대본과 다르면 다시 만들어요.
 - `build.mjs` — 목소리 · 그림 · 자막을 합쳐 `math-drill/video/<단원 id>.mp4` 와 표지 그림을 만들어요.
 
+- `ending.py` — 묻지 않는 문장의 끝이 올라가면 또렷하게 내려요.
+
 글과 그림은 모두 우리가 만들었고, 목소리는 컴퓨터 목소리예요 (Qwen3-TTS 1.7B, Apache-2.0). 본보기 `voice/선생님.wav` 하나를 모든 영상이 같이 써요 — 친절하고 강약이 분명한 선생님 말투로 새로 만든 목소리이고 실제 사람이 아니에요.
 
 - 필요한 것: node, playwright, ffmpeg, python3 + `pip install qwen-tts faster-whisper soundfile`, 글꼴 `npm i --prefix <폴더> @fontsource/jua pretendard`
