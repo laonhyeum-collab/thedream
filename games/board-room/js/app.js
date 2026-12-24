@@ -20,11 +20,11 @@ async function open(id) {
 }
 function seg() {
   const lo = g.n?.[0] ?? 2, hi = g.n?.[1] ?? 2, make1 = (key, L) => $(key).replaceChildren(...L.map(([v, t]) => { const b = el('button', '', t); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', String(pickd[key] === v)); b.onclick = () => { pickd[key] = v; seg(); if (key !== 'level') demo(); }; return b; }));
-  const solo = hi === 1; $('mode').hidden = solo || g.bots === false || g.friends === false; make1('mode', [['robot', '로봇과 겨루기'], ['friends', '친구와 함께']]); $('f-num').hidden = lo === hi; make1('num', Array.from({ length: hi - lo + 1 }, (_, i) => [String(lo + i), `${lo + i}명`])); $('f-level').hidden = !!g.oneLevel || (pickd.mode === 'friends' && !g.levels); make1('level', [['easy', '쉬움'], ['mid', '보통'], ['hard', '어려움']]);
+  const solo = hi === 1; $('mode').hidden = solo || g.bots === false || g.friends === false; make1('mode', [['robot', g.team ? '로봇과 힘 합치기' : '로봇과 겨루기'], ['friends', '친구와 함께']]); $('f-num').hidden = lo === hi; make1('num', Array.from({ length: hi - lo + 1 }, (_, i) => [String(lo + i), `${lo + i}명`])); $('f-level').hidden = !!g.oneLevel || (pickd.mode === 'friends' && !g.levels); make1('level', [['easy', '쉬움'], ['mid', '보통'], ['hard', '어려움']]);
 }
 function make() { const v = new Table($('stage'), { still: test }); v.after = place; v.calm = soft; v.go(); return v; }
 const count = () => ((g.n?.[0] ?? 2) === (g.n?.[1] ?? 2) ? g.n?.[0] ?? 2 : Number(pickd.num));
-function fresh() { const n = count(); humans = pickd.mode === 'friends' ? n : 1; names = Array.from({ length: n }, (_, i) => (humans > 1 ? `${i + 1}번` : i ? BOTS[i - 1] : '나')); s = g.setup({ n, level: pickd.level, r, humans }); s.n = n; s.turn ??= 0; s.score ??= Array(n).fill(0); s.ev = []; ui = {}; view?.open(g.place || 'meadow', humans > 1 || g.team ? 0 : n - 1); }
+function fresh() { const n = count(); humans = pickd.mode === 'friends' ? n : 1; names = Array.from({ length: n }, (_, i) => (humans > 1 ? `${i + 1}번` : i ? BOTS[i - 1] : '나')); s = g.setup({ n, level: pickd.level, r, humans }); s.n = n; s.turn ??= 0; s.score ??= Array(n).fill(0); s.ev = []; ui = {}; view?.open(g.place || 'meadow', humans > 1 ? 0 : n - 1); }
 function demo() { if (!view) return; running = false; fresh(); room(); const d = g.draw(s, look(true)); view.show(d.items.map((x) => ({ ...x, on: false }))); hits([]); }
 function room() {
   if (!view) return; const W = innerWidth, H = innerHeight, now = ['start', 'play', 'end'].find((k) => !$(k).hidden); if (!now) return;
