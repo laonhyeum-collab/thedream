@@ -44,6 +44,15 @@ try {
   await p.click('text=반짝 별'); ok(await p.locator('.hang .btn').isDisabled(), '무언가 바꾸면 다시 이겨야 해요');
   await p.waitForTimeout(1000); const p1 = await kid(0, { width: 820, height: 1180 }, true); await p1.goto(ROOT + 'island-maker/'); await p1.click('text=만들던 게임 이어서'); ok(await p1.locator('text=번개 대작전').count() > 0, '다른 기기에서 이어서 만들어요'); await wide(p1, '태블릿'); await shot(p1, 't1', true);
   await p.click('text=시작하기'); await p.waitForSelector('.card.win'); await p.click('text=오락실에 걸기'); await p.waitForSelector('.frame'); await p.waitForTimeout(700); ok(/번개 대작전/.test(await p.textContent('.grid')), '오락실에 걸렸어요'); await shot(p, 'm5', true); await small(p, '걸린 뒤');
+  // 1-2) 로그인 없이 연 화면: 이 기기에 걸기, 로그인하고 걸기, 로그인이 풀렸을 때
+  const make = async (q, nm) => { await q.click('text=🔨 게임 만들기'); for (const t of ['내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요', '소방관', '로봇', '숲', '쉬움']) await opt(q, t); await q.fill('#gname', nm); await q.click('text=뚝딱 만들기'); await q.click('text=시작하기'); await q.waitForSelector('.card.win', { timeout: 20000 }); await q.click('text=오락실에 걸기'); };
+  const n = await kid(1, { width: 390, height: 844 }, true, false); await n.route('**/entry-playground/js/config.js', (q) => q.fulfill({ contentType: 'text/javascript', body: `export const CLASS_CONFIG = { endpoint: '${API}', classCode: 'c1' };` }));
+  await n.goto(ROOT + 'island-maker/'); await make(n, '혼자 게임'); await n.waitForSelector('#login[open]'); await wide(n, '로그인 창'); await small(n, '로그인 창'); await shot(n, 'm5'); await n.click('#logLocal'); await n.waitForSelector('.frame >> text=혼자 게임'); ok(true, '로그인 없이도 이 기기에 걸려요');
+  await n.reload(); await n.waitForSelector('.frame >> text=혼자 게임'); ok(true, '다시 열어도 남아 있어요');
+  await make(n, '같이 게임'); await n.fill('#logId', accs[1].loginId); await n.fill('#logPin', '0'); await n.click('#logGo'); await n.waitForFunction(() => /맞지 않아요/.test(document.querySelector('#logSay').textContent)); ok(true, '틀린 비밀번호는 알려 줘요');
+  await n.fill('#logPin', accs[1].pin); await n.click('#logGo'); await n.waitForSelector('.frame >> text=같이 게임'); ok(/번개 대작전/.test(await n.textContent('.grid')) && call({ action: 'mkAll', teacherKey: 't1' }).list.some((x) => x.title === '같이 게임'), '그 자리에서 로그인하면 바로 걸리고 친구 게임도 보여요');
+  await n.evaluate(() => { const a = JSON.parse(localStorage.getItem('entry-playground.auth')); a.token = 'old'; localStorage.setItem('entry-playground.auth', JSON.stringify(a)); }); await n.reload(); await n.click('.empty .btn'); await n.fill('#logId', accs[1].loginId); await n.fill('#logPin', accs[1].pin); await n.click('#logGo'); await n.waitForSelector('.frame >> text=같이 게임'); ok(true, '로그인이 풀려도 다시 들어가요');
+  await call({ action: 'mkHide', teacherKey: 't1', id: call({ action: 'mkAll', teacherKey: 't1' }).list.find((x) => x.title === '같이 게임').id });
   // 2) 특별 게임 여섯 가지가 열리고, 이긴 소식이 와요
   const s = await kid(0); s.on('console', (m) => m.type() === 'error' && !/Failed to load|ERR_/.test(m.text()) && errors.push(m.text()));
   for (const sp of ['tap', 'pong', 'brick', 'snake', 'race', 'tag']) {
