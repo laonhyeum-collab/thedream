@@ -17,15 +17,18 @@
       #apps { --cols: 5; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 30px 18px; margin-top: 30px; }
       section { --span: min(var(--n), var(--cols)); grid-column: span var(--span); min-width: 0; scroll-margin-top: 12px; }
       h2 { display: inline-block; font-size: 23px; word-break: keep-all; font-weight: 400; margin: 0; padding: 5px 20px; border: 3px solid var(--td-ink); border-radius: 14px; background: var(--td-c); color: var(--td-on); }
-      .grid { display: grid; grid-template-columns: repeat(var(--span), minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(var(--span), minmax(0, 1fr)); gap: 18px; margin-top: 14px; align-items: start; }
       .card { position: relative; border-radius: 22px; background: #fff; border: 3px solid var(--td-ink); box-shadow: 0 6px 0 var(--td-ink); overflow: hidden; }
-      .open { display: block; height: 100%; color: inherit; text-decoration: none; }
+      .open { display: block; color: inherit; text-decoration: none; }
       .open:active { opacity: .85; }
       .open:focus-visible, .btn:focus-visible, .more:focus-visible { outline: 4px solid var(--td-deep); outline-offset: -4px; }
       .open img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--td-pale); border-bottom: 6px solid var(--td-c); }
       .name { display: flex; align-items: center; min-height: 56px; padding: 6px 54px 6px 12px; font-size: 19px; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
       .more { position: absolute; right: 3px; bottom: 4px; width: 48px; height: 48px; border: 0; background: none; color: var(--td-ink); cursor: pointer; font: inherit; font-size: 16px; touch-action: manipulation; }
       .more span { display: grid; place-items: center; height: 36px; border: 2.5px solid var(--td-ink); border-radius: 11px; background: var(--td-pale); }
+      .teach { display: grid; place-items: center; min-height: 48px; border-top: 2.5px solid var(--td-ink); background: var(--td-pale); color: var(--td-ink); font-size: 17px; text-decoration: none; }
+      .teach:active { opacity: .8; } .teach:focus-visible { outline: 4px solid var(--td-deep); outline-offset: -4px; }
+      .card:has(.teach) .more { bottom: 54px; }
       dialog { width: min(440px, 100% - 24px); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; border: 3px solid var(--td-ink); border-radius: 24px; background: #fff; color: var(--td-ink); }
       dialog::backdrop { background: rgba(40, 25, 20, .6); }
       dialog h3 { font-size: 25px; font-weight: 400; margin: 0 0 6px; word-break: keep-all; }
@@ -126,12 +129,13 @@
       function renderCard(app) {
         const more = el('button', { class: 'more', type: 'button', 'aria-label': app.name + ' QR코드와 주소 보기' }, [el('span', { text: 'QR' })]);
         more.addEventListener('click', () => showInfo(app));
+        const teach = app.teacher ? [el('a', { class: 'teach', href: './' + app.teacher, 'aria-label': app.name + ' 선생님 화면', text: '선생님 화면' })] : [];
         return el('article', { class: 'card' }, [
           el('a', { class: 'open', href: './' + app.path }, [
             el('img', { src: 'thumbs/' + app.id + '.jpg', alt: '', loading: 'lazy', width: '640', height: '400' }),
             el('span', { class: 'name', text: app.name }),
           ]),
-          more,
+          more, ...teach,
         ]);
       }
 
@@ -145,7 +149,6 @@
         const copyBtn = el('button', { class: 'btn', type: 'button', text: '링크 복사' }), done = el('p', { class: 'desc', role: 'status' });
         copyBtn.addEventListener('click', async () => { done.textContent = (await copyText(url, input)) ? '주소를 복사했어요' : '복사가 안 돼요. 주소를 길게 눌러 복사해 주세요'; });
         const btns = [el('a', { class: 'btn main', href: './' + app.path, text: '열기' }), el('a', { class: 'btn', href: qrFile, download: app.id + '-QR.png', text: 'QR 받기' })];
-        if (app.teacher) btns.push(el('a', { class: 'btn', href: './' + app.teacher, text: '선생님 화면' }));
         if (app.card) btns.push(el('a', { class: 'btn', href: './' + app.card, download: app.id + '-QR-card.png', text: '인쇄용 카드' }));
         const close = el('button', { class: 'btn', type: 'button', text: '닫기' }); close.addEventListener('click', () => info.close()); btns.push(close);
         info.replaceChildren(
