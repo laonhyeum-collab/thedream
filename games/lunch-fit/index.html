@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko" data-cat="board">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>꼭 맞는 도시락</title>
+    <meta name="description" content="반찬 조각을 돌리고 뒤집어서 도시락 빈칸을 꼭 맞게 채워요. 로봇과 혼자 또는 한 화면에서 2~4명이 하는 도형 보드게임" />
+    <meta name="theme-color" content="#DDEBC6" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B1%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../../hub/theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <main id="start">
+      <div class="panel">
+        <h1><span>꼭 맞는</span> <em>도시락</em></h1>
+        <p class="lead">반찬을 돌리고 뒤집어 <b>빈칸을 꼭 맞게</b> 채워요.</p>
+        <p class="lead" id="no3d" hidden>이 기기에서는 입체 화면이 나오지 않아요. 다른 기기에서 열어 주세요.</p>
+        <div class="seg big" id="mode" role="group" aria-label="누구와 할까요?"></div>
+        <div class="field" role="group" aria-labelledby="l-num"><h2 id="l-num">사람 수</h2><div class="seg" id="num"></div></div>
+        <div class="field" role="group" aria-labelledby="l-pieces"><h2 id="l-pieces">반찬 수</h2><div class="seg" id="pieces"></div></div>
+        <div class="field" id="f-level" role="group" aria-labelledby="l-level"><h2 id="l-level">로봇 실력</h2><div class="seg" id="level"></div></div>
+        <div class="field" id="f-face" role="group" aria-labelledby="l-face"><h2 id="l-face">앉는 법</h2><div class="seg" id="face"></div></div>
+        <details>
+          <summary>시간과 판 수 고르기</summary>
+          <div class="field" role="group" aria-labelledby="l-time"><h2 id="l-time">한 판</h2><div class="seg" id="time"></div></div>
+          <div class="field" role="group" aria-labelledby="l-rounds"><h2 id="l-rounds">판 수</h2><div class="seg" id="rounds"></div></div>
+        </details>
+        <button type="button" class="go" id="go">게임 시작</button>
+        <button type="button" class="link" id="help">놀이 방법 보기</button>
+      </div>
+    </main>
+
+    <section id="play" aria-label="놀이 화면" hidden>
+      <header class="bar" id="bar">
+        <button type="button" class="tool" id="quit">나가기</button>
+        <div class="mid"><p class="clock" id="clock"></p><p class="round" id="round"></p></div>
+        <div class="tools">
+          <button type="button" class="tool" id="sound" aria-pressed="true">소리 켜짐</button>
+          <button type="button" class="tool" id="pause">잠깐 멈춤</button>
+        </div>
+      </header>
+      <div id="tags"></div>
+      <p class="say" id="say" role="status"></p>
+      <button type="button" class="go dice" id="dice">주사위 굴리기</button>
+    </section>
+
+    <main id="end" hidden>
+      <div class="panel">
+        <h2 id="end-h" tabindex="-1"></h2>
+        <p class="lead">딸기 4점 · 귤 3점 · 키위 2점 · 밤 1점</p>
+        <ol class="rank" id="rank"></ol>
+        <button type="button" class="go" id="again">한 번 더 하기</button>
+        <button type="button" class="link" id="home">처음 화면으로</button>
+      </div>
+    </main>
+
+    <dialog id="dlg" aria-labelledby="dlg-h">
+      <h2 id="dlg-h"></h2>
+      <div id="dlg-b"></div>
+      <div class="dlg-row" id="dlg-r"></div>
+    </dialog>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
