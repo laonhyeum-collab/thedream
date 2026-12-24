@@ -2,16 +2,20 @@
 import { setup, step, VW, VH } from './sim.js';
 import { draw, loadArt } from './draw.js';
 import { MOVES, SPECIALS, sentence, goalSay } from './parts.js';
+import { sound, beep, SFX } from './sound.js';
+export { sound };
 
 const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-let AC = null; export const sound = { on: true };
-function beep(f, d = 0.09, type = 'triangle', v = 0.06, at = 0) { if (!sound.on) return; try { AC ||= new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch { /* 소리 없이 */ } }
-const SFX = { get: () => { beep(784, 0.08); beep(1047, 0.1, 'triangle', 0.05, 0.06); }, hurt: () => beep(170, 0.22, 'sawtooth', 0.05), jump: () => beep(420, 0.08, 'sine'), shoot: () => beep(620, 0.05, 'square', 0.02), pop: () => beep(300, 0.1, 'square', 0.04), star: () => [660, 880, 1175].forEach((f, i) => beep(f, 0.1, 'triangle', 0.05, i * 0.07)), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.16, 'triangle', 0.07, i * 0.11)), lose: () => [330, 262].forEach((f, i) => beep(f, 0.22, 'triangle', 0.06, i * 0.18)) };
 const KEYS = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'fire' };
 
 // box 안에 게임을 띄워요. onEnd('win'|'lose') · 돌려주는 stop() 을 꼭 불러 주세요
-export function mountPlayer(box, g, { onEnd = () => {}, winNote = '' } = {}) {
+export function mountPlayer(box, g, { onEnd = () => {}, winNote = '', by = '' } = {}) {
   box.replaceChildren();
+  if (g.kind === 'duel') {   // 🤝 친구랑 한판: 입체 화면은 이때만 불러와요
+    let off = null, gone = false; box.append(el('p', 'hint', '경기장을 준비하고 있어요…'));
+    import('./duel/ui.js').then((m) => { if (!gone) { box.replaceChildren(); off = m.mountDuel(box, g, { onEnd, by }); } }).catch(() => { if (!gone) box.replaceChildren(el('p', 'hint', '경기장을 불러오지 못했어요. 인터넷을 보고 다시 열어 주세요')); });
+    return () => { gone = true; off?.(); box.replaceChildren(); };
+  }
   if (g.kind === 'sp') {
     const f = el('iframe', 'sp'); f.title = SPECIALS[g.sp].nm; f.src = new URL('../special.html', import.meta.url).href;
     const on = (e) => { if (e.source !== f.contentWindow || e.origin !== location.origin || !e.data) return; if (e.data.type === 'sp-ready') f.contentWindow.postMessage({ type: 'sp-game', g, sound: sound.on }, location.origin); if (e.data.type === 'sp-size') f.style.height = Math.min(1400, Math.max(300, e.data.h | 0)) + 'px'; if (e.data.type === 'sp-end') onEnd(e.data.win ? 'win' : 'lose'); };
@@ -65,6 +69,7 @@ export function mountPlayer(box, g, { onEnd = () => {}, winNote = '' } = {}) {
 export async function thumb(cv, g) {
   const { thingSvg, heroSvg, drawingSvg, load } = await import('./art.js');
   cv.width = 480; cv.height = 288; const c = cv.getContext('2d'); c.setTransform(0.6, 0, 0, 0.6, 0, 0);
+  if (g.kind === 'duel') { const [{ DUELS }, { PLACES }] = await Promise.all([import('./duel/kinds.js'), import('./parts.js')]), i = new Image(); i.src = new URL(`../img/duel-${g.duel}.jpg`, import.meta.url).href; await i.decode(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(i, 0, 0, 480, 288); c.font = '24px Jua, sans-serif'; const t = `${DUELS[g.duel].em} 친구랑 · ${PLACES[g.place].em} ${g.place}`, w = c.measureText(t).width + 26; c.fillStyle = '#FFD23F'; c.beginPath(); c.roundRect(10, 10, w, 38, 19); c.fill(); c.fillStyle = '#4A3126'; c.textBaseline = 'middle'; c.fillText(t, 23, 30); return; }
   if (g.kind === 'mix') { const S = setup({ ...g, twist: g.twist.filter((t) => t !== 'dark') }); const h = S.h; if (S.top) h.x = 150; else if (g.move !== 'run') h.x = Math.min(S.w - 400, 400); if (g.move === 'fly') h.y = 230; if (!S.foes.length) S.foes.push({ x: h.x + 190, y: S.top ? 150 : 200 }, { x: h.x - 200, y: 110 }); const Z = 1.75, X = g.move === 'run' ? h.x : h.x - Math.max(0, Math.min(S.w - VW, h.x - VW / 2)), tx = Math.max(480 - VW * 0.6 * Z, Math.min(0, 240 - X * 0.6 * Z)), ty = Math.max(288 - VH * 0.6 * Z, Math.min(0, 160 - h.y * 0.6 * Z)), a = await loadArt(g); const o = document.createElement('canvas'); o.width = 1120; o.height = 672; const q = o.getContext('2d'); q.scale(1.4, 1.4); draw(q, S, a, 0); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingQuality = 'high'; c.drawImage(o, tx, ty, VW * 0.6 * Z, VH * 0.6 * Z); return; }
   const cols = { 마을: '#BFDD98', 숲: '#A8D084', '눈 덮인 산': '#FBEFE4', 운동장: '#EFC48A', 우주: '#6B4540', 교실: '#EBCB97' }; c.fillStyle = cols[g.place]; c.fillRect(0, 0, VW, VH);
   const r = SPECIALS[g.sp].role, im = await load(r === 'hero2' ? heroSvg(g.hero === '닌자' ? '공주' : '닌자') : thingSvg(r === 'good' || r === 'brick' ? g.good : g.foeArt)), he = await load(g.draw ? drawingSvg(g.draw) : heroSvg(g.hero));

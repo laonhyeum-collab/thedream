@@ -41,3 +41,5 @@ export function backPhoto(look) {
   const key = ['b', look.color, look.hair, look.style, look.skin, look.hat, look.top, look.bottom].join('.');
   return ask(key, () => { const k = makeExplorer((COLORS[look.color] || COLORS.orange).hex, 1, look, { shadow: false }); pose(k, 'run'); k.rotation.y = Math.PI; return shoot(k, 1.36, 9, 1.6); });
 }
+// 놀이에 나오는 아이의 앞모습: 옷 색(#글자)과 고른 모습으로
+export const kidPhoto = (color, look) => ask(['k', color, ...Object.values(look)].join('.'), () => { const k = makeExplorer(color, 1, look, { shadow: false }); k.userData.mood('smile'); k.rotation.y = -0.12; return shoot(k, 1.95, 5.75); });

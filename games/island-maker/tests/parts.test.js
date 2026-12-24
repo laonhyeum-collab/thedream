@@ -32,6 +32,6 @@ test('가만히 있으면 저절로 이기지 않아요(버티기 말고)', () =
   for (const [move, goal, foe] of K.combos()) if (goal !== 'survive') { const S = setup(K.cleanGame({ kind: 'mix', move, goal, foe })); for (let i = 0; i < 2400 && !S.done; i++) step(S, {}, 1 / 60); assert.notEqual(S.done, 'win', `${move} ${goal} ${foe}`); }
 });
 test('학생 화면에 선생님 열쇠·바깥 주소가 없어요', () => {
-  const all = ['index.html', 'special.html', ...readdirSync(new URL('../js/', import.meta.url)).map((f) => 'js/' + f)].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  const all = ['index.html', 'special.html', ...readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f)].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
   assert.ok(!/teacherKey|TEACHER_KEY/.test(all)); assert.deepEqual([...all.matchAll(/https?:\/\/([^/"'`\s]+)/g)].map((m) => m[1]).filter((h) => !['www.w3.org', 'fonts.googleapis.com'].includes(h)), []);
 });

@@ -3,6 +3,7 @@ import * as A from './art.js';
 import * as K from './parts.js';
 import { mountPlayer, thumb, sound } from './player.js';
 import { store, online, login } from './store.js';
+import { DUELS, ITEMS, MIN_ITEMS, MAX_ITEMS, isRace } from './duel/kinds.js';
 import { backToPlaza } from '../../learning-island/js/hud.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
@@ -41,6 +42,9 @@ const SAMPLES = [
   { move: 'shoot', goal: 'hit', foe: 'throw', hero: '남학생', foeArt: '눈덩이', place: '눈 덮인 산', name: '꽁꽁 눈싸움' },
   { move: 'run', goal: 'reach', foe: 'pop', hero: '축구 선수', foeArt: '몬스터', place: '숲', name: '신나는 숲 달리기' },
   { kind: 'sp', sp: 'brick', hero: '요리사', good: '과자', place: '교실', name: '배고픈 과자 깨기' },
+  { kind: 'duel', duel: 'car', place: '마을', items: ['rocket', 'banana', 'snow', 'swap', 'star'], name: '번개 자동차 한판 승부' },
+  { kind: 'duel', duel: 'freeze', place: '숲', items: ['rocket', 'shield', 'swap'], name: '수상한 무궁화 대작전' },
+  { kind: 'duel', duel: 'push', place: '우주', items: ['shield', 'rocket', 'tornado', 'star'], name: '말랑말랑 밀어내기 축제' },
 ].map((x) => K.cleanGame({ kind: 'mix', level: 'easy', ...x }));
 function frame(x, sample) {
   const cv = el('canvas', { width: 480, height: 288 }); thumb(cv, x.g).catch(() => {});
@@ -74,25 +78,28 @@ function playFriend(x, sample) {
   D && (D.shown = true);
   if (!sample && !x.mine) { const b = btn(x.liked ? '👍 눌렀어요' : '👍 재미있어요', async () => { b.disabled = true; try { const r = await store.like(x.id); x.liked = true; x.likes = r.likes; b.textContent = '👍 눌렀어요'; } catch (e) { toast(e.message); b.disabled = false; } }, 'hot'); b.disabled = !!x.liked; row.append(b); }
   row.append(btn('다른 게임 보기', () => { location.hash = ''; gallery(false); }));
-  stop = mountPlayer(box, x.g);
+  stop = mountPlayer(box, x.g, { by: x.mine ? '나' : x.by || '' });
 }
 
 // ─────────── 주문서 ───────────
 const cards = (o) => Object.entries(o).map(([k, v]) => ({ k, em: v.em, t: v.nm || k, s: v.desc || v.tip }));
-const mix = (g) => g.kind !== 'sp';
+const mix = (g) => g.kind !== 'sp' && g.kind !== 'duel', duel = (g) => g.kind === 'duel', solo = (g) => g.kind !== 'duel';
 const Q = {
-  kind: { t: '어떤 게임을 만들까요?', opts: () => [{ k: 'mix', em: '🧩', t: '내 마음대로 조립하기', s: '움직임 · 이기는 법 · 방해꾼을 골라요' }, ...Object.entries(K.SPECIALS).map(([k, v]) => ({ k: 'sp:' + k, em: v.em, t: v.nm, s: v.desc }))], get: (g) => (g.kind === 'sp' ? 'sp:' + g.sp : g.kind), set: (g, k) => { if (k === 'mix') { g.kind = 'mix'; delete g.sp; } else { g.kind = 'sp'; g.sp = k.slice(3); g.twist = []; } }, chg: '게임 종류' },
+  with: { t: '누구랑 하는 게임을 만들까요?', opts: () => [{ k: 'solo', em: '🙂', t: '혼자 하기', s: '나 혼자 하는 게임' }, { k: 'duel', em: '🤝', t: '친구랑 하기', s: '2~4명이 겨루는 경주와 배틀' }], get: (g) => (duel(g) ? 'duel' : g.kind ? 'solo' : undefined), set: (g, k) => { if (k === 'duel') { g.kind = 'duel'; delete g.sp; g.twist = []; } else if (duel(g)) delete g.kind; }, chg: '누구랑' },
+  duel: { t: '무엇으로 겨룰까요?', if: duel, opts: () => Object.entries(DUELS).map(([k, v]) => ({ k, em: v.em, t: v.nm, s: v.desc, pic: `img/duel-${k}.jpg`, grp: v.race ? '🏁 경주' : '⚔️ 배틀' })), chg: '대결' },
+  kind: { t: '어떤 게임을 만들까요?', if: solo, opts: () => [{ k: 'mix', em: '🧩', t: '내 마음대로 조립하기', s: '움직임 · 이기는 법 · 방해꾼을 골라요' }, ...Object.entries(K.SPECIALS).map(([k, v]) => ({ k: 'sp:' + k, em: v.em, t: v.nm, s: v.desc }))], get: (g) => (g.kind === 'sp' ? 'sp:' + g.sp : g.kind), set: (g, k) => { if (k === 'mix') { g.kind = 'mix'; delete g.sp; } else { g.kind = 'sp'; g.sp = k.slice(3); g.twist = []; } }, chg: '게임 종류' },
   move: { t: '주인공은 어떻게 움직여요?', if: mix, opts: () => cards(K.MOVES), set: (g, k) => { g.move = k; if (g.goal && !K.goalsOf(k).includes(g.goal)) { g.goal = K.goalsOf(k)[0]; g.swapped = true; } }, chg: '움직임' },
   goal: { t: '무엇을 하면 이겨요?', if: mix, opts: (g) => cards(K.GOALS).filter((c) => K.goalsOf(g.move).includes(c.k)), chg: '이기는 법' },
   foe: { t: '방해꾼은 어떻게 움직여요?', if: mix, opts: () => cards(K.FOE_ACTS), chg: '방해꾼 움직임' },
-  hero: { t: '주인공은 누구예요?', big: 1, opts: () => [...Object.keys(A.HEROES).map((k) => ({ k, svg: A.heroSvg(k), t: k })), { k: '*', em: '🖍️', t: '내가 그리기' }], get: (g) => (g.draw ? '*' : g.hero), set: (g, k) => { g.hero = k; delete g.draw; }, chg: '주인공' },
+  hero: { t: '주인공은 누구예요?', if: solo, big: 1, opts: () => [...Object.keys(A.HEROES).map((k) => ({ k, svg: A.heroSvg(k), t: k })), { k: '*', em: '🖍️', t: '내가 그리기' }], get: (g) => (g.draw ? '*' : g.hero), set: (g, k) => { g.hero = k; delete g.draw; }, chg: '주인공' },
   foeArt: { t: '방해꾼은 무엇이에요?', if: (g) => mix(g) || ['tap', 'race'].includes(g.sp), title: (g) => (g.sp === 'tap' ? '무엇을 잡아요?' : g.sp === 'race' ? '무엇을 피해요?' : ''), opts: () => A.FOES.map((k) => ({ k, svg: A.thingSvg(k), t: k })), chg: '방해꾼' },
-  good: { t: '무엇을 모아요?', if: (g) => (mix(g) ? ['collect', 'deliver'].includes(g.goal) : ['snake', 'brick'].includes(g.sp)), title: (g) => (g.goal === 'deliver' && mix(g) ? '무엇을 배달해요?' : g.sp === 'brick' ? '무엇을 깨요?' : ''), opts: () => A.GOODS.map((k) => ({ k, svg: A.thingSvg(k), t: k })), chg: '모을 것' },
+  good: { t: '무엇을 모아요?', if: (g) => (mix(g) ? ['collect', 'deliver'].includes(g.goal) : duel(g) ? g.duel === 'coin' : ['snake', 'brick'].includes(g.sp)), title: (g) => (g.goal === 'deliver' && mix(g) ? '무엇을 배달해요?' : g.sp === 'brick' ? '무엇을 깨요?' : ''), opts: () => A.GOODS.map((k) => ({ k, svg: A.thingSvg(k), t: k })), chg: '모을 것' },
   place: { t: '어디에서 해요?', opts: (g) => cards(K.PLACES).map((c) => (mix(g) ? c : { ...c, s: '' })), chg: '장소' },
+  items: { t: `아이템을 골라요 (${MIN_ITEMS}~${MAX_ITEMS}개)`, if: duel, many: 1, opts: () => cards(ITEMS), chg: '아이템' },
   level: { t: '얼마나 어렵게 할까요?', opts: () => cards(K.LEVELS), chg: '어렵기' },
 };
 const ORDER = [...Object.keys(Q), 'name'], steps = (g) => ORDER.filter((k) => k === 'name' || !Q[k].if || Q[k].if(g));
-const val = (k, g) => (Q[k].get ? Q[k].get(g) : g[k]);
+const filled = (k, g) => (k === 'items' ? g.items?.length >= MIN_ITEMS : val(k, g) != null), val = (k, g) => (Q[k].get ? Q[k].get(g) : g[k]);
 async function newGame() {
   if (D && ready(D.g) && !D.id && !await ask('만들던 게임이 있어요. 새로 만들면 그 게임은 없어져요.', '새로 만들래요')) return;
   D = { g: { ver: 1, twist: [], seed: Math.floor(Math.random() * K.SEEDS) }, won: false, id: '' }; order(0);
@@ -102,18 +109,27 @@ function order(i, one) {   // one: 완성 화면에서 이 칸만 고치러 왔�
   const bar = one ? null : el('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': i + 1, 'aria-valuemin': 1, 'aria-valuemax': ks.length, 'aria-label': '주문서' }, el('i', { style: `transform:scaleX(${(i + 1) / ks.length})` }));
   if (k === 'name') return naming(bar, back, one ? () => { keep(); studio(); } : cook);
   const q = Q[k], pick = (v) => { if (v === '*') return drawing(back, next); const was = JSON.stringify(g); (q.set || ((a, b) => { a[k] = b; }))(g, v); if (one && was === JSON.stringify(g)) return studio(); next(); };
-  const os = q.opts(g);
+  if (q.many) return choose(bar, back, () => (one ? fixed(one) : next()));
+  const os = q.opts(g), face = (o) => (o.pic ? el('img', { class: 'pic', src: o.pic, alt: '', width: 200, height: 120, loading: 'lazy' }) : o.svg ? img(o.svg) : el('span', { class: 'e', 'aria-hidden': 'true' }, o.em)), card = (o) => el('button', { type: 'button', class: 'opt' + (q.big ? ' big' : '') + (o.pic ? ' haspic' : ''), 'aria-pressed': val(k, g) === o.k, onclick: () => pick(o.k) }, face(o), el('span', {}, o.pic ? `${o.em} ${o.t}` : o.t), o.s ? el('small', {}, o.s) : null), groups = [...new Set(os.map((o) => o.grp || ''))];
   show('게임 주문서', false, bar, el('h2', {}, (q.title && q.title(g)) || q.t),
-    el('div', { class: 'opts' }, ...os.map((o) => el('button', { type: 'button', class: 'opt' + (q.big ? ' big' : ''), 'aria-pressed': val(k, g) === o.k, onclick: () => pick(o.k) }, o.svg ? img(o.svg) : el('span', { class: 'e', 'aria-hidden': 'true' }, o.em), el('span', {}, o.t), o.s ? el('small', {}, o.s) : null))),
+    ...groups.flatMap((t) => [t ? el('h3', {}, t) : null, el('div', { class: 'opts' }, ...os.filter((o) => (o.grp || '') === t).map(card))]).filter(Boolean),
     el('div', { class: 'nav' }, btn('← 뒤로', back), btn('🎲 아무거나 골라 줘', () => { const l = os.filter((o) => o.k !== '*'); pick(l[Math.floor(Math.random() * l.length)].k); })));
 }
+// 아이템은 여러 개를 골라요
+function choose(bar, back, done) {
+  const g = D.g, on = new Set(g.items || []), b = btn('', () => { const v = Object.keys(ITEMS).filter((k) => on.has(k)); if (D.g.items?.join() === v.join() && !bar) return studio(); g.items = v; done(); }, 'go xl');
+  const paint = () => { b.disabled = on.size < MIN_ITEMS; b.textContent = on.size < MIN_ITEMS ? `${MIN_ITEMS - on.size}개 더 골라요` : `이 아이템으로 할래요 (${on.size}개)`; list.forEach((x) => x.setAttribute('aria-pressed', on.has(x.dataset.k))); };
+  const list = Object.entries(ITEMS).map(([k, v]) => { const x = el('button', { type: 'button', class: 'opt', onclick: () => { if (on.has(k)) on.delete(k); else if (on.size >= MAX_ITEMS) return toast(`아이템은 ${MAX_ITEMS}개까지예요. 하나를 빼고 골라 주세요`); else on.add(k); paint(); } }, el('span', { class: 'e', 'aria-hidden': 'true' }, v.em), el('span', {}, v.nm), el('small', {}, v.desc)); x.dataset.k = k; return x; });
+  show('게임 주문서', false, bar, el('h2', {}, Q.items.t), ...[...new Set(Object.values(ITEMS).map((v) => v.kind))].flatMap((t) => [el('h3', {}, t), el('div', { class: 'opts' }, ...list.filter((x) => ITEMS[x.dataset.k].kind === t))]),
+    el('div', { class: 'nav stick-nav' }, btn('← 뒤로', back), btn('🎲 아무거나 골라 줘', () => { on.clear(); for (const k of Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 4)) on.add(k); paint(); }), b)); paint();
+}
 // 한 칸을 고치면 모자란 칸을 먼저 채우게 해요(예: 특별 게임 → 조립)
-function fixed() { const g = D.g; D.won = false; if (g.swapped) { delete g.swapped; toast(`이 움직임에 맞게 이기는 법을 「${K.GOALS[g.goal].nm}」로 바꿨어요`); } const miss = steps(g).find((k) => k !== 'name' && val(k, g) == null); if (miss) return order(0, miss); keep(); studio(); }
+function fixed() { const g = D.g; D.won = false; if (g.swapped) { delete g.swapped; toast(`이 움직임에 맞게 이기는 법을 「${K.GOALS[g.goal].nm}」로 바꿨어요`); } const miss = steps(g).find((k) => k !== 'name' && !filled(k, g)); if (miss) return order(0, miss); keep(); studio(); }
 const BAD = /시발|씨발|병신|새끼|존나|지랄|꺼져|죽어|바보|멍청/;
 function naming(bar, back, next) {
-  const g = D.g; if (!g.name) g.name = K.any.name({ ...g, hero: g.hero || '주인공' });
-  const input = el('input', { id: 'gname', maxLength: 16, value: g.name, autocomplete: 'off', spellcheck: false, placeholder: '예: 번개 소방관 대소동' }), err = el('p', { class: 'err', role: 'alert' });
-  let a = '', b = ''; const mid = g.draw ? '주인공' : g.hero, mk = () => { input.value = [a, mid, b].filter(Boolean).join(' ').slice(0, 16); };
+  const g = D.g, dn = duel(g) && DUELS[g.duel].nm.split(' ')[0]; if (!g.name) g.name = K.any.name({ ...g, hero: g.hero || '주인공' });
+  const input = el('input', { id: 'gname', maxLength: 16, value: g.name, autocomplete: 'off', spellcheck: false, placeholder: `예: 번개 ${dn || '소방관'} 대소동` }), err = el('p', { class: 'err', role: 'alert' });
+  let a = '', b = ''; const mid = dn || (g.draw ? '주인공' : g.hero), mk = () => { input.value = [a, mid, b].filter(Boolean).join(' ').slice(0, 16); };
   const words = (l, set) => el('div', { class: 'words' }, ...l.map((w) => el('button', { type: 'button', 'aria-pressed': false, onclick: (e) => { set(w); for (const q of e.target.parentNode.children) q.setAttribute('aria-pressed', q === e.target); mk(); } }, w)));
   const done = () => { const v = input.value.replace(/[<>]/g, '').trim(); if (!v || BAD.test(v.replace(/\s/g, ''))) { err.textContent = v ? '친구가 들으면 속상한 말이 있어요. 다른 이름으로 지어 주세요.' : '게임 이름을 써 주세요.'; input.focus(); return; } g.name = v; next(); };
   input.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) done(); };
@@ -122,7 +138,7 @@ function naming(bar, back, next) {
 }
 function cook() {
   const g = K.cleanGame(D.g); if (!g) return order(0); D.g = g; D.won = false; keep();
-  show('뚝딱뚝딱', false, el('div', { class: 'cook' }, img(g.draw ? A.drawingSvg(g.draw) : A.heroSvg(g.hero, 0, 'happy')), el('p', { role: 'status' }, '게임을 만들고 있어요!')));
+  show('뚝딱뚝딱', false, el('div', { class: 'cook' }, duel(g) ? el('span', { class: 'cook-em' }, DUELS[g.duel].em) : img(g.draw ? A.drawingSvg(g.draw) : A.heroSvg(g.hero, 0, 'happy')), el('p', { role: 'status' }, '게임을 만들고 있어요!')));
   const me = seq; setTimeout(() => { if (me === seq) studio(); }, 1100);
 }
 
@@ -149,15 +165,15 @@ function studio() {
   const g = D.g = K.cleanGame(D.g); if (!g) return newGame(); D.shown = false;
   const box = el('div'), hang = el('div', { class: 'hang' }), why = el('p', { role: 'status' });
   const hb = btn('', hangUp, 'hot'); hang.append(hb, why);
-  const paintHang = () => { hb.disabled = false; hb.textContent = D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기'; why.textContent = D.won ? '이겼어요! 친구들에게 보여 줘요.' : '한 판 해 보고, 마음에 들면 걸어요.'; };
+  const paintHang = () => { hb.disabled = false; hb.textContent = D.id ? '🕹️ 바뀐 게임으로 걸기' : '🕹️ 오락실에 걸기'; why.textContent = duel(g) ? (g.ghost ? `👻 내 그림자 ${g.ghost.t}초도 함께 걸려요` : isRace(g) ? '「그림자 경주」를 하면 내 기록도 함께 걸려요' : '친구랑 한 판 해 보고 걸어요') : D.won ? '이겼어요! 친구들에게 보여 줘요.' : '한 판 해 보고, 마음에 들면 걸어요.'; };
   const change = () => { D.won = false; keep(); studio(); };
-  const label = { kind: () => (g.kind === 'sp' ? K.SPECIALS[g.sp].nm : '조립 게임'), move: () => K.MOVES[g.move].nm, goal: () => K.GOALS[g.goal].nm, foe: () => K.FOE_ACTS[g.foe].nm, hero: () => K.heroName(g), foeArt: () => g.foeArt, good: () => g.good, place: () => g.place, level: () => K.LEVELS[g.level].nm };
+  const label = { with: () => (duel(g) ? '친구랑 하기' : '혼자 하기'), duel: () => DUELS[g.duel].nm, items: () => g.items.map((k) => ITEMS[k].em).join(' '), kind: () => (g.kind === 'sp' ? K.SPECIALS[g.sp].nm : '조립 게임'), move: () => K.MOVES[g.move].nm, goal: () => K.GOALS[g.goal].nm, foe: () => K.FOE_ACTS[g.foe].nm, hero: () => K.heroName(g), foeArt: () => g.foeArt, good: () => g.good, place: () => g.place, level: () => K.LEVELS[g.level].nm };
   const chg = el('div', { class: 'chg' }, ...steps(g).map((k) => el('button', { type: 'button', onclick: () => order(0, k) }, el('small', {}, k === 'name' ? '이름' : Q[k].chg), k === 'name' ? g.name : label[k]())));
-  const tw = g.kind === 'sp' ? null : el('div', { class: 'tw' }, ...Object.entries(K.TWISTS).map(([k, v]) => el('button', { type: 'button', 'aria-pressed': g.twist.includes(k), onclick: () => { if (g.twist.includes(k)) g.twist = g.twist.filter((x) => x !== k); else { const o = { tiny: 'giant', giant: 'tiny' }[k]; g.twist = g.twist.filter((x) => x !== o); if (g.twist.length >= 2) return toast('깜짝 카드는 두 장까지예요. 하나를 빼고 골라 주세요'); g.twist.push(k); } change(); } }, `${v.em} ${v.nm}`, el('small', {}, v.desc))));
+  const tw = g.kind !== 'mix' ? null : el('div', { class: 'tw' }, ...Object.entries(K.TWISTS).map(([k, v]) => el('button', { type: 'button', 'aria-pressed': g.twist.includes(k), onclick: () => { if (g.twist.includes(k)) g.twist = g.twist.filter((x) => x !== k); else { const o = { tiny: 'giant', giant: 'tiny' }[k]; g.twist = g.twist.filter((x) => x !== o); if (g.twist.length >= 2) return toast('깜짝 카드는 두 장까지예요. 하나를 빼고 골라 주세요'); g.twist.push(k); } change(); } }, `${v.em} ${v.nm}`, el('small', {}, v.desc))));
   show(g.name, false, el('div', { class: 'make' }, el('div', {}, el('p', { class: 'say' }, K.sentence(g)), box),
     el('aside', { class: 'side' }, hang, el('h3', {}, '바꾸고 싶은 칸을 눌러요'), chg, g.kind === 'sp' ? null : el('div', { class: 'row', style: 'margin-top:10px' }, btn('🔀 판 모양 바꾸기', () => { g.seed = (g.seed + 1) % K.SEEDS; change(); toast('판 모양이 바뀌었어요'); }, 'small')), tw ? el('h3', {}, '깜짝 카드 (두 장까지)') : null, tw)));
   paintHang();
-  stop = mountPlayer(box, g, { winNote: '친구들에게도 보여 줘요', onEnd: (r) => { if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
+  stop = mountPlayer(box, g, { winNote: '친구들에게도 보여 줘요', onEnd: (r, x) => { if (duel(g)) { if (x?.ghost && (!g.ghost || x.ghost.t < g.ghost.t)) { g.ghost = x.ghost; toast(`👻 내 그림자를 남겼어요 (${x.ghost.t}초)`); } D.won = true; keep(); paintHang(); return; } if (r === 'win' && !D.won) { D.won = true; keep(); paintHang(); toast('🎉 이겼어요! 「오락실에 걸기」를 눌러 봐요'); } } });
   async function hangUp() {
     let how = online() ? 'in' : await askLogin('아이디로 들어가면 우리 반 친구들도 해 볼 수 있어요', true);
     while (how) {
