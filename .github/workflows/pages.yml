@@ -63,6 +63,10 @@ jobs:
         working-directory: games/lunch-fit
         run: npm test
 
+      - name: 셈셈 별 따기 테스트
+        working-directory: games/star-sum
+        run: npm test
+
       - name: 따라 만들기 길잡이 테스트
         working-directory: guide
         run: npm test
@@ -160,6 +164,7 @@ jobs:
           mkdir -p _site/games/random-race && cp -r games/random-race/index.html games/random-race/style.css games/random-race/drop.css games/random-race/js games/random-race/img _site/games/random-race/
           mkdir -p _site/games/five-bell && cp -r games/five-bell/index.html games/five-bell/style.css games/five-bell/js _site/games/five-bell/
           mkdir -p _site/games/lunch-fit && cp -r games/lunch-fit/index.html games/lunch-fit/style.css games/lunch-fit/js _site/games/lunch-fit/
+          mkdir -p _site/games/star-sum && cp -r games/star-sum/index.html games/star-sum/style.css games/star-sum/js _site/games/star-sum/
           mkdir -p _site/games/learning-island && cp -r games/learning-island/*.html games/learning-island/style.css games/learning-island/js games/learning-island/lessons _site/games/learning-island/
           mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/js _site/games/island-maker/
           mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/js _site/games/number-jelly/
