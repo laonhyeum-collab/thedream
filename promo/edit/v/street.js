@@ -14,7 +14,7 @@ export default (v, E) => {
   const tx = v ? 110 : 140, ty = v ? 260 : 250, sz = v ? 122 : 112;
   const day = (m, d, ls, o = {}) => ({ d, sfx: [['page', 0, 0.8], ...(o.sfx || [])], draw(g, t, D) { (v || o.solo ? pic : trio)(g, m, t, o); pen(g, t, ls, tx, ty, sz); if (o.fx) o.fx(g, t); if (o.mark && t > 0.9) g.text(o.mark, v ? 880 : 660, v ? 1620 : 610, v ? 200 : 210, { f: F, wt: 400, col: '#D2452B', rot: -0.15, st: '#FFF6E3', sw: 18, sc: back((t - 0.9) / 0.2) }); } });
   const s = () => [
-    { d: 3, sfx: [['page', 0]], draw(g, t) { pic(g, 'home', t, { vol: 0, off: 0.2, cr: v ? [0, 0, 1, 0.6] : [0.36, 0.128, 0.44, 0.611] }); pen(g, t + 0.25, ['12월 24일 눈.', '호떡집 [알바 첫날]'], tx, ty, sz); } },
+    { d: 3, sfx: [['page', 0]], draw(g, t) { pic(g, v ? 'home' : 'open', t, { vol: 0, off: v ? 0.2 : 0.05, speed: v ? 1 : 0.4, cr: v ? [0, 0, 1, 0.6] : [0.36, 0.128, 0.44, 0.611] }); pen(g, t + 0.25, ['12월 24일 눈.', '호떡집 [알바 첫날]'], tx, ty, sz); } },
     day('open', v ? 2.8 : 3.4, ['손님이 말 대신', '[악보]를 내민다…?'], { cr: v ? [0.045, 0.34, 0.91, 0.39] : [0.02, 0.05, 0.96, 0.93], speed: 0.5 }),
     day('wrong', 3, ['음… 이건 [레!]', '…아니었다'], { sfx: [['no', 0.9]], h: 930, cr: v ? NT : [0.02, 0.05, 0.96, 0.93], rot: 0.015, speed: 0.64, mark: '땡' }),
     day('first', 2.4, ['맨 아래 덧줄은', '[도!]'], { h: 930, cr: v ? NT : [0.02, 0.05, 0.96, 0.93], sfx: [['ok', 0.8, 0.6]], speed: 0.45, max: E.M.meta[C].marks.first + (v ? 19 : 19) }),
