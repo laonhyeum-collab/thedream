@@ -1,0 +1,45 @@
+/* 🎇 화면 가득 무대 틀(「랜덤뽑기 경주장」 방식) — 쓰는 법은 arena.js 맨 위. 배경은 앱마다 원래 색 그대로, 떠 있는 판은 크림색이에요. 앱마다 다른 배치는 앱의 style.css 에서 해요 */
+.arena { position: fixed; inset: 0; z-index: 20; overflow: hidden; margin: 0; padding: 0; max-width: none; background: #F6E7CF; color: #4A3426; font-family: var(--td-font); touch-action: manipulation; user-select: none; -webkit-user-select: none; --ar-gap: clamp(8px, 1.4vw, 24px); }
+.arena p, .arena ol { margin: 0; }
+.ar-stage, .ar-bloom { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border: 0; border-radius: 0; }
+.ar-bloom { mix-blend-mode: screen; opacity: .2; pointer-events: none; }
+.ar-left { position: absolute; left: var(--ar-gap); top: var(--ar-gap); z-index: 3; display: grid; justify-items: start; gap: 8px; width: clamp(150px, 19vw, 330px); pointer-events: none; }
+.ar-goal { padding: 5px 18px; border-radius: 99px; background: #FFD23D; color: #4A2418; font-size: clamp(18px, 1.9vw, 32px); line-height: 1.25; white-space: nowrap; }
+.ar-rows { width: 100%; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ar-rows li { display: flex; align-items: center; gap: 10px; padding: 4px 12px; border: 2px solid #4A342640; border-radius: 14px; background: #FFFBF2EE; font-size: clamp(16px, 1.5vw, 26px); }
+.ar-rows li b { font-weight: 400; margin-left: auto; color: #7A5A44; white-space: nowrap; }
+.ar-rows li.on { background: #FFD23D; border-color: #4A3426; color: #4A2418; } .ar-rows li.on b { color: #7A2A10; }
+.ar-right { position: absolute; right: var(--ar-gap); top: var(--ar-gap); z-index: 3; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
+.ar-time { padding: 3px 16px; border-radius: 14px; background: #FFFBF2EE; color: #B4322A; font-size: clamp(22px, 2.6vw, 42px); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.ar-time.hurry { background: #D93A2B; color: #fff; }
+.ar-rest { padding: 4px 14px; border-radius: 12px; background: #FFFBF2EE; font-size: clamp(16px, 1.5vw, 26px); } .ar-rest:empty { display: none; }
+.ar-btns { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px var(--ar-gap) max(10px, env(safe-area-inset-bottom)); pointer-events: none; }
+.ar-btns button { pointer-events: auto; min-height: 48px; padding: 6px 16px; border: 3px solid #4A3426; border-radius: 16px; background: #FFFBF2; color: #4A3426; font: inherit; font-size: 17px; line-height: 1.15; cursor: pointer; box-shadow: 0 4px 0 #4A3426; }
+.ar-btns button:active { transform: translateY(3px); box-shadow: 0 1px 0 #4A3426; }
+.ar-btns button[aria-pressed="true"] { background: #FFD23D; color: #4A2418; }
+.arena button:focus-visible { outline: 4px solid #1F9C94; outline-offset: 2px; }
+.ar-say { --c: #FFD23D; position: absolute; left: 50%; bottom: 84px; z-index: 5; translate: -50% 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(92vw, 720px); padding: 6px 22px; border: 4px solid var(--c); border-radius: 26px; background: #FFFBF2F5; font-size: clamp(19px, 2.1vw, 34px); line-height: 1.3; word-break: keep-all; text-align: center; pointer-events: none; }
+.ar-say.go { animation: ar-in .28s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes ar-in { from { transform: translateX(-30vw) scale(.7); opacity: 0; } }
+.ar-shout { position: absolute; inset: 0 0 22%; z-index: 6; display: grid; place-items: center; padding: 0 12px; text-align: center; font-size: clamp(58px, 11vw, 190px); line-height: 1.05; -webkit-text-stroke: .1em #4A2418; paint-order: stroke fill; opacity: 0; pointer-events: none; word-break: keep-all; }
+.ar-shout.go { animation: ar-pop 1.05s ease-out both; }
+@keyframes ar-pop { 0% { transform: scale(2); opacity: 0; } 18% { transform: scale(.94); opacity: 1; } 28% { transform: scale(1); } 72% { opacity: 1; } 100% { transform: scale(1.06); opacity: 0; } }
+.ar-flash { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; box-shadow: inset 0 0 min(22vw, 260px) var(--c, #FFD23D); }
+.ar-flash.go { animation: ar-flash .6s ease-out; }
+@keyframes ar-flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+.arena.calm .ar-flash { display: none; } .arena.calm .ar-shout.go { animation-name: ar-soft; } .arena.calm .ar-say.go { animation: none; }
+@keyframes ar-soft { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
+.ar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.arena.won > :not(canvas, .ar-shout, .ar-flash) { visibility: hidden; } .arena.won .ar-stage, .arena.won .ar-bloom { visibility: visible; }
+/* 전화기 세로 */
+@media (max-width: 640px) { .ar-btns button { padding: 4px 11px; font-size: 16px; } .ar-btns { gap: 6px; } .ar-rows li { padding: 2px 10px; } }
+/* 전화기 가로: 단추를 위로 올려서 아래를 비워요 */
+@media (max-height: 480px) and (orientation: landscape) { .ar-btns { inset: var(--ar-gap) 0 auto; padding: 0; } .ar-btns button { min-height: 44px; padding: 3px 10px; font-size: 15px; box-shadow: none; } .ar-say { bottom: 70px; } }
+
+/* 놀이 고르기(밝은 크림색): <main class="lobby"> 안에 .lobby-card. 실제 게임 사진 → 고르기 → 큰 「출발!」 */
+body.lobby-on { background: #FFF8EE; color: var(--td-ink); }
+.lobby-card { max-width: 860px; margin: 8px auto 0; padding: 18px 20px; border: 0; border-radius: 26px; background: #fff; box-shadow: 0 8px 30px rgba(120, 60, 90, .14); text-align: center; }
+.lobby-card h2, .lobby-card h3 { font-weight: 400; }
+.lobby-pic { display: block; width: 100%; height: auto; max-height: 38vh; object-fit: cover; border-radius: 18px; margin: 0 0 12px; }
+.lobby-go { min-height: 68px; padding: 8px 60px; border: 0; border-radius: 22px; background: var(--td-c); color: var(--td-on, #fff); font: inherit; font-size: 32px; cursor: pointer; box-shadow: 0 6px 0 var(--td-deep); }
+.lobby-go:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--td-deep); }

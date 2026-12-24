@@ -3,6 +3,7 @@ import {
   DIFFICULTY, validateCardSet, pickPairs, MatchGame, formatTime, summaryLine, safeSetName,
 } from './game.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
+import { Arena } from '../../../hub/3d/arena.js';
 import { SnowView } from './view3d.js';
 
 // 문제표 파일을 못 읽을 때(예: 파일을 더블클릭해서 열었을 때) 쓰는 기본 카드
@@ -25,7 +26,18 @@ const $ = (id) => document.getElementById(id);
 // 3D 카드 판(안 되는 기기는 평면 카드 그대로)
 let view = null;
 try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new SnowView($('snow3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
-if (view) { $('snow3d').hidden = false; $('board').parentElement.classList.add('in3d'); }
+let ar = null;   // 화면 가득 무대 틀
+if (view) {
+  $('snow3d').hidden = false; $('board').parentElement.classList.add('in3d');
+  ar = new Arena($('play'), $('snow3d'), { stop: toStart });
+  const again = document.createElement('button'); again.type = 'button'; again.textContent = '다시 하기'; again.addEventListener('click', newGame); ar.btns.prepend(again);
+  addEventListener('resize', fitStage);
+}
+let combo = 0;
+function fitStage() {
+  if (!ar || $('play').hidden) return; const W = innerWidth, H = innerHeight, b = ar.btns.getBoundingClientRect(), low = H < 480 && W > H;
+  view.calm = ar.calm; view.pad = W > H ? { l: 0, r: 0, t: low ? b.bottom + 4 : 6, b: low ? 6 : H - b.top } : { l: 0, r: 0, t: ar.left.getBoundingClientRect().bottom + 6, b: H - b.top };
+}
 const screens = { start: $('start'), play: $('play'), win: $('win') };
 
 let cardSet = validateCardSet(FALLBACK).set;
@@ -88,10 +100,12 @@ function stopClock() {
 function runClock() {
   elapsed = (performance.now() - startedAt) / 1000;
   $('time').textContent = formatTime(elapsed);
+  if (ar) ar.time(formatTime(elapsed));
   tick = requestAnimationFrame(runClock);
 }
 
 function updateHud() {
+  if (ar) { view.calm = ar.calm; ar.goal(`${game.pairCount}쌍 찾기`); ar.rows([['찾은 짝', `${game.matched}/${game.pairCount}`, true], ['시도', `${game.moves}번`]]); ar.time(formatTime(elapsed)); ar.rest(combo > 1 ? `${combo}번 연속` : ''); }
   $('moves').textContent = game.moves;
   $('found').textContent = `${game.matched}/${game.pairCount}`;
 }
@@ -121,6 +135,8 @@ function newGame() {
   const board = $('board');
   board.replaceChildren();
   board.dataset.count = String(game.cards.length);
+  combo = 0;
+  if (ar) ar.open();
   buttons = game.cards.map((card, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -147,7 +163,9 @@ function newGame() {
   $('live').textContent = '';
   updateHud();
   show('play');
-  buttons[0]?.focus();
+  fitStage();
+  if (ar) { ar.shout('시작!', '#8CFFB0'); ar.say('카드를 두 장씩 뒤집어요', '#FFD23D', 1800); }
+  buttons[0]?.focus({ preventScroll: true });
 }
 
 function onFlip(i) {
@@ -161,12 +179,15 @@ function onFlip(i) {
   }
   for (const k of r.hidden) paint(k);
   paint(i);
+  if (view) view.puff(i);
+  if (r.type === 'miss') combo = 0; else if (r.type !== 'flip') combo++;
   updateHud();
   const card = game.cards[i];
   if (r.type === 'flip') {
     $('live').textContent = card.label;
   } else if (r.type === 'miss') {
     $('live').textContent = `${card.label}. 짝이 아니에요.`;
+    ar?.say('짝이 아니에요. 자리를 기억해요!', '#E0412F', 1100);
     r.pair.forEach((k) => { buttons[k].classList.add('miss'); if (view) view.miss(k); });
     missTimer = setTimeout(() => {
       const hidden = game.hideMiss();
@@ -175,6 +196,7 @@ function onFlip(i) {
   } else {
     r.pair.forEach((k) => paint(k));
     $('live').textContent = `${card.label}. 짝을 찾았어요!`;
+    if (ar && r.type !== 'win') { ar.flash('#FFD23D'); ar.say(combo > 1 ? `${combo}번 연속! 대단해요` : '짝을 찾았어요!', '#5BC46C', 1200); }
   }
   for (const k of r.hidden) buttons[k].classList.remove('miss');
   if (r.type === 'win') finish();
@@ -185,12 +207,14 @@ function finish() {
   elapsed = (performance.now() - startedAt) / 1000;
   $('time').textContent = formatTime(elapsed);
   $('summary').textContent = summaryLine(game.pairCount, game.moves, elapsed);
-  if (view) view.win();
+  const run = ar?.run;
+  if (view) { view.win(); $('play').classList.add('won'); ar.shout('다 찾았다!'); }
   setTimeout(() => {
-    if (!game.cards.every((c) => c.matched)) return;
+    if (!game.cards.every((c) => c.matched) || (ar && run !== ar.run)) return;
+    ar?.close();
     show('win');
     $('win-h').focus();
-  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : view ? 2300 : 600);
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : view ? 3000 : 600);
 }
 
 function toStart() {
@@ -214,3 +238,4 @@ $('to-start').addEventListener('click', toStart);
 await loadSet();
 applyTitle();
 show('start');
+window.__game = { get game() { return game; }, get view() { return view; }, get ar() { return ar; } };   // 화면 시험용

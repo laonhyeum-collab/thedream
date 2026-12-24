@@ -1,0 +1,14 @@
+/* 밝은 고르기 화면 + 화면 가득 눈밭(hub/3d/arena.css 위에 얹는 배치) */
+.lobby-on .panel { border: 0; border-radius: 26px; box-shadow: 0 8px 30px rgba(120, 60, 90, .14); }
+.lobby-on .level { flex: 1 1 240px; max-width: 340px; min-height: 84px; border: 0; border-radius: 20px; background: var(--td-c); color: var(--td-on, #fff); box-shadow: 0 6px 0 var(--td-deep); }
+.lobby-on .level b { font-weight: 400; font-size: 28px; } .lobby-on .level span { color: inherit; } .lobby-on .level:active { box-shadow: 0 2px 0 var(--td-deep); }
+.arena .hud, .arena .back-link { display: none; }
+.arena .board-box { position: absolute; inset: 0; }
+.arena #snow3d { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; background: #CFE6EF; }
+.arena .board { inset: 0; }
+.arena .ar-left { width: clamp(150px, 15vw, 260px); }
+.arena .ar-say { bottom: 78px; }
+@media (orientation: portrait) { .arena .ar-left { width: 190px; } }
+@media (max-height: 480px) and (orientation: landscape) { .arena .ar-say { bottom: 8px; } .arena .ar-left { width: 150px; } }
+/* 가로 화면: 알림말이 카드를 가리지 않게 판 오른쪽 옆에 */
+@media (orientation: landscape) { .arena .ar-say { left: auto; right: var(--ar-gap); top: clamp(104px, 24vh, 220px); bottom: auto; translate: 0; max-width: 23vw; padding: 6px 14px; font-size: clamp(16px, 1.8vw, 30px); } }
