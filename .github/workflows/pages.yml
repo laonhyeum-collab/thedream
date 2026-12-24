@@ -168,7 +168,7 @@ jobs:
           mkdir -p _site/games/learning-island && cp -r games/learning-island/*.html games/learning-island/style.css games/learning-island/js games/learning-island/lessons _site/games/learning-island/
           mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/js _site/games/island-maker/
           mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/js _site/games/number-jelly/
-          mkdir -p _site/games/music-street && cp -r games/music-street/index.html games/music-street/style.css games/music-street/js _site/games/music-street/
+          mkdir -p _site/games/music-street && cp -r games/music-street/index.html games/music-street/style.css games/music-street/stage.css games/music-street/img games/music-street/js _site/games/music-street/
           mkdir -p _site/games/play-yard && cp -r games/play-yard/index.html games/play-yard/style.css games/play-yard/js games/play-yard/img _site/games/play-yard/
           mkdir -p _site/math-drill && cp -r math-drill/*.html math-drill/style.css math-drill/js math-drill/video _site/math-drill/
           mkdir -p _site/games/game-workshop && cp games/game-workshop/index.html games/game-workshop/sample.html games/game-workshop/play.html games/game-workshop/games.html games/game-workshop/engine.js games/game-workshop/gw.js _site/games/game-workshop/

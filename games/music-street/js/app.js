@@ -3,6 +3,7 @@ import { SHOPS, LEVELS, noteById, HotteokRound, GRIDDLE_SLOTS,
   GOGUMA_LEVELS, GogumaRound, isCount, countOf, parseRhythm, questionTimes } from './logic.js';
 import { drawStaff } from './staff.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
+import { Arena } from '../../../hub/3d/arena.js';
 import { StreetView } from './view3d.js';
 import { playNote, sfx, setMuted, isMuted, drum } from './audio.js';
 
@@ -11,8 +12,19 @@ const screens = ['shops', 'play', 'result'];
 // 3D 골목(안 되는 기기는 평면 그림 그대로)
 let view = null;
 try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new StreetView($('street3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
-if (view) { $('street3d').hidden = false; $('stall').classList.add('in3d'); }
-const show = (id) => { screens.forEach((s) => { $(s).hidden = s !== id; }); if (view) { if (id === 'play') view.start(); else view.stop(); } };
+let ar = null;   // 화면 가득 무대 틀(순위판·시간·단추·큰 글자)
+if (view) {
+  $('street3d').hidden = false; $('stall').classList.add('in3d');
+  ar = new Arena($('play'), $('street3d'), { stop: quit, sound: () => setMuted(!isMuted()), muted: isMuted });
+  view.after = (st) => ar.bloom(st);
+  addEventListener('resize', fitStage);
+}
+/** 주문서와 답 단추가 차지한 자리를 빼고 철판을 보여 줘요 */
+function fitStage() {
+  if (!view || $('play').hidden) return; const W = innerWidth, H = innerHeight, card = $('orderCard').getBoundingClientRect(), keys = $('keys').getBoundingClientRect();
+  view.pad = W > H ? { l: card.right, r: 0, t: H < 480 ? 56 : 0, b: H - keys.top } : { l: 0, r: 0, t: card.bottom, b: H - keys.top };
+}
+const show = (id) => { screens.forEach((s) => { $(s).hidden = s !== id; }); document.documentElement.classList.toggle('night', id !== 'shops'); if (view) { if (id === 'play') view.start(); else view.stop(); } };
 
 // 이번에 화면을 연 동안만 기억해요(저장 안 함)
 const session = { best: {}, weak: { hotteok: {}, goguma: {} }, unlockAll: false };
@@ -26,6 +38,8 @@ const SHOP_UI = {
 const ui = () => SHOP_UI[shop];
 const bestKey = (lv) => `${shop}:${lv}`;
 const unlocked = (lv) => session.unlockAll || lv === 1 || (session.best[bestKey(lv - 1)] || 0) >= 1;
+
+const KEY_COLOR = { do: '#FF6A5C', re: '#FF9D3D', mi: '#FFD23D', fa: '#5BD66C', sol: '#2FD8CC', la: '#D9935A', si: '#B4DB4A', hido: '#FF6FA8' };
 
 const CUSTOMER_LOOKS = [
   { coat: '#E8543F', hat: '#FFD86B', scarf: '#FFF6E6' },
@@ -44,9 +58,8 @@ function renderShops() {
     b.type = 'button';
     b.className = `shop ${s.open ? 'open' : 'closed'}`;
     b.disabled = !s.open;
-    b.innerHTML = `<span class="awning" aria-hidden="true"></span><span class="lamp" aria-hidden="true"></span>
-      <span class="shop-icon" aria-hidden="true">${s.icon}</span><b>${s.name}</b><small>${s.skill}</small>
-      ${s.open ? '<em>문 열었어요</em>' : `<em class="soon">🔒 ${s.soon}</em>`}`;
+    b.dataset.shop = s.id;
+    b.innerHTML = `${s.open ? `<img src="./img/shop-${s.id}.jpg" alt="" width="500" height="300">` : `<span class="shop-icon" aria-hidden="true">${s.icon}</span>`}<b>${s.name}</b><small>${s.skill}</small>${s.open ? '' : `<em>${s.soon}</em>`}`;
     if (s.open) b.addEventListener('click', () => { sfx.unlock(); shop = s.id; openLevels(); });
     grid.append(b);
   }
@@ -54,6 +67,7 @@ function renderShops() {
 
 function openLevels() {
   $('levelPanel').hidden = false;
+  for (const b of $('shopGrid').children) { b.classList.toggle('on', b.dataset.shop === shop); b.setAttribute('aria-pressed', String(b.dataset.shop === shop)); }
   const g = $('levelGrid');
   g.replaceChildren();
   $('levelTitle').textContent = `${ui().title} · 단계 고르기`;
@@ -72,7 +86,6 @@ function openLevels() {
   $('levelHelp').textContent = shop === 'goguma'
     ? '별을 1개 이상 받으면 다음 단계가 열려요 · 1~4단계는 북소리 세기, 5단계부터 리듬 따라 치기'
     : '별을 1개 이상 받으면 다음 단계가 열려요 · 1단계는 도·레·미만 나와요';
-  $('levelPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function levelText(L) {
@@ -86,11 +99,12 @@ function levelText(L) {
 }
 
 $('unlockAll').addEventListener('click', () => { session.unlockAll = true; openLevels(); });
-$('muteBtn').addEventListener('click', () => {
-  setMuted(!isMuted());
+$('muteBtn').addEventListener('click', () => { setMuted(!isMuted()); paintMute(); });
+function paintMute() {
+  ar?.paintSound(isMuted());
   $('muteBtn').textContent = isMuted() ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
   $('muteBtn').setAttribute('aria-pressed', String(isMuted()));
-});
+}
 
 // ---------- 한 판 ----------
 let round = null;
@@ -99,6 +113,7 @@ let lastT = 0;
 let toastTimer = 0;
 
 function toast(text, kind = '') {
+  if (ar) { ar.say(text, { warn: '#FF6FA8', good: '#8CFFB0' }[kind] || '#FFD23D'); return; }
   const t = $('toast');
   t.textContent = text;
   t.className = `toast show ${kind}`;
@@ -106,7 +121,9 @@ function toast(text, kind = '') {
   toastTimer = setTimeout(() => { t.className = 'toast'; }, 1400);
 }
 
-function startRound(level) {
+let combo = 0;
+let reached = 0;
+async function startRound(level) {
   sfx.unlock();
   stopListening();
   round = new (ui().Round)(level, { weak: session.weak[shop] });
@@ -114,7 +131,7 @@ function startRound(level) {
   $('shopTitle').textContent = ui().title;
   $('hintBtn').hidden = !round.cfg.hint;
   $('hintBtn').textContent = shop === 'goguma' ? '🔊 다시 듣기' : '🔊 소리 힌트';
-  $('staff').hidden = shop !== 'hotteok';
+  $('staff').toggleAttribute('hidden', shop !== 'hotteok'); // 그림(svg)은 .hidden 으로 안 숨겨져요
   $('rhythm').hidden = shop !== 'goguma';
   $('griddle').classList.toggle('oven', shop === 'goguma');
   keysFor = '';
@@ -123,12 +140,32 @@ function startRound(level) {
   buildGriddle();
   if (view) view.build(shop);
   show('play');
+  combo = reached = 0;
+  if (ar) {
+    ar.open(); $('orderCard').classList.add('hush'); hud(); drawStaff($('staff'), null); $('orderLabel').textContent = '곧 첫 손님이 와요'; $('orderQty').textContent = ''; setKeysEnabled(false); fitStage();
+    view.calm = ar.calm; view.party = false; view.sync(round, icon()); view.place([...$('griddle').children], $('plate'));
+    if (!(await ar.count({ beep: (last) => (last ? sfx.golden() : playNote(392)) }))) return;
+    $('orderCard').classList.remove('hush'); setKeysEnabled(true);
+  }
   render();
+  fitStage();
   toast(ui().start);
   lastT = performance.now();
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(loop);
 }
+
+const icon = () => (shop === 'goguma' ? '🍠' : '🥞');
+/** 무대 위 순위판·시간 */
+function hud() {
+  const r = round, secs = Math.ceil(r.remainingMs / 1000), need = r.cfg.stars; view.calm = ar.calm;
+  ar.goal(`${ui().title.replace(/^\S+ /, '')} ${r.level}단계`); ar.time(`${secs}초`, secs <= 10); ar.rest(`${ui().item} ${r.sold}개 팔았어요`);
+  ar.rows(need.map((n, i) => ['★'.repeat(i + 1), `${n}개`, r.sold >= n]));
+  const got = need.filter((n) => r.sold >= n).length; if (got > reached) { reached = got; ar.shout(`별 ${got}개!`); ar.flash('#FFD23D'); }
+}
+/** 답을 맞혔을 때와 틀렸을 때의 무대 효과 */
+function cheer(slot, color) { combo++; if (!view) return; view.hit(slot, color, combo); if (combo >= 3 && combo % 3 === 0 && round.sold < round.cfg.stars[2]) { ar.shout(`${combo}번 연속!`, '#7FE9FF'); ar.flash(color); } }
+function oops() { combo = 0; view?.miss(); }
 
 let keysFor = '';
 function buildKeys() {
@@ -170,6 +207,7 @@ function onKey(id, btn) {
   const r = round.answer(id);
   if (r.ok) {
     sfx.drop();
+    cheer(r.slot, KEY_COLOR[id]);
     btn.classList.add('good');
     setTimeout(() => btn.classList.remove('good'), 250);
     const s = $('griddle').children[r.slot];
@@ -177,6 +215,7 @@ function onKey(id, btn) {
     setTimeout(() => s.classList.remove('pour'), 450);
   } else if (r.reason === 'wrong') {
     sfx.wrong();
+    oops();
     btn.classList.add('bad');
     $('orderCard').classList.add('shake');
     setTimeout(() => { btn.classList.remove('bad'); $('orderCard').classList.remove('shake'); }, 400);
@@ -220,7 +259,7 @@ function loop(t) {
     if (e.type === 'burnt') { sfx.burnt(); toast('앗, 탔어요! 탭해서 버리고 다시 구워요', 'warn'); }
   }
   render();
-  if (round.over) { stopListening(); finish(); return; }
+  if (round.over) { stopListening(); closeShop(); return; }
   raf = requestAnimationFrame(loop);
 }
 
@@ -234,7 +273,7 @@ function render() {
   $('soldNum').textContent = r.sold;
   $('plateNum').textContent = r.plate;
 
-  if (view) { view.sync(r, shop === 'goguma' ? '🍠' : '🥞'); view.place([...$('griddle').children], $('plate')); }
+  if (view) { hud(); view.sync(r, icon()); view.place([...$('griddle').children], $('plate')); }
 
   // 손님 줄
   const q = $('queue');
@@ -433,6 +472,7 @@ function submitTaps(btn) {
 function handleAnswer(r, btn, wrongText) {
   if (r.ok) {
     sfx.drop();
+    cheer(r.slot, '#FF9D3D');
     btn.classList.add('good');
     setTimeout(() => btn.classList.remove('good'), 250);
     const s = $('griddle').children[r.slot];
@@ -441,6 +481,7 @@ function handleAnswer(r, btn, wrongText) {
     toast('맞았어요! 고구마를 드럼통에 쏙 🍠', 'good');
   } else if (r.reason === 'wrong') {
     sfx.wrong();
+    oops();
     btn.classList.add('bad');
     $('orderCard').classList.add('shake');
     setTimeout(() => { btn.classList.remove('bad'); $('orderCard').classList.remove('shake'); }, 400);
@@ -453,6 +494,13 @@ function handleAnswer(r, btn, wrongText) {
 }
 
 
+/** 장사 끝: 불꽃놀이를 잠깐 보고 정산으로 */
+function closeShop() {
+  if (!ar) { finish(); return; }
+  const id = ar.run; setKeysEnabled(false); $('play').classList.add('won'); view.finale(); sfx.end(); ar.shout('장사 끝!', '#FFE45C');
+  setTimeout(() => { if (id === ar.run) { ar.close(); finish(); } }, ar.calm ? 1200 : 3200);
+}
+
 function finish() {
   cancelAnimationFrame(raf);
   const s = round.summary();
@@ -461,7 +509,7 @@ function finish() {
   $('resSoldLabel').textContent = `판매한 ${ui().item}`;
   $('resCorrectLabel').textContent = ui().correct;
   $('resBurntLabel').textContent = `탄 ${ui().item}`;
-  sfx.end();
+  if (!ar) sfx.end();
   $('resStars').textContent = '★'.repeat(s.stars) + '☆'.repeat(3 - s.stars);
   $('resStars').setAttribute('aria-label', `별 ${s.stars}개`);
   $('resSold').textContent = `${s.sold}개 (손님 ${s.served}명)`;
@@ -483,13 +531,17 @@ function finish() {
 $('againBtn').addEventListener('click', () => startRound(round.level));
 $('nextBtn').addEventListener('click', () => startRound(round.level + 1));
 $('toShops').addEventListener('click', () => { show('shops'); openLevels(); });
-$('quitBtn').addEventListener('click', () => {
+$('quitBtn').addEventListener('click', quit);
+function quit() {
   cancelAnimationFrame(raf);
   stopListening();
   round = null;
+  paintMute();
   show('shops');
   openLevels();
-});
+}
 
 renderShops();
+openLevels();
 show('shops');
+window.__ms = { get round() { return round; }, get view() { return view; }, get ready() { return !!round && !$('orderCard').classList.contains('hush'); } };   // 화면 시험용

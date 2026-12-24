@@ -11,24 +11,27 @@
   <meta name="theme-color" content="#1E2350">
   <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/3d/arena.css">
+<link rel="stylesheet" href="stage.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
 <!-- ========== 가게 고르기 ========== -->
 <section id="shops" class="screen">
   <header class="street-head">
     <a class="back-link" href="../../music-factory/">🎹 팩토리로</a>
     <h1>겨울 골목 음악 가게</h1>
-    <p class="sub">손님 주문서의 음악 문제를 풀어 장사해요 · 뮤직 플레이 팩토리 다음 단계</p>
+    <p class="sub">음악 문제를 풀어서 맛있게 구워 팔아요</p>
     <button type="button" class="chip" id="muteBtn" aria-pressed="false">🔊 소리 켜짐</button>
   </header>
+  <div class="pick">
+  <h2 class="pick-h">어느 가게를 열까요?</h2>
   <div id="shopGrid" class="shop-grid"></div>
   <div id="levelPanel" class="level-panel" hidden>
     <h2 id="levelTitle">🥞 호떡 가게 · 단계 고르기</h2>
     <div id="levelGrid" class="level-grid"></div>
     <p class="level-help" id="levelHelp"></p>
     <button type="button" class="link-btn" id="unlockAll">🔓 선생님: 모든 단계 열기</button>
+  </div>
   </div>
 </section>
 
