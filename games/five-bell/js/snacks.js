@@ -1,21 +1,6 @@
 // 입체 간식 4가지. 조각을 하나로 합쳐서 간식 하나가 한 번에 그려져요.
 import { THREE } from '../../../hub/3d/stage.js';
-const C = (c) => new THREE.Color(c), M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
-/** [모양, 색 또는 (x,y,z)=>색, 위치] 목록을 하나로 */
-function fuse(parts) {
-  const P = [], N = [], K = [];
-  for (const [geo, color, m] of parts) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone(), raw = g.attributes.position.clone();
-    if (m) g.applyMatrix4(m);
-    const p = g.attributes.position, n = g.attributes.normal, base = typeof color === 'function' ? null : C(color);
-    for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); const c = base || color(raw.getX(i), raw.getY(i), raw.getZ(i)); K.push(c.r, c.g, c.b); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
-  g.computeBoundingBox(); return g;
-}
-const bend = (g, fn) => { const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); fn(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
-
+import { C, M, fuse, bend } from '../../../hub/3d/boardgame.js';
 function donut() {
   const flat = (r, t, a, b) => { const g = new THREE.TorusGeometry(r, t, a, b); g.rotateX(-Math.PI / 2); return g; };
   const dough = C('#D9964E'), pale = C('#F3CF94');

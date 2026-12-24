@@ -1,7 +1,7 @@
 import { newGame, flip, ring, fiveKind, totals, counts, isOver, ranking, KIND_NAME } from './game.js';
 import { TableView, SEAT } from './table.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
-import { wake, setSound, dingSound, missSound, flipSound, endSound } from './sound.js';
+import { wake, setSound, dingSound, missSound, flipSound, endSound } from '../../../hub/3d/boardsound.js';
 
 const $ = (id) => document.getElementById(id);
 const FLIP_MS = { slow: 2800, mid: 2000, fast: 1400 };
