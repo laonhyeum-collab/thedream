@@ -158,7 +158,7 @@ jobs:
           mkdir -p _site/myappmaker/docs && cp myappmaker/docs/*.docx _site/myappmaker/docs/
           mkdir -p _site/daeun/comfort-food && cp daeun/comfort-food/index.html daeun/comfort-food/qr.png daeun/comfort-food/qr-card.png _site/daeun/comfort-food/
           mkdir -p _site/games/snow-match && cp -r games/snow-match/index.html games/snow-match/style.css games/snow-match/stage.css games/snow-match/img games/snow-match/js games/snow-match/data _site/games/snow-match/
-          mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
+          mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/stage.css games/robot-maze/img games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
           mkdir -p _site/games/signal-tap && cp -r games/signal-tap/index.html games/signal-tap/style.css games/signal-tap/stage.css games/signal-tap/img games/signal-tap/js games/signal-tap/data _site/games/signal-tap/
           mkdir -p _site/guide && cp -r guide/index.html guide/style.css guide/js guide/lessons _site/guide/
           cp -r lessons _site/lessons && rm -rf _site/lessons/tests _site/lessons/package.json
