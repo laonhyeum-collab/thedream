@@ -54,6 +54,11 @@ export function capsuleSvg(id) {
   const [n, f, e, ec] = CHARS[charOf(id)], c = capColor(id), u = 'cap' + uid++;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><defs><clipPath id="${u}"><circle cx="50" cy="50" r="46"/></clipPath></defs><g clip-path="url(#${u})"><rect width="100" height="100" fill="#FFFBEF"/><g transform="translate(5 9) scale(.9)">${EAR[e](ec || f)}<ellipse cx="50" cy="57" rx="29" ry="25" fill="${f}" ${S()}/>${FACE[n] || dot(39) + dot(61) + blush + smile}</g><path d="M0 76Q50 86 100 76V100H0Z" fill="${c}"/><path d="M0 76Q50 86 100 76" fill="none" ${S(3.5)}/></g><circle cx="50" cy="50" r="46" fill="none" ${S(5)}/><path d="M13 42Q17 22 34 13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
 }
+// 입체 캐릭터 얼굴에 입힐 그림(얼굴 자리만)
+export function faceUrl(id) {
+  const [n] = CHARS[charOf(id)];
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="21 32 58 50" width="860" height="740">${FACE[n] || dot(39) + dot(61) + blush + smile}</svg>`);
+}
 export const capsuleUrl = (id) => 'data:image/svg+xml,' + encodeURIComponent(capsuleSvg(id));
 const eyes=(x,y)=>`<circle cx="${x-8}" cy="${y}" r="3" fill="${L}"/><circle cx="${x+8}" cy="${y}" r="3" fill="${L}"/><path d="M${x-4} ${y+5}q4 5 8 0" fill="none" ${S(2.6)}/>`;
 // 이름, 하는 일, 그림

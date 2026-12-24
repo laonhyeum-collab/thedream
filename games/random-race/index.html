@@ -65,8 +65,8 @@
         </div>
         <p class="map-group">달리기</p>
         <div class="maps">
-          <button type="button" class="map" data-map="field" aria-pressed="false"><img src="./img/map-field.jpg" alt="" width="400" height="240" /><span>운동장 달리기</span><small>회전 막대 · 웅덩이</small></button>
-          <button type="button" class="map" data-map="kart" aria-pressed="false"><img src="./img/map-kart.jpg" alt="" width="400" height="240" /><span>우리 반 카트 레이스</span><small>3바퀴 · 부스터 별 · 눈뭉치</small></button>
+          <button type="button" class="map" data-map="field" aria-pressed="false"><img src="./img/map-field.jpg" alt="" width="400" height="240" /><span>운동장 달리기</span><small>밤 운동회 · 회전 막대 · 웅덩이</small></button>
+          <button type="button" class="map" data-map="kart" aria-pressed="false"><img src="./img/map-kart.jpg" alt="" width="400" height="240" /><span>우리 반 카트 레이스</span><small>네온 도시 3바퀴 · 부스터 · 눈뭉치</small></button>
         </div>
 
         <div class="opts" id="dropOpts">
@@ -92,19 +92,20 @@
         </div>
         <div class="race-body">
           <ol class="board" id="board" aria-label="실시간 순위"></ol>
-          <div class="field-wrap"><canvas id="field3d" hidden aria-label="3D 경주장"></canvas><canvas id="mini" width="320" height="128" hidden aria-hidden="true"></canvas><canvas id="field" width="1600" height="640" aria-label="경주 운동장"></canvas>
+          <div class="field-wrap"><canvas id="field" width="1600" height="640" aria-label="경주 운동장"></canvas>
             <p class="count" id="countdown" hidden>3</p></div>
         </div>
         <p class="caster" id="caster" role="status">출발선에 섰어요!</p>
         <div class="race-btns"><button type="button" class="btn ghost" id="fast">⏩ 빨리 감기</button><button type="button" class="btn ghost" id="stop">그만하기</button></div>
       </section>
 
-      <!-- 2-2. 데굴데굴 레이스(화면 가득) -->
-      <section id="dropView" class="drop" hidden aria-label="데굴데굴 레이스">
-        <canvas id="dropCv" aria-label="캡슐들이 굴러 내려가는 경주"></canvas>
+      <!-- 2-2. 화면 가득 경주 -->
+      <section id="dropView" class="drop" hidden aria-label="경주 화면">
+        <canvas id="world3d" hidden aria-hidden="true"></canvas><canvas id="bloomCv" hidden aria-hidden="true"></canvas>
+        <canvas id="dropCv" aria-label="친구들이 경주하는 모습"></canvas>
         <div class="d-left"><p class="d-goal" id="dGoal"></p><ol class="d-rank" id="dRank" aria-label="실시간 순위"></ol><p class="d-rest" id="dRest"></p></div>
         <div class="d-right"><p class="d-time" id="dTime" aria-live="off">0.0초</p><p class="d-remain" id="dRemain"></p><canvas id="dMini" width="130" height="560" aria-hidden="true"></canvas></div>
-        <div class="d-say" id="dSay" hidden><img id="dSayCap" alt="" width="84" height="84" /><p><b id="dSayName"></b><span id="dSayDesc"></span></p><img id="dSaySkill" alt="" width="84" height="84" /></div>
+        <div class="d-say" id="dSay" hidden><img id="dSayCap" alt="" width="84" height="84" /><p><b id="dSayName"></b><span id="dSayDesc"></span></p><img id="dSaySkill" class="d-skill" alt="" width="84" height="84" /></div>
         <p class="d-shout" id="dShout" aria-hidden="true"></p>
         <div class="d-slot" id="dSlot" hidden><p>행운의 등수는</p><b id="dSlotNum">1등</b></div>
         <p class="sr" id="dLive" role="status"></p>

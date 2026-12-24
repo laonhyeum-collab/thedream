@@ -85,10 +85,5 @@ summary { cursor: pointer; color: var(--muted); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
 .map, .tabs, .stepper button { border: 2.5px solid var(--td-ink); }
 
-/* 3D 화면 */
-.field-wrap canvas[hidden] { display: none; }
-#field3d { width: 100%; aspect-ratio: 16 / 10; display: block; border: 3px solid var(--td-ink); border-radius: 22px; background: #BFE0EC; }
-#mini { position: absolute; right: 14px; top: 14px; width: clamp(110px, 20%, 230px); height: auto; opacity: .94; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
 .count { -webkit-text-stroke: 6px var(--td-ink); paint-order: stroke fill; text-shadow: 0 8px 0 var(--td-ink); }
-@media (min-width: 900px) and (orientation: landscape) { #field3d { height: 100%; aspect-ratio: auto; } }
 @media (min-width: 900px) and (orientation: landscape) { .racing .top { display: none; } .racing main { max-width: min(1500px, 98vw); } .racing .race-body { height: clamp(220px, calc(100dvh - 195px), 900px); } }
