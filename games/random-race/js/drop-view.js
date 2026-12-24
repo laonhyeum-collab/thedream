@@ -21,6 +21,8 @@ export class DropView {
     this.looks = new Map(race.runners.map((p) => { pic(p.id); return [p.id, { trail: [], tt: 0, c: capColor(p.id) }]; }));
     this.cam = { x: DW / 2, y: race.gate, z: 1.2 }; this.resize();
   }
+  pic(id) { return pic(id); }
+  status() { return ''; }
   resize() {
     const w = this.cv.clientWidth || innerWidth, h = this.cv.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
     const most = [2.6e6, 1.3e6, 0.7e6][this.quality], k = Math.min(dpr, Math.sqrt(most / (w * h)));

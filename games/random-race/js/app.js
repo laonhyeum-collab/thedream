@@ -1,7 +1,6 @@
 // 랜덤뽑기 경주장 — 화면
 import { FIELD, MAX_RUNNERS, parseNames, parsePicks, goalText, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
-import { RaceView } from './view3d.js';
 import { createDrop, MAPS } from './drop.js';
 import { capsuleUrl } from './chars.js';
 import { DropShow } from './drop-ui.js';
@@ -81,10 +80,11 @@ $('#go').onclick = () => {
 // ---------- 경주 ----------
 const cv = $('#field'), ctx = cv.getContext('2d');
 // 3D 화면(안 되는 기기는 아래 평면 그림으로 그대로 달려요)
-let view = null;
-if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) { view = new RaceView($('#field3d')); $('#field3d').hidden = $('#mini').hidden = false; cv.hidden = true; }
+const solid = !new URLSearchParams(location.search).has('flat') && hasWebGL();
+// 밤 무대에서 달린 경주인가(평면 화면만 예전 모습 그대로)
+const nightRace = () => !!race && (race.kind === 'drop' || solid);
 let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
-const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && race?.kind === 'drop')); for (const s of ['#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
+const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && nightRace())); for (const s of ['#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
 
 function startRace() {
   const mode = modeNow();
@@ -97,20 +97,20 @@ function startRace() {
   }
   eng = ENGINES[mapKind];
   race = eng.create(entrants, opts);
+  if (solid) { show('#dropView'); try { drop.start(race, eng); return; } catch (e) { console.warn('입체 화면을 못 켜서 평면으로 달려요', e); drop.end(); } }
   $('.mapname').textContent = eng.name;
-  race.seen = 0; endAt = 0; speedUp = 1; lastMsgT = -9;
+  race.seen = 0; speedUp = 1; lastMsgT = -9;
   $('#goal').textContent = goalText(race);
   $('#caster').textContent = mode === 'lucky' ? `행운의 등수는 ${race.targets[0]}등이에요!` : `${entrants.length}명이 출발선에 섰어요!`;
   $('#fast').textContent = '⏩ 빨리 감기';
   show('#raceView');
   countdown = 3.2;
-  if (view) { try { view.start(race, colorOf, useNames); } catch (e) { console.warn('3D를 못 켜서 평면으로 달려요', e); view = null; $('#field3d').hidden = $('#mini').hidden = true; cv.hidden = false; } }
   $('#countdown').hidden = false;
   cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
 }
 
 function loop(now) {
-  const raw = (now - lastT) / 1000, dt = Math.min(0.05, raw) * (view && countdown <= 0 && speedUp === 1 ? view.pace(Math.min(0.05, raw)) : 1); lastT = now;
+  const raw = (now - lastT) / 1000, dt = Math.min(0.05, raw); lastT = now;
   if (countdown > 0) {
     countdown -= dt;
     $('#countdown').textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : '출발!';
@@ -118,21 +118,14 @@ function loop(now) {
   } else {
     for (let i = 0; i < speedUp && !race.done; i++) eng.step(race, dt);
   }
-  paintScene(now, raw);
+  draw(now / 1000);
   paintBoard();
   speak();
   $('#timer').textContent = `${race.t.toFixed(1)}초`;
   if (race.done) {
-    if (!view) { setTimeout(showResult, 900); draw(now / 1000); return; }
-    if (!endAt) endAt = now + 2600;   // 이긴 친구를 한 바퀴 비춰 주고 결과로
-    if (now >= endAt) { showResult(); return; }
+    setTimeout(showResult, 900); return;
   }
   raf = requestAnimationFrame(loop);
-}
-let endAt = 0;
-function paintScene(now, raw) {
-  if (!view) return draw(now / 1000);
-  const st = eng.standings(race); view.wait = Math.max(0, countdown); view.draw(raw, countdown > 0, st); view.mini($('#mini'), race, st);
 }
 
 function speak() {
@@ -282,7 +275,7 @@ function showResult() {
   list.forEach((p, i) => {
     const li = document.createElement('li'); li.style.animationDelay = `${i * 0.15}s`;
     let dot;
-    if (race.kind === 'drop') { dot = new Image(72, 72); dot.src = capsuleUrl(p.id); dot.alt = ''; }
+    if (nightRace()) { dot = new Image(72, 72); dot.src = capsuleUrl(p.id); dot.alt = ''; }
     else { dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = colorOf(p.id); dot.textContent = p.short; }
     li.append(mode === 'order' ? `${i + 1}. ` : '', dot, p.label);
     ul.append(li);
