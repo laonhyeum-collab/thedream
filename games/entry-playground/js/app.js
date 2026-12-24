@@ -573,7 +573,8 @@ function closeRoom() {
   syncPresence(); paintSide(); paintPlace(); if (state.place && state.place.kind === 'popular') loadMaker(); if (W.WINTER) paintWinter();
   if (state.place) $('#hallExit').focus(); else if (state.village) village.focus(); else map.focus();
 }
-$('#btnExit').onclick = closeRoom;
+// 앱 안에 한 단계 뒤가 있으면(오락실에서 게임 하는 중) 그 앱만 뒤로, 아니면 창을 닫아요
+$('#btnExit').onclick = () => { let back = false; try { back = !!(state.room?.app && stageBox.querySelector('iframe')?.contentWindow.islandBack?.()); } catch { /* 다른 사이트 작품 */ } if (!back) closeRoom(); };
 // 배움섬 게이트 앱이 「광장으로」를 누르면 창을 닫아요(같은 사이트에서 온 알림만)
 addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'island-close' && state.room && state.room.app) closeRoom(); });
 // 🎲 랜덤뽑기 경주장(창 안)이 「지금 들어온 친구」를 물으면: 나 + 지금 섬에 있는 우리 반 친구 별명
