@@ -1,6 +1,6 @@
 // 랜덤뽑기 경주장 — 모드 B '우리 반 카트 레이스' 계산 (위에서 본 둥근 트랙 3바퀴)
 // 특정 게임의 캐릭터·트랙·이름·소리는 쓰지 않고, 단색 카트와 우리 식 아이템(⭐부스터 별·❄눈뭉치·💧물웅덩이)만 써요.
-import { rng } from './race.js';
+import { rng, targetsOf, needed } from './race.js';
 
 export const TRACK = { cx: 800, cy: 320, half: 450, R: 210, width: 150, laps: 3 };
 const ARC = Math.PI * TRACK.R;
@@ -24,7 +24,7 @@ export function trackPoint(s, lane = 0) {
 export const ITEM_BOXES = [0.18, 0.43, 0.68, 0.9].map((f) => f * LAP);
 export const PUDDLES = [{ s: 0.56 * LAP, len: 110, lane: -30 }, { s: 0.08 * LAP, len: 100, lane: 35 }];
 
-export function createKart(entrants, { seed = Date.now(), mode = 'win', k = 3 } = {}) {
+export function createKart(entrants, { seed = Date.now(), mode = 'win', k = 3, picks = [] } = {}) {
   const rand = rng(seed);
   const n = entrants.length;
   const grid = entrants.map((_, i) => i);
@@ -36,11 +36,10 @@ export function createKart(entrants, { seed = Date.now(), mode = 'win', k = 3 } 
       boost: 0, stun: 0, spin: 0, finished: false, finishT: 0, place: 0, x: 0, y: 0, ang: 0, lastBox: -1, item: '' };
   });
   for (const p of runners) Object.assign(p, trackPoint(p.prog, p.lane));
-  return { kind: 'kart', runners, rand, t: 0, finishedCount: 0, order: [], events: [], skids: [], mode, k: Math.max(1, Math.min(n - 1, Math.floor(k) || 1)), done: false, map: { name: '카트 레이스' } };
+  return { kind: 'kart', runners, rand, t: 0, finishedCount: 0, order: [], events: [], skids: [], mode, k: Math.max(1, Math.min(n - 1, Math.floor(k) || 1)), targets: targetsOf({ mode, k, picks, n, seed }), done: false, map: { name: '카트 레이스' } };
 }
 
 const GOAL = TRACK.laps * LAP;
-export function needed(race) { return race.mode === 'win' ? 1 : race.mode === 'top' ? race.k : race.runners.length; }
 
 export function stepKart(race, dt) {
   if (race.done) return race;

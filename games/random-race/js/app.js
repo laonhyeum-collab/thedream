@@ -1,17 +1,21 @@
 // 랜덤뽑기 경주장 — 화면
-import { FIELD, MODES, MAX_RUNNERS, parseNames, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
+import { FIELD, MAX_RUNNERS, parseNames, parsePicks, goalText, makeEntrants, createRace, stepRace, standings, winners, commentary, barEnds } from './race.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
-import { RaceView } from './view3d.js';
+import { createDrop, MAPS } from './drop.js';
+import { PARTY, createParty, stepParty, partyStandings } from './party.js';
+import { capsuleUrl } from './chars.js';
+import { DropShow } from './drop-ui.js';
 import { TRACK, LAP, ITEM_BOXES, PUDDLES, trackPoint, createKart, stepKart, kartStandings, lapOf } from './kart.js';
 
 const ENGINES = {
   field: { create: createRace, step: stepRace, standings, name: '🏃 운동장' },
   kart: { create: createKart, step: stepKart, standings: kartStandings, name: '🏎️ 카트 레이스' },
 };
-let mapKind = 'field';
+let mapKind = 'neon';
 document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
   mapKind = b.dataset.map;
   document.querySelectorAll('.map').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  for (const s of ['#lenBox', '#skillBox']) $(s).hidden = !MAPS[mapKind];   // 코스 길이·스킬은 데굴데굴 레이스에서만
 }));
 
 const $ = (s) => document.querySelector(s);
@@ -55,40 +59,60 @@ function currentEntrants() {
 const modeNow = () => document.querySelector('input[name=mode]:checked').value;
 const kNow = (n) => Math.max(1, Math.min(n - 1, Math.floor(Number($('#k').value) || 3)));
 
+// 등수를 누르거나 숫자를 고치면 그 방식이 저절로 골라져요
+for (const [box, mode] of [['#k', 'top'], ['#picks', 'pick']]) $(box).addEventListener('focus', () => { document.querySelector(`input[name=mode][value=${mode}]`).checked = true; });
+function modeProblem(n) {
+  if (modeNow() !== 'pick') return '';
+  const all = parsePicks($('#picks').value, Infinity);
+  if (!all.length) return '당첨 등수를 숫자로 적어 주세요. 예: 3, 7, 15';
+  return all.at(-1) > n ? `${n}명이 달리니까 1등부터 ${n}등까지만 고를 수 있어요.` : '';
+}
+function warnMode(msg) { $('#modeWarn').textContent = msg; $('#modeWarn').hidden = !msg; if (msg) $('#picks').focus(); }
+$('#modes').addEventListener('input', () => warnMode(''));
+
 let entrants = null;
 $('#go').onclick = () => {
   const e = currentEntrants();
   if (!e) { $('#nameCount').textContent = '별명을 2명 이상 넣어 주세요'; $('#names').focus(); return; }
+  const bad = modeProblem(e.length); warnMode(bad); if (bad) return;
   entrants = e; startRace();
 };
 
 // ---------- 경주 ----------
 const cv = $('#field'), ctx = cv.getContext('2d');
 // 3D 화면(안 되는 기기는 아래 평면 그림으로 그대로 달려요)
-let view = null;
-if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) { view = new RaceView($('#field3d')); $('#field3d').hidden = $('#mini').hidden = false; cv.hidden = true; }
+const solid = !new URLSearchParams(location.search).has('flat') && hasWebGL();
+// 밤 무대에서 달린 경주인가(평면 화면만 예전 모습 그대로)
+const nightRace = () => !!race && (race.kind === 'drop' || race.kind === 'party' || solid);
 let race = null, eng = ENGINES.field, raf = 0, speedUp = 1, lastT = 0, lastMsgT = -9, countdown = 0;
-const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); for (const s of ['#setup', '#raceView', '#result']) $(s).hidden = s !== id; };
+const show = (id) => { document.body.classList.toggle('racing', id === '#raceView'); document.body.classList.toggle('night', id === '#dropView' || (id === '#result' && nightRace())); for (const s of ['#setup', '#raceView', '#dropView', '#result']) $(s).hidden = s !== id; };
 
 function startRace() {
   const mode = modeNow();
   const seed = (crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()) || 1;
+  // 당첨을 빼고 다시 하면 사람이 줄어요: 없는 등수는 저절로 빠져요
+  const opts = { seed, mode, k: kNow(entrants.length), picks: parsePicks($('#picks').value, entrants.length) };
+  if (MAPS[mapKind]) {
+    race = createDrop(entrants, { ...opts, map: mapKind, len: Number(document.querySelector('input[name=len]:checked').value), skills: $('#optSkill').checked });
+    show('#dropView'); drop.start(race); return;
+  }
+  if (PARTY[mapKind]) { race = createParty(entrants, { ...opts, game: mapKind }); show('#dropView'); drop.start(race, { step: stepParty, standings: partyStandings }); return; }
   eng = ENGINES[mapKind];
-  race = eng.create(entrants, { seed, mode, k: kNow(entrants.length) });
+  race = eng.create(entrants, opts);
+  if (solid) { show('#dropView'); try { drop.start(race, eng); return; } catch (e) { console.warn('입체 화면을 못 켜서 평면으로 달려요', e); drop.end(); } }
   $('.mapname').textContent = eng.name;
-  race.seen = 0; endAt = 0; speedUp = 1; lastMsgT = -9;
-  $('#goal').textContent = mode === 'top' ? `앞 ${race.k}명 당첨` : MODES[mode];
-  $('#caster').textContent = `${entrants.length}명이 출발선에 섰어요!`;
+  race.seen = 0; speedUp = 1; lastMsgT = -9;
+  $('#goal').textContent = goalText(race);
+  $('#caster').textContent = mode === 'lucky' ? `행운의 등수는 ${race.targets[0]}등이에요!` : `${entrants.length}명이 출발선에 섰어요!`;
   $('#fast').textContent = '⏩ 빨리 감기';
   show('#raceView');
   countdown = 3.2;
-  if (view) { try { view.start(race, colorOf, useNames); } catch (e) { console.warn('3D를 못 켜서 평면으로 달려요', e); view = null; $('#field3d').hidden = $('#mini').hidden = true; cv.hidden = false; } }
   $('#countdown').hidden = false;
   cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
 }
 
 function loop(now) {
-  const raw = (now - lastT) / 1000, dt = Math.min(0.05, raw) * (view && countdown <= 0 && speedUp === 1 ? view.pace(Math.min(0.05, raw)) : 1); lastT = now;
+  const raw = (now - lastT) / 1000, dt = Math.min(0.05, raw); lastT = now;
   if (countdown > 0) {
     countdown -= dt;
     $('#countdown').textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : '출발!';
@@ -96,21 +120,14 @@ function loop(now) {
   } else {
     for (let i = 0; i < speedUp && !race.done; i++) eng.step(race, dt);
   }
-  paintScene(now, raw);
+  draw(now / 1000);
   paintBoard();
   speak();
   $('#timer').textContent = `${race.t.toFixed(1)}초`;
   if (race.done) {
-    if (!view) { setTimeout(showResult, 900); draw(now / 1000); return; }
-    if (!endAt) endAt = now + 2600;   // 이긴 친구를 한 바퀴 비춰 주고 결과로
-    if (now >= endAt) { showResult(); return; }
+    setTimeout(showResult, 900); return;
   }
   raf = requestAnimationFrame(loop);
-}
-let endAt = 0;
-function paintScene(now, raw) {
-  if (!view) return draw(now / 1000);
-  const st = eng.standings(race); view.wait = Math.max(0, countdown); view.draw(raw, countdown > 0, st); view.mini($('#mini'), race, st);
 }
 
 function speak() {
@@ -251,25 +268,28 @@ $('#stop').onclick = () => { cancelAnimationFrame(raf); show('#setup'); };
 // ---------- 결과 ----------
 let lastWinners = [];
 function showResult() {
-  if ($('#raceView').hidden) return;
+  if ($('#raceView').hidden && $('#dropView').hidden) return;
   lastWinners = winners(race);
   const mode = race.mode;
-  $('#result-h').textContent = mode === 'order' ? '🔢 순서가 정해졌어요!' : mode === 'last' ? '🐢 꼴등 당첨!' : '🎉 당첨!';
+  $('#result-h').textContent = mode === 'order' ? '🔢 순서가 정해졌어요!' : mode === 'last' ? '🐢 꼴등 당첨!' : mode === 'pick' || mode === 'lucky' ? `🎯 ${goalText(race)}!` : '🎉 당첨!';
   const ul = $('#winners'); ul.replaceChildren();
   const list = mode === 'order' ? lastWinners.slice(0, 3) : lastWinners;
   list.forEach((p, i) => {
     const li = document.createElement('li'); li.style.animationDelay = `${i * 0.15}s`;
-    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = colorOf(p.id); dot.textContent = p.short;
+    let dot;
+    if (nightRace()) { dot = new Image(72, 72); dot.src = capsuleUrl(p.id); dot.alt = ''; }
+    else { dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = colorOf(p.id); dot.textContent = p.short; }
     li.append(mode === 'order' ? `${i + 1}. ` : '', dot, p.label);
     ul.append(li);
   });
   const full = $('#full'); full.replaceChildren();
-  race.order.forEach((id) => { const p = race.runners.find((q) => q.id === id); const li = document.createElement('li'); li.textContent = p.label; full.append(li); });
+  race.order.forEach((id, i) => { const p = race.runners.find((q) => q.id === id); const li = document.createElement('li'); li.textContent = p.label; li.value = i + 1; full.append(li); });
   $('#fullBox').hidden = race.order.length < 2;
   $('#fullBox').open = mode === 'order';
   $('#againOut').hidden = mode === 'order' || entrants.length - lastWinners.length < 2;
   show('#result');
 }
+const drop = new DropShow({ onDone: showResult, onStop: () => show('#setup') });
 $('#again').onclick = () => startRace();
 $('#againOut').onclick = () => {
   const out = new Set(lastWinners.map((p) => p.id));

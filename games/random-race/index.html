@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="번호·별명을 넣으면 공들이 운동장을 달려 당첨자를 뽑는 교실용 랜덤뽑기" />
+    <meta name="description" content="번호·별명을 넣으면 캡슐이 데굴데굴 굴러가거나 카트로 달려 당첨자를 뽑는 교실용 랜덤뽑기" />
     <meta name="theme-color" content="#E07A2E" />
     <title>랜덤뽑기 경주장</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./drop.css" />
   <link rel="stylesheet" href="../../hub/theme.css">
   </head>
   <body>
@@ -48,12 +49,43 @@
           <label><input type="radio" name="mode" value="last" /> <span>🐢 꼴등 당첨</span></label>
           <label><input type="radio" name="mode" value="top" /> <span>🎟️ 앞 <input type="number" id="k" min="1" max="39" value="3" aria-label="몇 명" />명 당첨</span></label>
           <label><input type="radio" name="mode" value="order" /> <span>🔢 전체 순서 정하기</span></label>
+          <label><input type="radio" name="mode" value="pick" /> <span>🎯 원하는 등수 <input type="text" id="picks" value="3, 7, 15" inputmode="text" autocomplete="off" spellcheck="false" aria-label="당첨 등수(쉼표로 나눠요)" /></span></label>
+          <label><input type="radio" name="mode" value="lucky" /> <span>🎰 행운의 등수(출발 전에 뽑아요)</span></label>
         </div>
 
+        <p class="warn" id="modeWarn" role="alert" hidden></p>
+
         <h3>경주장 고르기</h3>
+        <p class="map-group">데굴데굴 레이스 <small>캡슐 친구들이 굴러 내려가며 스킬을 써요</small></p>
         <div class="maps">
-          <button type="button" class="map on" data-map="field" aria-pressed="true">🏃 운동장 달리기<small>회전 막대·웅덩이</small></button>
-          <button type="button" class="map" data-map="kart" aria-pressed="false">🏎️ 우리 반 카트 레이스<small>3바퀴 · 부스터 별·눈뭉치·드리프트</small></button>
+          <button type="button" class="map on" data-map="neon" aria-pressed="true"><img src="./img/map-neon.jpg" alt="" width="400" height="240" /><span>네온 야시장</span><small>회전 룰렛 · 튀어나오는 간판</small></button>
+          <button type="button" class="map" data-map="lava" aria-pressed="false"><img src="./img/map-lava.jpg" alt="" width="400" height="240" /><span>용암 떡볶이 화산</span><small>불기둥 · 움직이는 떡 다리</small></button>
+          <button type="button" class="map" data-map="ice" aria-pressed="false"><img src="./img/map-ice.jpg" alt="" width="400" height="240" /><span>얼음 빙수 협곡</span><small>깨지는 얼음판 · 눈보라</small></button>
+          <button type="button" class="map" data-map="space" aria-pressed="false"><img src="./img/map-space.jpg" alt="" width="400" height="240" /><span>블랙홀 우주 정거장</span><small>블랙홀 · 도는 행성</small></button>
+        </div>
+        <p class="map-group">캡슐 뽑기 한마당 <small>판마다 다른 방법으로 뽑아요</small></p>
+        <div class="maps">
+          <button type="button" class="map" data-map="arena" aria-pressed="false"><img src="./img/map-arena.jpg" alt="" width="500" height="300" /><span>와르르 버티기</span><small>무너지는 바닥에서 끝까지 남으면 1등</small></button>
+          <button type="button" class="map" data-map="claw" aria-pressed="false"><img src="./img/map-claw.jpg" alt="" width="500" height="300" /><span>두근두근 집게</span><small>집게가 당첨 캡슐을 뽑아요</small></button>
+          <button type="button" class="map" data-map="hole" aria-pressed="false"><img src="./img/map-hole.jpg" alt="" width="500" height="300" /><span>블랙홀 탈출</span><small>끝까지 안 빨려 들어가면 1등</small></button>
+          <button type="button" class="map" data-map="cannon" aria-pressed="false"><img src="./img/map-cannon.jpg" alt="" width="500" height="300" /><span>슝 대포</span><small>가장 멀리 날아가면 1등</small></button>
+          <button type="button" class="map" data-map="ladder" aria-pressed="false"><img src="./img/map-ladder.jpg" alt="" width="500" height="300" /><span>번개 사다리</span><small>번개를 타고 내려가 등수를 열어요</small></button>
+        </div>
+        <p class="map-group">달리기</p>
+        <div class="maps">
+          <button type="button" class="map" data-map="field" aria-pressed="false"><img src="./img/map-field.jpg" alt="" width="400" height="240" /><span>운동장 달리기</span><small>밤 운동회 · 회전 막대 · 웅덩이</small></button>
+          <button type="button" class="map" data-map="kart" aria-pressed="false"><img src="./img/map-kart.jpg" alt="" width="400" height="240" /><span>우리 반 카트 레이스</span><small>네온 도시 3바퀴 · 부스터 · 눈뭉치</small></button>
+        </div>
+
+        <div class="opts" id="dropOpts">
+          <div class="opt" id="lenBox" role="radiogroup" aria-label="코스 길이"><b>코스 길이</b>
+            <label><input type="radio" name="len" value="1" /> <span>짧게</span></label>
+            <label><input type="radio" name="len" value="2" checked /> <span>보통</span></label>
+            <label><input type="radio" name="len" value="3" /> <span>길게</span></label>
+          </div>
+          <label class="chk" id="skillBox"><input type="checkbox" id="optSkill" checked /> <span>스킬 쓰기 <small>(로켓·자석·대역전 등 12가지)</small></span></label>
+          <label class="chk"><input type="checkbox" id="optSound" /> <span>소리 켜기</span></label>
+          <label class="chk"><input type="checkbox" id="optCalm" /> <span>편안한 화면 <small>(흔들림·번쩍임 줄이기)</small></span></label>
         </div>
 
         <button type="button" class="btn big" id="go">출발! 🏁</button>
@@ -68,11 +100,32 @@
         </div>
         <div class="race-body">
           <ol class="board" id="board" aria-label="실시간 순위"></ol>
-          <div class="field-wrap"><canvas id="field3d" hidden aria-label="3D 경주장"></canvas><canvas id="mini" width="320" height="128" hidden aria-hidden="true"></canvas><canvas id="field" width="1600" height="640" aria-label="경주 운동장"></canvas>
+          <div class="field-wrap"><canvas id="field" width="1600" height="640" aria-label="경주 운동장"></canvas>
             <p class="count" id="countdown" hidden>3</p></div>
         </div>
         <p class="caster" id="caster" role="status">출발선에 섰어요!</p>
         <div class="race-btns"><button type="button" class="btn ghost" id="fast">⏩ 빨리 감기</button><button type="button" class="btn ghost" id="stop">그만하기</button></div>
+      </section>
+
+      <!-- 2-2. 화면 가득 경주 -->
+      <section id="dropView" class="drop" hidden aria-label="경주 화면">
+        <canvas id="world3d" hidden aria-hidden="true"></canvas><canvas id="bloomCv" hidden aria-hidden="true"></canvas>
+        <canvas id="dropCv" aria-label="친구들이 경주하는 모습"></canvas>
+        <div class="d-left"><p class="d-goal" id="dGoal"></p><ol class="d-rank" id="dRank" aria-label="실시간 순위"></ol><p class="d-rest" id="dRest"></p></div>
+        <div class="d-right"><p class="d-time" id="dTime" aria-live="off">0.0초</p><p class="d-remain" id="dRemain"></p><canvas id="dMini" width="130" height="560" aria-hidden="true"></canvas></div>
+        <div class="d-say" id="dSay" hidden><img id="dSayCap" alt="" width="84" height="84" /><p><b id="dSayName"></b><span id="dSayDesc"></span></p><img id="dSaySkill" class="d-skill" alt="" width="84" height="84" /></div>
+        <p class="d-shout" id="dShout" aria-hidden="true"></p>
+        <div class="d-slot" id="dSlot" hidden><p>행운의 등수는</p><b id="dSlotNum">1등</b></div>
+        <p class="sr" id="dLive" role="status"></p>
+        <div class="d-btns">
+          <button type="button" id="dShake" class="hot">통 흔들기</button>
+          <button type="button" id="dFast" aria-pressed="false">빠르게</button>
+          <button type="button" id="dSkip">결과 바로 보기</button>
+          <button type="button" id="dSound" aria-pressed="false">소리 꺼짐</button>
+          <button type="button" id="dCalm" aria-pressed="false">편안한 화면</button>
+          <button type="button" id="dFull" aria-pressed="false">큰 화면</button>
+          <button type="button" id="dStop">그만하기</button>
+        </div>
       </section>
 
       <!-- 3. 결과 -->

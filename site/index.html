@@ -64,7 +64,10 @@
           teacher: 'games/entry-playground/teacher.html' },
         { id: 'play-yard', cat: 'play', path: 'games/play-yard/', name: '에듀랜드', desc: '1~2 / 3~4 / 5~6학년 단계별 교육 게임 모음 · 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(코딩·수학 요리 가게) · 보드게임 숫자 콩콩이(교실 TV 모둠 대항) · 진행 상황은 기기에 저장' },
         { id: 'brain-board', cat: 'play', path: 'games/brain-board/', name: '우리 반 두뇌 보드게임 대결', desc: '교실 TV 한 화면에서 2~4팀이 주사위를 굴려 교과 퀴즈(국어·수학·사회·과학)와 기억력·순발력·인지력 도전으로 결승점까지 · 고학년 40문제 · 15~20분 모둠 게임' },
-        { id: 'random-race', cat: 'play', path: 'games/random-race/', name: '랜덤뽑기 경주장', desc: '번호(2~40)나 별명을 넣으면 공들이 회전 막대·웅덩이 운동장을 달려 1등·꼴등·앞 K명·전체 순서를 뽑아요 · 한 판 20~40초 · 발표 순서·역할 정하기' },
+        { id: 'random-race', cat: 'play', path: 'games/random-race/', name: '랜덤뽑기 경주장', desc: '번호(2~40)나 별명을 넣으면 캡슐 친구들이 스킬을 쓰며 굴러 내려가요 · 네온 야시장·용암 화산·얼음 협곡·우주 정거장, 운동장·카트 레이스, 와르르 버티기·집게·블랙홀 탈출·대포·번개 사다리까지 11가지 · 1등·꼴등·원하는 등수·행운의 등수 · 발표 순서·역할 정하기' },
+        { id: 'five-bell', cat: 'board', path: 'games/five-bell/', name: '다섯이면 땡!', desc: '같은 간식이 모두 다섯 개가 되면 종을 땡! 3D 간식 가게 식탁에서 하는 수 세기 카드 보드게임 · 로봇과 혼자 하거나 한 화면에서 2~4명 · 한 판 2분·4분·끝까지' },
+        { id: 'lunch-fit', cat: 'board', path: 'games/lunch-fit/', name: '꼭 맞는 도시락', desc: '반찬 조각을 돌리고 뒤집어 도시락 빈칸을 꼭 맞게 채워요. 3D 소풍 돗자리에서 하는 도형 보드게임 · 로봇과 혼자 하거나 한 화면에서 2~4명(휴대폰은 2명) · 반찬 3개·4개 · 3판·5판·9판' },
+        { id: 'star-sum', cat: 'board', path: 'games/star-sum/', name: '셈셈 별 따기', desc: '주사위 세 개의 숫자로 셈해서 별탑의 숫자 별을 따요. 3D 밤하늘에서 하는 사칙연산 보드게임 · 로봇과 혼자 하거나 한 화면에서 2~4명 · 쓰는 셈을 + −, + − ×, + − × ÷ 가운데 골라요' },
         { id: 'music-street', cat: 'music', path: 'games/music-street/', name: '겨울 골목 음악 가게', desc: '뮤직 플레이 팩토리 다음 단계 · 손님 주문서의 오선 음표를 읽고 계이름을 눌러 호떡을 구워 팔아요 · 1~10단계(1단계 도·레·미) · 자주 틀린 음은 다음 판에 더' },
         { id: 'math-drill', cat: 'math', path: 'math-drill/', name: '연산 문제은행 · 수학 개념', desc: '단원 개념 설명·예제 풀이(초1부터)를 보고, 초1~중3 학년·학기·단원·난이도·문제 수를 고르면 연산 문제지와 정답지를 만들어요 · 도형·시계·수직선 그림 · 인쇄/PDF 저장' },
         { id: 'recipe-chef', cat: 'life', path: 'recipe-chef/', name: '냉장고 셰프', desc: '만들고 싶은 요리와 가진 재료를 넣으면 재료 양·양념·순서가 담긴 레시피, 빼거나 더 넣으면 좋은 재료 · 도시락·토스트·간식·한 그릇 추천 레시피 40개 · AI 연결하면 어떤 요리든 · 마곡초 바이브코딩 예제 앱' },
@@ -156,7 +159,7 @@
       }
 
       // 과목 순서와 이름 — 색은 hub/theme.css 에서 가져와요
-      const CATS = [['coding', '코딩'], ['math', '수학'], ['music', '음악'], ['play', '놀이·대결'], ['make', '만들기·발명'], ['life', '생활'], ['common', '우리 반'], ['daeun', 'daeun']];
+      const CATS = [['coding', '코딩'], ['math', '수학'], ['music', '음악'], ['play', '놀이·대결'], ['board', '보드게임'], ['make', '만들기·발명'], ['life', '생활'], ['common', '우리 반'], ['daeun', 'daeun']];
       const nav = document.getElementById('cats'), box = document.getElementById('apps');
       for (const [id, name] of CATS) {
         const list = APPS.filter((a) => (a.group || a.cat || 'common') === id);
