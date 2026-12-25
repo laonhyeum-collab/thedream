@@ -39,10 +39,10 @@
       const r2 = big ? r - 7 : r - 4;
       b += L(cx + r * Math.sin(a), cy - r * Math.cos(a), cx + r2 * Math.sin(a), cy - r2 * Math.cos(a), { w: big ? 2 : 1 });
     }
-    for (let k = 1; k <= 12; k++) { const a = k * 30 * Math.PI / 180; b += T(cx + 46 * Math.sin(a), cy - 46 * Math.cos(a) + 1, String(k), { size: 13 }); }
     const ah = ((h % 12) * 30 + m * 0.5) * Math.PI / 180, am = m * 6 * Math.PI / 180;
     b += L(cx, cy, cx + 30 * Math.sin(ah), cy - 30 * Math.cos(ah), { w: 4.5, cls: 'hh' });
     b += L(cx, cy, cx + 50 * Math.sin(am), cy - 50 * Math.cos(am), { w: 2.6, cls: 'mh', stroke: '#c0392b' });
+    for (let k = 1; k <= 12; k++) { const a = k * 30 * Math.PI / 180; b += T(cx + 46 * Math.sin(a), cy - 46 * Math.cos(a) + 1, String(k), { size: 13 }); }
     b += '<circle cx="70" cy="70" r="3.5" fill="#222"/>';
     return svg(140, 140, b, '시계');
   }
@@ -156,7 +156,7 @@
       const Bw = bottom * sc, Tw = top * sc, H = h * sc, x0 = 24, y0 = 18 + H, tx = x0 + (Bw - Tw) * 0.35;
       b += poly([[x0, y0], [x0 + Bw, y0], [tx + Tw, y0 - H], [tx, y0 - H]]);
       b += L(tx, y0 - H, tx, y0, { dash: true }) + rightMark(tx, y0, 1, 0, 0, -1, 8);
-      b += T(tx + Tw / 2, y0 - H - 9, lab(top)) + T(x0 + Bw / 2, y0 + 14, lab(bottom)) + T(tx - 4, y0 - H / 2, lab(h), { anchor: 'end' });
+      b += T(tx + Tw / 2, y0 - H - 9, lab(top)) + T(x0 + Bw / 2, y0 + 14, lab(bottom)) + T(tx + 6, y0 - H / 2, lab(h), { anchor: 'start' });
       return svg(Math.max(230, x0 + Bw + 30), y0 + 26, b, '사다리꼴');
     }
     if (kind === 'rhombus') {
@@ -214,11 +214,13 @@
     s += T(x0 + W / 2, y0 + H + 14, w + ' cm') + T(x0 + W + 8, y0 + H / 2, h + ' cm', { anchor: 'start' }) + T(x0 + W / 2 - 8, y0 + H / 2 - 8, 'x cm', { fill: '#c0392b', anchor: 'end' });
     return svg(Math.max(230, x0 + W + 60), y0 + H + 26, s, '직사각형과 대각선');
   }
+  // 각 이름표 자리: 글자가 두 직선에 닿지 않을 만큼만 꼭짓점에서 떨어뜨려요 (t: 두 직선 사이 각, q: 0~3 영역)
+  function labFar(t, q, lab) { const r = t * Math.PI / 180, w = String(lab).length * 3.2, half = (q % 2 ? Math.PI - r : r) / 2; return Math.max(24, Math.max(9, w * Math.sin(r) + 6 * Math.abs(Math.cos(r)) + 3) / Math.sin(half)); }
   function crossSvg(a, labels) { // 두 직선이 O에서 만나요. 직선1 수평, 직선2 기울기 a°. labels[0..3]: 0~a, a~180, 180~180+a, 180+a~360 영역
     const cx = 110, cy = 70, r = 95, t = a * Math.PI / 180;
     let s = L(cx - r, cy, cx + r, cy, { w: 2 }) + L(cx - r * Math.cos(t), cy + r * Math.sin(t), cx + r * Math.cos(t), cy - r * Math.sin(t), { w: 2 });
     const mids = [a / 2, (a + 180) / 2, 180 + a / 2, (180 + a + 360) / 2];
-    labels.forEach((lab, i) => { if (!lab) return; const m = mids[i] * Math.PI / 180; s += T(cx + 34 * Math.cos(m), cy - 34 * Math.sin(m), lab, { size: 12, fill: lab.indexOf('x') >= 0 ? '#c0392b' : '#222' }); });
+    labels.forEach((lab, i) => { if (!lab) return; const m = mids[i] * Math.PI / 180; const f = Math.max(34, labFar(a, i, lab)); s += T(cx + f * Math.cos(m), cy - f * Math.sin(m), lab, { size: 12, fill: lab.indexOf('x') >= 0 ? '#c0392b' : '#222' }); });
     return svg(220, 140, s, '두 직선이 만나는 그림');
   }
   function parallelSvg(t, top, bottom) { // 평행선 두 개 + 기울기 t° 인 직선. top/bottom: {q: 0..3 영역, lab}
@@ -230,8 +232,8 @@
     s += L(x1 + ext * Math.cos(tr), y1 - ext * Math.sin(tr), x2 - ext * Math.cos(tr), y2 + ext * Math.sin(tr), { w: 2 });
     const mids = [t / 2, (t + 180) / 2, 180 + t / 2, (180 + t + 360) / 2];
     [[x1, y1, top], [x2, y2, bottom]].forEach(([x, y, o]) => {
-      const m = mids[o.q] * Math.PI / 180;
-      s += T(x + 24 * Math.cos(m), y - 24 * Math.sin(m), o.lab, { size: 12, fill: o.lab.indexOf('x') >= 0 ? '#c0392b' : '#222' });
+      const m = mids[o.q] * Math.PI / 180, f = labFar(t, o.q, o.lab);
+      s += T(x + f * Math.cos(m), y - f * Math.sin(m), o.lab, { size: 12, fill: o.lab.indexOf('x') >= 0 ? '#c0392b' : '#222' });
     });
     return svg(250, 150, s, '평행선과 한 직선');
   }

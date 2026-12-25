@@ -118,3 +118,12 @@ test('문제지가 아직 없는 단원도 개념 · 그림 · 예제가 있어�
   }
   assert.ok(362 > 356); assert.equal(50000 + 2000 + 700 + 30 + 8, 52738);
 });
+
+test('분수는 모두 위아래로 써요: 빗금 분수가 화면에 남지 않아요', () => {
+  const FR = require('../js/frac.js'), V = require('../js/videos.js'), all = [...Object.values(CONCEPTS), ...(V.MORE || []).map((m) => m.concept)].filter((c) => c && c.lines);
+  for (const c of all) {
+    for (const s of [...c.lines, c.ex.q, ...c.ex.steps, c.ex.ans]) { const t = FR.html(s).replace(/<[^>]*>/g, '|'); assert.ok(!/[0-9a-zπ√)]\s?\/\s?[0-9a-z(√]/i.test(t.replace(/3725 \/ 4816/, '')), s); }
+    for (const f of c.figs) for (const m of f.matchAll(/<text[^>]*>([^<]*)</g)) assert.ok(!/[0-9a-z]\/[0-9a-z]/i.test(m[1]), m[1]);
+  }
+  assert.equal(FR.html('2와 2/3'), '<span class="mx">2<span class="fr"><span class="nu">2</span><span class="de">3</span></span></span>'); assert.equal(FR.html('8, 12 → 4, 6 / 또'), '8, 12 → 4, 6 / 또');
+});

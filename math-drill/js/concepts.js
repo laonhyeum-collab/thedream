@@ -5,9 +5,10 @@
   'use strict';
   const GEN = (typeof module !== 'undefined' && module.exports) ? require('./generators.js') : root.MD_GEN;
   const clockSvg = GEN.HELP.clockSvg;
+  const FR = (typeof module !== 'undefined' && module.exports) ? require('./frac.js') : root.MD_FRAC;
   const plane = ((typeof module !== 'undefined' && module.exports) ? require('./m21.js') : root.MD_M21).plane;
   const svg = (w, h, body, label) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">' + body + '</svg>';
-  const T = (x, y, s, size, fill) => '<text x="' + x + '" y="' + y + '" font-size="' + (size || 18) + '" text-anchor="middle" dominant-baseline="middle" fill="' + (fill || '#4A3426') + '" font-weight="700">' + s + '</text>';
+  const T = (x, y, s, size, fill) => FR.svg(x, y, s, size || 18, fill || '#4A3426') || '<text x="' + x + '" y="' + y + '" font-size="' + (size || 18) + '" text-anchor="middle" dominant-baseline="middle" fill="' + (fill || '#4A3426') + '" font-weight="700">' + s + '</text>';
   const dot = (x, y, fill) => '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + fill + '" stroke="#4A3426" stroke-width="1.5"/>';
   const BLUE = '#2F8F62', YEL = '#ffb627', GRAY = '#F3E8D6';
 
@@ -38,9 +39,11 @@
     return { body, w: x + 46 - x0 };
   }
   function tensAdd(a, b) {
-    const A = baseTen(a, 10, BLUE), B = baseTen(b, A.w + 50, YEL);
-    const body = A.body + T(A.w + 30, 70, '+', 26) + B.body + T(10 + A.w / 2, 140, a + ' (10개씩 ' + Math.floor(a / 10) + '묶음, 낱개 ' + a % 10 + ')', 13) + T(A.w + 50 + B.w / 2, 140, b + ' (10개씩 ' + Math.floor(b / 10) + '묶음, 낱개 ' + b % 10 + ')', 13);
-    return svg(A.w + B.w + 70, 152, body, a + ' 더하기 ' + b + '를 10개씩 묶음과 낱개로 나타낸 그림');
+    // 설명 두 줄이 나란히 들어가게 자리를 넉넉히 두고, 모형은 그 가운데에 놓아요
+    const W = 124, G = 40, A = baseTen(a, 0, BLUE), B = baseTen(b, 0, YEL), at = (m, x) => '<g transform="translate(' + (x + (W - m.w) / 2) + ' 0)">' + m.body + '</g>';
+    const cap = (n, x) => T(x + W / 2, 142, n, 18) + T(x + W / 2, 164, '10개씩 ' + Math.floor(n / 10) + '묶음, 낱개 ' + n % 10, 13);
+    const body = at(A, 6) + T(6 + W + G / 2, 66, '+', 26) + at(B, 6 + W + G) + cap(a, 6) + cap(b, 6 + W + G);
+    return svg(W * 2 + G + 12, 178, body, a + ' 더하기 ' + b + '를 10개씩 묶음과 낱개로 나타낸 그림');
   }
   // 세로셈
   function vertical(a, b, op, ans) {
@@ -113,18 +116,19 @@
   const ln = (x1, y1, x2, y2, c, w) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || '#4A3426') + '" stroke-width="' + (w || 2) + '"/>';
   // 글 상자 두 개를 화살표로 잇기 (위 → 아래)
   function relate(top, bottom, how, label) {
-    const w = 230;
+    const w = 230, up = FR.split(bottom).some((p) => p.d) ? 14 : 0;
     const body = box(10, 8, w, 40, '#FDEBD0', BLUE) + T(10 + w / 2, 29, top, 18) + ln(125, 50, 125, 84, PINK, 2.5) + '<path d="M118 78 l7 10 l7 -10 z" fill="' + PINK + '"/>' +
-      T(190, 68, how, 14, '#c2185b') + box(10, 90, w, 40, '#fff3d4', YEL) + T(10 + w / 2, 111, bottom, 18);
-    return svg(w + 20, 138, body, label);
+      T(190, 68, how, 14, '#c2185b') + box(10, 90, w, 40 + up, '#fff3d4', YEL) + T(10 + w / 2, 111 + up / 2, bottom, 18);
+    return svg(w + 20, 138 + up, body, label);
   }
   // 칸 막대: parts 칸 중 앞에서부터 색칠 (colors: [개수, 색] 목록)
   function bar(parts, colors, caption, label) {
     const W = 260, w = W / parts; let body = '', i = 0;
     colors.forEach(([n, c]) => { for (let k = 0; k < n; k++, i++) body += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="36" fill="' + c + '" stroke="#4A3426" stroke-width="1.4"/>'; });
     for (; i < parts; i++) body += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="36" fill="#fff" stroke="#4A3426" stroke-width="1.4"/>';
-    body += T(10 + W / 2, 66, caption, 15);
-    return svg(W + 20, 78, body, label);
+    const f = FR.split(caption).some((p) => p.d);
+    body += T(10 + W / 2, f ? 73 : 66, caption, 15);
+    return svg(W + 20, f ? 96 : 78, body, label);
   }
   // 세로셈(소수·여러 자리): rows 는 글자 그대로 오른쪽 맞춤, opRow 줄 앞에 기호, lines 는 그 줄 아래에 긋는 선, 마지막 줄이 답
   function columns(rows, opSign, opRow, lines, label) {
@@ -274,7 +278,7 @@
         '원에서 두 반지름과 호로 둘러싸인 도형을 부채꼴, 두 반지름이 이루는 각을 중심각이라고 해요.',
         '한 원에서 부채꼴의 호의 길이와 넓이는 중심각의 크기에 정비례해요.',
         '반지름이 r인 원의 둘레는 2πr, 넓이는 πr²이에요.',
-        '중심각이 x°인 부채꼴: 호의 길이 = 2πr × x/360, 넓이 = πr² × x/360 = ½ × r × (호의 길이)',
+        '중심각이 x°인 부채꼴: 호의 길이 = 2πr × x/360, 넓이 = πr² × x/360 = 1/2 × r × (호의 길이)',
         '부채꼴의 둘레 = 호의 길이 + 반지름 × 2',
       ],
       figs: [H.sectorSvg('6 cm', 120, '호')],
@@ -356,7 +360,7 @@
       lines: [
         '원의 둘레를 원주라고 해요. 원의 크기와 관계없이 (원주) ÷ (지름)은 약 3.14로 일정하고, 이것을 원주율이라고 해요.',
         '원주 = 지름 × 원주율 = 반지름 × 2 × 3.14',
-        '원의 넓이 = 반지름 × 반지름 × 원주율 (원을 잘게 잘라 붙이면 가로가 원주의 ½, 세로가 반지름인 직사각형이 돼요)',
+        '원의 넓이 = 반지름 × 반지름 × 원주율 (원을 잘게 잘라 붙이면 가로가 원주의 1/2, 세로가 반지름인 직사각형이 돼요)',
         '반지름이 5 cm인 원 → 원주 10 × 3.14 = 31.4 cm, 넓이 5 × 5 × 3.14 = 78.5 cm²',
       ],
       figs: [H.circleSvg('5 cm', 'r')],
@@ -433,7 +437,7 @@
   function avgBars(vals) {
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length, u = 12, base = 120;
     let body = ln(20, base, 40 + vals.length * 46, base);
-    vals.forEach((v, i) => { const x = 34 + i * 46; body += '<rect x="' + x + '" y="' + (base - v * u) + '" width="30" height="' + v * u + '" rx="4" fill="' + [BLUE, YEL, MINT, PINK][i % 4] + '" stroke="#4A3426" stroke-width="1.2"/>' + T(x + 15, base - v * u - 10, v, 14); });
+    vals.forEach((v, i) => { const x = 34 + i * 46; body += '<rect x="' + x + '" y="' + (base - v * u) + '" width="30" height="' + v * u + '" rx="4" fill="' + [BLUE, YEL, MINT, PINK][i % 4] + '" stroke="#4A3426" stroke-width="1.2"/>' + T(x + 15, base - 12, v, 15, i % 4 ? '' : '#fff'); });
     body += '<line x1="20" y1="' + (base - avg * u) + '" x2="' + (40 + vals.length * 46) + '" y2="' + (base - avg * u) + '" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="6 4"/>';
     body += T((40 + vals.length * 46) / 2 + 10, base + 22, '평균 = (' + vals.join(' + ') + ') ÷ ' + vals.length + ' = ' + avg, 14, '#e8590c');
     return svg(Math.max(60 + vals.length * 46, 270), base + 36, body, '자료 ' + vals.join(', ') + '의 평균은 ' + avg);
@@ -458,8 +462,8 @@
   function trigTable() {
     const rows = [['', '30°', '45°', '60°'], ['sin', '1/2', '√2/2', '√3/2'], ['cos', '√3/2', '√2/2', '1/2'], ['tan', '√3/3', '1', '√3']];
     let body = '';
-    rows.forEach((r, i) => r.forEach((s, j) => { body += box(8 + j * 62, 8 + i * 32, 60, 30, i === 0 || j === 0 ? '#FDEBD0' : '#fff', '#4A3426') + T(38 + j * 62, 24 + i * 32, s, 15); }));
-    return svg(264, 140, body, '30도 45도 60도의 삼각비 표');
+    rows.forEach((r, i) => r.forEach((s, j) => { body += box(8 + j * 62, 8 + i * 48, 60, 46, i === 0 || j === 0 ? '#FDEBD0' : '#fff', '#4A3426') + T(38 + j * 62, 31 + i * 48, s, 15); }));
+    return svg(264, 206, body, '30도 45도 60도의 삼각비 표');
   }
 
   Object.assign(C, {
@@ -711,7 +715,7 @@
         '단항식의 나눗셈: 분수 꼴로 나타내거나 나누는 식의 역수를 곱해요. 8a³ ÷ 2a = 8a³/2a = 4a²',
       ],
       figs: [relate('a² × a³', 'a × a × a × a × a = a⁵', '2 + 3 = 5', 'a제곱 곱하기 a세제곱은 a를 다섯 번 곱한 a의 5제곱')],
-      ex: { q: '6x³y² ÷ 2xy × 3x 를 간단히 하세요.', steps: ['앞에서부터: 6x³y² ÷ 2xy = 6x³y² / 2xy = 3x²y', '3x²y × 3x = 9x³y', '답 9x³y'], ans: '9x³y' },
+      ex: { q: '6x³y² ÷ 2xy × 3x 를 간단히 하세요.', steps: ['앞에서부터: 6x³y² ÷ 2xy = 6x³y²/2xy = 3x²y', '3x²y × 3x = 9x³y', '답 9x³y'], ans: '9x³y' },
     },
     m21_poly: {
       lines: [

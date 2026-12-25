@@ -55,8 +55,7 @@
     if (o.fill) g += '<polygon points="' + o.fill.map((p) => px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1)).join(' ') + '" fill="#e4e4e4"/>';
     g += L(px(x0) - 6, py(0), px(x1) + 6, py(0), { w: 1.3 }) + L(px(0), py(y0) + 6, px(0), py(y1) - 6, { w: 1.3 });
     g += '<path d="M' + (px(x1) + 9) + ' ' + py(0) + 'l-6 -3v6z M' + px(0) + ' ' + (py(y1) - 9) + 'l-3 6h6z" fill="#222"/>';
-    g += ax(px(x1) + 7, py(0) + 15, 'x') + ax(px(0) + 10, py(y1) - 3, 'y') + T(px(0) - 6, py(0) + 8, 'O', { size: 9 });
-    if (o.ticks) for (const v of [-4, -2, 2, 4]) g += T(px(v), py(0) + 9, n2(v), { size: 9 }) + T(px(0) - 8, py(v), n2(v), { size: 9 });
+    g += ax(px(x1) + 7, py(0) + 15, 'x') + ax(px(0) + 10, py(y1) - 3, 'y');
     (o.lines || []).forEach((l) => {
       let p;
       if (l.x !== undefined) p = [[l.x, y0], [l.x, y1]];
@@ -66,8 +65,10 @@
       }
       if (p.length < 2) return;
       g += L(px(p[0][0]), py(p[0][1]), px(p[1][0]), py(p[1][1]), { w: 2.2, dash: l.dash, cls: 'graph' });
-      if (l.name) { const e = p[0][1] > p[1][1] ? p[0] : p[1]; g += T(Math.min(W - 10, Math.max(10, px(e[0]) + (e[0] > 0 ? -12 : 12))), Math.max(8, py(e[1]) + 5), l.name, { size: 11 }); }
+      if (l.name) { const e = p[0][1] > p[1][1] ? p[0] : p[1]; g += T(Math.min(W - 10, Math.max(10, px(e[0]) + (e[0] > 0 && px(e[0]) + 12 > W - 10 ? -12 : 12))), Math.max(8, py(e[1]) + 5), l.name, { size: 11 }); }
     });
+    g += T(px(0) - 6, py(0) + 8, 'O', { size: 9 });
+    if (o.ticks) for (const v of [-4, -2, 2, 4]) g += T(px(v), py(0) + 9, n2(v), { size: 9 }) + T(px(0) - 8, py(v), n2(v), { size: 9 });
     (o.pts || []).forEach((p) => { g += '<circle cx="' + px(p.x).toFixed(1) + '" cy="' + py(p.y).toFixed(1) + '" r="3.2" fill="#222"/>' + (p.lab ? T(px(p.x) + (p.dx === undefined ? 11 : p.dx), py(p.y) + (p.dy === undefined ? -9 : p.dy), p.lab, { size: 11 }) : ''); });
     return svg(Math.round(W), Math.round(H), g, o.label || '좌표평면 위의 직선');
   }
