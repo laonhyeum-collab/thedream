@@ -12,3 +12,30 @@
 @media (max-height: 480px) and (orientation: landscape) { .arena .ar-say { bottom: 8px; } .arena .ar-left { width: 150px; } }
 /* 가로 화면: 알림말이 카드를 가리지 않게 판 오른쪽 옆에 */
 @media (orientation: landscape) { .arena .ar-say { left: auto; right: var(--ar-gap); top: clamp(104px, 24vh, 220px); bottom: auto; translate: 0; max-width: 23vw; padding: 6px 14px; font-size: clamp(16px, 1.8vw, 30px); } }
+
+/* 6칸 넓은 판: 알림말은 판 위 가운데 */
+.arena.wide .ar-say { left: 50%; right: auto; top: 8px; translate: -50% 0; max-width: 56vw; font-size: clamp(16px, 2vw, 28px); }
+/* 주제 고르기 */
+main:has(#start:not([hidden]), #stages:not([hidden])) { max-width: 1180px; min-width: 0; }
+#start, #stages { max-width: none; }
+.themes, .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.theme, .stage { display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; overflow: hidden; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #E3D3BC, 0 6px 18px rgba(120, 80, 50, .16); text-align: center; transition: transform .15s; }
+.theme img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.theme b, .stage b { font-weight: 400; font-size: 24px; line-height: 1.35; padding: 6px 8px 0; }
+.theme span, .stage .info { font-size: 18px; color: var(--td-soft); }
+.theme:hover, .stage:hover { transform: translateY(-3px); } .theme:active, .stage:active { transform: translateY(3px); }
+.stage-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; } .stage-head h2 { margin: 0; font-size: 28px; font-weight: 400; } #stages-h:focus { outline: none; }
+.stage .demo { display: flex; justify-content: center; gap: 8px; padding: 14px 10px 4px; background: #EAF3F4; min-height: 108px; }
+.stage .demo canvas { width: min(46%, 128px); height: auto; aspect-ratio: 384 / 326; border-radius: 12px; box-shadow: 0 2px 6px rgba(80, 60, 40, .2); } .stage .demo canvas:nth-child(1):nth-last-child(3), .stage .demo canvas:nth-child(1):nth-last-child(3) ~ canvas { width: 31%; }
+.stage .info i { font-style: normal; margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: #FFE9B8; color: var(--td-ink); } .stage .info em { font-style: normal; margin-left: 8px; color: #B26A00; }
+.stars { margin: 0; font-size: 60px; line-height: 1.2; color: #F2A51E; letter-spacing: 6px; }
+.btn.main { font-size: 26px; min-height: 64px; padding: 10px 34px; background: var(--td-c); color: var(--td-on, #fff); }
+/* 평면 카드 */
+.card .face canvas { width: 100%; height: 100%; object-fit: contain; }
+.board-box:not(.in3d) .card.ice:not(.up) { background: #CBEAF2; }
+@media (max-width: 560px) { .themes, .stages { grid-template-columns: 1fr 1fr; gap: 10px; } .theme b, .stage b { font-size: 19px; } .theme span, .stage .info { font-size: 16px; } .stage .info i { display: block; margin: 4px 8px 0; } .stage .demo { min-height: 78px; padding: 10px 6px 4px; gap: 5px; } .panel { padding: 18px 12px; } }
+@media (min-width: 900px) { .themes { grid-template-columns: repeat(4, 1fr); } .stages { grid-template-columns: repeat(3, 1fr); } }
+.how { word-break: keep-all; }
+/* 전화기 가로: 단추가 위에 있으니 알림말은 아래로 */
+@media (max-height: 480px) and (orientation: landscape) { .arena.wide .ar-say { top: auto; bottom: 6px; } }
+[hidden] { display: none !important; }
