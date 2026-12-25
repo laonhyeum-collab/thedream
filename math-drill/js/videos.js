@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   // 아직 파일을 만드는 중인 영상(화면에는 안 나와요). 다 만들면 여기서 지워요.
-  const SOON = ['e31_time1'];
+  const SOON = [];
   const PLAN = {
     e11_num9: [['e11_num1', '1부터 5까지의 수'], ['e11_num2', '6부터 9까지의 수'], ['e11_num3', '몇째일까? 수의 순서'], ['e11_num4', '1만큼 더 큰 수, 0, 크기 비교']],
     e11_shape: [['e11_shape1', '상자, 둥근 기둥, 공 모양']],
