@@ -28,6 +28,7 @@
 | `js/shop.js` · `play-shop.js` · `shop-view.js` | 김밥집 여섯 게임: 계산 · 진행 · 그림. 가게와 손님을 함께 써요 |
 | `js/fruit.js` · `play-fruit.js` · `fruit-view.js` | 과일 가게: 계산 · 놀이 · 그림. 진행과 손님은 김밥집 것을 그대로 써요 |
 | `js/stack.js` · `play-stack.js` · `stack-view.js` | 상자 쌓기: 계산 · 놀이 · 그림. 가게는 과일 담기와 같아요 |
+| `js/two.js` · `play-two.js` · `two-view.js` | 두 바구니: 계산 · 놀이 · 그림. 모으기와 가르기, 덧셈, 뺄셈 |
 | `js/*-view.js` · `world.js` | 3D 그림 |
 | `js/play.js` · `play-*.js` | 차례와 단추 |
 | `js/pad.js` · `app.js` | 숫자판, 고르는 화면 |

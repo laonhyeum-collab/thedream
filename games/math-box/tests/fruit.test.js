@@ -5,7 +5,7 @@ import { order, check, answer, talk, tip, FRUITS } from '../js/fruit.js';
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const each = (L, f) => { let prev = null; for (let s = 1; s <= 300; s++) { const o = order('pick', L, rng(s * 7 + L), prev); f(o, prev); prev = o; } };
 
-test('과일 가게는 초1-1 단원 순서대로 놓여요', () => assert.deepEqual(BOXES.filter((b) => b.shop === '초1-1 과일 가게').map((b) => b.game), ['pick', 'stack']));
+test('과일 가게는 초1-1 단원 순서대로 놓여요', () => assert.deepEqual(BOXES.filter((b) => b.shop === '초1-1 과일 가게').map((b) => b.game), ['pick', 'stack', 'two']));
 test('모든 주문은 풀 수 있고 말과 힌트에 빈 곳이 없어요', () => { for (const L of [0, 1, 2]) each(L, (o) => { const r = check('pick', o, answer('pick', o)); assert.ok(r.ok); assert.ok(o.crates.includes(o.want) && new Set(o.crates).size === 3); for (const t of [talk('pick', o), tip('pick', o), r.say]) assert.ok(t && !/undefined|NaN| 개예요\. 많/.test(t), t); }); });
 test('단계: 1~5, 5~9, 하나 더 · 적게(1~9). 앞 손님과 다른 수예요', () => {
   each(0, (o, p) => { assert.ok(o.n >= 1 && o.n <= 5); assert.notEqual(o.n, p?.n); }); each(1, (o) => assert.ok(o.n >= 5 && o.n <= 9));

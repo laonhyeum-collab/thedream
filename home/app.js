@@ -12,7 +12,7 @@ function drawPlay() {
   $('kinds').replaceChildren(...kinds.map(([k, n]) => { const b = mk('button', k === kind ? 'on' : '', n, () => { kind = k; drawPlay(); }); b.setAttribute('aria-pressed', k === kind); return b; }));
   // 수학은 놀이상자 하나 대신 단원 놀이를 하나씩 바로 보여요
   const cards = apps.filter((a) => a.k.includes(kind)).flatMap((a) => (a.id === 'math-box' && kind === 'math' && maths.length ? maths : [{ ...a, img: `img/${a.id}.webp` }]));
-  $('row').replaceChildren(...cards.map((a) => { const e = mk('a', 'g', `<img src="${a.img}" alt="" width="320" height="180" loading="lazy"><b>${a.name}</b><span>${a.line}</span>`); e.href = a.open; return e; }));
+  $('row').replaceChildren(...cards.map((a) => { const e = mk('a', 'g', `<img src="${a.img}" alt="" width="320" height="180" loading="lazy"><b>${a.name}</b><span>${a.line}</span>`); e.href = a.open; e.addEventListener('click', () => { try { sessionStorage.setItem('bb.k', kind); } catch { /* 없어도 돼요 */ } }); return e; }));
   if (!kinds.length) $('row').append(mk('p', 'sub', '놀이를 준비하고 있어요.'));
   const q = $('qa').value; $('qa').replaceChildren(...['정하지 않았어요', ...apps.map((a) => a.name), '수학 영상'].map((t) => new Option(t))); if ([...$('qa').options].some((o) => o.value === q)) $('qa').value = q;
 }

@@ -44,9 +44,9 @@ export function unitList({ VIDEOS, MORE }, units, CONCEPTS) {
   return all.map((u, i) => [u, i]).sort((a, b) => n(a[0]) - n(b[0]) || a[1] - b[1]).map(([u]) => { const c = u.concept || CONCEPTS[u.id]; return { u: u.id, unit: u.unit, g: u.school + u.grade, sem: u.sem, fig: (c && c.figs[0]) || '', v: (VIDEOS[u.id] || []).map((x) => x[0]) }; });
 }
 // 유튜브 채널에 올라간 영상 = 선생님이 확인한 영상. 여기 있는 것만 홈페이지에 나오고, 없는 것은 파일도 넣지 않아요. 지금 영상보다 먼저 올린 예전 것은 넣지 않아요. 선생님이 교실 관리에 적은 주소가 먼저예요
-export const YT = { e61_div1: 'u4mzxJMJAOI', e61_div2: 'aBtb2sy_RaE' };
+export const YT = { e61_div1: 'u4mzxJMJAOI', e61_div2: 'aBtb2sy_RaE', m21_repeating: '6lHnxYyavA4' };
 export const ytOf = (id, vids) => ((vids || {})[id] || {}).yt || YT[id] || '';
 // 유튜브 주소에서 영상 번호만 꺼내요
 export function ytId(v) { const m = String(v || '').trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/); return m ? m[1] : ''; }
 /** 인스타그램 주소. 비어 있으면 그림이 나오지 않아요 */
-export const INSTA = '';
+export const INSTA = 'https://www.instagram.com/blockbit_edu/';
