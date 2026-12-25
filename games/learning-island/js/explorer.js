@@ -59,10 +59,10 @@ export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
   const darkC = main.clone().offsetHSL(0, 0.02, -0.12), pantC = C([0x6B5038, 0x4F5648, 0x7A4038][bottom] ?? 0x6B5038);
   const clothM = mat(main, { roughness: 0.85 }), darkM = mat(darkC, { roughness: 0.85 }), cream = mat(0xFFF4DF), gold = mat(0xF2C14E, { roughness: 0.35, metalness: 0.35 });
   const mats = {
-    skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiply(C(0xFFE6D6)).multiplyScalar(0.36) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
+    skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiply(C(0xFFC9AE)).multiplyScalar(0.26) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
     pants: v(overall ? main : pantC, { roughness: 0.88 }), pantsD: v(overall ? darkC : pantC.clone().multiplyScalar(0.72), { roughness: 0.88 }),
-    white: mat(0xFFFFFF, { roughness: 0.18, emissive: 0x2A2624 }), iris: mat(0x4A2A18, { roughness: 0.15 }), ink: mat(0x140B08, { roughness: 0.12 }), glint: new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), lash: mat(0x24140F),
-    mouth: mat(0xA8403A, { side: THREE.DoubleSide }), tongue: mat(0xFF9A90, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }),
+    white: mat(0xFFFFFF, { roughness: 0.18, emissive: 0x2A2624 }), iris: mat(0x6E4128, { roughness: 0.5 }), ink: mat(0x3E2417, { roughness: 0.42 }), glint: new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), lash: mat(0x3E2417),
+    mouth: mat(0xC4574A, { side: THREE.DoubleSide }), tongue: mat(0xFFA79B, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }),
   };
   const armMats = overall ? { ...mats, main: mats.cream, dark: mat(0xE8D8BA) } : mats;
   const g = new THREE.Group();
