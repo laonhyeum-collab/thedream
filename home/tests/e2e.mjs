@@ -35,7 +35,8 @@ try {
       for (const g of ['play', 'video', 'ask']) {
         await p.click(`#on [href="#${g}"]`); if (g === 'video') await p.click('#grades button:last-child'); await p.waitForTimeout(300);
         const [sh, sw, top] = await p.evaluate(() => { scrollTo(0, 9999); const r = [document.documentElement.scrollHeight, document.documentElement.scrollWidth, document.querySelector('.oh').getBoundingClientRect().top]; scrollTo(0, 0); return r; });
-        await shot(p, `h_${k}_${g}`); ok(sh <= h + 1 && sw <= w && top === 0, `${w}×${h} ${g}: 한 화면 (${sh})`);
+        await shot(p, `h_${k}_${g}`); ok((g === 'play' || sh <= h + 1) && sw <= w && top === 0, `${w}×${h} ${g}: ${g === 'play' ? '놀이는 아래로 이어져요' : '한 화면'} (${sh})`);
+        if (g === 'play') { await p.click('#kinds button:has-text("혼자")'); const [over, rows, see] = await p.evaluate(() => { const r = document.getElementById('row'), t = [...r.children].map((e) => e.offsetTop); return [r.scrollWidth - r.clientWidth, new Set(t).size, r.children[0].querySelector('img').getBoundingClientRect().bottom]; }); ok(over <= 0 && rows > 1 && see <= h, `놀이가 ${rows}줄로 내려가고, 첫 줄 그림은 처음 화면에 보여요`); await shot(p, `h_${k}_play2`); }
       }
       if (k === 'd') {
         await p.goBack(); ok(await p.isVisible('#pg-video'), '뒤로 가기도 돼요'); await p.click('#on [href="#play"]');

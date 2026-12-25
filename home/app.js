@@ -10,16 +10,14 @@ const SPOTS = { d: [[59, 43], [71.5, 39], [84, 45], [61, 60], [80, 63], [70.5, 7
 function drawPlay() {
   const kinds = KINDS.filter(([k]) => apps.some((a) => a.k.includes(k)));
   if (!kinds.some(([k]) => k === kind)) kind = kinds.length ? kinds[0][0] : '';
-  $('kinds').replaceChildren(...kinds.map(([k, n]) => { const b = mk('button', k === kind ? 'on' : '', n, () => { kind = k; drawPlay(); $('row').scrollLeft = 0; arrows(); }); b.setAttribute('aria-pressed', k === kind); return b; }));
+  $('kinds').replaceChildren(...kinds.map(([k, n]) => { const b = mk('button', k === kind ? 'on' : '', n, () => { kind = k; drawPlay(); }); b.setAttribute('aria-pressed', k === kind); return b; }));
   $('row').replaceChildren(...apps.filter((a) => a.k.includes(kind)).map((a) => { const e = mk('a', 'g', `<img src="img/${a.id}.webp" alt="" width="320" height="180"><b>${a.name}</b><span>${a.line}</span>`); e.href = a.open; return e; }));
   if (!kinds.length) $('row').append(mk('p', 'sub', '놀이를 준비하고 있어요.'));
   // 섬에는 맨 앞 여섯 개
   $('signs').replaceChildren(...apps.filter((a) => a.id !== 'math-concept').slice(0, 6).map((a, i) => { const e = mk('a', 'sign', `<img src="img/${a.id}.webp" alt="${a.name}">`), p = SPOTS[phone.matches ? 'm' : 'd'][i]; e.href = a.open; e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; return e; }));
   const q = $('qa').value; $('qa').replaceChildren(...['정하지 않았어요', ...apps.map((a) => a.name), '수학 영상'].map((t) => new Option(t))); if ([...$('qa').options].some((o) => o.value === q)) $('qa').value = q;
 }
-function arrows() { const r = $('row'), [a, b] = document.querySelectorAll('.rowbox .ar'); a.hidden = r.scrollLeft < 8; b.hidden = r.scrollLeft + r.clientWidth > r.scrollWidth - 8; }
-document.querySelectorAll('.rowbox .ar').forEach((b, i) => { b.onclick = () => $('row').scrollBy({ left: (i ? 1 : -1) * 690, behavior: 'smooth' }); });
-$('row').onscroll = arrows; addEventListener('resize', arrows); phone.onchange = () => { drawPlay(); drawVideo(); arrows(); };
+phone.onchange = () => { drawPlay(); drawVideo(); };
 
 // ---------- 수학 영상 ----------
 const PER = 6, vset = () => (saved && saved.vids) || {}, vlist = () => videos.filter((v) => !(vset()[v.id] || {}).off);
@@ -61,7 +59,7 @@ function page() {
   const p = ['play', 'video', 'ask'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'play';
   for (const k of ['play', 'video', 'ask']) $('pg-' + k).hidden = k !== p;
   $('on').querySelectorAll('a').forEach((a) => { const on = a.hash === '#' + p; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  scrollTo(0, 0); arrows();
+  scrollTo(0, 0);
 }
 addEventListener('hashchange', page);
 drawPlay(); page();
@@ -70,5 +68,5 @@ fetch('videos.json').then((r) => r.json()).then((v) => { videos = v; drawVideo()
 fetch('/api/home').then((r) => r.json()).then((d) => {
   if (!d.ok) return; const now = d.home || null; if (JSON.stringify(now) === JSON.stringify(saved)) return;
   saved = now; try { localStorage.setItem(KEEP, JSON.stringify(now)); } catch { /* 이번만 */ }
-  apps = shown(mergeApps(saved)); drawPlay(); drawVideo(); arrows();
+  apps = shown(mergeApps(saved)); drawPlay(); drawVideo();
 }).catch(() => {});
