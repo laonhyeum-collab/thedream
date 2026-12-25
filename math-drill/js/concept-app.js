@@ -49,11 +49,11 @@
     document.title = '수학 개념 · ' + schoolName(u.school) + ' ' + u.grade + '-' + u.sem + ' ' + u.unit + ' | Block & Bit';
     let h = '<p class="crumb">' + schoolName(u.school) + ' ' + u.grade + '학년 ' + u.sem + '학기</p><h2 class="ctitle">' + esc(u.unit) + '</h2><p class="topic">' + esc(u.topic) + '</p>';
     if (c) {
-      h += '<section class="cbox" aria-labelledby="c1"><h3 id="c1"><span class="step">1</span> 개념 설명</h3><ul class="clines">' + c.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' +
+      h += '<section class="cbox" aria-labelledby="c1"><h3 id="c1"><span class="step">1</span> 개념 설명</h3><ul class="clines">' + c.lines.map((l) => '<li>' + MD_FRAC.html(l) + '</li>').join('') + '</ul>' +
         '<div class="cfigs">' + c.figs.map((f) => '<figure>' + f + '</figure>').join('') + '</div></section>';
-      h += '<section class="cbox" aria-labelledby="c2"><h3 id="c2"><span class="step">2</span> 예제 풀이</h3><p class="exq"><b>문제</b> ' + esc(c.ex.q) + '</p>' + (c.ex.fig ? '<figure class="exfig">' + c.ex.fig + '</figure>' : '') +
+      h += '<section class="cbox" aria-labelledby="c2"><h3 id="c2"><span class="step">2</span> 예제 풀이</h3><p class="exq"><b>문제</b> ' + MD_FRAC.html(c.ex.q) + '</p>' + (c.ex.fig ? '<figure class="exfig">' + c.ex.fig + '</figure>' : '') +
         '<button type="button" class="btn" id="showSol" aria-expanded="false" aria-controls="sol">풀이 보기</button>' +
-        '<ol class="sol" id="sol" hidden>' + c.ex.steps.map((s) => '<li>' + esc(s) + '</li>').join('') + '<li class="exa">답: <b>' + esc(c.ex.ans) + '</b></li></ol></section>';
+        '<ol class="sol" id="sol" hidden>' + c.ex.steps.map((s) => '<li>' + MD_FRAC.html(s) + '</li>').join('') + '<li class="exa">답: <b>' + MD_FRAC.html(c.ex.ans) + '</b></li></ol></section>';
     } else {
       h += '<section class="cbox"><h3><span class="step">1</span> 개념 설명</h3><p class="soon">이 단원 개념 설명은 준비 중이에요.' + (PUB ? '' : ' 문제지는 지금도 만들 수 있어요.') + '</p></section>';
     }
