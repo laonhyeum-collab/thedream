@@ -1,0 +1,19 @@
+import { range, int, shuffle, tell, next, clone, SEAT, HUE } from '../js/core.js';
+const C = ['#E0573F', '#F3B63F', '#3FA37F', '#F29BA6', '#8A5A3C'], CN = ['빨강', '노랑', '초록', '분홍', '밤색'], LEN = 16;
+const step = (s, c, d) => { let a = s.track.findIndex((q) => q.includes(c)), k; const ride = a < 0 ? [c] : s.track[a].splice(k = s.track[a].indexOf(c)); void k; const t = Math.min(LEN, a + d); s.track[t].push(...ride); return t; };
+export const order = (s) => s.track.flat().reverse();
+/** 남은 주사위를 여러 번 굴려 보고 1등·2등 할 가능성을 세요 */
+const guess = (s, r, N) => { const w = Array(5).fill(0), z = Array(5).fill(0); for (let i = 0; i < N; i++) { const q = { track: s.track.map((a) => [...a]) }; for (const c of shuffle(r, s.bag)) step(q, c, int(r, 3) + 1); const o = order(q); w[o[0]] += 1 / N; z[o[1]] += 1 / N; } return [w, z]; };
+export default {
+  id: 'camel', name: '낙타 등 타기', cat: 'math', icon: '🐪', color: '#F9DDAC', place: 'desert', n: [2, 4], fast: true, line: '서로 업고 달리는 낙타의 등수를 짐작해요',
+  how: ['낙타 다섯 마리가 달려요. 주사위를 뽑으면 그 색 낙타가 1~3칸 가요.', '같은 칸에 서면 위에 올라타요. 아래 낙타가 움직이면 위 낙타도 함께 가요.', '내 차례에는 주사위를 굴려 동전 하나를 받거나, 이번 바퀴 1등을 짐작하는 표를 가져요.', '다섯 낙타가 모두 움직이면 한 바퀴가 끝나요. 1등을 맞힌 표는 적힌 만큼 받고, 2등이면 1개, 틀리면 1개를 잃어요.', '낙타가 끝에 닿으면 끝나요. 동전이 많은 사람이 이겨요.'],
+  setup({ n, r }) { const s = { track: range(LEN + 1).map(() => []), bag: range(5), score: Array(n).fill(3), tk: range(5).map(() => [2, 3, 5]), mine: range(n).map(() => []), n }; for (const c of shuffle(r, range(5))) s.track[int(r, 3)].push(c); return s; },
+  moves: (s) => ['roll', ...range(5).filter((c) => s.tk[c].length)],
+  play(s, m, r) { const p = s.turn; if (m !== 'roll') { s.mine[p].push([m, s.tk[m].pop()]); return next(s); } const i = int(r, s.bag.length), c = s.bag.splice(i, 1)[0], d = int(r, 3) + 1; s.last = [c, d]; s.score[p]++; const t = step(s, c, d), end = t >= LEN; if (end || !s.bag.length) { const o = order(s); s.mine.forEach((L, q) => { for (const [k, v] of L) s.score[q] += k === o[0] ? v : k === o[1] ? 1 : -1; s.score[q] = Math.max(0, s.score[q]); if (L.some((x) => x[0] === o[0])) tell(s, 'good', q); }); tell(s, 'say', 0, `이번 바퀴 1등은 ${CN[o[0]]} 낙타!`); s.mine = s.mine.map(() => []); s.tk = range(5).map(() => [2, 3, 5]); s.bag = range(5); if (end) { s.over = true; return; } } next(s); },
+  bot(s, L, r, lv) { const [w, z] = guess(s, r, lv === 'hard' ? 120 : 30), T = L.filter((m) => m !== 'roll').map((m) => ({ m, v: w[m] * s.tk[m].at(-1) + z[m] - (1 - w[m] - z[m]) })).sort((a, b) => b.v - a.v)[0]; return T && T.v > 1.05 ? T.m : 'roll'; }, chip: (s, i) => `🪙${s.score[i]}`,
+  draw(s, { me, tall }) {
+    const it = [], c = tall ? 5 : 9, u = tall ? 1.5 : 1.45, at = (i) => { const row = Math.floor(i / c), k = i % c; return [((row % 2 ? c - 1 - k : k) - (c - 1) / 2) * u, row * (tall ? 1.75 : 2.3)]; }; s.track.forEach((q, i) => { const [x, z] = at(i); it.push({ id: `t${i}`, x, z, w: u * 0.95, d: 1.35, h: 0.12, c: i === LEN ? '#D9764E' : i % 2 ? '#FBEBC4' : '#F2D9A0', t: i === LEN ? '끝' : i + 1, fg: i === LEN ? '#fff' : '#8A6636' }); q.forEach((k, j) => it.push({ id: `c${k}`, k: 'disc', w: 0.92, h: 0.36, x, z, y: 0.12 + j * 0.39, c: C[k], e: '🐪', a: `${CN[k]} 낙타` })); });
+    const Z = Math.floor(LEN / c) * (tall ? 1.75 : 2.3) + 2.1, my = s.turn === me; range(5).forEach((k) => { const t = s.tk[k], x = (k - 2) * 1.6; it.push({ id: `b${k}`, x, z: Z, w: 1.45, d: 1.7, h: 0.12 + t.length * 0.08, c: t.length ? C[k] : '#E0CBA4', t: t.at(-1) ?? '없음', s: s.bag.includes(k) ? '🎲 남음' : '움직임', a: `${CN[k]} 낙타 1등 표 ${t.at(-1)}점`, ...(my && t.length ? { go: k } : {}) }); }); (s.mine[me] || []).forEach(([k, v], i) => it.push({ id: `m${i}`, x: (i - (s.mine[me].length - 1) / 2) * 0.95, z: Z + 1.5, w: 0.85, d: 0.7, h: 0.14, c: C[k], t: v })); void HUE; void clone; void SEAT;
+    return { items: it, btn: my ? [['주사위 굴리기 (+1)', { go: 'roll' }, true]] : [], say: s.last && !my ? `${CN[s.last[0]]} 낙타가 ${s.last[1]}칸 갔어요` : my ? '굴리거나, 이번 바퀴 1등 낙타의 표를 가져요' : '' };
+  },
+};

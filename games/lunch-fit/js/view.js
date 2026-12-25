@@ -2,7 +2,7 @@
 import { THREE, paint, rbox, mat, mesh, damp, ease, rng } from '../../../hub/3d/stage.js';
 import { BoardStage, M, fuse, makeRobot, moveRobot } from '../../../hub/3d/boardgame.js';
 import { food, outline, path, area } from './foods.js';
-import { SHAPES, turn, fits, put, lift, taken } from './game.js';
+import { flip, flips, SHAPES, turn, fits, put, lift, taken } from './game.js';
 // 색의 역할: 반찬이 가장 선명하고, 빈칸은 짙은 남색이라 모양이 한눈에 보이고, 배경은 화창한 소풍날이에요
 const SEAT = ['#FF7F5C', '#3FAE6A', '#FFB92E', '#F2719A'], MAT = ['#FFA184', '#7CCB8C', '#FFD05E', '#F79BB8'];
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), TRAY = 0.8;
@@ -101,7 +101,7 @@ export class LunchView extends BoardStage {
     if (z.sel >= 0) { const c = z.b.pieces[z.sel], x = Math.floor(f.p.x - z.ox), y = Math.floor(f.p.z - z.oz); if (!c.at && z.b.holes.has(`${x},${y}`)) for (const [a, b] of turn(c.id, c.r, c.f)) if (put(z.b, z.sel, x - a, y - b)) { z.sel = -1; return [z.i, 'put']; } } return null;
   }
   /** 돌리기·뒤집기 버튼 */
-  spin(i, how) { const z = this.zones[i]; if (!z?.ps || z.lock) return false; if (z.sel < 0) z.sel = z.b.pieces.findIndex((p) => !p.at); if (z.sel < 0) return false; const p = z.b.pieces[z.sel]; if (how === 'turn') p.r++; else { p.f = 1 - p.f; if (p.r % 2) p.r += 2; } return true; }
+  spin(i, how) { const z = this.zones[i]; if (!z?.ps || z.lock) return false; if (z.sel < 0) z.sel = z.b.pieces.findIndex((p) => !p.at && (how === 'turn' || flips(p))); if (z.sel < 0) z.sel = z.b.pieces.findIndex((p) => !p.at); if (z.sel < 0) return false; const p = z.b.pieces[z.sel]; if (how === 'turn') { p.r++; return true; } if (!flips(p)) return 'same'; flip(p); return true; }
   /** 로봇이 조각 하나를 놓아요 */
   botPut(i, k) { const z = this.zones[i], q = z.ps[k]; if (!q) return; const [, r, f, x, y] = z.b.answer[k]; Object.assign(z.b.pieces[k], { r, f, at: [x, y] }); q.a = -r * PI / 2; q.f = f ? -1 : 1; q.y = 4; q.o.visible = true; const w = this.dim(z.b.pieces[k]); q.x = z.ox + x + w[0] / 2; q.z = z.oz + y + w[1] / 2; }
   /** 답 보여 주기 */

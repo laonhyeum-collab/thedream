@@ -69,7 +69,7 @@ function start() {
   $('tags').replaceChildren(...names.map((name, i) => {
     const d = document.createElement('div'), human = !solo || !i; d.className = 'seat'; d.id = `seat${i}`;
     const tag = document.createElement('p'); tag.className = 'name'; tag.id = `name${i}`; tag.innerHTML = '<span></span><span class="pt"></span>'; tag.firstChild.textContent = name;
-    if (human) for (const [how, text] of [['turn', '돌리기'], ['flip', '뒤집기']]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'act'; b.textContent = text; b.setAttribute('aria-label', `${name} 조각 ${text}`); press(b, () => { if (phase === 'play' && view.spin(i, how)) flipSound(); }); d.append(b); }
+    if (human) for (const [how, text] of [['turn', '돌리기'], ['flip', '뒤집기']]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'act'; b.textContent = text; b.setAttribute('aria-label', `${name} 조각 ${text}`); press(b, () => { if (phase !== 'play') return; const did = view.spin(i, how); if (did === 'same') { missSound(); say('이 조각은 뒤집어도 똑같아요', 'no'); after(1500, () => phase === 'play' && say('')); } else if (did) flipSound(); }); d.append(b); }
     return [tag, d];
   }).flat());
   running = true; last = performance.now(); requestAnimationFrame(loop); round();
@@ -115,7 +115,8 @@ function ending() {
 function say(text, kind = '') { const p = $('say'); p.textContent = text; p.className = `say ${kind}`; if (text) { void p.offsetWidth; p.classList.add('pop'); } }
 
 /* ── 손가락으로 옮기기 ── */
-function press(el, fn) { el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); el.addEventListener('click', (e) => { if (e.detail === 0) fn(); }); }
+// 손가락이 닿는 바로 그때 한 번만. 뒤따라오는 click 은 키보드로 누른 것일 때만 받아요(두 번 뒤집혀 제자리로 오지 않게)
+function press(el, fn) { let at = -9999; el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); at = performance.now(); fn(); }); el.addEventListener('pointerup', () => { at = performance.now(); }); el.addEventListener('click', (e) => { if (e.detail === 0 && performance.now() - at > 700) fn(); }); }
 const area = $('play'), busy = () => phase !== 'play' || paused;
 area.addEventListener('pointerdown', (e) => { if (busy() || e.target.closest('button')) return; e.preventDefault(); view.down(e); });
 addEventListener('pointermove', (e) => { if (running && !busy()) view.move(e); });
