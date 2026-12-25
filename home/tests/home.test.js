@@ -63,3 +63,7 @@ test('서버: 문의는 이 사이트에서 온 것만, 저장소에는 정해 �
   assert.equal((await (await send(q)).json()).ok, true); assert.deepEqual(got[0], { action: 'askSend', who: '보호자', app: '가', text: '안녕', mail: 'a@b.co' });
   await Promise.all([home({ env }), home({ env }), home({ env })]); await home({ env }); assert.equal(got.length, 2); assert.deepEqual(got[1], { action: 'homeList' }); s.close();
 });
+test('영상 파일 주소는 닫고 표지 그림만 보내요', async () => {
+  const { onRequest: v } = await import('../functions/math-drill/video/[name].js'), get = (name) => v({ params: { name }, next: () => new Response('그림') });
+  assert.equal(get('e11_num1.mp4').status, 404); assert.equal(get('e11_num1.jpg').status, 200);
+});
