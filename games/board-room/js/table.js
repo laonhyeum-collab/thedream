@@ -1,7 +1,7 @@
 // 식탁: 게임이 넘겨준 물건 목록(items)을 입체로 놓고, 바뀐 것만 움직여요. 물건의 모양은 KIND 한 곳에서만 만들어요.
 import { THREE, Bits, paint, rbox, mat, mesh, ease } from '../../../hub/3d/stage.js';
-import { BoardStage, makeRobot, moveRobot, SEAT, C, M, fuse, lathe } from '../../../hub/3d/boardgame.js';
-import { Fx } from '../../../hub/3d/fx.js'; import { Place } from './places.js';
+import { BoardStage, moveRobot, SEAT, C, M, fuse, lathe } from '../../../hub/3d/boardgame.js';
+import { Fx } from '../../../hub/3d/fx.js'; import { Place } from './places.js'; import { boardTop, trim, lum } from './skins.js'; import { dress } from './robots.js';
 export { SEAT }; const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const geos = new Map(), mats = new Map(), faces = new Map(), keep = (m, k, fn) => { let v = m.get(k); if (!v) m.set(k, (v = fn())); return v; };
 const solid = (c, o = {}) => keep(mats, `${c}${JSON.stringify(o)}`, () => mat(c, { roughness: 0.5, ...o }));
@@ -23,6 +23,7 @@ function face(it, w, d) {
       const f = m * (it.big || 0.2); c.font = `${f}px Jua, sans-serif`; if (has(it.tl)) { c.textAlign = 'left'; c.fillText(it.tl, m * 0.1, m * 0.16); } if (has(it.br)) { c.textAlign = 'right'; c.fillText(it.br, W - m * 0.1, H - m * 0.14); }
     }); return new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); });
 }
+let pen = '#3A2A1E';   // 판에 바로 쓰는 글자색(판이 어두우면 밝게)
 const flat = (w, d) => keep(geos, `f${w},${d}`, () => new THREE.PlaneGeometry(w, d).rotateX(-PI / 2));
 const slab = (w, h, d, r) => keep(geos, `s${w},${h},${d},${r}`, () => rbox(w, d, h, r).rotateX(-PI / 2).translate(0, h / 2, 0));
 const wants = (it) => ['e', 't', 's', 'tl', 'br', 'p', 'back', 'pips'].some((k) => it[k] !== undefined);
@@ -38,7 +39,7 @@ const KIND = {
   /** 칸 여러 개로 된 조각: cells [[x,z]…], u 칸 크기 */
   poly(g, it) { const u = it.u ?? 1, h = it.h ?? 0.3, geo = keep(geos, `p${u},${h},${it.hex || 0},${JSON.stringify(it.cells)}`, () => { const has = new Set(it.cells.map(String)), L = []; for (const [x, z] of it.cells) { if (it.hex) L.push([new THREE.CylinderGeometry(u * 0.56, u * 0.56, h, 6), '#ffffff', M(u * (x + z / 2), h / 2, u * z * 0.866)]); else { L.push([rbox(u * 0.95, u * 0.95, h, u * 0.16).rotateX(-PI / 2), '#ffffff', M(x * u, h / 2, z * u)]); if (has.has(`${x + 1},${z}`)) L.push([new THREE.BoxGeometry(u * 0.5, h * 0.8, u * 0.68), '#ffffff', M((x + 0.5) * u, h * 0.42, z * u)]); if (has.has(`${x},${z + 1}`)) L.push([new THREE.BoxGeometry(u * 0.68, h * 0.8, u * 0.5), '#ffffff', M(x * u, h * 0.42, (z + 0.5) * u)]); } } return fuse(L); }); g.add(new THREE.Mesh(geo, solid(it.c))); return h; },
   /** 바닥에 쓴 글자 */
-  text(g, it) { const w = it.w ?? 2, d = it.d ?? 0.6; top(g, { fg: '#3A2A1E', ...it, c: it.c }, w, d, 0.01); return 0.02; },
+  text(g, it) { const w = it.w ?? 2, d = it.d ?? 0.6; top(g, { ...it, fg: (it.fg || '#3A2A1E') !== '#3A2A1E' ? it.fg : (it.y || 0) > 0.05 ? '#3A2A1E' : pen, c: it.c }, w, d, 0.01); return 0.02; },
   ring(g, it) { const r = (it.w ?? 1) / 2, o = new THREE.Mesh(keep(geos, `r${r}`, () => new THREE.TorusGeometry(r, 0.07, 10, 40).rotateX(PI / 2)), solid(it.c || '#FFC93C')); o.position.y = 0.08; g.add(o); return 0.12; },
   dot(g, it) { const r = (it.w ?? 0.36) / 2; g.add(new THREE.Mesh(keep(geos, `o${r}`, () => new THREE.CylinderGeometry(r, r, 0.08, 24).translate(0, 0.04, 0)), solid(it.c || '#FFC93C', { emissive: '#FFB000', emissiveIntensity: 0.25 }))); return 0.1; },
 };
@@ -49,7 +50,7 @@ export class Table extends BoardStage {
     super(canvas, { ...o, room: null }); this.st.S.environmentIntensity = 0.32; this.st.sun.shadow.radius = 3; this.place = new Place(this.st); this.fx = new Fx(this.st.S); this.calm = false; this.jolt = 0; this.pitch = 1.12; this.sway = false; this.map = new Map(); this.items = []; this.top = new THREE.Group(); this.st.S.add(this.top); this.bots = []; this.box = null; this.base = [0, 0];
   }
   /** 새 판: 장소와 로봇 수 */
-  open(place, robots) { this.place.set(place); this.clear(); this.fx.stop(); for (const b of this.bots) this.st.S.remove(b); this.bots = Array.from({ length: robots }, (_, i) => { const b = makeRobot(SEAT[i + 1]); b.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.st.S.add(b); return b; }); this.box = null; this.cur = null; }
+  open(id, robots) { this.place.set(id); const look = this.place.p; pen = lum(look.t[0]) < 0.3 ? '#FFF6E2' : '#3A2A1E'; this.clear(); this.fx.stop(); for (const b of this.bots) this.st.S.remove(b); this.bots = Array.from({ length: robots }, (_, i) => { const [hat, c, c2] = look.bots[i] || [look.bots[0][0], SEAT[i + 1], look.bots[0][2]], b = dress(hat, c, c2, SEAT[i + 1]); b.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.st.S.add(b); return b; }); this.box = null; this.cur = null; }
   clear() { for (const e of this.map.values()) this.st.S.remove(e.g); this.map.clear(); this.items = []; }
   /** 물건 목록으로 다시 놓기 */
   show(items, fit = true) {
@@ -66,7 +67,11 @@ export class Table extends BoardStage {
   }
   bound(items) {
     let [a, b, c, d] = this.box || [99, -99, 99, -99]; for (const it of items) { const [p, q, r, s] = size(it); a = Math.min(a, it.x + p); b = Math.max(b, it.x + q); c = Math.min(c, it.z + r); d = Math.max(d, it.z + s); } if (!items.length) return; const old = this.box; if (old && [a, b, c, d].every((v, i) => Math.abs(v - old[i]) < 0.02)) return; this.box = [a, b, c, d];
-    const p = this.place.p, w = b - a + 1, h = d - c + 1, x = (a + b) / 2, z = (c + d) / 2; this.st.S.remove(this.top); this.top = new THREE.Group(); const t = mesh(rbox(w, h, 0.5, 0.7), solid(p.t[0], { roughness: 0.6 }), x, -0.27, z), e = mesh(rbox(w + 0.5, h + 0.5, 0.5, 0.9), solid(p.t[1]), x, -0.6, z); t.rotation.x = e.rotation.x = -PI / 2; this.top.add(t, e); this.st.S.add(this.top);
+    const p = this.place.p, w = b - a + 1, h = d - c + 1, x = (a + b) / 2, z = (c + d) / 2; this.st.S.remove(this.top); this.top.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.own) { o.material.map?.dispose(); o.material.dispose(); } } }); this.top = new THREE.Group();
+    const q = 0.7, t = mesh(rbox(w, h, 0.5, q), solid(p.t[0], { roughness: 0.6 }), x, -0.27, z), e = mesh(rbox(w + 0.5, h + 0.5, 0.5, 0.9), solid(p.t[1]), x, -0.6, z); t.rotation.x = e.rotation.x = -PI / 2;
+    const skin = mesh(new THREE.PlaneGeometry(w - 0.3, h - 0.3).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: boardTop(p.b, w - 0.3, h - 0.3, p.t[0], p.t[1], this.place.seedNo), transparent: true, roughness: 0.65, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), x, -0.014, z); skin.castShadow = false; skin.renderOrder = 1; skin.userData.own = 1; this.top.add(skin);
+    const geo = trim(p.trim, w, h, q, p.tc); if (geo) { const o = mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), x, 0, z); o.userData.own = 1; this.top.add(o); }
+    this.top.add(t, e); this.st.S.add(this.top);
     this.place.fit(a - 0.8, b + 0.8, c - (this.bots.length ? 2.4 : 0.6), d + 0.8); const n = this.bots.length, gap = Math.min(4.4, Math.max(2.3, (b - a) / Math.max(n, 1))), s = Math.min(0.72, 0.42 + (b - a) * 0.03); this.bots.forEach((o, i) => { o.position.set(x + (i - (n - 1) / 2) * gap, -0.7, c - 1.5); o.scale.setScalar(s); }); this.mid = [x, z]; this.st.aim(x, z);
   }
   pts() { if (!this.box) return []; const [a, b, c, d] = this.box, [x, z] = this.mid, L = [[a - 0.8, 0, d + 0.95], [b + 0.8, 0, d + 0.95], [a - 0.8, 0, c - 0.7], [b + 0.8, 0, c - 0.7]]; for (const o of this.bots) L.push([o.position.x, 4.7 * o.scale.x - 0.7, c - 1.5], [o.position.x - 1, 0, c - 1.5], [o.position.x + 1, 0, c - 1.5]); return L.map(([X, y, Z]) => [X - 0 * x, y, Z - 0 * z]); }
