@@ -30,3 +30,12 @@
 `tts.py`의 받아쓰기는 맞춤법대로 고쳐 적어서 「몫이」를 [몽비]로 읽어도 지나쳐요. 그래서 만든 뒤 `phone.py`로 한 번 더 들어요.
 - `python phone.py 목록.json` (목록 = `[[소리 파일, 대본], …]`): 소리 나는 대로 적어서 표준 발음과 다른 낱말만 보여 줘요. `TH=1.8`은 얼마나 다르면 보여 줄지예요.
 - 자꾸 틀리는 말은 `tts.py`의 `READ`에 소리 나는 대로 적어 둬요. 자막은 그대로예요.
+
+## 여러 편을 차례로 만들기 (run 폴더)
+`export WORK=<폴더> FONTS=<폴더>/node_modules PYTHON=<파이썬>` 을 한 뒤 순서대로 해요. 한 번에 하나씩만 돌려요(메모리).
+1. `bash run/voice.sh e12_a e12_b` 목소리. `확인 필요`로 나온 장면은 `WORK/v1_<id>.log`를 봐요. 받아쓰기가 「12 빼기 6」을 「12-6」으로 적은 것처럼 뜻이 같으면 `WORK/voice2/<장면>.ok` 빈 파일을 만들어 통과시켜요. 다시 읽히려면 그 장면 파일을 다른 곳으로 옮겨요.
+2. `bash run/plist.sh e12_a > 목록.json` 뒤에 `TH=1.8 THREADS=2 $PYTHON phone.py 목록.json` 발음 검사. 끝소리 「요」·「다」가 빠진 것, 「의」→「에」, ㅎ이 약한 것은 잘못이 아니에요.
+3. `bash run/render.sh e12_a e12_b` 영상과 표지. 한 편에 5분쯤 걸려요.
+4. 영상을 8장으로 나눠 눈으로 봐요: `ffmpeg -i x.mp4 -vf "fps=8/<길이>,scale=400:-1,tile=4x2" -frames:v 1 x.jpg`
+5. 유튜브 문구: `youtube/data.py`에 제목·소개·태그를 더하고 `cd youtube && python3 make.py $WORK` → `out/<학년>.html`. `WORK/<id>.times.json`이 있는 영상만 되니, 새 단원만 남기고 만들어요.
+써 본 판: Python 3.13, qwen-tts 0.1.1, faster-whisper 1.2.1, torch 2.16.0, transformers 4.57.3, pyworld 0.3.5
