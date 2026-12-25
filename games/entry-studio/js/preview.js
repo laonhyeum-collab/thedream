@@ -1,0 +1,28 @@
+// 🎬 「게임 섞기」 미리보기: 고른 주제와 놀이 방식이 바로 움직여요(혼자 노는 짧은 장면). 진짜 엔트리 실행이 아니라 맛보기예요
+import { picUrl } from './pics.js';
+import { themeOf } from './plan.js';
+const img = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
+export class Preview {
+  constructor(cv) { this.cv = cv; this.g = cv.getContext('2d'); this.t = 0; this.last = 0; this.on = false; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; this.pop = []; }
+  async set(tid, sid) { const T = themeOf(tid), k = tid + sid; this.k = k; const [h, f, i, b] = await Promise.all([T.h[1], T.f[1], T.i[1], 'bg:' + T.bg].map(async (p) => img(await picUrl(p, {})))); if (this.k !== k) return; this.p = { h, f, i, b }; this.sid = sid; this.t = 0; this.n = 0; this.pop = []; this.s = { hx: -120, hy: -20, fx: 90, fy: 40, vx: 95, vy: 70, ix: 60, iy: -30, a: 0, shots: [], drops: [0, 1, 2].map((q) => ({ x: -150 + q * 140, y: 130 + q * 70, bad: q === 1 })) }; this.draw(); }
+  start() { if (this.on) return; this.on = true; const loop = (n) => { if (!this.on) return; const dt = Math.max(0, Math.min(0.05, (n - this.last) / 1000 || 0)); this.last = n; if (this.p && !this.calm && this.cv.isConnected) { this.step(dt); this.draw(); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  stop() { this.on = false; }
+  got(x, y, bad) { this.n = Math.max(0, this.n + (bad ? -1 : 1)); this.pop.push({ x, y, l: 0.8, s: bad ? '-1' : '+1', bad }); }
+  step(dt) {
+    const s = this.s, go = (x, y, v) => { const dx = x - s.hx, dy = y - s.hy, d = Math.hypot(dx, dy) || 1; if (d > 3) { s.hx += (dx / d) * v * dt; s.hy += (dy / d) * v * dt; } }, R = (a) => (Math.random() * 2 - 1) * a, near = (x, y, r = 40) => Math.hypot(x - s.hx, y - s.hy) < r; this.t += dt; const t = this.t; this.pop = this.pop.filter((p) => (p.l -= dt) > 0);
+    if (this.sid === 'collect') { s.fx += s.vx * dt; s.fy += s.vy * dt; if (Math.abs(s.fx) > 200) s.vx = -Math.sign(s.fx) * Math.abs(s.vx); if (Math.abs(s.fy) > 95) s.vy = -Math.sign(s.fy) * Math.abs(s.vy); const d = Math.hypot(s.fx - s.hx, s.fy - s.hy); if (d < 95) go(s.hx * 2 - s.fx, s.hy * 2 - s.fy, 130); else go(s.ix, s.iy, 105); s.hx = Math.max(-200, Math.min(200, s.hx)); s.hy = Math.max(-95, Math.min(95, s.hy)); if (near(s.ix, s.iy)) { this.got(s.ix, s.iy); s.ix = R(190); s.iy = R(85); } }
+    if (this.sid === 'catch') { const best = s.drops.filter((d) => !d.bad).sort((a, b) => a.y - b.y)[0]; s.hy = -84; if (best) { const d = best.x - s.hx; s.hx += Math.sign(d) * Math.min(Math.abs(d), 170 * dt); } s.drops.forEach((d) => { d.y -= (d.bad ? 120 : 85) * dt; if (near(d.x, d.y, 34)) { this.got(d.x, d.y, d.bad); d.y = 165; d.x = R(190); } if (d.y < -125) { d.y = 165; d.x = R(190); } }); }
+    if (this.sid === 'chase') { const a = t * 0.9; go(Math.cos(a) * 165, Math.sin(a * 1.3) * 78, 150); const dx = s.hx - s.fx, dy = s.hy - s.fy, d = Math.hypot(dx, dy) || 1; if (d > 62) { s.fx += (dx / d) * 92 * dt; s.fy += (dy / d) * 92 * dt; } s.a += dt; if (s.a > 1) { s.a = 0; this.got(s.hx, s.hy + 34); } if (near(s.ix, s.iy)) { s.ix = R(190); s.iy = R(85); } }
+    if (this.sid === 'click') { s.hx = -175; s.hy = -66; s.a += dt; if (s.a > 1.1) { s.a = 0; s.ix = -90 + Math.random() * 280; s.iy = R(85); s.hit = false; s.fx = -90 + Math.random() * 280; s.fy = R(85); } if (s.a > 0.6 && !s.hit) { s.hit = true; this.got(s.ix, s.iy); } }
+    if (this.sid === 'jump') { s.hx = -150; s.fy = -62; s.fx -= 190 * dt; if (s.fx < -260) s.fx = 260; if (s.fx < -30 && s.fx > -60 && !s.j) s.j = 0.001; if (s.j) { s.j += dt * 1.7; s.hy = -60 + Math.sin(Math.min(1, s.j) * Math.PI) * 108; if (s.j >= 1) s.j = 0; } else s.hy = -60; s.iy = 34; s.ix -= 120 * dt; if (s.ix < -260) s.ix = 250; if (near(s.ix, s.iy, 44)) { this.got(s.ix, s.iy); s.ix = 260; } }
+    if (this.sid === 'throw') { s.hy = -84; s.fy = 80; s.fx += s.vx * dt; if (Math.abs(s.fx) > 190) s.vx = -Math.sign(s.fx) * Math.abs(s.vx); s.hx += (Math.max(-190, Math.min(190, s.fx + s.vx * 0.55)) - s.hx) * Math.min(1, dt * 3); s.a += dt; if (s.a > 0.85) { s.a = 0; s.shots.push({ x: s.hx, y: s.hy + 20 }); } s.shots = s.shots.filter((q) => { q.y += 270 * dt; if (Math.hypot(q.x - s.fx, q.y - s.fy) < 36) { this.got(s.fx, s.fy); return false; } return q.y < 140; }); }
+  }
+  draw() {
+    const { cv, g, p, s } = this; if (!p) return; const W = cv.width, k = W / 480; g.setTransform(k, 0, 0, k, 0, 0); if (p.b) g.drawImage(p.b, 0, 0, 480, 270); g.translate(240, 135);
+    const put = (im, x, y, z = 60, r = 0) => { if (!im) return; const a = (im.naturalWidth || 1) / (im.naturalHeight || 1), h = (z * 2) / (1 + a), w = h * a; g.save(); g.translate(x, -y); g.rotate(r); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); }, wob = Math.sin(this.t * 8) * 0.06;
+    if (this.sid === 'catch') s.drops.forEach((d) => put(d.bad ? p.f : p.i, d.x, d.y, 48, wob)); else { if (this.sid !== 'throw' && !(this.sid === 'click' && s.hit)) put(p.i, s.ix, s.iy, 46, wob); s.shots.forEach((q) => put(p.i, q.x, q.y, 34, this.t * 6)); put(p.f, s.fx, s.fy, 62, wob); }
+    put(p.h, s.hx, s.hy, 66, this.sid === 'jump' ? 0 : wob);
+    g.textAlign = 'center'; g.font = '24px Jua, sans-serif'; g.lineWidth = 6; g.lineJoin = 'round'; this.pop.forEach((q) => { g.globalAlpha = Math.min(1, q.l * 2); g.strokeStyle = '#fff'; g.fillStyle = q.bad ? '#C2452A' : '#4A7314'; const y = -q.y - 30 - (0.8 - q.l) * 40; g.strokeText(q.s, q.x, y); g.fillText(q.s, q.x, y); g.globalAlpha = 1; });
+    g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = 'rgba(255,253,246,.94)'; g.beginPath(); g.roundRect(12, 12, 92, 32, 16); g.fill(); g.fillStyle = '#3A2A1E'; g.font = '18px Jua, sans-serif'; g.fillText('점수 ' + this.n, 58, 35);
+  }
+}
