@@ -1,5 +1,5 @@
 // units/*.js 의 내용(dsl.js)을 입체 장면으로 바꿔요
-import { THREE, COL, cl, sm, mix, pop, drop, show, mat, mesh, text, frac, rbox, sign, world, kid, act, confetti, camPath, rich, finale } from './lib3d.js';
+import { THREE, COL, cl, sm, mix, pop, drop, show, mat, mesh, text, frac, rbox, sign, world, kid, act, confetti, camPath, rich, finale } from './lib3d.js'; import { more } from './shapes.js';
 Object.assign(COL, { O: 0xE08A3C, S: 0xF08AA0, B: 0x4E9FCB, L: 0xA9D47C, D: 0x8A6A4E });
 const col = (c) => (typeof c === 'number' ? c : COL[c] ?? 0x4A3426), g3 = (...a) => { const g = new THREE.Group(); g.add(...a.flat(9)); return g; };
 const ball = (r, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = mesh(new THREE.SphereGeometry(r, 28, 20), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
@@ -39,7 +39,7 @@ const U = 0.16, MAKE = {
   link: (z) => { const dx = z.v[0], dy = z.v[1], n = Math.hypot(dx, dy), o = mesh(rbox(n, 0.09, 0.1, 0.04), mat(col(z.c ?? 'D'))); o.position.set(dx / 2, dy / 2, 0); o.rotation.z = Math.atan2(dy, dx); return g3(o); },
   bean: (z) => { const o = g3(ball(0.62, mat(col(z.c ?? 'W'), { roughness: 0.35 }), 0, 0, -0.32, 1, 1, 0.42)), t = text(z.v, z.v.length > 2 ? 0.56 : 0.78, z.tc ? col(z.tc) : z.c && z.c !== 'W' ? 0xffffff : COL.K); t.position.z = 0.05; o.add(t); return o; },
   card: (z) => { const w = z.w || Math.max(1, 0.62 * z.v.length + 0.5), h = z.h || 1.25; const o = g3(mesh(rbox(w, h, 0.2, 0.18), mat(col(z.c ?? 'W'), { roughness: 0.4 })), mesh(rbox(w + 0.12, h + 0.12, 0.12, 0.22), mat(col(z.edge ?? 'P')), 0, 0, -0.08)), t = rich(z.v, z.fs || 0.95, z.tc ? col(z.tc) : z.c && z.c !== 'W' ? 0xffffff : COL.K); t.position.z = 0.18; o.add(t); return o; },
-  text: (z) => { const o = rich(z.v, 1, col(z.c ?? 'K')); if (z.plate) { const up = z.v.includes('^'), w = o.userData.w + 0.6, h = z.ph || (up ? 1.55 : 1.3), y = up ? 0.12 : 0.02; o.add(mesh(rbox(w, h, 0.14, 0.2), mat(COL.W), 0, y, -0.3), mesh(rbox(w + 0.14, h + 0.14, 0.12, 0.23), mat(col(z.edge ?? 'P')), 0, y, -0.36)); } return o; },
+  text: (z) => { const o = rich(z.v, 1, col(z.c ?? 'K')); if (z.plate) { const up = z.v.includes('^'), w = o.userData.w + 0.6, h = z.ph || (z.v.includes('{') && /\//.test(z.v) ? 2.05 : up ? 1.55 : 1.3), y = up ? 0.12 : 0.02; o.add(mesh(rbox(w, h, 0.14, 0.2), mat(COL.W), 0, y, -0.3), mesh(rbox(w + 0.14, h + 0.14, 0.12, 0.23), mat(col(z.edge ?? 'P')), 0, y, -0.36)); } return o; },
   frac: (z) => frac(z.v[0], z.v[1], 1, col(z.c ?? 'K')),
   sign: (z) => sign(z.v, { w: z.w || Math.max(1.4, 0.44 * Math.max(...z.v.split('\n').map((l) => l.length)) + 0.5), h: z.h || 0.8 * z.v.split('\n').length, bg: z.bg || '#FFF8EC', fg: z.fg || '#4A3426', edge: z.edge ? col(z.edge) : z.bg ? new THREE.Color(z.bg).getHex() : COL.P }),
   // 1~n 수판: v = n, cols, off = {수: 지워지는 t}, on = [t, 색] 남은 수 칠하기
@@ -91,6 +91,8 @@ MAKE.hen = () => { const w = mat(0xFFFDF6, { roughness: 0.6 }), y = mat(COL.P), 
 MAKE.rabbit = () => { const w = mat(0xEBD3B4, { roughness: 0.7 }), p = mat(0xF4A9A8), k = mat(0x33261C); return g3(ball(0.4, w, -0.08, 0.5, 0, 1.25, 0.9, 0.9), ball(0.28, w, 0.4, 0.88, 0.05), [-0.08, 0.1].map((x, i) => [ball(0.09, w, 0.34 + x, 1.32, 0, 0.9, 2.9, 0.6), ball(0.05, p, 0.34 + x, 1.32, 0.045, 0.8, 3.6, 0.4)]), ball(0.14, mat(0xffffff), -0.6, 0.55), ball(0.038, k, 0.5, 0.95, 0.27), ball(0.036, p, 0.67, 0.86, 0.1), [[-0.36, 0.16], [-0.36, -0.16], [0.24, 0.16], [0.24, -0.16]].map(([x, z]) => ball(0.12, w, x, 0.1, z, 1.2, 0.85, 0.9))); };
 MAKE.tile = (z) => g3(mesh(rbox(z.w, z.h, 0.3, 0.1), mat(col(z.c ?? 'O'), { roughness: 0.4 })), mesh(rbox(z.w + 0.1, z.h + 0.1, 0.2, 0.13), mat(COL.K), 0, 0, -0.1));
 
+more(MAKE, { col, g3, ball, cyl, shapeGeo });
+
 // ── 배경: 들판(meadow) · 방(room, 색 바꿔 부엌·교실로) · 밤하늘(night)
 function room({ wall = 0xFBE3BF, dado = 0xF3C98A, floor = 0xE3B27A, flags = ['R', 'Y', 'G', 'S'], board = 0, seed = 1 } = {}) {
   const S = new THREE.Scene(); S.background = new THREE.Color(wall); S.add(new THREE.HemisphereLight(0xffffff, 0xF3DDBB, 2.0)); const s = new THREE.DirectionalLight(0xFFF1DC, 1.9); s.position.set(4, 9, 8); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, far: 40 }); s.shadow.bias = -0.0005; s.shadow.normalBias = 0.03; S.add(s, s.target); S.userData = { sun: s, off: new THREE.Vector3(4, 9, 8), clouds: [] };
@@ -122,7 +124,10 @@ export function scene(z, V, si) {
       if (q.beat !== undefined) { const v = cl((t - at(q.beat)) / 0.9); o.scale.multiplyScalar(1 + 0.22 * Math.sin(v * Math.PI)); }
       if (q.tint && !o.userData.done !== !(t >= at(q.tint[0]))) { o.userData.done = t >= at(q.tint[0]); o.traverse((m) => { if (m.isMesh && (q.t !== 'card' || m === o.children[0])) { m.userData.c0 ??= m.material.color.getHex(); m.material.color.setHex(o.userData.done ? col(q.tint[1]) : m.userData.c0); } }); if (q.t === 'card') o.children[2].traverse((m) => { if (m.isMesh) { m.userData.c0 ??= m.material.color.getHex(); m.material.color.setHex(o.userData.done ? 0xffffff : m.userData.c0); } }); }
       if (q.t === 'write') o.userData.run(cl((t - a - 0.4) / (q.dur || 2.2)));
-      if (['plane', 'scale', 'tank', 'candle'].includes(q.t)) o.userData.run(t, at);
+      if (o.userData.run && q.t !== 'write') o.userData.run(t, at);
+      if (q.turn) o.rotation.z = q.turn.reduce((s, [w, d, u = 1]) => s + d * Math.PI / 180 * sm(t, at(w), u), 0);   // 돌리기 [때, 각도(+ 반시계), 걸리는 초]
+      for (const [w, ax, u = 1] of q.flip || []) o.rotation[ax] = Math.PI * sm(t, at(w), u);                    // 뒤집기 [때, 'y' 좌우 | 'x' 위아래]
+      if (q.spin) o.rotation.y = (q.ry || 0) + t * q.spin; if (q.rx) { o.rotation.order = 'ZXY'; o.rotation.x = q.rx; o.rotation.z = x * q.rx * 0.13; }
       if (q.t === 'sieve') o.userData.cell.forEach((c, i) => { const n = i + 1, off = q.off?.[n], v = off === undefined ? 0 : sm(t, at(off), 0.35), on = off === undefined && q.on && t > at(q.on[0]) + i * 0.02; c.scale.setScalar(1 - v * 0.35); c.children[0].material.color.setHex(v > 0.5 ? 0xCDBDA6 : on ? col(q.on[1]) : COL.W); c.children[1].children[0].children.forEach((m) => m.material.color.setHex(v > 0.5 ? 0xF1E8DA : on ? 0xffffff : COL.K)); c.position.z = -v * 0.12; });
     }
     ks.forEach((k, i) => { let how = i === si % 2 && t < b[1] ? 'talk' : 'look'; for (const [w, j, h] of z.act || []) if ((j === i || j < 0) && t >= at(w)) how = h; if (z.cheer !== undefined && t >= at(z.cheer)) how = 'cheer'; act(k, t, how); });
