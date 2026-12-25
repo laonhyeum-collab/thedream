@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" data-cat="coding">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>나만의 게임 기획 노트</title>
+    <meta name="description" content="게임을 기획하고 순서도를 그리면 엔트리 블록이 돼요. 바로 실행하고 버그를 찾아 고치는 엔트리 게임 만들기 수업" />
+    <meta name="theme-color" content="#F3E3C2" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='14' y='8' width='72' height='84' rx='10' fill='%235B8C1A'/%3E%3Cpath d='M50 26 74 50 50 74 26 50z' fill='%23FFD23F'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../../hub/theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="start">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <div class="cover">
+        <h1><span>나만의</span> <em>게임 기획 노트</em></h1>
+        <p class="lead">순서도를 그리면 <b>엔트리 블록</b>이 돼요.<br />바로 실행하고, 버그도 찾아 고쳐요.</p>
+        <button type="button" class="go" id="go">게임 만들기 시작</button>
+        <div class="two"><button type="button" class="soft" id="ex">예시 게임 보기</button><button type="button" class="soft" id="bugs">버그 고치기 문제</button></div>
+        <p class="who" id="who"></p>
+        <button type="button" class="link" id="calm" aria-pressed="false">편안한 화면 꺼짐</button>
+      </div>
+    </main>
+    <div id="work" hidden>
+      <header class="top">
+        <button type="button" class="tool" id="home">처음으로</button>
+        <p class="name" id="name"></p>
+        <p class="saved" id="saved" role="status"></p>
+        <button type="button" class="tool" id="undo">되돌리기</button>
+        <button type="button" class="tool main" id="save">저장하기</button>
+      </header>
+      <nav class="tabs" id="tabs" aria-label="만드는 순서"></nav>
+      <main class="page" id="page"></main>
+    </div>
+    <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+    <p id="toast" role="status"></p>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
