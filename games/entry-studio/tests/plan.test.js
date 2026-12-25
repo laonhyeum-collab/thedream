@@ -54,3 +54,4 @@ test('추천: 좋아하는 것·알맞지 않은 말·개인정보', () => {
   const bad = P.suggest('좀비 총싸움'); assert.match(bad.note, /쓰지 않아요/); assert.equal(P.suggest('010-1234-5678').list.length, 0); assert.ok(P.textCheck('010-1234-5678')); assert.equal(P.textCheck('상어를 피해요'), '');
 });
 test('블록 표: 칸 수와 자리가 맞아요', () => { for (const [t, d] of Object.entries(B)) { assert.equal(d.f.length, d.d.length, t); if (t !== 'todo') assert.equal(d.e.length, d.f.length, t); } });
+test('버그 문제를 고치면 풀렸다고 해요', async () => { const { FIX } = await import('./fixes.js'); for (const M of MISSIONS) { const { S } = P.mission(M); assert.ok(!P.solved(M, S), M.id); FIX[M.id](S); assert.ok(P.solved(M, S), M.id + ' ' + kinds(S)); } });

@@ -10,7 +10,7 @@ import { print } from './report.js';
 import { MISSIONS } from '../content/bugs.js';
 import { CHECKS } from '../content/ideas.js';
 let box = null, tick = 0, slow = false, loud = false, busy = false, opened = '', keyfn = null;
-const stage = () => { if (!box) { box = document.createElement('div'); box.className = 'tv entry'; box.innerHTML = '<div class="holder"></div><div class="veil" id="veil"></div>'; } return box; };
+const stage = () => { if (!box) { box = document.createElement('div'); box.className = 'tv engine'; box.innerHTML = '<div class="holder"></div><div class="veil" id="veil"></div>'; } return box; };
 const veil = (h) => { const v = stage().querySelector('.veil'); v.hidden = !h; v.innerHTML = h || ''; };
 export function leave() { clearInterval(tick); tick = 0; try { R.stop(); } catch { /* 아직 안 켰어요 */ } opened = ''; }
 const keysOf = (S) => { const s = new Set(); const see = (b) => { if (b.t === 'is_press_some_key' || b.t === 'when_some_key_pressed') s.add(b.p[0]); }; S.objs.forEach((o) => ((S.code[o.id] || {}).k || []).forEach((h) => { see(h); walk(h.k, (b) => { see(b); inner(b, see); }); })); return [...s]; };
@@ -88,7 +88,7 @@ export function renderDone(A, el) {
   el.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('pdf' in d) { b.disabled = true; await print(S, me ? me.loginId : ''); b.disabled = false; }
-    if ('ent' in d) { b.disabled = true; b.textContent = '만드는 중…'; try { const f = await R.entFile(S), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = `${(S.title || '내 게임').replace(/[\\/:*?"<>|]/g, '')}.ent`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); } catch (x) { A.toast(x.message || '파일을 만들지 못했어요.'); } b.disabled = false; b.textContent = '엔트리 파일 받기'; }
+    if ('ent' in d) { b.disabled = true; b.textContent = '만드는 중…'; try { const f = await R.entFile(S), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = `${(S.title || '내 게임').replace(/[\\/:*?"<>|]/g, '')}.ent`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); } catch (x) { A.toast(x.message || '파일을 만들지 못했어요.'); } b.disabled = false; b.textContent = '엔트리 파일 받기'; }
     if ('send' in d) { const v = el.querySelector('#lk').value.trim(), w = el.querySelector('#lw'); if (!/^https:\/\/(www\.)?playentry\.org\/[\w/?=&%.-]+$/.test(v)) { w.textContent = 'https://playentry.org/ 로 시작하는 작품 주소를 붙여 넣어 주세요.'; el.querySelector('#lk').focus(); return; } w.textContent = ''; S.link = v; A.touch(); if (!me) { const r = await Store.login(); if (!r || r.cancel || r.guest) return; } b.disabled = true; b.textContent = '내는 중…'; try { await Store.sendGame(S); party(A); A.toast('선생님께 냈어요!'); A.cloud(true); } catch (x) { w.textContent = x.message; } A.render(); }
   };
 }

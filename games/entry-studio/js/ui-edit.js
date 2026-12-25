@@ -13,17 +13,23 @@ const scroller = (h, k) => `<div class="scroll" data-keep="${k}">${h}</div>`;
 const listAt = (root, key) => { const two = key.endsWith('/2'), f = find(root, two ? key.slice(0, -2) : key); if (!f) return null; const n = f.a[f.i]; return two ? (n.k2 = n.k2 || []) : (n.k = n.k || []); };
 const holds = (n, id) => n.id === id || [...(n.k || []), ...(n.k2 || [])].some((q) => holds(q, id));
 function relocate(root, id, key, i) { const f = find(root, id); if (!f || !f.up && !key) return false; const n = f.a[f.i], to = listAt(root, key); if (!to || holds(n, key.replace('/2', ''))) return false; f.a.splice(f.i, 1); to.splice(f.a === to && f.i < i ? i - 1 : i, 0, n); return true; }
-// 끌어서 옮기기(마우스는 바로, 손가락은 꾹 누른 뒤)
+// 끌어서 옮기기(마우스는 바로, 손가락은 꾹 누른 뒤). 끄는 동안 화면을 다시 그려서, 손가락 따라가기는 문서 전체에서 봐요
+let g = null;
+const put = (x, y) => { if (g && g.ghost) g.ghost.style.transform = `translate(${x + 8}px,${y + 8}px)`; };
+const slots = () => [...document.querySelectorAll('#page [data-slot]')];
+const near = (x, y) => { let b = null, d = 90; slots().forEach((s) => { const r = s.getBoundingClientRect(), q = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (q < d) { d = q; b = s; } }); return b; };
+const hold = (e) => { if (g && g.on && e.cancelable) e.preventDefault(); };
+function finish() { if (!g) return; clearTimeout(g.t); if (g.ghost) g.ghost.remove(); g.el.removeEventListener('touchmove', hold); removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onCancel); g = null; }
+function begin() { if (!g) return; const { A } = g; g.on = true; A.view.move = g.id; A.view.sel = A.view.ins = null; const r = g.el.cloneNode(true); r.classList.add('ghost'); r.style.width = g.el.offsetWidth + 'px'; document.body.append(r); g.ghost = r; put(g.x, g.y); A.render(); }
+function onMove(e) { if (!g || e.pointerId !== g.pid) return; if (!g.on) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 9) return; if (g.touch) { finish(); return; } begin(); } put(e.clientX, e.clientY); const n = near(e.clientX, e.clientY); slots().forEach((q) => q.classList.toggle('hot', q === n)); }
+function onUp(e) { if (!g || e.pointerId !== g.pid) return; const { A, on } = g, n = on ? near(e.clientX, e.clientY) : null; finish(); if (!on) return; if (n) n.click(); else { A.view.move = null; A.render(); } A.view.skip = Date.now(); }
+function onCancel() { if (!g) return; const { A, on } = g; finish(); if (on) { A.view.move = null; A.render(); } }
 function draggable(A, el, attr) {
-  let g = null; const end = () => { if (g && g.ghost) g.ghost.remove(); if (g) clearTimeout(g.t); g = null; };
-  const begin = () => { if (!g) return; g.on = true; A.view.move = g.id; A.view.sel = null; A.view.ins = null; const r = g.el.cloneNode(true); r.classList.add('ghost'); r.style.width = g.el.offsetWidth + 'px'; document.body.append(r); g.ghost = r; at(g.x, g.y); g.redraw(); };
-  const at = (x, y) => { if (g && g.ghost) g.ghost.style.transform = `translate(${x + 8}px,${y + 8}px)`; };
-  const near = (x, y) => { let b = null, d = 90; el.querySelectorAll('[data-slot]').forEach((s) => { const r = s.getBoundingClientRect(), q = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (q < d) { d = q; b = s; } }); return b; };
-  el.onpointerdown = (e) => { const b = e.target.closest(`[data-${attr}]`); if (!b || e.button || b.classList.contains('hat')) return; g = { id: b.dataset[attr], el: b, x: e.clientX, y: e.clientY, redraw: () => A.render(), touch: e.pointerType !== 'mouse' }; if (g.touch) g.t = setTimeout(begin, 380); };
-  el.onpointermove = (e) => { if (!g) return; const far = Math.hypot(e.clientX - g.x, e.clientY - g.y) > 9; if (!g.on) { if (far) { if (g.touch) end(); else begin(); } return; } at(e.clientX, e.clientY); const n = near(e.clientX, e.clientY); el.querySelectorAll('.hot').forEach((q) => q !== n && q.classList.remove('hot')); if (n) n.classList.add('hot'); };
-  el.onpointerup = (e) => { if (g && g.on) { const n = near(e.clientX, e.clientY); end(); A.view.skip = Date.now(); if (n) n.click(); else { A.view.move = null; A.render(); } } else end(); }; el.onpointercancel = () => { end(); if (A.view.move) { A.view.move = null; A.render(); } };
-  el.ontouchmove = (e) => { if (g && g.on) e.preventDefault(); }; if (!el.dataset.tm) { el.dataset.tm = 1; el.addEventListener('touchmove', (e) => { if (A.view.move) e.preventDefault(); }, { passive: false }); }
+  el.onpointerdown = (e) => { const b = e.target.closest(`[data-${attr}]`); if (!b || e.button || g || b.classList.contains('hat')) return; g = { A, id: b.dataset[attr], el: b, pid: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' }; b.addEventListener('touchmove', hold, { passive: false }); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onCancel); if (g.touch) g.t = setTimeout(begin, 380); };
+  el.oncontextmenu = (e) => { if (e.target.closest(`[data-${attr}]`)) e.preventDefault(); };
 }
+/** 휴대폰: 아래 칸에 가려지지 않게 고른 것을 위로 올려요 */
+function peek(el, q) { if (innerWidth > 860) return; const n = el.querySelector(q); if (n) requestAnimationFrame(() => { const r = n.getBoundingClientRect(); if (r.top < 130 || r.bottom > innerHeight * 0.4) scrollBy(0, r.top - 170); }); }
 
 // ---------- ② 순서도 ----------
 const KIND = [['proc', '하는 일'], ['dec', '물어보기'], ['loop', '반복'], ['hat', '새 시작']];
@@ -32,7 +38,7 @@ export function renderFlow(A, el) {
   el.innerHTML = `${A.chips()}<div class="desk"><section class="card board">${fl.length ? scroller(`<div class="flow">${flowHtml(fl, { edit: true, sel: V.sel, ins: V.ins, warn: W, move: V.move })}</div>`, 'flow' + o) : `<div class="empty"><img data-pic="${esc(me.pic || '별')}" alt="" width="110" height="110"><h2>${esc(me.n || me.r)}의 순서도를 그려요</h2><p>${esc(me.f || '무엇을 하는 오브젝트인지 떠올려 봐요.')}</p><button type="button" class="go sm" data-new>처음부터 그리기</button>${help ? '<button type="button" class="soft" data-help>도움 순서도 받기</button>' : ''}</div>`}</section><aside class="card side${V.sel || V.ins || V.move ? ' open' : ''}" id="side">${side(A, fl, W, help)}</aside></div><div class="next"><button type="button" class="go" data-go="code">블록으로 바꾸기</button></div>`;
   draggable(A, el.querySelector('.board'), 'n');
   const edit = (fn, draw = true) => { A.change((q) => { q.flow[o] = q.flow[o] || []; fn(q.flow[o]); if (!refresh(q, o) && !V.told) { V.told = 1; A.toast('블록을 직접 고쳐서 블록은 그대로 두었어요. 블록 단계에서 다시 맞출 수 있어요.'); } }, draw); };
-  const put = (kind, x) => { const n = newNode(kind, x), at = V.ins; if (kind === 'hat') { const t = newThread(x); edit((l) => l.push(t), false); V.sel = null; V.ins = { key: t.id, i: 0 }; } else { if (!at) return; edit((l) => { const to = listAt(l, at.key); if (to) to.splice(at.i, 0, n); }, false); V.ins = kind === 'proc' ? { key: at.key, i: at.i + 1 } : { key: n.id, i: 0 }; } A.render(); };
+  const put = (kind, x) => { const n = newNode(kind, x), at = V.ins; if (kind === 'hat') { const t = newThread(x); edit((l) => l.push(t), false); V.sel = null; V.ins = { key: t.id, i: 0 }; } else { if (!at) return; edit((l) => { const to = listAt(l, at.key); if (to) to.splice(at.i, 0, n); }, false); V.ins = kind === 'proc' ? { key: at.key, i: at.i + 1 } : { key: n.id, i: 0 }; } V.kind = 'proc'; A.render(); };
   el.onclick = (ev) => {
     if (V.skip && Date.now() - V.skip < 60 && !ev.target.closest('[data-slot]')) return;
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -45,6 +51,7 @@ export function renderFlow(A, el) {
     if ('put' in d) { const x = el.querySelector('#own').value.trim(); if (!x) { A.toast('넣을 말을 써 주세요.'); return; } put(V.kind, x); }
     if (d.a) { const id = V.sel; if (d.a === 'move') { V.move = id; V.sel = null; A.render(); return; } if (d.a === 'close') { V.sel = V.ins = V.move = null; A.render(); return; } if (d.a === 'rm') V.sel = null; edit((l) => { const f = find(l, id); if (!f) return; const n = f.a[f.i], j = d.a === 'up' ? f.i - 1 : f.i + 1; if (d.a === 'rm') f.a.splice(f.i, 1); else if (d.a === 'no') { if (n.k2) delete n.k2; else n.k2 = []; } else if (j >= 0 && j < f.a.length) [f.a[f.i], f.a[j]] = [f.a[j], f.a[f.i]]; }); }
   };
+  peek(el, '.board .sel, .board .plus.on');
   const t = el.querySelector('#txt'); if (t) { t.onfocus = () => { A.snap(); t.once = 1; }; t.oninput = () => { if (!t.once) { A.snap(); t.once = 1; } const f = find(S.flow[o], V.sel); f.a[f.i].x = t.value.slice(0, 80); refresh(S, o); A.touch(); const q = el.querySelector(`.board [data-n="${V.sel}"]`); if (q) { const s = q.querySelector('span'); if (s) s.textContent = t.value; else q.lastChild.textContent = ' ' + t.value; } el.querySelector('#see').innerHTML = seen(S, o, f.a[f.i], !f.up); }; }
   const own = el.querySelector('#own'); if (own) own.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); el.querySelector('[data-put]').click(); } };
 }
@@ -98,11 +105,13 @@ export function editor(A, el, { find: finding = false, title = '엔트리 블록
       if (d.a === 'close') { V.sel = V.move = V.link = null; V.pal = false; A.render(); } if (d.a === 'move') { V.move = V.sel; V.sel = null; A.render(); }
       if (['up', 'dn', 'rm', 'copy', 'in'].includes(d.a)) { const id = V.sel; if (d.a === 'rm') V.sel = null; edit((l) => { const q = find(l, id); if (!q) return; const j = d.a === 'up' ? q.i - 1 : q.i + 1; if (d.a === 'rm') { q.a.splice(q.i, 1); if (!q.up && q.k) l.push(q.k); } else if (d.a === 'copy') { const n = JSON.parse(JSON.stringify(q.a[q.i])), re = (z) => { z.id = 'c' + Math.random().toString(36).slice(2, 8); (z.k || []).forEach(re); (z.k2 || []).forEach(re); }; re(n); q.a.splice(q.i + 1, 0, n); } else if (j >= 0 && j < q.a.length) [q.a[q.i], q.a[j]] = [q.a[j], q.a[q.i]]; }); }
     };
-    sd.onchange = (e) => {
-      const t = e.target, path = t.dataset.path; if (!path) return; edit((l) => { const q = find(l, V.sel).a[find(l, V.sel).i]; let holder = q, seg = path.split('.'); while (seg.length > 1) holder = holder.p[+seg.shift()]; const i = +seg[0], kind = B[holder.t].f[i]; delete q.miss;
-        if (t.dataset.pick) { const v = t.value; holder.p[i] = v === '' ? (kind === 'c' ? null : 10) : fresh(S, o, v, true); } else if (kind === 'n' || kind === 'a') holder.p[i] = Number.isFinite(+t.value) && t.value !== '' ? +t.value : 0; else if (t.value === '__new') { const nm = prompt(kind === 'v' ? '새 변수 이름' : '새 신호 이름', ''); if (nm && nm.trim()) { holder.p[i] = nm.trim().slice(0, 12); const g = kind === 'v' ? 'vars' : 'sigs'; S[g] = [...new Set([...(S[g] || []), holder.p[i]])]; } } else holder.p[i] = t.value.slice(0, 40); });
+    sd.onchange = async (e) => {
+      const t = e.target, path = t.dataset.path; if (!path) return; let word = '';
+      if (t.value === '__new') { const v = t.dataset.new === 'v'; word = await A.askText(v ? '새 변수 만들기' : '새 신호 만들기', v ? '변수 이름(예: 점수)' : '신호 이름(예: 출발)', '만들기'); if (!word) { A.render(); return; } } edit((l) => { const q = find(l, V.sel).a[find(l, V.sel).i]; let holder = q, seg = path.split('.'); while (seg.length > 1) holder = holder.p[+seg.shift()]; const i = +seg[0], kind = B[holder.t].f[i]; delete q.miss;
+        if (t.dataset.pick) { const v = t.value; holder.p[i] = v === '' ? (kind === 'c' ? null : 10) : fresh(S, o, v, true); } else if (kind === 'n' || kind === 'a') holder.p[i] = Number.isFinite(+t.value) && t.value !== '' ? +t.value : 0; else if (t.value === '__new') { holder.p[i] = word.slice(0, 12); const list = kind === 'v' ? 'vars' : 'sigs'; S[list] = [...new Set([...(S[list] || []), holder.p[i]])]; } else holder.p[i] = t.value.slice(0, 40); });
     };
   }
+  if (sd && !finding) peek(el, '.code .sel');
   const rg = el.querySelector('[data-regen]'), bk = el.querySelector('[data-back]');
   if (rg) rg.onclick = async () => { if (await A.ask('순서도대로 다시 만들까요?', '직접 고친 블록이 사라지고 순서도대로 새로 만들어요. 되돌리기로 돌아올 수 있어요.', '다시 만들기')) A.change((q) => { q.code[o] = { k: toCode(q, o) }; V.sel = null; }); };
   if (bk) bk.onclick = async () => { if (await A.ask('순서도를 블록과 같게 고칠까요?', '지금 순서도가 블록과 똑같이 바뀌어요. 되돌리기로 돌아올 수 있어요.', '순서도 고치기')) { A.change((q) => { q.flow[o] = toFlow(q, o, q.code[o].k); q.code[o] = { k: toCode(q, o) }; V.sel = null; }); A.toast('순서도를 블록과 같게 고쳤어요.'); } };
@@ -110,12 +119,12 @@ export function editor(A, el, { find: finding = false, title = '엔트리 블록
 /** 새 블록: 고를 것이 있는 칸은 작품에 있는 것으로 채워요 */
 function fresh(S, o, t, plain) { const b = make(t); B[t].f.forEach((k, i) => { if (typeof k === 'string' && 'ohmv'.includes(k) && k.length === 1) { const l = options(k, S, o); if (l.length && !l.some((q) => q[1] === b.p[i])) b.p[i] = l[0][1]; if ((k === 'o' || k === 'h') && l.length) b.p[i] = l[0][1]; } if (b.p[i] && b.p[i].t === 'get_variable') b.p[i].p[0] = options('v', S, o)[0][1]; }); return plain ? { t: b.t, p: b.p } : b; }
 function field(S, o, b, i, path) {
-  const k = B[b.t].f[i], v = b.p[i], id = 'fd-' + path.replaceAll('.', '-'), sel = (l, cur, more = '', attr = '') => `<select id="${id}${attr ? 't' : ''}" data-path="${path}"${attr}>${l.map(([n, w]) => `<option value="${esc(w)}"${String(cur) === String(w) ? ' selected' : ''}>${esc(n)}</option>`).join('')}${more}</select>`;
+  const k = B[b.t].f[i], v = b.p[i], id = 'fd-' + path.replaceAll('.', '-'), sel = (l, cur, more = '', attr = '') => `<select id="${id}${attr.includes('pick') ? 't' : ''}" data-path="${path}"${attr}>${l.map(([n, w]) => `<option value="${esc(w)}"${String(cur) === String(w) ? ' selected' : ''}>${esc(n)}</option>`).join('')}${more}</select>`;
   const nest = (q) => `<div class="nest" style="--c:${COLOR[B[q.t].c]}">${B[q.t].f.map((_, j) => field(S, o, q, j, path + '.' + j)).join('')}</div>`, name = (t) => blockLine(fresh(S, o, t), S, o).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll(' ▾', '');
   if (k === 'c') return `<label for="${id}t">무엇을 물어볼까요?</label>${sel([['참 (늘 맞음)', ''], ...CONDS.map((t) => [({ is_press_some_key: '키가 눌려 있는가', reach_something: '~에 닿았는가', is_clicked: '마우스를 클릭했는가', boolean_basic_operator: '크기 비교하기', boolean_and_or: '그리고 / 또는', boolean_not: '~가 아니다' })[t], t])], v ? v.t : '', '', ' data-pick="1"')}${v ? nest(v) : ''}`;
   if (k === 'n') return `<div class="num2">${v && typeof v === 'object' ? '' : `<label class="sr" for="${id}">숫자</label><input id="${id}" type="number" step="any" inputmode="decimal" data-path="${path}" value="${esc(v)}">`}<label class="sr" for="${id}t">숫자 대신 넣을 값</label>${sel([['숫자', ''], ...VALUES.map((t) => [({ get_variable: '변수 값', calc_rand: '무작위 수', calc_basic: '계산하기', coordinate_mouse: '마우스 좌표', coordinate_object: '오브젝트 좌표' })[t], t])], v && v.t ? v.t : '', '', ' data-pick="1"')}</div>${v && v.t ? nest(v) : ''}`;
   if (k === 'a') return `<label for="${id}">각도(위 0 · 오른쪽 90 · 아래 180 · 왼쪽 270)</label><input id="${id}" type="number" inputmode="numeric" data-path="${path}" value="${esc(v)}">`;
   if (k === 's') return `<label for="${id}">말</label><input id="${id}" maxlength="40" data-path="${path}" value="${esc(v)}" autocomplete="off">`;
-  return `<label class="sr" for="${id}">고르기</label>${sel(options(k, S, o), v, k === 'v' ? '<option value="__new">새 변수 만들기…</option>' : k === 'm' ? '<option value="__new">새 신호 만들기…</option>' : '')}`;
+  return `<label class="sr" for="${id}">고르기</label>${sel(options(k, S, o), v, k === 'v' ? '<option value="__new">새 변수 만들기…</option>' : k === 'm' ? '<option value="__new">새 신호 만들기…</option>' : '', ` data-new="${k}"`)}`;
 }
 function blockForm(S, o, b, bug, f) { return `<div class="row"><h2>고른 블록</h2><button type="button" class="soft" data-a="close">닫기</button></div><div class="bk${B[b.t] && B[b.t].hat ? ' hat' : ''}${b.t === 'todo' || b.miss ? ' todo' : ''}" style="--c:${COLOR[B[b.t].c]}">${blockLine(b, S, o)}</div>${bug ? `<p class="warn"><b>${esc(bugText(bug)[0])}</b><br>${esc(bugText(bug)[1])}</p>` : ''}<div class="form">${B[b.t].f.map((_, i) => field(S, o, b, i, String(i))).join('')}</div><div class="acts">${f.up ? '<button type="button" data-a="up">위로</button><button type="button" data-a="dn">아래로</button><button type="button" data-a="move">옮기기</button><button type="button" data-a="copy">하나 더</button>' : ''}<button type="button" class="x" data-a="rm">지우기</button></div>`; }

@@ -10,8 +10,10 @@ export async function open(box, S, { slow = false, mute = true, onStep } = {}) {
   if (!holder) { holder = document.createElement('div'); holder.className = 'entry-holder'; box.append(holder); E.init(holder, { type: 'minimize', libDir: LIB, entryDir: '/entry', textCodingEnable: false, hardwareEnable: false, expansionDisable: true, aiUtilizeDisable: true, useWebGL: false }); window.onbeforeunload = null; }
   else { if (holder.parentNode !== box) box.append(holder); stopEngine(); try { E.clearProject(); } catch { /* 처음 */ } }
   E.loadProject(build(S, pics, sounds(), { speed: slow ? 8 : 60 })); try { E.engine.setSpeedMeter ? 0 : 0; E.FPS = slow ? 8 : 60; } catch { /* 괜찮아요 */ }
-  sound(!mute); key = JSON.stringify(S.code) + S.objs.length; await new Promise((r) => setTimeout(r, 60)); return key;
+  sound(!mute); key = JSON.stringify(S.code) + S.objs.length; await ready(); return key;
 }
+/** 그림이 모두 뜰 때까지 기다려요(뜨기 전에 시작하면 「닿았는가?」에서 엔진이 멈춰요) */
+async function ready() { const ok = () => E.container.getAllObjects().every((o) => { try { const q = o.entity.object; return !q || !q.image || (q.image.complete !== false && !!q.getBounds()); } catch { return true; } }); for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 40)); if (i > 1 && ok()) return; } }
 export function sound(on) { try { createjs.Sound.muted = !on; } catch { /* 소리 없는 기기 */ } }
 export function go() { if (E && E.engine.state !== 'run') { E.engine.toggleRun(); const c = holder.querySelector('canvas'); if (c) { c.tabIndex = 0; c.focus({ preventScroll: true }); } } }
 export function stop() { stopEngine(); }

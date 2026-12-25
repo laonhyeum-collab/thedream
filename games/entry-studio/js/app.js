@@ -29,17 +29,19 @@ export const A = {
     const S = this.S, n = S.title.trim(), done = [!P.missing(S).length, S.objs.some((o) => (S.flow[o.id] || []).some((t) => t.k.length)), S.objs.some((o) => ((S.code[o.id] || {}).k || []).some((h) => h.k.length)) && !lint(S).some((l) => l.kind === 'todo'), !!S.ran, !!S.link];
     $('#name').textContent = this.M ? '버그 고치기 문제' : n || '새 게임'; $('#undo').disabled = !hist.length;
     $('#tabs').innerHTML = STEPS.map(([k, t], i) => `<button type="button" data-step="${k}" class="t${i}"${k === this.step ? ' aria-current="step"' : ''}><b>${i + 1}</b><span>${t}</span>${done[i] ? '<i aria-label="했어요">✓</i>' : ''}</button>`).join('');
-    const page = $('#page'), y = scrollY, keep = [...page.querySelectorAll('[data-keep]')].map((e) => [e.dataset.keep, e.scrollTop, e.scrollLeft]); page.dataset.step = this.step;
+    const page = $('#page'), y = scrollY; page.onclick = page.oninput = page.onchange = page.onfocusin = null; const keep = [...page.querySelectorAll('[data-keep]')].map((e) => [e.dataset.keep, e.scrollTop, e.scrollLeft]); page.dataset.step = this.step;
     ({ plan: Plan.render, flow: Edit.renderFlow, code: Edit.renderCode, run: Run.render, done: Run.renderDone })[this.step](this, page);
     keep.forEach(([k, a, b]) => { const e = page.querySelector(`[data-keep="${k}"]`); if (e) { e.scrollTop = a; e.scrollLeft = b; } }); scrollTo(0, y);
   },
-  toast, ask, dialog, close: () => $('#dlg').close(),
+  toast, ask, askText, dialog, close: () => $('#dlg').close(),
   /** 오브젝트 고르기 줄 */
   chips(S = this.W, cur = this.w) { return `<div class="objs" role="group" aria-label="오브젝트 고르기">${S.objs.filter((o) => o.r !== '배경').map((o) => `<button type="button" data-o="${esc(o.id)}" aria-pressed="${o.id === cur}"><img data-pic="${esc(o.pic)}" alt="" width="40" height="40"><span>${esc(o.n || o.r)}</span></button>`).join('')}</div>`; },
 };
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t.x); t.x = setTimeout(() => t.classList.remove('on'), 3600); }
 function dialog(html, onClick) { const d = $('#dlg'); d.innerHTML = html; d.onclick = (e) => { const b = e.target.closest('button'); if (b && 'close' in b.dataset) { d.close(); return; } if (onClick) onClick(e, b); }; if (!d.open) d.showModal(); return d; }
 function ask(h, p, yes, no = '그만두기') { return new Promise((ok) => { const d = dialog(`<h2 id="dlg-h">${esc(h)}</h2><p>${esc(p)}</p><div class="row end"><button type="button" class="soft" data-n>${esc(no)}</button><button type="button" class="go sm" data-y>${esc(yes)}</button></div>`, (e, b) => { if (!b) return; ok('y' in b.dataset); d.onclose = null; d.close(); }); d.onclose = () => { d.onclose = null; ok(false); }; }); }
+/** 낱말 하나 받기 */
+function askText(h, label, yes) { return new Promise((ok) => { const d = dialog(`<h2 id="dlg-h">${esc(h)}</h2><div class="form"><label for="wd">${esc(label)}</label><input id="wd" maxlength="12" autocomplete="off" spellcheck="false"></div><div class="row end"><button type="button" class="soft" data-n>그만두기</button><button type="button" class="go sm" data-y>${esc(yes)}</button></div>`, (e, b) => { if (b) end('y' in b.dataset); }), i = d.querySelector('#wd'), end = (y) => { const v = y ? i.value.trim() : ''; d.onclose = null; d.close(); ok(v); }; d.onclose = () => { d.onclose = null; ok(''); }; i.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); end(true); } }; i.focus(); }); }
 // 그림은 그린 다음에 채워요
 import { picUrl } from './pics.js';
 new MutationObserver(() => paintPics()).observe(document.body, { childList: true, subtree: true });
@@ -66,5 +68,5 @@ let calm = matchMedia('(prefers-reduced-motion: reduce)').matches || localStorag
 const setCalm = () => { $('#calm').textContent = calm ? '편안한 화면 켜짐' : '편안한 화면 꺼짐'; $('#calm').setAttribute('aria-pressed', calm); document.body.classList.toggle('calm', calm); A.calm = calm; if (SC) SC.calm(calm); };
 $('#calm').onclick = () => { calm = !calm; try { localStorage.setItem('egs.calm', calm ? '1' : '0'); } catch { /* 이번만 */ } setCalm(); };
 who(); setCalm(); if (Store.me() || Store.loadLocal()) open();
-(async () => { try { await document.fonts.load('40px Jua', '나만의 게임'); } catch { /* 다른 글꼴 */ } const { scene } = await import('./scene.js'); try { SC = scene($('#stage')); } catch { SC = null; } setCalm(); if (SC && $('#work').hidden) SC.start(); if (!SC) $('#start').classList.add('flat'); })();
+(async () => { try { await document.fonts.load('40px Jua', '나만의 게임'); } catch { /* 다른 글꼴 */ } try { SC = (await import('./scene.js')).scene($('#stage')); } catch { SC = null; } setCalm(); if (SC && $('#work').hidden) SC.start(); if (!SC) $('#start').classList.add('flat'); })();
 globalThis.__egs = A;   // 시험할 때만 봐요
