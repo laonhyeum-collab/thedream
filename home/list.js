@@ -16,7 +16,7 @@ export const APPS = [
   { id: 'five-bell', name: '다섯이면 땡!', line: '같은 간식이 다섯이면 종을 땡!', k: ['play'] },
   { id: 'pixel-magic-lab', name: '픽셀 마법사 연구소', line: '명령 블록으로 픽셀 그림 그리기', k: ['play'], from: 'pixel-magic-lab' },
   { id: 'math-concept', name: '수학 개념', line: '단원마다 개념을 보고 바로 게임', k: ['math'], from: 'math-drill', open: 'math-drill/concept.html' },
-  { id: 'math-box', name: '수학 놀이상자', line: '곱셈구구, 약수와 배수, 일차방정식', k: ['math'] },
+  { id: 'math-box', name: '수학 놀이상자', line: '단원마다 하나씩, 3학년은 김밥집 이야기', k: ['math'] },
 ].map((a) => ({ on: true, from: 'games/' + a.id, ...a })).map((a) => ({ open: a.from + '/', ...a }));
 
 // 선생님이 저장한 값(saved)을 목록에 얹어요. 저장한 뒤에 새로 생긴 앱은 숨긴 채 맨 뒤에 붙어요(선생님이 켤 때까지)

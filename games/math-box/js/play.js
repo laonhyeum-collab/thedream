@@ -8,12 +8,15 @@ import { runScale } from './play-scale.js';
 import { LandView } from './land-view.js';
 import { PathView } from './path-view.js';
 import { ScaleView } from './scale-view.js';
-const KIND = { land: [LandView, runLand], path: [PathView, runPath], scale: [ScaleView, runScale] }, rigs = {}, host = document.getElementById('play');
+import { ShopView } from './shop-view.js';
+import { runShop } from './play-shop.js';
+const SHOP = [ShopView, runShop, 'shop'];   // 김밥집 게임은 가게 하나를 같이 써요
+const KIND = { land: [LandView, runLand], path: [PathView, runPath], scale: [ScaleView, runScale], market: SHOP, cut: SHOP, share: SHOP, box: SHOP, clock: SHOP, slice: SHOP }, rigs = {}, host = document.getElementById('play');
 let cur = null, sound = false; setSound(false);
 const h = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
 function rig(kind) {
-  if (rigs[kind]) return rigs[kind]; const root = h('div'), canvas = h('canvas'), panel = h('div', 'panel'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', '3D 놀이판'); root.append(canvas, panel); host.append(root);
-  const r = (rigs[kind] = { root, canvas, panel }), view = (r.view = new KIND[kind][0](canvas)); r.ar = new Arena(root, canvas, { stop: () => { const q = cur?.cb.quit; stopPlay(); q?.(); }, sound: () => { sound = !sound; setSound(sound); wake(); for (const k in rigs) rigs[k].ar.paintSound(!sound); }, muted: () => !sound });
+  const key = KIND[kind][2] || kind; if (rigs[key]) return rigs[key]; const root = h('div'), canvas = h('canvas'), panel = h('div', 'panel'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', '3D 놀이판'); root.append(canvas, panel); host.append(root);
+  const r = (rigs[key] = { root, canvas, panel }), view = (r.view = new KIND[kind][0](canvas)); r.ar = new Arena(root, canvas, { stop: () => { const q = cur?.cb.quit; stopPlay(); q?.(); }, sound: () => { sound = !sound; setSound(sound); wake(); for (const k in rigs) rigs[k].ar.paintSound(!sound); }, muted: () => !sound });
   view.after = () => { view.calm = r.ar.calm; r.ar.bloom(view.st); };
   const fit = () => { if (host.hidden || root.hidden) return; const W = root.clientWidth, H = root.clientHeight, p = panel.getBoundingClientRect(), on = p.width > 0, side = on && p.left > W * 0.45, L = r.ar.left.getBoundingClientRect(), B = r.ar.btns.getBoundingClientRect(), low = B.top > H / 2; view.pad = { l: 10, r: side ? W - p.left + 10 : 10, t: side && W > 900 ? Math.max(16, L.bottom * 0.55) : L.bottom + 6, b: Math.max(low ? H - B.top + 6 : 10, on && !side ? H - p.top + 8 : 0) }; };
   r.fit = fit; new ResizeObserver(fit).observe(panel); new ResizeObserver(fit).observe(r.ar.left); addEventListener('resize', fit); return r;
@@ -21,7 +24,7 @@ function rig(kind) {
 export function stopPlay() { if (!cur) return; cur.dead = true; cur.off.forEach((f) => f()); const r = cur.rig; r.view.on = false; r.panel.replaceChildren(); r.ar.close(); cur = null; }
 export async function play(now, cb) {
   stopPlay(); wake(); document.querySelectorAll('main').forEach((m) => { m.hidden = true; }); host.hidden = false; scrollTo(0, 0);
-  const kind = now.box.game, r = rig(kind); for (const k in rigs) rigs[k].root.hidden = k !== kind; r.panel.replaceChildren(); r.ar.open();
+  const kind = now.box.game, r = rig(kind); for (const k in rigs) rigs[k].root.hidden = rigs[k] !== r; r.panel.replaceChildren(); r.ar.open();
   const c = (cur = { cb, rig: r, dead: false, off: [] }), players = now.mode === 'solo' ? 1 : 2, bots = now.mode === 'robot' ? [1] : [];
   const G = {
     now, set: now.box.set[now.level], level: now.level, players, bots, view: r.view, ar: r.ar, panel: r.panel, canvas: r.canvas, h, upright: innerHeight > innerWidth,

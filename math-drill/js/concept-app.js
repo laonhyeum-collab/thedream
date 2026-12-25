@@ -1,9 +1,10 @@
 /* 수학 개념 — 화면 (학년·학기·단원 → ① 개념 설명 → ② 예제 → ③ 개념 영상 → ④ 문제지 만들기 → 응용문제 자리) */
 (function () {
   'use strict';
-  // 문제지가 아직 없는 단원(MORE)은 학기 맨 앞 단원이라 목록 앞에 놓아요
+  // 문제지가 아직 없는 단원(MORE)은 학기 맨 앞이거나, after 에 적힌 단원 바로 뒤에 놓아요
   const { VIDEOS, MORE } = window.MD_VIDEOS;
-  const UNITS = MORE.concat(window.MD_UNITS), CONCEPTS = Object.assign({}, window.MD_CONCEPTS, Object.fromEntries(MORE.map((u) => [u.id, u.concept])));
+  const UNITS = MORE.filter((u) => !u.after).concat(window.MD_UNITS), CONCEPTS = Object.assign({}, window.MD_CONCEPTS, Object.fromEntries(MORE.map((u) => [u.id, u.concept])));
+  MORE.filter((u) => u.after).forEach((u) => UNITS.splice(UNITS.findIndex((x) => x.id === u.after) + 1, 0, u));
   const $ = (id) => document.getElementById(id);
   const radio = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
   const setRadio = (name, v) => { const el = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
@@ -60,7 +61,9 @@
       '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>');
     if (!PUB) h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
     $('concept').innerHTML = h;
-    playBox(u.id);
+    // 순서: 개념 설명 → 개념 영상 → 게임 → 예제 → 문제지
+    if (c && vids.length) document.querySelector('.concept .cbox').after($('c3').closest('.cbox'));
+    steps(); playBox(u.id, vids.length ? 'c3' : 'c1');
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {
       const n = vids[Number(el.dataset.v)], v = $('vid');
       document.querySelectorAll('.vbtn').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));
@@ -72,14 +75,15 @@
 
   // 수학 놀이상자에 게임이 있는 단원이면 개념 설명 바로 아래에 게임을 넣어요. 출발하면 이 자리에서 화면 가득 펼쳐지고, 끝나면 돌아와요
   let boxes = null;
-  function playBox(id) {
+  function steps() { document.querySelectorAll('.concept .step').forEach((el, i) => { el.textContent = i + 1; }); }
+  function playBox(id, head) {
     document.body.classList.remove('playing');
     (boxes = boxes || import('../../games/math-box/js/units.js').then((m) => m.BOXES).catch(() => [])).then((list) => {
-      const b = list.find((x) => x.id === id), first = document.querySelector('.concept .cbox'); if (!b || !first || $('unit').value !== id || $('boxGame')) return;
+      const b = list.find((x) => x.id === id), first = $(head) && $(head).closest('.cbox'); if (!b || !first || $('unit').value !== id || $('boxGame')) return;
       first.insertAdjacentHTML('afterend', '<section class="cbox go gamebox" aria-labelledby="c5"><h3 id="c5"><span class="step">2</span> 게임하기</h3><div class="gwrap"><img src="../games/math-box/img/' + b.game + '.jpg" alt="' + esc(b.title) + ' 놀이 화면" width="960" height="600" /><iframe id="boxGame" title="' + esc(b.title) + '" src="../games/math-box/?in=concept#u=' + id + '" allow="fullscreen; autoplay"></iframe></div></section>');
       const paper = document.querySelector('.cbox.go:not(.gamebox)'), c4 = $('c4');
       if (c4 && $('makeSheet')) { c4.lastChild.textContent = ' 종이 문제지'; paper.querySelector('p').textContent = '종이로 더 풀어 보고 싶을 때 문제지를 만들어 인쇄해요.'; $('makeSheet').classList.remove('main'); }
-      document.querySelectorAll('.concept .step').forEach((el, i) => { el.textContent = i + 1; });
+      steps();
     });
   }
   window.addEventListener('message', (e) => {

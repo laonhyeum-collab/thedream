@@ -7,7 +7,7 @@ import { newPath, moves, reason, step, robotPath, divisors } from '../js/path.js
 import { makeScale, newScale, tilt, level, solved, touch, both, divide, advise, doStep, stars, eq, robotStep, side } from '../js/scale.js';
 import { hint, solution } from '../js/times.js';
 import { josa } from '../js/words.js';
-const need = createRequire(import.meta.url), UNITS = need('../../../math-drill/js/units.js'), CON = need('../../../math-drill/js/concepts.js');
+const need = createRequire(import.meta.url), MORE = need('../../../math-drill/js/videos.js').MORE, UNITS = [need('../../../math-drill/js/units.js'), MORE], CON = [need('../../../math-drill/js/concepts.js'), MORE];
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 test('단원 번호가 문제은행과 같고 개념도 있어요', () => {
