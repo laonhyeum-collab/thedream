@@ -72,6 +72,9 @@ jobs:
       - name: 낱말 짓는 집 테스트
         working-directory: games/word-house
         run: npm test
+      - name: 보드게임 놀이방 테스트(게임을 넷으로 나눠 함께)
+        working-directory: games/board-room
+        run: ls g | sed 's/\.js$//' | xargs -P4 -n8 bash -c 'G=$(IFS=,; echo "$*") npm test' _
 
       - name: 따라 만들기 길잡이 테스트
         working-directory: guide
@@ -182,6 +185,7 @@ jobs:
           mkdir -p _site/games/star-sum && cp -r games/star-sum/index.html games/star-sum/style.css games/star-sum/js _site/games/star-sum/
           mkdir -p _site/games/math-box && cp -r games/math-box/index.html games/math-box/style.css games/math-box/js games/math-box/img _site/games/math-box/
           mkdir -p _site/games/word-house && cp -r games/word-house/index.html games/word-house/style.css games/word-house/js _site/games/word-house/
+          mkdir -p _site/games/board-room && cp -r games/board-room/index.html games/board-room/style.css games/board-room/js games/board-room/g _site/games/board-room/
           mkdir -p _site/games/learning-island && cp -r games/learning-island/*.html games/learning-island/style.css games/learning-island/js games/learning-island/lessons _site/games/learning-island/
           mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/duel.css games/island-maker/js games/island-maker/img _site/games/island-maker/
           mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/stage.css games/number-jelly/img games/number-jelly/js _site/games/number-jelly/
