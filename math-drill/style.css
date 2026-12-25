@@ -109,29 +109,36 @@ main { width: min(1180px, 100% - 32px); margin: 18px auto 48px; display: grid; g
 .sys { display: inline-flex; flex-direction: column; border-left: 2px solid currentColor; border-radius: 10px 0 0 10px; padding: 0 .3em 0 .6em; line-height: 1.8; vertical-align: middle; }
 sup { font-size: .7em; line-height: 0; }
 
-/* ---------- 인쇄 (A4) ---------- */
-@page { size: A4; margin: 11mm 10mm; }
+/* ---------- 인쇄 (A4 앞뒤) ----------
+   .prt 는 쪽마다 나눈 인쇄용 종이예요. 화면에서는 높이를 재려고 보이지 않는 곳에 두고, 인쇄할 때는 이것만 나와요.
+   여백은 양면 인쇄기가 못 찍는 가장자리(특히 위아래)를 피하고, 앞뒤 자리가 같도록 네 쪽 모두 14mm */
+.prt { position: absolute; left: 0; top: 0; width: 182mm; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; background: #fff; color: #111; font-size: 11pt; }
+.pg { display: flex; flex-direction: column; box-sizing: border-box; width: 182mm; }
+.pg .sh { flex: none; margin-bottom: 3mm; }
+.pg .sh-fill span { display: inline-block; border-bottom: 1.5px solid #111; width: 12em; min-height: 1.5em; font-weight: 400; }
+.pg .sh-fill .f-date { width: 10em; }
+.prows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3mm; }
+.prow { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; flex: none; }
+.prow .prob { padding: 5px 7px; gap: 3px; min-width: 0; }
+.prow .qt { line-height: 1.5; }
+.prow .pq { font-size: 11pt; }
+.prow .pf svg { max-height: 22mm; width: auto; }
+.prow .work { min-height: var(--work); }
+.prow .work { border-width: 0; outline: 1px dashed var(--td-c); outline-offset: -1px; }
+.pgno { flex: none; height: 6mm; margin: 0; padding-top: 1.5mm; box-sizing: border-box; font-size: 9pt; line-height: 1.2; color: #555; text-align: center; }
+.pg.blank { align-items: center; justify-content: center; font-size: 10pt; color: #888; }
+.pg .alist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm 4mm; }
+
+@page { size: A4 portrait; margin: 14mm; }
 @media print {
-  html, body { background: #fff; }
-  body { font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .no-print, .top, .panel, .toast { display: none !important; }
-  main { display: block; width: auto; margin: 0; }
-  .papers { display: block; }
-  .sheet { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
-  .answers { break-before: page; page-break-before: always; }
-  .probs { grid-template-columns: 1fr 1fr; }
-  .answers .alist { grid-template-columns: repeat(3, 1fr); }
-  .sh-fill input::placeholder { color: transparent; }
-  .sh-fill input, .sh-fill input:focus { outline: none; box-shadow: none; }
-  .prob { padding: 6px 8px; gap: 4px; }
-  .qt { line-height: 1.7; }
-  .pf svg { max-height: 30mm; width: auto; }
-  .work { min-height: 22mm; }
-  .sp-s .work { min-height: 12mm; }
-  .sp-l .work { min-height: 38mm; }
-  body.print-problems .answers { display: none; }
-  body.print-answers .problems { display: none; }
-  body.print-answers .answers { break-before: auto; page-break-before: auto; }
+  html, body { background: #fff; margin: 0; padding: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print, .top, .panel, .toast, .papers { display: none !important; }
+  main { display: block; width: auto; margin: 0; padding: 0; }
+  .prt { position: static; visibility: visible; height: auto; overflow: visible; width: auto; }
+  .pg { width: auto; height: 266mm; break-after: page; page-break-after: always; }
+  .pg.ans { height: auto; min-height: 0; display: block; }
+  .pg:last-child { break-after: auto; page-break-after: auto; }
 }
 
 /* ---------- 메뉴 (개념 보기 · 문제지 만들기) ---------- */
@@ -223,7 +230,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--td-ink); }
 .seg label { border: 2.5px solid var(--td-ink); }
 /* 인쇄하는 문제지는 읽기 쉬운 원래 글꼴 그대로 */
-.sheet { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; }
+.sheet, .prt { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; }
 .sh-type { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
 #typeBox[hidden] { display: none; }
 
