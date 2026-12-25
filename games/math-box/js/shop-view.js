@@ -10,9 +10,12 @@ const NORITEX = () => { const t = paint(256, 256, (c) => { c.fillStyle = '#2B403
 const FACE = () => paint(256, 256, (c) => { c.fillStyle = '#26382B'; c.fillRect(0, 0, 256, 256); const o = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }; o(128, 128, 116, '#FFFDF5'); for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 58 + ((i * 37) % 52); c.fillStyle = 'rgba(205,190,160,.35)'; c.beginPath(); c.ellipse(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 8, 4, a, 0, 7); c.fill(); } o(102, 100, 26, '#F08A2C'); o(156, 100, 26, '#F7CE3E'); o(128, 128, 14, '#9A6238'); o(98, 154, 25, '#4E9A57'); o(156, 156, 28, '#F29A9A'); });
 
 export class ShopView extends World {
-  constructor(canvas) {
-    super(canvas, { top: '#BFE3EC', bottom: '#FFF1D2', ground: 0xE9D6B0, near: 24, seed: 5, free: (x, z) => z < -16 }); const S = this.st.S; this.pitch = 0.42; this.sway = false;
-    this.work = new THREE.Group(); this.work.position.y = TOP; S.add(this.work); this.guests = []; this.nori = mat(0xffffff, { map: NORITEX(), roughness: 0.75 }); this.face = new THREE.MeshStandardMaterial({ map: FACE(), roughness: 0.7 }); this.rice = mat(RICE, { roughness: 0.9 }); this.food = Object.fromEntries(Object.entries(FOOD).map(([k, c]) => [k, mat(c, { roughness: 0.5 })])); this.wood = mat(0xC98F55, { roughness: 0.6 });
+  constructor(canvas, look = { top: '#BFE3EC', bottom: '#FFF1D2', ground: 0xE9D6B0, near: 24, seed: 5, free: (x, z) => z < -16 }) {
+    super(canvas, look); const S = this.st.S; this.pitch = 0.42; this.sway = false;
+    this.work = new THREE.Group(); this.work.position.y = TOP; S.add(this.work); this.guests = []; this.nori = mat(0xffffff, { map: NORITEX(), roughness: 0.75 }); this.face = new THREE.MeshStandardMaterial({ map: FACE(), roughness: 0.7 }); this.rice = mat(RICE, { roughness: 0.9 }); this.food = Object.fromEntries(Object.entries(FOOD).map(([k, c]) => [k, mat(c, { roughness: 0.5 })])); this.wood = mat(0xC98F55, { roughness: 0.6 }); this.scene();
+  }
+  /** 가게와 바깥 풍경. 다른 가게는 이것만 바꿔요 */
+  scene() { const S = this.st.S;
     // 조리대
     S.add(mesh(rbox(30, 0.5, 6.4, 0.14), mat(0xD9A466, { roughness: 0.5 }), 0, TOP - 0.25, 1.2), mesh(new THREE.BoxGeometry(29, TOP, 5.6), mat(0xB4512F, { roughness: 0.8 }), 0, TOP / 2 - 0.3, 1.2));
     // 골목 가게들
@@ -23,13 +26,15 @@ export class ShopView extends World {
   }
   get tall() { return this.st.cam.aspect < 1.1; }
   frame() { return this.kind === 'clock' || this.kind === 'cut' ? [[-4, TOP + 0.1, 3.6], [4, TOP + 0.1, 3.6], [this.tall ? 0 : -7, 7, -1], [this.tall ? 0 : 7, 7, -1], [0, this.tall ? (this.kind === 'cut' ? 12.5 : 13.8) : 9.1, -2]] : [[-4.8, TOP, this.kind === 'market' ? 4.5 : 3.9], [4.8, TOP, this.kind === 'market' ? 4.5 : 3.9], [-4.8, 8.3, -2], [4.8, 8.3, -2]]; }
-  start(kind, total) { this.kind = kind; this.total = total; this.fx.stop(); this.tw = []; this.cur = null; this.guests.forEach((g) => this.st.S.remove(g.o)); this.guests = []; this.n = 0; this.pitch = kind === 'clock' || kind === 'cut' ? 0.24 : kind === 'share' ? 0.62 : 0.5; this.lamps.forEach((l, i) => { l.g.visible = i < total; l.g.position.x = (i - (total - 1) / 2) * 1.02; l.g.scale.setScalar(0.72); l.b.color.set(0xEFE0C6); l.b.emissive.set(0); }); for (let i = 0; i < 3; i++) this.arrive(); }
+  start(kind, total) { this.kind = kind; this.total = total; this.fx.stop(); this.tw = []; this.cur = null; this.guests.forEach((g) => this.st.S.remove(g.o)); this.guests = []; this.n = 0; this.pitch = kind === 'clock' || kind === 'cut' ? 0.24 : kind === 'share' ? 0.62 : 0.5; this.lamps.forEach((l, i) => { l.g.visible = i < total; l.g.position.x = (i - (total - 1) / 2) * 1.02; l.g.scale.setScalar(0.72); this.lampOff(l); }); for (let i = 0; i < 3; i++) this.arrive(); }
   /** 손님: 맨 앞은 가운데, 뒤에 둘이 기다려요 */
   spot(i) { const up = this.kind === 'clock' || this.kind === 'cut'; if (up && !this.tall) return V([-6, 6.1, 7.6][i], 0, [-2.6, -3.6, -5.6][i]); return V([0, 2.8, -2.8][i], up && !i ? (this.kind === 'cut' ? 5 : 6.4) : !i && this.kind === 'market' ? 0.9 : 0, [-3, -4.6, -5.6][i]); }
   arrive() { const i = this.n++, o = kid(i % 8, COAT[i % 6]); o.scale.setScalar(2.1); const p = V(12 + this.guests.length * 1.5, 0, -5); o.position.copy(p); this.st.S.add(o); this.guests.push({ o, how: 'idle', until: 0, i }); }
   leave() { const g = this.guests.shift(); g.how = 'walk'; g.until = 1e9; g.away = true; const p = g.o.position.clone(); this.tween(1.3, (v) => { g.o.position.x = p.x - 13 * v; g.o.position.z = p.z - 1.5 * Math.min(1, v * 3); g.o.rotation.y = -1.3; }, () => this.st.S.remove(g.o)); (this.gone ||= []).push(g); this.arrive(); }
   mood(i, how, sec = 2) { if (i) return; for (const g of how === 'cheer' && sec > 4 ? this.guests : this.guests.slice(0, 1)) { g.how = how; g.until = this.t + sec; } }
-  lamp(i) { const l = this.lamps[i]; if (!l) return; l.b.color.set(0xFFD25A); l.b.emissive.set(0xF08A2C); l.b.emissiveIntensity = 0.55; const p = l.g.position.clone().add(this.eave.position); this.fx.ring(p.x, p.y - 0.72, p.z + 0.6, 1.4, 0xFFB52E, { stand: true }); this.fx.burst(p.x, p.y - 0.72, p.z + 0.6, { n: 12, colors: [0xFFD23D, 0xF08A2C], power: 2, up: 2 }); }
+  lamp(i) { const l = this.lamps[i]; if (!l) return; this.lampOn(l); const p = l.g.position.clone().add(this.eave.position); this.fx.ring(p.x, p.y - 0.72, p.z + 0.6, 1.4, 0xFFB52E, { stand: true }); this.fx.burst(p.x, p.y - 0.72, p.z + 0.6, { n: 12, colors: [0xFFD23D, 0xF08A2C], power: 2, up: 2 }); }
+  lampOff(l) { l.b.color.set(0xEFE0C6); l.b.emissive.set(0); }
+  lampOn(l) { l.b.color.set(0xFFD25A); l.b.emissive.set(0xF08A2C); l.b.emissiveIntensity = 0.55; }
   clean() { this.work.clear(); this.hit = []; this.spin = null; this.part = {}; }
   /** 말풍선 위치(화면 픽셀)는 판에서 보여 주니 여기선 기쁨 표시만 */
   live(dt, t) {

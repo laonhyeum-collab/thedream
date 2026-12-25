@@ -39,3 +39,8 @@
 4. 영상을 8장으로 나눠 눈으로 봐요: `ffmpeg -i x.mp4 -vf "fps=8/<길이>,scale=400:-1,tile=4x2" -frames:v 1 x.jpg`
 5. 유튜브 문구: `youtube/data.py`에 제목·소개·태그를 더하고 `cd youtube && python3 make.py $WORK` → `out/<학년>.html`. `WORK/<id>.times.json`이 있는 영상만 되니, 새 단원만 남기고 만들어요.
 써 본 판: Python 3.13, qwen-tts 0.1.1, faster-whisper 1.2.1, torch 2.16.0, transformers 4.57.3, pyworld 0.3.5
+
+## 유튜브 연결 확인
+
+`node math-drill/tools/video/youtube/check.mjs` 를 돌리면 채널에 올라온 영상이 「연결됨 · 예전 판 · 새로 올라옴」으로 나와요.
+새로 올라온 것은 제목과 길이로 어느 편인지 확인하고 `home/list.js` 의 `YT` 에 넣어요. 우리 영상을 고친 뒤라면 유튜브 것이 예전 판이니 `YT` 에서 빼고 다시 올려 달라고 알려요.

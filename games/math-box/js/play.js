@@ -10,8 +10,10 @@ import { PathView } from './path-view.js';
 import { ScaleView } from './scale-view.js';
 import { ShopView } from './shop-view.js';
 import { runShop } from './play-shop.js';
-const SHOP = [ShopView, runShop, 'shop'];   // 김밥집 게임은 가게 하나를 같이 써요
-const KIND = { land: [LandView, runLand], path: [PathView, runPath], scale: [ScaleView, runScale], market: SHOP, cut: SHOP, share: SHOP, box: SHOP, clock: SHOP, slice: SHOP }, rigs = {}, host = document.getElementById('play');
+import { FruitView } from './fruit-view.js';
+import { runFruit } from './play-fruit.js';
+const FRUIT = [FruitView, runFruit, 'fruit'], SHOP = [ShopView, runShop, 'shop'];   // 김밥집 게임은 가게 하나를 같이 써요
+const KIND = { land: [LandView, runLand], path: [PathView, runPath], scale: [ScaleView, runScale], market: SHOP, cut: SHOP, share: SHOP, box: SHOP, clock: SHOP, slice: SHOP, pick: FRUIT }, rigs = {}, host = document.getElementById('play');
 let cur = null, sound = false; setSound(false);
 const h = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
 function rig(kind) {

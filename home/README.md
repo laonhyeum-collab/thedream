@@ -4,7 +4,8 @@
 
 - `list.js` 넣을 수 있는 앱 목록(새 앱은 여기에 한 줄). 보일지, 묶음, 순서는 선생님이 교실 관리 「앱 관리」에서 정해요.
 - `build.mjs` 목록에 있는 앱의 화면 파일만 골라 `dist/` 로 옮겨요. `npm test` 가 다른 파일이 섞이지 않았는지 확인해요.
-- `functions/` Cloudflare 에서 도는 서버 쪽: `/api/home`(앱 목록), `/api/ask`(문의 받기), 영상 조각 보내기(아이폰용).
+- `functions/` Cloudflare 에서 도는 서버 쪽: `/api/home`(앱 목록), `/api/ask`(문의 받기).
+- 수학 영상은 유튜브에 올라간 것(`list.js` 의 `YT`, 또는 교실 관리에 적은 주소)만 나와요. 영상 파일은 `dist` 에 넣지 않고, 없는 단원에는 「영상 곧 열려요」가 떠요.
 - 문의와 앱 목록은 `hub/backend/Code.gs` 가 저장해요. 문의는 90일이 지나면 지워져요.
 
 ## Cloudflare Pages 설정

@@ -4,6 +4,8 @@ import { hasWebGL } from '../../../hub/3d/stage.js';
 import { play, stopPlay } from './play.js';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), edu = q.get('from') === 'eduland', emb = q.get('in') === 'concept';   // emb: 개념 화면 안에 들어가 있을 때
 const SCREENS = ['home', 'ready', 'play', 'done'], did = new Set(), ok3d = hasWebGL();
+const PUB = document.documentElement.hasAttribute('data-pub');   // 공개용 홈페이지: 개념은 「수학 영상」에 있어서 여기에는 놀이만 나와요
+if (PUB) { $('sub').textContent = '단원마다 하나씩, 골라서 놀아요'; $('d-concept').hidden = true; $('no3d').textContent = '이 기기에서는 3D 게임이 열리지 않아요.'; }
 let seen = false, at = '';
 // 개념 화면에 높이와 놀이 중인지를 알려 줘요. 놀이 중에는 개념 화면이 게임을 화면 가득 펼쳐요
 function tell(id = at) { at = id; if (emb && parent !== window) parent.postMessage({ mathbox: id === 'play' ? 'play' : 'rest', height: Math.ceil($(id).getBoundingClientRect().height) }, location.origin); }
@@ -16,7 +18,7 @@ function home() {
   stopPlay(); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 파일로 열었을 때 */ }
   $('boxes').replaceChildren(...BOXES.map((b) => {
     const a = document.createElement('article'); a.className = 'box';
-    a.innerHTML = `<img class="shot" src="./img/${b.game}.jpg" alt="${b.title} 놀이 화면" width="960" height="600"><div class="in"><p class="where">${b.where}</p><h2>${b.name}</h2><p>${b.line}</p><div class="steps"><a href="${concept(b)}"><b>1</b>개념 보기</a><button type="button" class="main"><b>2</b>${b.title}</button></div></div>`;
+    a.innerHTML = `<img class="shot" src="./img/${b.game}.jpg" alt="${b.title} 놀이 화면" width="960" height="600"><div class="in"><p class="where">${b.where}</p><h2>${b.name}</h2><p>${b.line}</p><div class="steps">${PUB ? '' : `<a href="${concept(b)}"><b>1</b>개념 보기</a>`}<button type="button" class="main"><b>${PUB ? '▶' : 2}</b>${b.title}</button></div></div>`;
     const g = a.querySelector('.main'); if (did.has(b.id)) { g.classList.add('did'); g.firstChild.textContent = '✓'; } g.addEventListener('click', () => ready(b)); return a;
   })); for (const s of new Set(BOXES.map((b) => b.shop || ''))) { const at = $('boxes').children[BOXES.findIndex((b) => (b.shop || '') === s) + $('boxes').querySelectorAll('h2.shop').length], h = document.createElement('h2'); h.className = 'shop'; h.textContent = s || '단원 게임'; at.before(h); } show('home');
 }

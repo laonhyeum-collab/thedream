@@ -19,6 +19,7 @@ import e41_2 from './e41_2.js';
 import e51_2 from './e51_2.js';
 import e61_2 from './e61_2.js';
 import m11_2 from './m11_2.js';
-const U = { ...e11_1, ...e11_2, ...e21_2, ...e31_2, ...e41_2, ...e51_2, ...e61_2, ...m11_2, ...e21_1, ...e31_1, ...e41_1, ...e51_1, ...e61_1, ...m11_1, ...m21_3, ...m21_4, ...m21_5, ...m21_6, ...m21_7 };
+import m31_1 from './m31_1.js';
+const U = { ...e11_1, ...e11_2, ...e21_2, ...e31_2, ...e41_2, ...e51_2, ...e61_2, ...m11_2, ...m31_1, ...e21_1, ...e31_1, ...e41_1, ...e51_1, ...e61_1, ...m11_1, ...m21_3, ...m21_4, ...m21_5, ...m21_6, ...m21_7 };
 export default U;
 export const say = (id) => U[id].scenes.map((z) => z.say.map((l) => { const [a, b] = l.split(' | '); return [a, b || (U[id].auto ? readable(a) : a)]; }));

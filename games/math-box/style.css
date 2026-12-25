@@ -93,3 +93,6 @@ details ol { margin: 0; padding-left: 26px; }
 .panel .why:empty { display: none; }
 .fr { display: inline-grid; vertical-align: middle; margin: 0 5px; text-align: center; line-height: 1.05; } .fr b { padding: 0 6px; } .fr b:first-child { border-bottom: 3px solid currentColor; } .panel .order .fr { color: #B4322A; }
 .ctrl.one { justify-content: center; grid-template-columns: auto auto; gap: 14px; } .ctrl .nm { font-size: 1.05em; } .panel .num span { min-width: 4.2em; text-align: center; white-space: nowrap; }
+
+/* 과일 가게 */
+.panel .count { min-height: 1.35em; color: #B4322A; word-spacing: .12em; white-space: pre-line; line-height: 1.25; } .panel .count.none { color: var(--soft); font-size: 1.05em; }
