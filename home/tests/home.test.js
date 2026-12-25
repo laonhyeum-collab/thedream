@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APPS, KINDS, mergeApps, shown, ytId } from '../list.js';
+import { APPS, KINDS, mergeApps, shown, YT, ytId, ytOf } from '../list.js';
 const HOME = fileURLToPath(new URL('../', import.meta.url)), DIST = join(HOME, 'dist');
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(DIST.length + 1));
 
@@ -43,6 +43,10 @@ test('선생님이 정한 순서·묶음·숨김을 그대로 따라요', () => 
 test('영상 목록에 단원과 파일이 다 있어요', () => {
   const v = JSON.parse(readFileSync(join(DIST, 'videos.json'), 'utf8')); assert.ok(v.length >= 31);
   for (const x of v) { assert.ok(x.title && x.unit && /^[초중]\d$/.test(x.g)); for (const e of ['mp4', 'jpg']) assert.ok(existsSync(join(DIST, `math-drill/video/${x.id}.${e}`)), x.id); }
+});
+test('유튜브에 올린 영상은 저절로 유튜브로, 선생님이 적은 주소가 먼저', () => {
+  const ids = JSON.parse(readFileSync(join(DIST, 'videos.json'), 'utf8')).map((v) => v.id); for (const [id, y] of Object.entries(YT)) { assert.ok(ids.includes(id), id); assert.match(y, /^[\w-]{11}$/); assert.equal(ytOf(id, null), y); }
+  assert.equal(ytOf('e61_div1', { e61_div1: { yt: '6lHnxYyavA4' } }), '6lHnxYyavA4'); assert.equal(ytOf('e11_num1', {}), '');
 });
 test('유튜브 주소에서 영상 번호를 꺼내요', () => {
   for (const u of ['https://youtu.be/6lHnxYyavA4?si=x', 'https://www.youtube.com/watch?v=6lHnxYyavA4&t=3', 'https://m.youtube.com/watch?app=m&v=6lHnxYyavA4', 'https://youtube.com/shorts/6lHnxYyavA4', 'youtu.be/6lHnxYyavA4']) assert.equal(ytId(u), '6lHnxYyavA4', u);

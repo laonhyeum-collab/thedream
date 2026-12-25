@@ -1,5 +1,5 @@
 // 블록앤비트 공개용 홈페이지 — 놀이 · 수학 영상 · 문의. 로그인도, 모으는 기록도 없어요
-import { KINDS, mergeApps, shown } from './list.js';
+import { KINDS, mergeApps, shown, ytOf } from './list.js';
 const $ = (id) => document.getElementById(id), KEEP = 'bb.home', phone = matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1100px)');
 const mk = (tag, cls, html, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (on) e.onclick = on; return e; };
 const old = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || null; } catch { return null; } };
@@ -31,7 +31,7 @@ function drawVideo() {
   a.onclick = () => { at--; drawVideo(); }; b.onclick = () => { at++; drawVideo(); };
 }
 function watch(v) {
-  const yt = (vset()[v.id] || {}).yt, box = $('vs'); $('vt').textContent = v.title;
+  const yt = ytOf(v.id, vset()), box = $('vs'); $('vt').textContent = v.title;
   if (/^[\w-]{11}$/.test(yt || '')) { const f = mk('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1`; f.allow = 'autoplay; fullscreen; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = v.title; box.replaceChildren(f); }
   else { const e = mk('video'); e.src = `math-drill/video/${v.id}.mp4`; e.poster = `math-drill/video/${v.id}.jpg`; e.controls = true; e.playsInline = true; e.title = v.title; box.replaceChildren(e); e.play().catch(() => {}); }
   $('vd').showModal();

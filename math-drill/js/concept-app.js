@@ -55,15 +55,15 @@
     const vids = VIDEOS[u.id] || [];
     h += '<section class="cbox" aria-labelledby="c3"><h3 id="c3"><span class="step">' + (c ? 3 : 2) + '</span> 개념 영상</h3>' +
       (vids.length > 1 ? '<div class="vlist" role="group" aria-label="영상 고르기">' + vids.map((v, i) => '<button type="button" class="vbtn" data-v="' + i + '" aria-pressed="' + (i === 0) + '"><img src="./video/' + v[0] + '.jpg" alt="" loading="lazy" /><span><b>' + (i + 1) + '</b> ' + esc(v[1]) + '</span></button>').join('') + '</div>' : '') +
-      (vids.length ? '<div class="vwrap"><video id="vid" src="./video/' + vids[0][0] + '.mp4" poster="./video/' + vids[0][0] + '.jpg" title="' + esc(vids[0][1]) + ' 개념 영상" controls playsinline preload="none"></video></div>' : '<p class="soon">🎬 영상 준비 중이에요.</p>') + '</section>';
+      (vids.length ? '<div class="vwrap"><video id="vid" src="./video/' + vids[0][0] + '.mp4" poster="./video/' + vids[0][0] + '.jpg" title="' + esc(vids[0][1]) + ' 개념 영상" controls playsinline preload="none"></video></div>' : '<p class="soon">🎬 이 단원 영상은 만들고 있어요.</p>') + '</section>';
     if (!PUB) h += '<section class="cbox go" aria-labelledby="c4"><h3 id="c4"><span class="step">' + (c ? 4 : 3) + '</span> 문제 풀기</h3>' +
       (noSheet ? '<p class="soon">이 단원 문제지는 준비 중이에요.</p></section>' : '<p>개념을 봤으면 같은 단원 문제지를 만들어 풀어 봐요. 난이도·문제 수를 골라 인쇄하거나 PDF로 저장할 수 있어요.</p>' +
       '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>');
     if (!PUB) h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
     $('concept').innerHTML = h;
     // 순서: 개념 설명 → 개념 영상 → 게임 → 예제 → 문제지
-    if (c && vids.length) document.querySelector('.concept .cbox').after($('c3').closest('.cbox'));
-    steps(); playBox(u.id, vids.length ? 'c3' : 'c1');
+    if (c) document.querySelector('.concept .cbox').after($('c3').closest('.cbox'));
+    steps(); playBox(u.id, 'c3');
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {
       const n = vids[Number(el.dataset.v)], v = $('vid');
       document.querySelectorAll('.vbtn').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));

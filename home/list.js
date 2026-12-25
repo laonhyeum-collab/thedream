@@ -37,4 +37,7 @@ export function videoList({ VIDEOS, MORE }, units) {
   return out;
 }
 // 유튜브 주소에서 영상 번호만 꺼내요
+// 유튜브 채널에 올라간 영상: 여기 있으면 홈페이지에서 유튜브로 열려요. 지금 영상보다 먼저 올린 예전 것은 넣지 않아요. 선생님이 교실 관리에 적은 주소가 먼저예요
+export const YT = { e61_div1: 'u4mzxJMJAOI', e61_div2: 'aBtb2sy_RaE' };
+export const ytOf = (id, vids) => ((vids || {})[id] || {}).yt || YT[id] || '';
 export function ytId(v) { const m = String(v || '').trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/); return m ? m[1] : ''; }
