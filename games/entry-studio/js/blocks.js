@@ -2,8 +2,8 @@
 //   s: 블록 글자(%1, %2 = 칸) · f: 칸 종류 · d: 처음 값 · e: 엔트리 params 안의 자리 · n: params 개수 · k: 안에 블록이 들어가는 묶음 수
 //   칸 종류: n 숫자 · a 각도 · s 글자 · c 판단 · o 오브젝트/마우스 · h 닿는 것 · r 자신/오브젝트 · y 키보드 · m 신호 · v 변수 · sc 장면 · snd 소리 · 배열 = 고르기 [[보일 글자, 값]]
 export const CATS = [
-  ['start', '시작', '#00B400'], ['flow', '흐름', '#17A9C6'], ['move', '움직임', '#AD3EFB'], ['look', '생김새', '#EC4466'],
-  ['sound', '소리', '#67B000'], ['judge', '판단', '#4562F5'], ['calc', '계산', '#F4AF18'], ['data', '자료', '#E457DC'],
+  ['start', '시작', '#00B400'], ['flow', '흐름', '#19BAEA'], ['move', '움직임', '#AD3EFB'], ['look', '생김새', '#FF3A61'],
+  ['sound', '소리', '#67B100'], ['judge', '판단', '#4562F5'], ['calc', '계산', '#F4AF18'], ['data', '자료', '#DD47D8'],
 ];
 export const COLOR = { ...Object.fromEntries(CATS.map(([k, , c]) => [k, c])), todo: '#8A8178' };
 const SAY = [['말하기', 'speak'], ['생각하기', 'think']];
@@ -76,7 +76,7 @@ export const B = {
   hide_variable: st('data', '변수 %1 숨기기', ['v'], ['점수']),
 
   // 판단(육각형)
-  is_press_some_key: val('judge', '%1 키가 눌려져 있는가?', ['y'], ['39'], [0], 2, 'c'),
+  is_press_some_key: val('judge', '%1 키가 눌러져 있는가?', ['y'], ['39'], [0], 2, 'c'),
   reach_something: val('judge', '%1 에 닿았는가?', ['h'], ['mouse'], [1], 3, 'c'),
   is_clicked: val('judge', '마우스를 클릭했는가?', [], [], [], 1, 'c'),
   boolean_basic_operator: val('judge', '%1 %2 %3', ['n', CMP, 'n'], [{ t: 'get_variable', p: ['점수'] }, 'GREATER', 10], [0, 1, 2], 3, 'c'),
@@ -86,7 +86,7 @@ export const B = {
   get_variable: val('data', '%1 값', ['v'], ['점수'], [0], 2, 'n'),
   calc_rand: val('calc', '%1 부터 %2 사이의 무작위 수', ['n', 'n'], [1, 10], [1, 3], 5, 'n'),
   calc_basic: val('calc', '%1 %2 %3', ['n', [['+', 'PLUS'], ['-', 'MINUS'], ['x', 'MULTI'], ['/', 'DIVIDE']], 'n'], [10, 'PLUS', 10], [0, 1, 2], 3, 'n'),
-  coordinate_mouse: val('calc', '마우스 %1 좌표', [[['x', 'x'], ['y', 'y']]], ['x'], [1], 3, 'n'),
+  coordinate_mouse: val('calc', '마우스 %1 좌푯값', [[['x', 'x'], ['y', 'y']]], ['x'], [1], 3, 'n'),
   coordinate_object: val('calc', '%1 의 %2', ['r', [['x 좌푯값', 'x'], ['y 좌푯값', 'y'], ['이동방향', 'direction'], ['크기', 'size']]], ['self', 'x'], [1, 3], 4, 'n'),
   // 순서도 말 가운데 아직 블록으로 바꾸지 못한 칸(실행할 때는 건너뛰어요)
   todo: { c: 'todo', s: '%1', f: ['s'], d: ['(빈 칸)'], e: [], n: 0 },
