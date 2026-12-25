@@ -9,7 +9,7 @@ const HOME = fileURLToPath(new URL('../', import.meta.url)), DIST = join(HOME, '
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(DIST.length + 1));
 
 test('공개하기로 한 것만 들어 있어요', () => {
-  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font)\//, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/(concept\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
+  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font)\//, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
   assert.deepEqual(files.filter((f) => !ok.some((r) => r.test(f))), []);
   assert.deepEqual(files.filter((f) => /(^|\/)(tests?|tools|docs|lessons|backend|teacher|course|spike|blender)\/|\.(md|docx|hwpx?|pdf|gs|zip|py|map)$/.test(f)), []);
 });
@@ -24,7 +24,7 @@ test('앱마다 여는 화면과 그림이 있고, 다른 앱으로 새는 링�
     assert.ok(t.includes(`src="/pub.js" data-app="${a.id}"`), a.id); assert.ok(existsSync(join(DIST, 'img', a.id + '.webp')), a.id);
     assert.ok(a.k.length && a.k.every((k) => KINDS.some((x) => x[0] === k)));
   }
-  assert.ok(!existsSync(join(DIST, 'math-drill/index.html'))); assert.ok(!existsSync(join(DIST, 'games/play-yard')));
+  assert.match(readFileSync(join(DIST, 'math-drill/index.html'), 'utf8'), /data-pub[^]*pub\.js/); assert.ok(!existsSync(join(DIST, 'games/play-yard')));
 });
 test('화면이 부르는 파일이 빠짐없이 들어 있어요', () => {
   const miss = [];
