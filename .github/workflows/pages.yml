@@ -101,6 +101,10 @@ jobs:
         working-directory: games/random-race
         run: npm test
 
+      - name: 문방구 앞 인형뽑기 테스트
+        working-directory: games/doll-claw
+        run: npm test
+
       - name: 에듀랜드 테스트
         working-directory: games/play-yard
         run: npm test
@@ -168,6 +172,7 @@ jobs:
           mkdir -p _site/games/entry-playground && cp -r games/entry-playground/index.html games/entry-playground/teacher.html games/entry-playground/together.html games/entry-playground/style.css games/entry-playground/js games/entry-playground/vendor games/entry-playground/samples games/entry-playground/img games/entry-playground/lessons _site/games/entry-playground/
           mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/stage.css games/brain-board/img games/brain-board/js games/brain-board/data _site/games/brain-board/
           mkdir -p _site/games/random-race && cp -r games/random-race/index.html games/random-race/style.css games/random-race/drop.css games/random-race/js games/random-race/img _site/games/random-race/
+          mkdir -p _site/games/doll-claw && cp -r games/doll-claw/index.html games/doll-claw/style.css games/doll-claw/content.js games/doll-claw/js games/doll-claw/img _site/games/doll-claw/
           mkdir -p _site/games/five-bell && cp -r games/five-bell/index.html games/five-bell/style.css games/five-bell/js _site/games/five-bell/
           mkdir -p _site/games/lunch-fit && cp -r games/lunch-fit/index.html games/lunch-fit/style.css games/lunch-fit/js _site/games/lunch-fit/
           mkdir -p _site/games/star-sum && cp -r games/star-sum/index.html games/star-sum/style.css games/star-sum/js _site/games/star-sum/

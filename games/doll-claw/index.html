@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" data-cat="play">
+<head>
+<meta charset="utf-8">
+<title>문방구 앞 인형뽑기</title>
+<meta name="description" content="선생님이 뽑을 항목을 몰래 적어 두고, 교실 화면에서 집게로 인형을 뽑아 하나씩 공개하는 교실용 뽑기">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/3d/arena.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="home">
+  <div class="top"><button type="button" class="btn ghost" id="toSet">선생님 설정</button></div>
+  <header><h1>문방구 앞 인형뽑기</h1><p class="muted">난이도를 골라 시작해요</p></header>
+  <p class="warn" id="noGL" hidden>이 기기에서는 입체 화면을 열 수 없어요. 다른 브라우저나 기기에서 열어 주세요.</p>
+  <p class="warn" id="need" role="alert" hidden></p>
+  <div class="maps" id="cards"></div>
+</section>
+
+<section id="setup" class="panel" hidden>
+  <div class="head"><h2>선생님 설정</h2><p id="sum" class="muted"></p></div>
+  <form id="addF"><input id="new" type="text" maxlength="400" autocomplete="off" placeholder="뽑기 항목을 적어요" aria-label="새 항목"><button class="btn">넣기</button></form>
+  <p class="muted small">여러 줄을 붙여 넣으면 한 줄이 한 항목이 돼요. 이 리스트는 뽑기 화면에 나오지 않아요.</p>
+  <p class="warn" id="note" role="alert" hidden></p>
+  <ul id="list"></ul><p id="empty">아직 비어 있어요</p>
+  <div class="foot"><button type="button" class="btn ghost" id="back" hidden>뽑은 것 다시 넣기</button><button type="button" class="text" id="clear" hidden>모두 지우기</button></div>
+  <button type="button" class="btn big" id="done">다 했어요</button>
+  <p class="muted small mid">리스트와 비밀번호는 이 기기에만 저장돼요. <button type="button" class="text" id="repin">비밀번호 바꾸기</button></p>
+</section>
+</main>
+
+<section id="play" hidden aria-label="뽑기 화면"><canvas id="stage" aria-label="뽑기 기계"></canvas></section>
+<div id="ctl"><div id="dirs">
+  <button type="button" id="L" class="dir" aria-label="왼쪽으로"><svg viewBox="0 0 40 40"><path d="M26 7L11 20l15 13z"/></svg></button>
+  <button type="button" id="R" class="dir" aria-label="오른쪽으로"><svg viewBox="0 0 40 40"><path d="M14 7l15 13-15 13z"/></svg></button></div>
+  <button type="button" id="go"><span>뽑기</span></button></div>
+<svg id="hand" hidden viewBox="0 0 60 72" aria-hidden="true"><path d="M20 36V11a6 6 0 0 1 12 0v18l14 4q8 3 7 11l-3 15q-2 9-11 9H30q-7 0-11-6L8 46q-3-6 2-8 4-1 7 3z" fill="#fff" stroke="#4A3426" stroke-width="4" stroke-linejoin="round"/><path d="M27 60h20" stroke="#E8402C" stroke-width="8"/></svg>
+
+<dialog id="pin" aria-labelledby="pinT"><form id="pinForm"><h2 id="pinT"></h2><p id="pinS"></p><input id="pinV" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="비밀번호 숫자 4자리"><p class="warn" id="pinNo" role="alert" hidden></p>
+  <div class="row"><button class="btn big" id="pinOk">열기</button><button type="button" class="btn ghost" id="pinX">닫기</button></div><button type="button" class="text" id="pinF">비밀번호를 잊었어요</button></form></dialog>
+
+<dialog id="win" aria-labelledby="wName"><div id="wToy"></div><h2 id="wName"></h2><p id="wLeft"></p>
+  <div class="row"><button type="button" class="btn big" id="wMore">다음 뽑기</button><button type="button" class="btn ghost" id="wEnd">그만하기</button></div></dialog>
+
+<script src="content.js"></script>
+<script src="js/matter.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
