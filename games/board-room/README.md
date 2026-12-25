@@ -5,7 +5,7 @@
 
 - `g/<이름>.js` — 게임 하나. 규칙(`setup`·`moves`·`play`), 로봇(`bot`·`rate`), 화면에 놓을 물건 목록(`draw`)만 적어요.
 - `js/app.js` — 고르기·시작·놀이·결과 화면, 가림막, 글쓰기 칸과 그림판
-- `js/table.js` — 물건 목록을 3D로 그려요 · `js/places.js` — 장소 20곳(배경과 식탁 색)
+- `js/table.js` — 물건 목록을 3D로 그려요 · `js/places.js` — 바닥과 소품 펼치기 · `js/looks.js` — 게임마다 다른 모습(한 줄에 하나) · `js/skins.js` 무늬·판 · `js/props.js` 소품 · `js/robots.js` 로봇 옷
 - `js/core.js` — 섞기·로봇 생각 · `js/lexicon.js`·`js/korean.js` — 낱말 자료(큰 사전은 `games/word-house`의 것을 함께 써요)
 - `js/list.js` — `node tools/make-list.mjs`가 `g/`를 읽어 만들어요. 게임을 더하면 다시 돌려요.
 - 무대·소리·효과는 `hub/3d/`의 것을 써요.
