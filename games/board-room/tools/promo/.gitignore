@@ -1,0 +1,7 @@
+raw/
+out/
+voice/
+voice_ref/
+t/
+*.txt
+*.log
