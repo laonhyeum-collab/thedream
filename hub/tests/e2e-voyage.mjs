@@ -1,5 +1,5 @@
 // 배 여행(학생 화면) 시험(가짜 저장소): 로그인 → 지도 → 활동지 → 퍼즐 → 도장 → 출항 → 다음 나라, 자유 놀이, 여권, 쪽지, 특강
-//   BASE=http://localhost:8765/ SHOT=폴더 node hub/tests/e2e-voyage.mjs
+//   BASE=http://localhost:8765/ SHOT=폴더 ONLY=pc node hub/tests/e2e-voyage.mjs   (한 가지만: pc · puzzle · trip · pass · phone · special · teacher)
 import { createRequire } from 'node:module';
 import { loadHub } from './fake-gas.mjs';
 let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/')('playwright'); }
@@ -18,6 +18,8 @@ async function open(vp) {
 const shot = async (p, n) => { await p.waitForTimeout(700); await p.screenshot({ path: `${SHOT}/${n}.png` }); };
 const fits = async (p, m) => ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && [...document.querySelectorAll('#ui button,#ui input')].every((e) => { const r = e.getBoundingClientRect(); return !r.width || e.closest('.apps') || (r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1); })), m);
 async function login(p, id, look = true) { await p.fill('#bbId', id); await p.fill('#bbPin', '2027'); await p.click('#bbGo'); if (look) { await p.waitForSelector('.lk'); await p.click('#lkOk'); } await p.waitForSelector('.lk', { state: 'detached' }); await p.waitForSelector('.here,.steps'); }
+// 숫자 추리: 남은 것을 앞에서부터 하나씩 골라 봐요
+async function numbers(p) { for (let i = 0; i < 200 && await p.locator('.pz').count(); i++) { await p.evaluate((n) => { const L = [...document.querySelectorAll('.item-n:not(.no):not(.yes)')]; L[n % L.length]?.click(); }, i); await p.waitForTimeout(120); } }
 const only = process.env.ONLY || '';
 
 if (!only || only === 'pc') {
@@ -30,10 +32,13 @@ if (!only || only === 'pc') {
   for (const q of W.sheet) { await p.click(`.choices button:not(.ok) >> nth=${Math.max(0, q.answer)}`); await p.waitForTimeout(1000); }
   ok(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('bb.voyage.') && k !== 'bb.voyage.last')), '인터넷이 끊기면 기기에 적어 둬요'); net = true; await p.click('.sheet .go');
   await p.waitForFunction(() => !Object.keys(localStorage).some((k) => k.startsWith('bb.voyage.') && k !== 'bb.voyage.last')); ok(key(REG, '별빛01').w1.done, '다시 이어지면 계정에 저장돼요');
+  await p.context().close();
+}
+if (!only || only === 'puzzle') {
+  const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await login(p, '별빛01', !!only); await p.click('#goLand'); await p.waitForSelector('.st');
   await p.click('[data-k=puzzle]'); await p.waitForSelector('.choices'); await p.click('.choices [data-k=board]'); await p.waitForSelector('.pz svg'); await shot(p, 'a5-board'); await p.click('#pzBack'); await p.click('.choices [data-k=tangram]'); await shot(p, 'a6-tangram'); await p.click('#pzBack'); await p.click('.choices [data-k=slide]'); await shot(p, 'a7-slide'); await p.click('#pzBack');
   await p.click('.choices [data-k=number]'); await p.waitForSelector('.item-n'); await shot(p, 'a8-number');
-  const L = await import('../voyage/puzzle-logic.js'); void L;
-  for (let i = 0; i < 80 && await p.locator('.pz').count(); i++) { const n = p.locator('.item-n:not(.no):not(.yes)'); if (await n.count()) await n.nth(i % await n.count()).click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(250); }
+  await numbers(p);
   await p.waitForSelector('#no'); ok(key(REG, '별빛01').pz.korea.number === 1, '숫자 추리를 풀면 저장돼요'); await p.click('#no');
   await p.context().close();
 }
@@ -41,7 +46,7 @@ if (!only || only === 'trip') {
   const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await login(p, '별빛03'); await p.click('#goLand'); await p.waitForSelector('.st'); await p.click('[data-k=puzzle]'); await p.click('.choices [data-k=board]'); await p.click('#pzBack'); await p.mouse.click(5, 400);
   // 나머지 세 퍼즐은 저장값으로 채우고, 숫자 추리를 다시 풀면 도장
   const v = { stamps: [] }; v.pz = {}; v.pz.korea = { tangram: 1, board: 1, slide: 1 }; hub.props.set(`k:${REG}:kv_world.별빛03`, JSON.stringify(v)); await p.reload(); await p.waitForSelector('#goLand'); await p.click('#goLand'); await p.waitForSelector('.st'); await p.click('[data-k=puzzle]'); await p.click('.choices [data-k=number]');
-  for (let i = 0; i < 80 && await p.locator('.pz').count(); i++) { const n = p.locator('.item-n:not(.no):not(.yes)'); if (await n.count()) await n.nth(i % await n.count()).click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(250); }
+  await numbers(p);
   await p.waitForSelector('.slam'); await shot(p, 'a9-stamp'); await p.waitForTimeout(500); ok(key(REG, '별빛03').stamps.includes('korea'), '네 단계를 다 풀면 국기 도장'); await p.click('.sheet .go');
   await p.click('[data-k=port]'); await p.waitForSelector('.next', { timeout: 30000 }); ok((await p.textContent('.next')).includes('일본 도쿄'), '출항: 다음 나라를 알려 줘요'); await shot(p, 'b1-sea');
   await p.click('#seaMap'); ok((await p.textContent('.here')).includes('일본'), '지도: 일본으로 가는 길'); await shot(p, 'b2-way');

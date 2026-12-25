@@ -93,7 +93,7 @@ const spot = (p) => [px(p.at[1]), pz(p.at[0])];
 async function land() {
   view = 'land'; hello('lesson'); const C = await content(), p = portOf(here), m = small(), s = SEASON[season()];
   if (special()) shoreScene({ cam: m ? { az: 0.16, el: 0.2, d: 50, x: 0, y: 0 } : { az: 0.16, el: 0.15, d: 40, x: 1, y: 3.4 } });
-  else stage(() => harbor(scene, p, { mine: look, cam: m ? { az: 0.06, el: 0.12, d: 64, x: 2, y: 0 } : { az: 0.08, el: 0.12, d: 56, x: 2, y: 4 }, ship: m ? [-8, 28, 0.2, 0.7] : [-15, 27, 0.2, 0.85], quay: m ? [[2.6, 0.5, 0.1, 'cheer'], [5.2, 0.3, -0.1]] : [[3.4, 0.7, 0.1, 'cheer'], [6.2, 0.2, 0], [9, 0.5, -0.2]], flag: m ? [8.2, 1.4, 18.4] : [12.5, 1.4, 18.4] }));
+  else stage(() => harbor(scene, p, { mine: look, cam: m ? { az: 0.06, el: 0.12, d: 70, x: 3.6, y: -0.6 } : { az: 0.08, el: 0.12, d: 56, x: 2, y: 4 }, ship: m ? [-8, 28, 0.2, 0.7] : [-15, 27, 0.2, 0.85], quay: m ? [[2.6, 0.5, 0.1, 'cheer'], [5.2, 0.3, -0.1]] : [[3.4, 0.7, 0.1, 'cheer'], [6.2, 0.2, 0], [9, 0.5, -0.2]], flag: m ? [8.2, 1.4, 18.4] : [12.5, 1.4, 18.4] }));
   if (view !== 'land') return;
   ui.innerHTML = top(`<span class="chip">${special() ? `${SEASON_NAME[season()]} 특강` : flag(p.cc) + sheetTitle(p)}</span>${special() ? `<button class="bt" id="tFree" type="button">${ic.play}<span class="hide">자유 놀이</span></button>` : `<button class="bt" id="tMap" type="button" aria-label="지도">${ic.map}<span class="hide">지도</span></button>`}`) + '<nav class="steps" id="steps"></nav>';
   on('#tMap', () => { here = week(); map(); }); on('#tFree', free); wireTop(); steps(C);
