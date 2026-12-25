@@ -1,6 +1,6 @@
 // 배움섬 아이 캐릭터(3D) — Blender 에서 빚은 부품(hub/3d/kidparts.js)을 골라 조립해요. 앱과 수학 영상이 같은 아이를 써요
 // look: { hair, style, skin, hat, top, bottom } — 우리 반 게임 월드 꾸미기(look.js)와 같은 값. hat 0 = 탐험 모자(기본)
-// 다른 파일이 쓰는 약속: userData.{legL, legR, armL, armR, head, mood} · 팔의 children[1] = 손 · 머리 중심 y 2.125, 키 약 2.6 · 목 y 1.52
+// 다른 파일이 쓰는 약속: userData.{legL, legR, armL, armR, head, mood} · 팔의 children[1] = 손 · 머리 중심 y 2.105, 키 약 2.6 · 목 y 1.52
 import * as THREE from '../../entry-playground/vendor/three/three.module.min.js';
 import { LOOK_OPTS } from '../../entry-playground/js/look.js';
 import { INDEX, DATA } from '../../../hub/3d/kidparts.js';
@@ -53,13 +53,13 @@ function put(list, mats, cast = true) { const g = new THREE.Group(); for (const 
 export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
   const r = rand(seed * 7919 + 13);
   const lk = look || { hair: Math.floor(r() * 3), style: Math.floor(r() * 7), skin: Math.floor(r() * 3), hat: 0, top: Math.floor(r() * 4), bottom: Math.floor(r() * 3) };
-  const main = C(colorHex), skin = C(opt.skin ?? LOOK_OPTS.skin[lk.skin]?.hex ?? 0xFFE0C9).multiply(C(0xFFEDDD)), hair = C(opt.hair ?? LOOK_OPTS.hair[lk.hair]?.hex ?? 0x6B4430);
+  const main = C(colorHex), skin = C(opt.skin ?? LOOK_OPTS.skin[lk.skin]?.hex ?? 0xFFE0C9).multiply(C(0xFFF3EA)), hair = C(opt.hair ?? LOOK_OPTS.hair[lk.hair]?.hex ?? 0x6B4430);
   const v = (c, o = {}) => mat(c, { vertexColors: true, ...o });
   const top = PARTS['top' + (lk.top | 0)] ? lk.top | 0 : 0, bottom = lk.bottom | 0, overall = top === 3, style = PARTS['hair' + (lk.style | 0)] ? lk.style | 0 : 0;
   const darkC = main.clone().offsetHSL(0, 0.02, -0.12), pantC = C([0x6B5038, 0x4F5648, 0x7A4038][bottom] ?? 0x6B5038);
   const clothM = mat(main, { roughness: 0.85 }), darkM = mat(darkC, { roughness: 0.85 }), cream = mat(0xFFF4DF), gold = mat(0xF2C14E, { roughness: 0.35, metalness: 0.35 });
   const mats = {
-    skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiply(C(0xFFD2B4)).multiplyScalar(0.34) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
+    skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiply(C(0xFFE6D6)).multiplyScalar(0.36) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
     pants: v(overall ? main : pantC, { roughness: 0.88 }), pantsD: v(overall ? darkC : pantC.clone().multiplyScalar(0.72), { roughness: 0.88 }),
     white: mat(0xFFFFFF, { roughness: 0.18, emissive: 0x2A2624 }), iris: mat(0x4A2A18, { roughness: 0.15 }), ink: mat(0x140B08, { roughness: 0.12 }), glint: new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), lash: mat(0x24140F),
     mouth: mat(0xA8403A, { side: THREE.DoubleSide }), tongue: mat(0xFF9A90, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }),
@@ -85,7 +85,7 @@ export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
   }
 
   // 머리: 표정은 눈·입 조각을 바꿔 끼워요
-  const head = new THREE.Group(); head.position.y = 2.125; head.scale.setScalar(0.72); g.add(head);
+  const head = new THREE.Group(); head.position.y = 2.105; head.scale.setScalar(0.69); g.add(head);
   const brows = put(PARTS.brows, mats, false), under = !!lk.beanie || lk.hat === 0 || lk.hat === 1, face = {};
   head.add(put(PARTS.head, mats), put(under ? pressed('hair' + (style === 3 ? 0 : style)) : PARTS['hair' + (style === 3 && lk.hat === 4 ? 0 : style)], mats), brows);
   for (const n of ['eyes', 'eyesHappy', 'eyesShut', 'mouthSmile', 'mouthTalk', 'mouthCheer', 'mouthLine']) { face[n] = put(PARTS[n], mats, false); head.add(face[n]); }
