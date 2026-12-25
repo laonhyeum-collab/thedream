@@ -48,3 +48,5 @@ export const YT = { e61_div1: 'u4mzxJMJAOI', e61_div2: 'aBtb2sy_RaE' };
 export const ytOf = (id, vids) => ((vids || {})[id] || {}).yt || YT[id] || '';
 // 유튜브 주소에서 영상 번호만 꺼내요
 export function ytId(v) { const m = String(v || '').trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/); return m ? m[1] : ''; }
+/** 인스타그램 주소. 비어 있으면 그림이 나오지 않아요 */
+export const INSTA = '';

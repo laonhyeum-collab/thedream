@@ -3,6 +3,8 @@
   'use strict';
   const UNITS = window.MD_UNITS, LEVELS = window.MD_LEVELS, GEN = window.MD_GEN;
   const $ = (id) => document.getElementById(id);
+  // 공개용 홈페이지에 옮겨진 화면(<html data-pub>): 위쪽 단추에 홈페이지로 돌아가는 길을 넣어요
+  if (document.documentElement.hasAttribute('data-pub')) document.querySelector('.tabs').innerHTML = '<a class="tab" href="/#video">← 수학 영상</a><a class="tab" id="toConcept" href="./concept.html">📘 개념 보기</a><a class="tab on" href="./" aria-current="page">🖨 문제지 만들기</a>';
   const radio = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
   const setRadio = (name, v) => { const el = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

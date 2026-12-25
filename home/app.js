@@ -1,12 +1,11 @@
-// 블록앤비트 공개용 홈페이지 — 놀이 · 수학 영상 · 문의. 로그인도, 모으는 기록도 없어요
-import { KINDS, mergeApps, shown, ytOf } from './list.js';
-const $ = (id) => document.getElementById(id), KEEP = 'bb.home', phone = matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1100px)');
+// 블록앤비트 공개용 홈페이지 — 첫 화면(섬) · 놀이 · 수학 영상 · 문의. 로그인도, 모으는 기록도 없어요
+import { INSTA, KINDS, mergeApps, shown, ytOf } from './list.js';
+const $ = (id) => document.getElementById(id), KEEP = 'bb.home';
 const mk = (tag, cls, html, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (on) e.onclick = on; return e; };
 const old = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || null; } catch { return null; } };
 let saved = old(), apps = shown(mergeApps(saved)), kind = '', units = [], maths = [], grade = '', at = 0;
 
 // ---------- 놀이 ----------
-const SPOTS = { d: [[59, 43], [71.5, 39], [84, 45], [61, 60], [80, 63], [70.5, 70]], m: [[22, 44], [50, 37], [78, 45], [22, 66], [78, 68], [50, 80]] };
 function drawPlay() {
   const kinds = KINDS.filter(([k]) => apps.some((a) => a.k.includes(k)));
   if (!kinds.some(([k]) => k === kind)) kind = kinds.length ? kinds[0][0] : '';
@@ -15,11 +14,8 @@ function drawPlay() {
   const cards = apps.filter((a) => a.k.includes(kind)).flatMap((a) => (a.id === 'math-box' && kind === 'math' && maths.length ? maths : [{ ...a, img: `img/${a.id}.webp` }]));
   $('row').replaceChildren(...cards.map((a) => { const e = mk('a', 'g', `<img src="${a.img}" alt="" width="320" height="180" loading="lazy"><b>${a.name}</b><span>${a.line}</span>`); e.href = a.open; return e; }));
   if (!kinds.length) $('row').append(mk('p', 'sub', '놀이를 준비하고 있어요.'));
-  // 섬에는 맨 앞 여섯 개
-  $('signs').replaceChildren(...apps.slice(0, 6).map((a, i) => { const e = mk('a', 'sign', `<img src="img/${a.id}.webp" alt="${a.name}">`), p = SPOTS[phone.matches ? 'm' : 'd'][i]; e.href = a.open; e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; return e; }));
   const q = $('qa').value; $('qa').replaceChildren(...['정하지 않았어요', ...apps.map((a) => a.name), '수학 영상'].map((t) => new Option(t))); if ([...$('qa').options].some((o) => o.value === q)) $('qa').value = q;
 }
-phone.onchange = () => { drawPlay(); drawVideo(); };
 
 // ---------- 수학 영상: 단원을 누르면 개념과 영상이 함께 나와요 ----------
 // 유튜브에 올린(선생님이 확인한) 영상만 세요. 영상이 없는 단원은 개념만 보여요
@@ -40,6 +36,7 @@ document.querySelectorAll('dialog').forEach((d) => { d.querySelector('[data-x]')
 $('privacy').onclick = () => $('pd').showModal();
 
 // ---------- 문의 ----------
+if (INSTA) { $('insta').href = INSTA; $('insta').hidden = false; }
 $('qf').onsubmit = async (e) => {
   e.preventDefault(); const t = $('qt').value.trim(), m = $('qm').value.trim(), s = $('qs');
   const bad = !t ? ['qt', '내용을 적어 주세요.'] : !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(m) ? ['qm', '답장 받을 메일을 확인해 주세요.'] : !$('qc').checked ? ['qc', '어른 확인과 동의를 눌러 주세요.'] : null;
@@ -53,10 +50,11 @@ $('qf').onsubmit = async (e) => {
   $('qb').disabled = false;
 };
 
-// ---------- 화면 셋 (주소 #play · #video · #ask, 뒤로 가기도 돼요) ----------
+// ---------- 화면 넷 (주소가 없으면 첫 화면. #play · #video · #ask, 뒤로 가기도 돼요) ----------
+const PAGES = ['home', 'play', 'video', 'ask'];
 function page() {
-  const p = ['play', 'video', 'ask'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'play';
-  for (const k of ['play', 'video', 'ask']) $('pg-' + k).hidden = k !== p;
+  const p = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  for (const k of PAGES) $('pg-' + k).hidden = k !== p;
   $('on').querySelectorAll('a').forEach((a) => { const on = a.hash === '#' + p; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   scrollTo(0, 0);
 }

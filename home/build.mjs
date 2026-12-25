@@ -20,11 +20,11 @@ rmSync(join(OUT, 'hub/3d/photo.js'));   // 공개하는 앱은 쓰지 않아요
 const mark = (file, id) => { const p = join(OUT, file); let t = readFileSync(p, 'utf8'); if (!/<html[^>]*>/i.test(t) || !/<head>/i.test(t)) throw new Error('화면 모양이 달라요: ' + file); writeFileSync(p, t.replace(/<html/i, '<html data-pub').replace(/href="(\.\/index\.html|\.\.\/play-yard\/)"/g, 'href="/"').replace(/<head>/i, `<head>\n<script src="/pub.js" data-app="${id}" defer></script>`)); };
 for (const a of APPS) {
   if (a.id === 'pixel-magic-lab') { if (!process.env.SKIP_PIXEL) execSync('npm ci --no-audit --no-fund && npm run build', { cwd: join(ROOT, a.from), stdio: 'inherit' }); copy(a.from + '/dist', a.from); }
-  else if (a.id === 'math-concept') for (const f of ['concept.html', 'style.css', 'js', 'video']) copy(`${a.from}/${f}`, undefined, /\.mp4$/);   // 영상은 유튜브에 올린 것만 유튜브로 보여요. 파일은 넣지 않아요
+  else if (a.id === 'math-concept') for (const f of ['concept.html', 'index.html', 'style.css', 'js', 'video']) copy(`${a.from}/${f}`, undefined, /\.mp4$/);   // 영상은 유튜브에 올린 것만 유튜브로 보여요. 파일은 넣지 않아요
   else copy(a.from);
   mark(a.open.endsWith('/') ? a.open + 'index.html' : a.open, a.id);
 }
-rmSync(join(OUT, 'math-drill/js/app.js'), { force: true });   // 문제지 만들기 화면은 아직 공개하지 않아요
+mark('math-drill/index.html', 'math-concept');   // 문제지 만들기: 수학 개념과 한 묶음이에요
 const V = req('../math-drill/js/videos.js'), U = req('../math-drill/js/units.js'), C = req('../math-drill/js/concepts.js');
 writeFileSync(join(OUT, 'units.json'), JSON.stringify(unitList(V, U.UNITS, C.CONCEPTS || C)));
 
