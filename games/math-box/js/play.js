@@ -14,8 +14,10 @@ import { FruitView } from './fruit-view.js';
 import { runFruit } from './play-fruit.js';
 import { StackView } from './stack-view.js';
 import { runStack } from './play-stack.js';
+import { TwoView } from './two-view.js';
+import { runTwo } from './play-two.js';
 const STACK = [StackView, runStack, 'stack'], FRUIT = [FruitView, runFruit, 'fruit'], SHOP = [ShopView, runShop, 'shop'];   // 김밥집 게임은 가게 하나를 같이 써요
-const KIND = { land: [LandView, runLand], path: [PathView, runPath], scale: [ScaleView, runScale], market: SHOP, cut: SHOP, share: SHOP, box: SHOP, clock: SHOP, slice: SHOP, pick: FRUIT, stack: STACK }, rigs = {}, host = document.getElementById('play');
+const KIND = { land: [LandView, runLand], path: [PathView, runPath], scale: [ScaleView, runScale], market: SHOP, cut: SHOP, share: SHOP, box: SHOP, clock: SHOP, slice: SHOP, pick: FRUIT, stack: STACK, two: [TwoView, runTwo] }, rigs = {}, host = document.getElementById('play');
 let cur = null, sound = false; setSound(false);
 const h = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
 function rig(kind) {

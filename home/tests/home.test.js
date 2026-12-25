@@ -9,7 +9,7 @@ const HOME = fileURLToPath(new URL('../', import.meta.url)), DIST = join(HOME, '
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(DIST.length + 1));
 
 test('공개하기로 한 것만 들어 있어요', () => {
-  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font)\//, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
+  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font|box)\//, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
   assert.deepEqual(files.filter((f) => !ok.some((r) => r.test(f))), []);
   assert.deepEqual(files.filter((f) => /(^|\/)(tests?|tools|docs|lessons|backend|teacher|course|spike|blender)\/|\.(md|docx|hwpx?|pdf|gs|zip|py|map)$/.test(f)), []);
 });
