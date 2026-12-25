@@ -30,12 +30,13 @@ async function ask(key, take, want = () => true) {
 }
 // 배움섬 내 캐릭터 코드 8자리(hub/look.js): 피부 · 머리 모양 · 머리색 · 눈 · 입 · 옷 · 옷 색 · 소품
 const STYLE = [0, 4, 2, 1, 5, 6], TOP = [2, 1, 3, 0], ACC = [-1, 6, 1, 3, 2];
-export function lookPhoto(code, { skin, hair, top }, want) {
-  return ask('f' + code, () => {
-    const [, h, , e, m, t, , a] = [...code].map(Number);
-    const k = makeExplorer(top, 1, { hair: 0, style: STYLE[h] ?? 0, skin: 0, hat: ACC[a] ?? -1, top: TOP[t] ?? 1, bottom: 0 }, { pack: false, shadow: false, skin, hair, bun: h === 5, eyes: [null, 'happy', 'big', 'wink'][e], mouth: ['line', null, 'talk', 'wide'][m] });
-    k.userData.mood('smile'); k.rotation.y = -0.12; return shoot(k, 1.95, 5.75);
-  }, want);
+// 고른 모습(코드 8자리) → 입체 아이. 배·항구 장면에도 내가 만든 모습 그대로 서요
+export function lookKid(code, { skin, hair, top }, opt = {}) {
+  const [, h, , e, m, t, , a] = [...code].map(Number);
+  return makeExplorer(top, 1, { hair: 0, style: STYLE[h] ?? 0, skin: 0, hat: ACC[a] ?? -1, top: TOP[t] ?? 1, bottom: 0 }, { pack: false, skin, hair, bun: h === 5, eyes: [null, 'happy', 'big', 'wink'][e], mouth: ['line', null, 'talk', 'wide'][m], ...opt });
+}
+export function lookPhoto(code, colors, want) {
+  return ask('f' + code, () => { const k = lookKid(code, colors, { shadow: false }); k.userData.mood('smile'); k.rotation.y = -0.12; return shoot(k, 1.95, 5.75); }, want);
 }
 export function backPhoto(look) {
   const key = ['b', look.color, look.hair, look.style, look.skin, look.hat, look.top, look.bottom].join('.');
