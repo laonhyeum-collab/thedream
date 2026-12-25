@@ -79,3 +79,13 @@ textarea{font:inherit;width:100%;border:2px solid var(--line);border-radius:10px
   .plinks .link{grid-template-columns:200px 1fr;break-inside:avoid}.plinks svg{width:200px;height:200px}
 }
 @media (max-width:640px){.top{padding:8px 12px}.tabs{margin-left:0;width:100%}.out{position:absolute;right:12px;top:12px}main{padding:14px 12px}}
+
+/* 앱 관리 · 문의함 */
+.savebar{position:sticky;top:var(--bar,0px);z-index:4;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 0;background:var(--paper)}.savebar b{font:400 19px Jua}.savebar .say{margin:0;min-height:0}
+.pubs{padding:4px 18px}.pub{display:grid;grid-template-columns:104px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.pub:last-child{border:0}.pub img{width:104px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block}.pub b{font:400 19px/1.3 Jua}.pub.no img,.pub.no b{opacity:.45}
+.seg{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}.seg button{border:0;background:none;min-height:44px;padding:0 12px;font:400 16px Jua;cursor:pointer;white-space:nowrap}.seg button+button{border-left:2px solid var(--line)}.seg .on{background:var(--ink);color:#fff}.seg.ks .on{background:var(--mustard);color:var(--ink)}.seg .on.pubon{background:var(--leaf)}.pub.no .ks{opacity:.4}
+.mv{display:flex;gap:6px}.mv .btn{min-height:44px;min-width:42px}.pub.v{grid-template-columns:104px minmax(0,1fr) minmax(200px,280px) auto}.pub.v input{width:100%}.pub.v input.bad{border-color:#B23A22}.pub.v .hint{margin:0}
+@media (max-width:900px){.pub,.pub.v{grid-template-columns:78px minmax(0,1fr) auto;gap:10px}.pub img{width:78px}.pub .st{grid-column:1/3}.pub .ks{grid-column:1/-1;grid-row:2}.pub .st{grid-row:3}.pub .ks button{flex:1}.pub.v input{grid-column:1/3}.pub.v .st{grid-column:3;grid-row:auto}}
+#homeUndo[hidden]{display:none}
+@media (min-width:1100px) and (max-width:1420px){.top{gap:8px;padding:12px 14px}.tabs button{padding:6px 9px;font-size:16px}.top .out{padding:5px 10px}}
+@media (max-width:900px){.pub .st{justify-self:start}}

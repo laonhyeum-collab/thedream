@@ -1,0 +1,7 @@
+{
+  "name": "blockandbit-home",
+  "private": true,
+  "type": "module",
+  "description": "블록앤비트 공개용 홈페이지",
+  "scripts": { "build": "node build.mjs", "test": "SKIP_PIXEL=1 node build.mjs && node --test tests/*.test.js" }
+}

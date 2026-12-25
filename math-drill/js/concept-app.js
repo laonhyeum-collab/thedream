@@ -8,6 +8,9 @@
   const radio = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
   const setRadio = (name, v) => { const el = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  // 공개용 홈페이지에 옮겨진 화면(<html data-pub>)에서는 문제지 만들기로 가는 단추가 없어요
+  const PUB = document.documentElement.hasAttribute('data-pub');
+  if (PUB) { document.querySelector('.tabs').innerHTML = '<a class="tab" href="/">← 블록앤비트</a>'; document.querySelector('.lead').textContent = '학년 · 학기 · 단원을 고르면 개념 설명과 영상을 보고 바로 게임할 수 있어요.'; }
   const schoolName = (s) => (s === '초' ? '초등' : '중학교');
 
   function fillGrades() {
@@ -35,7 +38,7 @@
     if (!u) { $('concept').innerHTML = ''; return; }
     const c = CONCEPTS[u.id];
     const noSheet = MORE.includes(u), drill = './index.html' + (noSheet ? '' : '#u=' + u.id);
-    $('toDrill').href = drill;
+    if (!PUB) $('toDrill').href = drill;
     try { history.replaceState(null, '', '#u=' + u.id); } catch (e) { /* file:// 등 */ }
     document.title = '수학 개념 · ' + schoolName(u.school) + ' ' + u.grade + '-' + u.sem + ' ' + u.unit + ' | Block & Bit';
     let h = '<p class="crumb">' + schoolName(u.school) + ' ' + u.grade + '학년 ' + u.sem + '학기</p><h2 class="ctitle">' + esc(u.unit) + '</h2><p class="topic">' + esc(u.topic) + '</p>';
@@ -46,16 +49,16 @@
         '<button type="button" class="btn" id="showSol" aria-expanded="false" aria-controls="sol">풀이 보기</button>' +
         '<ol class="sol" id="sol" hidden>' + c.ex.steps.map((s) => '<li>' + esc(s) + '</li>').join('') + '<li class="exa">답: <b>' + esc(c.ex.ans) + '</b></li></ol></section>';
     } else {
-      h += '<section class="cbox"><h3><span class="step">1</span> 개념 설명</h3><p class="soon">이 단원 개념 설명은 준비 중이에요. 문제지는 지금도 만들 수 있어요.</p></section>';
+      h += '<section class="cbox"><h3><span class="step">1</span> 개념 설명</h3><p class="soon">이 단원 개념 설명은 준비 중이에요.' + (PUB ? '' : ' 문제지는 지금도 만들 수 있어요.') + '</p></section>';
     }
     const vids = VIDEOS[u.id] || [];
     h += '<section class="cbox" aria-labelledby="c3"><h3 id="c3"><span class="step">' + (c ? 3 : 2) + '</span> 개념 영상</h3>' +
       (vids.length > 1 ? '<div class="vlist" role="group" aria-label="영상 고르기">' + vids.map((v, i) => '<button type="button" class="vbtn" data-v="' + i + '" aria-pressed="' + (i === 0) + '"><img src="./video/' + v[0] + '.jpg" alt="" loading="lazy" /><span><b>' + (i + 1) + '</b> ' + esc(v[1]) + '</span></button>').join('') + '</div>' : '') +
       (vids.length ? '<div class="vwrap"><video id="vid" src="./video/' + vids[0][0] + '.mp4" poster="./video/' + vids[0][0] + '.jpg" title="' + esc(vids[0][1]) + ' 개념 영상" controls playsinline preload="none"></video></div>' : '<p class="soon">🎬 영상 준비 중이에요.</p>') + '</section>';
-    h += '<section class="cbox go" aria-labelledby="c4"><h3 id="c4"><span class="step">' + (c ? 4 : 3) + '</span> 문제 풀기</h3>' +
+    if (!PUB) h += '<section class="cbox go" aria-labelledby="c4"><h3 id="c4"><span class="step">' + (c ? 4 : 3) + '</span> 문제 풀기</h3>' +
       (noSheet ? '<p class="soon">이 단원 문제지는 준비 중이에요.</p></section>' : '<p>개념을 봤으면 같은 단원 문제지를 만들어 풀어 봐요. 난이도·문제 수를 골라 인쇄하거나 PDF로 저장할 수 있어요.</p>' +
       '<a class="btn main" id="makeSheet" href="' + drill + '">🖨 이 단원 문제지 만들기</a></section>');
-    h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
+    if (!PUB) h += '<section class="cbox later" aria-label="응용문제"><h3>응용문제</h3><p class="soon">응용문제는 다음에 넣을 예정이에요.</p></section>';
     $('concept').innerHTML = h;
     playBox(u.id);
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {

@@ -16,6 +16,8 @@
   <div class="brand"><ttok-friend size="44" who="gae"></ttok-friend><div><b>교실 관리</b><span>선생님만 보는 화면</span></div></div>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="classes" class="on">학교·반</button>
+    <button data-tab="home">앱 관리</button>
+    <button data-tab="ask" id="askTab">문의함</button>
     <button data-tab="plan">진도·테마</button>
     <button data-tab="special">특강</button>
     <button data-tab="accounts">학생 계정</button>
@@ -130,6 +132,23 @@
     <div id="plans" class="cards"></div>
   </section>
 
+  <!-- 앱 관리(공개용 홈페이지) -->
+  <section id="p-home" class="panel" hidden>
+    <div class="bar"><h2>앱 관리</h2><p class="hint">누구나 보는 공개용 홈페이지에 보일 앱과 묶음, 순서를 정해요.</p></div>
+    <div class="savebar"><b id="homeCount"></b><button class="btn main" id="homeSave" disabled>홈페이지에 적용</button><button class="btn small" id="homeUndo" hidden>고친 것 되돌리기</button><p class="say" id="homeSay" aria-live="polite"></p></div>
+    <p class="hint">묶음은 여러 개를 골라도 돼요. 맨 위 여섯 개는 홈페이지 섬 위에도 보여요.</p>
+    <div class="sheet pubs" id="pubs"></div>
+    <div class="bar" style="margin-top:34px"><h2>수학 영상</h2><p class="hint">유튜브에 올린 영상은 주소를 붙여 넣으면 유튜브로 열려요. 비워 두면 우리 영상 파일로 열려요.</p></div>
+    <div class="sheet pubs" id="pubVids"></div>
+  </section>
+
+  <!-- 문의함 -->
+  <section id="p-ask" class="panel" hidden>
+    <div class="bar"><h2>문의함</h2><button class="btn" id="askLoad">새로 보기</button><p class="hint">공개용 홈페이지에서 온 문의예요. 90일이 지나면 저절로 지워져요.</p></div>
+    <p class="say" id="askSay" aria-live="polite"></p>
+    <div id="askList" class="msgs"></div>
+  </section>
+
   <!-- 앞으로 -->
   <section id="p-later" class="panel" hidden>
     <div class="bar"><h2>앞으로 생길 칸</h2></div>
@@ -145,6 +164,8 @@
 <dialog id="linkBox"><div class="dlg"><h3 id="linkTitle"></h3><div id="linkList"></div><div class="row"><button class="btn" id="linkPrint">인쇄</button><button class="btn main" id="linkClose">닫기</button></div></div></dialog>
 
 <div id="print" aria-hidden="true"></div>
+<script src="../../math-drill/js/units.js"></script>
+<script src="../../math-drill/js/videos.js"></script>
 <script type="module" src="teacher.js"></script>
 </body>
 </html>
