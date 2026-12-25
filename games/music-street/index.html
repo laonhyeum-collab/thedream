@@ -7,22 +7,24 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>겨울 골목 음악 가게</title>
-  <meta name="description" content="뮤직 플레이 팩토리 다음 단계 — 겨울밤 골목 가게에서 음표를 읽어 호떡을 굽고, 북소리 리듬을 듣고 군고구마를 굽는 음악 게임">
+  <meta name="description" content="뮤직 플레이 팩토리 다음 단계 — 겨울밤 골목 가게에서 계이름·리듬·높고 낮은 소리·음표 길이 문제를 풀며 장사하는 음악 게임">
   <meta name="theme-color" content="#1E2350">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1224a">
 <link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/3d/arena.css">
+<link rel="stylesheet" href="stage.css?v=1224a">
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
 <!-- ========== 가게 고르기 ========== -->
 <section id="shops" class="screen">
   <header class="street-head">
     <a class="back-link" href="../../music-factory/">🎹 팩토리로</a>
     <h1>겨울 골목 음악 가게</h1>
-    <p class="sub">손님 주문서의 음악 문제를 풀어 장사해요 · 뮤직 플레이 팩토리 다음 단계</p>
+    <p class="sub">음악 문제를 풀어서 맛있게 구워 팔아요</p>
     <button type="button" class="chip" id="muteBtn" aria-pressed="false">🔊 소리 켜짐</button>
   </header>
+  <div class="pick">
+  <h2 class="pick-h">어느 가게를 열까요?</h2>
   <div id="shopGrid" class="shop-grid"></div>
   <div id="levelPanel" class="level-panel" hidden>
     <h2 id="levelTitle">🥞 호떡 가게 · 단계 고르기</h2>
@@ -30,9 +32,10 @@
     <p class="level-help" id="levelHelp"></p>
     <button type="button" class="link-btn" id="unlockAll">🔓 선생님: 모든 단계 열기</button>
   </div>
+  </div>
 </section>
 
-<!-- ========== 가게 한 판 (호떡·군고구마) ========== -->
+<!-- ========== 가게 한 판 (호떡·군고구마·어묵 꼬치·핫초코) ========== -->
 <section id="play" class="screen" hidden>
   <header class="play-head">
     <button type="button" class="round" id="quitBtn" aria-label="가게 고르기로">⬅️</button>
@@ -86,6 +89,6 @@
   </div>
 </section>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=1224a"></script>
 </body>
 </html>

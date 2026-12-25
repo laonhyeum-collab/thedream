@@ -17,5 +17,6 @@ export const base = (h, t, u, x, y, at, o = {}) => { const L = [], w = o.gap || 
 export const column = (rows, x, y, o = {}) => { const dx = o.dx || 0.95, dy = o.dy || 1.05; return rows.flatMap(([v, at, p = {}], r) => [...v].map((c, i) => (c === ' ' ? null : T(c, x - (v.length - 1 - i) * dx, y - r * dy, Array.isArray(at) ? at[v.length - 1 - i] : at, { s: o.s || 1.15, ...p }))).filter(Boolean)); };
 // 좌표평면 위 직선 y = ax + b (x0 ~ x1) — O('plane', …, { xr, yr, L: [ln(…)] })
 export const ln = (a, b, x0, x1, at, o = {}) => ({ p: [[x0, a * x0 + b], [x1, a * x1 + b]], at, ...o });
+export const E = (v, x, y, at, o) => T(v, x, y, at, { plate: 1, s: 0.85, ...o });    // 크림색 판을 댄 식
 export const line = (x, y, w, at, o = {}) => it('line', w, x, y, at, o);
 export const end = (say, signs) => ({ say, end: signs });

@@ -1,6 +1,9 @@
 // 데굴데굴 레이스 — 빛·불꽃·충격파·번개·빛 번짐·소리(그림 도구 모음)
 export const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mod = (a, b) => ((a % b) + b) % b;
+// 지금 장소가 밝은 낮이면 빛을 더하지 않고 제 색 그대로 겹쳐요(더하면 하얗게 날아가요). drop-themes.js 의 bake 가 정해요
+export const look = { day: false, core: '#1A0F0C' };
+export const addLight = () => (look.day ? 'source-over' : 'lighter');
 const sprite = {};
 export function glow(g, x, y, r, col, a = 1) {
   let s = sprite[col];
@@ -10,10 +13,10 @@ export function glow(g, x, y, r, col, a = 1) {
     d.addColorStop(0, col); d.addColorStop(0.35, col + '88'); d.addColorStop(1, col + '00'); q.fillStyle = d; q.fillRect(0, 0, 128, 128);
   }
   const o = g.globalCompositeOperation, p = g.globalAlpha;
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = p * clamp(a, 0, 1); g.drawImage(s, x - r, y - r, r * 2, r * 2); g.globalAlpha = p; g.globalCompositeOperation = o;
+  g.globalCompositeOperation = addLight(); g.globalAlpha = p * clamp(a, 0, 1) * (look.day ? 0.75 : 1); g.drawImage(s, x - r, y - r, r * 2, r * 2); g.globalAlpha = p; g.globalCompositeOperation = o;
 }
 export function line(g, x1, y1, x2, y2, w, col, a = 1) { g.globalAlpha = a; g.lineCap = 'round'; g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.globalAlpha = 1; }
-export function tube(g, x1, y1, x2, y2, w, col) { line(g, x1, y1, x2, y2, w + 16, col, 0.16); line(g, x1, y1, x2, y2, w + 5, col); line(g, x1, y1, x2, y2, w, '#120A26'); line(g, x1, y1, x2, y2, Math.max(2, w * 0.22), col, 0.8); }
+export function tube(g, x1, y1, x2, y2, w, col) { line(g, x1, y1, x2, y2, w + 16, col, 0.16); line(g, x1, y1, x2, y2, w + 5, col); line(g, x1, y1, x2, y2, w, look.core); line(g, x1, y1, x2, y2, Math.max(2, w * 0.22), col, 0.8); }
 export function disc(g, x, y, r, fill, st, w = 3) { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (st) { g.lineWidth = w; g.strokeStyle = st; g.stroke(); } }
 export function text(g, s, x, y, f, col, out, ow = 8) {
   g.font = `${f}px Jua, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -39,7 +42,7 @@ export class Effects {
     this.shake = Math.max(0, this.shake - d * 28); this.lines = Math.max(0, this.lines - d * 1.3);
   }
   draw(g) {
-    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    g.globalCompositeOperation = addLight(); g.lineCap = 'round';
     for (const p of this.P) { const k = p.l / p.m; g.globalAlpha = Math.min(1, k * 1.6); g.lineWidth = p.s * k + 1; g.strokeStyle = p.c; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); g.stroke(); }
     for (const r of this.rings) { const k = 1 - r.l / r.m; g.globalAlpha = 1 - k; g.lineWidth = r.w * (1 - k) + 1; g.strokeStyle = r.c; g.beginPath(); g.arc(r.x, r.y, r.r * (1 - (1 - k) ** 3), 0, TAU); g.stroke(); }
     for (const b of this.bolts) this.jag(g, b, b.l / b.m);
@@ -53,7 +56,7 @@ export class Effects {
   }
   // 빠르게 지나가는 줄(화면 가장자리)
   speedLines(g, w, h) {
-    if (this.calm || this.lines <= 0) return; const far = Math.hypot(w, h) / 2 + 20; g.save(); g.translate(w / 2, h / 2); g.fillStyle = '#FFFFFF';
+    if (this.calm || this.lines <= 0) return; const far = Math.hypot(w, h) / 2 + 20; g.save(); g.translate(w / 2, h / 2); g.fillStyle = look.day ? '#FF9A4A' : '#FFFFFF';
     for (let i = 0; i < 44; i++) { const t = Math.random() * TAU, r = far * rnd(0.6, 0.85), a = rnd(0.004, 0.014); g.globalAlpha = this.lines * rnd(0.12, 0.4); g.beginPath(); g.moveTo(Math.cos(t) * r, Math.sin(t) * r); g.lineTo(Math.cos(t - a) * far, Math.sin(t - a) * far); g.lineTo(Math.cos(t + a) * far, Math.sin(t + a) * far); g.fill(); }
     g.restore(); g.globalAlpha = 1;
   }

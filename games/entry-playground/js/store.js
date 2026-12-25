@@ -3,6 +3,7 @@
 // - 없으면 「이 기기 미리 보기」: 선생님이 이 기기에 올린 작품만 보이고, 함께 보기는 꺼져요.
 
 import { CLASS_CONFIG } from './config.js';
+import { myGroupGames } from './group.js';
 
 const CFG_KEY = 'entry-playground.config';
 const AUTH_KEY = 'entry-playground.auth';
@@ -94,7 +95,7 @@ export function serverStore(cfg, fetchImpl = globalThis.fetch && globalThis.fetc
       return r.kind === 'link' ? { kind: 'link', link: r.link } : { kind: 'file', bytes: b64ToBytes(r.data) };
     },
     async like(id, sid) { return call({ action: 'like', id, sid }); },
-    async makerList() { return (await call({ action: 'mkList' })).list || []; },   // 🖼 아이들이 만든 게임
+    async makerList() { return myGroupGames((await call({ action: 'mkList' })).list, auth?.loginId); },   // 🖼 아이들이 만든 게임
     async presence(me) { return call({ action: 'presence', ...me }, 10000); },
     leave(sid) {
       try { navigator.sendBeacon && navigator.sendBeacon(cfg.endpoint, new Blob([JSON.stringify({ ...(auth || {}), action: 'presence', classCode: cfg.classCode, sid, leave: true })], { type: 'text/plain' })); } catch { /* 괜찮아요 */ }

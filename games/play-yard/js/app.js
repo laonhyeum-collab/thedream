@@ -1,6 +1,7 @@
 // 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(js/kitchen.js) · 보드게임(숫자 콩콩이, 따로 열려요). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
 import { initKitchen, openKitchen, kitchenStars, kitchenTotal } from './kitchen.js';
 import { BANDS, bubbleQ, bubbleStars, CODE_LEVELS, CODE_GROUPS, parseMap, run, shortest, robotStars } from './logic.js';
+import { Arena } from '../../../hub/3d/arena.js';
 import { make, can3d, BubbleView, TurtleView } from './view3d.js';
 
 const $ = (s) => document.querySelector(s);
@@ -44,10 +45,24 @@ const canvas = () => { const c = el('canvas', 'v3'); c.setAttribute('aria-hidden
 const lazy = (View) => { let v; return () => { if (v === undefined) { v = make(View, canvas()); if (!v) document.body.classList.remove('in3d'); } return v; }; };
 const bubble3 = lazy(BubbleView), turtle3 = lazy(TurtleView);
 
+// 화면 가득 무대 틀(3D일 때만): 놀이마다 하나씩. 목표·점수·단추를 무대 위에 띄워요
+const arenas = {};
+function arena(id, v3) {
+  if (!v3) return null;
+  let ar = arenas[id];
+  if (!ar) { ar = arenas[id] = new Arena($('#' + id), v3.canvas, { stop: () => $('#back').click(), sound: () => $('#sound').click(), muted: () => !st.sound }); const own = ar.setCalm.bind(ar); ar.setCalm = (v) => { own(v); v3.calm = v; }; }
+  ar.open(); ar.paintSound(!st.sound); v3.calm = ar.calm;
+  return ar;
+}
+/** 축하하는 동안 판을 숨기고, 조금 뒤에 끝 창을 띄워요 */
+function finale(ar, v3, word, then) { ar.root.classList.add('won'); v3.win(); ar.shout(word); ar.flash('#FFD23D'); return setTimeout(() => { ar.root.classList.remove('won'); then(); }, ar.calm ? 1600 : 2800); }
+const rect = (e) => e.getBoundingClientRect();
+
 // ---------- 화면 ----------
 let screen = 'home', stop = null;
 function show(id, title, back = '') {
   if (stop) { stop(); stop = null; }
+  document.body.append($('#done'));
   screen = id;
   for (const s of ['home', 'bubble', 'stages', 'robot', 'kpick', 'kplay']) $('#' + s).hidden = s !== id;
   $('#done').hidden = true;
@@ -63,6 +78,8 @@ const GAMES = [
   { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '버거 가게 · 카페! 주문서대로 만들어 내보내요', color: '#D2553F', open: () => openKitchen() },
   // 보드게임은 모두 에듀랜드에 넣어요 (따로 열리는 앱으로 이동)
   { id: 'jelly', area: '보드게임', icon: '🍓', name: '숫자 콩콩이', desc: '교실 TV에서 모둠끼리 숨은 젤리 숫자 추리 대결', color: '#E0782A', board: '👥 2~6모둠 · 교실 TV', open: () => { location.href = '../number-jelly/'; } },
+  { id: 'land', area: '보드게임', icon: '🍅', name: '네모 땅 채우기', desc: '곱셈구구로 받은 네모 땅을 텃밭에 채우는 게임', color: '#C2572B', board: '👥 혼자 · 로봇 · 둘이', open: () => { location.href = '../math-box/?from=eduland#u=e22_times'; } },
+  { id: 'path', area: '보드게임', icon: '🪨', name: '수 길 막기', desc: '약수와 배수로 징검다리를 건너며 길을 막는 게임', color: '#3E8E6B', board: '👥 혼자 · 로봇 · 둘이', open: () => { location.href = '../math-box/?from=eduland#u=e51_gcdlcm'; } },
 ];
 function goHome() {
   show('home', '에듀랜드');
@@ -89,6 +106,7 @@ function goHome() {
 
 // ---------- 끝 창 ----------
 function done({ title, stars, text, next, onNext, onAgain }) {
+  $('.arena:not([hidden])')?.append($('#done'));   // 큰 화면에서도 보이게
   $('#dTitle').textContent = title;
   $('#dStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
   $('#dStars').setAttribute('aria-label', `별 ${stars}개`);
@@ -104,22 +122,25 @@ const ROUND = 10, COLORS = ['#FF8A80', '#F2B45B', '#FFD166', '#7ED9A8', '#E8A07A
 function startBubble() {
   show('bubble', '🫧 숫자 버블팡');
   $('#bBand').textContent = bandName();
-  const sea = $('#sea'), v3 = bubble3();
+  const sea = $('#sea'), v3 = bubble3(), ar = arena('bubble', v3);
+  if (v3) v3.layout = () => ({ l: 0, r: 0, t: 0, b: 0 });
+  let combo = 0, endT = 0;
   let qi = 0, miss = 0, q = null, bubbles = [], raf = 0, last = 0, locked = false;
   const speed = [0, 46, 40, 34][st.band] * (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1);   // 위로 떠오르는 빠르기(px/초) — 계산이 어려울수록 천천히
-  const paintBar = () => { $('#bNo').textContent = `${Math.min(qi + 1, ROUND)} / ${ROUND}`; $('#bMiss').textContent = `❌ ${miss}`; };
+  const paintBar = () => { $('#bNo').textContent = `${Math.min(qi + 1, ROUND)} / ${ROUND}`; $('#bMiss').textContent = `❌ ${miss}`; if (ar) { ar.goal(`${Math.min(qi + 1, ROUND)} / ${ROUND}`); ar.time(bandName()); ar.rest(miss ? `틀린 방울 ${miss}` : '정답 방울을 톡!'); } };
   const spawn = (b, first) => {
     const H = sea.clientHeight, W = sea.clientWidth;
-    b.size = Math.min(150, Math.max(72, W / 4.4));
+    b.size = ar ? Math.max(76, Math.min(H * 0.25, W / 4.4)) : Math.min(150, Math.max(72, W / 4.4));
     b.x = (b.lane + 0.5) * (W / 4) - b.size / 2 + (Math.random() - 0.5) * 16;
-    b.y = first ? H - b.size - 10 - Math.random() * H * 0.45 : H + 20 + Math.random() * 60;
+    b.y = first ? H - b.size - (ar ? 70 : 10) - Math.random() * H * 0.45 : H + 20 + Math.random() * 60;
     b.el.style.width = b.el.style.height = `${b.size}px`;
   };
   const next = () => {
     if (qi >= ROUND) {
       const stars = bubbleStars(miss);
       st.bubble[st.band] = Math.max(st.bubble[st.band] || 0, stars); save();
-      done({ title: '🫧 방울을 다 터뜨렸어요!', stars, text: `${ROUND}문제 · 틀린 방울 ${miss}개`, next: '🎡 처음으로', onNext: goHome, onAgain: startBubble });
+      const fin = () => done({ title: '🫧 방울을 다 터뜨렸어요!', stars, text: `${ROUND}문제 · 틀린 방울 ${miss}개`, next: '🎡 처음으로', onNext: goHome, onAgain: startBubble });
+      if (ar) { sea.replaceChildren(v3.canvas); bubbles = []; endT = finale(ar, v3, '다 터뜨렸어요!', fin); } else fin();
       return;
     }
     q = bubbleQ(st.band); curAns = q.ans; locked = false; paintBar();
@@ -139,20 +160,20 @@ function startBubble() {
     if (b.v === q.ans) {
       locked = true; b.el.classList.add('pop'); sfx.pop(); if (v3) v3.pop(b);
       bubbles.forEach((o) => { if (o !== b) o.el.classList.add('fade'); });
-      qi++; setTimeout(next, 650);
-    } else { miss++; paintBar(); sfx.miss(); b.el.classList.add('bad'); b.el.disabled = true; if (v3) v3.bad(b); }
+      qi++; combo++; if (ar) { ar.flash(b.color); if (combo > 1) ar.say(`${combo}번 연속!`, '#5BC46C', 900); } endT = setTimeout(next, 650);
+    } else { miss++; combo = 0; if (ar) ar.flash('#E0A08A'); paintBar(); sfx.miss(); b.el.classList.add('bad'); b.el.disabled = true; if (v3) v3.bad(b); }
   };
   const place = () => { for (const b of bubbles) b.el.style.transform = `translate(${b.x}px, ${b.y}px)`; };
   const tick = (t) => {
     const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
     if (!locked) for (const b of bubbles) {
-      b.y -= speed * dt; b.x += Math.sin(t / 700 + b.lane * 1.7) * 0.25;
-      if (b.y < -b.size) spawn(b, false);   // 놓친 방울은 아래에서 다시 떠올라요
+      b.y -= speed * (ar ? Math.max(1, sea.clientHeight / 520) : 1) * dt; b.x += Math.sin(t / 700 + b.lane * 1.7) * 0.25;
+      if (b.y < (ar ? rect($('#bQ')).top + 4 - b.size * 0.6 : -b.size)) spawn(b, false);   // 놓친 방울은 아래에서 다시 떠올라요
     }
     place(); raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
-  stop = () => { cancelAnimationFrame(raf); if (v3) v3.stop(); };
+  stop = () => { cancelAnimationFrame(raf); clearTimeout(endT); if (v3) v3.stop(); };
   next();
 }
 // 문제 글자 속 3/4 같은 분수를 세로 분수로(나누기 표시처럼 보이지 않게)
@@ -166,8 +187,8 @@ function fracEl(n, d) { const f = el('span', 'frac'); f.append(el('span', '', n)
 
 // ---------- 🐢 거북이 길 찾기 (학년 상관없이 1단계부터 차례로) ----------
 const CMD = {
-  arrow: [['up', '⬆️', '위로'], ['down', '⬇️', '아래로'], ['left', '⬅️', '왼쪽으로'], ['right', '➡️', '오른쪽으로']],
-  turn: [['fwd', '⬆️', '앞으로'], ['turnL', '↶', '왼쪽 돌기'], ['turnR', '↷', '오른쪽 돌기']],
+  arrow: [['up', '↑', '위로'], ['down', '↓', '아래로'], ['left', '←', '왼쪽으로'], ['right', '→', '오른쪽으로']],
+  turn: [['fwd', '↑', '앞으로'], ['turnL', '↶', '왼쪽 돌기'], ['turnR', '↷', '오른쪽 돌기']],
 };
 const CMD_INFO = Object.fromEntries([...CMD.arrow, ...CMD.turn].map(([id, icon, name]) => [id, { icon, name }]));
 const MAX_CMDS = 30;
@@ -224,7 +245,12 @@ function startRobot(i) {
   }
   const bot = el('div', 'bot'), spin = el('span', 'spin'); spin.innerHTML = turtleSvg(); bot.append(spin);
   board.append(bot);
-  const v3 = turtle3(); if (v3) { board.append(v3.canvas); v3.build(map); v3.start(); }
+  const v3 = turtle3(), ar = arena('robot', v3);
+  if (v3) {
+    board.append(v3.canvas); v3.build(map); v3.start();
+    ar.goal(`${i + 1}단계 · ${grp.name}`); ar.rest(`🎯 ${best}개면 ★★★`); ar.shout('출발!');
+    v3.layout = () => { const W = innerWidth, H = innerHeight, c = rect($('#robot .code')), b = rect(ar.btns), t = rect(ar.left).bottom, wide = W > H; return wide ? { l: 0, r: W - c.left, t, b: H - b.top } : { l: 0, r: 0, t: Math.max(t, rect(ar.right).bottom), b: H - c.top }; };
+  }
   const cellAt = (x, y) => cells[y * map.w + x];
   const put = (s, bump = false, home = false) => {
     bot.style.setProperty('--x', s.x); bot.style.setProperty('--y', s.y);
@@ -250,7 +276,7 @@ function startRobot(i) {
       li.append(b); return li;
     }));
     if (!cmds.length) prog.append(el('li', 'empty', '위의 블록을 눌러 명령을 넣어요'));
-    $('#cmdCount').textContent = `${cmds.length}개`;
+    $('#cmdCount').textContent = `${cmds.length}개`; if (ar) ar.time(`명령 ${cmds.length}개`);
     prog.scrollTop = prog.scrollHeight;
   };
   const pal = $('#palette'); pal.replaceChildren();
@@ -271,24 +297,25 @@ function startRobot(i) {
         lis.forEach((li) => li.classList.remove('now')); lis[k]?.classList.add('now');
         const end = k === res.trail.length - 2;
         if (s.ev === 'wall' || s.ev === 'locked') {
-          put(s, true); sfx.bump(); lis[k]?.classList.add('err');
+          put(s, true); sfx.bump(); if (ar) { ar.flash('#E0412F'); ar.shout(s.ev === 'wall' ? '쿵!' : '잠겼어요!', '#FFB09A'); } lis[k]?.classList.add('err');
           say.textContent = s.ev === 'wall' ? `쿵! ${k + 1}번째 명령에서 나무에 부딪혔어요. 그 블록을 바꿔 봐요` : `잠겨 있어요! 🔑 열쇠를 먼저 주워요`;
           running = false; $('#runBtn').disabled = false; return;
         }
         if (s.ev !== 'turn') { cellAt(s.x, s.y).classList.add('path'); if (v3) v3.mark(s.x, s.y); }
         put(s); sfx.step();
-        if (s.ev === 'key') { cellAt(s.x, s.y).textContent = ''; sfx.key(); if (v3) v3.key3(); say.textContent = '🔑 열쇠를 주웠어요!'; }
+        if (s.ev === 'key') { cellAt(s.x, s.y).textContent = ''; sfx.key(); if (v3) v3.key3(); say.textContent = '🔑 열쇠를 주웠어요!'; if (ar) { ar.flash('#FFD23D'); ar.say('🔑 열쇠를 주웠어요!'); } }
         if (map.at(s.x, s.y) === 'D') { cellAt(s.x, s.y).classList.add('open'); cellAt(s.x, s.y).textContent = ''; if (v3) v3.open(); }
         if (s.ev === 'goal') {
-          bot.classList.add('win'); running = false; if (v3) v3.win();
+          bot.classList.add('win'); running = false;
           const stars = robotStars(cmds.length, best);
           st.code[i] = Math.max(codeStars(i), stars); save();
           const last = i + 1 >= CODE_LEVELS.length;
-          timers.push(setTimeout(() => done({
+          const fin = () => done({
             title: '🚩 도착했어요!', stars,
             text: stars === 3 ? `명령 ${cmds.length}개 — 가장 짧은 길이에요!` : `명령 ${cmds.length}개로 도착 · ${best}개로도 갈 수 있어요`,
             next: last ? '🎡 단계 고르기' : '다음 단계 ▶', onNext: last ? openStages : () => startRobot(i + 1), onAgain: () => startRobot(i),
-          }), v3 ? 1500 : 500));
+          });
+          timers.push(ar ? finale(ar, v3, '도착!', fin) : setTimeout(fin, 500));
           return;
         }
         if (end) { say.textContent = '명령이 끝났는데 아직 🚩에 못 갔어요. 블록을 더 넣어요'; running = false; $('#runBtn').disabled = false; }
@@ -299,6 +326,6 @@ function startRobot(i) {
   reset(); paintProg(); say.textContent = (i + 1 === grp.from) ? `💡 ${grp.hint}` : '';
 }
 
-initKitchen({ canvas, $, el, bt, st, save, show, sfx, tone, done, goHome, setStop: (f) => { stop = f; } });
+initKitchen({ canvas, arena, finale, rect, $, el, bt, st, save, show, sfx, tone, done, goHome, setStop: (f) => { stop = f; } });
 paintSound(); goHome();
-window.__yard = { get ans() { return curAns; }, st, startBubble, startRobot, openStages, goHome, openKitchen };   // 시험용
+window.__yard = { arenas, v3: { get bubble() { return bubble3(); }, get turtle() { return turtle3(); } }, get ans() { return curAns; }, st, startBubble, startRobot, openStages, goHome, openKitchen };   // 시험용

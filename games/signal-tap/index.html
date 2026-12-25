@@ -8,7 +8,9 @@
     <title>순발력 신호등</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%A6%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="../../hub/theme.css">
+    <link rel="stylesheet" href="../../hub/theme.css">
+    <link rel="stylesheet" href="../../hub/3d/arena.css">
+    <link rel="stylesheet" href="./stage.css">
   </head>
   <body>
     <header class="top">
@@ -17,7 +19,8 @@
 
     <main>
       <!-- 시작 화면 -->
-      <section id="start" class="panel" aria-labelledby="start-h">
+      <section id="start" class="panel lobby-card" aria-labelledby="start-h">
+        <img class="lobby-pic" src="./img/play.jpg" alt="거리에서 신호를 보고 달리는 모습" width="960" height="420" />
         <h2 id="start-h">신호를 보고 누를까, 참을까?</h2>
         <ol class="how">
           <li><b class="g">초록 불</b>이면 큰 신호를 <b>탭!</b> <b class="r">빨간 불</b>이면 <b>멈춰요.</b></li>
@@ -27,7 +30,7 @@
         <p class="notice" id="notice" role="status" hidden></p>
         <h3 class="pick-h">낱말 종류 고르기 <span id="set-title" class="muted"></span></h3>
         <div class="sets" id="sets" role="group" aria-label="낱말 종류 고르기"></div>
-        <button type="button" class="btn big" id="go">시작하기</button>
+        <button type="button" class="lobby-go" id="go">출발!</button>
         <p class="muted small">키보드: 스페이스 키로도 탭할 수 있어요. 점수는 이 화면에만 보이고 어디에도 저장하지 않아요.</p>
       </section>
 

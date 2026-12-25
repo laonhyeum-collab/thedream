@@ -1,0 +1,3 @@
+/* 놀이상자(수업용 · 혼자 둘이): 모양은 수학 놀이상자와 같아요 */
+.boxes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.box h2{font-size:28px}.box .in>p{margin:4px 0 14px;font-size:18px;flex:1}.box .shot{aspect-ratio:16/9}
+@media(max-width:760px){.top{padding-top:0}.top .back{position:static;display:flex;width:max-content}}

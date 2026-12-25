@@ -36,3 +36,15 @@ export function drawStaff(svg, step) {
   if (stemDown(step)) svg.append(el('line', { x1: x - 8.6, x2: x - 8.6, y1: y + 2, y2: y + 50, class: 'stem' }));
   else svg.append(el('line', { x1: x + 8.6, x2: x + 8.6, y1: y - 2, y2: y - 50, class: 'stem' }));
 }
+
+// 음표 길이 그림(8분 · 4분 · 2분 · 점2분 · 온음표). 글꼴에 없는 기기가 있어서 직접 그려요
+export function noteIcon(kind) {
+  const svg = el('svg', { viewBox: '0 0 48 72', class: 'len', 'aria-hidden': 'true' });
+  const open = kind !== '4' && kind !== '8', whole = kind === '1', x = whole ? 24 : 18, y = whole ? 44 : 56;
+  svg.append(el('ellipse', { cx: x, cy: y, rx: whole ? 13 : 10.5, ry: whole ? 8.5 : 7.5, transform: whole ? '' : `rotate(-20 ${x} ${y})`, class: open ? 'len-open' : 'len-fill' }));
+  if (whole) { svg.append(el('ellipse', { cx: x, cy: y, rx: 5.4, ry: 8, transform: `rotate(-24 ${x} ${y})`, class: 'len-hole' })); return svg; }
+  svg.append(el('line', { x1: 28, x2: 28, y1: 53, y2: 10, class: 'len-stem' }));
+  if (kind === '8') svg.append(el('path', { d: 'M 28 10 C 29 22 42 24 38 40 C 38 31 33 28 28 27 Z', class: 'len-fill' }));
+  if (kind === '2.') svg.append(el('circle', { cx: 38, cy: 54, r: 3.4, class: 'len-fill' }));
+  return svg;
+}

@@ -1,0 +1,28 @@
+/* 입체 젤리 가게와 효과(style.css 위에 얹어요). 크림색 가게 느낌은 그대로 */
+html { background: #f7e3c8; } body { background: #f7e3c8 url(./img/shop.jpg) center / cover no-repeat; }
+#stage { background: none; border-radius: 0; overflow: visible; }
+.fx { position: absolute; inset: 0; width: 1600px; height: 900px; z-index: 30; pointer-events: none; }
+.flying { position: absolute; left: 0; top: 0; z-index: 25; pointer-events: none; filter: drop-shadow(0 14px 10px rgba(90, 50, 20, .3)); }
+.shout { position: absolute; inset: 0; z-index: 31; margin: 0; display: grid; place-items: center; font-size: 190px; -webkit-text-stroke: 18px #4a2418; paint-order: stroke fill; pointer-events: none; animation: shout 1.2s ease-out both; }
+@keyframes shout { 0% { transform: scale(2); opacity: 0; } 18% { transform: scale(.94); opacity: 1; } 28% { transform: none; } 70% { opacity: 1; } 100% { transform: scale(1.06); opacity: 0; } }
+/* 시작 화면 */
+.hero { background: #fffaf0e8; border-radius: 34px; padding: 8px 40px 14px; align-self: center; box-shadow: 0 10px 0 #e3bd8a88; } .setgrid .card { box-shadow: 0 10px 0 #c99a6088; border: 0; }
+h1, .big, .card h2, .mbox h2, .got, .hintb { font-weight: 400; }
+/* 게임 판: 가게 탁자 위에 놓인 두툼한 판 */
+.bar .banner, .jars, .centerbox, .team { border: 0; box-shadow: 0 7px 0 #c99a60; }
+.jars { background: linear-gradient(#fffdf8, #fff3df); } .jar { border: 0; background: none; padding: 0; min-height: 0; justify-content: flex-end; height: 156px; } .jar .basket { filter: drop-shadow(0 6px 4px rgba(90, 50, 20, .25)); }
+.jar.can { background: radial-gradient(#ffe48a, #ffe48a00 70%); animation: hop 1.3s ease-in-out infinite; } .jar.can:nth-child(2) { animation-delay: .12s; } .jar.can:nth-child(3) { animation-delay: .24s; } .jar.can:nth-child(4) { animation-delay: .36s; } .jar.can:nth-child(5) { animation-delay: .48s; }
+@keyframes hop { 0%, 40%, 100% { transform: none; } 12% { transform: scale(1.06, .92); } 24% { transform: translateY(-14px) scale(.97, 1.05); } }
+.jarsum { bottom: 6px; }
+.cj svg, .mine svg { filter: drop-shadow(0 5px 3px rgba(90, 50, 20, .25)); } .cj.new { animation: none; } .cj.sel { border-color: transparent; background: radial-gradient(#ffd86b, #ffd86b00 70%); animation: squish 1s ease-in-out infinite; }
+@keyframes squish { 50% { transform: translateY(-12px) scale(1.09, 1.03); } }
+.mine svg { animation: breathe 3s ease-in-out infinite; transform-origin: 50% 90%; } .slot:nth-child(4n) .mine svg { animation-delay: -1s; } .slot:nth-child(6n) .mine svg { animation-delay: -2s; } @keyframes breathe { 50% { transform: scale(1.03, .965); } }
+.mine.pick { outline: none; background: radial-gradient(#ffd86b, #ffd86b00 72%); animation: hop 1s infinite; }
+.team.now { box-shadow: 0 7px 0 #c99a60, 0 0 0 6px #ffc845, 0 0 34px 8px #ffc84599; } .team.win { animation: hop 1.2s infinite; }
+.tools button { box-shadow: 0 5px 0 #c99a60; border: 0; padding: 0 13px; font-size: 20px; } .tools button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #c99a60; } .tools button[aria-pressed="true"] { background: #ffc845; }
+.ask .big { animation: askin .3s ease-out; } @keyframes askin { from { transform: translateX(60px); opacity: 0; } }
+/* 결과: 하나씩 뒤집기 */
+#resultIn { min-width: 980px; } .resb { min-height: 150px; } .rv small { font-size: 34px; } .rv.open svg { animation: flip .5s ease-out; } .rv.miss svg { opacity: .8; } @keyframes flip { 0% { transform: rotateY(90deg) scale(1.3); } 60% { transform: rotateY(-12deg) scale(1.12); } }
+.modal { border-radius: 0; inset: -600px; } .mbox { animation: up .3s ease-out; } @keyframes up { from { transform: translateY(50px) scale(.9); opacity: 0; } }
+body.calm *, body.calm *::before, body.calm *::after { animation: none !important; transition: none !important; } body.calm .shout { animation: soft 1.2s both !important; } @keyframes soft { 0%, 100% { opacity: 0; } 20%, 75% { opacity: 1; } }
+.n4 .mine svg { width: 66px; height: 73px; } .n4 .rack { padding-top: 6px; }

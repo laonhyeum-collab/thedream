@@ -66,6 +66,9 @@ jobs:
       - name: 셈셈 별 따기 테스트
         working-directory: games/star-sum
         run: npm test
+      - name: 수학 놀이상자 테스트
+        working-directory: games/math-box
+        run: npm test
       - name: 낱말 짓는 집 테스트
         working-directory: games/word-house
         run: npm test
@@ -96,6 +99,10 @@ jobs:
 
       - name: 랜덤뽑기 경주장 테스트
         working-directory: games/random-race
+        run: npm test
+
+      - name: 문방구 앞 인형뽑기 테스트
+        working-directory: games/doll-claw
         run: npm test
 
       - name: 에듀랜드 테스트
@@ -130,6 +137,10 @@ jobs:
         working-directory: hub
         run: npm test
 
+      - name: 공개용 홈페이지 테스트(공개하지 않는 파일이 섞이지 않는지)
+        working-directory: home
+        run: npm test
+
       - name: 수업 교안 검사
         working-directory: lessons
         run: npm test
@@ -157,32 +168,35 @@ jobs:
           cp -r myappmaker/index.html myappmaker/student myappmaker/teacher myappmaker/world myappmaker/shared _site/myappmaker/
           mkdir -p _site/myappmaker/docs && cp myappmaker/docs/*.docx _site/myappmaker/docs/
           mkdir -p _site/daeun/comfort-food && cp daeun/comfort-food/index.html daeun/comfort-food/qr.png daeun/comfort-food/qr-card.png _site/daeun/comfort-food/
-          mkdir -p _site/games/snow-match && cp -r games/snow-match/index.html games/snow-match/style.css games/snow-match/js games/snow-match/data _site/games/snow-match/
-          mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
-          mkdir -p _site/games/signal-tap && cp -r games/signal-tap/index.html games/signal-tap/style.css games/signal-tap/js games/signal-tap/data _site/games/signal-tap/
+          mkdir -p _site/games/snow-match && cp -r games/snow-match/index.html games/snow-match/style.css games/snow-match/stage.css games/snow-match/img games/snow-match/js games/snow-match/data _site/games/snow-match/
+          mkdir -p _site/games/robot-maze && cp -r games/robot-maze/index.html games/robot-maze/style.css games/robot-maze/stage.css games/robot-maze/img games/robot-maze/js games/robot-maze/data _site/games/robot-maze/
+          mkdir -p _site/games/signal-tap && cp -r games/signal-tap/index.html games/signal-tap/style.css games/signal-tap/stage.css games/signal-tap/img games/signal-tap/js games/signal-tap/data _site/games/signal-tap/
           mkdir -p _site/guide && cp -r guide/index.html guide/style.css guide/js guide/lessons _site/guide/
           cp -r lessons _site/lessons && rm -rf _site/lessons/tests _site/lessons/package.json
           mkdir -p _site/games/entry-playground && cp -r games/entry-playground/index.html games/entry-playground/teacher.html games/entry-playground/together.html games/entry-playground/style.css games/entry-playground/js games/entry-playground/vendor games/entry-playground/samples games/entry-playground/img games/entry-playground/lessons _site/games/entry-playground/
-          mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/js games/brain-board/data _site/games/brain-board/
+          mkdir -p _site/games/brain-board && cp -r games/brain-board/index.html games/brain-board/style.css games/brain-board/stage.css games/brain-board/img games/brain-board/js games/brain-board/data _site/games/brain-board/
           mkdir -p _site/games/random-race && cp -r games/random-race/index.html games/random-race/style.css games/random-race/drop.css games/random-race/js games/random-race/img _site/games/random-race/
+          mkdir -p _site/games/doll-claw && cp -r games/doll-claw/index.html games/doll-claw/style.css games/doll-claw/content.js games/doll-claw/js games/doll-claw/img _site/games/doll-claw/
           mkdir -p _site/games/five-bell && cp -r games/five-bell/index.html games/five-bell/style.css games/five-bell/js _site/games/five-bell/
           mkdir -p _site/games/lunch-fit && cp -r games/lunch-fit/index.html games/lunch-fit/style.css games/lunch-fit/js _site/games/lunch-fit/
           mkdir -p _site/games/star-sum && cp -r games/star-sum/index.html games/star-sum/style.css games/star-sum/js _site/games/star-sum/
+          mkdir -p _site/games/math-box && cp -r games/math-box/index.html games/math-box/style.css games/math-box/js games/math-box/img _site/games/math-box/
           mkdir -p _site/games/word-house && cp -r games/word-house/index.html games/word-house/style.css games/word-house/js _site/games/word-house/
           mkdir -p _site/games/learning-island && cp -r games/learning-island/*.html games/learning-island/style.css games/learning-island/js games/learning-island/lessons _site/games/learning-island/
-          mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/js _site/games/island-maker/
-          mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/js _site/games/number-jelly/
-          mkdir -p _site/games/music-street && cp -r games/music-street/index.html games/music-street/style.css games/music-street/js _site/games/music-street/
-          mkdir -p _site/games/play-yard && cp -r games/play-yard/index.html games/play-yard/style.css games/play-yard/js games/play-yard/img _site/games/play-yard/
+          mkdir -p _site/games/island-maker && cp -r games/island-maker/index.html games/island-maker/special.html games/island-maker/style.css games/island-maker/duel.css games/island-maker/js games/island-maker/img _site/games/island-maker/
+          mkdir -p _site/games/number-jelly && cp -r games/number-jelly/index.html games/number-jelly/board.html games/number-jelly/style.css games/number-jelly/stage.css games/number-jelly/img games/number-jelly/js _site/games/number-jelly/
+          mkdir -p _site/games/music-street && cp -r games/music-street/index.html games/music-street/style.css games/music-street/stage.css games/music-street/img games/music-street/js _site/games/music-street/
+          mkdir -p _site/games/play-yard && cp -r games/play-yard/index.html games/play-yard/style.css games/play-yard/stage.css games/play-yard/js games/play-yard/img _site/games/play-yard/
           mkdir -p _site/math-drill && cp -r math-drill/*.html math-drill/style.css math-drill/js math-drill/video _site/math-drill/
           mkdir -p _site/games/game-workshop && cp games/game-workshop/index.html games/game-workshop/sample.html games/game-workshop/play.html games/game-workshop/games.html games/game-workshop/engine.js games/game-workshop/gw.js _site/games/game-workshop/
           mkdir -p _site/games/picture-book && cp -r games/picture-book/index.html games/picture-book/read.html games/picture-book/shelf.html games/picture-book/style.css games/picture-book/js _site/games/picture-book/
           mkdir -p _site/games/app-invent && cp -r games/app-invent/index.html games/app-invent/play.html games/app-invent/style.css games/app-invent/js games/app-invent/content _site/games/app-invent/
           mkdir -p _site/friends && cp friends/index.html friends/friends.js _site/friends/
           mkdir -p _site/hub && cp -r hub/account.js hub/config.js hub/apps.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/fonts hub/spike hub/teacher hub/me hub/world hub/course _site/hub/
+          mkdir -p _site/home && cp -r home/list.js home/img _site/home/   # 교실 관리 「앱 관리」가 쓰는 공개 앱 목록
           mkdir -p _site/recipe-chef && cp -r recipe-chef/index.html recipe-chef/style.css recipe-chef/js _site/recipe-chef/
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
-          for f in index.html concept.html js/m21.js video/m21_func.mp4; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done
+          for f in index.html concept.html js/m21.js video/m21_func1.mp4; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

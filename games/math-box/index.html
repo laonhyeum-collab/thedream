@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko" data-cat="math">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="단원마다 하나씩 하는 수학 놀이! 초1-1 과일 가게 · 초3-1 김밥집 · 곱셈구구 · 약수와 배수 · 일차방정식" />
+    <meta name="theme-color" content="#FFF8EC" />
+    <title>수학 놀이상자 | Block &amp; Bit</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='36' width='80' height='54' rx='10' fill='%23F2A033'/%3E%3Crect x='4' y='24' width='92' height='22' rx='8' fill='%23E0573F'/%3E%3Cpath d='M38 66h24M50 54v24' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../../hub/theme.css" />
+    <link rel="stylesheet" href="../../hub/3d/arena.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="home">
+      <header class="top"><a class="back" id="eduland" href="../play-yard/" hidden>⬅️ 에듀랜드</a><h1>수학 놀이상자</h1><p id="sub">개념을 보고 바로 게임으로 놀아요</p></header>
+      <div id="boxes" class="boxes"></div>
+    </main>
+
+    <main id="ready" class="sheet" hidden>
+      <button type="button" class="back" data-home>← 놀이상자</button>
+      <p class="where" id="r-where"></p>
+      <h1 id="r-title" tabindex="-1"></h1>
+      <img id="r-pic" class="pic" alt="" width="960" height="540" />
+      <p class="line" id="r-line"></p>
+      <h2 id="r-lvh">어디까지 할까요?</h2><div class="seg" id="r-level" role="group" aria-labelledby="r-lvh"></div>
+      <div id="r-modebox"><h2 id="r-mdh">누구와 할까요?</h2><div class="seg" id="r-mode" role="group" aria-labelledby="r-mdh"></div></div>
+      <button type="button" class="go" id="r-go"></button>
+      <details id="r-how"><summary>놀이 방법</summary><ol></ol></details>
+      <p class="no3d" id="no3d" hidden>이 기기에서는 3D 게임이 열리지 않아요. 개념은 볼 수 있어요.</p>
+    </main>
+
+    <section id="play" aria-label="놀이 화면" hidden></section>
+
+    <main id="done" class="sheet" hidden>
+      <h1 id="d-title" tabindex="-1"></h1><p class="line" id="d-line"></p><ul id="d-list" class="dlist"></ul>
+      <button type="button" class="go" id="d-again">한 판 더</button>
+      <div class="row"><button type="button" class="btn" id="d-change">바꿔서 하기</button><a class="btn" id="d-concept">개념 다시 보기</a><button type="button" class="btn" data-home>놀이상자로</button></div>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

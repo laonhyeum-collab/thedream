@@ -1,0 +1,32 @@
+/* 밝은 고르기 화면 + 화면 가득 교실(hub/3d/arena.css 위에 얹는 배치) */
+.lobby-on #start { max-width: 860px; border: 0; border-radius: 26px; box-shadow: 0 8px 30px rgba(120, 60, 90, .14); }
+.lobby-on .level { border: 2.5px solid #EFE6D8; background: #fff; box-shadow: none; } .lobby-on .level:hover { border-color: var(--td-c); background: var(--td-pale); } .lobby-on .level b { font-weight: 400; } .lobby-on .level.done { background: #E9F6EA; }
+.arena > .hud, .arena .legend { display: none; }
+.arena .play-grid { position: static; display: block; margin: 0; }
+.arena .stage { position: absolute; inset: 0; padding: 0; background: none; box-shadow: none; z-index: 0; }
+.arena .board-wrap { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.arena .board3d { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.arena .tip { position: absolute; z-index: 2; left: var(--ar-gap); top: calc(var(--ar-gap) + clamp(40px, 4vw, 58px)); max-width: min(46vw, 560px); padding: 5px 16px; border-radius: 14px; background: #FFFBF2EE; color: #4A3426; font-size: clamp(16px, 1.4vw, 24px); }
+.arena .ar-time { color: #8A5A00; }
+.arena .coder { position: absolute; z-index: 3; right: var(--ar-gap); top: calc(var(--ar-gap) + clamp(50px, 5vw, 74px)); bottom: var(--ar-gap); width: clamp(320px, 31vw, 480px); display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.arena .program-box { margin: 0; border: 3px solid #4A3426; background: #FFFBF2F2; max-height: 40vh; overflow-y: auto; text-align: left; }
+.arena .cmd { min-height: clamp(60px, 11vh, 96px); } .arena .cmd span, .arena .block, .arena .btn, .arena .message { font-weight: 400; }
+.arena .message { margin: 0; } .arena .message:empty { display: none; } .arena .message:not(.bad, .good, .info) { padding: 8px 14px; border-radius: 14px; background: #FFFBF2F2; }
+.arena .btn.go { font-size: 24px; min-height: 60px; }
+.arena .ar-btns { right: calc(clamp(320px, 31vw, 480px) + var(--ar-gap)); }
+.arena .ar-say { left: calc((100% - clamp(320px, 31vw, 480px)) / 2); }
+.arena .ar-shout { right: clamp(320px, 31vw, 480px); font-size: clamp(56px, 9vw, 150px); }
+.arena .cleared { z-index: 10; border: 0; border-radius: 26px; box-shadow: 0 0 0 100vmax rgba(74, 52, 38, .45); }
+@media (orientation: portrait) {
+  .arena .tip { max-width: calc(100vw - 2 * var(--ar-gap)); }
+  .arena .coder { left: var(--ar-gap); right: var(--ar-gap); top: auto; bottom: 72px; width: auto; max-width: 640px; margin: 0 auto; gap: 7px; }
+  .arena .program-box { max-height: 152px; padding: 6px 10px; } .arena .block { width: 45px; height: 45px; } .arena .program { min-height: 46px; gap: 5px; } .arena .program-head { margin: 0 0 3px; } .arena .cmd { min-height: 60px; } .arena .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .arena .controls .btn { min-height: 54px; padding: 4px; font-size: 17px; line-height: 1.15; min-width: 0; }
+  .arena .ar-btns { right: 0; } .arena .ar-say { left: 50%; bottom: auto; top: 118px; } .arena .ar-shout { right: 0; inset: 0 0 45%; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .arena .tip { display: none; }
+  .arena .coder { top: calc(var(--ar-gap) + 42px); width: 316px; gap: 5px; justify-content: flex-start; } .arena .cmd { min-height: 50px; } .arena .cmd b { font-size: 22px; } .arena .cmd span { font-size: 16px; }
+  .arena .program-box { padding: 4px 8px; max-height: 92px; } .arena .program-head { margin: 0; font-size: 16px; } .arena .program { min-height: 46px; } .arena .block { width: 46px; height: 46px; }
+  .arena .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .arena .controls .btn { min-height: 48px; min-width: 0; padding: 2px; font-size: 15px; line-height: 1.1; } .arena .message { font-size: 15px; line-height: 1.25; padding: 4px 10px !important; }
+  .arena .ar-btns { inset: auto 324px var(--ar-gap) 0; } .arena .ar-say { left: calc((100% - 316px) / 2); bottom: 64px; } .arena .ar-shout { right: 316px; }
+}
