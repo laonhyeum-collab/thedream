@@ -20,7 +20,7 @@ try {
     await t.context().route(/^https:\/\/script\.google\.com\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hub.call(JSON.parse(r.request().postData() || '{}'))) }));
     await t.goto(T + '?hub=' + encodeURIComponent(HU)); await t.fill('#tkey', 't1'); await t.click('#enter'); await t.click('[data-tab=home]'); await t.waitForSelector('#pubs .pub');
     const row = (id) => t.locator(`#pubs [data-id="${id}"]`);
-    ok(await row('snow-match').count() === 1 && await t.locator('#pubs .pub').count() === APPS.length, '앱 관리에 앱이 다 나와요');
+    ok(await row('snow-match').count() === 1 && await t.locator('#pubs .pub').count() === APPS.filter((a) => !a.video).length, '앱 관리에 앱이 다 나와요');
     await shot(t, 't_apps');
     await row('random-race').getByRole('button', { name: '숨김' }).click();
     await row('snow-match').locator('.ks button', { hasText: '수업용' }).click();
@@ -42,8 +42,11 @@ try {
         await p.goBack(); ok(await p.isVisible('#pg-video'), '뒤로 가기도 돼요'); await p.click('#on [href="#play"]');
         const names = async (n) => { await p.click(`#kinds button:has-text("${n}")`); return p.$$eval('#row b', (e) => e.map((x) => x.textContent)); };
         const cls = await names('수업용'); ok(!cls.includes('랜덤뽑기 경주장') && cls.includes('눈송이 짝 맞추기'), '선생님이 고른 묶음과 숨김이 홈페이지에 나와요'); ok((await names('혼자'))[1] === '눈송이 짝 맞추기' || (await names('혼자'))[0] === '눈송이 짝 맞추기', '순서도 따라와요');
-        await p.click('#on [href="#video"]'); await p.click('#grades button:first-child'); await p.locator('#vg button').first().click(); ok(/youtube-nocookie\.com\/embed\/6lHnxYyavA4/.test(await p.getAttribute('#vs iframe', 'src')), '유튜브 주소를 넣은 영상은 유튜브로 열려요'); await p.click('#vd [data-x]');
-        await p.locator('#vg button').nth(1).click(); const vr = await p.evaluate(async () => { const r = await fetch(document.querySelector('#vs video').src, { headers: { range: 'bytes=0-9' } }); return [r.status, (await r.arrayBuffer()).byteLength]; }); ok(vr[0] === 206 && vr[1] === 10, '영상 파일을 조각으로 받아요'); await shot(p, 'h_player'); await p.click('#vd [data-x]');
+        await p.click('#kinds button:has-text("수학")'); await p.waitForSelector('#row [href*="math-box/#u="]'); ok(!/개념/.test(await p.textContent('#pg-play')) && await p.locator('#row .g').count() >= 10, '놀이의 수학에는 수학 놀이만 나와요');
+        await p.locator('#row .g').first().click(); await p.waitForSelector('#r-go'); await p.click('#ready [data-home]'); await p.waitForSelector('.box'); ok(!/개념/.test(await p.evaluate(() => document.body.innerText)), '놀이상자에도 개념이 없어요'); await p.goto(H);
+        await p.click('#on [href="#video"]'); await p.click('#grades button:first-child'); await p.locator('#vg a').first().click(); await p.waitForSelector('.vwrap iframe'); ok(/youtube-nocookie\.com\/embed\/6lHnxYyavA4/.test(await p.getAttribute('.vwrap iframe', 'src')), '유튜브 주소를 넣은 영상은 유튜브로 열려요'); ok((await p.$$eval('.concept h3', (e) => e.map((x) => x.textContent.trim()).join())) === '1 개념 설명,2 개념 영상,3 예제 풀이', '수학 영상에는 개념과 영상만 나와요');
+        ok(await p.locator('.concept video, .vbtn').count() === 0, '유튜브에 없는 영상은 나오지 않아요'); ok((await p.request.get(H + 'math-drill/video/e11_num2.mp4')).status() === 404, '영상 파일은 주소로도 열리지 않아요'); await shot(p, 'h_player');
+        await p.goto(H + 'math-drill/concept.html#u=e21_num3'); await p.reload(); await p.waitForTimeout(400); ok(/곧 열려요/.test(await p.textContent('.concept')) && !(await p.locator('.vwrap').count()) && await p.locator('#c1').count() === 1, '영상이 없는 단원은 개념과 「곧 열려요」가 나와요'); await p.click('.tabs a'); await p.waitForURL(/#video$/); await p.waitForSelector('#vg a'); ok(await p.isVisible('#pg-video'), '개념 화면에서 수학 영상으로 돌아가요');
         await p.click('#on [href="#ask"]'); await p.click('#qb'); ok(/내용/.test(await p.textContent('#qs')), '빈 문의는 못 보내요');
         await p.fill('#qt', '[예시] <b>태블릿</b>에서 되나요?'); await p.fill('#qm', 'teacher@example.com'); await p.check('#qc'); await p.click('#qb'); await p.waitForSelector('#qs.ok'); ok(true, '문의를 보냈어요');
         await p.goto(H + 'games/random-race/'); await p.waitForSelector('text=이 놀이는 지금 쉬고 있어요'); ok(true, '숨긴 앱은 주소로 들어와도 쉬는 중이에요');

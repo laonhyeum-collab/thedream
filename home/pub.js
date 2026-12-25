@@ -1,15 +1,14 @@
 // 공개용으로 옮긴 앱마다 build.mjs 가 붙여 넣어요: 홈으로 가는 단추 · 선생님이 숨긴 앱은 주소로 들어와도 쉬는 중으로 보여요
 (function () {
-  var id = document.currentScript.dataset.app; if (window.top !== window) return;
+  var id = document.currentScript.dataset.app; if (window.top !== window || id === 'math-concept') return;   // 수학 개념은 「수학 영상」 화면이라 늘 열려 있고, 위에 「← 수학 영상」이 있어요
   fetch('/api/home').then(function (r) { return r.json(); }).then(function (d) {
     var a = d.ok && d.home && d.home.apps, me = a && a.filter(function (x) { return x.id === id; })[0]; if (!a || (me && me.on)) return;
     var b = document.createElement('div');
-    b.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;background:#fff;color:#1F2A44;font:20px/1.5 Jua,sans-serif;text-align:center');
-    b.innerHTML = '<p style="margin:0">이 놀이는 지금 쉬고 있어요.</p><a href="/" style="background:#1F2A44;color:#fff;border-radius:12px;padding:12px 24px;text-decoration:none">다른 놀이 보기</a>'; document.body.appendChild(b);
+    b.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;background:#fff;color:#1F2A44;font:20px/1.5 Jua,sans-serif;text-align:center';
+    b.innerHTML = '<p>이 놀이는 지금 쉬고 있어요.</p><a href="/">다른 놀이 보기</a>'; b.lastChild.style.cssText = 'background:#1F2A44;color:#fff;border-radius:12px;padding:12px 24px;text-decoration:none'; document.body.appendChild(b);
   }).catch(function () {});
 
   // 「← 홈」: 첫 화면의 빈 모서리에 떠요. 놀이 중(그만하기 같은 단추가 있을 때)에는 잘못 누르지 않게 숨어요
-  if (id === 'math-concept') return;   // 여기는 위에 「← 블록앤비트」가 있어요
   var a = document.createElement('a'), spots = [[0, 0], [1, 0], [0, 1], [1, 1]];
   a.href = '/'; a.id = 'bb-home'; a.textContent = '← 홈'; a.setAttribute('aria-label', '블록앤비트 홈으로');
   a.style.cssText = 'position:absolute;z-index:900;display:none;align-items:center;height:48px;padding:0 18px;border-radius:24px;background:#fff;color:#1F2A44;font:400 18px/1 Jua,Pretendard,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(31,42,68,.28)';   // style 속성은 보안 설정(CSP)이 있는 앱에서 막혀요

@@ -22,16 +22,15 @@
   <div class="tray"><div class="w kinds" id="kinds" role="group" aria-label="놀이 종류"></div><div class="w row" id="row"></div></div>
 </section>
 <section class="pg vid" id="pg-video" hidden><div class="w">
-  <div class="vh"><div><h2>교과서 순서대로 보는 수학 영상</h2><div class="gr" id="grades" role="group" aria-label="학년"></div></div><img src="img/steps.webp" alt=""></div>
+  <div class="vh"><div><h2>교과서 순서대로 보는 개념과 영상</h2><div class="gr" id="grades" role="group" aria-label="학년"></div></div><img src="img/steps.webp" alt=""></div>
   <div class="vg" id="vg"></div>
-  <div class="pager" id="pager"><button aria-label="앞 영상">‹</button><span></span><button aria-label="다음 영상">›</button></div>
+  <div class="pager" id="pager"><button aria-label="앞 단원">‹</button><span></span><button aria-label="다음 단원">›</button></div>
 </div></section>
 <section class="pg" id="pg-ask" hidden><div class="w ask">
   <div><h2>앱이 궁금하세요?</h2><p class="sub">수업에 쓰고 싶거나, 잘 안 되는 곳이 있으면 남겨 주세요.</p><ul><li>선생님, 보호자, 기관에서 보내 주세요.</li><li>학생 이름이나 사진은 적지 말아 주세요.</li><li>메일 주소는 답장에만 쓰고, 답장이 끝나면 지워요.</li></ul><p class="more"><a href="https://www.youtube.com/@blockbit-edu" target="_blank" rel="noopener">유튜브 보기</a><button type="button" id="privacy">개인정보 안내</button></p></div>
   <form class="q" id="qf" novalidate><label>어떤 분이세요?<select id="qw"><option>학교 선생님</option><option>보호자</option><option>기관·업체</option></select></label><label>궁금한 앱<select id="qa"></select></label><label class="f">내용<textarea id="qt" maxlength="800"></textarea></label><label class="f">답장 받을 메일<input id="qm" type="email" maxlength="100" autocomplete="email"></label><label class="hp" aria-hidden="true">비워 두세요<input id="qh" tabindex="-1" autocomplete="off"></label><label class="f ck"><input type="checkbox" id="qc"><span>저는 어른이고, 답장을 위해 메일 주소를 쓰는 데 동의해요.</span></label><div class="f"><button class="go" id="qb">문의 보내기</button><p id="qs" role="status"></p></div></form>
 </div></section>
 </main>
-<dialog id="vd" class="player" aria-labelledby="vt"><div class="scr" id="vs"></div><div class="vb"><h3 id="vt"></h3><button class="go" data-x>닫기</button></div></dialog>
 <dialog id="pd" class="note" aria-labelledby="pt"><h3 id="pt">개인정보 안내</h3><ul><li><b>받는 것</b> 답장 받을 메일 주소, 문의 내용</li><li><b>쓰는 곳</b> 문의에 답장할 때만 써요.</li><li><b>두는 곳</b> 블록앤비트가 쓰는 구글 저장소에 두고, 운영하는 선생님만 봐요.</li><li><b>지우는 때</b> 답장이 끝나면 지워요. 늦어도 보낸 날부터 90일이 지나면 지워요.</li><li>동의하지 않아도 놀이와 영상은 모두 쓸 수 있어요. 문의만 보낼 수 없어요.</li><li>만 14세 미만 어린이는 보호자가 대신 보내 주세요.</li><li>놀이 기록은 지금 쓰는 기기에만 남고, 저희에게 오지 않아요.</li></ul><button class="go" data-x>닫기</button></dialog>
 <noscript><p style="padding:20px">자바스크립트를 켜야 놀이를 볼 수 있어요.</p></noscript>
 <script type="module" src="app.js"></script>

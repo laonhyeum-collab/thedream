@@ -28,7 +28,7 @@ export function homeTabs({ $, esc, call, say, act, when }) {
   function paintVids() {
     $('#pubVids').replaceChildren(...videos.map((v) => {
       const s = vids[v.id] || {}, el = document.createElement('div'); el.className = 'pub v' + (s.off ? ' no' : '');
-      el.innerHTML = `<img src="../../math-drill/video/${esc(v.id)}.jpg" alt="" loading="lazy"><div><b>${esc(v.title)}</b><p class="hint">${esc(v.g)}-${v.sem} ${esc(v.unit)}</p></div><input placeholder="${YT[v.id] ? '유튜브와 연결했어요' : '우리 영상 파일로 열려요'}" autocomplete="off" spellcheck="false" aria-label="${esc(v.title)} 유튜브 주소">`;
+      el.innerHTML = `<img src="../../math-drill/video/${esc(v.id)}.jpg" alt="" loading="lazy"><div><b>${esc(v.title)}</b><p class="hint">${esc(v.g)}-${v.sem} ${esc(v.unit)}</p></div><input placeholder="${YT[v.id] ? '유튜브와 연결했어요' : '유튜브에 올리면 나와요'}" autocomplete="off" spellcheck="false" aria-label="${esc(v.title)} 유튜브 주소">`;
       const set = (o) => { const n = { ...(vids[v.id] || {}), ...o }; if (!n.yt) delete n.yt; if (!n.off) delete n.off; vids = { ...vids }; delete vids[v.id]; if (n.yt || n.off) vids[v.id] = n; }, inp = $('input', el);
       inp.value = s.yt ? 'https://youtu.be/' + s.yt : '';
       inp.oninput = () => { const t = inp.value.trim(), id = ytId(t); inp.classList.toggle('bad', !!t && !id); set({ yt: id }); changed(t && !id ? '유튜브 영상 주소가 맞는지 확인해 주세요.' : ''); };

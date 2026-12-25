@@ -9,7 +9,7 @@ const HOME = fileURLToPath(new URL('../', import.meta.url)), DIST = join(HOME, '
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(DIST.length + 1));
 
 test('공개하기로 한 것만 들어 있어요', () => {
-  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|videos\.json)$/, /^(img|font)\//, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/(concept\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
+  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font)\//, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/(concept\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
   assert.deepEqual(files.filter((f) => !ok.some((r) => r.test(f))), []);
   assert.deepEqual(files.filter((f) => /(^|\/)(tests?|tools|docs|lessons|backend|teacher|course|spike|blender)\/|\.(md|docx|hwpx?|pdf|gs|zip|py|map)$/.test(f)), []);
 });
@@ -35,17 +35,18 @@ test('화면이 부르는 파일이 빠짐없이 들어 있어요', () => {
   assert.deepEqual(miss, []);
 });
 test('선생님이 정한 순서·묶음·숨김을 그대로 따라요', () => {
-  assert.equal(shown(mergeApps(null)).length, APPS.length);
+  const plays = APPS.filter((a) => !a.video).length; assert.equal(shown(mergeApps(null)).length, plays); assert.ok(!mergeApps(null).some((a) => a.id === 'math-concept'));
   const m = mergeApps({ apps: [{ id: 'math-box', on: true, k: ['play', 'math', 'x'] }, { id: 'nope', on: true, k: ['play'] }, { id: 'snow-match', on: false, k: ['play'] }, { id: 'star-sum', on: true, k: [] }] });
   assert.deepEqual(m.slice(0, 3).map((a) => a.id), ['math-box', 'snow-match', 'star-sum']); assert.deepEqual(m[0].k, ['math', 'play']);
-  assert.deepEqual(shown(m).map((a) => a.id), ['math-box']); assert.equal(m.length, APPS.length);   // 저장한 뒤 생긴 앱은 숨긴 채로
+  assert.deepEqual(shown(m).map((a) => a.id), ['math-box']); assert.equal(m.length, plays);   // 저장한 뒤 생긴 앱은 숨긴 채로
 });
-test('영상 목록에 단원과 파일이 다 있어요', () => {
-  const v = JSON.parse(readFileSync(join(DIST, 'videos.json'), 'utf8')); assert.ok(v.length >= 31);
-  for (const x of v) { assert.ok(x.title && x.unit && /^[초중]\d$/.test(x.g)); for (const e of ['mp4', 'jpg']) assert.ok(existsSync(join(DIST, `math-drill/video/${x.id}.${e}`)), x.id); }
+test('단원 목록: 교과서 순서대로 모든 단원의 개념이 있고, 영상 파일은 하나도 없어요', () => {
+  const l = JSON.parse(readFileSync(join(DIST, 'units.json'), 'utf8')); assert.ok(l.length >= 63); assert.deepEqual([...new Set(l.map((x) => x.g))], ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3']);
+  for (const x of l) { assert.ok(x.u && x.unit && /^<svg[^>]*xmlns/.test(x.fig), x.u); for (const id of x.v) assert.ok(existsSync(join(DIST, `math-drill/video/${id}.jpg`)), id); }
+  assert.deepEqual(files.filter((f) => /\.(mp4|webm|mov)$/.test(f)), []);
 });
-test('유튜브에 올린 영상은 저절로 유튜브로, 선생님이 적은 주소가 먼저', () => {
-  const ids = JSON.parse(readFileSync(join(DIST, 'videos.json'), 'utf8')).map((v) => v.id); for (const [id, y] of Object.entries(YT)) { assert.ok(ids.includes(id), id); assert.match(y, /^[\w-]{11}$/); assert.equal(ytOf(id, null), y); }
+test('유튜브에 올린 영상만 나오고, 선생님이 적은 주소가 먼저', () => {
+  const ids = JSON.parse(readFileSync(join(DIST, 'units.json'), 'utf8')).flatMap((x) => x.v); for (const [id, y] of Object.entries(YT)) { assert.ok(ids.includes(id), id); assert.match(y, /^[\w-]{11}$/); assert.equal(ytOf(id, null), y); }
   assert.equal(ytOf('e61_div1', { e61_div1: { yt: '6lHnxYyavA4' } }), '6lHnxYyavA4'); assert.equal(ytOf('e11_num1', {}), '');
 });
 test('유튜브 주소에서 영상 번호를 꺼내요', () => {
@@ -61,9 +62,4 @@ test('서버: 문의는 이 사이트에서 온 것만, 저장소에는 정해 �
   assert.equal((await (await send({ ...q, hp: 'bot' })).json()).ok, true); assert.equal(got.length, 0);
   assert.equal((await (await send(q)).json()).ok, true); assert.deepEqual(got[0], { action: 'askSend', who: '보호자', app: '가', text: '안녕', mail: 'a@b.co' });
   await Promise.all([home({ env }), home({ env }), home({ env })]); await home({ env }); assert.equal(got.length, 2); assert.deepEqual(got[1], { action: 'homeList' }); s.close();
-});
-test('영상을 조각으로 나눠 줘요(아이폰)', async () => {
-  const { onRequestGet: v } = await import('../functions/math-drill/video/[name].js'), get = (range) => v({ request: new Request('https://a.dev/v.mp4', { headers: range ? { range } : {} }), next: async () => new Response('0123456789'), env: { ASSETS: { fetch: async () => new Response('0123456789', { headers: { 'content-type': 'video/mp4' } }) } } });
-  for (const [r, b, c] of [['bytes=0-1', '01', 'bytes 0-1/10'], ['bytes=7-', '789', 'bytes 7-9/10'], ['bytes=-2', '89', 'bytes 8-9/10'], ['bytes=5-99', '56789', 'bytes 5-9/10']]) { const x = await get(r); assert.equal(x.status, 206); assert.equal(await x.text(), b); assert.equal(x.headers.get('content-range'), c); }
-  assert.equal((await get('bytes=20-')).status, 416); assert.equal((await get()).status, 200);
 });
