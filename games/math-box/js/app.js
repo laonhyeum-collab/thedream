@@ -18,14 +18,15 @@ function home() {
     const a = document.createElement('article'); a.className = 'box';
     a.innerHTML = `<img class="shot" src="./img/${b.game}.jpg" alt="${b.title} 놀이 화면" width="960" height="600"><div class="in"><p class="where">${b.where}</p><h2>${b.name}</h2><p>${b.line}</p><div class="steps"><a href="${concept(b)}"><b>1</b>개념 보기</a><button type="button" class="main"><b>2</b>${b.title}</button></div></div>`;
     const g = a.querySelector('.main'); if (did.has(b.id)) { g.classList.add('did'); g.firstChild.textContent = '✓'; } g.addEventListener('click', () => ready(b)); return a;
-  })); show('home');
+  })); for (const s of new Set(BOXES.map((b) => b.shop || ''))) { const at = $('boxes').children[BOXES.findIndex((b) => (b.shop || '') === s) + $('boxes').querySelectorAll('h2.shop').length], h = document.createElement('h2'); h.className = 'shop'; h.textContent = s || '단원 게임'; at.before(h); } show('home');
 }
 const MODES = { land: [['robot', '로봇과'], ['friend', '친구와', '한 화면에서'], ['solo', '혼자']], path: [['robot', '로봇과'], ['friend', '친구와', '한 화면에서'], ['solo', '혼자', '길게 잇기']], scale: [['robot', '로봇과'], ['friend', '친구와', '한 화면에서'], ['solo', '혼자']] };
+const SHOP = [['solo', '혼자', '손님 6명'], ['friend', '친구와', '번갈아 8명']], modes = (b) => MODES[b.game] || SHOP;
 function seg(el, list, key) { el.replaceChildren(...list.map(([v, t, s]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = t + (s ? `<small>${s}</small>` : ''); b.setAttribute('aria-pressed', String(now[key] === v)); b.addEventListener('click', () => { now[key] = v; for (const x of el.children) x.setAttribute('aria-pressed', String(x === b)); }); return b; })); }
 function ready(b) {
   stopPlay(); if (now.box !== b) now.level = 0; now.box = b;
   $('r-where').textContent = `${b.where} · ${b.name}`; $('r-title').textContent = b.title; $('r-pic').src = `./img/${b.game}.jpg`; $('r-pic').alt = `${b.title} 놀이 화면`; $('r-line').textContent = b.line;
-  seg($('r-level'), LEVELS.map((t, i) => [i, t, b.play[i]]), 'level'); seg($('r-mode'), MODES[b.game], 'mode');
+  seg($('r-level'), LEVELS.map((t, i) => [i, t, b.play[i]]), 'level'); if (!modes(b).some(([v]) => v === now.mode)) now.mode = modes(b)[0][0]; seg($('r-mode'), modes(b), 'mode');
   $('r-go').textContent = '출발!'; $('r-go').disabled = !ok3d; $('no3d').hidden = ok3d; $('d-concept').href = concept(b);
   $('r-how').querySelector('ol').replaceChildren(...b.how.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
   try { history.replaceState(null, '', `#u=${b.id}`); } catch { /* 파일로 열었을 때 */ } show('ready', 'r-title');

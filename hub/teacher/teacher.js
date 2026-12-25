@@ -4,6 +4,7 @@ import { Account, hubPost } from '../account.js';
 import { HUB_APPS, FREE_APPS, appById, classLink, SITE_ROOT } from '../apps.js';
 import { WEEKS } from '../course/world/index.js';
 import { PRESETS } from './presets.js';
+import { homeTabs } from './home.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,6 +29,8 @@ async function act(btn, fn, sayEl) {
   try { await fn(); } catch (e) { if (sayEl) say(sayEl, e.message, 'bad'); else alert(e.message); } finally { busy(btn, false); }
 }
 
+const Home = homeTabs({ $, esc, call, say, act, when });   // 공개용 홈페이지: 앱 관리 · 문의함
+
 // ---------- 들어가기 ----------
 function gate() {
   $('#hubWrap').hidden = Account.configured();
@@ -47,12 +50,13 @@ function gate() {
 }
 function open() {
   $('#gate').hidden = true; $('#tabs').hidden = false; $('#out').hidden = false;
+  Home.badge();
   tab(location.hash.slice(1) || 'classes');
 }
 $('#out').onclick = () => { setKey(''); location.reload(); };
 
 // ---------- 탭 ----------
-const TABS = ['classes', 'plan', 'special', 'accounts', 'inbox', 'msgs', 'files', 'later'];
+const TABS = ['classes', 'home', 'ask', 'plan', 'special', 'accounts', 'inbox', 'msgs', 'files', 'later'];
 function tab(name) {
   if (!TABS.includes(name)) name = 'classes';
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -63,6 +67,8 @@ function tab(name) {
   if (name === 'msgs') fillPick($('#msgClass'), loadMsgs);
   if (name === 'files') fillPick($('#fileClass'), loadFiles);
   if (name === 'plan') paintPlans();
+  if (name === 'home') Home.openApps();
+  if (name === 'ask') Home.openAsk();
 }
 document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => tab(b.dataset.tab); });
 

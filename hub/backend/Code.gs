@@ -48,6 +48,7 @@ var TEACHER_ = {
   hereList: inClass_(hereList_),
   fileList: inClass_(fileList_), fileAdd: inClass_(fileAdd_), fileEdit: inClass_(fileEdit_), fileRemove: inClass_(fileRemove_), fileGetT: inClass_(fileGetT_),
   lessonReady: lessonReady_, lessonDraft: lessonDraft_, lessonSave: lessonSave_, lessonRemove: lessonRemove_,
+  homeSave: homeSave_, askList: askList_, askMark: askMark_, askRemove: askRemove_,
 };
 var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
   myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_ };
@@ -60,6 +61,8 @@ function route_(p) {
   if (a === 'classList') return classList_();
   if (a === 'lessonCards') return lessonCards_();   // 수업 교안 목록·교안 열기(개인정보 없음, 열쇠 없이)
   if (a === 'lessonGet') return lessonGet_(p);
+  if (a === 'homeList') return { home: rget_('hub_home', null) };   // 공개용 홈페이지에 보일 앱(숨긴 것은 앱 이름표만)
+  if (a === 'askSend') return askSend_(p);
   if (TEACHER_[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
     return TEACHER_[a](p);
@@ -673,3 +676,47 @@ function lessonRemove_(p) {
     raw_().deleteProperty(LES + c.id); return { removed: true };
   });
 }
+
+// ---------- 🏠 공개용 홈페이지: 앱 관리 · 문의함 ----------
+var ASK = 'hub_ask_', ASK_MAX = 200, ASK_DAY = 50, ASK_DAYS = 90;
+function homeSave_(p) {
+  var h = p.home || {}, seen = {}, vids = {};
+  var apps = (Array.isArray(h.apps) ? h.apps : []).filter(function (a) { return a && /^[a-z0-9-]{1,30}$/.test(String(a.id || '')) && !seen[a.id] && (seen[a.id] = 1); }).slice(0, 60).map(function (a) {
+    return { id: String(a.id), on: !!a.on, k: ['math', 'class', 'play'].filter(function (k) { return (Array.isArray(a.k) ? a.k : []).indexOf(k) >= 0; }) };
+  });
+  if (!apps.length) throw new Error('앱 목록이 비어 있어요');
+  Object.keys(h.vids && typeof h.vids === 'object' ? h.vids : {}).slice(0, 400).forEach(function (id) {
+    var v = h.vids[id] || {}, o = {}; if (!/^[a-z0-9_]{1,30}$/.test(id)) return;
+    if (/^[A-Za-z0-9_-]{11}$/.test(String(v.yt || ''))) o.yt = String(v.yt);
+    if (v.off) o.off = true;
+    if (o.yt || o.off) vids[id] = o;
+  });
+  var home = { apps: apps, vids: vids };
+  if (JSON.stringify(home).length > 8500) throw new Error('저장할 내용이 너무 많아요');
+  return withLock_(function () { rset_('hub_home', home); return { home: home }; });
+}
+function askAll_() {   // 90일이 지난 문의는 읽거나 받을 때 저절로 지워요
+  var old = new Date(new Date().getTime() - ASK_DAYS * 86400000).toISOString(), all = raw_().getProperties(), out = [];
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf(ASK) !== 0) return;
+    var q = null; try { q = JSON.parse(all[k]); } catch (e) { /* 망가진 것 */ }
+    if (!q || q.at < old) raw_().deleteProperty(k); else out.push(q);
+  });
+  return out.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+}
+function askSend_(p) {
+  var clean = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n); };
+  var q = { who: clean(p.who, 20), app: clean(p.app, 40), text: clean(p.text, 800), mail: clean(p.mail, 100) };
+  if (!q.text) throw new Error('내용을 적어 주세요');
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(q.mail)) throw new Error('답장 받을 메일을 확인해 주세요');
+  return withLock_(function () {
+    var list = askAll_(), day = new Date(new Date().getTime() - 86400000).toISOString();
+    if (list.some(function (x) { return x.mail === q.mail && x.text === q.text; })) return { got: true };   // 두 번 눌러도 하나만
+    if (list.length >= ASK_MAX || list.filter(function (x) { return x.at > day; }).length >= ASK_DAY) throw new Error('지금은 문의가 많아요. 내일 다시 보내 주세요');
+    q.id = newCode_(); q.at = new Date().toISOString(); q.done = false; rset_(ASK + q.id, q); return { got: true };
+  });
+}
+function askOne_(id) { var q = /^[a-z0-9]{8}$/.test(String(id || '')) ? rget_(ASK + id, null) : null; if (!q) throw new Error('문의를 찾지 못했어요'); return q; }
+function askList_() { return { list: askAll_() }; }
+function askMark_(p) { return withLock_(function () { var q = askOne_(p.id); q.done = !!p.done; rset_(ASK + q.id, q); return { ask: q }; }); }
+function askRemove_(p) { return withLock_(function () { var q = askOne_(p.id); raw_().deleteProperty(ASK + q.id); return { removed: true }; }); }

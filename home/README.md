@@ -1,0 +1,14 @@
+# 블록앤비트 공개용 홈페이지
+
+놀이 · 수학 영상 · 문의, 화면 셋이에요. 로그인이 없고, 놀이 기록은 쓰는 기기에만 남아요.
+
+- `list.js` 넣을 수 있는 앱 목록(새 앱은 여기에 한 줄). 보일지, 묶음, 순서는 선생님이 교실 관리 「앱 관리」에서 정해요.
+- `build.mjs` 목록에 있는 앱의 화면 파일만 골라 `dist/` 로 옮겨요. `npm test` 가 다른 파일이 섞이지 않았는지 확인해요.
+- `functions/` Cloudflare 에서 도는 서버 쪽: `/api/home`(앱 목록), `/api/ask`(문의 받기), 영상 조각 보내기(아이폰용).
+- 문의와 앱 목록은 `hub/backend/Code.gs` 가 저장해요. 문의는 90일이 지나면 지워져요.
+
+## Cloudflare Pages 설정
+Root directory `home` · Build command `node build.mjs` · Build output directory `dist` · 프로젝트 이름 `blockandbit`
+
+## 화면 시험
+`tests/e2e.mjs` 맨 위에 준비하는 방법이 있어요.

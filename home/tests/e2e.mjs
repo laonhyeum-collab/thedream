@@ -1,0 +1,62 @@
+// 화면 시험: 교실 관리에서 고르기 → 공개용 홈페이지에 나타나기, 문의 → 문의함, 앱 14개 열기
+// 준비: node build.mjs 다음 HUB=8791 로 가짜 저장소를 이 파일이 켜요. 홈페이지는 따로 켜 두어요:
+//   npx wrangler pages dev dist --port 8788 --compatibility-date 2026-01-01 --binding HUB_URL=http://127.0.0.1:8791
+//   교실 관리는 저장소 맨 위에서 python3 -m http.server 8790
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { loadHub } from '../../hub/tests/fake-gas.mjs';
+import { APPS } from '../list.js';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const H = process.env.HOME_URL || 'http://127.0.0.1:8788/', T = process.env.TEACHER_URL || 'http://127.0.0.1:8790/hub/teacher/', SHOT = process.env.SHOT || '';
+const hub = loadHub('t1'), ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✓ ' + m); };
+const srv = createServer((q, r) => { let b = ''; q.on('data', (d) => (b += d)).on('end', () => r.end(JSON.stringify(hub.call(JSON.parse(b || '{}'))))); }).listen(8791);
+const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+const bad = [], watch = (p, n) => { p.on('pageerror', (e) => bad.push(`${n}: ${e.message}`)); p.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(H)) bad.push(`${n}: ${r.status()} ${r.url()}`); }); };
+const shot = (p, n) => (SHOT ? p.screenshot({ path: `${SHOT}/${n}.png` }) : null);
+try {
+  if (process.env.PART !== 'apps') {
+    const t = await br.newPage({ viewport: { width: 1280, height: 850 } }); watch(t, '교실 관리'); t.on('dialog', (d) => d.accept());
+    const HU = 'https://script.google.com/macros/s/TESTHUB/exec';
+    await t.context().route(/^https:\/\/script\.google\.com\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hub.call(JSON.parse(r.request().postData() || '{}'))) }));
+    await t.goto(T + '?hub=' + encodeURIComponent(HU)); await t.fill('#tkey', 't1'); await t.click('#enter'); await t.click('[data-tab=home]'); await t.waitForSelector('#pubs .pub');
+    const row = (id) => t.locator(`#pubs [data-id="${id}"]`);
+    ok(await row('snow-match').count() === 1 && await t.locator('#pubs .pub').count() === APPS.length, '앱 관리에 앱이 다 나와요');
+    await shot(t, 't_apps');
+    await row('random-race').getByRole('button', { name: '숨김' }).click();
+    await row('snow-match').locator('.ks button', { hasText: '수업용' }).click();
+    for (let i = 0; i < 3; i++) await row('snow-match').locator('[data-d="-1"]').click();
+    await t.locator('#pubVids input').first().fill('https://youtu.be/6lHnxYyavA4');
+    await t.click('#homeSave'); await t.waitForSelector('#homeSay.good'); ok(await t.locator('#homeSave').isDisabled(), '홈페이지에 적용했어요');
+    await t.setViewportSize({ width: 390, height: 844 }); await t.waitForTimeout(150); ok(await t.evaluate(() => document.documentElement.scrollWidth) <= 390, '폰에서 옆으로 넘치지 않아요'); await shot(t, 't_apps_m'); await t.setViewportSize({ width: 1280, height: 850 });
+
+    for (const [k, w, h] of [['d', 1280, 800], ['l', 1366, 650], ['m', 390, 844], ['t', 820, 1180], ['tv', 1920, 1080]]) {
+      const c = await br.newContext({ viewport: { width: w, height: h }, hasTouch: k === 'm' }), p = await c.newPage(); watch(p, k);
+      await p.goto(H); await p.waitForFunction(() => localStorage.getItem('bb.home')); await p.waitForTimeout(250);
+      for (const g of ['play', 'video', 'ask']) {
+        await p.click(`#on [href="#${g}"]`); if (g === 'video') await p.click('#grades button:last-child'); await p.waitForTimeout(300);
+        const [sh, sw, top] = await p.evaluate(() => { scrollTo(0, 9999); const r = [document.documentElement.scrollHeight, document.documentElement.scrollWidth, document.querySelector('.oh').getBoundingClientRect().top]; scrollTo(0, 0); return r; });
+        await shot(p, `h_${k}_${g}`); ok(sh <= h + 1 && sw <= w && top === 0, `${w}×${h} ${g}: 한 화면 (${sh})`);
+      }
+      if (k === 'd') {
+        await p.goBack(); ok(await p.isVisible('#pg-video'), '뒤로 가기도 돼요'); await p.click('#on [href="#play"]');
+        const names = async (n) => { await p.click(`#kinds button:has-text("${n}")`); return p.$$eval('#row b', (e) => e.map((x) => x.textContent)); };
+        const cls = await names('수업용'); ok(!cls.includes('랜덤뽑기 경주장') && cls.includes('눈송이 짝 맞추기'), '선생님이 고른 묶음과 숨김이 홈페이지에 나와요'); ok((await names('혼자'))[1] === '눈송이 짝 맞추기' || (await names('혼자'))[0] === '눈송이 짝 맞추기', '순서도 따라와요');
+        await p.click('#on [href="#video"]'); await p.click('#grades button:first-child'); await p.locator('#vg button').first().click(); ok(/youtube-nocookie\.com\/embed\/6lHnxYyavA4/.test(await p.getAttribute('#vs iframe', 'src')), '유튜브 주소를 넣은 영상은 유튜브로 열려요'); await p.click('#vd [data-x]');
+        await p.locator('#vg button').nth(1).click(); const vr = await p.evaluate(async () => { const r = await fetch(document.querySelector('#vs video').src, { headers: { range: 'bytes=0-9' } }); return [r.status, (await r.arrayBuffer()).byteLength]; }); ok(vr[0] === 206 && vr[1] === 10, '영상 파일을 조각으로 받아요'); await shot(p, 'h_player'); await p.click('#vd [data-x]');
+        await p.click('#on [href="#ask"]'); await p.click('#qb'); ok(/내용/.test(await p.textContent('#qs')), '빈 문의는 못 보내요');
+        await p.fill('#qt', '[예시] <b>태블릿</b>에서 되나요?'); await p.fill('#qm', 'teacher@example.com'); await p.check('#qc'); await p.click('#qb'); await p.waitForSelector('#qs.ok'); ok(true, '문의를 보냈어요');
+        await p.goto(H + 'games/random-race/'); await p.waitForSelector('text=이 놀이는 지금 쉬고 있어요'); ok(true, '숨긴 앱은 주소로 들어와도 쉬는 중이에요');
+        for (const u of ['hub/teacher/', 'lessons/', 'hub/backend/Code.gs', 'math-drill/', 'site/index.html', '.git/config', 'hub/config.js', 'functions/_hub.js']) ok((await p.request.get(H + u)).status() === 404, `/${u} 는 열리지 않아요`);
+      }
+      await c.close();
+    }
+    await t.click('[data-tab=ask]'); await t.waitForSelector('#askList .msg'); ok((await t.textContent('#askList .text')) === '[예시] <b>태블릿</b>에서 되나요?', '문의함에 글 그대로 와요'); await shot(t, 't_ask');
+    await t.click('[data-a=done]'); await t.waitForSelector('#askList .tag.off'); ok((await t.textContent('#askTab')) === '문의함', '답장 표시를 하면 숫자가 사라져요'); await t.click('[data-a=del]'); await t.waitForFunction(() => !document.querySelector('#askList .msg')); ok(true, '문의를 지워요');
+  } else {
+    hub.T({ action: 'homeSave', home: { apps: APPS.map((a) => ({ id: a.id, on: true, k: a.k })) } });
+    for (const a of APPS.filter((_, i) => i % 2 === Number(process.env.HALF || 0))) { const p = await br.newPage({ viewport: { width: 1024, height: 768 } }); watch(p, a.id); await p.goto(H + a.open); await p.waitForTimeout(2500); const n = await p.evaluate(() => document.body.innerText.trim().length); ok(n > 10, `${a.name} 열려요`); 
+      const go = p.locator('button:visible, a:visible').filter({ hasText: /^(게임 시작|출발!|놀이 시작!|🌱 처음부터 하기|1단계|쉬움|네온 야시장|.*눈 놀이터|.*게임하기)/ }).first(); if (await go.count()) { await go.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(1800); ok(true, `${a.name} 시작해 봤어요`); }
+      await shot(p, 'a_' + a.id); await p.close(); }
+  }
+  ok(!bad.length, '오류 없음 ' + bad.slice(0, 8).join(' | '));
+} finally { await br.close(); srv.close(); }
