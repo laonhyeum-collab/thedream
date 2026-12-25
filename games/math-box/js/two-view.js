@@ -15,7 +15,7 @@ export class TwoView extends FruitView {
   }
   two(o) {
     this.clean(); this.tags = []; this.paired = null; this.bask = [[], []]; this.pool = []; this.fruits = [];
-    this.box = SIDE.map((name, i) => { const g = this.basket(i ? 0x4FA65A : 0xE2523C, i ? 0x37803F : 0xB93A28); g.position.set(i ? X : -X, Y0, Z0); g.rotation.x = TILT; g.userData.k = i; this.work.add(g, mesh(rbox(2.7, 0.9, 1, 0.08), this.wood, i ? X : -X, 0.42, Z0 - 0.7)); if (!o.cards) this.hit.push(g); this.sign(g, name, 0.1, 1.74, false, o.cards ? 0.52 : 0.62); return g; });
+    this.box = SIDE.map((name, i) => { const g = this.basket(i ? 0x4FA65A : 0xE2523C, i ? 0x37803F : 0xB93A28); g.position.set(i ? X : -X, Y0, Z0); g.rotation.x = TILT; g.userData.k = i; this.work.add(g, mesh(rbox(2.7, 0.9, 1, 0.08), this.wood, i ? X : -X, 0.42, Z0 - 0.7)); if (!o.cards) this.hit.push(g); this.sign(g, name, 0.1, 1.74, false, o.cards ? 0.52 : 0.62); if (o.cards) g.children[g.children.length - 1].position.x = i ? -1.2 : 1.2; return g; });   // 카드가 있으면 이름표는 카드 사이로
     const add = (name, to) => { const f = this.fruit(name); f.userData.k = 2 + this.fruits.length; f.rotation.y = this.fruits.length * 2.1; this.fruits.push(f); to.push(f); this.work.add(f); if (!o.cards) this.hit.push(f); return f; };
     if (o.cards) { for (let i = 0; i < o.a; i++) add(o.f, this.bask[0]); if (o.mode !== 'take') for (let i = 0; i < o.b; i++) add(o.g, this.bask[1]); this.card = o.cards.map((n, i) => this.numCard(n, i)); }
     else { if (o.mode === 'join') for (let i = 0; i < o.a; i++) add(o.f, this.bask[0]); const n = o.mode === 'join' ? 9 : o.n; for (let i = 0; i < n; i++) add(o.f, this.pool); this.work.add(mesh(rbox(8.9, 0.16, 1.15, 0.07), this.wood, 0, 0.08, 3.2)); }
