@@ -1,0 +1,10 @@
+{
+  "name": "doll-claw",
+  "private": true,
+  "type": "module",
+  "description": "문방구 앞 인형뽑기: 선생님이 적어 둔 항목을 집게로 뽑는 교실 앱",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}
