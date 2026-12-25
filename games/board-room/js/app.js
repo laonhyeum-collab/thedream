@@ -24,7 +24,7 @@ function seg() {
 }
 function make() { const v = new Table($('stage'), { still: test }); v.after = place; v.calm = soft; v.go(); return v; }
 const count = () => ((g.n?.[0] ?? 2) === (g.n?.[1] ?? 2) ? g.n?.[0] ?? 2 : Number(pickd.num));
-function fresh() { const n = count(); humans = pickd.mode === 'friends' ? n : 1; names = Array.from({ length: n }, (_, i) => (humans > 1 ? `${i + 1}번` : i ? BOTS[i - 1] : '나')); s = g.setup({ n, level: pickd.level, r, humans }); s.n = n; s.turn ??= 0; s.score ??= Array(n).fill(0); s.ev = []; ui = {}; view?.open(g.place || 'meadow', humans > 1 ? 0 : n - 1); }
+function fresh() { const n = count(); humans = pickd.mode === 'friends' ? n : 1; names = Array.from({ length: n }, (_, i) => (humans > 1 ? `${i + 1}번` : i ? BOTS[i - 1] : '나')); s = g.setup({ n, level: pickd.level, r, humans }); s.n = n; s.turn ??= 0; s.score ??= Array(n).fill(0); s.ev = []; ui = {}; view?.open(g.id, humans > 1 ? 0 : n - 1); }
 function demo() { if (!view) return; running = false; fresh(); room(); const d = g.draw(s, look(true)); view.show(d.items.map((x) => ({ ...x, on: false }))); hits([]); }
 function room() {
   if (!view) return; const W = innerWidth, H = innerHeight, now = ['start', 'play', 'end'].find((k) => !$(k).hidden); if (!now) return;
