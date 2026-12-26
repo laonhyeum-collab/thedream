@@ -1,5 +1,5 @@
 // ① 기획: 「게임 섞기」(주제 × 놀이 방식, 바로 움직이는 미리보기)와 활동지 여섯 칸, 오브젝트 그림 고르기·그리기·넣기
-import { THEMES, STYLES, CHECKS, ROLES, FEATS, EXAMPLE } from '../content/ideas.js';
+import { THEMES, STYLES, CHECKS, ROLES, FEATS } from '../content/ideas.js';
 import * as P from './plan.js';
 import { refreshAll } from './flow.js';
 import { NAMES, KIDS, BACKS } from './art.js';
@@ -11,7 +11,6 @@ let mix = null, PV = null;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const used = (A) => A.S.title || A.S.story || Object.values(A.S.flow).some((f) => f.length);
 
-export function example(A) { mix = { t: EXAMPLE.theme, y: EXAMPLE.style }; A.view.mix = true; A.render(); }
 export function render(A, el) {
   if (!('mix' in A.view)) A.view.mix = !used(A) && !A.S.own;
   if (PV) PV.stop();

@@ -39,6 +39,9 @@ h1 { font-size: clamp(40px, 11vw, 60px); line-height: 1.05; color: #fff; paint-o
 .card { padding: 16px 18px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2px var(--line), 0 5px 14px rgba(110, 70, 20, .07); }
 .next { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 22px auto 0; } .next .go { max-width: 420px; }
 
+#demo { display: none; } .demo #demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 1500px; margin: 0 auto 10px; padding: 0 22px; } #demo p { flex: 1 1 300px; }
+.demo :is(#save, #saved, [data-mix], .hand) { display: none; }
+
 /* 게임 섞기 */
 .mixer { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; } .tv { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #EFE3C8; box-shadow: 0 0 0 7px #fff, 0 0 0 9px var(--line), 0 12px 26px rgba(110, 70, 20, .22); } .tv canvas { display: block; width: 100%; height: 100%; }
 .show .card { margin-top: 20px; text-align: center; } #mx h2 { font-size: 27px; color: var(--leaf); } .cast { display: flex; justify-content: center; gap: 10px; margin: 12px 0 14px; } .cast figure { flex: 1; max-width: 170px; padding: 8px 4px; border-radius: 16px; background: #F9F2E0; } .cast img { object-fit: contain; } figcaption { line-height: 1.2; } figcaption small { display: block; color: var(--soft); font-size: 16px; }
