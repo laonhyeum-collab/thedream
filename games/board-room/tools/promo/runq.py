@@ -1,7 +1,7 @@
 # queue.py : 목소리가 다 된 편부터 하나씩 촬영·합성 (두 편씩 동시에). 05:25(한국 시간)부터는 새로 시작하지 않음
 import json, re, subprocess as sp, time, os, threading, datetime
 NEED = {}
-for f in ('jobs4', 'jobs5', 'jobs6'):
+for f in ('jobs4', 'jobs5', 'jobs6', 'jobs7'):
     for j in json.load(open(f + '.json')): NEED.setdefault(j['key'][:-2], []).append((f, j['key']))
 def best(f, k):
     L = f'tts{f[-1]}.log'
@@ -12,12 +12,12 @@ def ended(f):
     if run: seen.add(f)
     return f in seen and not run
 def late(): t = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=9); return 2 <= t.hour < 7 and (t.hour, t.minute) >= (5, 25)
-lock = threading.Lock(); todo = list(NEED)
+lock = threading.Lock(); todo = [g for g in NEED if not os.path.exists(f'out/{g}_cover.jpg') or g in ('maze', 'sound')]
 def pick():
     with lock:
-        E = {f: ended(f) for f in ('jobs4', 'jobs5', 'jobs6')}
+        E = {f: ended(f) for f in ('jobs4', 'jobs5', 'jobs6', 'jobs7')}
         for g in todo:
-            if all(best(*q) >= .93 or (E[q[0]] and best(*q) > 0) for q in NEED[g]): todo.remove(g); sp.run(['../py3/bin/python', 'prep.py'], capture_output=True); return g
+            if all(os.path.exists(f'voice/{q[1]}.ok') or (E[q[0]] and best(*q) > 0) for q in NEED[g]): todo.remove(g); sp.run(['../py3/bin/python', 'prep.py'], capture_output=True); return g
 def work():
     while todo and not late():
         g = pick()

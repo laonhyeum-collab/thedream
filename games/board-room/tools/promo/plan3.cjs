@@ -19,7 +19,7 @@ module.exports = {
     end: ['4분의 3을 고르셨어요?', '막대로 크기를 견주는|분수 카드놀이'],
     run: async (A) => { await A.say(0); await A.say(1); await A.say(2, [[0.5, () => A.tapGo(3)]]); await A.say(3); await A.say(4); await A.say(5); const s = await A.st(); console.log(J(s.score), s.big); } },
   bingo: { no: 51, game: 'pic-bingo', app: '그림 낱말 빙고', seed: 4, num: 2, level: 'mid', setup: "const Q=[[17,31],[37,56]]; s.card[0]=[15,31,8,17,51,37,19,56,29]; s.show=[15,51]; s.bot=[[],[999,999]].map((b)=>b.length?b:[999,999]); s.max=99;" + OV("s.show=Q[s.no-2]||[29,19]; s.bot=[[999,999],[999,999]]; s.max=99; s.t=0;"), bg: '#3FA37F', fg: '#FFFDF0', ac: '#FFE24A', ln: '#FFC93C', L: [
-    ['영어 낱말이 나오면|*그림을 찾아요*', '영어 낱말이 나오면, 그림을 찾아요!'], ['*whale* 그리고 *robot!*', '웨일, 그리고 로봇!', 3.2], ['*monkey, apple!*', '몽키, 애플!', 3], ['*carrot, bell!*', '캐럿, 벨!', 3], ['다음은?|*먼저 눌러 보세요*', '다음은? 화면을 먼저 눌러 보세요!', 4]],
+    ['영어 낱말이 나오면|*그림을 찾아요*', '영어 낱말이 나오면, 그림을 찾아요!'], ['*whale* 그리고|*robot!*', '웨일, 그리고 로봇!', 3.2], ['*monkey,|apple!*', '몽키, 애플!', 3], ['*carrot, bell!*', '캐럿, 벨!', 3], ['다음은?|*먼저 눌러 보세요*', '다음은? 화면을 먼저 눌러 보세요!', 4]],
     end: ['corn과 turtle은 어디 있을까요?', '영어 낱말과 그림을 짝짓는|빙고 놀이'],
     run: async (A) => { const T = (a, b) => [[0.8, () => A.tapGo(a)], [1.7, () => A.tapGo(b)]]; await A.say(0); await A.say(1, T(15, 51)); console.log(J((await A.st()).show)); await A.say(2, T(17, 31)); await A.say(3, T(37, 56)); await A.say(4); const s = await A.st(); console.log(J(s.show), J(s.got[0])); } },
   seed: { no: 52, game: 'mancala', app: '씨앗 뿌리기', seed: 4, num: 2, cd: [2], bg: '#C9D98A', fg: '#33301A', ac: '#8A3A1A', ln: '#8A5A3C', L: [
@@ -31,7 +31,7 @@ module.exports = {
     end: ['어떤 재료를 올리고 싶으세요?', '더하기와 빼기로 굽는|피자 가게'],
     run: async (A) => { const T = (v, k) => { let i; return [[0.4, async () => { i = (await A.st()).row.findIndex((c) => c.v === v); await A.tapUi('c', i); }], [1.3, () => A.tapGo([i, k])]]; }; await A.say(0); await A.say(1); await A.say(2, T(9, 0)); await A.say(3); await A.wait(() => __b.mine, 5); await A.say(4, T(7, 2)); await A.say(5); console.log(J((await A.st()).pz[0].map((x) => x.on))); } },
   water: { no: 54, game: 'water-drop', app: '물방울 피하기', seed: 4, num: 2, cd: [3], setup: "s.t=5; s.v=22; s.hand[0]=[['t',-2],['v',1],['v',-4]]; s.hand[1]=[['v',-4],['t',1],['t',1]];", bg: '#E9E2C6', fg: '#2F3A30', ac: '#C4401F', ln: '#3F9F88', L: [
-    ['차가운 컵에|*왜 물방울이 생길까요?*', '차가운 컵에, 왜 물방울이 생길까요?'], ['따뜻한 공기는|수증기를 *많이* 품어요', '따뜻한 공기는, 수증기를 많이 품어요.'], ['지금은 30도,|수증기 *22*', '지금은 삼십 도, 수증기는 이십이.'], ['기온이 *10도 내려가면?*', '기온이 십 도 내려가면, 어떻게 될까요?', 4.4], ['넘친 만큼|*물방울이 돼요!*', '넘친 만큼, 물방울이 돼요!', 3], ['이게 바로 *응결!*', '이게 바로, 응결!', 2.2]],
+    ['차가운 컵에|*왜 물방울이 생길까요?*', '차가운 컵에, 왜 물방울이 생길까요?'], ['따뜻한 공기는|수증기를 *많이* 품어요', '따뜻한 공기는, 수증기를 많이 품어요.'], ['지금은 30도,|수증기 *22*', '지금은 삼십 도, 수증기는 이십이.'], ['기온이|*10도 내려가면?*', '기온이 십 도 내려가면, 어떻게 될까요?', 4.4], ['넘친 만큼|*물방울이 돼요!*', '넘친 만큼, 물방울이 돼요!', 3], ['이게 바로 *응결!*', '이게 바로, 응결!', 2.2]],
     end: ['또 어디에서 물방울을 보셨어요?', '응결을 눈으로 보는|과학 카드놀이'],
     run: async (A) => { await A.say(0); await A.say(1); await A.say(2); await A.say(3); await A.say(4, [[0.3, () => A.tapGo(0)]]); await A.say(5); console.log(J((await A.st()).score)); } },
   stairs: { no: 55, game: 'hundred-stairs', app: '백 계단', seed: 4, num: 1, cd: [3], setup: 's.line=[47,12,88,60]; s.hand[0]=[13,39,49,58,65,81,86,91]; s.d=s.d.filter((v)=>!s.hand[0].includes(v));', bg: '#7FA85A', fg: '#FFFDF0', ac: '#FFE24A', ln: '#F3E9C0', L: [
