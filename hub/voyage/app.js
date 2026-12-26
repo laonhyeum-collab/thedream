@@ -9,8 +9,9 @@ import { lookPhoto } from '../3d/photo.js';
 import { PORTS, portOf, px, pz } from './map-data.js';
 import { isCalm, setCalm } from './scene.js';
 import { harbor, voyage } from './harbor.js';
+import { isles } from './isles.js';
 import { world } from './world.js';
-import { SEASON, seasonShore, falling } from './lands.js';
+import { SEASON } from './lands.js';
 import { Book, solve, solved, sail, canSail, hasPuzzle, stamped } from './state.js';
 import { KINDS } from './puzzle-data.js';
 import { openPuzzle } from './puzzles.js';
@@ -32,7 +33,8 @@ const special = () => cls?.kind === 'special', season = () => (special() && SEAS
 const placeName = (p) => `${p.name} ${p.port}`;
 const sheetTitle = (p) => (p.home ? '한국 인천' : placeName(p));
 let ping = ''; function hello(place) { if (ping === place) return; ping = place; Account.call({ action: 'hello', place }).catch(() => {}); }
-const top = (left) => `<div class="top">${left}<span class="sp"></span><button class="bt" id="tMail" type="button" aria-label="쪽지">${ic.mail}<span class="hide">쪽지</span>${mail ? `<i>${mail}</i>` : ''}</button><button class="bt navy" id="tPass" type="button" aria-label="내 여권">${ic.pass}<span class="hide">내 여권</span></button></div>`;
+const tb = (id, icon, name, cls = '', n = 0) => `<button class="tb ${cls}" id="${id}" type="button">${ic[icon]}<span>${name}</span>${n ? `<i>${n}</i>` : ''}</button>`;
+const top = (title, more = '') => `<div class="top"><span class="chip">${title}</span><span class="sp"></span>${more}${tb('tMail', 'mail', '쪽지', 'mail', mail)}${tb('tPass', 'pass', '내 여권', 'navy')}</div>`;
 const wireTop = () => { on('#tMail', () => openPass('mail')); on('#tPass', () => openPass('pass')); };
 async function content() { if (special()) return (await SPECIAL()).default; return here in WEEKS ? (await WEEKS[here]()).default : { week: here, sheet: [], app: '', title: '' }; }
 
@@ -73,15 +75,16 @@ async function refresh() {
 const done = (w) => trip['w' + w] || {};
 
 // ---------- 지도 ----------
-function map(all = false) {
+function map(all = false, move = '') {
+  if (!all && !move) { const k = 'bb.voyage.seen', w = String(week()); try { if (localStorage.getItem(k) !== w) { move = 'in'; localStorage.setItem(k, w); } } catch { /* 괜찮아요 */ } }
   view = 'map'; hello('home'); const w = week(), p = portOf(w), gone = done(w).sailed && w < 30, nx = portOf(w + 1), m = small(), sp = gone ? nx : p;
-  stage(() => world(scene, w, { sailed: gone, near: !all, pin: all ? 0.95 : 0.62, ship: all ? 0.3 : 0.2, flag: all ? 1.5 : 1 }));
+  stage(() => world(scene, w, { sailed: gone, move, near: !all, pin: all ? 0.95 : 0.62, ship: all ? 0.3 : 0.2, flag: all ? 1.5 : 1 }));
   const whole = () => { const a = innerWidth / innerHeight; return { az: 0, el: 1, d: Math.max(84, 192 / a), x: 0, y: 0, z: small() ? 6 : 3 }; };
   if (E) { const [x, z, q] = E.here, cx = gone ? q.x : (x + q.x) / 2, cz = gone ? q.z : (z + q.z) / 2; E.go(all ? (m ? { az: 0, el: 0.85, d: 74, x: x, y: 0, z: 4 } : whole()) : m ? { az: -0.06, el: 0.72, d: 31, x: cx, y: -2.2, z: cz } : { az: -0.08, el: 0.62, d: 25, x: cx - 1.8, y: 0, z: cz + 1.6 }, true); tapMap(w); }
-  ui.innerHTML = top(`<button class="bt" id="tAll" type="button">${all ? ic.ship : ic.map}${all ? '배로 가기' : '전체 지도'}</button>`)
+  ui.innerHTML = top(all ? '전체 지도' : '세계 지도', tb('tAll', all ? 'ship' : 'map', all ? '내 배' : '전체 지도', 'green'))
     + (all ? `<p class="chip" style="position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:2">다녀온 나라를 누르면 다시 가 볼 수 있어요</p>` : `<section class="card here"><div class="row">${flag(sp.cc)}<div><p class="sm">${gone ? '다음 나라로 가는 길이에요' : w === 1 ? '여기서 배가 떠나요' : w === 30 ? '세계를 한 바퀴 돌아 도착했어요' : `${w}번째 나라에 도착했어요`}</p><p class="big">${sheetTitle(sp)}</p></div></div><button class="bt gold go" id="goLand" type="button">${gone ? `${p.name} 다시 보기` : '오늘 수업 시작'}</button></section>
     <div class="side"><button class="bt" id="goFree" type="button">${ic.play}자유 놀이</button></div>`);
-  on('#tAll', () => map(!all)); on('#goLand', () => { here = w; land(); }); on('#goFree', free); wireTop();
+  on('#tAll', () => map(!all)); on('#goLand', () => { here = w; land(); }); on('#goFree', () => free()); wireTop();
 }
 function tapMap(w) {   // 다녀온 나라의 항구를 톡 누르면 그 나라로
   let d = null; E.canvas.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; });
@@ -89,26 +92,40 @@ function tapMap(w) {   // 다녀온 나라의 항구를 톡 누르면 그 나라
 }
 const spot = (p) => [px(p.at[1]), pz(p.at[0])];
 
-// ---------- 나라 ----------
-async function land() {
-  view = 'land'; hello('lesson'); const C = await content(), p = portOf(here), m = small(), s = SEASON[season()];
-  if (special()) shoreScene({ cam: m ? { az: 0.16, el: 0.2, d: 50, x: 0, y: 0 } : { az: 0.16, el: 0.15, d: 40, x: 1, y: 3.4 } });
-  else stage(() => harbor(scene, p, { mine: look, cam: m ? { az: 0.06, el: 0.12, d: 70, x: 3.6, y: -0.6 } : { az: 0.08, el: 0.12, d: 56, x: 2, y: 4 }, ship: m ? [-8, 28, 0.2, 0.7] : [-15, 27, 0.2, 0.85], quay: m ? [[2.6, 0.5, 0.1, 'cheer'], [5.2, 0.3, -0.1]] : [[3.4, 0.7, 0.1, 'cheer'], [6.2, 0.2, 0], [9, 0.5, -0.2]], flag: m ? [8.2, 1.4, 18.4] : [12.5, 1.4, 18.4] }));
-  if (view !== 'land') return;
-  ui.innerHTML = top(`<span class="chip">${special() ? `${SEASON_NAME[season()]} 특강` : flag(p.cc) + sheetTitle(p)}</span>${special() ? `<button class="bt" id="tFree" type="button">${ic.play}<span class="hide">자유 놀이</span></button>` : `<button class="bt" id="tMap" type="button" aria-label="지도">${ic.map}<span class="hide">지도</span></button>`}`) + '<nav class="steps" id="steps"></nav>';
-  on('#tMap', () => { here = week(); map(); }); on('#tFree', free); wireTop(); steps(C);
+// ---------- 나라: 섬을 돌며 할 일을 해요 ----------
+let dock = '';   // 배가 서 있는 섬
+const NAME = { sheet: '활동지 섬', together: '함께 섬', puzzle: '퍼즐 섬', port: '항구', free: '놀이 섬' };
+async function land(from = '') {
+  view = 'land'; dock = from; hello('lesson'); const C = await content(), p = portOf(here); if (view !== 'land') return;
+  ui.innerHTML = top(special() ? `${SEASON_NAME[season()]} 특강` : flag(p.cc) + sheetTitle(p), special() ? '' : tb('tMap', 'map', '지도', 'green')) + '<div class="signs"></div><section class="card guide" id="guide" aria-live="polite"></section>';
+  on('#tMap', () => { here = week(); map(); }); wireTop(); const L = stopList(C), n = portOf(Math.min(30, here + 1));
+  stage(() => isles(scene, { land: p, season: special() ? season() : '', next: p.home ? 'kr' : n.cc, stops: L, at: dock, mine: look, signs: $('.signs'), onArrive: (k) => { dock = k; open(k, C); } }));
+  if (!E) plain(L, C); guide(L);
 }
-// 나라 화면의 칸: 교안에서 고른 것(content.steps)만. 안 골랐으면 있는 것 모두
+// 나라 화면의 섬: 교안에서 고른 것(content.steps)만. 안 골랐으면 있는 것 모두
 function plan(C) {
   const p = portOf(here), app = appById(C.app || (cls?.apps || [])[0]), have = { sheet: !!C.sheet?.length, together: !!app, puzzle: !special() && hasPuzzle(p), port: !special() };
-  return { app, list: (C.steps || ['sheet', 'together', 'puzzle', 'port']).filter((k) => have[k]) };
+  return { app, list: [...(C.steps || ['sheet', 'together', 'puzzle', 'port']).filter((k) => have[k]), ...(special() ? ['free'] : [])] };
 }
-function steps(C) {
-  const box = $('#steps'); if (!box) return; const p = portOf(here), { app, list } = plan(C), t = done(special() ? 0 : here), n = solved(trip, p.id), got = (t.answers || []).filter((x) => x != null).length, open = here < week() || canSail(trip, p, cls?.port && here === week());
-  const S = { sheet: [t.done, 'pen', '활동지', t.done ? '다 풀었어요' : got ? `${got}문제 풀었어요` : `${C.sheet?.length}문제가 있어요`], together: [t.app, 'face', '함께 하기', app?.name], puzzle: [n === 4, 'puz', `${p.name} 퍼즐`, n === 4 ? '도장을 받았어요' : n ? `${n}단계까지 풀었어요` : '4단계 풀면 도장'], port: [t.sailed, 'ship', p.home ? '여행 마치기' : '항구로 가기', t.sailed ? (p.home ? '세계 여행을 마쳤어요' : '다음 나라로 떠났어요') : open ? (p.home ? '여권을 완성해요' : '배가 떠날 준비를 했어요') : hasPuzzle(p) ? '도장을 받으면 출발' : '수업이 끝나면 출발'] };
-  const next = list.find((k) => !S[k][0] && (k !== 'port' || open));
-  box.innerHTML = list.map((k) => { const [ok, i, a, b] = S[k]; return `<button class="st ${ok ? 'done' : k === next ? 'on' : k === 'port' && !open ? 'lock' : ''}" data-k="${k}" type="button">${ic[ok ? 'ok' : i]}<span><b>${esc(a)}</b><span>${esc(b)}</span></span></button>`; }).join('');
-  box.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => ({ sheet: () => work(C), together: () => { (trip['w' + (special() ? 0 : here)] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, () => steps(C)); }, puzzle: () => puzzles(C), port: () => depart(C, open) })[b.dataset.k](); });
+const canGo = () => here < week() || canSail(trip, portOf(here), cls?.port && here === week());
+function stopList(C) {
+  const p = portOf(here), { app, list } = plan(C), t = done(special() ? 0 : here), n = solved(trip, p.id), got = (t.answers || []).filter((x) => x != null).length, go = canGo();
+  const S = { sheet: [t.done, t.done ? '다 풀었어요' : got ? `${got}문제 풀었어요` : `${C.sheet?.length}문제`], together: [t.app, app?.name], puzzle: [n === 4, n === 4 ? '도장 받았어요' : n ? `4단계 중 ${n}단계` : '4단계 풀면 도장'], port: [t.sailed, t.sailed ? (p.home ? '여행을 마쳤어요' : '떠났어요') : go ? (p.home ? '여권 완성' : '떠날 준비 끝') : hasPuzzle(p) ? '도장 받으면 출발' : '수업 끝나면 출발'], free: [false, '게임하기'] };
+  const next = list.find((k) => !S[k][0] && (k !== 'port' || go));
+  return list.map((k) => ({ k, name: NAME[k], sub: S[k][1] || '', state: S[k][0] ? 'done' : k === next ? 'on' : k === 'port' && !go ? 'lock' : '' }));
+}
+// 아래 안내판: 지금 무엇을 하면 되는지 한 줄 + 출발 단추
+const SAY = { sheet: '먼저 활동지 섬으로 가서 문제를 풀어요', together: '함께 섬으로 가서 오늘 활동을 해요', puzzle: '퍼즐 섬에서 퍼즐을 풀고 도장을 받아요', port: '항구로 가서 다음 나라로 떠나요', free: '놀이 섬으로 가서 놀아요' };
+function guide(L) {
+  const g = $('#guide'), n = L.find((s) => s.state === 'on'); if (!g) return;
+  g.innerHTML = n ? `<p>${SAY[n.k]}</p><button class="bt gold go" id="gGo" type="button">${ic.ship}${n.name}${n.k === 'port' ? '로' : '으로'} 출발</button>` : `<p>${L.some((s) => s.state === 'lock') ? '잘했어요! 선생님이 수업을 마치면 배가 떠나요' : '모두 했어요! 가고 싶은 섬을 눌러 보세요'}</p>`;
+  on('#gGo', () => E ? E.sailTo(n.k) : $(`.signs [data-k=${n.k}]`)?.click());
+}
+function plain(L, C) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign ${s.state}" data-k="${s.k}" type="button"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => { dock = b.dataset.k; open(dock, C); }; }); }   // 입체를 못 그리는 기기
+function steps(C) { if (view !== 'land') return; const L = stopList(C); E?.set ? E.set(L) : plain(L, C); guide(L); }
+function open(k, C) {
+  const { app } = plan(C); if (view !== 'land') return;
+  ({ sheet: () => work(C), together: () => { (trip['w' + (special() ? 0 : here)] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name); }, puzzle: () => puzzles(C), port: () => depart(C, canGo()), free })[k]();
 }
 function work(C) {   // 활동지
   const key = 'w' + (special() ? 0 : here), t = (trip[key] ||= {}), ans = (t.answers ||= []), empty = () => C.sheet.findIndex((_, i) => ans[i] == null); let i = Math.max(0, empty()); const b = sheet(''), box = b.firstChild;
@@ -138,30 +155,29 @@ async function depart(C, open) {
   const p = portOf(here), t = done(here); if (t.sailed && here < 30) return here === week() ? goSea(p) : toast('이미 다녀온 나라예요. 지도에서 배를 찾아봐요');
   if (!open) return toast(hasPuzzle(p) ? '퍼즐을 다 풀면 배가 떠나요. 선생님이 수업을 마쳐도 떠나요' : '선생님이 수업을 마치면 배가 떠나요');
   const st = sail(trip, p); book.save(); if (p.home) { E?.party?.(); return stampSheet(p, () => openPass('pass')); }
-  $('#steps').style.visibility = 'hidden'; await E?.sail?.(); if (view !== 'land') return; st ? stampSheet(p, () => goSea(p)) : goSea(p);
+  $('#guide').hidden = true; $('.signs').hidden = true; await E?.leave?.(); if (view !== 'land') return; st ? stampSheet(p, () => goSea(p)) : goSea(p);
 }
 
 // ---------- 출항: 다음 나라 알려 주기 ----------
 function goSea(p) {
   view = 'sea'; const n = portOf(p.week + 1), m = small();
   stage(() => voyage(scene, { mine: look, wake: true, turn: 0.42, face: 0.35, deck: [[1.8, 1.8, 'cheer'], [-0.4, 1.7, 'cheer'], [-4.4, 1.9, 'talk'], [6.1, 1, 'point']], cam: m ? { az: 0.25, el: 0.2, d: 58, x: 1, y: 4 } : { az: 0.25, el: 0.2, d: 40, x: 1, y: 7 } }));
-  ui.innerHTML = `<section class="card next">${flag(n.cc)}<div><p class="sm">다음 나라</p><p class="big">${sheetTitle(n)}</p></div></section><div class="corner"><button class="bt gold go" id="seaMap" type="button">지도 보기</button></div>`; on('#seaMap', () => { here = week(); map(); });
+  ui.innerHTML = `<section class="card next">${flag(n.cc)}<div><p class="sm">다음 나라</p><p class="big">${sheetTitle(n)}</p></div></section><div class="corner"><button class="bt gold go" id="seaMap" type="button">지도 보기</button></div>`; on('#seaMap', () => { here = week(); map(false, 'out'); });
 }
 
-// ---------- 자유 놀이 ----------
-function shoreScene(o) { const id = season(), s = SEASON[id]; let fall = null; stage(() => voyage(scene, { sky: s.sky, sea: s.sea, mine: look, turn: 0.3, deck: [[1.8, 1.7, 'cheer'], [-0.4, 1.6, 'jump'], [-4.4, 1.9, 'cheer'], [6.1, 1, 'talk']], shore: (g) => { seasonShore(g, id); fall = falling(g, id); }, frame: (T) => fall?.(T), ...o })); }
-function free() {
-  view = 'free'; hello('plaza'); const m = small(), id = season(), list = FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === id));
-  shoreScene({ cam: m ? { az: 0.16, el: 0.18, d: 72, x: 0, y: -5.5 } : { az: 0.16, el: 0.15, d: 38, x: 6.5, y: 5 } });
-  ui.innerHTML = top(`<span class="chip">${ic.play}자유 놀이</span><button class="bt" id="tMap" type="button" aria-label="${special() ? '수업' : '지도'}">${special() ? ic.pen : ic.map}<span class="hide">${special() ? '수업으로' : '지도'}</span></button>`) + (list.length ? `<div class="apps">${list.map((a) => `<button type="button" data-a="${a.id}"><img src="${SITE_ROOT}thumbs/${a.id}.jpg" alt="">${esc(a.name)}</button>`).join('')}</div>` : '<p class="wait">지금은 열린 놀이가 없어요</p>');
-  ui.querySelectorAll('.apps img').forEach((i) => { i.onerror = () => { i.onerror = null; i.src = `${SITE_ROOT}site/thumbs/${i.closest('button').dataset.a}.jpg`; }; });   // 배포 전에는 site/ 안에 있어요
-  ui.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { const a = list.find((x) => x.id === b.dataset.a); inApp(new URL(a.path, SITE_ROOT).href, a.name, () => {}); }; });
-  on('#tMap', () => { here = week(); special() ? land() : map(); }); wireTop();
+// ---------- 자유 놀이: 놀이 하나가 섬 하나 ----------
+function free(from = '') {
+  view = 'free'; hello('plaza'); const id = season(), list = FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === id)), go = (k) => { const a = list.find((x) => x.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, k); };
+  ui.innerHTML = top(`${ic.play}자유 놀이`, special() ? tb('tMap', 'pen', '수업으로', 'green') : tb('tMap', 'map', '지도', 'green')) + `<div class="signs"></div><section class="card guide one"><p>${list.length ? '하고 싶은 놀이 섬을 눌러요. 배가 데려다줘요!' : '지금은 열린 놀이가 없어요'}</p></section>`;
+  on('#tMap', () => { here = week(); special() ? land('free') : map(); }); wireTop(); if (!list.length) return void stage(() => voyage(scene, { ...SEASON[id], mine: look, cam: { az: 0.16, el: 0.18, d: small() ? 72 : 40, x: 0, y: 3 } }));
+  const L = list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })); stage(() => isles(scene, { season: id, stops: L, at: from, mine: look, signs: $('.signs'), onArrive: go }));
+  if (!E) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign pic" data-k="${s.k}" type="button"><img src="${s.img}" alt="">${esc(s.name)}</button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => go(b.dataset.k); }); }
+  ui.querySelectorAll('.signs img').forEach((i) => { const u = `${SITE_ROOT}site/thumbs/${i.closest('button').dataset.k}.jpg`; i.onerror = () => { i.onerror = null; i.src = u; }; });   // 배포 전에는 site/ 안에 있어요
 }
 // 앱을 이 화면 안에서 열어요: 언제든 위쪽 단추로 배에 돌아와요. 그동안 배 장면은 꺼서 앱이 느려지지 않아요
-function inApp(url, name, then) {
+function inApp(url, name, from = 'together') {
   const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${ic.ship}배로 돌아가기</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
-  $('button', f).onclick = () => { f.remove(); then(); again === 'free' ? free() : again === 'land' ? land() : map(); };
+  $('button', f).onclick = () => { f.remove(); again === 'free' ? free(from) : again === 'land' ? land(from) : map(); };
 }
 
 // ---------- 여권 ----------
@@ -169,11 +185,11 @@ function openPass(tab) {
   passport(over, { tab, me, cls, trip, look, week: week(), special: special(), apps: HUB_APPS.filter((a) => (cls?.apps || []).includes(a.id)), calm: isCalm(), photo: (c) => lookPhoto(c, lookColors(c)),
     nick: (v) => { trip.nick = v; book.save(); }, seen: () => { mail = 0; $('#tMail i')?.remove(); }, toast,
     dress: async () => { look = (await openMaker(me, look)) || look; return look; }, setCalm: (v) => { setCalm(v); if (E) E.quiet = v; document.body.classList.toggle('calm', v); },
-    visit: (w) => { here = w; land(); }, redraw: () => { if (view === 'land') land(); }, out: () => { Account.logout(); location.reload(); } });
+    visit: (w) => { here = w; land(); }, redraw: () => { if (view === 'land') land(dock); }, out: () => { Account.logout(); location.reload(); } });
 }
 
 // ---------- 시작 ----------
-let turned = innerWidth > innerHeight; addEventListener('resize', () => { const t = innerWidth > innerHeight; if (t === turned || over.childElementCount) return; turned = t; if (view === 'map') map(); else if (view === 'land') land(); else if (view === 'free') free(); });
+let turned = innerWidth > innerHeight; addEventListener('resize', () => { const t = innerWidth > innerHeight; if (t === turned || over.childElementCount) return; turned = t; if (view === 'map') map(); else if (view === 'land') land(dock); else if (view === 'free') free(); });
 me = Account.current();
 if (!me) login();
 else enter().catch((e) => {

@@ -27,16 +27,18 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 /* 지도 */
 .here{position:fixed;left:24px;bottom:26px;width:392px;z-index:2}.here .row{display:flex;gap:16px;align-items:center;margin-bottom:14px}.here .fl{width:86px}
 .side{position:fixed;right:24px;bottom:28px;display:flex;gap:12px;z-index:2}.side .bt{min-height:64px;font-size:22px}
-/* 나라 */
-.steps{position:fixed;left:24px;right:24px;bottom:22px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:13px;z-index:2}
-.st{background:#FFF8EC;border:3px solid #4A3426;border-radius:18px;box-shadow:0 5px 0 #4A3426;padding:12px 15px 13px;display:flex;gap:12px;align-items:center;text-align:left;min-width:0;min-height:84px}.st:active{transform:translateY(5px);box-shadow:none}
-.st>svg{width:42px;height:42px;flex:none}.st b{font-size:22px;display:block;line-height:1.2}.st span span{font-size:15.5px;color:#7A5C46;display:block;line-height:1.25}
-.st.done{background:#DDEBC5}.st.on{background:#F2C14E}.st.on span span{color:#5C3F12}.st.lock{background:#EADBC0}
+/* 섬 지도: 섬 앞 글자판과 아래 안내판 */
+.signs{position:fixed;inset:0;z-index:2;pointer-events:none}.sign{position:absolute;left:0;top:0;pointer-events:auto;background:#FFF8EC;border:3px solid #4A3426;border-radius:16px;box-shadow:0 4px 0 #4A3426;padding:7px 14px 7px 9px;display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:center;text-align:left;white-space:nowrap;line-height:1.15;min-height:56px}
+.sign em{grid-row:1/3;font-style:normal;width:36px;height:36px;border-radius:50%;background:#EADBC0;display:grid;place-items:center;font-size:21px}.sign em .ic{width:22px;height:22px}.sign b{font-size:22px}.sign small{font-size:15px;color:#7A5C46;max-width:10.5em;overflow:hidden;text-overflow:ellipsis}
+.sign{transition:opacity .25s}.signs.sail .sign:not(.to){opacity:0;pointer-events:none}.sign.on{background:#F2C14E}.sign.on em{background:#D9503C;color:#fff}.sign.on small{color:#5C3F12}.sign.done{background:#DDEBC5}.sign.done em{background:#7FB05A;color:#fff}.sign.lock{background:#EADBC0}.sign.lock em{background:#D2BE9B}
+.sign.pic{display:block;padding:0 0 5px;width:176px;text-align:center;font-size:18px;overflow:hidden}.sign.pic img{display:block;width:100%;height:92px;object-fit:cover;margin-bottom:4px;background:#EADBC0}
+.signs.flat{display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center;padding:90px 16px 150px;overflow:auto}.signs.flat .sign{position:static}
+.guide{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:20px;padding:12px 16px 14px 24px;max-width:calc(100% - 32px)}.guide p{font-size:22px;line-height:1.3}.guide .bt.go{width:auto;min-height:58px;font-size:22px;flex:none}.guide.one{padding:12px 24px}
+/* 위 단추: 그림 아래 글자 */
+.tb{position:relative;background:#FFF8EC;border:3px solid #4A3426;border-radius:16px;box-shadow:0 4px 0 #4A3426;min-width:78px;height:68px;padding:5px 9px 4px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:17px;line-height:1.1;white-space:nowrap}.tb:active{transform:translateY(4px);box-shadow:none}
+.tb.green{background:#CFE6A8}.tb.mail{background:#FBD9C0}.tb.navy{background:#22335C;color:#EBCB7C;border-color:#16233F;box-shadow:0 4px 0 #0F1930}.tb i{position:absolute;right:-7px;top:-9px;font-style:normal;background:#D9503C;color:#fff;border:2px solid #FFF8EC;border-radius:20px;min-width:26px;font-size:15px;padding:1px 6px}
 /* 다음 나라 */
 .next{position:fixed;left:50%;translate:-50% 0;top:22px;display:flex;gap:18px;align-items:center;z-index:2}.next .fl{width:92px}.next div{white-space:nowrap}.corner{position:fixed;right:26px;bottom:28px;z-index:2}
-/* 자유 놀이 */
-.apps{position:fixed;right:20px;top:88px;bottom:14px;width:408px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:12px;overflow:auto;padding:4px 6px 10px 4px;z-index:2;scrollbar-width:thin}
-.apps button{background:#FFF8EC;border:3px solid #4A3426;border-radius:16px;box-shadow:0 4px 0 #4A3426;overflow:hidden;font-size:18px;padding:0 0 7px;line-height:1.3}.apps button:active{transform:translateY(4px);box-shadow:none}.apps img{width:100%;height:104px;object-fit:cover;display:block;margin-bottom:6px;background:#EADBC0}
 /* 여권 */
 .veil{position:fixed;inset:0;background:rgba(58,40,28,.42);z-index:10;display:grid;place-items:center;padding:14px;overflow:auto}
 .passwrap{display:flex;flex-direction:column;align-items:center;gap:20px;width:min(920px,100%)}
@@ -64,16 +66,17 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 @keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
 /* 놀이·수업 앱을 이 화면 안에서 */
 .inapp{position:fixed;inset:0;z-index:20;background:#FBEFD6;display:flex;flex-direction:column}.inapp header{display:flex;gap:14px;align-items:center;padding:7px 12px;border-bottom:3px solid #4A3426;background:#FFF8EC;font-size:21px}.inapp header .bt{min-height:48px;font-size:19px;padding:4px 14px;box-shadow:0 3px 0 #4A3426}.inapp iframe{flex:1;width:100%;border:0;background:#fff}
-@media(max-width:1000px) and (min-width:701px){.st{padding:10px 11px;gap:9px;min-height:78px}.st>svg{width:34px;height:34px}.st b{font-size:20px}.st span span{font-size:14.5px}.here{width:350px}}
+@media(max-width:1000px) and (min-width:701px){.here{width:350px}}
 @media(max-height:620px) and (min-width:701px){.boarding .cover{padding:11px 20px}.boarding .cover svg{width:44px;height:44px}.boarding form{padding:12px 20px}.f{margin-bottom:9px}.f input{height:48px}.eye{bottom:0}.bt.go{min-height:54px;font-size:22px}.help{margin-top:9px}.passwrap{gap:12px}.book{height:calc(100dvh - 104px)}.id .ph{width:120px;height:142px}}
 @media(max-width:700px){
 .bt,.chip{font-size:17px;padding:5px 11px;min-height:48px;gap:7px}.hide{display:none}.bt .fl,.chip .fl{width:34px}.top{left:12px;right:12px;top:12px;gap:8px}.big{font-size:27px}
 .port{left:12px;top:12px;bottom:auto}.quiet{left:auto;right:12px;top:12px}
 .boarding{right:14px;left:14px;width:auto;top:auto;bottom:16px;translate:none}.boarding .cover{padding:11px 18px}.boarding .cover svg{width:42px;height:42px}.boarding h1{font-size:23px}.boarding .cover p{font-size:14.5px;margin-top:2px}.boarding form{padding:12px 18px 12px}.f{margin-bottom:9px}.f input{height:50px;font-size:20px}.eye{bottom:1px}.bt.go{min-height:56px;font-size:22px}.help{margin-top:12px;font-size:15px}
 .here{left:12px;right:12px;bottom:78px;width:auto;padding:13px 15px}.here .row{margin-bottom:11px;gap:13px}.here .fl{width:62px}.side{left:12px;right:12px;bottom:13px;gap:10px}.side .bt{flex:1;min-height:52px;font-size:18px}
-.steps{left:12px;right:12px;bottom:14px;grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:10px}.st{padding:8px 10px;gap:9px;min-height:68px}.st>svg{width:31px;height:31px}.st b{font-size:18.5px}.st span span{font-size:14px}
+.tb{min-width:62px;height:60px;font-size:15px;padding:4px 6px}.tb .ic{width:25px;height:25px}.top .chip{min-height:60px;font-size:18px}
+.sign{padding:5px 10px 5px 7px;min-height:52px;column-gap:7px}.sign em{width:30px;height:30px;font-size:18px}.sign b{font-size:19px}.sign small{font-size:14px}.sign:not(.on):not(.pic){min-height:48px}.sign:not(.on):not(.lock):not(.pic) small{display:none}.sign:not(.on):not(.lock):not(.pic) em{grid-row:auto}.sign.pic{width:140px;font-size:16px}.sign.pic img{height:66px}
+.guide{left:12px;right:12px;bottom:14px;translate:none;max-width:none;display:block;text-align:center;padding:11px 14px 15px}.guide p{font-size:18px}.guide .bt.go{width:100%;margin-top:8px;min-height:54px;font-size:21px}
 .next{top:12px;width:calc(100% - 24px)}.next .fl{width:76px}.corner{right:12px;left:12px;bottom:14px}.corner .bt{width:100%}
-.apps{left:8px;right:8px;width:auto;top:auto;bottom:6px;max-height:58dvh}.apps img{height:78px}.apps button{font-size:17px}
 .passwrap{gap:12px}.book{grid-template-columns:1fr;height:calc(100dvh - 144px);border-width:7px;overflow:auto;display:block}.pg{padding:13px 14px;overflow:visible}.pg+.pg{border-left:0;border-top:2px dashed #D8C6A2}.id{gap:14px}.id .ph{width:112px;height:132px}.id b,.nick{font-size:19px;margin-bottom:4px}.stamps{grid-template-columns:repeat(5,1fr);gap:8px 3px}.stamps .fl{width:50px}.stamps button{font-size:13px}.bars{gap:7px}.tabs{gap:6px;flex-wrap:nowrap}.tabs .bt{padding:4px 8px;font-size:15px;flex-direction:column;gap:1px;min-height:54px}.tabs .ic{width:22px;height:22px}
 .sheet{padding:16px 15px 20px}.sheet .q{font-size:21px}.choices button{font-size:20px}
 .pz{padding:10px 10px 8px}.pz-say{font-size:17px}.clue{font-size:17px;padding:4px 10px}.item-n svg{height:min(12vh,96px)}

@@ -1,5 +1,6 @@
 // 배 여행 규칙: 뱃길 순서 · 퍼즐이 풀리는지 · 기록 합치기 · 도장과 출항
 import { test } from 'node:test';
+import { layout, route, GAP } from '../voyage/route.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { MAP, PORTS, dots, px, pz } from '../voyage/map-data.js';
@@ -32,4 +33,13 @@ test('도장과 출항: 퍼즐 네 개면 도장, 수업 마침이면 누구나 
   KINDS.slice(0, 3).forEach((q) => assert.equal(solve(t, k, q.id), false)); assert.equal(solve(t, k, 'number'), true); assert.equal(solve(t, k, 'number'), false); assert.equal(solved(t, 'korea'), 4); assert.ok(canSail(t, k, false));
   assert.equal(sail({}, k), false, '퍼즐을 안 풀고 떠나면 도장은 아직'); const c = PORTS[2]; if (!hasPuzzle(c)) { assert.equal(sail(t, c), true); assert.ok(stamped(t, c)); }
   const end = PORTS[29]; assert.equal(hasPuzzle(end), false); assert.equal(stamped(t, end), false); sail(t, end); assert.ok(stamped(t, end));
+});
+
+test('뱃길: 어느 섬에서 어느 섬으로 가도 섬에 부딪히지 않고 닿아요', () => {
+  for (const tall of [true, false]) for (let n = 1; n <= 8; n++) {
+    const P = layout(n, tall); for (const a of P) for (const p of P) assert.ok(Math.hypot(p.x - a.dock[0], p.z - a.dock[1]) >= p.r + GAP - 0.01, `배 대는 곳이 섬과 겹쳐요 ${tall} ${n}`);
+    for (const a of P) for (const b of P) if (a !== b) { let q = a.dock, len = 0; const way = route(a.dock, b.dock, P); assert.deepEqual(way.at(-1), b.dock);
+      for (const w of way) { const d = Math.hypot(w[0] - q[0], w[1] - q[1]); len += d; for (let i = 0; i <= 40; i++) for (const p of P) assert.ok(Math.hypot(p.x - q[0] - (w[0] - q[0]) * i / 40, p.z - q[1] - (w[1] - q[1]) * i / 40) >= p.r + GAP - 0.6, `길이 섬을 지나요 ${tall} ${n}`); q = w; }
+      assert.ok(len < 130, `너무 돌아가요 ${len}`); }
+  }
 });
