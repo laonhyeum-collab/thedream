@@ -29,7 +29,7 @@
     // ---------- 초등 4학년 ----------
     { id: 'e41_angle', school: '초', grade: 4, sem: 1, unit: '각도', topic: '각도의 합과 차, 삼각형의 세 각, 직선이 이루는 각', inst: '각도를 구하세요.', fig: true },
     { id: 'e41_muldiv', school: '초', grade: 4, sem: 1, unit: '곱셈과 나눗셈', topic: '(세 자리 수) × (두 자리 수), (세 자리 수) ÷ (두 자리 수)', inst: '계산하세요. 나눗셈은 몫과 나머지를 구하세요.' },
-    { id: 'e42_frac', school: '초', grade: 4, sem: 2, unit: '분수의 덧셈과 뺄셈', topic: '분모가 같은 분수의 덧셈과 뺄셈', inst: '계산하세요. (4학년은 약분하지 않고 답을 써요. 가분수는 대분수로 나타내요.)', unreduced: true },
+    { id: 'e42_frac', school: '초', grade: 4, sem: 1, unit: '분수의 덧셈과 뺄셈', topic: '분모가 같은 분수의 덧셈과 뺄셈', inst: '계산하세요. (4학년은 약분하지 않고 답을 써요. 가분수는 대분수로 나타내요.)', unreduced: true },
     { id: 'e42_dec', school: '초', grade: 4, sem: 2, unit: '소수의 덧셈과 뺄셈', topic: '소수 한·두 자리 수의 덧셈과 뺄셈', inst: '계산하세요.' },
     // ---------- 초등 5학년 ----------
     { id: 'e51_mixed', school: '초', grade: 5, sem: 1, unit: '자연수의 혼합 계산', topic: '덧셈·뺄셈·곱셈·나눗셈·괄호가 섞인 식', inst: '계산 순서를 생각하며 계산하세요.' },

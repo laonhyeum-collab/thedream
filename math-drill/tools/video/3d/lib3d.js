@@ -28,10 +28,12 @@ function glyph(c) {
   const geo = new THREE.ExtrudeGeometry(shapes, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.022, bevelSegments: 3, curveSegments: 10 }); geo.translate(-w / 2, -0.36, -0.08);
   return (cache[c] = { w, geo });
 }
+// 붙어 보이는 글자 사이: cm, km 와 대분수의 자연수 뒤
+const snug = (a, b) => ((a === 'c' || a === 'k') && b === 'm' ? 0.07 : b === '{' && /\d/.test(a) ? 0.13 : b === '^' && a === 'm' ? 0.05 : 0);
 // 입체 글자줄: userData.ch = 글자마다의 조각. 가운데 맞춤(left: 왼쪽 맞춤)
 export function text(str, size = 1, color = COL.K, o = {}) {
   const g = new THREE.Group(); g.userData.ch = []; let x = 0; const m = mat(color, { roughness: 0.35 });
-  for (const c of str) { if (c === ' ') { x += 0.26; continue; } const q = glyph(c), k = mesh(q.geo, m, x + q.w / 2, 0, 0); g.add(k); g.userData.ch.push(k); x += q.w; }
+  let pv = ''; for (const c of str) { if (c === ' ') { x += 0.26; pv = c; continue; } x += snug(pv, c); pv = c; const q = glyph(c), k = mesh(q.geo, m, x + q.w / 2, 0, 0); g.add(k); g.userData.ch.push(k); x += q.w; }
   if (!o.left) g.children.forEach((k) => { k.position.x -= x / 2; });
   const out = new THREE.Group(); g.scale.setScalar(size); out.add(g); out.userData.ch = g.userData.ch; out.userData.w = x * size; return out;
 }
@@ -45,13 +47,13 @@ export function rich(str, size = 1, color = COL.K) {
   // √{…} 근호, {a/b} 한 줄 안의 분수도 돼요 (서로 겹쳐 써도 됨)
   const shut = (t, i) => { let d = 0; for (let k = i; k < t.length; k++) { if (t[k] === '{') d++; else if (t[k] === '}' && !--d) return k; } throw new Error('괄호 짝: ' + t); };
   const lay = (t, m, box, x, y, z) => { for (let i = 0; i < t.length; i++) { const c = t[i];
-    if (c === ' ') { x += 0.26 * z; continue; }
+    if (c === ' ') { x += 0.26 * z; continue; } if (i) x += snug(t[i - 1], c) * z;
     if (c === '^') { let e = t[i + 1]; if (e === '{') { const k = shut(t, i + 1); e = t.slice(i + 2, k); i = k; } else i++; x = lay(e, m, box, x, y + 0.46 * z, z * 0.62); continue; }
     if (c === '√' && t[i + 1] === '{') { const k = shut(t, i + 1), b = new THREE.Group(), w = lay(t.slice(i + 2, k), m, b, 0, 0, 1), h = /[{^]/.test(t.slice(i + 2, k)) ? 0.72 : 0.52, s = new THREE.Shape(); [[0, 0.02], [0.13, 0.09], [0.24, -0.26], [0.44, h], [w + 0.56, h], [w + 0.56, h + 0.09], [0.36, h + 0.09], [0.23, -0.02], [0.17, 0.2], [-0.02, 0.1]].forEach(([a, q], n) => s[n ? 'lineTo' : 'moveTo'](a, q)); b.children.forEach((q) => { q.position.x += 0.5; }); b.add(mesh(new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.015, bevelSegments: 2 }), m, 0, 0, -0.06)); b.scale.setScalar(z); b.position.set(x, y, 0); box.add(b); x += (w + 0.64) * z; i = k; continue; }
     if (c === '{') { const k = shut(t, i), q = t.slice(i + 1, k); let d = 0, n = -1; for (let j = 0; j < q.length; j++) { if (q[j] === '{') d++; else if (q[j] === '}') d--; else if (q[j] === '/' && !d) { n = j; break; } } const A = new THREE.Group(), B = new THREE.Group(), wa = lay(q.slice(0, n), m, A, 0, 0, 1), wb = lay(q.slice(n + 1), m, B, 0, 0, 1), s = 0.78 * z, w = (Math.max(wa, wb) + 0.16) * s, ua = /√/.test(q.slice(n + 1)) ? 0.1 : 0; A.scale.setScalar(s); B.scale.setScalar(s); A.position.set(x + (w - wa * s) / 2, y + 0.47 * z, 0); B.position.set(x + (w - wb * s) / 2, y - (0.47 + ua) * z, 0); box.add(A, B, mesh(rbox(w, 0.085 * z, 0.16 * z, 0.035 * z), m, x + w / 2, y, 0)); x += w + 0.06 * z; i = k; continue; }
     const g1 = glyph(c), o = mesh(g1.geo, m, x + g1.w * z / 2, y, 0); o.scale.setScalar(z); box.add(o); x += g1.w * z; } return x; };
   const run = (t, col, box) => { x = lay(t, mat(col, { roughness: 0.35 }), box, x, 0, 1); };
-  for (const z of str.split(/(\[[A-Z]\|[^\]]*\])/)) if (z) { const b = new THREE.Group(); g.add(b); if (z[0] === '[' && z[2] === '|') { run(z.slice(3, -1), COL[z[1]], b); part.push(b); } else run(z, color, b); }
+  let pv = ''; for (const z of str.split(/(\[[A-Z]\|[^\]]*\])/)) if (z) { const q = z[0] === '[' && z[2] === '|' ? z.slice(3, -1) : z; x += snug(pv, q[0]); pv = q.at(-1); const b = new THREE.Group(); g.add(b); if (z[0] === '[' && z[2] === '|') { run(z.slice(3, -1), COL[z[1]], b); part.push(b); } else run(z, color, b); }
   g.children.forEach((b) => { b.position.x -= x / 2; }); g.scale.setScalar(size); out.add(g); out.userData.w = x * size; out.userData.part = part; return out;
 }
 // 글자 뒤에 크림색 판을 대요(나무에 묻히지 않게)

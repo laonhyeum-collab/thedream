@@ -240,7 +240,7 @@ $('#teaForm').onsubmit = (e) => {
     say($('#teaSay'), `저장했어요. 아이디 「${r.account.loginId}」로 모든 반에 들어갈 수 있어요`, 'good');
   }, $('#teaSay'));
 };
-if (hubParam()) $('#teaGo').href = '../world/?hub=' + encodeURIComponent(hubParam());
+if (hubParam()) $('#teaGo').href = '../voyage/?hub=' + encodeURIComponent(hubParam());
 // 반 카드의 「학생 화면 보기」: 로그인 없이 그 반 학생 화면이 바로 열려요
 async function seeClass(c) {
   const w = window.open('about:blank', '_blank');   // 누른 그때 열어야 창이 막히지 않아요
@@ -248,7 +248,7 @@ async function seeClass(c) {
     const r = await call({ action: 'teacherAcc' });
     if (!r.login) { if (w) w.close(); $('#accClass').dataset.want = c.code; tab('accounts'); return; }
     Account.asTeacher(r.login, c.code); document.getElementById('bb-teacher')?.remove();
-    const u = new URL('hub/world/', SITE_ROOT); if (hubParam()) u.searchParams.set('hub', hubParam());
+    const u = new URL('hub/voyage/', SITE_ROOT); if (hubParam()) u.searchParams.set('hub', hubParam());
     if (w) w.location = u.href; else location.href = u.href;
   } catch (e) { if (w) w.close(); throw teaErr(e); }
 }
@@ -397,7 +397,7 @@ function paintPlans() {
       : `<div class="inline"><span>계절 배경</span><select data-a="season">${SEASONS.map(([v, t]) => `<option value="${v}" ${v === (c.season || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`}
       <div class="hint">자유시간 광장에 열 앱${free ? '' : ' (지금: 모두)'}</div>
       <div class="apps">${FREE_APPS.map((a) => `<label><input type="checkbox" value="${esc(a.id)}" ${!free || free.includes(a.id) ? 'checked' : ''}>${a.emoji} ${esc(a.name)}${a.season ? ' <small>(겨울 특강)</small>' : ''}</label>`).join('')}</div>
-      <div class="row"><a class="btn small" target="_blank" href="${esc(worldLink('tv.html', c))}">📺 교안</a><a class="btn small" target="_blank" href="${esc(worldLink('together.html', c))}">🧑‍🏫 함께 하기</a><a class="btn small" target="_blank" href="${esc(worldLink('', c))}">🙂 아이 화면</a></div>`;
+      <div class="row"><a class="btn small" target="_blank" href="${esc(worldLink('tv.html', c))}">📺 교안</a><a class="btn small" target="_blank" href="${esc(worldLink('together.html', c))}">🧑‍🏫 함께 하기</a><a class="btn small" target="_blank" href="${esc(worldLink('../voyage/', c))}">🙂 아이 화면</a></div>`;
     const edit = (p) => act(null, async () => { S = await call({ action: 'classEdit', classCode: c.code, ...p }); paint(); paintPlans(); });
     const w = $('[data-a=week]', el); if (w) w.onchange = () => edit({ week: +w.value });
     const pt = $('[data-a=port]', el); if (pt) pt.onclick = () => edit({ port: !c.port });

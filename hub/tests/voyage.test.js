@@ -1,0 +1,35 @@
+// 배 여행 규칙: 뱃길 순서 · 퍼즐이 풀리는지 · 기록 합치기 · 도장과 출항
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { MAP, PORTS, dots, px, pz } from '../voyage/map-data.js';
+import { ROUTE } from '../course/world/route.js';
+import * as T from '../voyage/puzzle-logic.js';
+import { PUZZLES, KINDS } from '../voyage/puzzle-data.js';
+import { merge, solve, solved, sail, canSail, hasPuzzle, stamped } from '../voyage/state.js';
+test('30주: 순서가 뱃길과 같고 부산에서 떠나 인천에 도착, 국기 파일이 있어요', () => {
+  assert.deepEqual(PORTS.map((p) => p.id), ROUTE.map((r) => r.id)); PORTS.forEach((p, i) => { assert.equal(p.week, i + 1); assert.ok(existsSync(new URL(`../voyage/flags/${p.cc}.webp`, import.meta.url)), p.cc); });
+  assert.equal(PORTS[0].port, '부산'); assert.equal(PORTS[29].port, '인천');
+});
+test('바닷길은 땅을 길게 가로지르지 않아요(항구 앞과 운하만)', () => {
+  const land = (x, z) => MAP.rows[Math.floor(z + 25)]?.[Math.floor(x + 60)] === '#';
+  for (let i = 1; i < 30; i++) { const D = dots(i, 0.25), ends = [PORTS[i - 1], PORTS[i]].map((p) => [px(p.at[1]), pz(p.at[0])]); let run = 0, max = 0; for (const [x, z] of D) { run = land(x, z) && ends.every(([a, b]) => Math.hypot(a - x, b - z) > 2) ? run + 0.25 : 0; max = Math.max(max, run); } assert.ok(max <= 3, `${PORTS[i].name}(${i + 1}주) 가는 길이 땅 위로 ${max}칸`); }
+});
+test('나라 퍼즐이 모두 풀려요', () => {
+  for (const [id, L] of Object.entries(PUZZLES)) {
+    assert.ok(ROUTE.some((r) => r.id === id)); for (const k of KINDS) assert.ok(L[k.id]?.title && L[k.id].say, id + k.id);
+    assert.ok(T.boardSolution(L.board.w, L.board.h, L.board.pieces), id + ' 판'); assert.ok(T.slideBest(L.slide.boats) > 0, id + ' 배');
+    for (let i = 0; i < 40; i++) { const r = T.makeRound(L.number.max); assert.equal(T.matches(r, L.number.max).length, 1, id + ' 숫자 답은 하나'); }
+  }
+});
+test('기록 합치기: 한 번 한 일은 사라지지 않아요', () => {
+  const m = merge({ w1: { answers: [1, null, 2], done: true }, stamps: ['korea'], pz: { korea: { board: 1 } }, nick: '바다' }, { w1: { answers: [null, 0] }, w2: { sailed: true }, stamps: ['japan'], pz: { korea: { slide: 1 }, japan: { number: 1 } } });
+  assert.deepEqual(m.w1, { answers: [1, 0, 2], done: true }); assert.deepEqual(m.stamps, ['korea', 'japan']); assert.deepEqual(m.pz, { korea: { board: 1, slide: 1 }, japan: { number: 1 } }); assert.equal(m.nick, '바다'); assert.equal(m.w2.sailed, true);
+  assert.ok(JSON.stringify(PORTS.reduce((a, p) => ({ ...a, ['w' + p.week]: { answers: [0, 1, 2, 0, 1], done: true, sailed: true, app: true }, pz: { ...a.pz, [p.id]: { tangram: 1, board: 1, slide: 1, number: 1 } }, stamps: [...a.stamps, p.id] }), { pz: {}, stamps: [] })).length < 8000, '30주를 다 해도 저장 칸에 들어가요');
+});
+test('도장과 출항: 퍼즐 네 개면 도장, 수업 마침이면 누구나 출발', () => {
+  const t = {}, k = PORTS[0]; assert.equal(canSail(t, k, false), false); assert.equal(canSail(t, k, true), true);
+  KINDS.slice(0, 3).forEach((q) => assert.equal(solve(t, k, q.id), false)); assert.equal(solve(t, k, 'number'), true); assert.equal(solve(t, k, 'number'), false); assert.equal(solved(t, 'korea'), 4); assert.ok(canSail(t, k, false));
+  assert.equal(sail({}, k), false, '퍼즐을 안 풀고 떠나면 도장은 아직'); const c = PORTS[2]; if (!hasPuzzle(c)) { assert.equal(sail(t, c), true); assert.ok(stamped(t, c)); }
+  const end = PORTS[29]; assert.equal(hasPuzzle(end), false); assert.equal(stamped(t, end), false); sail(t, end); assert.ok(stamped(t, end));
+});

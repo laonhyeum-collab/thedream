@@ -6,7 +6,7 @@ import { WEEKS, SPECIAL } from '../course/world/index.js';
 import { nextStop } from '../course/world/route.js';
 
 const THEMES = {
-  korea: () => import('./themes/korea.js'),
+  korea: () => import('./themes/korea.js'), japan: () => import('./themes/japan.js'),
   spring: () => import('./themes/spring.js'), summer: () => import('./themes/summer.js'), autumn: () => import('./themes/autumn.js'), winter: () => import('./themes/winter.js'),
 };
 export const SEASON_NAME = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };

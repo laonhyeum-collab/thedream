@@ -24,7 +24,7 @@ function giwa(w, d, h, color) {
   geo.translate(0, 0, -d / 2);
   return M(geo, mat(color));
 }
-const B = {
+export const B = {
   hanok(o) {
     const g = G();
     g.add(M(new THREE.BoxGeometry(3.4, 0.35, 2.4), mat(0xC9B8A0), { y: 0.17, recv: true }));          // 기단

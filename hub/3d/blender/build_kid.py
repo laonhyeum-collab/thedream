@@ -21,7 +21,7 @@ def head(p):
     q = ax(p); d = sm(head0(p), ell(p, (0, -.458, Z-.135), (.036, .034, .028)), .04)
     e = cut(ell(q, (.488, .03, Z-.06), (.065, .085, .115)), ell(q, (.535, -.005, Z-.05), (.035, .045, .07)), .03); return sm(d, e, .03)
 def blush(v):   # 볼·코끝·귀의 발그레함: 피부색에 곱하는 값
-    x, y, z = v.T; t = np.exp(-(((np.abs(x)-.285)/.085)**2 + ((z-(Z-.205))/.055)**2))*(y < -.1)*.55 + .16*np.exp(-((x/.045)**2 + ((z-(Z-.135))/.04)**2))*(y < -.4) + .20*(np.abs(x) > .47)
+    x, y, z = v.T; t = np.exp(-(((np.abs(x)-.285)/.085)**2 + ((z-(Z-.205))/.055)**2))*(y < -.1)*.80 + .16*np.exp(-((x/.045)**2 + ((z-(Z-.135))/.04)**2))*(y < -.4) + .20*(np.abs(x) > .47)
     return 1 + (v3(.98, .40, .36) - 1) * np.clip(t, 0, 1)[:, None]
 part('head', 'skin', head, (-.62, -.62, Z-.52), (.62, .6, Z+.56), .0125, 3600, HC, HS, tint=blush)
 part('neck', 'skin', lambda p: cone(p, (0, .03, Z-.34), (0, .03, 1.36), .115, .14), (-.17, -.15, 1.36), (.17, .2, Z-.28), .015, 160)
@@ -49,23 +49,24 @@ def tube(P, R, m=8):
 def join(L): V, N, T, k = [], [], [], 0; [(V.append(a), N.append(b), T.append(c+sum(len(q) for q in V[:-1]))) for a, b, c in L]; return np.concatenate(V), np.concatenate(N), np.concatenate(T)
 EX, EZ = .178, Z-.065
 def eye(s): c = onface(s*EX, EZ); n = grad(head0, c[None])[0]*v3(.72, 1, .5); n /= np.linalg.norm(n); r = np.cross([0, 0, 1], -n); r /= np.linalg.norm(r); return c, n, r, np.cross(-n, r)
+# 눈: 얼굴에 폭 안긴 둥근 갈색 눈. 흰자·검은 테·툭 튀어나온 눈알은 노려보는 것 같아서 쓰지 않아요
+def disc(cx, cz, w, h, lift, dome=0, n=(28, 5)):   # 얼굴 곡면을 따라 놓는 둥근 조각
+    A, R = np.meshgrid(np.linspace(0, 2*math.pi, n[0]+1), np.linspace(0, 1, n[1]+1), indexing='ij'); P0 = onface(cx+w*R*np.cos(A), cz+h*R*np.sin(A)); N = grad(head0, P0); P = P0+N*(lift+dome*np.sqrt(np.clip(1-R*R, 0, 1)))[..., None]; m = n[1]+1
+    T = [t for i in range(n[0]) for j in range(n[1]) for t in ((i*m+j, (i+1)*m+j, (i+1)*m+j+1), (i*m+j, (i+1)*m+j+1, i*m+j+1))]; return orient(P.reshape(-1, 3), N.reshape(-1, 3), np.array(T))
 def eyes(k):
     L = []
     for s in (-1, 1):
-        c, n, r, u = eye(s); q = v3(-s*.006, 0, 0)
-        L += {'white': [ellipsoid(c-n*.012, (.090, .036, .114), n)], 'iris': [ellipsoid(c+n*.012+q-v3(0, 0, .004), (.081, .0235, .107), n)], 'ink': [ellipsoid(c+n*.021+q-v3(0, 0, .002), (.054, .0185, .074), n)], 'glint': [ellipsoid(c+n*.0385+v3(.024, 0, .042), (.025, .006, .029), n, (12, 8)), ellipsoid(c+n*.0375+v3(-.026, 0, -.042), (.013, .004, .014), n, (8, 6))]}[k]
+        x, z = s*EX, EZ
+        L += {'ink': [disc(x, z, .0640, .0820, .0015, .0070)], 'iris': [disc(x, z-.032, .0400, .0340, .0088, .0008)], 'glint': [disc(x+.019, z+.034, .0205, .0230, .0110, .0010, (18, 3)), disc(x-.020, z-.034, .0085, .0090, .0110, .0010, (12, 2))]}[k]
     return join(L)
-def lash():
-    L = []
-    for s in (-1, 1):
-        c, n, r, u = eye(s); t = np.linspace(-1, 1, 15); a = np.radians(90-t*72); L.append(tube(c+n*(.016-.020*t**2)[:, None]+r*(.096*np.cos(a))[:, None]+u*(.120*np.sin(a))[:, None], .0125*(1-.75*np.abs(t)**2.2)))
-    return join(L)
+def lash():   # 눈꼬리에 살짝 그은 선 하나
+    t = np.linspace(-1, 1, 11); return join([tube(onface(s*(EX+.046+.028*(t+1)*.5), EZ+.050+.020*(t+1)*.5, .006), .0080*(1-.7*np.abs(t)**2)) for s in (-1, 1)])
 def arcs(up): t = np.linspace(-1, 1, 17); return join([tube(onface(s*EX+t*.086, EZ+(-.028+.075*(1-t*t) if up else .012-.030*(1-t*t)), .010), .0135*(1-.6*np.abs(t)**3)) for s in (-1, 1)])
-def brows(up=0): u = np.linspace(-1, 1, 13); return join([tube(onface(s*EX+s*u*.064, EZ+.182+up+.022*(1-u*u)-.010*u, .006), 0.0140*(1-.72*np.abs(u)**2.5)) for s in (-1, 1)])
-for k in ('white', 'iris', 'ink', 'glint'): raw('eyes', k, lambda k=k: eyes(k), HC, HS)
+def brows(up=0): u = np.linspace(-1, 1, 13); return join([tube(onface(s*EX+s*u*.064, EZ+.160+up+.020*(1-u*u)-.012*u, .005), 0.0115*(1-.72*np.abs(u)**2.5)) for s in (-1, 1)])
+for k in ('iris', 'ink', 'glint'): raw('eyes', k, lambda k=k: eyes(k), HC, HS)
 raw('eyes', 'lash', lash, HC, HS); raw('eyesHappy', 'lash', lambda: arcs(1), HC, HS); raw('eyesShut', 'lash', lambda: arcs(0), HC, HS); raw('brows', 'hair', brows, HC, HS)
 # 입: 이는 그리지 않아요(웃을 때 이가 보이면 무서워 보여요). 위는 살짝 웃는 곡선, 아래는 둥근 그릇 모양. (반너비, 깊이)
-for nm, (w, dp) in {'mouthSmile': (.082, .066), 'mouthTalk': (.064, .092), 'mouthCheer': (.108, .112)}.items():
+for nm, (w, dp) in {'mouthTalk': (.046, .056), 'mouthCheer': (.080, .078)}.items():
     top = lambda x: Z-.212+1.1*x*x*(.105/.135)**0
     low = lambda x, w=w, dp=dp: top(np.full_like(x, w))-(dp+1.1*w*w)*np.sqrt(np.clip(1-(x/w)**2, 0, 1))**.85
     def area(U, V, w=w, low=low): x = w*np.sin((U-.5)*math.pi); return x, top(x)+(low(x)-top(x))*V
@@ -74,16 +75,17 @@ for nm, (w, dp) in {'mouthSmile': (.082, .066), 'mouthTalk': (.064, .092), 'mout
     def rim(w=w, low=low): x = w*np.sin(np.linspace(-1, 1, 25)*math.pi/2); xx = np.concatenate([x, x[::-1][1:-1]]); zz = np.concatenate([top(x), low(x)[::-1][1:-1]]); xx, zz = np.append(xx, xx[0]), np.append(zz, zz[0]); return tube(onface(xx, zz, .003), np.full(len(xx), .0045), 6)
     raw(nm, 'mouth', rim, HC, HS)
 
-def smile(): t = np.linspace(-1, 1, 19); x = .076*t; return tube(onface(x, Z-.240+.046*t*t, .006), .0095*(1-.45*np.abs(t)**3))
-raw('mouthLine', 'mouth', smile, HC, HS)
+# 평소에는 입을 다물고 방긋 웃어요
+def smile(w, c, r): t = np.linspace(-1, 1, 19); return tube(onface(w*t, Z-.243+c*t*t, .005), r*(1-.45*np.abs(t)**3))
+raw('mouthSmile', 'mouth', lambda: smile(.070, .038, .0088), HC, HS); raw('mouthLine', 'mouth', lambda: smile(.048, .016, .0085), HC, HS)
 # ── 머리카락
 def shell(th, ph, k=1.0): return v3(math.sin(ph)*math.sin(th)*.50*k, -math.cos(ph)*math.sin(th)*.49*k+.02, math.cos(th)*.50*k+Z+.05)
-def strand(ph0, ph1, th0, th1, r0, k0=1.0, k1=1.06, n=9):
+def strand(ph0, ph1, th0, th1, r0, k0=1.0, k1=1.06, n=9, tip=.008):   # tip: 끝 굵기(앞머리는 둥글게)
     P, R = [], []
-    for u in np.linspace(0, 1, n): P.append(shell(math.radians(th0+(th1-th0)*u), math.radians(ph0+(ph1-ph0)*u**1.3), k0+(k1-k0)*math.sin(u*math.pi*.75))); R.append(r0*(math.sin(math.pi*(.18+.82*u)))**.7*(1 if u < .99 else .25)+.008)
+    for u in np.linspace(0, 1, n): P.append(shell(math.radians(th0+(th1-th0)*u), math.radians(ph0+(ph1-ph0)*u**1.3), k0+(k1-k0)*math.sin(u*math.pi*.75))); R.append(r0*(math.sin(math.pi*(.18+.82*u)))**.7*(1 if u < .99 else .25)+.008); R[-1] = max(R[-1], tip)
     return P, R
-SWEEP = [strand(a, b, 10, e, w, 1.0, 1.10) for a, b, e, w in ((20, -50, 74, .080), (22, -33, 64, .092), (24, -15, 69, .090), (26, 4, 61, .086), (27, 20, 66, .080), (30, 38, 60, .078), (34, 56, 73, .076))]
-BANGS = [strand(a*.75, a, 10, e, .088, 1.0, 1.09) for a, e in ((-54, 74), (-37, 69), (-20, 71), (-4, 68), (13, 71), (30, 68), (47, 73))]
+SWEEP = [strand(a, b, 10, e, w, 1.0, 1.10, tip=.052) for a, b, e, w in ((20, -52, 68, .080), (22, -35, 61, .092), (24, -17, 60, .090), (26, 2, 57, .086), (27, 20, 58, .080), (30, 38, 57, .078), (34, 56, 66, .076))]
+BANGS = [strand(a*.75, a, 10, e, .092, 1.0, 1.09, tip=.062) for a, e in ((-55, 68), (-37, 63), (-19, 62), (-1, 61), (17, 62), (35, 63), (53, 68))]
 SIDE = [strand(s*(a-16), s*a, 14, 86, .08, 1, 1.07) for a in (64, 78) for s in (-1, 1)] + [strand(a*.85, a, 20, 103, .07, 1, 1.05) for a in (-92, 92)]
 def backs(e, r=.092): return [strand(a*.9, a, 16, e+6*(i % 2), r, 1, 1.05) for i, a in enumerate(range(-168, 181, 24)) if abs(a) > 98]
 CROWN = [strand(a-25, a+10, 2, 55, .085, 1.0, 1.08) for a in range(-150, 180, 45)]

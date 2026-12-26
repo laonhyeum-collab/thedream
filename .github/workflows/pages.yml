@@ -201,7 +201,7 @@ jobs:
           mkdir -p _site/games/entry-studio && cp -r games/entry-studio/index.html games/entry-studio/style.css games/entry-studio/js games/entry-studio/content _site/games/entry-studio/
           mkdir -p _site/games/app-invent && cp -r games/app-invent/index.html games/app-invent/play.html games/app-invent/style.css games/app-invent/js games/app-invent/content _site/games/app-invent/
           mkdir -p _site/friends && cp friends/index.html friends/friends.js _site/friends/
-          mkdir -p _site/hub && cp -r hub/account.js hub/config.js hub/apps.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/fonts hub/spike hub/teacher hub/me hub/world hub/course _site/hub/
+          mkdir -p _site/hub && cp -r hub/account.js hub/config.js hub/apps.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/fonts hub/spike hub/teacher hub/me hub/world hub/voyage hub/course _site/hub/
           mkdir -p _site/home && cp -r home/list.js home/img _site/home/   # 교실 관리 「앱 관리」가 쓰는 공개 앱 목록
           mkdir -p _site/recipe-chef && cp -r recipe-chef/index.html recipe-chef/style.css recipe-chef/js _site/recipe-chef/
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
