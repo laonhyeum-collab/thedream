@@ -34,12 +34,17 @@ const A = {
   거북이: `<path d="M24 78 v10 h12 v-10 M60 78 v10 h12 v-10" fill="#8CC66B" ${S}/><circle cx="82" cy="54" r="13" fill="#A5D67F" ${S}/><path d="M10 74 l-6 5 l10 3z" fill="#8CC66B" ${S}/><path d="M10 74 Q12 32 44 30 Q74 32 76 74 Q44 84 10 74z" fill="#C98A4B" ${S}/><path d="M34 46 l10 -6 l12 6 v14 l-12 6 l-10 -6z M34 60 l-12 8 M56 60 l12 8 M44 40 v-9" fill="#E0AC6C" ${S}/>${eye(85, 50, 3.6)}${smile(87, 58, 3)}`,
   택배상자: `<path d="M12 34 L50 20 L88 34 V76 L50 92 L12 76z" fill="#D9A56A" ${S}/><path d="M12 34 L50 48 L88 34 M50 48 V92" ${F}/><path d="M30 27 L68 41 V56" fill="none" stroke="#FFE6B8" stroke-width="7"/><path d="M12 34 L50 20 L88 34 V76 L50 92 L12 76z" ${F}/>`,
   지팡이: `<path d="M20 90 L62 40" stroke="${L}" stroke-width="13" stroke-linecap="round"/><path d="M20 90 L62 40" stroke="#B9763F" stroke-width="6" stroke-linecap="round"/><path d="M68 4 l8 18 l19 3 l-14 13 l3 19 l-17 -9 l-17 9 l3 -19 l-14 -13 l20 -3z" fill="#FFD23F" ${S}/><path d="M24 26 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2z M82 74 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2z" fill="#FFF1B8" ${S}/>`,
+  집게: `<path d="M50 2 V34" ${F}/><rect x="36" y="30" width="28" height="18" rx="7" fill="#F6B53C" ${S}/><path d="M40 48 Q14 58 26 88 L36 84 Q30 66 48 58z M60 48 Q86 58 74 88 L64 84 Q70 66 52 58z" fill="#E0573F" ${S}/>`,
+  집: `<path d="M18 46 H82 V92 H18z" fill="#FFF1DA" ${S}/><path d="M6 50 L50 10 L94 50z" fill="#E0573F" ${S}/><path d="M42 92 V66 h18 v26" fill="#B9763F" ${S}/><rect x="26" y="56" width="11" height="13" rx="2" fill="#CDEEF2" ${S}/><rect x="66" y="56" width="11" height="13" rx="2" fill="#CDEEF2" ${S}/>`,
+  미로: '',
   게임끝: `<rect x="4" y="26" width="92" height="48" rx="16" fill="#FFF6E2" ${S}/>`,
 };
 const OLD = ['로봇', '별', '벌', '자동차', '운석', '눈덩이', '불꽃', '동전', '보석', '사과', '과자', '선물', '열쇠', '하트', '깃발', '나무', '바위'];
-export const NAMES = [...Object.keys(A).filter((n) => n !== '게임끝'), ...OLD];
+export const NAMES = [...Object.keys(A).filter((n) => !['게임끝', '미로'].includes(n)), '미로', ...OLD];
 export const KIDS = ['kid0', 'kid1', 'kid2', 'kid3', 'kid4', 'kid5'];
-export const svgOf = (n) => (A[n] ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 108 108" width="216" height="216">${A[n]}</svg>` : thingSvg(OLD.includes(n) ? n : '별'));
+export const MAZE = [[83, 72, 14, 198], [173, 0, 14, 198], [263, 72, 14, 198], [353, 0, 14, 198]];   // 미로 담(가로 480 세로 270)
+const maze = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270">${MAZE.map(([x, y, w, h]) => `<rect x="${x + 1.5}" y="${y}" width="${w - 3}" height="${h}" rx="5" fill="#D9925A" stroke="${L}" stroke-width="3"/>${Array.from({ length: Math.floor(h / 22) }, (_, i) => `<path d="M${x + 3} ${y + 20 + i * 22} h${w - 6}" stroke="${L}" stroke-width="1.6" opacity=".5"/>`).join('')}`).join('')}</svg>`;
+export const svgOf = (n) => (n === '미로' ? maze() : A[n] ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 108 108" width="216" height="216">${A[n]}</svg>` : thingSvg(OLD.includes(n) ? n : '별'));
 
 const dots = (n, fn) => Array.from({ length: n }, (_, i) => fn(((i * 137) % 480), ((i * 71) % 270), i)).join('');
 const cloud = (x, y, s, o = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-8" r="14"/><circle cx="10" cy="-12" r="18"/></g>`;

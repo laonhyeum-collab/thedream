@@ -21,7 +21,7 @@ function target(S, cur, x) {
   const g = S.objs.find((o) => o.id !== cur && o.r === role) || S.objs.find((o) => o.id !== cur && o.r !== '배경' && o.n);
   return g ? g.id : 'mouse';
 }
-const VARS = ['체력', '산소', '점수', '연료', '목숨', '생명', '시간', '레벨', '코인'];
+const VARS = ['체력', '산소', '점수', '연료', '목숨', '생명', '시간', '레벨', '코인', '배부름', '술래', '정답', '횟수', '행운'];
 function varIn(S, x) {
   const all = [...new Set([...(S.vars || []), ...VARS])].sort((a, b) => b.length - a.length);
   const hit = all.map((n) => [n, x.indexOf(n)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1])[0];
@@ -62,6 +62,7 @@ export function hatOf(S, x = '') {
 export function act(S, cur, x, ctx = {}) {
   const o = [], P = (t, ...p) => o.push(make(t, p)), me = obj(S, cur);
   if (!x) return [make('todo', ['(빈 칸)'])];
+  if (/묻고|물어보고/.test(x)) { P('ask_and_wait', (nn(x, /[“"‘'「]([^”"’'」]+)[”"’'」]/) || '무엇일까요?').trim().slice(0, 40)); return o; }
   if (/말하|대사|외치|생각하/.test(x)) { const q = nn(x, /[“"‘'「]([^”"’'」]+)[”"’'」]/) || nn(x, /^(.+?)(?:이?라고|을\(를\)|\s*말하|\s*외치)/), k = /생각/.test(x) ? 'think' : 'speak', s = nn(x, /(\d+(?:\.\d+)?)\s*초/); P('dialog_time', (q || '안녕!').trim().slice(0, 40), num(s, 2), k);  return o; }
   if (/(움직이지|가만히|제자리)/.test(x) && !/움직여/.test(x)) return o;
   if (/바라보|쪽\s*바라/.test(x)) { P('see_angle_object', target(S, cur, x)); return o; }
@@ -90,6 +91,7 @@ export function act(S, cur, x, ctx = {}) {
     const V = varIn(S, x);
     if (V && !/초 기다/.test(x)) {
       if (/숨기|숨겨/.test(x)) { P('hide_variable', V); return o; } if (/보이|보여/.test(x)) { P('show_variable', V); return o; }
+      if (/무작위|랜덤/.test(x)) { const m = x.match(/(\d+)\D+(\d+)/); P('set_variable', V, v1('calc_rand', m ? +m[1] : 1, m ? +m[2] : 10)); return o; }
       const N = num(nn(x, /(\d+)/), null);
       if (/줄|감소|깎|빼|잃|-\s*\d/.test(x)) P('change_variable', V, -(N ?? 1));
       else if (/늘|회복|더하|증가|올|추가|얻|\+/.test(x)) P('change_variable', V, N ?? 1);
@@ -106,7 +108,7 @@ export function act(S, cur, x, ctx = {}) {
   } else if (/회전|빙글|돌기/.test(x)) P('rotate_relative', num(nn(x, /(-?\d+)/), 10));
   if (/숨기|숨겨|안 ?보이|사라/.test(x)) P('hide'); else if (/보이|나타/.test(x) && !/다음/.test(x)) P('show');
   if (/움직|걸어|전진|이동하|헤엄|달리|날아/.test(x) && !/방향.*(정하|바꾸|바꿔)/.test(x)) {
-    const N = num(nn(x, /(\d+)/), 5), d = /이동\s*방향/.test(x) ? null : dirOf(x);
+    const N = num(nn(x, /(-?\d+)/), 5), d = /이동\s*방향/.test(x) ? null : dirOf(x);
     if (d) P('move_' + d[2], d[1] === 90 || d[1] === 0 ? N : -N); else P('move_direction', N);
   }
   if (/다음 모양|모양.*(바꾸|바꿔|변경)/.test(x)) P('change_to_next_shape', 'next');
@@ -122,6 +124,7 @@ export function ask(S, cur, x, ctx = {}) {
   const d = dirOf(x), neg = /아니|않/.test(x), one = (c, more) => [{ c: neg ? v1('boolean_not', c) : c, ctx: { ...ctx, ...more } }];
   if (/벽/.test(x)) return d ? one(v1('reach_something', d[6]), { wall: d }) : DIRS.map((e) => ({ c: v1('reach_something', e[6]), ctx: { ...ctx, wall: e } }));
   if (/마우스/.test(x) && /(클릭|눌)/.test(x)) return one(v1('is_clicked'));
+  if (/대답/.test(x)) { const V = varIn(S, x), n = nn(x, /(-?\d+)/); if (V || n != null) return one(v1('boolean_basic_operator', v1('get_canvas_input_value'), /작/.test(x) ? 'LESS' : /크|큰/.test(x) ? 'GREATER' : 'EQUAL', V ? v1('get_variable', V) : +n)); }
   if (varIn(S, x) && /(작|적|미만|이하|이상|넘|초과|큰|크|많|없|닳|바닥|떨어|\d)/.test(x)) return one(compare(S, x));
   if (/키|눌|입력/.test(x)) {
     const k = keyOf(x); if (k) return one(v1('is_press_some_key', k), d ? { angle: d[1] } : {});

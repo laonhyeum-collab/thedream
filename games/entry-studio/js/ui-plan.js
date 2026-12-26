@@ -1,5 +1,6 @@
 // ① 기획: 「게임 섞기」(주제 × 놀이 방식, 바로 움직이는 미리보기)와 활동지 여섯 칸, 오브젝트 그림 고르기·그리기·넣기
 import { THEMES, STYLES, CHECKS, ROLES, FEATS } from '../content/ideas.js';
+import { GROUPS } from '../content/ways.js';
 import * as P from './plan.js';
 import { refreshAll } from './flow.js';
 import { NAMES, KIDS, BACKS } from './art.js';
@@ -13,34 +14,45 @@ const used = (A) => A.S.title || A.S.story || Object.values(A.S.flow).some((f) =
 
 export function render(A, el) {
   if (!('mix' in A.view)) A.view.mix = !used(A) && !A.S.own;
-  if (PV) PV.stop();
+  if (PV) PV.stop(); clearInterval(turn);
   if (A.view.mix) renderMix(A, el); else renderSheet(A, el);
 }
 
 // ---------- 게임 섞기 ----------
+let turn = 0;
+const fresh = () => ({ t: '', y: '', who: {}, g: '', wish: '', res: null });
+export const reset = () => { mix = fresh(); };
 function renderMix(A, el) {
-  const e = A.esc; if (!mix) mix = { t: pick(THEMES).id, y: pick(STYLES).id };
-  el.innerHTML = `<section class="mixer"><div class="show"><div class="tv"><canvas width="960" height="540" aria-label="섞은 게임 미리보기"></canvas></div><div class="card" id="mx"></div></div>
-  <div class="choose"><div class="row"><h2>무엇이 나오는 게임?</h2><button type="button" class="soft" data-dice>아무거나 섞기</button></div>
-  <div class="want"><label for="like">좋아하는 것을 쓰면 찾아 줘요</label><div class="row"><input id="like" maxlength="40" placeholder="예: 고양이, 우주, 요리" autocomplete="off"><button type="button" class="soft" data-find>찾기</button></div><p class="tip" id="note" role="status"></p></div>
-  <div class="tiles" id="ts">${THEMES.map((t) => `<button type="button" data-t="${t.id}"><img data-pic="${e(t.h[1])}" alt="" width="54" height="54"><span>${e(t.name)}</span></button>`).join('')}</div>
-  <h2>어떻게 노는 게임?</h2><div class="ways" id="ys">${STYLES.map((y) => `<button type="button" data-y="${y.id}"><b>${e(y.name)}</b><span>${e(y.learn)}</span></button>`).join('')}</div></div></section>`;
-  PV = new Preview(el.querySelector('canvas')); PV.calm = A.calm;
+  const e = A.esc; if (!mix) mix = fresh(); clearInterval(turn);
+  el.innerHTML = `<section class="mixer"><div class="card wish"><label for="like">어떤 게임을 만들고 싶어요?</label><div class="row"><input id="like" maxlength="60" value="${e(mix.wish)}" placeholder="예: 고양이가 물고기를 잡는 낚시 게임" autocomplete="off"><button type="button" class="go sm" data-find>찾기</button></div><div id="found" role="status"></div></div>
+  <div class="show"><div class="tv"><canvas width="960" height="540" aria-label="고른 게임 미리보기"></canvas><p class="cap" id="cap"></p><button type="button" class="go sm quick" data-use hidden>시작하기</button></div><div class="card" id="mx"></div></div>
+  <div class="choose"><h2>무엇이 나오는 게임?</h2><div class="tiles" id="ts">${THEMES.map((t) => `<button type="button" data-t="${t.id}"><img data-pic="${e(t.h[1])}" alt="" width="54" height="54"><span>${e(t.name)}</span></button>`).join('')}</div>
+  <h2>어떻게 노는 게임?</h2><p class="tip">${STYLES.length}가지가 있어요. 누르면 어떻게 노는지 바로 보여요.</p><div class="gtabs" role="group" aria-label="놀이 방식 묶음">${['', ...GROUPS.map(([n]) => n)].map((n) => `<button type="button" data-g="${e(n)}">${n || '모두'}</button>`).join('')}</div>
+  <div id="ys">${GROUPS.map(([n, l]) => `<section data-in="${e(n)}"><h3>${e(n)}</h3><div class="ways">${l.map(P.styleOf).map((y) => `<button type="button" data-y="${y.id}"><b>${e(y.name)}</b><span>${e(y.learn)}</span></button>`).join('')}</div></section>`).join('')}</div></div></section>`;
+  PV = new Preview(el.querySelector('canvas')); PV.calm = A.calm; const $ = (s) => el.querySelector(s);
+  // 아직 안 고른 것은 하나씩 돌려 가며 보여 줘요(고른 것으로 치지 않아요)
+  const demo = () => { const t = mix.t || pick(THEMES).id, y = mix.y || pick(STYLES).id; $('#cap').textContent = P.idea(t, y, mix.who).title; $('#cap').hidden = !!(mix.t && mix.y); PV.set(t, y, mix.who).then(() => PV.start()); };
   const paint = () => {
-    const I = P.idea(mix.t, mix.y); el.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === mix.t)); el.querySelectorAll('[data-y]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.y === mix.y));
-    el.querySelector('#mx').innerHTML = `<h2>${e(I.title)}</h2><p>${e(I.story)}</p><div class="cast">${I.objs.map((o) => `<figure><img data-pic="${e(o.pic)}" alt="" width="52" height="52"><figcaption>${e(o.n)}<small>${e(o.r)}</small></figcaption></figure>`).join('')}</div><button type="button" class="go" data-use>이 게임으로 시작하기</button><div class="two"><button type="button" class="soft" data-full>다 만든 예시로 보기</button><button type="button" class="soft" data-own>내가 직접 정하기</button></div>`;
-    PV.set(mix.t, mix.y).then(() => PV.start());
+    clearInterval(turn); const both = mix.t && mix.y; el.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === mix.t)); el.querySelectorAll('[data-y]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.y === mix.y)); el.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === mix.g)); el.querySelectorAll('[data-in]').forEach((s) => { s.hidden = !!mix.g && s.dataset.in !== mix.g; });
+    const R = mix.res; $('#found').innerHTML = R ? `<p>${e(R.note)}</p>${R.ways.length ? `<div class="hits">${R.ways.map((y) => `<button type="button" data-hit="${y}" aria-pressed="${mix.y === y}"><b>${e(P.styleOf(y).name)}</b><span>${e(P.idea(mix.t || R.tid || 'space', y, mix.who).say)}</span></button>`).join('')}</div>` : ''}` : '';
+    $('.quick').hidden = !both; const other = '<div class="two"><button type="button" class="soft" data-dice>아무거나 섞기</button><button type="button" class="soft" data-own>내가 직접 정하기</button></div>';
+    if (both) { const I = P.idea(mix.t, mix.y, mix.who); $('#mx').innerHTML = `<h2>${e(I.title)}</h2><p>${e(I.story)}</p><div class="cast">${I.objs.map((o) => `<figure><img data-pic="${e(o.pic)}" alt="" width="52" height="52"><figcaption>${e(o.n)}<small>${e(o.r)}</small></figcaption></figure>`).join('')}</div><button type="button" class="go" data-use>이 게임으로 시작하기</button><div class="two"><button type="button" class="soft" data-full>순서도까지 채워서 시작하기</button><button type="button" class="soft" data-own>내가 직접 정하기</button></div>`; }
+    else { $('#mx').innerHTML = `<h2>${mix.t ? '이제 어떻게 노는지 골라요' : mix.y ? '이제 무엇이 나오는지 골라요' : '내 게임을 골라 봐요'}</h2><p>${mix.t || mix.y ? '하나만 더 고르면 내 게임이 정해져요.' : '만들고 싶은 게임을 글로 쓰거나, 주제와 놀이 방식을 하나씩 골라요.'}</p>${other}`; if (!A.calm) turn = setInterval(() => { if (!el.isConnected || !$('canvas') || PV.on === false) clearInterval(turn); else if (!document.hidden) demo(); }, 7000); }
+    demo();
   };
   paint();
-  const over = async () => !used(A) || (await A.ask('새 게임으로 바꿀까요?', `지금 만들던 「${A.S.title || '이름 없는 게임'}」이 새 게임으로 바뀌어요. 바꾼 뒤에도 되돌리기를 누르면 돌아와요.`, '새 게임으로 바꾸기'));
-  const find = () => { const v = el.querySelector('#like').value, r = P.suggest(v, 1), n = el.querySelector('#note'); if (r.list[0]) { mix = { t: r.list[0].tid, y: r.hit ? mix.y : r.list[0].sid }; paint(); } n.textContent = r.note || (r.hit ? `「${P.themeOf(mix.t).name}」 게임을 찾았어요.` : ''); };
+  const find = () => { mix.wish = $('#like').value.trim(); const r = P.match(mix.wish); mix.res = r; if (r.ways.length || r.tid) { mix.who = r.who; mix.t = r.tid || ''; mix.y = r.sure ? r.ways[0] : ''; mix.g = ''; if (r.sure && !mix.t) mix.t = pick(THEMES).id; } paint(); };
   el.onclick = async (ev) => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.t) { mix.t = d.t; paint(); } if (d.y) { mix.y = d.y; paint(); } if ('dice' in d) { mix = { t: pick(THEMES).id, y: pick(STYLES).id }; paint(); } if ('find' in d) find();
-    if ('use' in d || 'full' in d) { if (!(await over())) return; A.snap(); const old = A.S; A.S = 'full' in d ? P.sample(mix.t, mix.y) : P.start(mix.t, mix.y); A.S.bugs = old.bugs; A.oid = 'o1'; A.touch(); A.view.mix = false; el.onclick = null; if ('full' in d) { A.toast('다 만든 예시예요. 순서도와 블록을 살펴보고 내 마음대로 바꿔 봐요.'); A.go('flow'); } else A.render(); }
-    if ('own' in d) { if (used(A) && !(await A.ask('직접 정할까요?', '지금 적은 것은 그대로 두고 기획서로 돌아가요.', '기획서로 가기'))) return; A.S.own = true; A.view.mix = false; el.onclick = null; A.render(); }
+    if (d.t) { mix.t = d.t; mix.who = {}; paint(); } if (d.y || d.hit) { mix.y = d.y || d.hit; if (d.hit && !mix.t) mix.t = pick(THEMES).id; paint(); } if ('g' in d) { mix.g = d.g; paint(); } if ('dice' in d) { mix = { ...fresh(), t: pick(THEMES).id, y: pick(STYLES).id }; paint(); } if ('find' in d) find();
+    if ('use' in d || 'full' in d) {
+      const old = A.S, keep = Object.values(old.flow).some((f) => f.length) || Object.values(old.code).some((c) => c.ed); if (keep && !A.room()) return;   // 순서도를 그린 게임은 「내 게임」에 남겨 두고 새로 만들어요
+      if (keep) A.stash(); else A.snap(); A.S = 'full' in d ? P.sample(mix.t, mix.y, mix.who) : P.start(mix.t, mix.y, mix.who); if (!keep) A.S.id = old.id; A.S.bugs = old.bugs; A.oid = 'o1'; A.touch(); A.view.mix = false; clearInterval(turn); el.onclick = null; mix = fresh();
+      if ('full' in d) { A.toast('순서도와 블록을 채워 두었어요. 살펴보고 내 마음대로 바꿔 봐요.'); A.go('flow'); } else { A.render(); scrollTo(0, 0); }
+    }
+    if ('own' in d) { clearInterval(turn); A.S.own = true; if (mix.wish && !A.S.story && !P.textCheck(mix.wish)) { A.S.story = mix.wish; A.touch(); } A.view.mix = false; el.onclick = null; A.render(); scrollTo(0, 0); }
   };
-  el.querySelector('#like').onkeydown = (ev) => { if (ev.key === 'Enter') find(); };
+  $('#like').onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing) find(); };
 }
 
 // ---------- 기획서 여섯 칸 ----------
@@ -72,7 +84,7 @@ function renderSheet(A, el) {
   };
   el.onclick = async (ev) => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset, box = b.closest('[data-id]'), id = box && box.dataset.id;
-    if ('mix' in d) { A.view.mix = true; mix = S.theme ? { t: S.theme, y: S.style } : null; el.oninput = el.onchange = el.onfocusin = null; A.render(); }
+    if ('mix' in d) { A.view.mix = true; mix = fresh(); el.oninput = el.onchange = el.onfocusin = null; A.render(); }
     if ('next' in d) A.go('flow');
     if (d.add || d.more) { if (S.objs.length >= 12) { A.toast('오브젝트는 12개까지 만들 수 있어요.'); return; } A.change((q) => { let n = 1; while (q.objs.some((o) => o.id === 'o' + n)) n++; const bg = d.add === '배경'; q.objs.push({ id: 'o' + n, r: d.more ? '기타' : d.add, n: d.more || (bg ? '배경' : ''), f: '', pic: d.mp || (bg ? 'bg:숲' : ''), x: 0, y: 40, size: bg ? 100 : 60 }); }); }
     if ('del' in d) { const o = S.objs.find((q) => q.id === id); if (S.objs.filter((q) => q.r !== '배경').length < 2 && o.r !== '배경') { A.toast('오브젝트가 하나는 있어야 해요.'); return; } if ((S.flow[id] || []).length && !(await A.ask(`${o.n || o.r} 지우기`, '이 오브젝트의 순서도와 블록도 함께 지워져요.', '지우기'))) return; A.change((q) => { q.objs = q.objs.filter((z) => z.id !== id); delete q.flow[id]; delete q.code[id]; if (A.oid === id) A.oid = q.objs.find((z) => z.r !== '배경').id; refreshAll(q); }); }
@@ -84,7 +96,7 @@ function renderSheet(A, el) {
 async function place(A, el) {
   const S = A.S, p = el.querySelector('#place'), bg = S.objs.find((o) => o.r === '배경' && o.sc !== 'end'); const u = bg ? await picUrl(bg.pic, S) : ''; p.style.backgroundImage = u ? `url("${u}")` : '';
   p.innerHTML = S.objs.filter((o) => o.r !== '배경' && o.sc !== 'end').map((o) => `<button type="button" data-p="${o.id}" aria-label="${A.esc(o.n || o.r)}" style="left:${((o.x + 240) / 480) * 100}%;top:${((135 - o.y) / 270) * 100}%;width:${(Math.max(26, o.size) / 480) * 100}%"><img data-pic="${A.esc(o.pic || '별')}" alt=""></button>`).join('');
-  let g = null; const spot = (o) => { el.querySelector('#spot').innerHTML = `<div class="row wrap spot"><b>${A.esc(o.n || o.r)}</b>${[['x', 'x', -240, 240], ['y', 'y', -135, 135], ['size', '크기', 10, 300]].map(([k, n, a, b]) => `<label>${n}<input type="number" inputmode="numeric" data-s="${k}" min="${a}" max="${b}" value="${Math.round(o[k])}"></label>`).join('')}<label>나오는 화면<select data-s="sc"><option value="game">게임 화면</option><option value="end"${o.sc === 'end' ? ' selected' : ''}>종료 화면</option></select></label></div>`; el.querySelector('#spot').onchange = (ev) => { const k = ev.target.dataset.s, v = ev.target.value; A.change((q) => { const z = q.objs.find((w) => w.id === o.id); if (k === 'sc') { if (v === 'end') z.sc = 'end'; else delete z.sc; } else z[k] = Math.max(+ev.target.min, Math.min(+ev.target.max, +v || 0)); }); }; };
+  let g = null; const spot = (o) => { el.querySelector('#spot').innerHTML = `<div class="row wrap spot"><b>${A.esc(o.n || o.r)}</b>${[['x', 'x', -240, 240], ['y', 'y', -135, 135], ['size', '크기', 10, 400]].map(([k, n, a, b]) => `<label>${n}<input type="number" inputmode="numeric" data-s="${k}" min="${a}" max="${b}" value="${Math.round(o[k])}"></label>`).join('')}<label>나오는 화면<select data-s="sc"><option value="game">게임 화면</option><option value="end"${o.sc === 'end' ? ' selected' : ''}>종료 화면</option></select></label></div>`; el.querySelector('#spot').onchange = (ev) => { const k = ev.target.dataset.s, v = ev.target.value; A.change((q) => { const z = q.objs.find((w) => w.id === o.id); if (k === 'sc') { if (v === 'end') z.sc = 'end'; else delete z.sc; } else z[k] = Math.max(+ev.target.min, Math.min(+ev.target.max, +v || 0)); }); }; };
   p.onpointerdown = (ev) => { const b = ev.target.closest('[data-p]'); if (!b) return; ev.preventDefault(); A.snap(); const o = S.objs.find((q) => q.id === b.dataset.p); g = { b, o, x: ev.clientX, y: ev.clientY, ox: o.x, oy: o.y }; b.setPointerCapture(ev.pointerId); spot(o); };
   p.onpointermove = (ev) => { if (!g) return; const r = p.getBoundingClientRect(), c = (v, m) => Math.round(Math.max(-m, Math.min(m, v))); g.o.x = c(g.ox + ((ev.clientX - g.x) / r.width) * 480, 230); g.o.y = c(g.oy - ((ev.clientY - g.y) / r.height) * 270, 125); g.b.style.left = ((g.o.x + 240) / 480) * 100 + '%'; g.b.style.top = ((135 - g.o.y) / 270) * 100 + '%'; };
   p.onpointerup = p.onpointercancel = () => { if (g) { spot(g.o); g = null; A.touch(); } };

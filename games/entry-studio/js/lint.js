@@ -26,7 +26,7 @@ export function lint(S) {
       const loop = up.some((q) => q.t === 'repeat_inf' || q.t === 'repeat_while_true' || q.t === 'repeat_basic');
       if (b.t === 'todo' || b.miss) add('todo', o, b);
       else if (/^(_if|if_else)$/.test(b.t) && !b.p[0]) add('always', o, b);
-      if (/^(_if|if_else)$/.test(b.t) && !loop && /^when_(run_button_click|scene_start|clone_start)$/.test(h.t) && has(b, ['is_press_some_key', 'reach_something', 'is_clicked', 'boolean_basic_operator'])) add('once', o, b);
+      if (/^(_if|if_else)$/.test(b.t) && !loop && /^when_(run_button_click|scene_start|clone_start)$/.test(h.t) && !has(b, ['get_canvas_input_value']) && has(b, ['is_press_some_key', 'reach_something', 'is_clicked', 'boolean_basic_operator'])) add('once', o, b);
       if (b.t === 'repeat_inf' && i < list.length - 1) { let out1 = false; walk(b.k, (q) => { if (q.t === 'stop_repeat') out1 = true; }); if (!out1) add(list[i + 1].t === 'wait_second' ? 'wait' : 'under', o, list[i + 1]); }
       if (/^message_cast/.test(b.t) && !got.has(b.p[0])) add('nosignal', o, b, b.p[0]);
       if (/^(locate_x|locate_y|locate_xy)$/.test(b.t) && up.some((q) => q.t === 'repeat_inf') && b.p.every((v) => typeof v !== 'object') && up.some((q) => /^(_if|if_else)$/.test(q.t) && has(q, ['is_press_some_key']))) add('stay', o, b);
