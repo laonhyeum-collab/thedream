@@ -30,7 +30,10 @@ export function watch() {
   try { const sc = E.scene.selectedScene && E.scene.selectedScene.id; return { scene: sc, objs: E.container.getAllObjects().filter((o) => o.scene.id === sc && !o.lock).map((o) => ({ id: o.id, name: o.name, x: r(o.entity.getX()), y: r(o.entity.getY()), dir: r(o.entity.getDirection()), size: r(o.entity.getSize()), on: o.entity.getVisible(), clones: (o.getClonedEntities ? o.getClonedEntities() : []).length })), vars: E.variableContainer.variables_.filter((v) => v.type === 'variable' || v.type_ === 'variable' || !v.type).filter((v) => !/^(초시계|대답)$/.test(v.getName ? v.getName() : v.name_)).map((v) => ({ name: v.getName ? v.getName() : v.name_, value: v.getValue() })) }; } catch { return null; }
 }
 /** 화면 단추로 키보드 누르기(태블릿) */
-export function press(code, down) { window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { keyCode: code, which: code, bubbles: true })); if (!E) return; const k = E.pressedKeys, i = k.indexOf(code); if (down) { if (i < 0) { k.push(code); if (E.engine.state === 'run') E.engine.fireEventOnEntity ? 0 : 0; } } else if (i >= 0) k.splice(i, 1); }
+export function press(code, down) { if (!E) return; const k = E.pressedKeys, i = k.indexOf(code); if (down) { if (i < 0) k.push(code); if (state() === 'run') E.engine.fireEventWithValue('keyPress', code); } else if (i >= 0) k.splice(i, 1); }
+/** 「묻고 대답 기다리기」: 지금 묻고 있나 · 답 보내기(태블릿에서도 쓰게 화면 아래에 칸을 하나 더 둬요) */
+export const asking = () => { try { return state() === 'run' && !!E.stage.inputField && !E.stage.inputField._isHidden; } catch { return false; } };
+export function reply(v) { if (!asking()) return; E.stage.inputField.value(String(v)); E.dispatchEvent('canvasInputComplete'); }
 /** 엔트리에서 여는 파일 */
 export async function entFile(S) {
   const pics = await allPics(S), use = new Map([...pics].filter(([k]) => k !== '게임끝' && k !== '게임끝#2' || JSON.stringify(S.code).includes('start_scene'))), t = tar(entFiles(S, use, sounds()));

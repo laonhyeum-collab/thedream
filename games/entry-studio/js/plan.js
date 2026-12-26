@@ -1,11 +1,13 @@
 // 기획(작품 자료) — 새 작품, 추천 만들기, 내용 파일 펼치기, 불러온 작품 정리(계산만)
 import { THEMES, STYLES, EXAMPLE, ROLES, CHECKS } from '../content/ideas.js';
+import { GROUPS, WORDS, BIG } from '../content/ways.js';
+import { NAMES } from './art.js';
 import { B, make, newId, walk, inner } from './blocks.js';
 import { refreshAll } from './flow.js';
 import { lint, matches } from './lint.js';
 import { checkText, badWords, norm } from '../../../myappmaker/shared/recommend.js';
 
-export const blank = () => ({ v: 1, title: '', topic: '', story: '', theme: '', style: '', objs: [{ id: 'o1', r: '주인공', n: '', f: '', pic: '', x: -120, y: -20, size: 60 }], rule: { move: '', init: '', hurt: '', heal: '', end: '' }, line: '', sound: '', checks: [], vars: [], sigs: [], flow: {}, code: {}, pics: {}, log: [], bugs: [], link: '', at: 0 });
+export const blank = () => ({ v: 1, id: 'g' + Math.random().toString(36).slice(2, 10), title: '', topic: '', story: '', theme: '', style: '', objs: [{ id: 'o1', r: '주인공', n: '', f: '', pic: '', x: -120, y: -20, size: 60 }], rule: { move: '', init: '', hurt: '', heal: '', end: '' }, line: '', sound: '', checks: [], vars: [], sigs: [], flow: {}, code: {}, pics: {}, log: [], bugs: [], link: '', at: 0 });
 const JOSA = { 을: ['을', '를'], 이: ['이', '가'], 은: ['은', '는'], 과: ['과', '와'] };
 export function josa(w, k) { const c = String(w).charCodeAt(String(w).length - 1), b = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : false; return w + (JOSA[k] ? JOSA[k][b ? 0 : 1] : k); }
 export const fill = (s, m) => String(s).replace(/\{(\w)(?::(.))?\}/g, (_, k, j) => (j ? josa(m[k] || '', j) : m[k] || ''));
@@ -20,43 +22,61 @@ export function nodes(list, m) {
 export const threads = (list, m) => (list || []).map(([x, k]) => ({ id: newId(), x: fill(x, m), k: nodes(k, m) }));
 export const themeOf = (id) => THEMES.find((t) => t.id === id);
 export const styleOf = (id) => STYLES.find((t) => t.id === id);
-const words = (T, names) => ({ h: names ? names.h : T.h[0], f: names ? names.f : T.f[0], i: names ? names.i : T.i[0], p: T.place });
-/** 추천 한 장 */
-export function idea(tid, sid) {
-  const T = themeOf(tid), Y = styleOf(sid), m = words(T), ex = EXAMPLE.theme === tid && EXAMPLE.style === sid ? EXAMPLE : null;
-  return { tid, sid, em: T.em, theme: T.name, style: Y.name, sem: Y.em, title: ex ? ex.title : fill(Y.title, m), say: fill(Y.say, m), learn: Y.learn, story: ex ? ex.story : fill(Y.story, m), topic: ex ? ex.topic : `${T.name} · ${Y.name}`,
+const RK = { h: '주인공', f: '방해물', i: '아이템' }, KEYS3 = ['h', 'f', 'i'], roleOf = (Y, k) => (Y.role && Y.role[k]) || RK[k];
+// 누가 나오나 [이름, 그림]: 놀이 방식에 꼭 필요한 것(cast) → 아이가 말한 것(who) → 주제에 있는 것
+const castOf = (T, Y, who = {}) => Object.fromEntries(KEYS3.map((k) => [k, (Y.cast && Y.cast[k]) || who[k] || T[k]]));
+/** 추천 한 장. who: { h: [이름, 그림] } 처럼 바꿔 넣을 오브젝트 */
+export function idea(tid, sid, who) {
+  const T = themeOf(tid), Y = styleOf(sid), C = castOf(T, Y, who), m = { h: C.h[0], f: C.f[0], i: C.i[0], p: T.place }, ex = EXAMPLE.theme === tid && EXAMPLE.style === sid && !(who && Object.keys(who).length) ? EXAMPLE : null;
+  return { tid, sid, theme: T.name, style: Y.name, title: ex ? ex.title : fill(Y.title, m), say: fill(Y.say, m), learn: Y.learn, story: ex ? ex.story : fill(Y.story, m), topic: ex ? ex.topic : `${T.name} · ${Y.name}`,
     rule: Object.fromEntries(Object.entries(Y.rule).map(([k, v]) => [k, fill(v, m)])), line: ex ? ex.line : fill(Y.line, m), sound: ex ? ex.sound : fill(Y.sound, m),
-    objs: [['주인공', T.h, 0], ['방해물', T.f, 1], ['아이템', T.i, 2]].map(([r, [n, pic], i]) => ({ r, n, pic, f: (ex ? ex.feat : Y.feat)[i] })), bg: T.bg, more: T.more };
+    objs: KEYS3.map((k, i) => ({ r: roleOf(Y, k), n: C[k][0], pic: C[k][1], f: (ex ? ex.feat : Y.feat)[i] })), bg: T.bg, more: T.more };
 }
 /** 추천을 기획서로. 순서도는 비워 두고, 아이가 그리거나 「도움 순서도」로 받아요 */
-export function start(tid, sid) {
-  const I = idea(tid, sid), S = blank(), at = [[-150, -30], [120, 50], [30, -20]];
-  S.title = I.title; S.topic = I.topic; S.story = I.story; S.theme = tid; S.style = sid; S.rule = I.rule; S.line = I.line; S.sound = I.sound;
-  S.objs = I.objs.map((o, i) => ({ id: 'o' + (i + 1), ...o, x: at[i][0], y: at[i][1], size: 60 })); S.objs.push({ id: 'o4', r: '배경', n: '배경', pic: 'bg:' + I.bg, f: themeOf(tid).place, x: 0, y: 0, size: 100 });
-  S.checks = [...styleOf(sid).checks]; return S;
+export function start(tid, sid, who) {
+  const I = idea(tid, sid, who), S = blank(), Y = styleOf(sid), at = { h: [-150, -30, 60], f: [120, 50, 60], i: [30, -20, 60], ...Y.at };
+  S.title = I.title.slice(0, 40); S.topic = I.topic; S.story = I.story; S.theme = tid; S.style = sid; S.rule = I.rule; S.line = I.line; S.sound = I.sound; S.vars = [...Y.vars];
+  S.objs = I.objs.map((o, i) => { const [x, y, size] = at[KEYS3[i]]; return { id: 'o' + (i + 1), ...o, x, y, size: size || 60 }; }); S.objs.push({ id: 'o4', r: '배경', n: '배경', pic: 'bg:' + I.bg, f: themeOf(tid).place, x: 0, y: 0, size: 100 });
+  const full = draw({ ...S, flow: {}, code: {} }); S.checks = CHECKS.filter((c) => used(full, c)).map((c) => c.id); return S;   // ⑥ 이 놀이 방식에 정말 쓰이는 기능만
 }
 /** 이 오브젝트에 어울리는 도움 순서도(추천으로 시작했을 때만). 이름을 바꿨으면 바꾼 이름으로 */
 export function helpFlow(S, oid) {
   const Y = styleOf(S.style), T = themeOf(S.theme), o = S.objs.find((q) => q.id === oid); if (!Y || !T || !o) return null;
-  const k = { 주인공: 'h', 방해물: 'f', 아이템: 'i' }[o.r]; if (!k || S.objs.find((q) => q.r === o.r) !== o) return null;
-  const nm = (r) => (S.objs.find((q) => q.r === r) || {}).n, N = { h: nm('주인공'), f: nm('방해물'), i: nm('아이템') };
+  const left = [...S.objs], who = {}; KEYS3.forEach((k, i) => { const r = roleOf(Y, k), q = left.find((z) => z.id === 'o' + (i + 1) && z.r === r) || left.find((z) => z.r === r); if (q) { who[k] = q; left.splice(left.indexOf(q), 1); } });
+  const k = KEYS3.find((q) => who[q] === o); if (!k) return null; const N = Object.fromEntries(KEYS3.map((q) => [q, (who[q] || {}).n]));
   if (!N.h || !N.f || !N.i) return null;
   let l = Y[k]; const ex = EXAMPLE.theme === S.theme && EXAMPLE.style === S.style ? EXAMPLE : null;
   if (ex) { l = JSON.parse(JSON.stringify(l), (_, v) => (typeof v === 'string' && ex.swap[v] ? ex.swap[v] : v)); if (ex.more[k]) l = [...l, ...ex.more[k]]; }
-  return threads(l, words(T, N));
+  return threads(l, { ...N, p: T.place });
 }
+function draw(S) { S.objs.forEach((o) => { const f = helpFlow(S, o.id); if (f) S.flow[o.id] = f; }); refreshAll(S); return S; }
 /** 예시 작품: 순서도까지 모두 채운 것 */
-export function sample(tid = EXAMPLE.theme, sid = EXAMPLE.style) { const S = start(tid, sid); S.vars = [...styleOf(sid).vars]; S.objs.forEach((o) => { const f = helpFlow(S, o.id); if (f) S.flow[o.id] = f; }); refreshAll(S); return S; }
+export const sample = (tid = EXAMPLE.theme, sid = EXAMPLE.style, who) => draw(start(tid, sid, who));
+/** 손대지 않은 예시인가(예전에는 구경만 해도 아이의 작품 자리에 저장됐어요 → 내 게임으로 치지 않아요) */
+export function untouched(S) {
+  if (S.theme !== EXAMPLE.theme || S.style !== EXAMPLE.style || S.own || S.link || S.log.length || Object.values(S.code).some((c) => c.ed)) return false;
+  const E = sample(), bare = (v) => JSON.stringify(v, (k, q) => (k === 'id' || k === 'n' && typeof q !== 'string' ? undefined : q)), look = (Q) => bare([Q.title, Q.story, Q.rule, Q.line, Q.sound, Q.objs.map((o) => [o.r, o.n, o.f, o.pic, o.x, o.y, o.size])]);
+  return look(S) === look(E) && (!Object.values(S.flow).some((f) => f.length) || bare(S.flow) === bare(E.flow));
+}
 
-/** 좋아하는 것 → 추천 카드. 알맞지 않은 말은 앱 메이커의 안전 필터로 걸러요 */
-export function suggest(text, n = 6, rand = Math.random) {
-  const raw = String(text || '').trim(), c = checkText(raw), bad = badWords(c), q = norm(raw);
-  if (c.privacy.length) return { note: `${c.privacy.join('·')} 같은 개인정보는 쓰지 않아요. 좋아하는 것만 적어 주세요.`, list: [] };
-  const hit = q ? THEMES.filter((t) => q.includes(norm(t.name)) || t.kw.split(' ').some((k) => (k.length > 1 ? q.includes(k) : raw.split(/\s+/).includes(k)))) : [];
-  const mix = (l) => l.map((v) => [rand(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]), from = hit.length ? hit : mix(THEMES), ys = mix(STYLES);
-  const list = from.flatMap((t, i) => ys.map((y, j) => [(i + j) % ys.length, t.id, ys[(i + j) % ys.length].id])).sort((x, y) => x[0] - y[0]).slice(0, n).map(([, t, y]) => idea(t, y));
-  const note = bad.length ? '그 주제는 우리 수업에서 쓰지 않아요. 대신 이런 주제는 어때요?' : raw && !hit.length ? '딱 맞는 주제를 찾지 못했어요. 이런 주제는 어때요?' : '';
-  return { note, list, hit: hit.length > 0 };
+const mixed = (l, rand) => l.map((v) => [rand(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
+const has = (raw, q, kw) => kw.split(' ').filter((k) => { const n = norm(k); return n.length > 1 ? q.includes(n) : raw.split(/\s+/).some((w) => w === k); });
+/** 만들고 싶은 게임을 글로 쓰면 → { note, tid, who, ways: [놀이 방식 id…], sure } . 알맞지 않은 말은 앱 메이커의 안전 필터로 걸러요 */
+export function match(text, rand = Math.random) {
+  const raw = String(text || '').trim(), c = checkText(raw), ex = c.existing[0], q = norm(raw + ' ' + (ex ? ex.q : '')), none = { note: '', tid: '', who: {}, ways: [], sure: false };
+  if (!raw) return { ...none, note: '만들고 싶은 게임을 한 줄로 써 주세요.' };
+  if (c.privacy.length) return { ...none, note: `${c.privacy.join('·')} 같은 개인정보는 쓰지 않아요. 만들고 싶은 게임만 적어 주세요.` };
+  if ([c.blocked, c.hate, c.politics, c.ethics].some((l) => l.length)) return { ...none, note: '그 내용은 우리 수업에서 만들지 않아요. 다른 게임을 떠올려 볼까요?' };
+  const LOOSE = /^(둘이|친구랑|친구와|같이하는|대결|2인용|이인용|공부|아이템|탐험|먹는|먹고|잡기|받아|모아|시합|문제|운)$/, score = (l) => l.reduce((a, k) => a + (LOOSE.test(k) ? 1 : k.length + 1), 0), top = (l) => l.filter((v) => v[1] > 0).sort((x, y) => y[1] - x[1]).map((v) => v[0]);
+  const who = {}, S = `(${[...NAMES].sort((a, b) => b.length - a.length).join('|')})`, take = (k, re) => { const m = raw.match(re); if (m && !who[k] && !Object.values(who).some((w) => w[0] === m[1])) who[k] = [m[1], m[1]]; };
+  take('f', new RegExp(`${S}(?:을|를|한테서|에게서|에서)?\\s*(?:피하|피해|막|물리|도망)`)); take('f', new RegExp(`${S}(?:이|가)\\s*(?:쫓|따라오|달려|떨어지|내려오|방해)`));
+  take('i', new RegExp(`${S}(?:을|를)?\\s*(?:모으|모아|먹|받|찾|잡|던|줍|배달|나르|뽑|낚|차|튕)`)); take('h', new RegExp(`(?:^|\\s)${S}(?:이|가|로|으로|은|는|의)(?=\\s)`));
+  const tid = top(THEMES.map((t) => [t.id, score(has(raw, q, `${t.name} ${t.kw}`))]))[0] || '', big = BIG.find(([kw]) => has(raw, q, kw).length);
+  const hit = top(STYLES.map((y) => [y.id, score(has(raw, q, WORDS[y.id])) + (q.includes(norm(y.name)) ? 9 : 0)]));
+  if (c.horror.length || c.violence.length) return { note: `${c.horror.length ? '무서운 것' : '싸우고 다치는 것'} 대신 이렇게 노는 게임은 어때요? 나오는 것은 아래에서 골라요.`, tid, who, ways: [...new Set([...hit, ...(c.horror.length ? ['chase', 'hunt'] : ['throw', 'defend'])])].slice(0, 3), sure: true };
+  if (big) return { note: `${big[2]}은 똑같이 만들기 어려워요. 엔트리로는 이런 놀이부터 시작할 수 있어요.`, tid, who, ways: [...new Set([...hit, ...big[1]])].slice(0, 4), sure: true };
+  if (hit.length) return { note: ex ? `「${ex.label}」의 이름과 그림은 쓸 수 없지만, 비슷하게 노는 내 게임을 만들 수 있어요.` : '이렇게 노는 게임이 가장 비슷해요.', tid, who, ways: [...new Set([...hit, ...GROUPS.find(([, l]) => l.includes(hit[0]))[1]])].slice(0, 3), sure: true };
+  return { note: tid || Object.keys(who).length ? '무엇이 나오는지는 알겠어요! 이제 어떻게 노는지 골라 봐요. 이런 것은 어때요?' : '딱 맞는 놀이 방식을 찾지 못했어요. 이 가운데 비슷한 것이 있나요?', tid, who, ways: mixed(GROUPS.map(([, l]) => l[Math.floor(rand() * l.length)]), rand).slice(0, 4), sure: false };
 }
 /** 아이가 쓴 글에 알맞지 않은 말·개인정보가 있나 → 알려 줄 말(없으면 '') */
 export function textCheck(s) { const c = checkText(s); if (c.privacy.length) return `${c.privacy.join('·')} 같은 개인정보는 지워 주세요.`; const b = badWords(c); return b.length ? '우리 수업에 맞지 않는 말이 있어요. 다른 말로 바꿔 볼까요?' : ''; }
@@ -100,11 +120,12 @@ function cleanNode(n, d) {
 }
 export function clean(d) {
   const S = blank(); if (!d || typeof d !== 'object') return S;
+  if (/^g\w{4,12}$/.test(d.id)) S.id = d.id; else S.id = 'gold0';   // 예전 작품은 하나뿐이었어요
   Object.assign(S, { title: str(d.title, 40), topic: str(d.topic, 80), story: str(d.story, 400), theme: themeOf(d.theme) ? d.theme : '', style: styleOf(d.style) ? d.style : '', line: str(d.line, 200), sound: str(d.sound, 200), at: +d.at || 0, link: /^https:\/\/[^\s<>"']{4,300}$/.test(d.link) ? d.link : '' });
   Object.keys(S.rule).forEach((k) => { S.rule[k] = str((d.rule || {})[k], 120); }); S.checks = CHECKS.map((c) => c.id).filter((c) => (d.checks || []).includes(c));
   S.vars = (Array.isArray(d.vars) ? d.vars : []).slice(0, 8).map((v) => str(v, 12)).filter(Boolean); S.sigs = (Array.isArray(d.sigs) ? d.sigs : []).slice(0, 12).map((v) => str(v, 16)).filter(Boolean); S.bugs = (Array.isArray(d.bugs) ? d.bugs : []).slice(0, 20).map((v) => str(v, 12));
   for (const [k, v] of Object.entries(d.pics || {})) if (/^\w{1,12}$/.test(k) && typeof v === 'string' && v.length < 60000 && PIC_RE.test(v)) S.pics[k] = v;
-  S.objs = (Array.isArray(d.objs) ? d.objs : []).slice(0, 12).filter((o) => o && /^\w{1,12}$/.test(o.id)).map((o) => ({ id: o.id, r: ROLES.includes(o.r) ? o.r : '기타', n: str(o.n, 16), f: str(o.f, 80), pic: /^(img:\w{1,12}|bg:[가-힣]{1,8}|kid[0-5]|[가-힣]{1,8})$/.test(o.pic) ? o.pic : '', ...(/^img:\w{1,12}$/.test(o.pic2) ? { pic2: o.pic2 } : {}), x: nu(o.x, -240, 240, 0), y: nu(o.y, -135, 135, 0), size: nu(o.size, 10, 300, 60), ...(o.sc === 'end' ? { sc: 'end' } : {}) }));
+  S.objs = (Array.isArray(d.objs) ? d.objs : []).slice(0, 12).filter((o) => o && /^\w{1,12}$/.test(o.id)).map((o) => ({ id: o.id, r: ROLES.includes(o.r) ? o.r : '기타', n: str(o.n, 16), f: str(o.f, 80), pic: /^(img:\w{1,12}|bg:[가-힣]{1,8}|kid[0-5]|[가-힣]{1,8})$/.test(o.pic) ? o.pic : '', ...(/^img:\w{1,12}$/.test(o.pic2) ? { pic2: o.pic2 } : {}), x: nu(o.x, -240, 240, 0), y: nu(o.y, -135, 135, 0), size: nu(o.size, 10, 400, 60), ...(o.sc === 'end' ? { sc: 'end' } : {}) }));
   if (!S.objs.length) S.objs = blank().objs;
   S.objs.forEach((o) => { const f = (d.flow || {})[o.id], c = (d.code || {})[o.id]; if (Array.isArray(f)) S.flow[o.id] = f.slice(0, 12).map((t) => { const h = t && t.b && B[t.b.t] && B[t.b.t].hat ? cleanBlock({ ...t.b, id: 'x' }, 0) : null; return { id: ID(t && t.id), x: str(t && t.x, 80), ...(h ? { b: { t: h.t, p: h.p }, bx: str(t.bx, 80) } : {}), k: (Array.isArray(t && t.k) ? t.k : []).slice(0, 80).map((n) => cleanNode(n, 0)).filter(Boolean) }; });
     if (c && c.ed && Array.isArray(c.k)) S.code[o.id] = { ed: true, fx: !!c.fx, k: c.k.slice(0, 20).map((h) => (h && h.t && B[h.t] && B[h.t].hat ? cleanBlock(h, 0) : { id: ID(h && h.id), t: null, p: [], k: cleanList(h && h.k) })) }; });
