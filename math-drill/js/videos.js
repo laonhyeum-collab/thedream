@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   // 아직 파일을 만드는 중인 영상(화면에는 안 나와요). 다 만들면 여기서 지워요.
-  const SOON = ['e51_fm2', 'e51_cor1', 'e51_fa2', 'e61_pr1', 'e61_pr2', 'e61_dd1', 'e61_dd2', 'e61_rt1', 'e61_rt2', 'e61_gr1', 'e61_bx1', 'e61_bx2', 'm11_int1', 'm11_int2', 'm11_int3', 'm11_ex1', 'm11_ex2', 'm11_eq1', 'm11_eq2', 'm11_gr1', 'm11_gr2', 'm31_rt1', 'm31_rt2', 'm31_rt3', 'm31_mf1', 'm31_fc1', 'm31_qe1', 'm31_qe2', 'm31_qf1', 'm31_qf2'];
+  const SOON = ['e51_fa2', 'e61_pr1', 'e61_pr2', 'e61_dd1', 'e61_dd2', 'e61_rt1', 'e61_rt2', 'e61_gr1', 'e61_bx1', 'e61_bx2', 'm11_int1', 'm11_int2', 'm11_int3', 'm11_ex1', 'm11_ex2', 'm11_eq1', 'm11_eq2', 'm11_gr1', 'm11_gr2', 'm31_rt1', 'm31_rt2', 'm31_rt3', 'm31_mf1', 'm31_fc1', 'm31_qe1', 'm31_qe2', 'm31_qf1', 'm31_qf2'];
   const PLAN = {
     e11_num9: [['e11_num1', '1부터 5까지의 수'], ['e11_num2', '6부터 9까지의 수'], ['e11_num3', '몇째일까? 수의 순서'], ['e11_num4', '1만큼 더 큰 수, 0, 크기 비교']],
     e11_shape: [['e11_shape1', '상자, 둥근 기둥, 공 모양']],
