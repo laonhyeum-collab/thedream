@@ -11,19 +11,19 @@
 - 저장소 맨 위에서 `python3 -m http.server 8301`
 
 ## 차례
-1. `plan.cjs` 에 대본과 움직임 쓰기. `node rec.cjs <이름> dry` 로 그림 없이 돌려 자막과 놀이 상태가 맞는지 보기 (`find.mjs` 는 이야기에 맞는 판 찾기)
-2. 목소리: `VOICE=voice_ref/선생님.wav THREADS=3 python tts.py jobs.json voice` → 받아 적은 글을 보고 틀린 것만 다시 → `python prep.py`
-3. `bash one.sh <이름>` 촬영, 세로, 가로, 표지. 26번은 다른 편을 찍은 뒤 `python room.py`
-4. 화면을 눈으로 확인 → 드라이브 「앱 홍보 영상」의 SNS·유튜브 폴더에 「NN 앱 이름.mp4」 로 올리기 (7MB 안쪽)
-5. `python docs.py` 문구 문서 두 개
+1. `plan*.cjs` 에 대본과 움직임 쓰기 (`plan.cjs` 가 나머지를 합쳐요). `node rec.cjs <이름> dry` 로 그림 없이 돌려 자막과 놀이 상태가 맞는지 보기. 로봇이 둘 수와 주사위는 `plan4.cjs` 의 `BOT` · `ROLL` 로 정해요
+2. 목소리 일감 `jobsN.json` 을 만들고 `jobs.json` 에도 더하기 → `TURNS=2 VOICE=voice_ref/선생님.wav THREADS=4 python tts.py jobsN.json voice > ttsN.log`
+3. `python runq.py` 를 함께 켜 두면 목소리가 다 된 편부터 촬영 · 세로 · 가로 · 표지 · 확인 그림(`t/<이름>.png`)까지 해요. 05:25 부터는 새로 시작하지 않아요. 26번은 다른 편을 찍은 뒤 `python room.py`
+4. 받아 적은 글(ttsN.log)과 확인 그림을 눈으로 보고, 틀린 것만 다시. 숫자를 「1/4」처럼 적어 점수만 낮은 것은 괜찮아요
+5. 드라이브 「앱 홍보 영상」의 SNS(세로) · 유튜브(가로, 표지) 폴더에 「NN 앱 이름.mp4」 로 올리기 (7MB 안쪽)
+6. `SKIP=번호,번호 LAST=번호 python docs.py` 로 올린 편까지만 문구 문서 두 개 만들기 → `node chk.mjs` 로 이름과 주소 확인
 
-## 지금까지 (2026-12-26)
-- 대본 11편(26~36번)을 쓰고 10편의 움직임을 확인했어요. 끝난 영상은 아직 없어요.
-- 목소리는 묶음 22개 중 12개쯤 나왔어요. `island_A` 는 자른 자리가 틀렸고 `maze_B` 의 「보물 찾았다」는 다시 만들어요. 섬 5번 줄은 `jobs2.json` 것을 써요.
-- 목소리와 촬영을 함께 돌리면 느려요. 목소리를 먼저 끝내요.
-- 26~36번이 끝나면 나머지 게임을 이어서 만들어요.
+주의: 이 폴더의 파이썬 파일 이름을 `queue.py` 처럼 기본 모듈과 같게 짓지 않아요. 다른 프로그램이 모두 멈춰요. 글꼴에는 「…」 「×」 가 없어서 `comp.py` 가 따로 그려요.
+
+## 지금까지 (2026-12-27 새벽)
+- 드라이브에 올린 편: 26 27 28 29 30 32 33 35
+- 대본이 끝난 편: 26~66번
 
 ## 계정과 주소
 - 인스타그램 `https://www.instagram.com/blockbit_edu/` (밑줄) · 유튜브 `https://www.youtube.com/@blockbit-edu` (하이픈)
 - 홈페이지 `https://blockandbit.pages.dev/` · 게임 하나 `https://blockandbit.pages.dev/games/board-room/#<게임id>`
-- 게임 주소는 `home/list.js` 의 「보드게임 놀이방」 줄이 병합된 뒤에 열려요.
