@@ -83,3 +83,19 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .calm *{animation:none!important;transition:none!important}
+/* 특강 마을: 이름표 · 가까이 보기 · 엽서 · 놀이터 · 내 방 */
+.labs{position:fixed;inset:0;z-index:2;pointer-events:none}.lab{position:absolute;left:0;top:0;pointer-events:auto;background:#FFF8EC;border:3px solid #4A3426;border-radius:14px;box-shadow:0 4px 0 #4A3426;padding:6px 16px;font-size:21px;min-height:50px;white-space:nowrap}
+.lab.on{background:#F2C14E;font-size:25px}.lab.done{background:#DDEBC5}.bt.green{background:#CFE6A8}
+.guide.near{display:grid;gap:11px;width:min(660px,calc(100% - 32px));padding:14px 20px 18px}.guide.near header,.sheet.wide header{display:flex;align-items:center;justify-content:space-between;gap:12px}.guide.near h2{font-size:25px;line-height:1.2}.guide.near .tell{font-size:20px;min-height:2.6em}
+.guide.near .spots{display:flex;gap:9px;flex-wrap:wrap}.guide.near .spots .bt{flex:1;padding:5px 10px}.guide.near .bt.go{width:100%}
+.pcard{margin:0;background:#fff;border:2px solid #E5D2B4;border-radius:8px;padding:7px 7px 5px;box-shadow:0 3px 0 #E5D2B4}.pcard img,.pcard span{display:grid;place-items:center;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;background:#EADBC0;font-size:34px;color:#A88E72}.pcard figcaption{font-size:17px;padding-top:4px;display:flex;gap:8px;align-items:center;justify-content:center}
+.pcard.no{opacity:.65}.pcard.big{width:min(440px,100%);margin:0 auto 14px;rotate:-1.5deg}.sheet .pcard .fl{width:32px;margin:0}
+.sheet.wide{width:min(820px,100%)}.plays{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:13px;margin-top:14px}.plays button{background:#fff;border:3px solid #4A3426;border-radius:16px;box-shadow:0 4px 0 #4A3426;padding:0 0 7px;font-size:19px;overflow:hidden}.plays img{display:block;width:100%;height:100px;object-fit:cover;background:#EADBC0;margin-bottom:5px}
+.room .book{border-color:#3F7D5C;box-shadow:0 10px 0 #2C5A42}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.lamps{display:flex;gap:9px;margin:9px 0 6px;flex-wrap:wrap}.lamps i{width:28px;height:36px;border-radius:7px 7px 10px 10px;background:#D9CDB8;border:3px solid #4A3426}.lamps i.on{background:#FFC93F;box-shadow:0 0 12px #FFC34D}
+.boarding.town{border-color:#3F7D5C;box-shadow:0 5px 0 #2C5A42,0 18px 34px #4a342655}.boarding.town .cover{background:#3F7D5C;color:#FFF3DC}.boarding.town .cover .ic{width:50px;height:50px}
+@media(max-width:700px){.lab{font-size:18px;padding:4px 11px;min-height:48px}.lab.on{font-size:20px}.guide.near{width:auto;padding:10px 13px 14px;gap:8px;text-align:left}.guide.near h2{font-size:21px}.guide.near .tell{font-size:17.5px}.guide.near .spots .bt{font-size:17px;padding:4px 6px}.guide.near .bt.go{margin:0}.plays{grid-template-columns:1fr 1fr}.plays img{height:84px}}
+
+.lab.behind::before{content:"↩ "}
+@media(min-width:701px){.guide.near{left:auto;right:20px;top:104px;bottom:auto;translate:none;width:380px;max-height:calc(100% - 120px);overflow:auto;padding:16px 20px 22px}.guide.near .spots .bt{flex:1 1 40%}}
+.veil:has(.room){background:rgba(58,40,28,.82)}
+@media(max-height:620px) and (min-width:701px){.guide.near{top:92px;max-height:calc(100% - 100px);padding:9px 14px 13px;gap:6px}.guide.near h2{font-size:20px}.guide.near .tell{font-size:16.5px;min-height:2.6em}.guide.near .spots{flex-wrap:nowrap;gap:6px}.guide.near .spots .bt{flex:1 1 auto;padding:3px 5px;font-size:16px}.guide.near .bt{min-height:48px}.guide.near .bt.go{min-height:50px;font-size:20px}.lab{font-size:17px;padding:3px 10px;min-height:48px}.lab.on{font-size:19px}}

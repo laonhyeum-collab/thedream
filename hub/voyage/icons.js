@@ -1,6 +1,9 @@
 // ✏️ 선 그림과 국기
 const I = (d) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ic = {
+  home:I('<path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-5.500h4V20"/>'),
+  cam:I('<path d="M3 7.500h4.500L9 5h6l1.500 2.500H21V19H3Z"/><circle cx="12" cy="13" r="3.600"/>'),
+  walk:I('<circle cx="13" cy="4.500" r="2"/><path d="m9 21 2.500-6L9 12l1-5 4 2 3 2M11.500 15l4 6M10 7 6.500 9.500V13"/>'),
   pass:I('<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.6"/><path d="M8.5 17.5h7"/>'),
   mail:I('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
   map:I('<path d="m3 6 6-2.5 6 2.5 6-2.5v15L15 21l-6-2.5L3 21Z"/><path d="M9 3.5v15M15 6v15"/>'),

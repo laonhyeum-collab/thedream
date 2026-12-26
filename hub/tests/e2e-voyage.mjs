@@ -8,12 +8,12 @@ const hub = loadHub('t1'), ok = (c, m) => { if (!c) throw new Error('실패: ' +
 const school = hub.T({ action: 'schoolAdd', name: '[예시] 별빛초' }).schools[0].id;
 let st = hub.T({ action: 'classAdd', school, name: '4학년 2반', kind: 'regular', apps: ['app-invent'] }); const REG = st.classes[0].code;
 st = hub.T({ action: 'classAdd', school, name: '3~4학년', kind: 'special', term: '겨울방학', apps: ['game-workshop'] }); const SP = st.classes[1].code;
-hub.T({ action: 'createAccounts', classCode: REG, prefix: '별빛', count: 3, pin: '2027' }); hub.T({ action: 'createAccounts', classCode: SP, prefix: '눈꽃', count: 1, pin: '2027' });
+hub.T({ action: 'createAccounts', classCode: REG, prefix: '별빛', count: 3, pin: '2027' }); hub.T({ action: 'createAccounts', classCode: SP, prefix: '눈꽃', count: 2, pin: '2027' });
 const key = (c, id) => { const v = hub.props.get(`k:${c}:kv_world.${id}`); return v ? JSON.parse(v) : null; };
 const b = await pw.chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), errs = []; let net = true;
 async function open(vp) {
   const c = await b.newContext({ viewport: vp }); await c.route(/^https:\/\/script\.google\.com\//, (r) => (net ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hub.call(JSON.parse(r.request().postData() || '{}'))) }) : r.abort()));
-  const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); return p;
+  const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errs.push(e.message + ' @' + (e.stack || '').split('\n').slice(1, 3).join(' '))); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); return p;
 }
 const shot = async (p, n) => { await p.waitForTimeout(700); await p.screenshot({ path: `${SHOT}/${n}.png` }); };
 const fits = async (p, m) => ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && [...document.querySelectorAll('#ui button,#ui input')].every((e) => { const r = e.getBoundingClientRect(); return !r.width || e.closest('.signs') || (r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1); })), m);
@@ -68,8 +68,22 @@ if (!only || only === 'phone') {
   await p.click('.signs [data-k=sheet]'); await shot(p, 'c5-sheet'); await p.mouse.click(195, 5); for (const k of ['tangram', 'board', 'slide', 'number']) { await p.click('.signs [data-k=puzzle]'); await p.click(`.choices [data-k=${k}]`); await shot(p, 'c6-' + k); await p.click('#pzBack'); await p.mouse.click(195, 5); }
   hub.T({ action: 'classEdit', classCode: REG, port: true }); await p.reload(); await p.waitForSelector('#goLand'); await p.click('#goLand'); await p.waitForSelector('.signs .sign'); await p.click('.signs [data-k=port]'); await p.waitForSelector('.next', { timeout: 30000 }); ok(!(key(REG, '별빛02')?.stamps || []).includes('japan'), '수업 마침으로 떠나면 도장은 퍼즐을 풀 때까지 기다려요'); await shot(p, 'c7-sea'); await p.click('#seaMap'); await p.click('#goFree'); await p.waitForSelector('.sign.pic'); await shot(p, 'c8-free'); await p.click('#tPass'); await p.waitForSelector('.book .ph[src]'); await shot(p, 'c9-pass'); await p.context().close();
 }
-if (!only || only === 'special') {
-  const p = await open({ width: 1024, height: 768 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await shot(p, 'd0-login'); await login(p, '눈꽃01'); ok((await p.textContent('.top')).includes('특강'), '특강: 계절 바다'); await fits(p, '태블릿 특강 화면이 한 화면에 들어와요'); await shot(p, 'd1-special'); await p.click('.signs [data-k=free]'); await p.waitForSelector('.sign.pic'); await shot(p, 'd2-free'); await p.context().close();
+// 특강: 배·세계지도 없이 산타 마을을 걸어요 (special 태블릿 · special-phone 휴대폰)
+for (const [name, id, vp] of [['special', '눈꽃01', { width: 1024, height: 768 }], ['special-phone', '눈꽃02', { width: 390, height: 844 }]]) if (!only || only === name) {
+  const q = name === 'special' ? 'd' : 'f'; hub.T({ action: 'classEdit', classCode: SP, week: 1, port: false, season: 'winter' });
+  const p = await open(vp); await p.goto(`${BASE}hub/voyage/?class=${SP}&hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); ok(!(await p.textContent('#ui')).includes('배에'), '특강 로그인: 마을 입구'); await fits(p, '로그인이 한 화면에 들어와요'); await shot(p, q + '0-login');
+  await login(p, id); await p.waitForSelector('.lab.on'); ok(!/여권|지도|배로/.test(await p.textContent('#ui')), '특강: 여권·지도·배가 없어요'); await fits(p, '마을이 한 화면에 들어와요'); await shot(p, q + '1-town');
+  await p.click('#gGo'); await p.waitForSelector('.near', { timeout: 40000 }); await p.waitForTimeout(1500); await fits(p, '우체국이 한 화면에 들어와요'); await shot(p, q + '2-post');
+  await p.click('#nGo'); await p.click('.choices button >> nth=0'); await p.waitForSelector('.sheet .go'); await p.click('.sheet .go'); ok(key(SP, id).w0.done, '선생님 활동지는 편지로 와요');
+  const see = async (n) => { await p.waitForTimeout(400); await p.click('.spots .bt >> nth=0'); await shot(p, q + n + 'look'); await p.click('#nGo'); await p.waitForTimeout(500); await shot(p, q + n + 'act'); await p.click('#nGo'); if (n === '3') await shot(p, q + n + 'quiz');
+    for (let i = 0; i < 3; i++) { const h = await p.textContent('.sheet h2'); for (const c of [0, 1, 2]) { await p.click(`.choices button >> nth=${c}`, { force: true }); if ((await p.textContent('.fb')).includes('맞았')) break; } await p.waitForFunction((t) => document.querySelector('.sheet h2')?.textContent !== t, h); }
+    await p.click('#nGo'); await p.waitForSelector('.pcard.big img', { timeout: 30000 }); await shot(p, q + n + 'card'); await p.click('.sheet .go'); await p.waitForSelector('#guide:not(.near)'); };
+  await see('3'); ok(key(SP, id).tour.finland.post === 1, '사진을 찍으면 엽서가 계정에 남아요');
+  await p.click('.lab[data-k=work]', { force: true }).catch(() => {}); await p.waitForSelector('.inapp iframe', { timeout: 40000 }); ok((await p.textContent('.inapp .bt')).includes('마을로'), '공방에서 수업 앱이 열려요'); await p.click('.inapp .bt'); await p.waitForSelector('#gGo');
+  await p.click('#gGo'); await p.waitForSelector('.near', { timeout: 40000 }); await p.waitForTimeout(1500); await shot(p, q + '4-deer'); await see('5'); await p.click('#gGo'); await p.waitForSelector('.near', { timeout: 40000 }); await p.waitForTimeout(1500); await shot(p, q + '6-aurora'); await see('7');
+  await p.click('#tPass'); await p.waitForFunction(() => document.querySelectorAll('.cards img').length === 3); await shot(p, q + '8-room'); ok(true, '내 방에 엽서 세 장'); await p.click('#px');
+  await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('bb.card.')).forEach((k) => localStorage.removeItem(k))); hub.T({ action: 'classEdit', classCode: SP, week: 4, port: true }); await p.reload(); await p.waitForSelector('.lab'); await p.click('#tPass'); await p.waitForFunction(() => document.querySelectorAll('.cards img').length === 3); ok(await p.locator('.lamps .on').count() === 8, '마지막 차시를 마치면 등불이 모두 켜져요'); await shot(p, q + '9-other'); await p.click('#px');
+  await p.evaluate(() => 0); await p.click('.lab[data-k=play]', { force: true }).catch(() => {}); await p.waitForSelector('.plays', { timeout: 40000 }); await shot(p, q + 'a-play'); await p.context().close();
 }
 if (!only || only === 'teacher') {   // 선생님 계정: 반을 골라 학생 화면에 들어가요
   hub.T({ action: 'teacherAcc', loginId: 'sample-t', pin: '2027' }); const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await p.fill('#bbId', 'sample-t'); await p.fill('#bbPin', '2027'); await p.click('#bbGo');

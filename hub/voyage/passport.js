@@ -7,10 +7,11 @@ import { ic, flag, esc } from './icons.js';
 const when = (t) => (t ? new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const size = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB');
 export const passNo = (id) => '배-' + String([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10000).padStart(4, '0');
-const TABS = [['pass', 'pass', '여권'], ['mail', 'mail', '쪽지'], ['file', 'file', '자료'], ['art', 'art', '내 작품'], ['face', 'face', '꾸미기']];
+const ALL = [['pass', 'pass', '여권'], ['mail', 'mail', '쪽지'], ['file', 'file', '자료'], ['art', 'art', '내 작품'], ['face', 'face', '꾸미기']];
 
 export function passport(over, o) {
-  const b = document.createElement('div'); b.className = 'veil'; b.innerHTML = `<div class="passwrap" role="dialog" aria-label="내 여권"><div class="book" id="bk"></div><nav class="tabs">${TABS.map(([k, i, n]) => `<button class="bt" data-t="${k}" type="button">${ic[i]}${n}</button>`).join('')}<button class="bt" id="px" type="button">닫기</button></nav></div>`; over.append(b);
+  const TABS = o.place ? [['pass', 'home', '내 방'], ...ALL.slice(1)] : ALL;
+  const b = document.createElement('div'); b.className = 'veil'; b.innerHTML = `<div class="passwrap ${o.place ? 'room' : ''}" role="dialog" aria-label="${o.place ? '내 방' : '내 여권'}"><div class="book" id="bk"></div><nav class="tabs">${TABS.map(([k, i, n]) => `<button class="bt" data-t="${k}" type="button">${ic[i]}${n}</button>`).join('')}<button class="bt" id="px" type="button">닫기</button></nav></div>`; over.append(b);
   const $ = (q) => b.querySelector(q), bk = $('#bk'); let page = null, look = o.look, cur = '';
   const close = () => { b.remove(); if (look !== o.look) o.redraw(); }; $('#px').onclick = close; b.onclick = (e) => { if (e.target === b) close(); };
   const load = async () => (page ||= await Account.call({ action: 'myPage' }));
@@ -19,6 +20,13 @@ export function passport(over, o) {
   const isNew = (x) => !page.seen || x.at > page.seen;
   const T = {
     async pass() {
+      if (o.place) {   // 특강: 내 방 — 마을 등불과 엽서
+        const P = (await o.place.text()).default, got = o.trip.tour?.[P.id] || {}, [on, all] = o.place.lamps, L = Object.entries(P.sights); if (cur !== 'pass') return;
+        bk.innerHTML = `<section class="pg"><div class="id"><img class="ph" alt="내 캐릭터"><div><small>별명</small><button class="nick" type="button">${esc(o.trip.nick || '별명 짓기')}</button><small>여행하는 곳</small><b>${esc(P.name)}</b></div></div><small style="margin-top:18px;font-size:18px">마을 등불</small><div class="lamps">${Array.from({ length: all }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</div><p class="sm">${on >= all ? '모두 켜졌어요!' : '수업을 마칠 때마다 켜져요'}</p></section>
+          <section class="pg"><h2>내 엽서 ${L.filter(([k]) => got[k]).length}장</h2><div class="cards">${L.map(([k, s]) => `<figure class="pcard ${got[k] ? '' : 'no'}" data-c="${k}"><span>${got[k] ? '' : '?'}</span><figcaption>${esc(s.name)}</figcaption></figure>`).join('')}</div></section>`;
+        o.photo(look).then((u) => { const i = bk.querySelector('.ph'); if (i && u) i.src = u; }); bk.querySelector('.nick').onclick = nick;
+        for (const [k] of L) if (got[k]) o.place.card(P.id, k).then((u) => { const s = bk.querySelector(`[data-c="${k}"] span`); if (s && u) s.outerHTML = `<img src="${u}" alt="">`; }); return;
+      }
       const list = PORTS.filter((p) => p.week <= Math.max(o.week, 1)), n = (o.trip.stamps || []).length, count = (k) => PORTS.filter((p) => !p.home && o.trip.pz?.[p.id]?.[k]).length;
       bk.innerHTML = `<section class="pg"><div class="id"><img class="ph" alt="내 캐릭터"><div><small>별명</small><button class="nick" type="button">${esc(o.trip.nick || '별명 짓기')}</button><small>여권 번호</small><b>${passNo(o.me.classCode + o.me.loginId)}</b><small>탄 곳</small><b>부산항</b><small>도장</small><b>${n}개</b></div></div><small style="margin-top:16px;font-size:18px">내가 푼 퍼즐</small><div class="bars">${KINDS.map((k) => `<div>${k.name}<span><i style="width:${count(k.id) / 29 * 100}%"></i></span>${count(k.id)}</div>`).join('')}</div></section>
         <section class="pg"><h2>입국 도장</h2>${o.special ? '<p class="sm" style="margin-top:10px">특강에서는 계절 바다를 여행해요</p>' : `<div class="stamps">${list.map((p) => `<button type="button" data-w="${p.week}" class="${stamped(o.trip, p) ? '' : 'no'}">${flag(p.cc)}${p.home ? '인천 도착' : p.name}</button>`).join('')}</div>`}</section>`;

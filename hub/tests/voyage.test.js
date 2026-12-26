@@ -43,3 +43,14 @@ test('뱃길: 어느 섬에서 어느 섬으로 가도 섬에 부딪히지 않�
       assert.ok(len < 130, `너무 돌아가요 ${len}`); }
   }
 });
+test('마을 관광: 걷는 길, 등불, 학년 단계, 할 일 순서, 문제 답', async () => {
+  const { walk, onRoad, lampsOn, level, nextStop, ROAD } = await import('../voyage/tour/path.js'), F = (await import('../course/tour/finland.js')).default;
+  const at = { deer: [-0.35, -4.9], work: [3.6, -9.6], post: [-2.2, -16.4], play: [3.4, -24], aurora: [-0.6, -33.6] };
+  for (const a of Object.values(at)) for (const b of Object.values(at)) { const w = walk(a, b); assert.deepEqual(w.at(-1), b); for (const [x] of w.slice(0, -1)) assert.ok(Math.abs(x) <= ROAD); }
+  assert.deepEqual(onRoad(30, -90), [ROAD, -36]);
+  for (const n of [4, 6]) { assert.equal(lampsOn({ week: 1 }, n), 0); assert.equal(lampsOn({ week: n, port: true }, n), 8); assert.equal(lampsOn({ week: 12 }, n), 8); let last = -1; for (let w = 1; w <= n; w++) { const v = lampsOn({ week: w, port: true }, n); assert.ok(v > last); last = v; } }
+  assert.equal(level('1~2학년'), 'low'); assert.equal(level('3~4학년'), 'high'); assert.equal(level('5·6학년 A'), 'high'); assert.equal(level('토요반'), 'high');
+  assert.equal(nextStop({ sheet: 1, app: 1 }), 'post'); assert.equal(nextStop({ sheet: 1, sheetDone: 1, app: 1 }), 'work'); assert.equal(nextStop({ app: 1, appDone: 1, seen: { deer: 1 } }), 'post'); assert.equal(nextStop({ seen: { deer: 1, post: 1, aurora: 1 } }), '');
+  for (const s of Object.values(F.sights)) for (const L of [s.low, s.high]) { assert.equal(L.length, 3); for (const q of L) assert.ok(q.choices[q.answer]); }
+  assert.deepEqual(merge({ tour: { finland: { deer: 1 } } }, { tour: { finland: { post: 1 } } }).tour, { finland: { deer: 1, post: 1 } });
+});

@@ -79,6 +79,8 @@ export function makeScene(box, { fov = 36, sky = ['#EDC493', '#FFF2DA'], sun: su
     go(f, now) { Object.assign(to, f); zoom = 1; if (now) Object.assign(view, to); },
     // 입체 자리 → 화면 자리(px)
     at(x, y, z) { const v = new THREE.Vector3(x, y, z).project(cam); return { x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, back: v.z > 1 }; },
+    // 지금 장면을 사진으로(가운데를 가로 w · 세로 h 에 맞춰요)
+    snap(w, h) { place(); R.render(S, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; const k = Math.max(w / el.width, h / el.height), a = w / k, b = h / k; c.getContext('2d').drawImage(el, (el.width - a) / 2, (el.height - b) * 0.42, a, b, 0, 0, w, h); return c.toDataURL('image/webp', 0.82); },
     end() { dead = true; ro.disconnect(); S.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); R.dispose(); R.forceContextLoss(); el.remove(); },
   };
   const place = () => { const d = view.d * zoom; cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * d, Math.max(0.9, view.y + Math.sin(view.el) * d - 1), view.z + Math.cos(view.az) * Math.cos(view.el) * d); cam.lookAt(view.x, view.y, view.z); };
@@ -86,7 +88,7 @@ export function makeScene(box, { fov = 36, sky = ['#EDC493', '#FFF2DA'], sun: su
     if (dead) return; requestAnimationFrame(frame); if (document.hidden) { last = ms; return; }
     const raw = last ? (ms - last) / 1000 : 0.016, dt = Math.min(0.05, raw); last = ms; if (!E.quiet) T += dt; n++;
     const e = E.quiet ? 1 : 1 - Math.pow(0.05, dt); for (const k in view) view[k] += (to[k] - view[k]) * e; place();
-    E.onFrame?.(dt, T);
+    E.onFrame?.(dt, T); if (dead) return;   // 걷다가 앱이 열리면 이 장면은 이미 닫혔어요
     if (shade > 0 || (!still && level < 2 && n % 3 === 0)) { R.shadowMap.needsUpdate = true; shade--; }
     R.render(S, cam);
     if (raw < 0.25) { slow = raw > 0.036 ? slow + raw : Math.max(0, slow - raw * 0.5); if (slow > 1.8 && level < 3) { level++; slow = 0; size(); } }

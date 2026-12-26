@@ -1,4 +1,4 @@
-// ⛵ 배 타고 세계 여행 — 학생 화면. 로그인 → 지도 → 나라(활동지 · 함께 하기 · 퍼즐 · 항구) → 출항, 자유 놀이, 내 여권
+// ⛵ 학생 화면. 일반 반 = 배 타고 세계 여행, 특강 반 = 계절 마을 관광(tour/). 로그인 → 지도 → 나라(활동지 · 함께 하기 · 퍼즐 · 항구) → 출항, 자유 놀이, 내 여권
 //   나라 순서 map-data.js · 풍경 lands.js · 퍼즐 puzzle-data.js · 차시 내용 hub/course/world/wNN.js · 저장 state.js
 //   학교와 반, 이번 주 나라, 여는 앱은 선생님 교실 관리에서만 바꿔요
 import { Account } from '../account.js';
@@ -17,33 +17,45 @@ import { KINDS } from './puzzle-data.js';
 import { openPuzzle } from './puzzles.js';
 import { passport } from './passport.js';
 import { ic, emblem, flag, esc } from './icons.js';
+import { PLACES, DAYS } from './tour/places.js';
+import { lampsOn, LAMPS } from './tour/path.js';
+import { village } from './tour/village.js';
+import { entrance } from './tour/tour.js';
+import { pickCard } from './tour/cards.js';
 
 const $ = (q, el = document) => el.querySelector(q), scene = $('#scene'), ui = $('#ui'), over = $('#over'), small = () => innerWidth <= 700;
 const SEASON_NAME = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
 const seasonNow = () => { const m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'; };
 const LAST = 'bb.voyage.last', remember = (w) => { try { localStorage.setItem(LAST, String(w)); } catch { /* 괜찮아요 */ } }, recall = () => { try { return +localStorage.getItem(LAST) || 1; } catch { return 1; } };
-let E = null, me = null, cls = null, book = null, trip = null, look = '', mail = 0, view = '', here = 1, timer = 0;
+let E = null, me = null, cls = null, book = null, trip = null, look = '', mail = 0, view = '', here = 1, timer = 0, town = null;
 
 // ---------- 공통 ----------
-function stage(make) { E?.end(); E = null; scene.replaceChildren(); try { E = make(); } catch (e) { console.warn(e); E = null; } document.body.classList.toggle('calm', isCalm()); return E; }
+function stage(make) { E?.end(); town?.end(); town = null; E = null; scene.replaceChildren(); try { E = make(); } catch (e) { console.warn(e); E = null; } document.body.classList.toggle('calm', isCalm()); return E; }
 function toast(t) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const el = Object.assign(document.createElement('p'), { className: 'toast', textContent: t }); el.setAttribute('role', 'status'); document.body.append(el); setTimeout(() => el.remove(), 3600); }
 function sheet(html, { close = true } = {}) { const b = document.createElement('div'); b.className = 'veil'; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; if (close) b.onclick = (e) => { if (e.target === b) b.remove(); }; over.append(b); return b; }
 const on = (q, f, el = ui) => { const b = $(q, el); if (b) b.onclick = f; };
 const special = () => cls?.kind === 'special', season = () => (special() && SEASON[cls.season] ? cls.season : seasonNow()), week = () => Math.max(1, Math.min(30, cls?.week || 1));
+const tripPlace = () => (special() ? PLACES[season()] : null);   // 특강 여행지(다 만든 계절만)
 const placeName = (p) => `${p.name} ${p.port}`;
 const sheetTitle = (p) => (p.home ? '한국 인천' : placeName(p));
 let ping = ''; function hello(place) { if (ping === place) return; ping = place; Account.call({ action: 'hello', place }).catch(() => {}); }
 const tb = (id, icon, name, cls = '', n = 0) => `<button class="tb ${cls}" id="${id}" type="button">${ic[icon]}<span>${name}</span>${n ? `<i>${n}</i>` : ''}</button>`;
-const top = (title, more = '') => `<div class="top"><span class="chip">${title}</span><span class="sp"></span>${more}${tb('tMail', 'mail', '쪽지', 'mail', mail)}${tb('tPass', 'pass', '내 여권', 'navy')}</div>`;
+const top = (title, more = '') => `<div class="top"><span class="chip">${title}</span><span class="sp"></span>${more}${tb('tMail', 'mail', '쪽지', 'mail', mail)}${tripPlace() ? tb('tPass', 'home', '내 방', 'green') : tb('tPass', 'pass', '내 여권', 'navy')}</div>`;
 const wireTop = () => { on('#tMail', () => openPass('mail')); on('#tPass', () => openPass('pass')); };
 async function content() { if (special()) return (await SPECIAL()).default; return here in WEEKS ? (await WEEKS[here]()).default : { week: here, sheet: [], app: '', title: '' }; }
 
 // ---------- 로그인 ----------
-function login() {
-  view = 'login'; clearInterval(timer); const w = recall(), p = portOf(w), m = small();
-  stage(() => harbor(scene, p, { flag: false, cam: m ? { az: 0.1, el: 0.12, d: 74, x: -1, y: -7 } : { az: 0.1, el: 0.12, d: 64, x: innerWidth / innerHeight < 1.45 ? 3.6 : 1, y: 6 }, ship: m ? [-9, 27, 0.2, 0.72] : [-13.5, 26, 0.2, 0.92], quay: m ? [[3.6, 0.2, 0], [6.4, 0.4, -0.2]] : [[2.8, 0.2, 0.1], [5.6, 0.4, -0.1]] }));
-  ui.innerHTML = `<button class="bt quiet" id="quiet" type="button" aria-pressed="${isCalm()}">편안한 화면</button><div class="chip port">${flag(p.cc)}${p.name} ${p.port}항</div>
-  <main class="boarding"><div class="cover">${emblem}<div><h1>배에 타요</h1><p>아이디를 쓰고 세계 여행을 떠나요</p></div></div>
+const KIND = 'bb.trip.kind';   // 지난번에 특강으로 들어왔거나 특강 반 주소로 왔으면 배 대신 마을 입구에서 로그인해요
+async function gate() {
+  const code = new URLSearchParams(location.search).get('class'); let k = ''; try { k = localStorage.getItem(KIND) || ''; } catch { /* 괜찮아요 */ }
+  if (code) try { const c = ((await Account.classList()).classes || []).find((x) => x.code === code); if (c) k = c.kind === 'special' ? (SEASON[c.season] ? c.season : seasonNow()) : ''; } catch { /* 배로 */ }
+  const pl = PLACES[k]; if (!pl) return login(); try { const [P, T] = await Promise.all([pl.scene(), pl.text()]); login({ P: P.default, T: T.default }); } catch { login(); }
+}
+function login(V = null) {
+  view = 'login'; clearInterval(timer); const w = recall(), p = portOf(w), m = small(); if (V) document.title = V.T.name;
+  stage(() => V ? entrance(scene, V.P, m) : harbor(scene, p, { flag: false, cam: m ? { az: 0.1, el: 0.12, d: 74, x: -1, y: -7 } : { az: 0.1, el: 0.12, d: 64, x: innerWidth / innerHeight < 1.45 ? 3.6 : 1, y: 6 }, ship: m ? [-9, 27, 0.2, 0.72] : [-13.5, 26, 0.2, 0.92], quay: m ? [[3.6, 0.2, 0], [6.4, 0.4, -0.2]] : [[2.8, 0.2, 0.1], [5.6, 0.4, -0.1]] }));
+  ui.innerHTML = `<button class="bt quiet" id="quiet" type="button" aria-pressed="${isCalm()}">편안한 화면</button><div class="chip port">${V ? flag(V.T.cc) + esc(V.T.name) : `${flag(p.cc)}${p.name} ${p.port}항`}</div>
+  <main class="boarding ${V ? 'town' : ''}"><div class="cover">${V ? ic.home : emblem}<div><h1>${V ? '마을에 들어가요' : '배에 타요'}</h1><p>${V ? '아이디를 쓰고 여행을 시작해요' : '아이디를 쓰고 세계 여행을 떠나요'}</p></div></div>
   <form id="lf"><div class="f"><label for="bbId">아이디</label><input id="bbId" maxlength="20" placeholder="예: 별빛07" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div class="f"><label for="bbPin">비밀번호 (숫자)</label><input id="bbPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="new-password"><button class="eye" id="eye" type="button" aria-label="비밀번호 보기" aria-pressed="false">${ic.eye}</button></div>
   <button class="bt gold go" id="bbGo">들어가기</button><p class="help" id="bbSay" aria-live="polite">잊어버렸으면 선생님께 말해요</p></form></main>`;
@@ -52,8 +64,8 @@ function login() {
   on('#eye', () => { const s = pin.type === 'password'; pin.type = s ? 'text' : 'password'; $('#eye').setAttribute('aria-pressed', s); });
   on('#quiet', () => { setCalm(!isCalm()); if (E) E.quiet = isCalm(); $('#quiet').setAttribute('aria-pressed', isCalm()); document.body.classList.toggle('calm', isCalm()); });
   $('#lf').onsubmit = async (e) => {
-    e.preventDefault(); if (!id.value.trim() || !pin.value) return tell('아이디와 비밀번호를 넣어 주세요', true); $('#bbGo').disabled = true; tell('배에 타는 중이에요');
-    try { const r = await Account.login(id.value.trim(), pin.value); document.activeElement?.blur(); if (r.pick) { me = await Account.require({ app: '배 여행', guest: false }); } else me = r; await enter(); }
+    e.preventDefault(); if (!id.value.trim() || !pin.value) return tell('아이디와 비밀번호를 넣어 주세요', true); $('#bbGo').disabled = true; tell(V ? '마을로 가는 중이에요' : '배에 타는 중이에요');
+    try { const r = await Account.login(id.value.trim(), pin.value); document.activeElement?.blur(); if (r.pick) { me = await Account.require({ app: V ? V.T.name : '배 여행', guest: false }); } else me = r; await enter(); }
     catch (x) { tell(x.message, true); if ($('#bbGo')) $('#bbGo').disabled = false; }
   };
 }
@@ -62,7 +74,7 @@ function login() {
 async function enter() {
   const d = await Account.classList(); cls = (d.classes || []).find((c) => c.code === Account.classCode()) || null;
   book = new Book(me); let told = false; book.onFail = () => { if (!told) { told = true; toast('인터넷이 느려요. 이 기기에 적어 두고 다시 저장할게요'); setTimeout(() => { told = false; }, 60000); } };
-  trip = await book.load(); look = await ensureLook(me) || '00000000'; if (!special()) remember(week());
+  trip = await book.load(); look = await ensureLook(me) || '00000000'; if (!special()) remember(week()); try { localStorage.setItem(KIND, special() ? season() : ''); } catch { /* 괜찮아요 */ }
   here = week(); special() ? land() : map(); clearInterval(timer); timer = setInterval(refresh, 30000); refreshMail();
 }
 async function refreshMail() { try { const d = await Account.call({ action: 'myPage' }), n = [...d.msgs.filter((x) => x.from === 't'), ...d.files].filter((x) => !d.seen || x.at > d.seen).length; if (n !== mail) { mail = n; const b = $('#tMail'); if (b) { b.querySelector('i')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<i>${n}</i>`); } } } catch { /* 다음에 */ } }
@@ -70,7 +82,7 @@ async function refreshMail() { try { const d = await Account.call({ action: 'myP
 async function refresh() {
   if (document.hidden) return; const place = { map: 'home', land: 'lesson', free: 'plaza' }[view] || 'home'; Account.call({ action: 'hello', place }).catch(() => {}); refreshMail();
   try { const old = week(), port = cls?.port, d = await Account.classList(), c = (d.classes || []).find((x) => x.code === Account.classCode()); if (!c) return; cls = c;
-    if (special()) return; if (week() !== old) { remember(week()); const was = here; toast(`${sheetTitle(portOf(week()))}에 도착했어요`); if (view === 'map' && !over.childElementCount) { here = week(); map(); } else if (was === old) here = old; } else if (port !== c.port && view === 'land' && !over.childElementCount) steps(await content()); } catch { /* 다음에 */ }
+    if (special()) return void town?.changed(c); if (week() !== old) { remember(week()); const was = here; toast(`${sheetTitle(portOf(week()))}에 도착했어요`); if (view === 'map' && !over.childElementCount) { here = week(); map(); } else if (was === old) here = old; } else if (port !== c.port && view === 'land' && !over.childElementCount) steps(await content()); } catch { /* 다음에 */ }
 }
 const done = (w) => trip['w' + w] || {};
 
@@ -96,6 +108,7 @@ const spot = (p) => [px(p.at[1]), pz(p.at[0])];
 let dock = '';   // 배가 서 있는 섬
 const NAME = { sheet: '활동지 섬', together: '함께 섬', puzzle: '퍼즐 섬', port: '항구', free: '놀이 섬' };
 async function land(from = '') {
+  if (tripPlace()) return visit(from);
   view = 'land'; dock = from; hello('lesson'); const C = await content(), p = portOf(here); if (view !== 'land') return;
   ui.innerHTML = top(special() ? `${SEASON_NAME[season()]} 특강` : flag(p.cc) + sheetTitle(p), special() ? '' : tb('tMap', 'map', '지도', 'green')) + '<div class="signs"></div><section class="card guide" id="guide" aria-live="polite"></section>';
   on('#tMap', () => { here = week(); map(); }); wireTop(); const L = stopList(C), n = portOf(Math.min(30, here + 1));
@@ -121,21 +134,31 @@ function guide(L) {
   g.innerHTML = n ? `<p>${SAY[n.k]}</p><button class="bt gold go" id="gGo" type="button">${ic.ship}${n.name}${n.k === 'port' ? '로' : '으로'} 출발</button>` : `<p>${L.some((s) => s.state === 'lock') ? '잘했어요! 선생님이 수업을 마치면 배가 떠나요' : '모두 했어요! 가고 싶은 섬을 눌러 보세요'}</p>`;
   on('#gGo', () => E ? E.sailTo(n.k) : $(`.signs [data-k=${n.k}]`)?.click());
 }
+// ---------- 특강: 계절 마을 관광 ----------
+async function visit(from = '') {
+  view = 'land'; dock = from; hello('lesson'); const pl = tripPlace(), [P, X, C] = await Promise.all([pl.scene(), pl.text(), content()]); if (view !== 'land') return; const T = X.default, { app } = plan(C), t = (trip.w0 ||= {}); document.title = T.name;
+  const list = freeList(), v = village({ T, P: P.default, stage, scene, ui, over, top, wireTop, cls, trip, save: () => book.save(), mine: look, at: from, total: totalDays(), who: me.classCode + '.' + me.loginId, face: () => lookPhoto(look, lookColors(look)), toast,
+    app, appDone: () => t.app, sheet: () => ({ n: C.sheet?.length || 0, done: !!t.done }), openSheet: (then) => work(C, then), openApp: () => { t.app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, 'work'); },
+    free: list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })), thumb: (k) => `${SITE_ROOT}site/thumbs/${k}.jpg`, openFree: (k) => { hello('plaza'); const a = list.find((q) => q.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, 'play'); } });
+  town = v; if (from === 'play') v.play();
+}
+const totalDays = () => DAYS[(cls?.apps || []).find((a) => DAYS[a])] || 4;
+const freeList = () => FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === season()));
 function plain(L, C) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign ${s.state}" data-k="${s.k}" type="button"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => { dock = b.dataset.k; open(dock, C); }; }); }   // 입체를 못 그리는 기기
 function steps(C) { if (view !== 'land') return; const L = stopList(C); E?.set ? E.set(L) : plain(L, C); guide(L); }
 function open(k, C) {
   const { app } = plan(C); if (view !== 'land') return;
   ({ sheet: () => work(C), together: () => { (trip['w' + (special() ? 0 : here)] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name); }, puzzle: () => puzzles(C), port: () => depart(C, canGo()), free })[k]();
 }
-function work(C) {   // 활동지
+function work(C, then = () => steps(C)) {   // 활동지
   const key = 'w' + (special() ? 0 : here), t = (trip[key] ||= {}), ans = (t.answers ||= []), empty = () => C.sheet.findIndex((_, i) => ans[i] == null); let i = Math.max(0, empty()); const b = sheet(''), box = b.firstChild;
-  b.addEventListener('click', (e) => { if (e.target === b) steps(C); });
+  b.addEventListener('click', (e) => { if (e.target === b) then(); });
   const show = () => {
     const Q = C.sheet[i]; box.innerHTML = `<div class="dots">${C.sheet.map((_, k) => `<i class="${ans[k] != null ? 'on' : ''}"></i>`).join('')}</div><h2>${i + 1}번</h2><p class="q">${esc(Q.q)}</p><div class="choices">${Q.choices.map((c, k) => `<button type="button" data-k="${k}" class="${ans[i] === k ? 'ok' : ''}">${esc(c)}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
     box.querySelectorAll('[data-k]').forEach((c) => { c.onclick = async () => {
       const k = +c.dataset.k; if (Q.answer >= 0 && Q.answer !== k) { c.classList.add('no'); $('.fb', box).textContent = '다시 생각해 봐요'; return; }
       ans[i] = k; c.classList.add('ok'); box.querySelectorAll('button').forEach((x) => { x.disabled = true; }); $('.fb', box).textContent = '맞았어요!'; const n = empty(); if (n < 0) t.done = true; book.save(); await new Promise((r) => setTimeout(r, 750)); if (!b.isConnected) return; if (n >= 0) { i = n; return show(); }
-      E?.party?.(); box.innerHTML = `<h2>활동지를 다 풀었어요</h2><button class="bt gold go" type="button">좋아요</button>`; $('.go', box).onclick = () => { b.remove(); steps(C); }; steps(C);
+      E?.party?.(); box.innerHTML = `<h2>활동지를 다 풀었어요</h2><button class="bt gold go" type="button">좋아요</button>`; $('.go', box).onclick = () => { b.remove(); then(); }; if (!town) steps(C);
     }; });
   }; show();
 }
@@ -167,7 +190,7 @@ function goSea(p) {
 
 // ---------- 자유 놀이: 놀이 하나가 섬 하나 ----------
 function free(from = '') {
-  view = 'free'; hello('plaza'); const id = season(), list = FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === id)), go = (k) => { const a = list.find((x) => x.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, k); };
+  view = 'free'; hello('plaza'); const id = season(), list = freeList(), go = (k) => { const a = list.find((x) => x.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, k); };
   ui.innerHTML = top(`${ic.play}자유 놀이`, special() ? tb('tMap', 'pen', '수업으로', 'green') : tb('tMap', 'map', '지도', 'green')) + `<div class="signs"></div><section class="card guide one"><p>${list.length ? '하고 싶은 놀이 섬을 눌러요. 배가 데려다줘요!' : '지금은 열린 놀이가 없어요'}</p></section>`;
   on('#tMap', () => { here = week(); special() ? land('free') : map(); }); wireTop(); if (!list.length) return void stage(() => voyage(scene, { ...SEASON[id], mine: look, cam: { az: 0.16, el: 0.18, d: small() ? 72 : 40, x: 0, y: 3 } }));
   const L = list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })); stage(() => isles(scene, { season: id, stops: L, at: from, mine: look, signs: $('.signs'), onArrive: go }));
@@ -176,13 +199,13 @@ function free(from = '') {
 }
 // 앱을 이 화면 안에서 열어요: 언제든 위쪽 단추로 배에 돌아와요. 그동안 배 장면은 꺼서 앱이 느려지지 않아요
 function inApp(url, name, from = 'together') {
-  const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${ic.ship}배로 돌아가기</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
+  const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${tripPlace() ? ic.home + '마을로 돌아가기' : ic.ship + '배로 돌아가기'}</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
   $('button', f).onclick = () => { f.remove(); again === 'free' ? free(from) : again === 'land' ? land(from) : map(); };
 }
 
 // ---------- 여권 ----------
 function openPass(tab) {
-  passport(over, { tab, me, cls, trip, look, week: week(), special: special(), apps: HUB_APPS.filter((a) => (cls?.apps || []).includes(a.id)), calm: isCalm(), photo: (c) => lookPhoto(c, lookColors(c)),
+  passport(over, { tab, me, cls, trip, look, week: week(), special: special(), place: special() && tripPlace() ? { ...tripPlace(), lamps: [lampsOn(cls, totalDays()), LAMPS], card: (id, k) => pickCard(me.classCode + '.' + me.loginId, id, k, () => lookPhoto(look, lookColors(look))) } : null, apps: HUB_APPS.filter((a) => (cls?.apps || []).includes(a.id)), calm: isCalm(), photo: (c) => lookPhoto(c, lookColors(c)),
     nick: (v) => { trip.nick = v; book.save(); }, seen: () => { mail = 0; $('#tMail i')?.remove(); }, toast,
     dress: async () => { look = (await openMaker(me, look)) || look; return look; }, setCalm: (v) => { setCalm(v); if (E) E.quiet = v; document.body.classList.toggle('calm', v); },
     visit: (w) => { here = w; land(); }, redraw: () => { if (view === 'land') land(dock); }, out: () => { Account.logout(); location.reload(); } });
@@ -191,8 +214,8 @@ function openPass(tab) {
 // ---------- 시작 ----------
 let turned = innerWidth > innerHeight; addEventListener('resize', () => { const t = innerWidth > innerHeight; if (t === turned || over.childElementCount) return; turned = t; if (view === 'map') map(); else if (view === 'land') land(dock); else if (view === 'free') free(); });
 me = Account.current();
-if (!me) login();
+if (!me) gate();
 else enter().catch((e) => {
-  if (/다시 로그인/.test(e.message)) { Account.logout(); return login(); }
+  if (/다시 로그인/.test(e.message)) { Account.logout(); return gate(); }
   ui.innerHTML = `<section class="wait" style="text-align:center">${esc(e.message)}<br><button class="bt gold" id="retry" type="button" style="margin-top:12px">다시 해 보기</button></section>`; on('#retry', () => location.reload());
 });
