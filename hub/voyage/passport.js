@@ -6,7 +6,7 @@ import { stamped } from './state.js';
 import { ic, flag, esc } from './icons.js';
 const when = (t) => (t ? new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const size = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB');
-export const passNo = (id) => 'BNB-' + String([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10000).padStart(4, '0');
+export const passNo = (id) => '배-' + String([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10000).padStart(4, '0');
 const TABS = [['pass', 'pass', '여권'], ['mail', 'mail', '쪽지'], ['file', 'file', '자료'], ['art', 'art', '내 작품'], ['face', 'face', '꾸미기']];
 
 export function passport(over, o) {

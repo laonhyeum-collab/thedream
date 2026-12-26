@@ -16,8 +16,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 .card{background:#FFF8EC;border:3px solid #4A3426;border-radius:20px;box-shadow:0 5px 0 #4A3426;padding:18px 22px}
 .sm{font-size:17px;color:#7A5C46}.big{font-size:33px;line-height:1.15}
 /* 로그인 */
-.logo{position:fixed;left:30px;top:24px;display:flex;align-items:center;gap:11px;color:#1F2A44;font-size:27px;line-height:1}.logo img{width:46px;height:46px;border-radius:12px}
-.port{position:fixed;left:30px;bottom:26px}.quiet{position:fixed;left:30px;bottom:92px}
+
+.port{position:fixed;left:30px;bottom:26px}.quiet{position:fixed;left:30px;top:24px}
 .boarding{position:fixed;right:clamp(20px,4.4vw,64px);top:50%;translate:0 -50%;width:372px;background:#FFF8EC;border-radius:10px 22px 22px 10px;box-shadow:0 5px 0 #1a2744,0 18px 34px #4a342655;border:3px solid #22335C;overflow:hidden}
 .boarding .cover{background:#22335C;color:#EBCB7C;padding:19px 24px 17px;display:flex;gap:16px;align-items:center}.boarding .cover svg{width:58px;height:58px;flex:none}.boarding h1{font-size:29px;line-height:1.1}.boarding .cover p{font-size:15.5px;color:#E9E2CF;margin-top:4px}
 .boarding form{padding:19px 24px 20px}.boarding label{display:block;font-size:17px;margin:0 0 5px}.f{position:relative;margin-bottom:14px}
@@ -65,10 +65,10 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 /* 놀이·수업 앱을 이 화면 안에서 */
 .inapp{position:fixed;inset:0;z-index:20;background:#FBEFD6;display:flex;flex-direction:column}.inapp header{display:flex;gap:14px;align-items:center;padding:7px 12px;border-bottom:3px solid #4A3426;background:#FFF8EC;font-size:21px}.inapp header .bt{min-height:48px;font-size:19px;padding:4px 14px;box-shadow:0 3px 0 #4A3426}.inapp iframe{flex:1;width:100%;border:0;background:#fff}
 @media(max-width:1000px) and (min-width:701px){.st{padding:10px 11px;gap:9px;min-height:78px}.st>svg{width:34px;height:34px}.st b{font-size:20px}.st span span{font-size:14.5px}.here{width:350px}}
-@media(max-height:620px) and (min-width:701px){.boarding .cover{padding:11px 20px}.boarding .cover svg{width:44px;height:44px}.boarding form{padding:12px 20px}.f{margin-bottom:9px}.f input{height:48px}.eye{bottom:0}.bt.go{min-height:54px;font-size:22px}.help{margin-top:9px}.passwrap{gap:12px}.book{height:calc(100dvh - 104px)}.id .ph{width:120px;height:142px}.quiet{display:none}}
+@media(max-height:620px) and (min-width:701px){.boarding .cover{padding:11px 20px}.boarding .cover svg{width:44px;height:44px}.boarding form{padding:12px 20px}.f{margin-bottom:9px}.f input{height:48px}.eye{bottom:0}.bt.go{min-height:54px;font-size:22px}.help{margin-top:9px}.passwrap{gap:12px}.book{height:calc(100dvh - 104px)}.id .ph{width:120px;height:142px}}
 @media(max-width:700px){
 .bt,.chip{font-size:17px;padding:5px 11px;min-height:48px;gap:7px}.hide{display:none}.bt .fl,.chip .fl{width:34px}.top{left:12px;right:12px;top:12px;gap:8px}.big{font-size:27px}
-.logo{left:14px;top:14px;font-size:21px;background:#FFF8EC;border-radius:14px;padding:4px 12px 4px 4px}.logo img{width:38px;height:38px}.port{left:auto;right:12px;top:12px;bottom:auto}.quiet{display:none}
+.port{left:12px;top:12px;bottom:auto}.quiet{left:auto;right:12px;top:12px}
 .boarding{right:14px;left:14px;width:auto;top:auto;bottom:16px;translate:none}.boarding .cover{padding:11px 18px}.boarding .cover svg{width:42px;height:42px}.boarding h1{font-size:23px}.boarding .cover p{font-size:14.5px;margin-top:2px}.boarding form{padding:12px 18px 12px}.f{margin-bottom:9px}.f input{height:50px;font-size:20px}.eye{bottom:1px}.bt.go{min-height:56px;font-size:22px}.help{margin-top:12px;font-size:15px}
 .here{left:12px;right:12px;bottom:78px;width:auto;padding:13px 15px}.here .row{margin-bottom:11px;gap:13px}.here .fl{width:62px}.side{left:12px;right:12px;bottom:13px;gap:10px}.side .bt{flex:1;min-height:52px;font-size:18px}
 .steps{left:12px;right:12px;bottom:14px;grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:10px}.st{padding:8px 10px;gap:9px;min-height:68px}.st>svg{width:31px;height:31px}.st b{font-size:18.5px}.st span span{font-size:14px}

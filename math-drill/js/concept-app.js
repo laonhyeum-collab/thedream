@@ -46,7 +46,7 @@
     const noSheet = MORE.includes(u), drill = (PUB ? './' : './index.html') + (noSheet ? '' : '#u=' + u.id);
     $('toDrill').href = drill;
     try { history.replaceState(null, '', '#u=' + u.id); } catch (e) { /* file:// 등 */ }
-    document.title = '수학 개념 · ' + schoolName(u.school) + ' ' + u.grade + '-' + u.sem + ' ' + u.unit + ' | Block & Bit';
+    document.title = '수학 개념 · ' + schoolName(u.school) + ' ' + u.grade + '-' + u.sem + ' ' + u.unit + (PUB ? ' | Block & Bit' : '');
     let h = '<p class="crumb">' + schoolName(u.school) + ' ' + u.grade + '학년 ' + u.sem + '학기</p><h2 class="ctitle">' + esc(u.unit) + '</h2><p class="topic">' + esc(u.topic) + '</p>';
     if (c) {
       h += '<section class="cbox" aria-labelledby="c1"><h3 id="c1"><span class="step">1</span> 개념 설명</h3><ul class="clines">' + c.lines.map((l) => '<li>' + MD_FRAC.html(l) + '</li>').join('') + '</ul>' +

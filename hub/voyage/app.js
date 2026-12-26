@@ -40,7 +40,7 @@ async function content() { if (special()) return (await SPECIAL()).default; retu
 function login() {
   view = 'login'; clearInterval(timer); const w = recall(), p = portOf(w), m = small();
   stage(() => harbor(scene, p, { flag: false, cam: m ? { az: 0.1, el: 0.12, d: 74, x: -1, y: -7 } : { az: 0.1, el: 0.12, d: 64, x: innerWidth / innerHeight < 1.45 ? 3.6 : 1, y: 6 }, ship: m ? [-9, 27, 0.2, 0.72] : [-13.5, 26, 0.2, 0.92], quay: m ? [[3.6, 0.2, 0], [6.4, 0.4, -0.2]] : [[2.8, 0.2, 0.1], [5.6, 0.4, -0.1]] }));
-  ui.innerHTML = `<div class="logo"><img src="../../home/img/icon.png" alt="">블록앤비트</div><button class="bt quiet" id="quiet" type="button" aria-pressed="${isCalm()}">편안한 화면</button><div class="chip port">${flag(p.cc)}${p.name} ${p.port}항</div>
+  ui.innerHTML = `<button class="bt quiet" id="quiet" type="button" aria-pressed="${isCalm()}">편안한 화면</button><div class="chip port">${flag(p.cc)}${p.name} ${p.port}항</div>
   <main class="boarding"><div class="cover">${emblem}<div><h1>배에 타요</h1><p>아이디를 쓰고 세계 여행을 떠나요</p></div></div>
   <form id="lf"><div class="f"><label for="bbId">아이디</label><input id="bbId" maxlength="20" placeholder="예: 별빛07" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div class="f"><label for="bbPin">비밀번호 (숫자)</label><input id="bbPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="new-password"><button class="eye" id="eye" type="button" aria-label="비밀번호 보기" aria-pressed="false">${ic.eye}</button></div>
