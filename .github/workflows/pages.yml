@@ -128,6 +128,10 @@ jobs:
         working-directory: games/picture-book
         run: npm test
 
+      - name: 나만의 게임 기획 노트 테스트
+        working-directory: games/entry-studio
+        run: npm test
+
       - name: 세상에 없던 앱 발명 테스트
         working-directory: games/app-invent
         run: npm test
@@ -194,6 +198,7 @@ jobs:
           mkdir -p _site/math-drill && cp -r math-drill/*.html math-drill/style.css math-drill/js math-drill/video _site/math-drill/
           mkdir -p _site/games/game-workshop && cp games/game-workshop/index.html games/game-workshop/sample.html games/game-workshop/play.html games/game-workshop/games.html games/game-workshop/engine.js games/game-workshop/gw.js _site/games/game-workshop/
           mkdir -p _site/games/picture-book && cp -r games/picture-book/index.html games/picture-book/read.html games/picture-book/shelf.html games/picture-book/style.css games/picture-book/js _site/games/picture-book/
+          mkdir -p _site/games/entry-studio && cp -r games/entry-studio/index.html games/entry-studio/style.css games/entry-studio/js games/entry-studio/content _site/games/entry-studio/
           mkdir -p _site/games/app-invent && cp -r games/app-invent/index.html games/app-invent/play.html games/app-invent/style.css games/app-invent/js games/app-invent/content _site/games/app-invent/
           mkdir -p _site/friends && cp friends/index.html friends/friends.js _site/friends/
           mkdir -p _site/hub && cp -r hub/account.js hub/config.js hub/apps.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/fonts hub/spike hub/teacher hub/me hub/world hub/voyage hub/course _site/hub/

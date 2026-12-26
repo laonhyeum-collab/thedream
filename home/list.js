@@ -15,6 +15,7 @@ export const APPS = [
   { id: 'signal-tap', name: '순발력 신호등', line: '초록 불엔 탭, 빨간 불엔 멈춤', k: ['class'] },
   { id: 'word-house', name: '낱말 짓는 집', line: '글자 조각으로 낱말 짓기', k: ['play'] },
   { id: 'five-bell', name: '다섯이면 땡!', line: '같은 간식이 다섯이면 종을 땡!', k: ['play'] },
+  { id: 'board-room', name: '보드게임 놀이방', line: '보드게임 96개를 골라서 놀아요', k: ['play'] },
   { id: 'pixel-magic-lab', name: '픽셀 마법사 연구소', line: '명령 블록으로 픽셀 그림 그리기', k: ['play'], from: 'pixel-magic-lab' },
   { id: 'math-concept', name: '수학 개념', line: '단원마다 개념과 영상', k: ['math'], from: 'math-drill', open: 'math-drill/concept.html', video: true },
   { id: 'math-box', name: '수학 놀이상자', line: '단원마다 하나씩, 3학년은 김밥집 이야기', k: ['math'] },
