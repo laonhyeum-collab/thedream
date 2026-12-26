@@ -70,6 +70,7 @@ export const B = {
   sound_something_with_block: st('sound', '소리 %1 재생하기', ['snd'], ['ding']),
   sound_silent_all: { ...st('sound', '모든 소리 멈추기'), n: 2, fix: [[0, 'all']] },
 
+  ask_and_wait: st('data', '%1 을(를) 묻고 대답 기다리기', ['s'], ['안녕!']),
   set_variable: st('data', '%1 를 %2 (으)로 정하기', ['v', 'n'], ['점수', 0]),
   change_variable: st('data', '%1 에 %2 만큼 더하기', ['v', 'n'], ['점수', 1]),
   show_variable: st('data', '변수 %1 보이기', ['v'], ['점수']),
@@ -84,6 +85,7 @@ export const B = {
   boolean_not: val('judge', '%1 (이)가 아니다', ['c'], [null], [1], 3, 'c'),
   // 값(둥근 블록)
   get_variable: val('data', '%1 값', ['v'], ['점수'], [0], 2, 'n'),
+  get_canvas_input_value: val('data', '대답', [], [], [], 1, 'n'),
   calc_rand: val('calc', '%1 부터 %2 사이의 무작위 수', ['n', 'n'], [1, 10], [1, 3], 5, 'n'),
   calc_basic: val('calc', '%1 %2 %3', ['n', [['+', 'PLUS'], ['-', 'MINUS'], ['x', 'MULTI'], ['/', 'DIVIDE']], 'n'], [10, 'PLUS', 10], [0, 1, 2], 3, 'n'),
   coordinate_mouse: val('calc', '마우스 %1 좌푯값', [[['x', 'x'], ['y', 'y']]], ['x'], [1], 3, 'n'),
