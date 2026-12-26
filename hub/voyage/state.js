@@ -9,6 +9,8 @@ export function merge(a = {}, b = {}) {
   const out = { ...a, ...b, stamps: uniq([...(a.stamps || []), ...(b.stamps || [])]), pz: {} }, nick = b.nick || a.nick; if (nick) out.nick = nick;
   for (const k of uniq([...Object.keys(a), ...Object.keys(b)]).filter((q) => /^w\d+$/.test(q))) { const p = a[k] || {}, q = b[k] || {}, n = Math.max((p.answers || []).length, (q.answers || []).length); out[k] = { ...p, ...q, answers: Array.from({ length: n }, (_, i) => q.answers?.[i] ?? p.answers?.[i] ?? null) }; for (const f of ['done', 'sailed']) if (p[f] || q[f]) out[k][f] = true; }
   for (const k of uniq([...Object.keys(a.pz || {}), ...Object.keys(b.pz || {})])) out.pz[k] = { ...(a.pz || {})[k], ...(b.pz || {})[k] };
+  // 마을 관광: 본 곳과 찍은 엽서도 사라지지 않아요
+  if (a.tour || b.tour) { out.tour = {}; for (const k of uniq([...Object.keys(a.tour || {}), ...Object.keys(b.tour || {})])) out.tour[k] = { ...(a.tour || {})[k], ...(b.tour || {})[k] }; }
   return out;
 }
 export const solved = (trip, id) => KINDS.filter((k) => trip.pz?.[id]?.[k.id]).length;

@@ -68,7 +68,7 @@
     const lv = LEVELS.find((l) => l.id === st.level).name;
     const info = schoolName(u.school) + ' ' + u.grade + '학년 ' + u.sem + '학기 · ' + u.unit;
     return '<header class="sh">' +
-      '<div class="sh-top"><span class="sh-logo">Block &amp; Bit</span><span class="sh-kind">' + (kind === 'ans' ? '정답지' : '연산 문제지') + '</span></div>' +
+      '<div class="sh-top">' + (document.documentElement.hasAttribute('data-pub') ? '<span class="sh-logo">Block &amp; Bit</span>' : '<span></span>') + '<span class="sh-kind">' + (kind === 'ans' ? '정답지' : '연산 문제지') + '</span></div>' +
       '<h2 class="sh-title">' + esc(info) + '</h2>' +
       (st.type ? '<p class="sh-type">유형: ' + esc(GEN.typesOf(u.id, st.level).find((t) => t.id === st.type).name) + '</p>' : '') +
       '<div class="sh-meta"><span>난이도: <b>' + lv + '</b></span><span>문제 수: <b>' + st.count + '</b></span><span>문제 번호: <b>' + st.seed + '</b></span></div>' +

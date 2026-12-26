@@ -53,11 +53,11 @@ export function flagPole(g, cc, x, y, z, k = 1) {
   put(g, G.cyl(0.07 * k, 0.09 * k, 3.4 * k, 8), '#4A3426', x, y + 1.7 * k, z); for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin((a.getX(i) / k + 1) * 2.6) * 0.12 * k); f.geometry.computeVertexNormals(); f.position.set(x + 1.04 * k, y + 2.68 * k, z); f.rotation.x = -0.3; f.castShadow = true; g.add(f); return f;
 }
 
-export function makeScene(box, { sky = ['#EDC493', '#FFF2DA'], sun: sunAt = [-26, 42, 34], cam: first = {}, area = 40, near = 80, far = 240, drag = false, still = false } = {}) {
+export function makeScene(box, { fov = 36, sky = ['#EDC493', '#FFF2DA'], sun: sunAt = [-26, 42, 34], cam: first = {}, area = 40, near = 80, far = 240, drag = false, still = false } = {}) {
   let R; try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { return null; }
-  R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
+  R.localClippingEnabled = true; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
   const el = R.domElement; box.replaceChildren(el); el.setAttribute('aria-hidden', 'true');
-  const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.5, 600); S.fog = new THREE.Fog(sky[1], near, far);
+  const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, 1, 0.5, 600); S.fog = new THREE.Fog(sky[1], near, far);
   S.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: C(sky[0]) }, bot: { value: C(sky[1]) } },
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ gl_FragColor = vec4(mix(bot, top, smoothstep(-0.02, 0.55, h)), 1.0);\n#include <colorspace_fragment>\n}' })));
@@ -75,10 +75,12 @@ export function makeScene(box, { sky = ['#EDC493', '#FFF2DA'], sun: sunAt = [-26
   const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.4, 1, 0.75][level])); R.setSize(w, h, false); el.style.cssText += ';width:100%;height:100%;display:block'; cam.aspect = w / h; cam.updateProjectionMatrix(); shade = 2; };
   const E = {
     S, cam, view, sun, canvas: el, onFrame: null, get calm() { return E.quiet; }, quiet: isCalm(),
-    shade() { shade = 2; },
+    shade() { shade = 2; }, look(f) { Object.assign(view, f); Object.assign(to, view); place(); cam.updateMatrixWorld(); },
     go(f, now) { Object.assign(to, f); zoom = 1; if (now) Object.assign(view, to); },
     // 입체 자리 → 화면 자리(px)
     at(x, y, z) { const v = new THREE.Vector3(x, y, z).project(cam); return { x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, back: v.z > 1 }; },
+    // 지금 장면을 사진으로(가운데를 가로 w · 세로 h 에 맞춰요)
+    snap(w, h) { place(); R.render(S, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; const k = Math.max(w / el.width, h / el.height), a = w / k, b = h / k; c.getContext('2d').drawImage(el, (el.width - a) / 2, (el.height - b) * 0.42, a, b, 0, 0, w, h); return c.toDataURL('image/webp', 0.82); },
     end() { dead = true; ro.disconnect(); S.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); R.dispose(); R.forceContextLoss(); el.remove(); },
   };
   const place = () => { const d = view.d * zoom; cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * d, Math.max(0.9, view.y + Math.sin(view.el) * d - 1), view.z + Math.cos(view.az) * Math.cos(view.el) * d); cam.lookAt(view.x, view.y, view.z); };
@@ -86,7 +88,7 @@ export function makeScene(box, { sky = ['#EDC493', '#FFF2DA'], sun: sunAt = [-26
     if (dead) return; requestAnimationFrame(frame); if (document.hidden) { last = ms; return; }
     const raw = last ? (ms - last) / 1000 : 0.016, dt = Math.min(0.05, raw); last = ms; if (!E.quiet) T += dt; n++;
     const e = E.quiet ? 1 : 1 - Math.pow(0.05, dt); for (const k in view) view[k] += (to[k] - view[k]) * e; place();
-    E.onFrame?.(dt, T);
+    E.onFrame?.(dt, T); if (dead) return;   // 걷다가 앱이 열리면 이 장면은 이미 닫혔어요
     if (shade > 0 || (!still && level < 2 && n % 3 === 0)) { R.shadowMap.needsUpdate = true; shade--; }
     R.render(S, cam);
     if (raw < 0.25) { slow = raw > 0.036 ? slow + raw : Math.max(0, slow - raw * 0.5); if (slow > 1.8 && level < 3) { level++; slow = 0; size(); } }

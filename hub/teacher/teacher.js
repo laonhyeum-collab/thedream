@@ -394,7 +394,9 @@ function paintPlans() {
     el.innerHTML = `<div class="cls-top"><ttok-friend size="46" key="${esc(c.code)}"></ttok-friend><div><b>${esc(schoolName(c.school))} ${esc(c.name)}</b> <span class="tag">${reg ? '정규 · 세계여행' : esc(c.term || '특강') + ' · 계절'}</span></div></div>
       ${reg ? `<div class="inline"><span>진도</span><select data-a="week">${weeks}</select>
         <button class="btn small ${c.port ? '' : 'main'}" data-a="port">${c.port ? '⛵ 항구 닫기' : '⛵ 수업 마침 (항구 열기)'}</button></div>`
-      : `<div class="inline"><span>계절 배경</span><select data-a="season">${SEASONS.map(([v, t]) => `<option value="${v}" ${v === (c.season || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`}
+      : `<div class="inline"><span>계절 배경</span><select data-a="season">${SEASONS.map(([v, t]) => `<option value="${v}" ${v === (c.season || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="inline"><span>오늘</span><select data-a="week" aria-label="오늘 몇 차시">${Array.from({ length: 12 }, (_, i) => i + 1).map((w) => `<option value="${w}" ${w === (c.week || 1) ? 'selected' : ''}>${w}차시</option>`).join('')}</select>
+        <button class="btn small ${c.port ? '' : 'main'}" data-a="port">${c.port ? '등불 끄기' : '수업 마침 (등불 켜기)'}</button></div>`}
       <div class="hint">자유시간 광장에 열 앱${free ? '' : ' (지금: 모두)'}</div>
       <div class="apps">${FREE_APPS.map((a) => `<label><input type="checkbox" value="${esc(a.id)}" ${!free || free.includes(a.id) ? 'checked' : ''}>${a.emoji} ${esc(a.name)}${a.season ? ' <small>(겨울 특강)</small>' : ''}</label>`).join('')}</div>
       <div class="row"><a class="btn small" target="_blank" href="${esc(worldLink('tv.html', c))}">📺 교안</a><a class="btn small" target="_blank" href="${esc(worldLink('together.html', c))}">🧑‍🏫 함께 하기</a><a class="btn small" target="_blank" href="${esc(worldLink('../voyage/', c))}">🙂 아이 화면</a></div>`;
