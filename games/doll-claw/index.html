@@ -17,6 +17,7 @@
   <p class="warn" id="noGL" hidden>이 기기에서는 입체 화면을 열 수 없어요. 다른 브라우저나 기기에서 열어 주세요.</p>
   <p class="warn" id="need" role="alert" hidden></p>
   <div class="maps" id="cards"></div>
+  <section id="case" aria-labelledby="caseT"><div class="head"><h2 id="caseT">말랑 친구들 진열장</h2><p id="gotN"></p></div><ul id="got"></ul></section>
 </section>
 
 <section id="setup" class="panel" hidden>
@@ -41,7 +42,7 @@
 <dialog id="pin" aria-labelledby="pinT"><form id="pinForm"><h2 id="pinT"></h2><p id="pinS"></p><input id="pinV" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="비밀번호 숫자 4자리"><p class="warn" id="pinNo" role="alert" hidden></p>
   <div class="row"><button class="btn big" id="pinOk">열기</button><button type="button" class="btn ghost" id="pinX">닫기</button></div><button type="button" class="text" id="pinF">비밀번호를 잊었어요</button></form></dialog>
 
-<dialog id="win" aria-labelledby="wName"><div id="wToy"></div><h2 id="wName"></h2><p id="wLeft"></p>
+<dialog id="win" aria-labelledby="wName"><div id="wToy"></div><p id="wWho" hidden></p><h2 id="wName"></h2><p id="wLeft"></p>
   <div class="row"><button type="button" class="btn big" id="wMore">다음 뽑기</button><button type="button" class="btn ghost" id="wEnd">그만하기</button></div></dialog>
 
 <script src="content.js"></script>

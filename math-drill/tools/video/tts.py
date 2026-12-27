@@ -18,9 +18,13 @@ jobs, out = json.load(open(sys.argv[1])), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 jobs = [j for j in jobs if not os.path.exists(f"{out}/{j['key']}.ok")]
 if not jobs: sys.exit()
-tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
+def local(name):   # 이미 받아 둔 모델이 있으면 인터넷에 묻지 않고 그대로 써요
+    from huggingface_hub import snapshot_download
+    try: return snapshot_download(name, local_files_only=True)
+    except Exception: return name
+tts = Qwen3TTSModel.from_pretrained(local('Qwen/Qwen3-TTS-12Hz-1.7B-Base'), device_map='cpu', dtype=torch.bfloat16)
 like = tts.create_voice_clone_prompt(ref_audio=VOICE, ref_text=VOICE_TEXT)
-ear = WhisperModel('deepdml/faster-whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8', cpu_threads=4)
+ear = WhisperModel(local('deepdml/faster-whisper-large-v3-turbo-ct2'), device='cpu', compute_type='int8', cpu_threads=4)
 
 DIG = '영일이삼사오육칠팔구'
 def num(s):  # 받아쓰기의 숫자를 한글로
@@ -37,7 +41,7 @@ def num(s):  # 받아쓰기의 숫자를 한글로
 NAT = [('서른', '삼십'), ('마흔', '사십'), ('쉰', '오십'), ('스물', '이십'), ('스무', '이십'), ('하나', '일'), ('다섯', '오'), ('여섯', '육'), ('일곱', '칠'), ('여덟', '팔'), ('아홉', '구'), ('셋', '삼'), ('넷', '사'), ('둘', '이'), ('열', '십')]
 NAT += [(a + u, b + u) for a, b in (('한', '일'), ('두', '이'), ('세', '삼'), ('네', '사')) for u in ('개', '명', '칸', '장', '자리', '번', '마리', '배', '묶음', '조각', '칸', '송이', '가지', '살', '시간', '시', '줄', '병', '자루', '도막', '사람', '층', '판', '권', '대')]
 def norm(s):
-    s = s.lower()
+    s = re.sub(r'(?<=\d)\s*x\s*(?=\d)', '×', re.sub(r'(?<=[\da-z])\s*-\s*(?=\d)', '빼기', s.lower())).replace('목세', '몫의').replace('목쎄', '몫의').replace('절대값', '절댓값').replace('샘돌', '셈돌').replace('샘도를', '셈돌을').replace('나노셈', '나눗셈').replace('더셈', '덧셈').replace('동료왕', '동류항').replace('동요항', '동류항').replace('상수왕', '상수항').replace('4분면', '사분면').replace('사본면', '사분면').replace('자표', '좌표').replace('짝수계', '짝수 개').replace('홀수계', '홀수 개')   # 받아쓰기가 곱하기를 x로 적을 때
     for a, b in (('km', '킬로미터'), ('cm²', '제곱센티미터'), ('m²', '제곱미터'), ('cm³', '세제곱센티미터'), ('m³', '세제곱미터'), ('mm', '밀리미터'), ('cm', '센티미터'), ('%', '퍼센트'), ('°', '도'), ('√', '루트'), ('p', '피'), ('q', '큐'), ('x', '엑스'), ('y', '와이'), ('a', '에이'), ('b', '비'), ('f', '에프'), ('=', '는'), ('+', '더하기'), ('-', '마이너스'), ('−', '마이너스'), ('×', '곱하기'), ('÷', '나누기'), ('²', '제곱'), ('³', '세제곱')): s = s.replace(a, b)
     s = re.sub(r'[^가-힣]', '', num(s))
     # 받아쓰기는 「하나, 둘」을 「1, 2」로 적어요 → 양쪽을 같은 말로 맞춰서 비교
@@ -45,7 +49,7 @@ def norm(s):
     return s
 
 # 목소리가 자꾸 틀리게 읽는 말은 소리 나는 대로 적어 줘요 (자막과 받아쓰기 비교는 원래 글 그대로)
-READ = [('몫이', '목씨'), ('몫은', '목쓴'), ('몫을', '목쓸'), ('몫', '목'), ('값이', '갑씨'), ('값은', '갑쓴'), ('값을', '갑쓸'),
+READ = [('몫이', '목씨'), ('몫의', '목쎄'), ('몫은', '목쓴'), ('몫을', '목쓸'), ('몫', '목'), ('값이', '갑씨'), ('값은', '갑쓴'), ('값을', '갑쓸'),
         ('쌓을', '싸을'), ('않으면', '아느면'), ('끝없이', '끄덥씨'), ('끝없는', '끄덤는'), ('끝없던', '끄덥떤'), ('여덟에', '여덜베'), ('여덟을', '여덜블'), ('짚으', '지프'), ('같으면', '가트면')]
 def speak(s):
     for a, b in READ: s = s.replace(a, b)

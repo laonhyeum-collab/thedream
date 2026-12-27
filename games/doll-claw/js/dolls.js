@@ -1,5 +1,6 @@
-// 🧸 인형 24종을 입체로. 반지름 1인 공에 맞춰 만들고, 앞쪽은 +z
+// 🧸 인형을 입체로. 말랑 친구 18마리는 friends/ 의 그림을 세워 쓰고, 나머지는 여기서 빚어요. 반지름 1인 공에 맞춰 만들고, 앞쪽은 +z
 import { THREE, paint } from '../../../hub/3d/stage.js';
+import { FRIENDS, friendById } from '../../../friends/friends.js';
 const ball = (r = 1, n = 22) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), cone = (r, h, n = 16) => new THREE.ConeGeometry(r, h, n), cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14), cyl = (a, b, h, n = 28, open = false, s = 0, l = Math.PI * 2) => new THREE.CylinderGeometry(a, b, h, n, 1, open, s, l), tor = (r, t, a = Math.PI * 2, n = 20) => new THREE.TorusGeometry(r, t, 8, n, a), box = (a, b, c) => new THREE.BoxGeometry(a, b, c);
 const INK = '#2E1B16', WH = '#FFFFFF', PINK = '#FF8F8A', H = Math.PI / 2;
 // 조각 [모양, 색, x, y, z, rx, ry, rz, sx, sy, sz] 을 하나로 합쳐요
@@ -25,15 +26,6 @@ const body = (c) => [[ball(1, 34), c]], nose = (y = -0.05, c = INK) => [spot(c, 
 const tri = (c, i, s = 1) => two((d) => [[cone(0.38 * s, 0.8 * s), c, d * 0.56, 0.98, 0, 0, 0, d * -0.36, 1, 1, 0.6], [cone(0.22 * s, 0.5 * s), i, d * 0.55, 0.95, 0.15, 0, 0, d * -0.36, 1, 1, 0.5]]);
 const round = (c, i) => two((d) => [[ball(0.36, 16), c, d * 0.7, 0.8, 0], [ball(0.21, 14), i, d * 0.71, 0.82, 0.23]]);
 const S = { // 모양
-  bear: () => [...body('#C07A3C'), ...round('#C07A3C', '#F3C48E'), spot('#F7DDB2', 0, -0.17, 0.32, 0.23, 0.96, undefined, 0.12), spot(INK, 0, -0.06, 0.08, 0.055, 1.1), ...face({ mouth: false }), ...two((d) => [[tor(0.055, 0.02, Math.PI, 10), INK, d * 0.055, -0.19, 1.075, 0, 0, Math.PI]]), ...feet('#A9662C'), ...arms('#A9662C')],
-  rabbit: () => [...body('#FFF6EC'), ...two((d) => [[cap(0.2, 0.62), '#FFF6EC', d * 0.36, 1.28, -0.05, 0, 0, d * -0.16], [cap(0.11, 0.5), '#FFA9A8', d * 0.37, 1.28, 0.1, 0, 0, d * -0.16]]), ...face(), ...nose(-0.04, '#F2706A'), ...feet('#F3E2D2'), ...arms('#F3E2D2')],
-  cat: () => [...body('#FFA63A'), ...tri('#FFA63A', '#FFC9B0'), ...[-0.2, 0, 0.2].map((x) => spot('#D9741C', x, 0.72, 0.05, 0.17, 0.99)), ...two((d) => [spot('#D9741C', d * 1.25, 0.12, 0.05, 0.2, 0.99, undefined, 0.05, H), spot('#D9741C', d * 1.25, -0.12, 0.05, 0.2, 0.99, undefined, 0.05, H)]), ...face(), ...nose(-0.04, '#E0564A'), ...feet('#FFF0DA'), ...arms('#FFF0DA')],
-  panda: () => [...body('#FFFFFF'), ...round('#2F2A2C', '#4A4246'), ...two((d) => [spot('#2F2A2C', d * 0.37, 0.05, 0.23, 0.28, 0.98, undefined, 0.05, d * 0.5), spot(WH, d * 0.35, 0.09, 0.085, 0.1, 1.02), spot(INK, d * 0.34, 0.08, 0.055, 0.07, 1.055), spot(WH, d * 0.34 - 0.02, 0.11, 0.022, 0.025, 1.09)]), ...face({ eyes: false }), ...nose(-0.05), ...feet('#2F2A2C'), ...arms('#2F2A2C')],
-  chick: () => [...body('#FFD633'), ...[-0.14, 0.02, 0.18].map((x, i) => [ball(0.16, 12), '#FFC21A', x, 1.08 + (i === 1 ? 0.1 : 0), 0, 0, 0, (0.02 - x) * 2, 0.7, 1.5, 0.7]), ...face({ mouth: false, gap: 0.42 }), [cone(0.17, 0.34, 12), '#FF8A24', 0, -0.05, 1.1, H, 0, 0, 1.25, 1, 0.75], ...two((d) => [[ball(0.36, 14), '#FFC21A', d * 0.98, -0.1, 0, 0, 0, d * 0.4, 0.4, 1, 0.8]]), ...feet('#FF8A24')],
-  frog: () => [...body('#74C93F'), spot('#EAF7B0', 0, -0.75, 0.55, 0.42, 0.92, undefined, 0.1), ...two((d) => [[ball(0.36, 18), '#74C93F', d * 0.48, 0.82, 0.25], [ball(0.27, 16), WH, d * 0.49, 0.88, 0.4], [ball(0.16, 14), INK, d * 0.47, 0.9, 0.55], [ball(0.05, 8), WH, d * 0.47 - 0.05, 0.97, 0.69]]), [tor(0.26, 0.03, Math.PI, 20), '#2F6A17', 0, 0.12, 1.0, 0.12, 0, Math.PI, 1, 0.75, 1], ...face({ eyes: false, mouth: false, y: 0.15 }), ...feet('#5BB02B'), ...arms('#5BB02B')],
-  pig: () => [...body('#FFA9B0'), ...two((d) => [[cone(0.3, 0.5), '#F5858F', d * 0.62, 0.88, 0.12, 0.35, 0, d * -0.6, 1, 1, 0.55]]), ...face({ mouth: false, cheek: '#F26D78' }), [cyl(0.27, 0.29, 0.2), '#F5858F', 0, -0.13, 1.02, H, 0, 0, 1.15, 1, 0.9], ...two((d) => [[ball(0.055, 10), '#8F3B42', d * 0.11, -0.13, 1.12, 0, 0, 0, 1, 1.4, 0.5]]), ...feet('#F5858F'), ...arms('#F5858F')],
-  fox: () => [...body('#F47A2A'), ...tri('#F47A2A', '#4B2A22', 1.1), ...two((d) => [spot('#FFF3DF', d * 0.42, -0.38, 0.5, 0.36, 0.91, undefined, 0.1)]), ...face({ y: 0.12 }), ...nose(-0.02), [cap(0.26, 0.4), '#F47A2A', 1.0, -0.3, -0.35, 0, 0, -0.7], [ball(0.24, 14), '#FFF3DF', 1.28, 0.0, -0.35, 0, 0, -0.7, 0.85, 1.2, 0.85], ...feet('#5A3026'), ...arms('#5A3026')],
-
   tteok: () => [[cyl(0.86, 0.62, 1.35, 32), '#FFF6E4', 0, -0.25, 0], ...Array.from({ length: 8 }, (_, i) => [cyl(0.873, 0.633, 1.3, 4, true, i * H / 2, H / 4), '#E8402C', 0, -0.25, 0]), [tor(0.86, 0.06, undefined, 32), '#FFF6E4', 0, 0.43, 0, H], [ball(0.82, 20), '#E03A20', 0, 0.42, 0, 0, 0, 0, 1, 0.35, 1], ...[[-0.42, 0.72, 0.1, 0.5], [0.05, 0.88, -0.1, -0.1], [0.45, 0.7, 0.05, -0.55], [-0.12, 0.66, 0.42, 0.25]].map(([x, y, z, r]) => [cap(0.16, 0.45), '#FFEBD2', x, y, z, 0.2, 0, r]), ...[[-0.2, 0.8, 0.5], [0.28, 0.76, 0.42], [0.5, 0.62, 0.4]].map(([x, y, z]) => [tor(0.055, 0.025, undefined, 8), '#4FA32C', x, y, z, 1]), [b1, '#FFF6E4', 0, -0.2, 0.74, 0.17, 0, 0, 0.56, 0.4, 0.06], ...flat(0, -0.15, 0.82, 1)],
   gimbap: () => [[cyl(1, 1, 0.85, 36), '#27352A', 0, 0, 0, H], [cyl(0.87, 0.87, 0.92, 32), '#FFFDF5', 0, 0, 0, H], ...Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283; return [ball(0.1, 8), '#FFFDF5', Math.cos(a) * 0.76, Math.sin(a) * 0.76, 0.46, 0, 0, a, 1.2, 0.8, 0.5]; }), [box(0.32, 0.32, 0.98), '#FFD02E', -0.28, 0.4, 0], [cyl(0.18, 0.18, 0.98), '#FF7F27', 0.12, 0.47, 0, H], [cyl(0.15, 0.15, 0.98), '#58AD34', 0.43, 0.26, 0, H], [box(0.3, 0.2, 0.98), '#EC5548', -0.52, 0.08, 0], ...flat(0, -0.22, 0.5, 1.15)],
   eomuk: () => [[cyl(0.06, 0.06, 2.7, 10), '#C98E4E', 0, 0, 0], ...[0.62, 0.12, -0.38, -0.82].map((y, i) => [cap(0.29, [0.75, 1.0, 1.05, 0.7][i]), i % 2 ? '#F0BE6A' : '#E8AF56', 0, y, 0, 0, 0, H]), ...flat(0, 0.03, 0.3, 1.2)],
@@ -61,15 +53,25 @@ function tagMat(str) {
   if (!tags.has(str)) tags.set(str, new THREE.MeshBasicMaterial({ transparent: true, map: paint(372, 160, (c, W, h) => { c.fillStyle = '#FFFDF5'; c.strokeStyle = '#4A2418'; c.lineWidth = 9; c.beginPath(); c.roundRect(6, 6, W - 12, h - 12, 34); c.fill(); c.stroke(); c.fillStyle = '#3A1F14'; c.textAlign = 'center'; c.textBaseline = 'middle'; const L = lines(str); let f = L.length > 1 ? 68 : str.length === 1 ? 136 : 100; const set = () => { c.font = `${f}px Jua, sans-serif`; }; set(); while (f > 20 && Math.max(...L.map((l) => c.measureText(l).width)) > W - 44) { f *= 0.94; set(); } L.forEach((l, i) => c.fillText(l, W / 2, h / 2 + 5 + (i - (L.length - 1) / 2) * Math.min(68, f * 1.05))); }) }));
   return tags.get(str);
 }
-/** 인형 하나. q = { doll: 'bear', tag: '이름표 글자(없어도 돼요)' } */
+// 🧸 말랑 친구들: 표정이 바뀌는 그림. 몸통 반지름이 1이 되게 크기를 맞춰요
+export const isFriend = (id) => !!friendById(id), friendName = (id) => friendById(id)?.name || '', ALL = FRIENDS.map((f) => f.id);
+const url = (id, mood) => new URL(`../../../friends/img/${id}-${mood}.webp`, import.meta.url).href, looks = new Map(), ld = new THREE.TextureLoader(), faceG = new THREE.PlaneGeometry(2.86, 2.86).translate(0, 0.06, 0);
+export function look(id, mood = 'smile') {
+  const k = id + mood; if (!looks.has(k)) { const map = ld.load(url(id, mood), (t) => { t.ok = true; }); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; looks.set(k, new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.35, toneMapped: false, side: THREE.DoubleSide })); }
+  return looks.get(k);
+}
+/** 표정 바꾸기. 그림이 다 오기 전에는 앞 표정을 그대로 둬요 */
+export function mood(o, id, m) { const q = look(id, m); if (o.body && o.body.material !== q && q.map.ok) o.body.material = q; }
+/** 인형 하나. q = { doll: 'tokki', tag: '이름표 글자(없어도 돼요)' } */
 export function model(q) {
-  const o = new THREE.Group(), m = new THREE.Mesh(geo(q.doll, S[q.doll] || S.bear), skin); m.castShadow = m.receiveShadow = true; o.add(m);
-  if (q.tag) { const t = new THREE.Mesh(tagG, tagMat(q.tag)); t.position.set(0, -0.6, 1.14); t.renderOrder = 2; o.add(t); } return o;
+  const o = new THREE.Group(), f = isFriend(q.doll), m = f ? new THREE.Mesh(faceG, look(q.doll)) : new THREE.Mesh(geo(q.doll, S[q.doll] || S.mandu), skin); m.castShadow = true; m.receiveShadow = !f; o.add(m); if (f) { o.body = m; for (const k of ['wow', 'cry', 'cheer']) look(q.doll, k); }
+  if (q.tag) { const t = new THREE.Mesh(tagG, tagMat(q.tag)); t.position.set(0, f ? -0.64 : -0.6, f ? 0.12 : 1.14); if (f) t.scale.setScalar(0.72); t.renderOrder = 2; o.add(t); } return o;
 }
 
 // 📷 당첨 화면에 쓰는 인형 사진. 한 번 찍은 것은 다시 써요
 const shots = new Map(); let cam3, sc, rd;
 export function photo(q, px = 256) {
+  if (isFriend(q.doll)) { const e = document.createElement('canvas'), im = new Image(); e.width = e.height = px; im.onload = () => e.getContext('2d').drawImage(im, 0, 0, px, px); im.src = url(q.doll, 'cheer'); return e; }
   const k = q.doll; let c = shots.get(k);
   if (!c) {
     if (!rd) { rd = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); rd.setSize(560, 560, false); sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0xF0D9B0, 2.1)); const l = new THREE.DirectionalLight(0xFFF0D8, 2.4); l.position.set(-3, 5, 6); sc.add(l); cam3 = new THREE.PerspectiveCamera(27, 1, 0.1, 30); cam3.position.set(0, 0.9, 7.6); cam3.lookAt(0, 0.2, 0); }
