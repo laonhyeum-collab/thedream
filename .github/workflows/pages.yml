@@ -136,7 +136,7 @@ jobs:
         working-directory: games/app-invent
         run: npm test
 
-      - name: 말랑 떡 친구들 테스트
+      - name: 말랑 친구들 테스트
         working-directory: friends
         run: npm test
 

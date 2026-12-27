@@ -8,7 +8,7 @@
 //   선생님 계정(teacher: true)은 어느 학교·반이든 들어가요: 로그인한 뒤 반을 고르고, 화면 왼쪽 「선생님」 표로 바꿔요.
 //   이 기기에서 한 번 들어가면 같은 사이트의 다른 앱도 같은 반·계정으로 열려요.
 import { HUB_CONFIG } from './config.js';
-import '../friends/friends.js';   // 말랑 떡 친구들(<ttok-friend>)
+import '../friends/friends.js';   // 말랑 친구들(<ttok-friend>)
 
 const KEY = 'bb.account';
 const API_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;

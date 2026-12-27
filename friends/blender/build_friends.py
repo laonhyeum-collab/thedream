@@ -1,4 +1,4 @@
-# 🍡 말랑 떡 친구들 18마리를 Blender 로 빚어 투명 배경 그림으로 뽑아요.
+# 🧸 말랑 친구들 18마리를 Blender 로 빚어 투명 배경 그림으로 뽑아요.
 #   python build_friends.py <폴더> [친구,친구|all] [표정,표정|all] [크기]
 # 앞 = -y, 위 = z. 모양은 둥근 덩어리(거리함수), 색은 자리마다 정해요.
 import sys, os, math, numpy as np

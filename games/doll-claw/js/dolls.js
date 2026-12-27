@@ -1,4 +1,4 @@
-// 🧸 인형을 입체로. 떡 친구 18마리는 friends/ 의 그림을 세워 쓰고, 나머지는 여기서 빚어요. 반지름 1인 공에 맞춰 만들고, 앞쪽은 +z
+// 🧸 인형을 입체로. 말랑 친구 18마리는 friends/ 의 그림을 세워 쓰고, 나머지는 여기서 빚어요. 반지름 1인 공에 맞춰 만들고, 앞쪽은 +z
 import { THREE, paint } from '../../../hub/3d/stage.js';
 import { FRIENDS, friendById } from '../../../friends/friends.js';
 const ball = (r = 1, n = 22) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), cone = (r, h, n = 16) => new THREE.ConeGeometry(r, h, n), cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14), cyl = (a, b, h, n = 28, open = false, s = 0, l = Math.PI * 2) => new THREE.CylinderGeometry(a, b, h, n, 1, open, s, l), tor = (r, t, a = Math.PI * 2, n = 20) => new THREE.TorusGeometry(r, t, 8, n, a), box = (a, b, c) => new THREE.BoxGeometry(a, b, c);
@@ -53,7 +53,7 @@ function tagMat(str) {
   if (!tags.has(str)) tags.set(str, new THREE.MeshBasicMaterial({ transparent: true, map: paint(372, 160, (c, W, h) => { c.fillStyle = '#FFFDF5'; c.strokeStyle = '#4A2418'; c.lineWidth = 9; c.beginPath(); c.roundRect(6, 6, W - 12, h - 12, 34); c.fill(); c.stroke(); c.fillStyle = '#3A1F14'; c.textAlign = 'center'; c.textBaseline = 'middle'; const L = lines(str); let f = L.length > 1 ? 68 : str.length === 1 ? 136 : 100; const set = () => { c.font = `${f}px Jua, sans-serif`; }; set(); while (f > 20 && Math.max(...L.map((l) => c.measureText(l).width)) > W - 44) { f *= 0.94; set(); } L.forEach((l, i) => c.fillText(l, W / 2, h / 2 + 5 + (i - (L.length - 1) / 2) * Math.min(68, f * 1.05))); }) }));
   return tags.get(str);
 }
-// 🍡 떡 친구들: 표정이 바뀌는 그림. 몸통 반지름이 1이 되게 크기를 맞춰요
+// 🧸 말랑 친구들: 표정이 바뀌는 그림. 몸통 반지름이 1이 되게 크기를 맞춰요
 export const isFriend = (id) => !!friendById(id), friendName = (id) => friendById(id)?.name || '', ALL = FRIENDS.map((f) => f.id);
 const url = (id, mood) => new URL(`../../../friends/img/${id}-${mood}.webp`, import.meta.url).href, looks = new Map(), ld = new THREE.TextureLoader(), faceG = new THREE.PlaneGeometry(2.86, 2.86).translate(0, 0.06, 0);
 export function look(id, mood = 'smile') {

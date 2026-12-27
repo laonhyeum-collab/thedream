@@ -1,4 +1,4 @@
-// 🍡 말랑 떡 친구들 — 모든 앱이 같이 쓰는 입체 캐릭터 18마리 (12띠 + 친구 6)
+// 🧸 말랑 친구들 — 모든 앱이 같이 쓰는 입체 캐릭터 18마리 (12띠 + 친구 6)
 // 쓰는 법
 //   import { FRIENDS, friendSvg, randomFriend } from '/thedream/friends/friends.js';   (상대 경로도 돼요)
 //   el.innerHTML = friendSvg(randomFriend(), { mood: 'cheer', size: 140 });
