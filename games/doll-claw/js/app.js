@@ -5,10 +5,10 @@ import { Claw, DT, WALL } from './claw.js';
 import { total as sumLeft, take, MAX, LONG, addLines } from './list.js';
 const C = window.CONTENT, $ = (i) => document.getElementById(i), el = (t, c = '', s = '') => { const e = document.createElement(t); if (c) e.className = c; e.textContent = s; return e; };
 const btn = (s, c, f) => { const b = el('button', c, s); b.type = 'button'; b.addEventListener('click', f); return b; }, sure = hasWebGL();
-const { photo } = sure ? await import('./dolls.js') : {}, { View } = sure ? await import('./view.js') : {};
+const { photo, isFriend, friendName, ALL, look } = sure ? await import('./dolls.js') : {}, { View } = sure ? await import('./view.js') : {};
 
 /* ── 저장: 이 기기에만 ── items: [{ id, name, left 남은 수, out 뽑은 수 }] */
-const KEY = 'claw-list-1'; let save = { items: [], pin: '', sound: false, taught: false, machine: C.machines[0].id, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const KEY = 'claw-list-1'; let save = { items: [], friends: [], pin: '', sound: false, taught: false, machine: C.machines[0].id, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
 try {
   const now = localStorage.getItem(KEY); if (now) save = { ...save, ...JSON.parse(now) };
   else { const old = JSON.parse(localStorage.getItem('claw-game-1') || '{}'), p = old.prizes || []; save.sound = !!old.sound; if (!(p.length === 2 && p[0].name === '사탕' && p[1].name === '칭찬쿠폰' && p[0].left + p[0].out === 10 && p[1].left + p[1].out === 5)) save.items = p.filter((q) => q.name).map((q, i) => ({ id: i + 1, name: q.name, left: q.left, out: q.out || 0 })); }   // 앞 버전에서 직접 적은 상품은 이어받아요
@@ -32,7 +32,7 @@ const on = (k, v) => {
   if (k === 'state') $('ctl').classList.toggle('busy', v !== 'idle');
   if (k === 'early') { say('먼저 오른쪽 단추로 옮겨요'); no(); } if (k === 'drop') { press(); ar.sayEl.hidden = true; }
   if (k === 'clamp') { tone(900, 0, 0.05, 'square', 0.06); tone(620, 0.06, 0.07, 'square', 0.06); view.boom('clamp', claw); if (v !== 'none') ar.shout('잡았다!'); }
-  if (k === 'slip') { tone(520, 0, 0.28, 'triangle', 0.16, 170); view.boom('slip', claw); ar.shout('앗!', '#FFFFFF'); }
+  if (k === 'slip') { tone(520, 0, 0.28, 'triangle', 0.16, 170); view.boom('slip', claw, v); ar.shout('앗!', '#FFFFFF'); }
   if (k === 'thud') { tone(130, 0, 0.16, 'sine', 0.3, 55); view?.boom('thud', claw); } if (k === 'give') press();
   if (k === 'miss') { tone(330, 0, 0.16); tone(247, 0.15, 0.26); say(WHY[v], v === 'big' ? '#7CC24A' : '#FF9A3C', 2600); }
   if (k === 'won') won(v);
@@ -42,7 +42,7 @@ if (sure) { view = new View($('stage')); ar = new Arena($('play'), $('stage'), {
 function size(force) {
   const w = innerWidth, h = innerHeight, tall = w / h < 0.95, land = h <= 480 && !tall, Hu = tall && h / w > 1.75 ? 760 : 640, root = $('play').classList; root.toggle('tall', tall); root.toggle('land', land);
   const c = $('ctl').getBoundingClientRect(); view.pad = tall ? { l: 4, r: 4, t: 12, b: h - c.top + 10 } : land ? { l: 0, r: 0, t: 6, b: 6 } : { l: 0, r: 0, t: 14, b: 72 };
-  if (force || Hu !== view.Hu || tall !== view.tall) { claw.Hu = Hu; if (force || Hu !== view.Hu) { claw.reset(M()); load(); if ($('win').open) $('win').close(); } view.build(M(), Hu, tall); }
+  if (force || Hu !== view.Hu || tall !== view.tall) { claw.Hu = Hu; if (force || Hu !== view.Hu) { claw.reset(M()); load(); if ($('win').open) $('win').close(); } view.shelf = save.friends; view.build(M(), Hu, tall); }
 }
 function start() {
   if (!total()) { $('need').textContent = save.items.length ? '모두 뽑았어요. 선생님 설정에서 다시 넣어 주세요.' : '선생님 설정에서 뽑기 항목을 먼저 넣어 주세요.'; $('need').hidden = false; return; } wake(); document.body.classList.add('playing'); $('home').hidden = true; $('play').hidden = false; ar.open(); view.st.fit(); size(true);
@@ -57,9 +57,9 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
 
 /* ── 결과: 뽑은 항목을 교실 뒤에서도 보이게 크게 ── */
 function won(q) {
-  const id = run, p = take(save.items); if (!p) return; save.taught = true; store(); view.boom('win', claw); ar.shout('뽑았다!'); ar.flash('#FFD23D'); fan();
+  const id = run, p = take(save.items); if (!p) return; save.taught = true; const fr = isFriend(q.doll), fresh = fr && !save.friends.includes(q.doll); if (fr) save.friends = [q.doll, ...save.friends.filter((d) => d !== q.doll)]; store(); view.boom('win', claw); ar.shout('뽑았다!'); ar.flash('#FFD23D'); fan();
   setTimeout(() => {
-    if (id !== run) return; const end = !total(), n = [...p.name].length; $('wName').textContent = p.name; $('wName').style.setProperty('--n', Math.max(3, Math.min(9, n > 9 ? Math.ceil(n / 2) + 1 : n))); $('wToy').replaceChildren(photo(q, 480)); $('wLeft').textContent = '모두 뽑았어요!'; $('wLeft').hidden = !end;
+    if (id !== run) return; const end = !total(), n = [...p.name].length; $('wName').textContent = p.name; $('wName').style.setProperty('--n', Math.max(3, Math.min(9, n > 9 ? Math.ceil(n / 2) + 1 : n))); $('wToy').replaceChildren(photo(q, 480)); $('wWho').textContent = fr ? friendName(q.doll) + (fresh ? ' · 새 친구!' : '') : ''; $('wWho').hidden = !fr; $('wLeft').textContent = '모두 뽑았어요!'; $('wLeft').hidden = !end;
     $('wMore').textContent = end ? '처음으로' : '다음 뽑기'; $('wMore').onclick = () => { $('win').close(); if (end) home(); }; $('wEnd').hidden = end; $('win').showModal(); $('wMore').focus();
   }, ar.calm ? 500 : 1500);
 }
@@ -113,6 +113,9 @@ $('repin').onclick = () => askPin(true); $('toSet').onclick = () => askPin(); $(
 function paintHome() {
   $('need').hidden = true; $('noGL').hidden = sure;
   $('cards').replaceChildren(...C.machines.map((m) => { const b = btn('', 'map', () => { save.machine = m.id; store(); start(); }), im = el('img'); b.id = 'm-' + m.id; b.disabled = !sure; im.src = `img/${m.id}.jpg`; im.alt = ''; im.width = 600; im.height = 400; b.append(im, el('b', '', m.level), el('small', '', m.note)); return b; }));
+  if (!sure) return; $('gotN').textContent = `${save.friends.length} / ${ALL.length}`;
+  $('got').replaceChildren(...ALL.map((d) => { const has = save.friends.includes(d), li = el('li', has ? '' : 'yet'), im = el('img'); im.src = `../../friends/img/${d}-${has ? 'cheer' : 'smile'}.webp`; im.alt = has ? friendName(d) : '아직 못 만난 친구'; im.width = im.height = 100; li.append(im, el('span', '', has ? friendName(d) : '?')); return li; }));
 }
+if (sure) for (const d of ALL) look(d);
 $('home').hidden = false; paintHome(); document.documentElement.dataset.ready = '1';
 window.GAME = { claw, save, add, get view() { return view; }, get ar() { return ar; } };   // 점검용

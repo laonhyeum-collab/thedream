@@ -2,7 +2,7 @@
 import { THREE, Stage, Many, mat, mesh, paint, rbox, rng, board, damp, ease } from '../../../hub/3d/stage.js';
 import { Fx } from '../../../hub/3d/fx.js';
 import { Arena } from '../../../hub/3d/arena.js';
-import { model, join, ball, cyl, cap, tor, cone, box } from './dolls.js';
+import { model, mood, isFriend, join, ball, cyl, cap, tor, cone, box } from './dolls.js';
 import { WALL, W } from './claw.js';
 const CX = W / 200, X = (x) => x / 100 - CX, HX = CX, HZ = 1.15, lum = (c) => new THREE.MeshBasicMaterial({ color: c });
 const vc = (parts, o = {}) => { const m = new THREE.Mesh(join(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, ...o })); m.castShadow = m.receiveShadow = true; return m; };
@@ -10,7 +10,7 @@ const COL = ['#E8402C', '#FFD23D', '#7CC24A', '#FFF3DF', '#FF9A3C', '#F58AA5', '
 
 export class View {
   constructor(canvas) {
-    this.st = new Stage(canvas, { top: '#BFE6F2', bottom: '#FFF1CF', fog: null, fov: 28, sun: [-7, 13, 12], area: 14, hemi: 1.75, sunPower: 2.2 }); this.canvas = canvas; this.map = new Map(); this.calm = false; this.t = 0; this.focus = 0; this.joy = 0; this.fx = null; this.pad = { l: 0, r: 0, t: 0, b: 0 }; this.intro = 0;
+    this.st = new Stage(canvas, { top: '#BFE6F2', bottom: '#FFF1CF', fog: null, fov: 28, sun: [-7, 13, 12], area: 14, hemi: 1.75, sunPower: 2.2 }); this.canvas = canvas; this.map = new Map(); this.calm = false; this.t = 0; this.focus = 0; this.joy = 0; this.fx = null; this.shelf = []; this.pad = { l: 0, r: 0, t: 0, b: 0 }; this.intro = 0;
   }
   /** 화면 모양에 맞춘 기계 키. tall: 세로 화면 */
   build(m, Hu, tall) {
@@ -35,7 +35,7 @@ export class View {
           else if (q === 2) { G.push([cyl(0.26, 0.22, 0.46), c, x + 0.25, y + 0.23, -2.1]); for (let i = 0; i < 5; i++) G.push([cyl(0.035, 0.035, 0.7, 6), COL[i], x + 0.25 + (i - 2) * 0.09, y + 0.6, -2.1, 0, 0, (2 - i) * 0.12]); x += 0.75; }
           else if (q === 3) { for (let i = 0; i < 3; i++) G.push([box(0.85, 0.15, 0.55), COL[(i * 2 + k + 3) % 7], x + 0.42 + (i % 2) * 0.05, y + 0.08 + i * 0.16, -2.1, 0, i * 0.08]); x += 1.1; }
           else { G.push([box(0.62, 0.3, 0.4), c, x + 0.35, y + 0.28, -2.05], [box(0.34, 0.24, 0.38), c2, x + 0.3, y + 0.54, -2.05], ...[0.14, 0.56].map((d) => [cyl(0.12, 0.12, 0.46, 14), '#33201A', x + d, y + 0.13, -2.05, Math.PI / 2])); x += 0.95; } } }
-      S.add(vc(G)); [0, 1].forEach((i) => { const d = model({ doll: [['bear', 'rabbit'], ['fox', 'panda']][s < 0 ? 0 : 1][i] }); d.scale.setScalar(0.5); d.position.set(x0 - s * (1.2 - i * 2.2), y0 + h / 3 * (i + 1) + 0.5, -1.7); S.add(d); });
+      S.add(vc(G)); [0, 1, 2].forEach((i) => { const id = this.shelf[i * 2 + (s < 0 ? 0 : 1)]; if (!id) return; const d = model({ doll: id }); d.scale.setScalar(0.56); d.position.set(x0 - s * [1.9, 0.5, -0.9][i], y0 + h / 3 * [1, 2, 0][i] + 0.6, -1.72); S.add(d); });   // 뽑은 친구들이 진열장에 앉아요
       const gl = mesh(new THREE.PlaneGeometry(w, h), this.glass(), x0, y0 + h / 2, -1.7); gl.castShadow = gl.receiveShadow = false; S.add(gl);
     }
     const sg = board('문방구', { w: 3.6, h: 1, bg: '#CF4430', fg: '#FFF3DF', edge: 0xFFD23D }); sg.position.set(7.3, Math.min(ay - 1.9, gy + 7), -2.2); S.add(sg);
@@ -81,12 +81,13 @@ export class View {
   setCalm(v) { this.calm = v; if (this.fx) this.fx.calm = v; }
   toys(c) {
     const now = new Set(c.over ? [...c.toys, c.over] : c.toys); for (const [o, g] of this.map) if (!now.has(o)) { this.st.S.remove(g); this.map.delete(o); }
-    for (const o of now) { let g = this.map.get(o); if (!g) { g = model(o.q); this.map.set(o, g); this.st.S.add(g); } const p = o.b.position, r = o.r / 100, held = o === c.held || o === c.over; g.position.set(X(p.x), -p.y / 100 - r * o.sq, (o.zz = damp(o.zz ?? o.z, held ? 0 : o.z, 6, 0.016))); g.rotation.set(0.05, o.turn, -(o.tilt + o.lean)); g.scale.set(r * (1 + o.sq * 0.5), r * (1 - o.sq), r * (1 + o.sq * 0.5)); }
+    for (const o of now) { let g = this.map.get(o); if (!g) { g = model(o.q); this.map.set(o, g); this.st.S.add(g); } const p = o.b.position, r = o.r / 100, held = o === c.held || o === c.over; g.position.set(X(p.x), -p.y / 100 - r * o.sq, (o.zz = damp(o.zz ?? o.z, held ? 0 : o.z, 6, 0.016))); g.rotation.set(0.05, o.turn, -(o.tilt + o.lean)); if (g.body) { const cam = this.st.cam.position; g.rotation.set(0, Math.atan2(cam.x - g.position.x, cam.z - g.position.z), -(o.tilt * 0.6 + o.lean)); if (o === c.held) o.sad = 0; mood(g, o.q.doll, o === c.over ? 'cheer' : held ? 'wow' : this.t < (o.sad || 0) ? 'cry' : 'smile'); } g.scale.set(r * (1 + o.sq * 0.5), r * (1 - o.sq), r * (1 + o.sq * 0.5)); }
   }
   at(o) { const p = o.b.position; return [X(p.x), -p.y / 100, 0.6]; }
   /** 잡았을 때·놓쳤을 때·뽑았을 때의 효과 */
-  boom(kind, c) {
+  boom(kind, c, who) {
     const x = X(c.hx), y = -c.y / 100; if (kind === 'clamp') { this.fx.ring(x, y - 0.4, 0.75, 1.1, 0xFFFFFF, { stand: true }); if (c.res !== 'none') this.fx.burst(x, y - 0.4, 0.7, { n: 22, colors: [0xFFD23D, 0xFFFFFF, 0xFF8A3C], power: 2.4, size: 0.1, g: 6 }); if (!this.calm) this.st.shake = 0.12; }
+    if (kind === 'slip' && who) who.sad = this.t + 2.2;
     if (kind === 'slip') this.fx.burst(x, y - 0.9, 0.7, { n: 14, colors: [0xFFFFFF, 0xF58AA5], power: 1.8, size: 0.08 });
     if (kind === 'thud' && !this.calm) this.st.shake = Math.max(this.st.shake, 0.05);
     if (kind === 'win') { this.joy = 4; const wx = X(75); this.fx.ring(wx, 0.6, 1.3, 2.6, 0xFFD23D, { life: 0.7, stand: true }); this.fx.burst(wx, 0.6, 1.3, { n: 70, colors: [0xFFD23D, 0xE8402C, 0xFFFFFF, 0x7CC24A, 0xFF8A3C], power: 4.2, up: 5.5, size: 0.13, life: 1.3 }); this.fx.party(this.t, { x: 0, y: this.tall ? -5 : -3, z: 1.6, w: 9 }); this.st.shake = this.calm ? 0 : 0.25; }
