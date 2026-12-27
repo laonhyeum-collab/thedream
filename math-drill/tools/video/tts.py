@@ -18,9 +18,13 @@ jobs, out = json.load(open(sys.argv[1])), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 jobs = [j for j in jobs if not os.path.exists(f"{out}/{j['key']}.ok")]
 if not jobs: sys.exit()
-tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
+def local(name):   # 이미 받아 둔 모델이 있으면 인터넷에 묻지 않고 그대로 써요
+    from huggingface_hub import snapshot_download
+    try: return snapshot_download(name, local_files_only=True)
+    except Exception: return name
+tts = Qwen3TTSModel.from_pretrained(local('Qwen/Qwen3-TTS-12Hz-1.7B-Base'), device_map='cpu', dtype=torch.bfloat16)
 like = tts.create_voice_clone_prompt(ref_audio=VOICE, ref_text=VOICE_TEXT)
-ear = WhisperModel('deepdml/faster-whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8', cpu_threads=4)
+ear = WhisperModel(local('deepdml/faster-whisper-large-v3-turbo-ct2'), device='cpu', compute_type='int8', cpu_threads=4)
 
 DIG = '영일이삼사오육칠팔구'
 def num(s):  # 받아쓰기의 숫자를 한글로
