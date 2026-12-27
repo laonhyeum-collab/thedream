@@ -29,5 +29,6 @@ def work():
         g = pick()
         if not g: time.sleep(4); continue
         sp.run(f'node rec.cjs {g} > rec_{g}.txt 2>&1; for m in v h cover; do ../py3/bin/python comp.py {g} $m; done > comp_{g}.txt 2>&1; ../py3/bin/python look.py {g} >> comp_{g}.txt 2>&1', shell=True)
+        if not os.path.exists(f'out/{g}_cover.jpg'): took.discard(g); print('못 만듦', g, flush=True); time.sleep(60); continue
         print(datetime.datetime.now(datetime.UTC).strftime('%H:%M'), g, open(f'comp_{g}.txt').read()[-160:].replace('\n', ' '), flush=True)
 T = [threading.Thread(target=work) for _ in range(2)]; [t.start() for t in T]; [t.join() for t in T]; print('끝')

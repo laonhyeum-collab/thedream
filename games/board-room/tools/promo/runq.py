@@ -1,10 +1,11 @@
 # queue.py : 목소리가 다 된 편부터 하나씩 촬영·합성 (두 편씩 동시에). 05:25(한국 시간)부터는 새로 시작하지 않음
 import json, re, subprocess as sp, time, os, threading, datetime
-NEED = {}
-for f in ('jobs4', 'jobs5', 'jobs6', 'jobs7'):
-    for j in json.load(open(f + '.json')): NEED.setdefault(j['key'][:-2], []).append((f, j['key']))
+FILES = [f'jobs{i}' for i in range(4, 20) if os.path.exists(f'jobs{i}.json')]; KEY = {}; NEED = {}
+for f in FILES:
+    for j in json.load(open(f + '.json')): KEY[j['key']] = f  # 여러 번 만든 목소리는 마지막 묶음 것
+for k, f in KEY.items(): NEED.setdefault(k[:-2], []).append((f, k))
 def best(f, k):
-    L = f'tts{f[-1]}.log'
+    L = f'tts{f[4:]}.log'
     return max([float(x) for x in re.findall(rf'^{k} \d ([\d.]+)', open(L).read(), re.M)] or [0]) if os.path.exists(L) else 0
 seen = set()
 def ended(f):
@@ -12,10 +13,10 @@ def ended(f):
     if run: seen.add(f)
     return f in seen and not run
 def late(): t = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=9); return 2 <= t.hour < 7 and (t.hour, t.minute) >= (5, 25)
-lock = threading.Lock(); todo = [g for g in NEED if not os.path.exists(f'out/{g}_cover.jpg') or g in ('maze', 'sound')]
+lock = threading.Lock(); todo = [g for g in NEED if not os.path.exists(f'out/{g}_cover.jpg')]
 def pick():
     with lock:
-        E = {f: ended(f) for f in ('jobs4', 'jobs5', 'jobs6', 'jobs7')}
+        E = {f: ended(f) for f in FILES}
         for g in todo:
             if all(os.path.exists(f'voice/{q[1]}.ok') or (E[q[0]] and best(*q) > 0) for q in NEED[g]): todo.remove(g); sp.run(['../py3/bin/python', 'prep.py'], capture_output=True); return g
 def work():
