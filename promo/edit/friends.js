@@ -54,7 +54,7 @@ export const FR = {
     h: [[0, 'open', { x: 210, y: 1040, z: 330, t: 0.4, d: 2.3, say: '꼬끼오!', bx: 240, by: 670 }], [0, 'smile', { t: 2.7 }], [1, 'cry', { x: 140, z: 240 }], [3, 'wow', { x: 150, z: 270 }], [4, 'smile'], [5, 'cheer']] },
   book: { who: 'tokki', pal: 'girin',
     v: [[0, 'open', { x: 180, y: 1880, z: 280, t: 0.5, d: 2.3, say: '옛날 옛날에…', bx: 590, by: 1740 }], [0, 'smile', { t: 2.8 }], [1, 'smile'], [2, 'wow'], [3, 'open'], [4, 'cheer']],
-    h: [[0, 'open', { x: 130, y: 1060, z: 270, t: 0.5, d: 2.3, say: '옛날 옛날에…', bx: 300, by: 770 }], [0, 'smile', { t: 2.8 }], [1, 'smile'], [2, 'wow'], [3, 'open'], [4, 'smile'], [5, 'cheer']] },
+    h: [[0, 'open', { x: 130, y: 1060, z: 270, t: 0.5, d: 2.3, say: '옛날 옛날에…', bx: 470, by: 1000 }], [0, 'smile', { t: 2.8 }], [1, 'smile'], [2, 'wow'], [3, 'open'], [4, 'smile'], [5, 'cheer']] },
   shop: { who: 'horang', pal: 'wonsung',
     v: [[0, 'open', { x: 170, y: 1880, z: 280, t: 0.4, d: 2.2, say: '뭐가 나올까?', bx: 300, by: 1590 }], [0, 'wow', { t: 2.6 }], [1, 'wow'], [2, 'smile'], [3, 'cheer']],
     h: [[0, 'open', { x: 1785, y: 1060, z: 270, t: 0.4, d: 2.2, say: '뭐가 나올까?', bx: 1450, by: 1000 }], [0, 'wow', { t: 2.6 }], [1, 'wow'], [2, 'smile'], [3, 'cheer'], [4, 'open', { x: 135, y: 1062, z: 240 }]] },
