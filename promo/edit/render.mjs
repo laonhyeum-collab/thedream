@@ -1,7 +1,7 @@
 // 영상 굽기: S=작업폴더 node promo/edit/render.mjs five_v … [--still 0.5,2,4] [--cover]
 import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
 const { chromium } = createRequire(import.meta.url)('playwright'), S = process.env.S, HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolve(HERE, '../..');
-const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8' };
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); p = p.startsWith('/work/') ? S + p : p.startsWith('/fonts/') ? S + '/fonts/node_modules' + p.slice(6) : p.startsWith('/repo/') ? ROOT + p.slice(5) : p.startsWith('/site/') ? ROOT + p : HERE + (p === '/' ? '/index.html' : p); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise((r) => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`;
 const args = process.argv.slice(2), si = args.indexOf('--still'), stills = si >= 0 ? args.splice(si, 2)[1] : null, ci = args.indexOf('--cover'), cover = ci >= 0 && !!args.splice(ci, 1);

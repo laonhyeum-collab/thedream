@@ -1,4 +1,5 @@
 // 영상 편집 도구: 캔버스 한 장에 화면·자막·그림을 한 프레임씩 그려요. render.mjs 가 이 쪽을 열고 프레임을 받아 가요.
+import { draw as FRD } from './friends.js';
 export const M = { meta: {}, dur: {}, vids: {} };
 const cache = new Map(), imgs = new Map();
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
@@ -8,7 +9,7 @@ export const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; 
 const url = (n, i) => `/work/frames/${n}/${String(i).padStart(5, '0')}.jpg`;
 const loadBlob = async (u) => createImageBitmap(await (await fetch(u)).blob());
 export async function meta(n) { return (M.meta[n] ||= await (await fetch(`/work/frames/${n}/meta.json`)).json()); }
-export async function img(k, u) { if (!imgs.has(k)) { const i = new Image(); i.src = u; await i.decode(); imgs.set(k, i); } return imgs.get(k); }
+export async function img(k, u) { if (!imgs.has(k)) { const i = new Image(); i.src = u; await i.decode().catch(() => { throw new Error('그림을 못 열어요 ' + u); }); imgs.set(k, i); } return imgs.get(k); }
 // 글자 사이의 고무줄 같은 크기 변화까지 한곳에서
 export class G {
   constructor(w, h) { this.W = w; this.H = h; this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.c = this.cv.getContext('2d'); this.v = h > w; this.log = []; this.want = null; }
@@ -68,8 +69,8 @@ export class G {
     this.lines(n, cx, y0, sz, t - 0.08, { col, hi: o.hi, st: o.st, sw: o.sw, f, wt, max: v ? W * 0.88 : W * 0.62, sh: o.sh ?? 0, lh: sz * 1.12 });
     const gk = o.gap || 1, y1 = y0 + n.length * sz * 1.12 * gk + (v ? 26 : 8); (Array.isArray(o.say) ? o.say : [o.say]).filter(Boolean).forEach((s, i) => this.text(s, cx, y1 + i * sz * 0.52 * gk, sz * 0.4, { col: o.sub || col, f: o.f2 || f, wt: o.wt2 || wt, a: clamp((t - 0.35) / 0.25), max: v ? W * 0.86 : W * 0.62 }));
     const k = back((t - 0.55) / 0.3), y2 = y1 + (Array.isArray(o.say) ? o.say.length : 1) * sz * 0.52 * gk + (v ? 60 : 40);
-    if (t > 0.55) this.tag(o.cta || (v ? '설치 없이 바로! 주소는 설명란에' : '설치 없이 바로! 주소는 아래 설명란에'), cx, y2, o.cs || (v ? 50 : 42), { bg: o.btn || '#FFD83D', col: o.btnc || '#2b2118', f: o.f2 || f, wt: o.wt2 || wt, sc: k, r: 60, pad: 44, sh: 14 });
-    if (!v && this.qr && t > 0.4) { const s = 330, q = back((t - 0.4) / 0.35); this.at(qx, H * 0.42, q, 0, () => { this.box(-s / 2 - 26, -s / 2 - 26, s + 52, s + 118, 34, '#fff', { sh: 30 }); this.image('qr', { x: -s / 2, y: -s / 2, w: s, h: s }); this.text('찍으면 바로 열려요', 0, s / 2 + 44, 36, { col: '#2b2118', f: 'Pretendard', wt: 800 }); }); }
+    if (t > 0.55) this.tag(o.cta || (this.open ? '설치 없이 바로 · blockandbit.pages.dev' : '더 많은 놀이 · blockandbit.pages.dev'), cx, y2, o.cs || (v ? 50 : 42), { bg: o.btn || '#FFD83D', col: o.btnc || '#2b2118', f: o.f2 || f, wt: o.wt2 || wt, sc: k, r: 60, pad: 44, sh: 14, max: v ? W * 0.84 : W * 0.6 });
+    if (!v && this.qr && t > 0.4) { const s = 330, q = back((t - 0.4) / 0.35); this.at(qx, H * 0.42, q, 0, () => { this.box(-s / 2 - 26, -s / 2 - 26, s + 52, s + 118, 34, '#fff', { sh: 30 }); this.image('qr', { x: -s / 2, y: -s / 2, w: s, h: s }); this.text(this.open ? '찍으면 바로 열려요' : '블록앤비트 놀이 모음', 0, s / 2 + 44, 36, { col: '#2b2118', f: 'Pretendard', wt: 800 }); }); }
     this.logo(v ? W / 2 : cx, v ? Math.max(H * 0.79, y2 + 150) : H * 0.87, v ? 104 : 92, { a: clamp((t - 0.7) / 0.3) });
   }
 }
@@ -82,6 +83,6 @@ export function build(v) {
 }
 export async function frame(g, V, f) {
   const T = f / 30, s = V.sc.findLast((x) => x.t0 <= T + 1e-6), t = T - s.t0;
-  const draw = () => { g.qr = V.qr; g.begin(f); g.c.save(); if (g.v && V.shift && s !== V.sc.at(-1)) g.c.translate(0, V.shift); s.draw(g, t, s.d); g.c.restore(); if (V.over) { g.c.save(); V.over(g, T, V.total, s); g.c.restore(); } };
+  const draw = () => { g.qr = V.qr; g.open = V.open; g.begin(f); g.c.save(); if (g.v && V.shift && s !== V.sc.at(-1)) g.c.translate(0, V.shift); s.draw(g, t, s.d); g.c.restore(); if (V.over) { g.c.save(); V.over(g, T, V.total, s); g.c.restore(); } FRD(g, V, T); };
   await prep(g, draw); draw(); return g.cv;
 }
