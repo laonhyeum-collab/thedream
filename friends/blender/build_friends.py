@@ -89,7 +89,7 @@ def baem(up):
         return c
     return [body(f, col, hi=(1.35, 1.1, 1.9)), *flower((.40, -.32, 1.60), 1.35)], dict(f=H, z=1.20, x=.29, tongue=1)
 def mal(up):
-    B = lambda p: U(.15, box(p, (0, 0, .92), (.68, .56, .84), .44)); mz = lambda p: ell(p, (0, -.52, .86), (.44, .25, .27)); ear = lambda p: cone(ax(p), (.36, .0, 1.68), (.44, -.02, 1.96), .135, .045)
+    B = lambda p: U(.15, box(p, (0, 0, .92), (.68, .58, .84), .54)); mz = lambda p: ell(p, (0, -.52, .86), (.44, .25, .27)); ear = lambda p: cone(ax(p), (.36, .0, 1.68), (.44, -.02, 1.96), .135, .045)
     f = lambda p: U(.06, B(p), mz(p), ear(p), arms(p, up, .60, .74), feet(p, .30))
     def col(P):
         c = base('#E4AE78')(P); c = mix(c, '#FFE6CF', step(mz(P)-.03, .02)*(P[:, 1] < -.42)); c = mix(c, '#FFF8EC', step(oval(P, 0, 1.32, .065, .20))*(P[:, 1] < -.2)); c = mix(c, '#FFB9C0', step(cone(ax(P), (.37, -.13, 1.72), (.43, -.10, 1.88), .062, .03), .015)); return mix(c, '#7F5236', step(feet(P)-.012, .02)*(P[:, 2] < .26))
@@ -117,7 +117,7 @@ def dak(up):
     beak = lambda p: U(.03, ell(p, (0, -.60, 1.08), (.115, .13, .068))); wat = lambda p: U(.03, ell(p, (0, -.60, .94), (.062, .05, .09)))
     return [body(f, base('#F4EFE8')), body(comb, base('#F2665C'), (-.3, -.6, 1.4), (.3, .6, 2.1)), body(beak, base('#FFB843'), (-.25, -.85, .95), (.25, -.35, 1.25), .01), body(wat, base('#F2665C'), (-.2, -.75, .8), (.2, -.4, 1.1), .01), body(lambda p: feet(p, .28, -.32, (.18, .25, .10)), base('#FFB843'), hi=(.7, .2, .4), lo=(-.7, -.8, -.02))], dict(f=f, z=1.22, x=.27, mouth=None, beak=(0, -.665, 1.045))
 def gae(up):
-    B = lambda p: box(p, (0, 0, .72), (.90, .62, .60), .34); mz = lambda p: ell(p, (0, -.60, .72), (.27, .13, .165)); ear = lambda p: ell(rot(ax(p), (.93, -.12, .92), y=-13), (0, 0, 0), (.155, .25, .40))
+    B = lambda p: box(p, (0, 0, .72), (.82, .66, .66), .52); mz = lambda p: ell(p, (0, -.60, .72), (.27, .13, .165)); ear = lambda p: ell(rot(ax(p), (.88, -.14, .98), y=-16), (0, 0, 0), (.155, .25, .40))
     f = lambda p: U(.06, B(p), mz(p), arms(p, up, .80, .50, -.30), feet(p)); cr = np.random.RandomState(4).uniform([-.9, -.65, .2], [.9, .6, 1.35], (90, 3))
     def col(P):
         c = base('#F9DFA9')(P); c = mix(c, '#FFF6E2', step(mz(P)-.03, .03)*(P[:, 1] < -.4))
@@ -172,6 +172,15 @@ def byeong(up):
     return [body(f, base('#FFE785')), body(hs, base('#F9B84C'), (-.9, -.85, 1.0), (.9, .85, 1.72), .013, 'gloss'), body(tuft, base('#FFE785'), (-.3, -.2, 1.5), (.3, .2, 2.0)), body(lambda p: ell(p, (0, -.72, .83), (.115, .125, .068)), base('#F9A03F'), (-.25, -.95, .7), (.25, -.5, 1.0), .009), body(lambda p: feet(p, .28, -.34, (.18, .24, .10)), base('#F9A03F'), hi=(.7, .2, .4), lo=(-.7, -.8, -.02))], dict(f=f, z=.93, x=.31, mouth=None, beak=(0, -.785, .795))
 ALL = dict(jwi=jwi, so=so, horang=horang, tokki=tokki, yong=yong, baem=baem, mal=mal, yang=yang, wonsung=wonsung, dak=dak, gae=gae, dwaeji=dwaeji, goyang=goyang, girin=girin, peng=peng, gom=gom, daram=daram, byeong=byeong)
 
+# ── 친구마다 다른 성격: tilt 갸우뚱(도), fur 털 길이, furs 털이 나는 부분 번호, eyes/mouth/brow 는 평소 표정
+#    eyes: big 동그랗게 · nap 새근새근 · wink 찡긋 · joy 웃는 눈 / mouth: open 활짝 / brow: up 순하게 · brave 씩씩하게 · soft 살짝 · ask 갸웃
+WHOLE = dict(
+    jwi=dict(tilt=7, fur=.055, eyes='big', brow='soft'), so=dict(tilt=-5, fur=.05, mouth='open', brow='up', furs=[0]), horang=dict(tilt=-5, fur=.08, brow='brave', x=.30, z=.90), tokki=dict(tilt=6, fur=.08, x=.30, z=.82, brow='up'),
+    yong=dict(tilt=-4, fur=.028, brow='brave', furs=[0]), baem=dict(tilt=0, fur=.028, eyes='wink', furs=[0]), mal=dict(tilt=6, fur=.05, mouth='open', brow='soft'), yang=dict(tilt=-6, fur=.05, eyes='nap', furs=[0, 2]),
+    wonsung=dict(tilt=8, fur=.065, eyes='wink', mouth='open'), dak=dict(tilt=-4, fur=.055, brow='soft', furs=[0]), gae=dict(tilt=9, fur=.08, mouth='open', brow='up', x=.30, z=.90), dwaeji=dict(tilt=-6, fur=.035, eyes='joy', furs=[0]),
+    goyang=dict(tilt=5, fur=.075, eyes='big'), girin=dict(tilt=4, fur=.035, eyes='big', brow='up', furs=[0, 1]), peng=dict(tilt=-3, fur=.05, brow='soft', furs=[0]), gom=dict(tilt=6, fur=.08, brow='up', furs=[0]),
+    daram=dict(tilt=-6, fur=.07, eyes='big', mouth='open', furs=[0, 1]), byeong=dict(tilt=10, fur=.055, eyes='big', brow='ask', furs=[0, 2]))
+
 # ── Blender 로 옮기기
 def material(name, rough=.62, sss=.12, sheen=.35, coat=0, color=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; I = b.inputs
@@ -201,16 +210,38 @@ def tube(P, r, color, mat='soft', tip=.5):
     if m not in MAT: MAT[m] = material(m, .62 if mat == 'soft' else .3, .1, .2, 0, color)
     cu.materials.append(MAT[m]); o = bpy.data.objects.new('t', cu); bpy.context.collection.objects.link(o); o.parent = ROOT
     e = P[-1]; ellip(e, (r*abs(tip),)*3, color, mat, seg=16); ellip(P[0], (r*(1 if tip >= 0 else abs(tip)),)*3, color, mat, seg=16)
+def furmat():     # 털은 빛을 직접 계산해서 색에 담아요(가는 가닥이 까맣게 되지 않게)
+    m = bpy.data.materials.new('fur'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); e = t.nodes.new('ShaderNodeEmission'); c = t.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; t.links.new(c.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0]); return m
+def shade(P, N, F):
+    u = lambda v: np.array(v)/np.linalg.norm(v); wr = lambda v, k: np.clip((N@u(v)+k)/(1+k), 0, 1); ao = sum(np.clip(F['f'](P+N*h)/h, 0, 1) for h in (.12, .3))/2
+    return (.60*(.80+.20*N[:, 2])+.52*wr((-.45, -.62, .72), .45)+.10*wr((.9, -.5, .2), .3))*(.70+.30*ao)*np.interp(P[:, 2], [0, .35], [.86, 1])
+def fluff(objs, F, L, wid=.0045, den=30000):   # 살갗에 가는 털을 심어요. 눈·입 둘레는 짧게
+    rs = np.random.RandomState(3); MAT['fur'] = furmat(); x, z, s = F['x'], F['z'], F.get('s', 1); mz = F['beak'][2] if 'beak' in F else F.get('mouth') or z-.165*s; mr = F.get('bare', .23)
+    for o in objs:
+        me = o.data; n = len(me.vertices); V = np.empty(n*3, 'f'); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float); NN = np.empty(n*3, 'f'); me.vertices.foreach_get('normal', NN); NN = NN.reshape(-1, 3).astype(float); NN *= np.sign((NN*(V-V.mean(0))).sum(1).mean())
+        C = np.empty(n*4, 'f'); at = me.color_attributes['c'].data; at.foreach_get('color', C); C = C.reshape(-1, 4)[:, :3].astype(float); at.foreach_set('color', np.concatenate([C*.93, np.ones((n, 1))], 1).astype('f').ravel()); T = np.empty(len(me.polygons)*3, 'i'); me.polygons.foreach_get('vertices', T); T = T.reshape(-1, 3)
+        ar = np.linalg.norm(np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]), axis=1)/2; m = int(ar.sum()*den); t = T[rs.choice(len(T), m, p=ar/ar.sum())]; b = rs.dirichlet((1, 1, 1), m)[..., None]
+        P = (V[t]*b).sum(1); G = (NN[t]*b).sum(1); G /= np.linalg.norm(G, axis=1, keepdims=True)+1e-9; K = (C[t]*b).sum(1)
+        q = np.abs(P[:, 0]); d = np.minimum(np.hypot((q-x)/(.115*s), (P[:, 2]-z)/(F.get('eh', .135)*s)), np.hypot(q/mr, (P[:, 2]-mz-.02)/(.16*mr/.23))); w = np.where(P[:, 1] < -.1, np.clip((d-.8)/1.0, 0, 1), 1.)*np.clip(P[:, 2]/.25, .25, 1)
+        ok = w > .06; P, G, K, w = P[ok], G[ok], K[ok], w[ok]; m = len(P); cl = np.sin(P*[17, 19, 16]+[0, 1, 2]+3*np.sin(P[:, [1, 2, 0]]*7)); D = G+.20*(cl-(cl*G).sum(1)[:, None]*G)+.22*rs.randn(m, 3)+np.array([0, 0, -.30]); D /= np.linalg.norm(D, axis=1, keepdims=True)
+        l = (L*w*rs.uniform(.6, 1.15, m))[:, None]; sd = np.cross(D, np.array([0, -1, .1])+.3*rs.randn(m, 3)); sd /= np.linalg.norm(sd, axis=1, keepdims=True); r = wid*rs.uniform(.7, 1.2, m)[:, None]
+        sh = shade(P, G, F)[:, None]; K = K*sh*(1+np.array([[.10, .02, -.06]])*(1-sh)); j = rs.uniform(.95, 1.05, m)[:, None]*(1+.07*np.clip((D*np.array([-.45, -.62, .72])).sum(1), -1, 1)[:, None])
+        A = P-G*.004; mid = A+D*l*.55; tip = A+D*l+np.array([0, 0, -.25])*l*.5; W = np.stack([A-sd*r, A+sd*r, mid-sd*r*.8, mid+sd*r*.8, tip], 1).reshape(-1, 3); q0 = np.arange(m)[:, None]*5; tri = np.concatenate([q0+[0, 1, 3], q0+[0, 3, 2], q0+[2, 3, 4]])
+        mesh('fur', W, tri, np.stack([K*j*.86]*2+[K*j]*2+[np.clip(K*j*1.07+.012, 0, 1)], 1).reshape(-1, 3), 'fur').visible_shadow = False
 INK = '#46322A'
-def face(F, mood):
+def face(F, mood, W={}):
+    say = mood; ey = W.get('eyes') if mood in ('smile', 'open') else None; mood = 'open' if mood == 'smile' and W.get('mouth') == 'open' else mood
     f, z, x, s = F['f'], F['z'], F['x'], F.get('s', 1); happy = mood == 'cheer'; pts = lambda X, Z, l=.004: (lambda P: P+grad(f, P)*l)(onto(f, X, Z)); t = np.linspace(-1, 1, 21)
     for sd in (-1, 1):
         ex = sd*x
-        if happy or mood == 'cry': tube(pts(ex+t*.088*s, z+(.050*(1-t*t)-.02 if happy else -.045*(1-t*t)+.02)*s, .006), .0185*s, INK, 'gloss', -.6)
+        if happy or mood == 'cry' or ey in ('joy', 'nap') or (ey == 'wink' and sd == 1): tube(pts(ex+t*.088*s, z+(.050*(1-t*t)-.02 if mood != 'cry' and ey != 'nap' else -.045*(1-t*t)+.02)*s, .006), .0185*s, INK, 'gloss', -.6)
         else:
-            k = 1.16 if mood == 'wow' else 1; c = onto(f, ex, z); n = grad(f, c[None])[0]*[.75, 1, .5]; n /= np.linalg.norm(n); r = np.cross(-n, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, -n)
-            ellip(c, (.076*s*k, .032, .094*s*k), INK, 'eye', n)
+            k = 1.16 if mood == 'wow' else 1.07 if ey == 'big' else 1; c = onto(f, ex, z); n = grad(f, c[None])[0]*[.75, 1, .5]; n /= np.linalg.norm(n); r = np.cross(-n, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, -n)
+            ellip(c, (.084*s*k, .034, .102*s*k), INK, 'eye', n)
             for a, b, q in ((.026, .038, .027), (-.026, -.040, .013)): ellip(c+r*a*s*k+u*b*s*k+n*(.0285 if q > .02 else .027), (q*s*k, .007, q*s*k), '#FFFFFF', 'glint', n)
+    if W.get('brow') and say != 'cry':
+        for sd in (-1, 1):
+            b = W['brow'] if W['brow'] != 'ask' else ('up' if sd < 0 else 'high'); lift = {'high': .05}.get(b, 0)+(.03 if mood == 'wow' else 0); tl = {'up': -.014, 'brave': .017}.get(b, 0); a = np.linspace(-1, 1, 15); tube(pts(sd*x+a*.052*s, z+(.175+lift)*s+.018*s*(1-a*a)+sd*a*tl*s, .03+W['fur']*.55), .015*s, INK, 'soft', -.6)
     if mood == 'cry':
         for sd in (-1, 1): c = pts(np.array([sd*(x+.05*s)]), np.array([z-.115*s]), .02)[0]; ellip(c, (.044*s, .034*s, .060*s), '#9ED8F0', 'tear')
     N = F.get('nose'); nz = z-.095*s
@@ -245,20 +276,23 @@ def render(who, mood, path):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; ROOT = bpy.data.objects.new('root', None); sc.collection.objects.link(ROOT)
     MAT = dict(soft=material('soft'), gloss=material('gloss', .28, .10, 0, .4), eye=material('eye', .12, 0, 0, .8), glint=material('glint', .3, 0, 0), tear=material('tear', .08, .2, 0, 1), flat=material('flat', .7, 0, 0))
     e = MAT['glint'].node_tree.nodes['Principled BSDF'].inputs; e['Emission Color'].default_value = (1, 1, 1, 1); e['Emission Strength'].default_value = .85
-    parts, F = ALL[who](mood == 'cheer'); s = F.get('s', 1)
+    parts, F = ALL[who](mood == 'cheer'); W = WHOLE[who]; F.update({q: W[q] for q in ('x', 'z') if q in W}); F.setdefault('bare', {'so': .30, 'mal': .31, 'wonsung': .25, 'girin': .24}.get(who, .23)); s = F.get('s', 1)
     def blush(P, C): q = np.hypot((np.abs(P[:, 0])-(F['x']+.155*s))/(.125*s), (P[:, 2]-(F['z']-.125*s))/(.078*s)); m = np.clip(1.25-q, 0, 1)**1.0; m = m*m*(3-2*m)*.85*(P[:, 1] < -.12); return C+(lin('#FF9BAA')-C)*m[:, None]
-    target = 1 if who == 'yang' else 0; k = 0
+    target = 1 if who == 'yang' else 0; k = 0; hairy = []
     for o in parts:
-        if 'f' in o: sdf(o, blush if k == target else None); k += 1
+        if 'f' in o:
+            m = sdf(o, blush if k == target else None)
+            if k in W.get('furs', [0, 1, 2, 3]) and o['mat'] == 'soft': hairy.append(m)
+            k += 1
         elif 'ball' in o: ellip(*o['ball'], o['color'], o['mat'])
         else: P, r, tip = o['line']; tube(P, r, o['color'], o['mat'], tip)
-    face(F, mood); ROOT.rotation_euler[2] = math.radians(-13)
+    F['eh'] = .07 if mood in ('cheer', 'cry') or W.get('eyes') in ('joy', 'nap') and mood in ('smile', 'open') else .135; fluff(hairy, F, W['fur']); face(F, mood, W); ROOT.rotation_euler = (0, math.radians(W['tilt']*{'cheer': -.8, 'wow': .3}.get(mood, 1)), math.radians(-13))
     def area(loc, size, power, color=(1, 1, 1)):
         l = bpy.data.lights.new('l', 'AREA'); l.size = size; l.energy = power; l.color = color; o = bpy.data.objects.new('l', l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = (np_v((0, 0, .9))-np_v(loc)).to_track_quat('-Z', 'Y').to_euler()
     from mathutils import Vector as np_v
     area((-3.2, -4.2, 5.2), 3.2, 262, (1, .965, .92)); area((4, -3.5, 2.2), 4, 50, (1, .93, .90)); area((1.5, 4, 4), 3, 150, (1, .97, .93))
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, .965, .935, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .60
-    cam = bpy.data.cameras.new('c'); cam.lens = 85; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); tall = who in ('tokki', 'girin', 'yong'); zc = 1.12 if tall else .90; dist = 6.9 if tall else 6.75 if who in ('gae', 'daram', 'baem') else 6.2; xc = .10 if who in ('daram', 'horang', 'wonsung', 'baem') else 0; co.location = (xc, -dist, zc+dist*.155); co.rotation_euler = (np_v((xc, 0, zc))-co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co
+    cam = bpy.data.cameras.new('c'); cam.lens = 85; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); tall = who in ('tokki', 'girin', 'yong'); zc = 1.12 if tall else .90; dist = 6.9 if tall else 7.0 if who in ('jwi', 'so', 'horang', 'wonsung') else 6.75 if who in ('gae', 'daram', 'baem') else 6.2; xc = .10 if who in ('daram', 'horang', 'wonsung', 'baem') else 0; co.location = (xc, -dist, zc+dist*.155); co.rotation_euler = (np_v((xc, 0, zc))-co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co
     sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SAMPLES', 48)); sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 2)); sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = path; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
