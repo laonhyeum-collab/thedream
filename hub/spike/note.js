@@ -56,6 +56,7 @@ async function sheet(id) {
   if (q.get('f')) return view();
 
   let me = Account.configured() ? await Account.require({ app: APP, guest: false, cancel: true }) : { guest: true };
+  if (me.cancel) { location.replace(keep({ kit: b.kit })); return; }   // 닫기: 로그인 없이 들어가지 않고 활동지 고르는 화면으로
   if (!me.loginId) me = null;
   const key = () => `lego.note.${me ? me.classCode + '.' + me.loginId : 'guest'}.${id}`;
   let saved = ls.get(key()), sent = null;

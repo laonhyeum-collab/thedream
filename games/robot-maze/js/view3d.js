@@ -1,6 +1,8 @@
 // 블록 로봇 교실 미로 — 3D 교실. 움직임은 game.js 가 정한 칸을 따라가기만 해요.
 // 카메라는 로봇을 뒤따라가지만 빙글 돌지는 않아요(↑ 블록이 언제나 화면 위쪽이어야 헷갈리지 않아서).
-import { THREE, Stage, Many, Bits, Confetti, board, paint, rbox, mat, mesh, rng, lerp, clamp, damp, ease, calm } from '../../../hub/3d/stage.js';
+import { THREE, Stage, Bits, board, paint, rbox, mat, mesh, rng, damp, ease, calm } from '../../../hub/3d/stage.js';
+import { Arena } from '../../../hub/3d/arena.js';
+import { Fx } from '../../../hub/3d/fx.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), YAW = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 };
 
 function robot() {
@@ -25,7 +27,7 @@ function locker(r) {
 function star5() { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.13 : 0.27; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } const g = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 }); g.translate(0, 0, -0.04); return g; }
 
 export class MazeView {
-  constructor(canvas) { this.st = new Stage(canvas, { area: 7, fov: 34, fog: null, top: '#BFE0EC', bottom: '#FFF3D6', sun: [5, 11, 6], hemi: 1.9, sunPower: 2 }); this.last = 0; this.on = false; this.t = 0; }
+  constructor(canvas) { this.st = new Stage(canvas, { area: 7, fov: 34, fog: null, top: '#BFE0EC', bottom: '#FFF3D6', sun: [5, 11, 6], hemi: 1.9, sunPower: 2 }); this.last = 0; this.on = false; this.calm = calm; this.t = 0; this.pad = { l: 0, r: 0, t: 0, b: 0 }; }
   build(level) {
     const st = this.st, S = st.S, { rows: R, cols: C } = level, r = rng(level.number + 4); st.clear(); this.level = level; this.C = C; this.R = R; const at = (this.at = (q) => V(q.c - (C - 1) / 2, 0, q.r - (R - 1) / 2));
     const fl = paint(C * 128, R * 128, (c) => { for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { c.fillStyle = (x + y) % 2 ? '#F6DDB0' : '#EFCB92'; c.fillRect(x * 128, y * 128, 128, 128); c.fillStyle = 'rgba(150,95,45,.1)'; for (let k = 0; k < 3; k++) c.fillRect(x * 128, y * 128 + k * 43, 128, 2); c.strokeStyle = 'rgba(120,75,35,.28)'; c.lineWidth = 3; c.strokeRect(x * 128 + 1.5, y * 128 + 1.5, 125, 125); } });
@@ -40,15 +42,15 @@ export class MazeView {
     const sp = at(level.start), pad = mesh(new THREE.TorusGeometry(0.36, 0.045, 10, 40), mat(0x5B8C1A), sp.x, 0.03, sp.z); pad.rotation.x = Math.PI / 2; S.add(pad);
     const gp = at(level.goal), gd = mesh(new THREE.CylinderGeometry(0.4, 0.44, 0.07, 36), mat(0xE0573F), gp.x, 0.035, gp.z), g2 = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 36), mat(0xFFF8EC), gp.x, 0.04, gp.z), pole = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.35, 10), mat(0xFFF8EC), gp.x + 0.28, 0.7, gp.z - 0.24); S.add(gd, g2, pole, mesh(new THREE.SphereGeometry(0.06, 14, 10), mat(0xF2C14E), gp.x + 0.28, 1.4, gp.z - 0.24));
     this.flag = mesh(new THREE.PlaneGeometry(0.62, 0.4, 14, 1), new THREE.MeshStandardMaterial({ color: 0xE0573F, side: THREE.DoubleSide, roughness: 0.7 }), gp.x - 0.05, 1.14, gp.z - 0.24); S.add(this.flag);
-    this.bot = robot(); this.bot.scale.setScalar(0.92); S.add(this.bot); this.bits = new Bits(S, 120); this.conf = new Confetti(S, 160); Object.assign(this, { from: sp.clone(), to: sp.clone(), k: 1, len: 0.4, yaw: 0, yawT: 0, bump: 0, happy: false, party: false, near: 0, walk: 0 }); this.bot.position.copy(sp);
+    this.bot = robot(); this.bot.scale.setScalar(0.92); S.add(this.bot); this.bits = new Bits(S, 120); this.fx = new Fx(S); this.steps = []; Object.assign(this, { from: sp.clone(), to: sp.clone(), k: 1, len: 0.4, yaw: 0, yawT: 0, bump: 0, happy: false, party: false, near: 0, walk: 0 }); this.bot.position.copy(sp);
   }
   // 한 칸 바뀔 때마다: view = game.js stepView, cmd = 방금 실행한 블록
   set(view, cmd, { ms = 450, happy = false, following = false } = {}) {
-    const p = this.at(view ? view.pos : this.level.start); this.following = following; if (!view) { this.yawT = 0; this.bot.face(false); this.conf.hide(); this.party = false; } if (cmd) { let y = YAW[cmd]; while (y - this.yaw > Math.PI) y -= Math.PI * 2; while (y - this.yaw < -Math.PI) y += Math.PI * 2; this.yawT = y; }
-    if (p.distanceTo(this.to) > 0.01) { this.from.copy(this.bot.position).setY(0); this.to.copy(p); this.k = this.from.distanceTo(p) > 1.6 ? 1 : 0; this.len = Math.min(0.42, (ms / 1000) * 0.92); if (this.k) this.bits.add(p.x, 0.4, p.z, { n: 10, color: 0xFFF3B8, power: 2, up: 2.4, size: 0.07 }); }
-    const b = Boolean(view && view.bump); if (b && !this.bumped) { this.bump = 1; this.dir = cmd; this.bot.face(true); const d = V(Math.sin(YAW[cmd]), 0, Math.cos(YAW[cmd])); this.bits.add(p.x + d.x * 0.5, 0.6, p.z + d.z * 0.5, { n: 14, color: [0xFFD23F, 0xFFF8EC, 0xE0573F], power: 2.6, up: 3, size: 0.08 }); this.st.shake = 0.16; } if (!b) this.bot.face(false); this.bumped = b;
+    const p = this.at(view ? view.pos : this.level.start); this.following = following; if (!view) { this.yawT = 0; this.bot.face(false); this.fx.stop(); this.party = false; this.combo = 0; } if (cmd) { let y = YAW[cmd]; while (y - this.yaw > Math.PI) y -= Math.PI * 2; while (y - this.yaw < -Math.PI) y += Math.PI * 2; this.yawT = y; }
+    if (p.distanceTo(this.to) > 0.01) { this.from.copy(this.bot.position).setY(0); this.to.copy(p); this.k = this.from.distanceTo(p) > 1.6 ? 1 : 0; this.len = Math.min(0.42, (ms / 1000) * 0.92); if (view && this.k < 1) this.fx.ring(p.x, 0.04, p.z, 0.55, 0xFFB627, { life: 0.45 }); if (this.k) this.bits.add(p.x, 0.4, p.z, { n: 10, color: 0xFFF3B8, power: 2, up: 2.4, size: 0.07 }); }
+    const b = Boolean(view && view.bump); if (b && !this.bumped) { this.bump = 1; this.dir = cmd; this.bot.face(true); const d = V(Math.sin(YAW[cmd]), 0, Math.cos(YAW[cmd])); this.bits.add(p.x + d.x * 0.5, 0.6, p.z + d.z * 0.5, { n: 14, color: [0xFFD23F, 0xFFF8EC, 0xE0573F], power: 2.6, up: 3, size: 0.08 }); this.fx.burst(p.x + d.x * 0.5, 0.7, p.z + d.z * 0.5, { n: 26, colors: [0xE0573F, 0xFFD23D, 0xFFFFFF], power: 2.8, size: 0.06 }); this.fx.ring(p.x + d.x * 0.45, 0.6, p.z + d.z * 0.45, 0.8, 0xE0573F, { stand: true, life: 0.4 }); if (!this.calm) this.st.shake = 0.16; } if (!b) this.bot.face(false); this.bumped = b;
     const got = new Set(view ? view.stars : []); for (const [k, s] of this.stars) { if (got.has(k) && !s.got) this.pend = [k, 0.16]; s.got = got.has(k); }
-    this.happy = happy; if (happy) this.yawT = Math.round(this.yaw / (Math.PI * 2)) * Math.PI * 2; if (happy && !this.party) { this.party = true; this.conf.start(p.x, 0, p.z, 7, this.t); }
+    this.happy = happy; if (happy) this.yawT = Math.round(this.yaw / (Math.PI * 2)) * Math.PI * 2; if (happy && !this.party) { this.party = true; this.fx.party(this.t, { x: p.x, y: 0, z: p.z, w: 7 }); this.fx.ring(p.x, 0.12, p.z, 1.3, 0xE0573F, { life: 0.8 }); }
   }
   start() { if (this.on) return; this.on = true; this.last = 0; this.st.fit(); requestAnimationFrame((n) => this.tick(n)); }
   stop() { this.on = false; }
@@ -59,13 +61,13 @@ export class MazeView {
     b.hip.position.y = Math.abs(Math.sin(ph)) * 0.05 * w + Math.sin(t * 2.6) * 0.008; b.hip.rotation.x = 0.13 * w; b.head.rotation.y = (1 - w) * Math.sin(t * 0.9) * 0.22; b.head.rotation.z = this.bumped ? Math.sin(t * 9) * 0.12 : 0; b.ball.material.emissiveIntensity = 0.25 + (Math.sin(t * 5) > 0 ? 0.5 : 0); b.position.y = this.happy ? Math.abs(Math.sin(t * 7)) * 0.32 : 0;
     if (this.bump > 0) { this.bump = Math.max(0, this.bump - dt * 1.7); const q = 1 - this.bump, f = q < 0.25 ? (q / 0.25) * 0.24 : 0.24 * Math.exp(-(q - 0.25) * 9) - Math.sin((q - 0.25) * 10) * 0.05 * this.bump; b.position.x += Math.sin(YAW[this.dir]) * f; b.position.z += Math.cos(YAW[this.dir]) * f; b.hip.rotation.x = q < 0.3 ? 0.35 : -0.25 * this.bump; }
     if (go && Math.random() < dt * 12) this.bits.add(b.position.x, 0.05, b.position.z, { n: 1, color: 0xFFF3DC, power: 0.3, up: 0.5, size: 0.06, life: 0.45, g: 0.6 });
-    if (this.pend && (this.pend[1] -= dt) < 0) { const s = this.stars.get(this.pend[0]); if (s?.got) this.bits.add(s.p.x, 0.7, s.p.z, { n: 18, color: [0xFFD23F, 0xFFF3B8, 0xFFFFFF], power: 2.4, up: 3.4, size: 0.08 }); this.pend = null; }
+    if (this.pend && (this.pend[1] -= dt) < 0) { const s = this.stars.get(this.pend[0]); if (s?.got) { this.fx.burst(s.p.x, 0.7, s.p.z, { n: 44, colors: [0xFFD23D, 0xFFFFFF, 0xF08AA0, 0x5BC46C], power: 3, size: 0.075 }); this.fx.ring(s.p.x, 0.08, s.p.z, 1.3, 0xFFD23D); this.onStar?.(); } this.pend = null; }
     for (const s of this.stars.values()) { const gone = s.got && !(this.pend && this.stars.get(this.pend[0]) === s); s.k = damp(s.k, gone ? 0 : 1, 9, dt); s.o.visible = s.k > 0.03; s.o.scale.setScalar(s.k); s.o.position.y = 0.52 + Math.sin(t * 2.6 + s.p.x) * 0.06 + (1 - s.k) * 0.9; s.o.rotation.y = gone ? t * 14 : Math.sin(t * 1.9 + s.p.x) * 0.75; }
     const a = this.flag.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const u = (0.31 - a.getX(i)) / 0.62; a.setZ(i, Math.sin(t * 6 - u * 5) * 0.07 * u); } a.needsUpdate = true; this.flag.geometry.computeVertexNormals();
-    this.bits.move(dt); this.conf.move(t); this.camera(dt); st.render(raw);
+    this.fx.calm = this.calm; if (this.party && !this.calm && Math.random() < dt * 4) this.fx.burst(b.position.x + (Math.random() - 0.5) * 3, 1.6 + Math.random(), b.position.z - 0.4, { n: 26, colors: [[0xFFD23D, 0xE0573F, 0x5BC46C, 0xF08AA0][Math.floor(Math.random() * 4)], 0xFFFFFF], power: 2.4, size: 0.07, life: 1, g: 4 }); this.bits.move(dt); this.fx.move(dt, t); this.camera(dt); st.render(raw);
   }
   camera(dt) {   // 블록 놓을 때는 지도 전체, 달릴 때는 로봇 뒤로 바짝
-    const st = this.st, asp = st.cam.aspect, tan = Math.tan((st.baseFov * Math.PI) / 360), d = Math.max((this.R * 0.84 + 1.75) / 2 / tan, (this.C + 0.7) / 2 / tan / asp + this.R * 0.3), far = [V(0, d * 0.83, d * 0.56 + 0.1), V(0, 0.35, -0.12)], b = this.bot.position, L = [V(b.x * 0.93, 3.6, b.z + 4.6), V(b.x, 0.45, b.z - 0.65)], big = Math.max(this.R, this.C) > 3 ? 1 : 0.6;
-    this.near = damp(this.near, this.following ? 0.8 * big : this.happy ? 0.95 : 0, this.following ? 2.4 : 2, dt); const e = calm ? 0 : this.near; far[0].lerp(L[0], e); far[1].lerp(L[1], e); st.cameraTo(far[0], far[1], 0, dt);
+    const st = this.st, W = st.canvas.clientWidth || 1, H = st.canvas.clientHeight || 1, w = Math.max(120, W - this.pad.l - this.pad.r), h = Math.max(120, H - this.pad.t - this.pad.b), fit = H / h, tan = Math.tan((st.baseFov * Math.PI) / 360), d = Math.max((this.R * 0.84 + 1.75) / 2 / tan * fit, ((this.C + 0.9) / 2 / tan) * (H / w) + this.R * 0.3), far = [V(0, d * 0.83, d * 0.56 + 0.1), V(0, 0.35, -0.12)], b = this.bot.position, L = [V(b.x * 0.93, 0.45 + 3.15 * fit, b.z - 0.65 + 5.25 * fit), V(b.x, 0.45, b.z - 0.65)], big = Math.max(this.R, this.C) > 3 ? 1 : 0.6;
+    this.near = damp(this.near, this.following ? 0.8 * big : this.happy ? 0.95 : 0, this.following ? 2.4 : 2, dt); const e = this.calm ? 0 : this.near; Arena.aim(st.cam, W, H, this.pad); far[0].lerp(L[0], e); far[1].lerp(L[1], e); st.cameraTo(far[0], far[1], 0, dt);
   }
 }

@@ -1,0 +1,23 @@
+/* 밝은 고르기 화면 + 화면 가득 말판(hub/3d/arena.css 위에 얹는 배치) */
+.lobby-on .panel { max-width: 860px; border: 0; border-radius: 26px; box-shadow: 0 8px 30px rgba(120, 60, 90, .14); }
+.lobby-on .pill { border-color: transparent; font-weight: 400; } .lobby-on h3 { font-weight: 400; }
+.lobby-on .lobby-go { border: 0; font-size: 30px; box-shadow: 0 6px 0 var(--td-deep); }
+.arena > .hud, .arena .teams { display: none; }
+.arena .layout { position: static; display: block; margin: 0; }
+.arena .board-box { position: absolute; inset: 0; z-index: 0; }
+.arena .board3d { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+.arena .ar-left { width: clamp(170px, 17vw, 300px); }
+.arena .side { position: absolute; z-index: 3; right: var(--ar-gap); bottom: var(--ar-gap); width: clamp(120px, 13vw, 200px); gap: 8px; }
+.arena .dice { width: 100%; aspect-ratio: 1; min-height: 0; padding: 0; font-size: clamp(64px, 8vw, 124px); line-height: 1; border: 4px solid #4A3426; border-radius: 28px; background: #FFFBF2; color: #4A3426; box-shadow: 0 6px 0 #4A3426; }
+.arena .dice:not(:disabled) { background: #FFD23D; animation: dice-call 1.3s ease-in-out infinite; } .arena .dice:active { transform: translateY(4px); box-shadow: 0 2px 0 #4A3426; }
+@keyframes dice-call { 50% { transform: scale(1.05); } } .arena.calm .dice, .arena.calm .dice * { animation: none !important; }
+.arena .dice-msg { order: -1; padding: 4px 8px; border-radius: 14px; background: #FFFBF2EE; color: #4A3426; font-weight: 400; font-size: clamp(16px, 1.5vw, 24px); }
+.arena .ar-say { bottom: 84px; }
+.arena .overlay { z-index: 10; background: rgba(74, 52, 38, .35); }
+.arena .challenge { border-radius: 28px; box-shadow: 0 10px 0 rgba(74, 52, 38, .35); animation: ch-in .35s ease-out; }
+@keyframes ch-in { from { transform: scale(.8) translateY(40px); opacity: 0; } } .arena.calm .challenge { animation: none; }
+.arena .ch-result.ok { animation: ch-in .4s ease-out; }
+@media (orientation: portrait) { .arena .ar-left { width: 200px; } .arena .side { bottom: 76px; left: 0; right: 0; margin: 0 auto; width: auto; flex-direction: row; justify-content: center; align-items: center; gap: 12px; } .arena .dice { width: 112px; font-size: 70px; flex: none; } .arena .dice-msg { padding: 8px 16px; font-size: 20px; } .arena .ar-say { bottom: auto; top: 40%; } }
+@media (max-height: 480px) and (orientation: landscape) { .arena .ar-left { width: 150px; } .arena .side { width: 104px; } .arena .dice { font-size: 62px; } .arena .ar-say { bottom: 12px; } }
+.arena .ar-time { color: #7A5A44; } .arena .dice-msg { word-break: keep-all; }
+.arena .challenge { word-break: keep-all; }

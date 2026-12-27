@@ -1,0 +1,16 @@
+/* 밝은 고르기 화면 + 화면 가득 거리(hub/3d/arena.css 위에 얹는 배치) */
+#start.lobby-card { border: 0; box-shadow: 0 8px 30px rgba(120, 60, 90, .14); }
+#start .how { margin-bottom: 6px; } #start .set { font-weight: 400; min-height: 52px; font-size: 20px; border: 2.5px solid #EFE6D8; background: #fff; } #start .set[aria-pressed="true"] { background: var(--td-c); border-color: var(--td-c); outline: 4px solid var(--td-pale); }
+#start .set[aria-pressed="true"]::before { content: "✔ "; }
+.arena .hud, .arena .bar, .arena .feedback { display: none; }
+.arena .signal { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100% !important; min-height: 0; border: 0 !important; border-radius: 0; background: #BFE0EC; }
+.arena #road3d { border-radius: 0; }
+.arena .rule { position: absolute; z-index: 3; left: 50%; top: var(--ar-gap); translate: -50% 0; min-height: 0; margin: 0; padding: 6px 22px; max-width: min(52vw, 760px); width: max-content; border: 3px solid #4A3426; border-radius: 18px; background: #FFFBF2EE; color: #4A3426; font-weight: 400; font-size: clamp(18px, 2vw, 32px); line-height: 1.3; word-break: keep-all; pointer-events: none; }
+.arena .rule:empty { display: none; }
+.arena .word { left: 50%; bottom: 92px; z-index: 3; padding: 0 44px 6px; border: 7px solid #4A3426; border-radius: 30px; background: #FFFBF2F5; color: #4A3426; font-weight: 400; font-size: clamp(46px, 8.4vw, 130px) !important; }
+.arena .signal.green .word { border-color: #1FA557; box-shadow: 0 0 44px #1FA557; } .arena .signal.red .word { border-color: #E0412F; box-shadow: 0 0 44px #E0412F; } .arena .signal.yellow .word { border-color: #F2B51C; box-shadow: 0 0 44px #F2B51C; }
+.arena .ar-shout { inset: 0 0 34%; font-size: clamp(50px, 8.4vw, 140px); }
+.arena .ar-say { bottom: calc(110px + clamp(64px, 12vw, 180px)); }
+.lobby-on #end { border: 0; border-radius: 26px; margin-top: 6vh; } .lobby-on .final { font-weight: 400; } .lobby-on #end .btn { font-weight: 400; min-height: 56px; font-size: 20px; }
+@media (orientation: portrait) { .arena .rule { top: 118px; max-width: 92vw; } .arena .ar-rows li:not(.on) { display: none; } .arena .ar-left { width: auto; } }
+@media (max-height: 480px) and (orientation: landscape) { .arena .rule { top: 60px; font-size: 17px; padding: 3px 14px; } .arena .word { bottom: 12px; font-size: 48px !important; } .arena .ar-rows li:not(.on) { display: none; } .arena .ar-left { width: 150px; } .arena .ar-say { bottom: 100px; } }

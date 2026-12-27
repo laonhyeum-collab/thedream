@@ -47,8 +47,8 @@ function paintPodium() {
 function paintCookie() {
   const got = dailyCookie(who);
   view.append(el('h2', '', `${CK.icon} ${CK.name} 가게 · ${cookieCount(who)}개`));
-  if (got) view.append(el('p', '', '오늘의 쿠키 1개를 받았어요!'));
-  if (!cookieCount(who)) { view.append(el('p', 'muted', '게이트에서 한 판을 끝내면 또 받아요')); return; }
+  if (got) view.append(el('p', '', '오늘의 쿠키 1개를 받았어요! 날마다 1개씩 줘요'));
+  if (!cookieCount(who)) { view.append(el('p', 'muted', '내일 오면 또 1개를 줘요! 지식 레이스나 보물 탐험을 한 판 끝내면 오늘도 더 받아요')); return; }
   const b = el('button', 'btn cookie-btn', '톡! 깨 보기'); b.type = 'button';
   b.onclick = () => {
     const c = crackCookie(who, bank);

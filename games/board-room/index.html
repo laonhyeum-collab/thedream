@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko" data-cat="board">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>보드게임 놀이방</title>
+    <meta name="description" content="수학·낱말·논리·공간·기억·경제·역사·과학 보드게임을 로봇이나 친구와 해요" />
+    <meta name="theme-color" content="#F6E3BF" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../../hub/theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true" hidden></canvas>
+    <main id="list">
+      <h1>보드게임 <em>놀이방</em></h1>
+      <p class="lead">하고 싶은 게임을 골라요</p>
+      <div class="cats" id="cats" role="group" aria-label="종류 고르기"></div>
+      <div class="cards" id="cards"></div>
+    </main>
+    <main id="start" hidden>
+      <div class="panel">
+        <h1 id="name"></h1>
+        <p class="lead" id="line"></p>
+        <p class="lead" id="no3d" hidden>이 기기에서는 입체 화면이 나오지 않아요. 다른 기기에서 열어 주세요.</p>
+        <div class="seg big" id="mode" role="group" aria-label="누구와 할까요?"></div>
+        <div class="field" id="f-num" role="group" aria-labelledby="l-num"><h2 id="l-num">사람 수</h2><div class="seg" id="num"></div></div>
+        <div class="field" id="f-level" role="group" aria-labelledby="l-level"><h2 id="l-level">어려운 정도</h2><div class="seg" id="level"></div></div>
+        <button type="button" class="go" id="go">게임 시작</button>
+        <div class="two"><button type="button" class="link" id="help">놀이 방법 보기</button><button type="button" class="link" id="calm" aria-pressed="false">편안한 화면 꺼짐</button></div>
+        <button type="button" class="link" id="back">다른 게임 고르기</button>
+      </div>
+    </main>
+    <section id="play" aria-label="놀이 화면" hidden>
+      <header class="bar" id="bar">
+        <button type="button" class="tool" id="quit">나가기</button>
+        <ul class="chips" id="chips"></ul>
+        <div class="tools"><button type="button" class="tool" id="sound" aria-pressed="true">소리 켜짐</button><button type="button" class="tool" id="pause">잠깐 멈춤</button></div>
+        <p class="say" id="say" role="status"></p>
+      </header>
+      <div id="hits"></div>
+      <p class="shout" id="shout" aria-live="polite"></p>
+      <div class="acts" id="acts"></div>
+      <form class="pad" id="pad" aria-labelledby="pad-h" autocomplete="off" hidden><h2 id="pad-h"></h2><div id="pad-b"></div><button type="submit" class="act main" id="pad-ok">다 썼어요</button></form>
+    </section>
+    <main id="end" hidden>
+      <div class="panel">
+        <h2 id="end-h" tabindex="-1"></h2>
+        <p class="lead" id="end-p"></p>
+        <ol class="rank" id="rank"></ol>
+        <button type="button" class="go" id="again">한 번 더 하기</button>
+        <div class="two"><button type="button" class="link" id="home">처음 화면으로</button><button type="button" class="link" id="other">다른 게임 고르기</button></div>
+      </div>
+    </main>
+    <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div id="dlg-b"></div><div class="dlg-row" id="dlg-r"></div></dialog>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

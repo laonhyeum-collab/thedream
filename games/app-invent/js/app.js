@@ -1,7 +1,7 @@
 // 세상에 없던 앱 발명 — 화면: 들어가기 → ① 기획 → ② 프롬프트 → ③ 만들기·고치기 → ④ 함께 해 보기
 import * as I from './invent.js';
 import * as S from './store.js';
-import '../../../friends/friends.js';   // 말랑 떡 친구들: <ttok-friend> (열 때마다 무작위 친구)
+import '../../../friends/friends.js';   // 말랑 친구들: <ttok-friend> (열 때마다 무작위 친구)
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

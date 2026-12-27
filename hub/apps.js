@@ -6,6 +6,7 @@ export const HUB_APPS = [
   { id: 'picture-book', name: '꼬마 그림책 작가', emoji: '📚', grades: '1~2학년', path: 'games/picture-book/', lesson: 'pb-maggok12', view: 'book' },
   { id: 'game-workshop', name: '우리 게임 회사', emoji: '🏢', grades: '3~4학년', path: 'games/game-workshop/', lesson: 'gw-maggok34', view: 'game' },
   { id: 'app-invent', name: '세상에 없던 앱 발명', emoji: '💡', grades: '5~6학년', path: 'games/app-invent/', lesson: 'ai-maggok56', view: 'app' },
+  { id: 'entry-studio', name: '나만의 게임 기획 노트', emoji: '🗺️', grades: '3~6학년', path: 'games/entry-studio/', lesson: 'entry-note', view: 'app', lessons: [['entry-note', '기획 노트'], ['entry-game', '완성한 게임']] },
   ...[['essential', 'e', '에센셜', '1~2학년'], ['prime', 'p', '프라임', '3~6학년']].map(([kit, k, name, grades]) => ({
     id: 'lego-note-' + k, name: `레고 발명 노트 · ${name}`, emoji: '🧱', grades, path: `hub/spike/note.html?kit=${kit}`, view: 'note', lesson: `lego-${k}02`,
     lessons: [1, 2, 3, 4, 5].map((d) => [`lego-${k}${String(d * 2).padStart(2, '0')}`, `${d}일째`]),   // 날마다 제출함 한 칸

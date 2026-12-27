@@ -78,3 +78,18 @@ export function drum(strong = false) {
   tone(strong ? 120 : 104, { type: 'sine', dur: 0.32, vol: 0.75, glide: 0.5 });
   noise({ dur: 0.07, vol: 0.14, freq: 900, q: 0.7 });
 }
+
+// 정해진 길이만큼 이어지는 소리(핫초코 카페): dur 초
+export function longNote(freq, dur, at = 0) { sustain(freq, at, dur); }
+function sustain(freq, at, dur) {
+  if (muted || !ensure()) return null;
+  const t = ctx.currentTime + 0.01 + at, g = ctx.createGain(), os = [[1, 'triangle', 0.3], [2, 'sine', 0.06]].map(([k, type, v]) => { const o = ctx.createOscillator(), h = ctx.createGain(); o.type = type; o.frequency.value = freq * k; h.gain.value = v; o.connect(h).connect(g); o.start(t); return o; });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.03); g.connect(master);
+  const end = (when) => { g.gain.cancelScheduledValues(when); g.gain.setValueAtTime(1, when); g.gain.linearRampToValueAtTime(0, when + 0.06); os.forEach((o) => o.stop(when + 0.1)); };
+  if (dur) end(t + Math.max(0.05, dur - 0.08));
+  return () => end(Math.max(ctx.currentTime, t + 0.04));
+}
+// 꾹 누르는 동안 이어지는 소리 → 멈추는 함수
+export function holdNote(freq) { return sustain(freq, 0, 0) || (() => {}); }
+// 박을 세는 똑 소리
+export function tick(strong = false, at = 0) { tone(strong ? 1180 : 880, { type: 'sine', at, dur: 0.07, vol: 0.22 }); }

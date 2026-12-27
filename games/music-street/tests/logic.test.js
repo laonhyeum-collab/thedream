@@ -13,9 +13,9 @@ test('단계는 10개, 1단계는 도·레·미만, 7단계부터 높은 도까�
   assert.ok(LEVELS.every((L, i) => i === 0 || L.pool.length >= LEVELS[i - 1].pool.length));
 });
 
-test('1차 제작 가게는 호떡·군고구마가 열려 있고 4가게가 보인다', () => {
+test('네 가게가 모두 열려 있다', () => {
   assert.equal(SHOPS.length, 4);
-  assert.deepEqual(SHOPS.filter((s) => s.open).map((s) => s.id), ['hotteok', 'goguma']);
+  assert.deepEqual(SHOPS.filter((s) => s.open).map((s) => s.id), ['hotteok', 'goguma', 'eomuk', 'choco']);
 });
 
 test('오선 위치: 미는 맨 아랫줄, 도는 덧줄, 시부터 기둥 아래', () => {

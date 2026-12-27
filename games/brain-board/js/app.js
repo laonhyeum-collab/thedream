@@ -5,6 +5,7 @@ import {
   makeMemory, makeReflex, judgeReflex, reflexPassed, makeThink,
 } from './board.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
+import { Arena } from '../../../hub/3d/arena.js';
 import { BoardView, ROLL_MS, HOP_MS } from './view3d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,19 @@ const el = {
 let view = null;
 try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new BoardView($('board3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
 if (view) { $('board3d').hidden = false; el.board.classList.add('only-label'); $('board3d').addEventListener('click', () => rollDice()); }
+let ar = null;   // 화면 가득 무대 틀
+if (view) {
+  ar = new Arena(el.play, $('board3d'), { stop: () => el.quit.click() });
+  el.play.append(el.overlay);   // 큰 화면에서도 도전 창이 보이게
+  view.onDice = (n) => { ar.shout(`${n}칸!`); };
+  addEventListener('resize', fitStage);
+}
+/** 아래 주사위와 위 이름표 자리를 빼고 말판을 보여 줘요 */
+function fitStage() {
+  if (!ar || el.play.hidden) return;
+  const W = innerWidth, H = innerHeight, wide = W > H, l = ar.left.getBoundingClientRect(), d = el.dice.getBoundingClientRect(), b = ar.btns.getBoundingClientRect();
+  view.pad = wide ? { l: l.right, r: W - d.left, t: H < 480 ? b.bottom : 0, b: H < 480 ? 0 : H - b.top } : { l: 0, r: 0, t: l.bottom, b: H - Math.min(d.top, el.diceMsg.getBoundingClientRect().top) };
+}
 const DICE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 let questionFile = null;
 let teamCount = 4;
@@ -126,6 +140,7 @@ function renderTeams() {
     el.teams.append(li);
   });
   const t = game.current;
+  if (ar) { ar.goal(`${t.token} ${t.name} 차례`); ar.rows(game.teams.map((x) => [`${x.token} ${x.name}`, x.pos === GOAL ? '도착' : `${x.pos}칸`, x === t])); ar.time(`${game.rounds}바퀴째`); view.calm = ar.calm; fitStage(); }
   el.turn.textContent = '';
   el.turn.append(h('span', { class: 'dot', style: `background:${t.color}` }), document.createTextNode(`${t.name} 차례`));
   el.round.textContent = `${game.rounds}바퀴째`;
@@ -137,10 +152,12 @@ function newGame() {
   clearTimers();
   game = new BoardGame({ teams: teamCount });
   deck = new QuestionDeck(questionFile.questions);
+  ar?.open();
   show(el.play);
   if (view) view.build(game.teams);
   renderBoard();
   renderTeams();
+  if (ar) ar.shout('출발!');
   el.diceFace.textContent = '🎲';
   el.diceMsg.textContent = '주사위를 눌러요';
   el.dice.disabled = false;
@@ -149,7 +166,9 @@ function newGame() {
 
 // ── 주사위 ──
 async function rollDice() {
-  if (el.dice.disabled) return;
+  if (el.dice.disabled || el.play.hidden) return;
+  const g0 = game;
+  if (view) view.calm = ar.calm;
   el.dice.disabled = true;
   el.dice.classList.add('rolling');
   const steps = game.roll();
@@ -168,10 +187,16 @@ async function rollDice() {
   t.pos = start;
   const moved = game.move(steps);
   renderAll();
-  if (moved.finished) { if (view) { view.win(game.teams.indexOf(t)); await wait(3200); } else await wait(500); finish(); return; }
+  if (moved.finished) { if (view) await celebrate(t); else await wait(500); if (game === g0) finish(); return; }
   await wait(350);
   if (view) view.mode = 'all';
   startCell(moved.cell, moved.to);
+}
+
+/** 도착! 이긴 팀 아이가 환호하고 색종이가 쏟아져요 */
+async function celebrate(t) {
+  view.calm = ar.calm; el.play.classList.add('won'); view.win(game.teams.indexOf(t)); ar.shout(`${t.name} 우승!`); ar.flash('#FFD23D');
+  await wait(ar.calm ? 2200 : 3800);
 }
 
 // ── 도전 ──
@@ -193,7 +218,7 @@ function done(success, msg) {
   el.chResult.className = `ch-result ${success ? 'ok' : 'no'}`;
   el.chResult.textContent = success ? `⭕ 성공! ${r.bonus ? '한 칸 더 앞으로' : ''}` : `❌ 아쉬워요${msg ? ` · ${msg}` : ''}`;
   renderAll();
-  if (view) view.cheer(game.teams.indexOf(game.current), success);
+  if (view) { view.cheer(game.teams.indexOf(game.current), success); ar.flash(success ? '#5BC46C' : '#E0A08A'); }
   el.chNext.textContent = r.finished ? '결과 보기 🏁' : '다음 팀';
   el.chNext.hidden = false;
   el.chNext.focus();
@@ -363,9 +388,10 @@ function thinkChallenge() {
 
 el.chNext.addEventListener('click', async () => {
   el.overlay.hidden = true;
-  if (game.winner) { if (view) { const g = game; view.win(game.teams.indexOf(game.winner)); await wait(3200); if (game !== g) return; } finish(); return; }
+  if (game.winner) { if (view) { const g = game; await celebrate(game.winner); if (game !== g) return; } finish(); return; }
   game.nextTurn();
   renderAll();
+  if (ar) ar.say(`${game.current.token} ${game.current.name} 차례!`, game.current.color, 1400);
   el.diceFace.textContent = '🎲';
   el.diceMsg.textContent = '주사위를 눌러요';
   el.dice.disabled = false;
@@ -373,6 +399,7 @@ el.chNext.addEventListener('click', async () => {
 });
 
 function finish() {
+  if (document.fullscreenElement) document.exitFullscreen();
   clearTimers();
   el.overlay.hidden = true;
   show(el.end);
@@ -397,3 +424,4 @@ el.setTitle.textContent = `문제: ${questionFile.title} · ${questionFile.quest
 enabled = SUBJECTS.filter((s) => questionFile.questions.some((q) => q.subject === s));
 if (!enabled.length) enabled = [];
 renderSubjects();
+window.__game = { get game() { return game; }, get view() { return view; }, get ar() { return ar; } };   // 화면 시험용

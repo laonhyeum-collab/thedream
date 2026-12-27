@@ -67,7 +67,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   if (vp.name === 'tab') {
     // 조건 단계 화면
     await s.evaluate(() => { window.__yard.st.kitchen.code = { 0: 3, 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 2 }; });
-    await s.click('#back'); await s.click('.stage-grid .stage >> nth=8');
+    await s.click('#kplay .ar-btns button:text-is("그만하기")'); await s.click('.stage-grid .stage >> nth=8');
     await s.waitForSelector('.kticket .bubble');
     await make();
     await s.waitForTimeout(3000);
@@ -77,7 +77,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     await s.screenshot({ path: `${SHOT}${vp.name}-lv2.png` });
   }
   // 수학 키친
-  await s.click('#back'); await s.click('.ktab >> nth=1'); await s.click('.kgo');
+  await s.click('#kplay .ar-btns button:text-is("그만하기")'); await s.click('.ktab >> nth=1'); await s.click('.kgo');
   await s.waitForSelector('.kticket');
   await s.evaluate(() => { const c = window.__kitchen.cust[0]; c.o.money = { price: 3000, paid: 5000, ans: 2000, opts: [3000, 2000, 1000] }; });
   await make();
@@ -94,7 +94,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   s.once('dialog', (d) => d.accept()); await s.click('text=🗑 접시 비우기');
   await ing('아래 빵'); await ing('위 빵'); await s.click('.kserve');
   console.log('  수학 틀림:', await s.textContent('.ksay'));
-  await s.click('#back'); await s.click('#back');
+  await s.click('#kplay .ar-btns button:text-is("그만하기")'); await s.click('#back');
   ok((await s.textContent('.card:nth-child(3) .mine')).startsWith('★'), '처음 카드 별: ' + await s.textContent('.card:nth-child(3) .mine'));
   await c.close();
 }

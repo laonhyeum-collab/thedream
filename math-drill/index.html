@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="초등 1학년~중학교 3학년 연산 문제지와 정답지를 만들어 인쇄하거나 PDF로 저장하는 문제은행 (2022 개정 교육과정)" />
     <meta name="theme-color" content="#ffe4ea" />
-    <title>연산 문제은행 | Block &amp; Bit</title>
+    <title>연산 문제은행</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='18' fill='%2324345c'/%3E%3Cpath d='M30 50h40M50 30v40' stroke='%23ffb627' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="../hub/theme.css">
   </head>
   <body>
     <header class="top no-print">
-      <div class="brand"><span class="logo" aria-hidden="true">B&amp;B</span> <span>Block &amp; Bit</span></div>
+      <!--공개용 <div class="brand"><span class="logo" aria-hidden="true">B&amp;B</span> <span>Block &amp; Bit</span></div>-->
       <h1>연산 문제은행</h1>
       <p class="lead">학년 · 학기 · 단원 · 난이도 · 문제 수를 고르면 문제지와 정답지를 함께 만들어요. (2022 개정 교육과정 기준)</p>
       <nav class="tabs" aria-label="사이트 메뉴"><a class="tab" id="toConcept" href="./concept.html">📘 개념 보기</a><a class="tab on" href="./index.html" aria-current="page">🖨 문제지 만들기</a></nav>
@@ -69,15 +69,24 @@
             <label><input type="radio" name="pw" value="answers" /> 정답지만</label>
           </div>
         </div>
+        <div class="row" role="group" aria-label="종이에 찍는 방법">
+          <span class="lab">종이</span>
+          <div class="seg" id="sides">
+            <label><input type="radio" name="side" value="2" checked /> 양면</label>
+            <label><input type="radio" name="side" value="1" /> 한 면</label>
+          </div>
+        </div>
+        <p class="hint" id="paperinfo" aria-live="polite"></p>
         <div class="btns">
           <button type="button" class="btn main" id="print">인쇄하기</button>
           <button type="button" class="btn" id="pdf">PDF로 저장</button>
         </div>
-        <p class="hint" id="pdfhelp">PDF 파일로 받으려면: 인쇄 창의 <b>대상(프린터)</b>에서 <b>PDF로 저장</b>을 고른 뒤 <b>저장</b>을 눌러요. 종이는 A4, 배율은 기본(100%)이 좋아요.</p>
+        <p class="hint" id="pdfhelp">PDF 파일로 받으려면: 인쇄 창의 <b>대상(프린터)</b>에서 <b>PDF로 저장</b>을 고른 뒤 <b>저장</b>을 눌러요. 종이는 A4, 여백은 기본, 배율은 기본(100%)으로 두세요. 양면은 인쇄 창에서 <b>양면 인쇄 · 긴 쪽으로 넘기기</b>를 골라요.</p>
         <p class="hint small">이름·날짜는 이 화면에서만 쓰이고 어디에도 저장하지 않아요. 인터넷 연결 없이도 동작해요.</p>
       </section>
 
       <div class="papers" id="papers" aria-live="polite"></div>
+      <div class="prt" id="prt" aria-hidden="true"></div>
     </main>
 
     <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
@@ -87,6 +96,7 @@
     <script src="./js/words.js"></script>
     <script src="./js/m21.js"></script>
     <script src="./js/generators.js"></script>
+    <script src="./js/sheet.js"></script>
     <script src="./js/app.js"></script>
   </body>
 </html>

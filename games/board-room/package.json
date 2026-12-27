@@ -1,0 +1,6 @@
+{
+  "name": "board-room",
+  "private": true,
+  "type": "module",
+  "scripts": { "list": "node tools/make-list.mjs", "test": "node --test tests/*.test.js" }
+}

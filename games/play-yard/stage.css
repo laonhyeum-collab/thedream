@@ -1,0 +1,52 @@
+/* 화면 가득 무대(hub/3d/arena.css 위에 얹는 배치) — 놀이공원·거북이 섬·주문 키친의 그림과 색은 그대로 */
+.screen.arena:not([hidden]) { display: block; width: 100%; max-width: none; padding: 0; overflow: hidden; }
+.arena .btn, .arena .blk, .arena .pill, .arena .question, .arena .label, .arena .say, .arena .king .nm, .arena .kslot .gl, .arena .kplate .pn, .arena .bub, .arena .panel p, .arena .kticket b, .arena .kticket .bubble, .arena .li { font-weight: 400; }
+.arena .ar-time { color: #7A5A44; } .arena .ar-time.hurry { color: #C0321F; }
+.arena .done { z-index: 30; } .arena .done .panel { animation: up .35s ease-out; } @keyframes up { from { transform: translateY(40px) scale(.85); opacity: 0; } } .arena.calm .done .panel { animation: none; }
+/* 숫자 버블팡 */
+#bubble.arena { background: #BFE3EE; }
+.arena > .bar, .arena > .hint { display: none; }
+.arena .sea { position: absolute; inset: 0; height: 100%; margin: 0; border: 0; border-radius: 0; }
+.arena .question { position: absolute; z-index: 3; left: 50%; top: var(--ar-gap); translate: -50% 0; margin: 0; white-space: nowrap; pointer-events: none; font-size: clamp(38px, 9vh, 96px); }
+#bubble.arena .bub { font-size: clamp(32px, 9vh, 88px); } #bubble.arena .ar-say { bottom: auto; top: calc(var(--ar-gap) + clamp(80px, 17vh, 170px)); }
+/* 거북이 길 찾기 */
+#robot.arena { background: #5FC3D6; }
+.arena .robot-wrap { position: static; display: block; margin: 0; }
+.in3d #robot.arena .board { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.arena .board .cell, .arena .board .bot { display: none; }
+#robot.arena .code { position: absolute; z-index: 3; right: var(--ar-gap); top: calc(var(--ar-gap) + clamp(88px, 9vw, 132px)); width: clamp(310px, 30vw, 460px); max-height: calc(100% - var(--ar-gap) * 2 - clamp(88px, 9vw, 132px)); overflow-y: auto; border: 3px solid #4A3426; background: #FFFBF2F2; }
+#robot.arena .ar-btns, #robot.arena .ar-shout { right: calc(clamp(310px, 30vw, 460px) + var(--ar-gap)); } #robot.arena .ar-say { left: calc((100% - clamp(310px, 30vw, 460px)) / 2); } #robot.arena .ar-shout { font-size: clamp(56px, 9vw, 150px); }
+#robot.arena .say:empty { display: none; }
+/* 냠냠 주문 키친 */
+#kplay.arena { background: #F3DDB0; }
+.arena .kmid.k3 { position: static; display: block; padding: 0; margin: 0; background: none; box-shadow: none; }
+.arena .kstage { position: absolute; inset: 0; height: 100%; border: 0; border-radius: 0; z-index: 0; }
+.arena .kqueue { position: absolute; z-index: 3; left: var(--ar-gap); top: calc(var(--ar-gap) + clamp(44px, 4.2vw, 64px)); width: clamp(210px, 21vw, 340px); max-height: calc(100% - 230px); margin: 0; padding: 2px 4px 8px 2px; grid-template-columns: 1fr; align-content: start; min-height: 0; overflow-y: auto; }
+.arena .kticket { animation: slip .4s cubic-bezier(.2, 1.4, .4, 1); } @keyframes slip { from { opacity: 0; } } .arena .kticket.sel { background: #FFFBF2; }
+.arena .kticket:not(.sel) .lines, .arena .kticket:not(.sel) .bubble { display: none; }
+.arena .kbtns { position: absolute; z-index: 3; left: var(--ar-gap); right: var(--ar-gap); bottom: var(--ar-gap); display: grid; grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+.arena .king { border: 3px solid #4A3426; box-shadow: 0 4px 0 #4A3426; min-height: clamp(64px, 12vh, 110px); min-width: 0; } .arena .king .nm { font-size: clamp(14px, 1.35vw, 22px); word-break: keep-all; line-height: 1.15; }
+.arena .kacts { position: absolute; z-index: 3; right: var(--ar-gap); bottom: calc(var(--ar-gap) + var(--kb, 90px) + 14px); width: clamp(150px, 15vw, 230px); }
+.arena .kacts .btn { border: 3px solid #4A3426; box-shadow: 0 5px 0 #4A3426; padding: 6px 8px; }
+.arena .ksay { position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(var(--ar-gap) + var(--kb, 90px) + 10px); width: max-content !important; max-width: 60vw !important; margin: 0 !important; padding: 3px 16px; border-radius: 14px; background: #FFFBF2F2; } .arena .ksay:empty { display: none; }
+#kplay.arena .ar-btns { inset: var(--ar-gap) 0 auto; padding: 0; } #kplay.arena .ar-say { bottom: auto; top: calc(var(--ar-gap) + 62px); }
+.arena .kwait { background: #FFFBF2EE; border-radius: 14px; padding: 6px 12px; opacity: 1; margin: 0; }
+@media (orientation: portrait) {
+  #bubble.arena .question { top: calc(var(--ar-gap) + 78px); font-size: clamp(38px, 11vw, 90px); } #bubble.arena .bub { font-size: clamp(30px, 8vw, 72px); } #bubble.arena .ar-say { top: calc(var(--ar-gap) + 176px); }
+  #robot.arena .code { left: var(--ar-gap); right: var(--ar-gap); top: auto; bottom: 70px; width: auto; max-width: 640px; margin: 0 auto; max-height: 56%; gap: 5px; padding: 8px; } #robot.arena .label { display: none; } #robot.arena .program { min-height: 64px; max-height: 128px; } #robot.arena .code .btn { min-height: 46px; padding: 6px 10px; font-size: 17px; } #robot.arena .code .btn.go { font-size: 22px; } #robot.arena .code .row { flex-wrap: nowrap; }
+  #robot.arena .ar-btns { right: 0; } #robot.arena .ar-shout { right: 0; bottom: 45%; } #robot.arena .ar-say { left: 50%; bottom: auto; top: 96px; }
+  .arena .kqueue { top: calc(var(--ar-gap) + 102px); right: var(--ar-gap); width: auto; max-height: 30%; grid-template-columns: 1fr; gap: 5px; } .arena .kticket { padding: 4px 10px 12px; } .arena .kticket.sel { order: -1; }
+  .arena .kbtns { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)) !important; gap: 5px; } .arena .king { min-height: 52px; padding: 2px; } .arena .king svg, body.kcafe .arena .king svg { height: 24px; } .arena .king .nm { font-size: 15px; }
+  .arena .kacts { left: var(--ar-gap); width: auto; bottom: calc(var(--ar-gap) + var(--kb, 176px) + 8px); grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; } .arena .kacts .btn, .arena .kacts .btn.kserve { grid-column: auto; min-height: 50px; font-size: 16px; }
+  .arena .ksay { bottom: calc(var(--ar-gap) + var(--kb, 176px) + 70px); max-width: 94vw !important; font-size: 17px; }
+  #kplay.arena .ar-btns { top: calc(var(--ar-gap) + 46px); } #kplay.arena .ar-rest { display: block; } #kplay.arena .ar-right { grid-auto-flow: column; align-items: center; } #kplay.arena .ar-goal { font-size: 16px; padding: 4px 10px; } #kplay.arena .ar-time, #kplay.arena .ar-rest { font-size: 17px; padding: 3px 8px; }
+  #kplay.arena .ar-say { top: 38%; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #bubble.arena .ar-btns { inset: auto 0 6px; } #bubble.arena .ar-say { top: 84px; bottom: auto; }
+  #robot.arena .code { top: calc(var(--ar-gap) + 40px); width: 316px; max-height: calc(100% - 56px); gap: 4px; padding: 6px; } #robot.arena .label { display: none; } #robot.arena .program { min-height: 60px; max-height: 66px; padding: 4px; } #robot.arena .code .btn { min-height: 44px; padding: 3px 8px; font-size: 16px; } #robot.arena .code .row { flex-wrap: nowrap; gap: 6px; } #robot.arena .palette { grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 5px; } #robot.arena .blk.big { padding: 2px; min-height: 50px; } #robot.arena .blk .ic { font-size: 20px; } #robot.arena .say { font-size: 16px; min-height: 0; }
+  #robot.arena .ar-right { grid-auto-flow: column; } #robot.arena .ar-btns { inset: auto 324px 6px 0; } #robot.arena .ar-say { bottom: 62px; }
+  .arena .king { min-height: 50px; padding: 2px; border-width: 2px; box-shadow: 0 2px 0 #4A3426; } .arena .king svg, body.kcafe .arena .king svg { height: 20px; } .arena .king .nm { font-size: 14px; } .arena .kbtns { gap: 4px; }
+  .arena .kacts { width: 118px; gap: 5px; } .arena .kacts .btn, .arena .kacts .btn.kserve { min-height: 44px; font-size: 15px; padding: 2px 4px; }   .arena .ksay { font-size: 15px; max-width: 48vw !important; }
+  .arena .kqueue { width: 190px; top: 48px; max-height: calc(100% - 126px); gap: 4px; } .arena .kticket { padding: 3px 8px 11px; } .arena .kticket .lines { font-size: 15px; line-height: 1.2; }
+}

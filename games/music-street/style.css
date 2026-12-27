@@ -313,3 +313,52 @@ button { font: inherit; cursor: pointer; }
   .in3d .staff { max-width: 180px; }
   .in3d .slot .tag { font-size: .6rem; padding: 0 4px; }
 }
+
+/* ---------- 어묵 꼬치 가게: 소리 칸 ---------- */
+.rhythm.tones { flex-direction: row; gap: 14px; align-items: stretch; }
+.tone { position: relative; width: 58px; min-height: 104px; border-radius: 16px; background: #FFF; border: 3px solid #EAD9BC; display: block; transition: border-color .1s, transform .1s; }
+.tone b { position: absolute; left: 0; right: 0; bottom: 3px; font-weight: 400; font-size: 1.1rem; color: #7A5C46; }
+.tone i { position: absolute; left: 50%; bottom: 52px; width: 24px; height: 20px; margin-left: -12px; border-radius: 50%; background: #E6D6BD; transform: rotate(-14deg); transition: bottom .15s; }
+.tone.heard i { background: #F0A23A; }
+.tone.on { border-color: #E0573F; transform: translateY(-4px); }
+.tone.on i { background: #E0573F; }
+.tones.see .tone i { bottom: calc(28px + var(--h) * 50px); }
+.keys.eomuk .key { background: #B4611F; }
+.keys.eomuk .key.num { max-width: 120px; font-size: 1.8rem; }
+.key.shape { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 1rem; max-width: 190px; padding: 4px 6px; word-break: keep-all; line-height: 1.15; }
+.key.shape svg { width: 54px; height: 30px; margin-bottom: 5px; overflow: visible; }
+.key.shape path { fill: none; stroke: #FFE7A8; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.key.shape circle { fill: #fff; }
+/* ---------- 핫초코 카페: 음표 길이 ---------- */
+.lens { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.lens .len { width: 46px; height: 70px; transition: transform .1s; }
+.lens .len.on { transform: translateY(-4px) scale(1.12); }
+.lens em { font-style: normal; font-size: 1.7rem; color: #7A5C46; }
+.len-fill { fill: var(--ink); } .len-open { fill: #fff; stroke: var(--ink); stroke-width: 3.4; } .len-stem { stroke: var(--ink); stroke-width: 3; }
+.len-hole { fill: #fff; }
+.len.on .len-fill { fill: #D9402E; } .len.on .len-open { stroke: #D9402E; } .len.on .len-stem { stroke: #D9402E; }
+.rhythm.length .beats { letter-spacing: 6px; }
+.rhythm.pouring { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+.rhythm.pouring .lens { grid-column: 1; } .rhythm.pouring .beats { grid-column: 1; }
+.jug { grid-column: 2; grid-row: 1 / 3; position: relative; width: 74px; height: 112px; border: 4px solid #6B3A22; border-top: 0; border-radius: 6px 6px 20px 20px; background: #fff; overflow: hidden; }
+.jug i { position: absolute; inset: auto 0 0; height: calc(var(--f, 0) * 86%); background: linear-gradient(#9A5B37, #6B3A22); }
+.jug u { position: absolute; right: 5px; width: 26px; text-decoration: none; text-align: right; font-size: 15px; line-height: 15px; color: #8A6A52; border-bottom: 3px dashed #CDB79D; }
+.jug .b1 { bottom: 20%; } .jug .b2 { bottom: 41.5%; } .jug .b3 { bottom: 63%; } .jug .b4 { bottom: 84.5%; }
+.jug .goal { left: 0; width: auto; padding-right: 5px; color: #C2321F; border-bottom: 4px solid #E0573F; }
+.keys.choco .key { background: #8A4A2B; }
+.key.cup { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding: 6px 4px; max-width: 150px; min-height: 104px; }
+.mug { position: relative; display: block; width: calc(var(--s) * 1.05); height: var(--s); border-radius: 3px 3px 26% 26%; background: linear-gradient(#5B2F1B 0 20%, #FFF6E4 20% 52%, #E0573F 52% 70%, #FFF6E4 70%); }
+.mug::after { content: ''; position: absolute; left: 96%; top: 26%; width: 34%; height: 46%; border: 4px solid #FFF6E4; border-left: 0; border-radius: 0 40% 40% 0; }
+.mug.xs { --s: 20px; } .mug.s { --s: 29px; } .mug.m { --s: 40px; } .mug.l { --s: 50px; } .mug.xl { --s: 60px; }
+.keys.choco .key.big-pour { max-width: 460px; min-height: 92px; font-size: 1.9rem; background: radial-gradient(circle at 50% 30%, #C9774A, #7A3F22); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.key.big-pour span { font-size: 1.35rem; vertical-align: middle; }
+.key.big-pour.press { transform: translateY(5px) scale(.98); background: radial-gradient(circle at 50% 30%, #FFB27A, #A85A30); }
+.keys.eomuk .key:disabled, .keys.choco .key:disabled { opacity: .45; }
+/* 평면 화면의 냄비와 카페 */
+.griddle.pot { background: linear-gradient(#F0C67C, #D9973F); box-shadow: inset 0 0 0 6px #C9CDCB, 0 6px 0 #8E9492; }
+.griddle.cafe { background: linear-gradient(#A56A45, #7F4B2E); box-shadow: inset 0 0 0 4px #5F3520, 0 6px 0 #4A2A18; }
+.stall:not(.in3d) .pot .slot { border-radius: 30%; background: #E4AA57; } .stall:not(.in3d) .cafe .slot { background: #FFF0D8; }
+.stall:not(.in3d) .pot .slot .cake, .stall:not(.in3d) .cafe .slot .cake { background: none !important; box-shadow: none !important; display: grid; place-items: center; font-size: clamp(1.8rem, 5vw, 3rem); animation: none; }
+.stall:not(.in3d) .pot .slot .cake::before { content: '🍢'; } .stall:not(.in3d) .cafe .slot .cake::before { content: '☕'; }
+.stall:not(.in3d) .pot .slot[data-state="golden"], .stall:not(.in3d) .cafe .slot[data-state="golden"] { box-shadow: 0 0 0 4px var(--lamp), 0 0 20px 6px rgba(255,216,107,.9); }
+.stall:not(.in3d) .pot .slot[data-state="burnt"] .cake, .stall:not(.in3d) .cafe .slot[data-state="burnt"] .cake { filter: grayscale(.9) opacity(.7); }

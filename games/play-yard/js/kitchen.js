@@ -111,6 +111,11 @@ export function startShift(mode, lv) {
   const btns = el('div', 'kbtns');
   box.append(top, queue, mid, say, btns);
 
+  const ar = A.arena('kplay', view); let endT = 0;
+  if (ar) {
+    box.append(ar.flashEl, ar.left, ar.right, ar.sayEl, ar.live, ar.shoutEl, ar.btns); ar.goal(pName.textContent);
+    view.layout = () => { ar.root.style.setProperty('--kb', `${btns.offsetHeight}px`); const W = innerWidth, H = innerHeight, q = A.rect(queue), a = A.rect(acts), b = A.rect(ar.btns), g = A.rect(btns), wide = W > H; return wide ? { l: q.right, r: W - a.left, t: b.bottom, b: H - g.top + 34 } : { l: 0, r: 0, t: q.bottom, b: H - a.top + 40 }; };
+  }
   const slots = S.grill.map((_, k) => { const b = bt('', 'kslot', `${SH.machine} ${k + 1}번 칸`); b.onclick = () => takeGrill(k); grill.append(b); return b; });
   const ingBtn = {};
   for (const id of SH.BUTTONS) {
@@ -150,6 +155,7 @@ export function startShift(mode, lv) {
     for (const c of S.cust) if (c.fill) { const f = Math.max(0, c.left / c.total); c.fill.style.width = `${f * 100}%`; c.fill.className = f < 0.25 ? 'low' : f < 0.5 ? 'mid' : ''; }
     const s = Math.max(0, Math.ceil(S.left)); pTime.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     pStreak.textContent = `연속 ${S.streak}`; pScore.textContent = `★ ${S.score.toLocaleString()}점`;
+    if (ar) { ar.time(pTime.textContent, s <= 20 && !S.tut); ar.rest(`★ ${S.score.toLocaleString()}점`); }
   };
   const paintPlate = () => {
     plateArt.innerHTML = SH.plate(S.plate);
@@ -202,11 +208,11 @@ export function startShift(mode, lv) {
     if (S.over || S.paused) return;
     const c = cur(); if (!c) { tell('아직 손님이 없어요'); return; }
     const res = judge(c.o, S.plate, ING);
-    if (!res.ok) { S.wrong++; S.mistakes++; S.streak = 0; sfx.miss(); tell(res.msg, true); paintBars(); return; }
+    if (!res.ok) { S.wrong++; S.mistakes++; S.streak = 0; sfx.miss(); if (ar) ar.flash('#E0412F'); tell(res.msg, true); paintBars(); return; }
     const pts = orderScore(c.left, S.streak + 1);
     S.streak++; S.best = Math.max(S.best, S.streak); S.served++; S.score += pts;
     S.cust.splice(S.sel, 1); S.sel = 0; S.plate = [];
-    sfx.win(); tell(`${c.o.cust} 감사합니다! +${pts}점`);
+    sfx.win(); tell(`${c.o.cust} 감사합니다! +${pts}점`); if (ar) { ar.flash('#5BC46C'); ar.say(S.streak > 1 ? `${S.streak}번 연속! +${pts}점` : `맛있게 드세요! +${pts}점`, '#5BC46C'); }
     paintPlate(); paintQueue();
     if (S.tut) { S.tut = 0; R.tut = true; A.save(); hand(null); tell('잘했어요! 이제 손님이 계속 와요. 시간 안에 많이 만들어요 ⏱'); }
     if (c.o.money) askMoney(c.o.money);
@@ -226,7 +232,7 @@ export function startShift(mode, lv) {
       };
       row.append(b);
     }
-    p.append(row, hint); ov.append(p); document.body.append(ov); row.querySelector('button').focus();
+    p.append(row, hint); ov.append(p); (ar ? box : document.body).append(ov); row.querySelector('button').focus();
     S.closeMoney = () => ov.remove();
   };
 
@@ -264,7 +270,7 @@ export function startShift(mode, lv) {
     paintBars();
     if (S.left <= 0) finish();
   }, 100);
-  A.setStop(() => { clearInterval(iv); view?.stop(); S.over = true; S.closeMoney?.(); });
+  A.setStop(() => { clearInterval(iv); clearTimeout(endT); view?.stop(); S.over = true; S.closeMoney?.(); });
 
   const finish = () => {
     S.over = true; clearInterval(iv); S.closeMoney?.();
@@ -273,17 +279,18 @@ export function startShift(mode, lv) {
     A.save();
     const last = mode === 'code' && lv + 1 >= KLEVELS;
     const text = `${SH.word} ${S.served}${SH.unit}을 만들었어요! · 점수 ${S.score.toLocaleString()} · 가장 긴 연속 ${S.best} · ${SH.id === 'cafe' ? '식어서 버린 것' : '태운 음식'} ${S.burnt} · 다시 만든 주문 ${S.wrong} · 놓친 손님 ${S.lost}`;
-    A.done({
+    const fin = () => A.done({
       title: stars ? `${SH.icon} 근무 끝! 수고했어요` : `조금만 더! ${shiftGoal(min)}개를 내보내면 ★`,
       stars, text,
       next: mode === 'code' && stars && !last ? '다음 단계 ▶' : `${SH.icon} 가게 고르기`,
       onNext: mode === 'code' && stars && !last ? () => startShift('code', lv + 1) : openKitchen,
       onAgain: () => startShift(mode, lv),
     });
+    if (ar) endT = A.finale(ar, view, stars ? '수고했어요!' : '근무 끝!', fin); else fin();
   };
 
   paintPlate(); paintGrill(); paintQueue();
   if (view) { view.build(SH.id, S, { slots, note: plateNote }); view.start(); }
   if (tut) { newCustomer(); tutNext(); } else { tell(mode === 'code' && lv + 1 === kGroup(lv).from ? `💡 ${SH.id === 'cafe' ? kGroup(lv).hint.replace('아래 빵부터 쌓아요', SH.hint).replace('쌓으라는', '담으라는') : kGroup(lv).hint}` : '손님이 와요! 주문서를 읽고 만들어요'); newCustomer(); }
-  window.__kitchen = S;   // 시험용
+  window.__kitchen = S; window.__kview = view;   // 시험용
 }

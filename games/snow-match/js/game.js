@@ -95,73 +95,95 @@ export function pickPairs(pairs, n, rand = Math.random) {
   return picked;
 }
 
-/** 카드 묶음 만들기: 짝마다 카드 2장(a, b), 섞어서 */
+/** 카드 묶음 만들기: 짝마다 카드 2장(a, b), 또는 p.cards에 든 만큼(세 장 찾기), 섞어서 */
 export function buildDeck(pairs, rand = Math.random) {
   const cards = [];
   for (const p of pairs) {
+    if (p.cards) { p.cards.forEach((c, k) => cards.push({ pairId: p.id, side: 'abc'[k], face: c.face, text: c.label, label: c.label, type: p.type || '' })); continue; }
     cards.push({ pairId: p.id, side: 'a', text: p.a, label: p.aLabel, type: p.type });
     cards.push({ pairId: p.id, side: 'b', text: p.b, label: p.bLabel, type: p.type });
   }
-  return shuffle(cards, rand).map((c, i) => ({ ...c, index: i, faceUp: false, matched: false }));
+  return shuffle(cards, rand).map((c, i) => ({ ...c, index: i, faceUp: false, matched: false, ice: false }));
 }
+
+export const ICE_PAIRS = 2;    // 얼음 규칙: 이만큼의 짝이 얼어 있어요
+export const WIND_EVERY = 4;   // 눈바람 규칙: 이만큼 틀릴 때마다 덮인 카드 두 장이 자리를 바꿔요
 
 /**
  * 한 판의 상태.
- * flip(i) → { type: 'flip' | 'match' | 'miss' | 'win' | 'ignored', ... }
- * 'miss' 뒤에는 hideMiss() 로 두 장을 다시 덮습니다(다른 카드를 누르면 자동으로 덮음).
+ * flip(i) → { type: 'flip' | 'match' | 'miss' | 'win' | 'frozen' | 'ignored', ... }
+ *   flip에 good이 있으면 세 장 찾기에서 여기까지 맞았다는 뜻 · match에 thaw가 있으면 그 카드의 얼음이 녹아요 · miss에 wind가 있으면 두 카드가 자리를 바꿔요
+ * 'miss' 뒤에는 hideMiss() 로 연 카드를 다시 덮습니다(다른 카드를 누르면 자동으로 덮음).
  */
 export class MatchGame {
-  constructor(pairs, rand = Math.random) {
+  constructor(pairs, rand = Math.random, { size = 2, rule = '' } = {}) {
+    this.rand = rand; this.size = size; this.rule = rule;
     this.pairCount = pairs.length;
     this.cards = buildDeck(pairs, rand);
+    if (rule === 'ice' && pairs.length > ICE_PAIRS * (size + 1)) { const cold = shuffle(pairs, rand).slice(0, ICE_PAIRS).map((p) => p.id); for (const c of this.cards) c.ice = cold.includes(c.pairId); }
     this.open = [];        // 지금 뒤집혀 있는(아직 짝 안 맞은) 카드 번호
-    this.moves = 0;        // 두 장을 뒤집은 횟수
+    this.missed = false;   // 연 카드가 서로 짝이 아님(곧 덮을 것)
+    this.moves = 0;        // 짝인지 확인한 횟수
+    this.misses = 0;
     this.matched = 0;      // 찾은 짝 수
     this.started = false;
     this.done = false;
   }
 
   get pendingMiss() {
-    return this.open.length === 2;
+    return this.missed;
   }
 
   hideMiss() {
+    if (!this.missed) return [];
     const hidden = this.open.slice();
     for (const i of hidden) this.cards[i].faceUp = false;
     this.open = [];
+    this.missed = false;
     return hidden;
   }
+
+  /** 얼음 하나 녹이기: 같은 짝끼리 차례로 */
+  thaw() { const c = this.cards.filter((x) => x.ice).sort((a, b) => a.pairId - b.pairId)[0]; if (!c) return null; c.ice = false; return c.index; }
+
+  /** 눈바람: 덮여 있고 얼지 않은 카드 두 장 */
+  gust() { const l = shuffle(this.cards.filter((c) => !c.faceUp && !c.matched && !c.ice), this.rand); return l.length >= 2 ? [l[0].index, l[1].index] : null; }
 
   flip(i) {
     const card = this.cards[i];
     if (this.done || !card || card.matched || card.faceUp) return { type: 'ignored' };
-    let hidden = [];
-    if (this.pendingMiss) hidden = this.hideMiss();
+    if (card.ice) return { type: 'frozen', index: i };
+    const hidden = this.hideMiss();
     this.started = true;
     card.faceUp = true;
     this.open.push(i);
     if (this.open.length === 1) return { type: 'flip', index: i, hidden };
 
-    this.moves++;
-    const [x, y] = this.open.map((k) => this.cards[k]);
-    if (x.pairId === y.pairId) {
-      x.matched = y.matched = true;
-      const pair = this.open.slice();
-      this.open = [];
-      this.matched++;
-      if (this.matched === this.pairCount) {
-        this.done = true;
-        return { type: 'win', pair, hidden, moves: this.moves };
-      }
-      return { type: 'match', pair, hidden };
+    if (this.cards[this.open[0]].pairId !== card.pairId) {
+      this.moves++; this.misses++; this.missed = true;
+      return { type: 'miss', pair: this.open.slice(), hidden, wind: this.rule === 'wind' && this.misses % WIND_EVERY === 0 ? this.gust() : null };
     }
-    return { type: 'miss', pair: this.open.slice(), hidden };
+    if (this.open.length < this.size) return { type: 'flip', index: i, hidden, good: true };
+    this.moves++;
+    const pair = this.open.slice();
+    for (const k of pair) this.cards[k].matched = true;
+    this.open = [];
+    this.matched++;
+    if (this.matched === this.pairCount) {
+      this.done = true;
+      return { type: 'win', pair, hidden, moves: this.moves };
+    }
+    const thaw = this.rule === 'ice' ? [this.thaw(), this.thaw()].filter((x) => x !== null) : [];
+    return { type: 'match', pair, hidden, thaw };
   }
 
   isWon() {
     return this.cards.every((c) => c.matched);
   }
 }
+
+/** 잘한 만큼 별: 처음 보는 카드를 다 열어 봐야 하니 짝 수의 두 배까지는 별 셋 */
+export function starsFor(pairs, moves) { return moves <= pairs * 2 ? 3 : moves <= pairs * 3 ? 2 : 1; }
 
 /** 0:05, 1:20 처럼 */
 export function formatTime(sec) {

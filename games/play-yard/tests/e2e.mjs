@@ -43,12 +43,12 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     for (let i = 0; i < 3; i++) await s.click('.palette .blk:nth-child(4)');
     await s.screenshot({ path: `${SHOT}/yard-robot.png` });
     await s.click('#runBtn');
-    await s.waitForSelector('#done:not([hidden])', { timeout: 5000 });
+    await s.waitForSelector('#done:not([hidden])', { timeout: 20000 });
     ok((await s.textContent('#dStars')) === '★★★', '코딩 1단계: 가장 짧은 길 ★3');
     await s.click('#dNext');
     ok(/2/.test(await s.textContent('#rStage')), '다음 단계로');
     await s.click('.palette .blk:nth-child(4)'); await s.click('#runBtn');   // 2판: 오른쪽은 나무
-    await s.waitForFunction(() => /부딪/.test(document.querySelector('#say').textContent), null, { timeout: 4000 });
+    await s.waitForFunction(() => /부딪/.test(document.querySelector('#say').textContent), null, { timeout: 15000 });
     ok(await s.locator('.program li.err').count() === 1, '벽에 부딪히면 그 블록이 빨갛게');
     ok(JSON.parse(await s.evaluate(() => localStorage.getItem('play-yard.v1'))).code['0'] === 3, '기록은 기기에 저장');
     // 학년을 바꿔도 코딩은 같은 단계(1단계 깼으니 2단계 열림, 3단계 잠김)

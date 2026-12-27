@@ -34,16 +34,17 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   await ing('lid'); await s.click('.kserve');
   ok(await s.evaluate(() => window.__yard.st.kitchen.cafe.tut === true && window.__kitchen.served === 1), '카페 튜토리얼 끝');
   const make = async () => {
+    await s.evaluate(() => { for (const c of window.__kitchen.cust) c.left = c.total; });   // 느린 컴퓨터에서도 손님이 시험 중에 돌아가지 않게
     const st = await s.evaluate(() => window.__kitchen.cust[window.__kitchen.sel].o.stack);
     for (const id of st) {
       await ing(id);
-      if (COOK.includes(id)) { await s.evaluate(() => { for (const g of window.__kitchen.grill) if (g) g.t = Math.max(g.t, 4700); }); await s.waitForSelector('.kslot.cooked'); await s.click('.kslot.cooked >> nth=0'); }
+      if (COOK.includes(id)) { await s.evaluate(() => { for (const g of window.__kitchen.grill) if (g) Object.defineProperty(g, 't', { get: () => 4700, set() {} }); /* 다 된 채로 멈춰 두기 */ }); await s.waitForSelector('.kslot.cooked'); await s.click('.kslot.cooked >> nth=0'); }
     }
     await s.screenshot({ path: `${SHOT}${vp.name}-cafe-cup.png` });
     await s.click('.kserve');
   };
   for (let k = 0; k < 3; k++) { await s.waitForSelector('.kticket'); await make(); }
-  ok(await s.evaluate(() => window.__kitchen.served === 4), '4잔 내보냄');
+  ok(await s.evaluate(() => window.__kitchen.served === 4), '4잔 내보냄 ' + await s.evaluate(() => { const k = window.__kitchen; return `판 ${k.served} 돌아감 ${k.lost} 틀림 ${k.wrong}`; }));
   await s.waitForTimeout(2600);
   await s.screenshot({ path: `${SHOT}${vp.name}-cafe-play.png` });
   await s.evaluate(() => { window.__kitchen.left = 0.2; });
@@ -51,11 +52,11 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   ok(/음료 4잔/.test(await s.textContent('#dText')), '끝: ' + await s.textContent('#dText'));
   await s.click('#dNext'); await s.waitForSelector('.kticket');
   await s.evaluate(() => { window.__yard.st.kitchen.cafe.code = { 0: 3, 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 2 }; });
-  await s.click('#back'); await s.click('.stage-grid .stage >> nth=8');
+  await s.click('#kplay .ar-btns button:text-is("그만하기")'); await s.click('.stage-grid .stage >> nth=8');
   await s.waitForSelector('.kticket .bubble'); await make();
   await s.waitForTimeout(2600);
   await s.screenshot({ path: `${SHOT}${vp.name}-cafe-lv9.png` });
-  await s.click('#back'); await s.click('.ktab >> nth=1'); await s.click('.kgo');
+  await s.click('#kplay .ar-btns button:text-is("그만하기")'); await s.click('.ktab >> nth=1'); await s.click('.kgo');
   await s.waitForSelector('.kticket'); await s.evaluate(() => { window.__kitchen.cust[0].o.money = null; });
   await make(); await s.waitForTimeout(2600);
   await s.screenshot({ path: `${SHOT}${vp.name}-cafe-math.png` });

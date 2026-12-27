@@ -1,6 +1,7 @@
 // 순발력 신호등 — 3D 길. 신호·점수는 game.js 가 정하고, 여기는 보여 주기만 해요.
 // 아이가 길을 달리고, 날아다니는 신호등이 앞에서 불을 켜요. 탭하면 쌩 달리고, 참으면 우뚝 멈춰요.
 import { THREE, Stage, Many, Bits, outdoors, board, paint, rbox, mat, mesh, rng, damp, clamp } from '../../../hub/3d/stage.js';
+import { Fx } from '../../../hub/3d/fx.js';
 import { kid, act } from '../../../hub/3d/kid.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), SEG = 11, N = 11, LEN = SEG * N;
 
@@ -14,7 +15,7 @@ function drone() {
   g.userData = { lamps, props: [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * 2.9, 1.85, -0.2); g.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 8), D, s * 2.9, 1.5, -0.2)); for (const a of [0, Math.PI / 2]) { const b = mesh(rbox(1.9, 0.05, 0.22, 0.02), mat(0xFFF8EC), 0, 0, 0); b.rotation.y = a; p.add(b); } g.add(p); return p; }) }; return g;
 }
 export class RoadView {
-  constructor(canvas) { this.st = new Stage(canvas, { area: 16, fov: 46, fog: [38, 105], sun: [9, 18, 9] }); this.on = false; this.t = 0; this.build(); }
+  constructor(canvas) { this.st = new Stage(canvas, { area: 16, fov: 46, fog: [38, 105], sun: [9, 18, 9] }); this.on = false; this.calm = false; this.t = 0; this.build(); }
   build() {
     const S = this.st.S, r = rng(15); outdoors(S, { seed: 31, spread: 90, near: 34, trees: 30, cz: -20 });
     const rd = paint(256, 512, (k) => { k.fillStyle = '#8B7F76'; k.fillRect(0, 0, 256, 512); const q = rng(2); for (let i = 0; i < 1200; i++) { k.fillStyle = q() < 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; k.fillRect(q() * 256, q() * 512, 3, 3); } k.fillStyle = '#FFF8EC'; k.fillRect(10, 0, 7, 512); k.fillRect(239, 0, 7, 512); for (let i = 0; i < 2; i++) { k.fillRect(82, i * 256, 8, 128); k.fillRect(166, i * 256, 8, 128); } }); rd.wrapT = THREE.RepeatWrapping; rd.repeat.y = LEN / 11; this.road = rd;
@@ -24,15 +25,19 @@ export class RoadView {
       if (i % 4 === 1) for (let k = 0; k < 7; k++) { const m = mesh(new THREE.PlaneGeometry(0.75, 3), mat(0xFFF8EC), -3.7 + k * 1.24, 0.03, 0); m.rotation.x = -Math.PI / 2; m.castShadow = false; g.add(m); } S.add(g); return g;
     });
     this.k = kid(0, '#E0573F'); S.add(this.k); this.d = drone(); S.add(this.d); this.coins = [...Array(6)].map(() => { const c = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 28), mat(0xFFD23F, { metalness: 0.3, roughness: 0.25, emissive: 0xC98A00, emissiveIntensity: 0.3 })); c.visible = false; S.add(c); return c; }); this.cone = mesh(new THREE.ConeGeometry(0.42, 1.1, 20), mat(0xF0813A)); const base = mesh(rbox(1, 0.12, 1, 0.05), mat(0x4A3426), 0, -0.55, 0), band = mesh(new THREE.CylinderGeometry(0.2, 0.27, 0.2, 20), mat(0xFFF8EC), 0, 0.05, 0); this.cone.add(base, band); this.cone.visible = false; S.add(this.cone);
-    this.bits = new Bits(S, 150); this.lines = new Many(S, new THREE.BoxGeometry(0.05, 0.05, 3.2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), 26, false); this.reset();
+    this.fx = new Fx(S); this.tails = [0xFFB02A, 0xFF6A5C].map((c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 1), new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.s = i ? 1 : -1; S.add(m); return m; }); this.bits = new Bits(S, 150); this.lines = new Many(S, new THREE.BoxGeometry(0.05, 0.05, 3.2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), 26, false); this.reset();
   }
-  reset() { this.x = 0; this.sp = 0; this.sig = null; this.mood = 'run'; this.until = 0; this.dash = 0; this.fallen = 0; this.cone.visible = false; }
+  reset() { this.party = false; this.fx.stop(); this.x = 0; this.sp = 0; this.sig = null; this.mood = 'run'; this.until = 0; this.dash = 0; this.fallen = 0; this.cone.visible = false; }
   signal(sig) { this.sig = sig; if (sig) { this.mood = 'run'; this.until = 0; this.pop = 1; } }
   result(kind) {
-    const t = this.t; this.sig = null; if (kind === 'hit' || kind === 'fast') { this.dash = kind === 'fast' ? 1.15 : 0.75; this.mood = 'run'; this.until = 0; this.coins.forEach((c, i) => { c.visible = i < (kind === 'fast' ? 6 : 3); c.position.set(this.kx || 0, 1.4, -6 - i * 2.2); }); this.bits.add(this.kx || 0, 0.3, 0.8, { n: 16, color: kind === 'fast' ? [0xFFD23F, 0xFFF3B8] : 0xF3E3CB, power: 4, up: 3, size: 0.17 }); }
-    if (kind === 'wrong') { this.fallen = 1; this.mood = 'sad'; this.until = t + 1; this.sp = 0; this.st.shake = 0.5; this.cone.visible = true; this.cv = [2.5, 7, -7]; this.cone.position.set((this.kx || 0) + 0.3, 1.2, -1); this.bits.add(this.kx || 0, 1.2, -0.8, { n: 16, color: [0xFFD23F, 0xE0573F, 0xFFF8EC], power: 5, up: 5, size: 0.14 }); }
-    if (kind === 'held') { this.mood = 'cheer'; this.until = t + 0.75; this.bits.add(this.kx || 0, 2.6, 0, { n: 12, color: [0xA8E0A0, 0xFFFFFF], power: 3, up: 3, size: 0.12 }); } if (kind === 'missed') { this.mood = 'sad'; this.until = t + 0.7; }
+    const t = this.t; this.sig = null; if (kind === 'hit' || kind === 'fast') { this.dash = kind === 'fast' ? 1.15 : 0.75; this.mood = 'run'; this.until = 0; this.coins.forEach((c, i) => { c.visible = i < (kind === 'fast' ? 6 : 3); c.position.set(this.kx || 0, 1.4, -6 - i * 2.2); }); const f = kind === 'fast', x = this.kx || 0; this.fx.burst(x, 0.8, 0.2, { n: f ? 60 : 30, colors: f ? [0xFFD23D, 0xFFFFFF, 0xFF8A2A] : [0x5BD66C, 0xFFFFFF, 0xFFD23D], power: f ? 7 : 5, size: 0.17 }); this.fx.ring(x, 0.1, 0, f ? 4.2 : 2.8, f ? 0xFFD23D : 0x5BD66C); if (f && !this.calm) this.st.shake = 0.2; }
+    if (kind === 'wrong') { this.fallen = 1; this.mood = 'sad'; this.until = t + 1; this.sp = 0; if (!this.calm) this.st.shake = 0.5; this.fx.ring(this.kx || 0, 0.1, 0, 3.4, 0xE0412F); this.cone.visible = true; this.cv = [2.5, 7, -7]; this.cone.position.set((this.kx || 0) + 0.3, 1.2, -1); this.bits.add(this.kx || 0, 1.2, -0.8, { n: 16, color: [0xFFD23F, 0xE0573F, 0xFFF8EC], power: 5, up: 5, size: 0.14 }); }
+    if (kind === 'held') { this.mood = 'cheer'; this.until = t + 0.75; this.fx.burst(this.kx || 0, 2.7, 0, { n: 34, colors: [0x5BD66C, 0xFFFFFF, 0xF08AA0], power: 4.4, size: 0.15 }); this.fx.ring(this.kx || 0, 0.1, 0, 2.6, 0xFFFFFF); } if (kind === 'missed') { this.mood = 'sad'; this.until = t + 0.7; }
   }
+  /** 60초가 끝나면: 만세, 별, 색종이 */
+  finale() { this.sig = null; this.party = true; this.mood = 'cheer'; this.until = Infinity; this.dash = 0; this.fx.party(this.t, { z: -4, w: 18 }); }
+  /** 쌩 달릴 때 발밑에 남는 빛 줄 */
+  tail() { const v = clamp((this.sp - 8) / 20), len = 0.01 + v * 7; for (const m of this.tails) { m.scale.y = len; m.position.set(this.k.position.x + m.userData.s * 0.28, 0.12, 0.4 + len / 2); m.material.opacity = v * (this.calm ? 0.25 : 0.7); } }
   start() { this.reset(); if (this.on) return; this.on = true; this.last = 0; this.st.fit(); requestAnimationFrame((n) => this.tick(n)); }
   stop() { this.on = false; }
   tick(ms) {
@@ -41,10 +46,10 @@ export class RoadView {
     this.segs.forEach((g, i) => { g.position.z = 12 - ((((i * SEG - this.x) % LEN) + LEN) % LEN); });
     const how = busy ? this.mood : this.sp > 4.5 ? 'run' : 'walk'; act(k, this.dash > 0 ? t * 1.35 : t, how); this.yaw = damp(this.yaw ?? Math.PI, busy ? Math.PI * 0.12 : Math.PI, 11, dt); k.rotation.y = this.yaw; this.fallen = Math.max(0, this.fallen - dt * 1.4); k.rotation.x = this.dash > 0 ? 0.22 * -Math.cos(this.yaw) * -1 : 0; k.rotation.z = Math.sin(this.fallen * Math.PI * 3) * 0.3 * this.fallen; this.kx = st.cam.aspect > 1.2 ? -1.75 : 0; k.position.x = this.kx + Math.sin(t * 0.9) * 0.2;
     if (this.sp > 6 && Math.random() < dt * 16) this.bits.add(k.position.x, 0.15, 0.5, { n: 1, color: 0xEBDCC4, power: 0.8, up: 1.4, size: 0.17, life: 0.45, g: 2 });
-    this.coins.forEach((c) => { if (!c.visible) return; c.position.z += go; c.rotation.set(Math.PI / 2, 0, t * 6); if (c.position.z > -0.5) { c.visible = false; this.bits.add(this.kx || 0, 1.6, -0.6, { n: 7, color: 0xFFE27A, power: 3, up: 3.4, size: 0.1, life: 0.5 }); } });
+    this.coins.forEach((c) => { if (!c.visible) return; c.position.z += go; c.rotation.set(Math.PI / 2, 0, t * 6); if (c.position.z > -0.5) { c.visible = false; this.fx.burst(this.kx || 0, 1.6, -0.6, { n: 8, power: 3, size: 0.11, life: 0.5 }); } });
     if (this.cone.visible) { this.cv[1] -= 20 * dt; this.cone.position.x += this.cv[0] * dt; this.cone.position.y += this.cv[1] * dt; this.cone.position.z += this.cv[2] * dt; this.cone.rotation.x -= dt * 9; if (this.cone.position.y < -2) this.cone.visible = false; }
     const d = this.d; this.pop = Math.max(0, (this.pop || 0) - dt * 5); const c = this.sig ? { red: 0, yellow: 1, green: 2 }[this.sig.color] : -1; d.position.set(Math.sin(t * 0.8) * 0.35, 5.35 + Math.sin(t * 1.7) * 0.18, -8.5); d.rotation.set(0.05, Math.sin(t * 0.7) * 0.05, Math.sin(t * 1.1) * 0.03); d.scale.setScalar(1 + Math.sin(this.pop * Math.PI) * 0.12); d.userData.props.forEach((p, i) => { p.rotation.y = t * (i ? 26 : -26); }); d.userData.lamps.forEach((l, i) => { const on = i === c; l.m.emissiveIntensity = on ? 1.5 : 0; l.m.color.set(['#E0412F', '#F2B51C', '#28A85A'][i]).multiplyScalar(on ? 1 : 0.32); l.gl.visible = on; l.s.scale.set(on ? 1.06 : 1, on ? 1.06 : 1, 0.4); });
-    const fast = clamp((this.sp - 14) / 14); for (let i = 0; i < 26; i++) { const a = i * 2.4, z = 8 - ((i * 3.7 - this.x * 1.3) % 34 + 34) % 34; this.lines.set(i, Math.cos(a) * (3.6 + (i % 4)), 2.6 + Math.sin(a) * 2.3, z, 0, 0, 0, fast ? 1 : 0.001, fast ? 1 : 0.001, fast); }
-    this.bits.move(dt); const a = st.cam.aspect; st.cameraTo(V(0.4 + Math.sin(t * 0.5) * 0.25, 3.3, a < 1 ? 9 : 7), V(0, a < 1 ? 3 : 2.75, -6), 0, dt); st.zoom(1 + fast * 0.24, dt); st.aim(0, -4); st.render(raw);
+    this.tail(); this.fx.calm = this.calm; this.fx.move(dt, t); if (this.party && !this.calm && Math.random() < dt * 3) this.fx.burst((this.kx || 0) + (Math.random() - 0.5) * 9, 3.6 + Math.random() * 2, -2, { n: 34, colors: [[0xE0573F, 0xFFD23D, 0x3E9B5F, 0xF08AA0][Math.floor(Math.random() * 4)], 0xFFFFFF], power: 5, size: 0.16, life: 1.1, g: 6 }); const fast = this.calm ? 0 : clamp((this.sp - 14) / 14); for (let i = 0; i < 26; i++) { const a = i * 2.4, z = 8 - ((i * 3.7 - this.x * 1.3) % 34 + 34) % 34; this.lines.set(i, Math.cos(a) * (3.6 + (i % 4)), 2.6 + Math.sin(a) * 2.3, z, 0, 0, 0, fast ? 1 : 0.001, fast ? 1 : 0.001, fast); }
+    this.bits.move(dt); const a = st.cam.aspect; if (this.party) st.cameraTo(V((this.kx || 0) + 1.2, 2.5, a < 1 ? 7.4 : 5.6), V((this.kx || 0) * 0.4, 2.7, -4), 2.2, dt); else st.cameraTo(V(0.4 + (this.calm ? 0 : Math.sin(t * 0.5) * 0.25), 3.3, a < 1 ? 11 : 7), V(0, a < 1 ? 3.6 : 2.75, -6), 0, dt); st.zoom(1 + fast * 0.24, dt); st.aim(0, -4); st.render(raw); this.after?.(st);
   }
 }

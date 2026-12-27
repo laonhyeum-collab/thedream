@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { FRIENDS, ZODIAC, MOODS, friendSvg, randomFriend, friendById } from '../friends.js';
 
 test('친구 18마리, 12띠가 순서대로', () => {
@@ -16,18 +17,11 @@ test('모든 친구·표정이 그려지고 빈 값이 없어요', () => {
     assert.doesNotMatch(s, /undefined|NaN|null/, `${f.id} ${m}`);
   }
 });
-test('같은 화면에 두 번 그려도 clipPath 이름이 겹치지 않아요', () => {
-  const a = friendSvg('so'), b = friendSvg('so');
-  const id = (s) => s.match(/clipPath id="([^"]+)"/)[1];
-  assert.notEqual(id(a), id(b));
-  assert.ok(a.includes(`url(#${id(a)})`));
-});
-test('파랑·보라 디자인 색을 쓰지 않아요', () => {
-  const all = FRIENDS.map((f) => friendSvg(f)).join('');
-  const hexes = [...new Set(all.match(/#[0-9A-Fa-f]{6}/g))];
-  for (const h of hexes) {
-    const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
-    assert.ok(!(b > r + 30 && b > g + 10), `파랑·보라 색 ${h}`);
+test('친구마다 표정 다섯 가지 그림이 있고 가벼워요', () => {
+  for (const f of FRIENDS) for (const m of MOODS) {
+    const n = statSync(new URL(`../img/${f.id}-${m}.webp`, import.meta.url)).size;
+    assert.ok(n > 2000 && n < 40000, `${f.id} ${m} ${n}`);
+    assert.ok(friendSvg(f, { mood: m }).includes(`/img/${f.id}-${m}.webp`));
   }
 });
 test('무작위: 같은 key는 같은 친구, rnd로 고를 수 있어요', () => {

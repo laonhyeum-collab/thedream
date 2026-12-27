@@ -15,6 +15,10 @@ export function turn(id, r = 0, f = 0) {
   const mx = Math.min(...c.map((p) => p[0])), my = Math.min(...c.map((p) => p[1]));
   return c.map(([x, y]) => [x - mx, y - my]);
 }
+/** 보이는 모습 그대로 왼쪽과 오른쪽을 바꿔요 */
+export function flip(p) { p.f = 1 - p.f; if (p.r % 2) p.r += 2; }
+/** 뒤집으면 모양이 달라지는 조각인지 */
+export function flips(p) { const q = { ...p }; flip(q); const s = (o) => turn(o.id, o.r, o.f).map(String).sort().join(' '); return s(p) !== s(q); }
 const key = (x, y) => `${x},${y}`;
 
 /* ── 도시락 한 판 ── */

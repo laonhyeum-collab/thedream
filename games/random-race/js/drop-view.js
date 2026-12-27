@@ -2,7 +2,7 @@
 import { DW, geyserState, pushLen } from './drop.js';
 import { winners } from './race.js';
 import { capColor, capsuleUrl } from './chars.js';
-import { Effects, bloom, clamp, disc, glow, line, mod, pick, rnd, sound, TAU, text, tube } from './drop-fx.js';
+import { Effects, bloom, clamp, disc, addLight, glow, line, look, mod, pick, rnd, sound, TAU, text, tube } from './drop-fx.js';
 import { THEMES, TW, TH, bake } from './drop-themes.js';
 
 const pics = new Map();
@@ -17,7 +17,7 @@ export class DropView {
     this.amb = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(1.5, 5), v: rnd(0.4, 1.3), p: Math.random() * TAU }));
   }
   start(race) {
-    this.race = race; this.theme = THEMES[race.mapId]; bake(this.theme); this.fx.clear(); this.t = 0; this.slow = 1; this.gate = 0; this.won = null; this.winT = 0; this.vic = false;
+    this.race = race; this.theme = THEMES[race.game] || THEMES[race.mapId]; bake(this.theme); this.fx.clear(); this.t = 0; this.slow = 1; this.gate = 0; this.won = null; this.winT = 0; this.vic = false;
     this.looks = new Map(race.runners.map((p) => { pic(p.id); return [p.id, { trail: [], tt: 0, c: capColor(p.id) }]; }));
     this.cam = { x: DW / 2, y: race.gate, z: 1.2 }; this.resize();
   }
@@ -91,7 +91,7 @@ export class DropView {
     if (this.won && this.winT > 1.3) { this.victory(this.winT - 1.3, d); return; }
     g.save(); g.translate(this.VW / 2 + jx, this.VH / 2 + jy); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
     this.span = this.VH / 2 / cam.z + 60; this.course(waiting); this.racers(st, waiting); fx.draw(g); g.restore();
-    if (!this.quality) bloom(g, this.cv); fx.speedLines(g, this.VW, this.VH);
+    if (!this.quality && !look.day) bloom(g, this.cv); fx.speedLines(g, this.VW, this.VH);
   }
   tile(im, ox, oy) { const { g } = this; for (let x = -mod(ox, TW); x < this.VW; x += TW) for (let y = -mod(oy, TH); y < this.VH; y += TH) g.drawImage(im, x, y); }
   backdrop(cx, cy) {
@@ -104,15 +104,15 @@ export class DropView {
   // ---------- 코스 ----------
   course(waiting) {
     const { g, race, theme: t, t: T, cam } = this, top = cam.y - this.span, bot = cam.y + this.span;
-    g.fillStyle = '#0B062688'; g.fillRect(0, top, DW, bot - top);
+    g.fillStyle = t.road; g.fillRect(0, top, DW, bot - top);
     for (const x of [4, DW - 4]) for (let y = Math.floor(top / 64) * 64; y < bot; y += 64) line(g, x, y + 8, x, y + 52, 8, t.a, 0.5 + 0.5 * Math.sin(y * 0.02 - T * 6));
     if (this.gate < 1 && this.seen(race.gate)) { const o = this.gate, y = race.gate + 6; tube(g, 0, y, 360 - 350 * o, y, 14, t.b); tube(g, DW, y, 360 + 350 * o, y, 14, t.b); }
     for (const j of race.jellies) if (this.seen(j.y)) { const a = clamp((j.until - race.t) * 1.5, 0, 0.85); g.globalAlpha = a; disc(g, j.x, j.y, 17 + Math.sin(T * 5 + j.x) * 2, '#7ED93A', '#D8FF9A', 3); disc(g, j.x - 5, j.y - 6, 4, '#FFFFFF'); g.globalAlpha = 1; }
     for (const o of race.obs) { const y = o.s ? (o.s[1] + o.s[3]) / 2 : o.k === 'wind' ? o.y + o.h / 2 : o.y; if (this.seen(y, o.l || o.h || (o.k === 'hole' || o.k === 'geyser' ? 250 : 80))) this['_' + o.k](o, t, T); }
     const e = race.end;
     if (this.seen(e, 100)) {
-      glow(g, DW / 2, e + 20, 380, '#FF6BD0', 0.35);
-      for (let i = 0; i < 24; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#1B0B2E' : '#FFFFFF'; g.fillRect(i * 30, e + j * 22, 30, 22); }
+      glow(g, DW / 2, e + 20, 380, t.c, 0.35);
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#2B1710' : '#FFFFFF'; g.fillRect(i * 30, e + j * 22, 30, 22); }
       line(g, 0, e - 3, DW, e - 3, 5, t.b); line(g, 0, e + 47, DW, e + 47, 5, t.b); text(g, '도착', DW / 2, e + 90, 48, '#FFFFFF', t.b, 10);
     }
   }
@@ -153,14 +153,14 @@ export class DropView {
   // 튀어나오는 간판(네온)
   _push(o, t) {
     const { g } = this, l = pushLen(o), x0 = o.side < 0 ? 0 : DW, x = x0 - o.side * l, c = [t.b, t.c, t.a][o.word.length % 3], w = 40 + o.word.length * 34, cx = x0 - o.side * Math.max(l - w / 2, w / 2 - 30);
-    glow(g, x, o.y, 90, c, 0.5 + (o.f || 0) * 0.5); tube(g, x0, o.y, x, o.y, 22, c); g.beginPath(); g.roundRect(cx - w / 2, o.y - 27, w, 54, 14); g.fillStyle = '#0D0628'; g.fill(); g.strokeStyle = c; g.lineWidth = 5; g.stroke(); text(g, o.word, cx, o.y + 2, 32, '#FFFFFF');
+    glow(g, x, o.y, 90, c, 0.5 + (o.f || 0) * 0.5); tube(g, x0, o.y, x, o.y, 22, c); g.beginPath(); g.roundRect(cx - w / 2, o.y - 27, w, 54, 14); g.fillStyle = t.deep; g.fill(); g.strokeStyle = c; g.lineWidth = 5; g.stroke(); text(g, o.word, cx, o.y + 2, 32, '#FFFFFF');
   }
   // 움직이는 떡 다리(용암)
   _float(o) { const { g } = this, a = o.x - o.w / 2, b = o.x + o.w / 2; glow(g, o.x, o.y, 130, '#FF5A1A', 0.4); line(g, a, o.y + 4, b, o.y + 4, 36, '#8E1A0E'); line(g, a, o.y, b, o.y, 28, '#FFF0DC'); line(g, a, o.y + 8, b, o.y + 8, 10, '#FF6A3A', 0.75); line(g, a + 4, o.y - 7, b - 10, o.y - 7, 4, '#FFFFFF'); }
   _hole(o) {
-    const { g, t: T } = this, r = o.r; glow(g, o.x, o.y, r * 3.6, '#7A2BFF', 0.8); glow(g, o.x, o.y, r * 2.3, '#FF3DC8', 0.6); g.save(); g.translate(o.x, o.y); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 5; i++) { g.save(); g.rotate(-T * (2.6 - i * 0.3) + i * 1.3); g.lineWidth = 5 + i; g.strokeStyle = ['#FFE4FF', '#FF8AE8', '#B98CFF', '#7A5AFF', '#5AF0FF'][i]; g.globalAlpha = 0.75 - i * 0.1; g.beginPath(); for (let k = 0; k < 26; k++) { const a = k * 0.17, q = r * (1 + i * 0.12) + k * r * 0.055; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke(); g.restore(); }
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; disc(g, 0, 0, r * 0.92, '#05020F', '#FFD8FF', 3); g.restore();
+    const { g, t: T } = this, r = o.r; const h = this.theme.hole; glow(g, o.x, o.y, r * 3.6, h[0], 0.8); glow(g, o.x, o.y, r * 2.3, h[1], 0.6); g.save(); g.translate(o.x, o.y); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) { g.save(); g.rotate(-T * (2.6 - i * 0.3) + i * 1.3); g.lineWidth = 5 + i; g.strokeStyle = h[i + 2]; g.globalAlpha = 0.75 - i * 0.1; g.beginPath(); for (let k = 0; k < 26; k++) { const a = k * 0.17, q = r * (1 + i * 0.12) + k * r * 0.055; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke(); g.restore(); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; disc(g, 0, 0, r * 0.92, '#050204', h[2], 3); g.restore();
   }
 
   // ---------- 캡슐 ----------
@@ -173,7 +173,7 @@ export class DropView {
   }
   capsule(p, waiting) {
     const { g, race, t: T } = this, l = this.looks.get(p.id), c = l.c, tr = l.trail, k = race.acc, x = p.x + (waiting ? 0 : p.vx * k), y = p.y + (waiting ? -Math.abs(Math.sin(T * 5 + p.id)) * 7 : p.vy * k), r = p.r;
-    g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt';
+    g.globalCompositeOperation = addLight(); g.lineCap = 'butt';
     for (let i = 1; i < tr.length; i++) { const q = 1 - i / tr.length; g.globalAlpha = q * 0.34; g.lineWidth = r * 1.5 * q; g.strokeStyle = c; g.beginPath(); g.moveTo(...tr[i - 1]); g.lineTo(...tr[i]); g.stroke(); }
     if (p.rocket > 0) { g.globalAlpha = 0.8;['#FF5A1A', '#FFB02A', '#FFF3B0'].forEach((q, i) => { g.fillStyle = q; g.beginPath(); g.moveTo(x - r * (0.7 - i * 0.2), y - 6); g.quadraticCurveTo(x, y - rnd(60, 105), x + r * (0.7 - i * 0.2), y - 6); g.fill(); }); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; glow(g, x, y, r * 1.9, c, 0.38);
@@ -182,28 +182,28 @@ export class DropView {
     g.save(); g.translate(x, y); g.rotate(Math.sin(p.a) * 0.6); const q = 1 + p.sq * 0.3; g.scale(q, 1 / q); g.globalAlpha = p.ghost > 0 ? 0.4 : 1; const m = pic(p.id); if (m.complete && m.naturalWidth) g.drawImage(m, -r - 1, -r - 1, r * 2 + 2, r * 2 + 2); g.restore(); g.globalAlpha = 1;
     const halo = p.giant > 0 ? '#FF6A3D' : p.bouncy > 0 ? '#FF6BD0' : p.ghost > 0 ? '#D8C8FF' : p.slow > 0 ? '#7CF7D4' : p.jelly > 0 ? '#8CE04A' : 0; if (halo) disc(g, x, y, r + 8 + Math.sin(T * 15) * 3, 0, halo, 4);
   }
-  badge(p) { const { g } = this, w = 16 + p.short.length * 11; g.beginPath(); g.roundRect(p.x - w / 2, p.y + p.r * 0.45, w, 24, 9); g.fillStyle = '#0B0626D8'; g.fill(); text(g, p.short, p.x, p.y + p.r * 0.45 + 13, 18, '#FFFFFF'); }
+  badge(p) { const { g } = this, w = 16 + p.short.length * 11; g.beginPath(); g.roundRect(p.x - w / 2, p.y + p.r * 0.45, w, 24, 9); g.fillStyle = '#1D1411D8'; g.fill(); text(g, p.short, p.x, p.y + p.r * 0.45 + 13, 18, '#FFFFFF'); }
   tag(p, x, y, first) {
     const { g } = this, f = first ? 28 : 23, c = capColor(p.id); g.font = `${f}px Jua, sans-serif`; const w = g.measureText(p.label).width + 24, h = f + 14; if (this.race.kind === 'drop') x = clamp(x, w / 2 + 4, DW - w / 2 - 4);
-    g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 11); g.fillStyle = first ? c : '#0B0626E0'; g.fill(); g.lineWidth = 3; g.strokeStyle = first ? '#FFFFFF' : c; g.stroke(); text(g, p.label, x, y + 1, f, first ? '#1B0B2E' : '#FFFFFF');
+    g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 11); g.fillStyle = first ? c : '#1D1411E0'; g.fill(); g.lineWidth = 3; g.strokeStyle = first ? '#FFFFFF' : c; g.stroke(); text(g, p.label, x, y + 1, f, first ? '#2B1710' : '#FFFFFF');
   }
 
   // ---------- 당첨 장면 ----------
   victory(t, d) {
     const { g, fx, race, VW: W, VH: H } = this, order = race.mode === 'order', list = this.won.slice(0, order ? 3 : 6), c = capColor(list[0].id), cy = H * 0.46, s = t < 0.25 ? t / 0.25 * 1.18 : 1.18 - Math.min(0.18, (t - 0.25) * 1.2), far = Math.hypot(W, H) * 0.65;
     if (!this.vic) { this.vic = true; fx.clear(); } if (Math.random() < d * 2.6) { const x = W * rnd(0.1, 0.9), y = H * rnd(0.1, 0.45), q = pick([...this.looks.values()]).c; fx.ring(x, y, 110, q, 0.6, 7); fx.spark(x, y, 40, [q, '#FFFFFF'], 420, 1, 5, 240); }
-    g.fillStyle = '#0B0430B8'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, cy); g.globalCompositeOperation = 'lighter'; if (!fx.calm) g.rotate(t * 0.25); g.globalAlpha = 0.4;
+    g.fillStyle = this.theme.deep + 'CC'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, cy); g.globalCompositeOperation = 'lighter'; if (!fx.calm) g.rotate(t * 0.25); g.globalAlpha = 0.4;
     for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); const q = g.createLinearGradient(0, 0, 0, -far); q.addColorStop(0, i % 2 ? c : '#FFE45C'); q.addColorStop(1, '#00000000'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.lineTo(-far * 0.12, -far); g.lineTo(far * 0.12, -far); g.fill(); } g.restore();
     fx.draw(g); const n = list.length, per = Math.min(n, W > 1100 ? 6 : 3), rows = Math.ceil(n / per), R = n === 1 ? 165 : Math.min(120, W / per / 2.6), gap = Math.min(R * 2.6, W / per);
-    text(g, order ? '순서가 정해졌어요!' : n > 1 ? `${this.won.length}명 당첨!` : '당첨!', W / 2, cy - (rows * R * 1.5) - 80, Math.min(order ? 78 : 104, W / 9) * s, '#FFE45C', '#7A1FB8', 18);
-    list.forEach((p, i) => { const row = Math.floor(i / per), inRow = Math.min(per, n - row * per), x = W / 2 + (i % per - (inRow - 1) / 2) * gap, y = cy + (row - (rows - 1) / 2) * R * 2.9 - (fx.calm ? 0 : Math.abs(Math.sin(t * 5 + i)) * 16), a = capColor(p.id), k = R * s; glow(g, x, y, k * 2, a, 0.8); const m = pic(p.id); if (m.complete) g.drawImage(m, x - k, y - k, k * 2, k * 2); const f = n === 1 ? Math.min(74, W * 0.9 / p.label.length) : Math.min(40, gap / 4.5); text(g, fit(g, (order ? `${i + 1}. ` : '') + p.label, f, n === 1 ? W * 0.94 : gap - 16), x, y + R + 34, f, '#FFFFFF', '#1B0B2E', 12); });
-    if (this.won.length > n && !order) text(g, `그리고 ${this.won.length - n}명 더!`, W / 2, H * 0.9, 40, '#FFFFFF', '#1B0B2E', 10);
+    text(g, order ? '순서가 정해졌어요!' : n > 1 ? `${this.won.length}명 당첨!` : '당첨!', W / 2, cy - (rows * R * 1.5) - 80, Math.min(order ? 78 : 104, W / 9) * s, '#FFE45C', this.theme.deep, 18);
+    list.forEach((p, i) => { const row = Math.floor(i / per), inRow = Math.min(per, n - row * per), x = W / 2 + (i % per - (inRow - 1) / 2) * gap, y = cy + (row - (rows - 1) / 2) * R * 2.9 - (fx.calm ? 0 : Math.abs(Math.sin(t * 5 + i)) * 16), a = capColor(p.id), k = R * s; glow(g, x, y, k * 2, a, 0.8); const m = pic(p.id); if (m.complete) g.drawImage(m, x - k, y - k, k * 2, k * 2); const f = n === 1 ? Math.min(74, W * 0.9 / p.label.length) : Math.min(40, gap / 4.5); text(g, fit(g, (order ? `${i + 1}. ` : '') + p.label, f, n === 1 ? W * 0.94 : gap - 16), x, y + R + 34, f, '#FFFFFF', '#2B1710', 12); });
+    if (this.won.length > n && !order) text(g, `그리고 ${this.won.length - n}명 더!`, W / 2, H * 0.9, 40, '#FFFFFF', '#2B1710', 10);
   }
 
   // ---------- 오른쪽 작은 지도 ----------
   mini(cv, st) {
     const g = cv.getContext('2d'), w = cv.width, h = cv.height, r = this.race, Y = (y) => 14 + clamp(y / r.end, 0, 1) * (h - 28), X = (x) => 12 + x / DW * (w - 24), t = this.theme; g.clearRect(0, 0, w, h);
-    g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 14); g.fillStyle = '#0B0626D0'; g.fill(); g.strokeStyle = t.a; g.lineWidth = 3; g.stroke();
+    g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 14); g.fillStyle = t.deep + 'D8'; g.fill(); g.strokeStyle = t.a; g.lineWidth = 3; g.stroke();
     for (const o of r.obs) { if (o.k === 'ramp') { g.strokeStyle = '#FFFFFF55'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(o.s[0]), Y(o.s[1])); g.lineTo(X(o.s[2]), Y(o.s[3])); g.stroke(); } else if (['bump', 'mill', 'hole', 'geyser', 'push', 'float', 'boost'].includes(o.k)) disc(g, X(clamp(o.x ?? (o.side < 0 ? 0 : DW), 0, DW)), Y(o.y), o.k === 'hole' ? 6 : 3.5, o.k === 'boost' ? '#5AFF8C99' : t.b + '99'); }
     line(g, 8, h - 12, w - 8, h - 12, 5, '#FFFFFF');
     const f = this.focus(st); for (const p of [...st].reverse()) if (!p.finished) disc(g, X(p.x), Y(p.y), p === f ? 9 : 5.5, capColor(p.id), '#FFFFFF', p === f ? 3 : 1.2);

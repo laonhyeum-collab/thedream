@@ -1,7 +1,8 @@
 // 숫자 콩콩이 — 선생님 TV 화면
 // 게임 상태는 이 컴퓨터(localStorage)에만 저장해요. 새로 고침해도 이어서 할 수 있어요.
 import { FLAVORS, flavorOf, starsOf, newGame, reveal, clueSort, clueCompare, guess, supplyLeft, useHint, HINTS } from './rules.js';
-import { jelly, mascot } from './art.js';
+import { jelly, mascot, basket } from './art.js';
+import { startEffects, setCalm, isCalm, spot, burst, ring, party, fly, shout } from './effect.js';
 
 const $ = (s) => document.querySelector(s);
 const KEY = 'number-jelly:game';
@@ -38,7 +39,7 @@ function setupInit() {
   $('#start').onclick = () => {
     const list = [...document.querySelectorAll('#names input')].map((i, k) => i.value.trim() || `${k + 1}모둠`);
     try { localStorage.setItem(NAMES_KEY, JSON.stringify(list)); } catch { /* */ }
-    g = newGame(list); g.id = newId(); hist = []; save(); chime([523, 659, 784]); showGame(); openLink(0);
+    g = newGame(list); g.id = newId(); hist = []; save(); chime([523, 659, 784]); showGame(); openLink(0); shout('게임 시작!');
   };
   const old = load();
   $('#resume').hidden = !(old && old.g.winner == null);
@@ -52,7 +53,7 @@ function drawNames() {
 // ───────── 게임 화면 ─────────
 function showGame() { $('#setup').hidden = true; $('#game').hidden = false; sel = null; mode = null; draw(); }
 
-const chip = (n, extra = '') => `<span class="chip f${flavorOf(n)} ${extra}"><b>${n}</b><i>${'★'.repeat(starsOf(n))}</i></span>`;
+const chip = (n, extra = '') => `<span data-n="${n}" class="chip f${flavorOf(n)} ${extra}"><b>${n}</b><i>${'★'.repeat(starsOf(n))}</i></span>`;
 
 function draw() {
   const t = g.teams[g.turn];
@@ -62,7 +63,7 @@ function draw() {
 
   // 바구니
   $('#jars').innerHTML = FLAVORS.map((f, i) => `<button class="jar ${g.phase === 'reveal' && g.supply[i].length && g.winner == null ? 'can' : ''}" data-f="${i}" ${g.supply[i].length ? '' : 'disabled'}>
-      ${jelly(null, { flavor: i, size: 78 })}<span class="jn">${f.name} <b>${g.supply[i].length}</b></span></button>`).join('')
+      ${basket(i)}<span class="jn">${f.name} <b>${g.supply[i].length}</b></span></button>`).join('')
     + `<div class="jarsum">남은 젤리 ${supplyLeft(g)}개</div>`;
   document.querySelectorAll('.jar').forEach((b) => b.onclick = () => doReveal(+b.dataset.f));
 
@@ -84,7 +85,7 @@ function draw() {
         ${(tm.hints || []).filter((h) => h.k === k).map((h) => `<span class="hintag">💡${h.lo}~${h.hi}</span>`).join('')}
         <div class="cmps">${tm.cmps[k].map((c) => chip(c.n, c.same ? 'yes' : 'no')).join('')}</div></div>`);
     }
-    return `<div class="team ${i === g.turn && g.winner == null ? 'now' : ''} ${tm.out ? 'out' : ''} ${g.winner === i ? 'win' : ''}">
+    return `<div data-i="${i}" class="team ${i === g.turn && g.winner == null ? 'now' : ''} ${tm.out ? 'out' : ''} ${g.winner === i ? 'win' : ''}">
       <div class="th"><span class="tn">${TEAM_EMO[i]} ${esc(tm.name)}</span>${tm.out ? '<span class="tag">탈락</span>' : g.winner === i ? '<span class="tag w">👑 승리</span>' : g.winner == null ? `<button class="hintb" data-t="${i}" ${(tm.hints || []).length >= HINTS ? 'disabled' : ''}>💡 힌트 ${HINTS - (tm.hints || []).length}</button><button class="got" data-t="${i}">알았다!</button>` : ''}</div>
       <div class="rack">${slots.join('')}</div></div>`;
   }).join('');
@@ -101,37 +102,46 @@ function toast(html, ms = 3200) { const t = $('#toast'); t.innerHTML = html; t.h
 // ───────── 행동 ─────────
 function act(fn) { try { snap(); const r = fn(); save(); return r; } catch (e) { hist.pop(); toast(e.message); return undefined; } }
 
+const COLORS = FLAVORS.map((f) => [f.color, 0xFFFFFF, 0xFFD23D]);
+/** 날아가는 동안 도착할 곳을 비워 두고, 닿으면 별을 터뜨려요 */
+async function flyTo(html, from, sel, colors, size = 1) {
+  const el = document.querySelector(sel); if (!el) return;
+  el.style.visibility = 'hidden'; const to = spot(el); await fly(html, from, to); const now = document.querySelector(sel); if (now) now.style.visibility = '';
+  burst(to, colors); ring(to, size, colors[0]);
+}
 function doReveal(f) {
   if (g.winner != null) return;
   if (g.phase !== 'reveal') return toast(g.phase === 'clue' ? '이번 차례에는 이미 뒤집었어요 — 단서를 받아요' : '뒤집을 젤리가 없어요');
-  const n = act(() => reveal(g, f));
-  if (n != null) { chime([523, 784]); sel = n; mode = null; draw(); toast(`${chip(n)} 젤리가 나왔어요! 모두 기록판에서 <b>${n}번</b>을 지워요`); }
+  const from = spot(document.querySelector(`.jar[data-f="${f}"]`)), n = act(() => reveal(g, f));
+  if (n != null) { chime([523, 784]); sel = n; mode = null; draw(); burst(from, COLORS[f], 24, 3.5); flyTo(jelly(n, { size: 150, mood: 'joy' }), from, `.cj[data-n="${n}"]`, COLORS[f], 1.3); toast(`${chip(n)} 젤리가 나왔어요! 모두 기록판에서 <b>${n}번</b>을 지워요`); }
 }
 function doHint(i) {
   const tm = g.teams[i];
   if (!confirm(`${tm.name}: 힌트를 쓸까요? (남은 힌트 ${HINTS - (tm.hints || []).length}번)`)) return;
   const h = act(() => useHint(g, i));
   if (!h) return;
-  chime([988, 1319]); draw();
+  chime([988, 1319]); draw(); { const e = spot(document.querySelector(`.mine[data-t="${i}"][data-k="${h.k}"]`)); burst(e, [0xFFC845, 0xFFFFFF, 0xFFE9A8]); ring(e, 1.2, 0xFFC845); }
   toast(`💡 <b>${esc(tm.name)}</b>의 <b>${h.k + 1}번째</b> 젤리(${FLAVORS[flavorOf(tm.rack[h.k])].name})는 <b>${h.lo}~${h.hi}</b> 사이에 있어요!`, 6000);
 }
 $('#askSort').onclick = () => {
   const n = sel, team = g.turn, name = g.teams[team].name;
-  const pos = act(() => clueSort(g, n));
+  const from = spot(document.querySelector('.cj.sel')), pos = act(() => clueSort(g, n));
   if (pos == null) return;
-  sel = null; mode = null; chime([659, 880]); draw();
+  sel = null; mode = null; chime([659, 880]); draw(); flyTo(jelly(n, { size: 92 }), from, `.team[data-i="${team}"] .notch .chip[data-n="${n}"]`, COLORS[flavorOf(n)], 0.9);
   toast(`${chip(n)} → <b>${esc(name)}</b> ${pos === 0 ? '첫째 젤리보다 작아요(맨 앞)' : pos === 5 ? '다섯째 젤리보다 커요(맨 뒤)' : `<b>${pos}번째</b>와 <b>${pos + 1}번째</b> 젤리 사이에 들어가요`}`, 5000);
 };
 $('#askCmp').onclick = () => { mode = mode === 'cmp' ? null : 'cmp'; draw(); if (mode) toast('비교할 우리 모둠 젤리를 눌러요'); };
 function doCompare(k) {
   const n = sel, team = g.turn, name = g.teams[team].name;
-  const same = act(() => clueCompare(g, n, k));
+  const from = spot(document.querySelector('.cj.sel')), same = act(() => clueCompare(g, n, k));
   if (same == null) return;
-  sel = null; mode = null; chime(same ? [784, 988] : [392, 330]); draw();
+  sel = null; mode = null; chime(same ? [784, 988] : [392, 330]); draw(); flyTo(jelly(n, { size: 92 }), from, `.team[data-i="${team}"] .cmps .chip[data-n="${n}"]`, same ? [0x5CC96B, 0xFFFFFF, 0xFFD23D] : [0xE53935, 0xFFC9BD], 1.1);
   toast(`${chip(n)} 와 <b>${esc(name)}</b>의 <b>${k + 1}번째</b> 젤리: 별 개수가 ${same ? '<b class="ok">같아요 ⭕</b>' : '<b class="bad">달라요 ❌</b>'}`, 5000);
 }
 $('#undo').onclick = () => { if (!hist.length) return; g = JSON.parse(hist.pop()); sel = null; mode = null; save(); draw(); toast('한 단계 되돌렸어요'); };
 $('#newBtn').onclick = () => { if (confirm('지금 게임을 끝내고 새 게임을 할까요?')) { $('#game').hidden = true; $('#setup').hidden = false; setupInit(); fit(); } };
+const paintCalm = () => $('#calm').setAttribute('aria-pressed', String(isCalm()));
+$('#calm').onclick = () => { setCalm(!isCalm()); paintCalm(); };
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 
 // ───────── 모둠 태블릿 연결 ─────────
@@ -200,21 +210,27 @@ $('#guessOk').onclick = () => {
   $('#guessBox').hidden = true;
   if (!r) return;
   showResult(team, nums, r);
-  draw();
 };
-function showResult(team, nums, r) {
-  const tm = g.teams[team];
-  const row = tm.rack.map((n, k) => `<div class="rv ${nums[k] === n ? 'hit' : 'miss'}">${jelly(n, { size: 86 })}<small>${nums[k] === n ? '⭕' : `❌ ${nums[k]}`}</small></div>`).join('');
-  let html;
-  if (r.ok) { html = `<div class="party">🎉</div><h2>${TEAM_EMO[team]} ${esc(tm.name)} 정답! 승리!</h2><div class="rvrow">${row}</div>`; chime([523, 659, 784, 1047]); }
-  else {
-    html = `<div class="party">😵</div><h2>${TEAM_EMO[team]} ${esc(tm.name)} 아쉬워요… 탈락</h2><div class="rvrow">${row}</div><p class="muted">탈락한 모둠의 젤리는 모두 공개돼요. 기록판에서 지워요!</p>`;
-    if (r.winner != null) html += `<h2 class="w">👑 마지막까지 남은 ${TEAM_EMO[r.winner]} ${esc(g.teams[r.winner].name)} 승리!</h2>`;
-    chime([392, 330, 262], 'triangle');
-  }
-  $('#resultIn').innerHTML = `${html}<div class="row"><button id="resultOk" class="go">확인</button></div>`;
+// 젤리를 하나씩 뒤집어 보여 주고, 마지막에 결과를 알려 줘요
+async function showResult(team, nums, r) {
+  const tm = g.teams[team], id = g.id, wait = (ms) => new Promise((ok) => setTimeout(ok, isCalm() ? ms / 4 : ms));
+  $('#resultIn').innerHTML = `<h2 id="resT">${TEAM_EMO[team]} ${esc(tm.name)}, 두구두구두구…</h2><div class="rvrow">${tm.rack.map((n) => `<div class="rv">${jelly(null, { flavor: flavorOf(n), size: 130 })}<small>?</small></div>`).join('')}</div><div id="resB" class="resb"></div>`;
   $('#resultBox').hidden = false;
-  $('#resultOk').onclick = () => { $('#resultBox').hidden = true; };
+  const cards = [...document.querySelectorAll('#resultIn .rv')];
+  await wait(700);
+  for (const [k, n] of tm.rack.entries()) {
+    const ok = nums[k] === n, c = cards[k]; if (!c.isConnected) return;
+    c.className = `rv open ${ok ? 'hit' : 'miss'}`; c.innerHTML = `${jelly(n, { size: 130, mood: ok ? 'joy' : 'sad' })}<small>${ok ? '⭕' : `❌ ${nums[k]}`}</small>`;
+    chime(ok ? [523 + k * 90] : [300 - k * 10]); if (ok) { burst(spot(c), COLORS[flavorOf(n)], 34); ring(spot(c), 1.3, 0x5CC96B); }
+    await wait(620);
+  }
+  if (!cards[0].isConnected || g.id !== id) return;
+  const win = r.winner;
+  $('#resT').innerHTML = r.ok ? `🎉 ${TEAM_EMO[team]} ${esc(tm.name)} 정답! 승리!` : `${TEAM_EMO[team]} ${esc(tm.name)} 아쉬워요… 탈락`;
+  $('#resB').innerHTML = `${r.ok ? '' : '<p class="muted">탈락한 모둠의 젤리는 모두 공개돼요. 기록판에서 지워요!</p>'}${!r.ok && win != null ? `<h2 class="w">👑 마지막까지 남은 ${TEAM_EMO[win]} ${esc(g.teams[win].name)} 승리!</h2>` : ''}<div class="row"><button id="resultOk" class="go">확인</button></div>`;
+  $('#resultOk').onclick = () => { $('#resultBox').hidden = true; }; $('#resultOk').focus();
+  if (win != null) { party(); shout('승리!'); chime([523, 659, 784, 1047]); } else chime([392, 330, 262], 'triangle');
+  draw();
 }
 
 // ───────── 규칙 ─────────
@@ -240,5 +256,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('#guessBox').hidden && e.key === 'Backspace') padKey('지움');
 });
 
+setCalm(isCalm()); paintCalm(); startEffects();
 setupInit(); fit();
 document.getElementById('needjs')?.remove();
+window.__jelly = { get g() { return g; } };   // 화면 시험용

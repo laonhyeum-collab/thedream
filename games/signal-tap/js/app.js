@@ -3,6 +3,7 @@ import {
   GAME_MS, SignalGame, validateWordFile, safeSetName, stageAt, ruleText, gapMs,
 } from './game.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
+import { Arena } from '../../../hub/3d/arena.js';
 import { RoadView } from './view3d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,11 @@ const el = {
 // 3D 길(안 되는 기기는 평면 신호등 그대로)
 let view = null;
 try { if (!new URLSearchParams(location.search).has('flat') && hasWebGL()) view = new RoadView($('road3d')); } catch (e) { console.warn('3D를 못 켜서 평면으로 해요', e); }
-if (view) { $('road3d').hidden = false; el.play.classList.add('in3d'); }
+let ar = null;   // 화면 가득 무대 틀
+if (view) {
+  $('road3d').hidden = false; el.play.classList.add('in3d');
+  ar = new Arena(el.play, $('road3d'), { stop: () => { clearTimers(); game = null; show(el.start); } });
+}
 
 let wordFile = null;
 let chosen = 0;
@@ -37,6 +42,7 @@ const FEEDBACK = {
 
 function show(section) {
   for (const s of [el.start, el.play, el.end]) s.hidden = s !== section;
+  document.body.classList.add('lobby-on');
   if (view) { if (section === el.play) view.start(); else view.stop(); }
 }
 
@@ -94,7 +100,7 @@ function clearTimers() {
 }
 
 function setSignal(sig) {
-  if (view) view.signal(sig);
+  if (view) { view.calm = ar.calm; view.signal(sig); }
   el.signal.className = 'signal';
   if (!sig) {
     el.word.textContent = '';
@@ -109,7 +115,19 @@ function flash(kind) {
   el.feedback.textContent = FEEDBACK[kind] || ' ';
   el.feedback.className = `feedback ${kind}`;
   el.score.textContent = String(game.score);
-  if (view) view.result(kind);
+  if (!view) return;
+  view.result(kind);
+  const good = { hit: ['+1', '#8CFFB0'], fast: ['번개! +2', '#FFD23D'], held: ['참았다! +1', '#BFF5FF'] }[kind];
+  combo = good ? combo + 1 : kind === 'early' ? combo : 0; hud();
+  if (good) { ar.say(combo > 0 && combo % 5 === 0 ? `${combo}번 연속 성공!` : good[0], good[1], 1000); ar.flash(good[1]); }   // 큰 글자는 신호등을 가려서 안 써요
+  else ar.say(FEEDBACK[kind], '#E0412F', 1100);
+}
+
+let combo = 0;
+/** 무대 위 점수판 */
+function hud() {
+  const left = Math.ceil(game.timeLeft(performance.now()) / 1000), st = stageAt(game.elapsed(performance.now())), one = game.summary();
+  ar.goal(st.label); ar.time(`${left}초`, left <= 10); ar.rest(combo > 1 ? `${combo}번 연속` : ''); ar.rows([['내 점수', `${game.score}점`, true], ['번개', `${one.fast}번`], ['잘 참음', `${one.held}번`]]);
 }
 
 function updateRule(now) {
@@ -118,7 +136,8 @@ function updateRule(now) {
     stageShown = st.id;
     const target = wordFile ? wordFile.sets[chosen].target : '';
     const kind = wordFile ? st : { ...st, kind: 'color', rule: '초록 불이면 탭! 빨간 불이면 멈춰요' };
-    el.rule.textContent = `${st.label}\n${ruleText(kind, target)}`;
+    el.rule.textContent = ar ? ruleText(kind, target) : `${st.label}\n${ruleText(kind, target)}`;
+    if (ar && st.id > 1) ar.shout(st.label, '#FF9AD0');
     el.rule.classList.remove('pop');
     void el.rule.offsetWidth;
     el.rule.classList.add('pop');
@@ -140,7 +159,7 @@ function nextSignal() {
 }
 
 function onTap() {
-  if (!game || el.play.hidden) return;
+  if (!game || game.over || el.play.hidden) return;
   const r = game.tap(performance.now());
   if (r === 'over') return finish();
   flash(r);
@@ -152,8 +171,10 @@ function onTap() {
   }
 }
 
-function begin() {
+async function begin() {
   clearTimers();
+  if (ar) { ar.open(); game = null; el.word.textContent = ''; el.rule.textContent = wordFile ? '초록 불이면 탭! 빨간 불이면 멈춰요' : ''; ar.goal('준비!'); ar.time('60초'); ar.rest(''); ar.rows([]); show(el.play); view.calm = ar.calm; if (!(await ar.count({ go: '출발!' }))) return; }
+  combo = 0;
   const set = wordFile ? wordFile.sets[chosen] : null;
   game = new SignalGame({ wordSet: set });
   const now = performance.now();
@@ -161,13 +182,13 @@ function begin() {
   stageShown = 0;
   el.score.textContent = '0';
   el.feedback.textContent = ' ';
-  show(el.play);
+  if (ar) hud(); else show(el.play);
   setSignal(null);
   updateRule(now);
   ticker = setInterval(() => {
     const t = performance.now();
     const left = game.timeLeft(t);
-    el.time.textContent = String(Math.ceil(left / 1000));
+    el.time.textContent = String(Math.ceil(left / 1000)); if (ar && left > 0) hud();
     el.bar.style.width = `${(left / GAME_MS) * 100}%`;
     if (left <= 0) finish();
   }, 100);
@@ -176,9 +197,14 @@ function begin() {
 }
 
 function finish() {
-  if (!game || el.play.hidden) return;
+  if (!game || game.over || el.play.hidden) return;
   clearTimers();
   game.over = true;
+  if (ar && !document.hidden) { const id = ar.run; el.signal.className = 'signal off'; el.word.textContent = ''; el.play.classList.add('won'); view.finale(); ar.shout('끝!', '#FFE45C'); setTimeout(() => { if (id === ar.run) showEnd(); }, ar.calm ? 1100 : 2800); } else showEnd();
+}
+
+function showEnd() {
+  if (ar) ar.close();
   const s = game.summary();
   el.final.textContent = `${s.score}점`;
   el.result.textContent = '';
@@ -211,3 +237,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && gam
 
 wordFile = await loadWords();
 renderSets();
+show(el.start);
+window.__game = { get game() { return game; }, get view() { return view; }, get ar() { return ar; } };   // 화면 시험용
