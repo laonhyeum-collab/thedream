@@ -79,7 +79,7 @@ function login(V = null) {
   on('#quiet', () => { setCalm(!isCalm()); if (E) E.quiet = isCalm(); $('#quiet').setAttribute('aria-pressed', isCalm()); document.body.classList.toggle('calm', isCalm()); });
   $('#lf').onsubmit = async (e) => {
     e.preventDefault(); if (!id.value.trim() || !pin.value) return tell('아이디와 비밀번호를 넣어 주세요', true); $('#bbGo').disabled = true; tell(V ? '마을로 가는 중이에요' : '배에 타는 중이에요');
-    try { const r = await Account.login(id.value.trim(), pin.value); document.activeElement?.blur(); if (r.pick) { me = await Account.require({ app: V ? V.T.name : '배 여행', guest: false }); } else me = r; await enter(); }
+    try { const r = await Account.login(id.value.trim(), pin.value); document.activeElement?.blur(); if (r.pick) { me = await Account.require({ app: V ? V.T.name : '배 여행', guest: false }); picked(); } else me = r; await enter(); }
     catch (x) { tell(x.message, true); if ($('#bbGo')) $('#bbGo').disabled = false; }
   };
 }
@@ -239,9 +239,11 @@ function openPass(tab) {
 
 // ---------- 시작 ----------
 let turned = innerWidth > innerHeight; addEventListener('resize', () => { const t = innerWidth > innerHeight; if (t === turned || over.childElementCount) return; turned = t; if (view === 'map') map(); else if (view === 'land') land(dock); else if (view === 'free') free(); });
+const PICKED = 'bb.teacher.picked', byLink = new URLSearchParams(location.search).has('class'); let asked = byLink; try { asked ||= !!sessionStorage.getItem(PICKED); } catch { /* 물어봐요 */ }
+const picked = () => { try { sessionStorage.setItem(PICKED, '1'); } catch { /* 다음에 또 물어요 */ } };
 me = Account.current();
 if (!me) gate();
-else enter().catch((e) => {
+else (me.teacher && !asked ? Account.chooseClass('학생 화면').then((m) => { me = m; picked(); return enter(); }) : enter()).catch((e) => {
   if (/다시 로그인/.test(e.message)) { Account.logout(); return gate(); }
   ui.innerHTML = `<section class="wait" style="text-align:center">${esc(e.message)}<br><button class="bt gold" id="retry" type="button" style="margin-top:12px">다시 해 보기</button></section>`; on('#retry', () => location.reload());
 });
