@@ -1,6 +1,6 @@
 // 화면 연결: 단계표 불러오기 → 단계 고르기 → 블록 놓기 → 실행(한 칸씩 보기) → 성공
 import {
-  COMMANDS, validateLevelSet, runProgram, stepView, resultMessage, starRating, safeSetName,
+  COMMANDS, validateLevelSet, pickGroup, runProgram, stepView, resultMessage, starRating, safeSetName,
 } from './game.js';
 import DEFAULT_LEVELS from './default-levels.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
@@ -53,13 +53,14 @@ async function loadSet() {
   try {
     const res = await fetch(`./data/${name}.json`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const r = validateLevelSet(await res.json());
+    const data = await res.json(), group = new URLSearchParams(location.search).get('group'), part = pickGroup(data, group);
+    const r = validateLevelSet(part);
     if (!r.ok) {
       notice(`단계표(${name}.json)에 고칠 곳이 있어 기본 단계로 할게요: ${r.errors[0]}`);
       return;
     }
     levelSet = r.set;
-    setName = name;
+    setName = part === data ? name : `${name}-g${Number(group)}`;
   } catch {
     if (location.protocol !== 'file:') notice(`단계표(${name}.json)를 불러오지 못해서 기본 단계로 할게요.`);
   }
@@ -330,7 +331,11 @@ function renderLevels() {
     b.addEventListener('click', () => openLevel(lv.number));
     return b;
   });
-  box.replaceChildren(...btns);
+  // 묶음이 있으면(같이 해 봐요 · 혼자 해 봐요) 묶음 이름을 위에 붙여요
+  box.replaceChildren(...btns.flatMap((b, i) => {
+    const g = levelSet.levels[i].group; if (!g || g === levelSet.levels[i - 1]?.group) return [b];
+    const h = document.createElement('h3'); h.className = 'group'; h.textContent = g; return [h, b];
+  }));
 }
 
 function openLevel(n) {

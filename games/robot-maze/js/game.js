@@ -107,6 +107,11 @@ export function shortestSolution(level) {
  * 단계표(JSON) 검사.
  * 돌려주는 값: { ok, errors: [문장...], set: { title, levels: [...] } }
  */
+// 묶음(group) 하나만 남기기: 1 = 첫 묶음. 없는 번호면 모두 그대로예요
+export function pickGroup(data, no) {
+  const names = [...new Set((data?.levels || []).map((l) => l?.group).filter(Boolean))], want = names[Number(no) - 1];
+  return want ? { ...data, levels: data.levels.filter((l) => l.group === want) } : data;
+}
 export function validateLevelSet(data) {
   const errors = [];
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -153,6 +158,7 @@ export function validateLevelSet(data) {
       number: levels.length + 1,
       name: text(lv.name, `${levels.length + 1}단계`),
       tip: text(lv.tip, ''),
+      group: text(lv.group, ''),
       map: map.slice(),
       maxBlocks,
       best: solution.length,

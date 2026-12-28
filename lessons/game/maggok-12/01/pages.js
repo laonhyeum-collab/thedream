@@ -1,9 +1,10 @@
-// 꼬마 그림책 작가 1차시 「로봇 친구에게 명령해요」 — 짝꿍 로봇 카드 놀이(언플러그드) → 앱에서 똑같이
-import { runLesson } from '../../../common/shell.js';
+// 꼬마 그림책 작가 1차시 「로봇 친구에게 명령해요」 — 선생님을 움직이게 하기 놀이 → 블록 로봇 미로 → 그림책 앱에서 똑같이
+import { runLesson, drawQrs } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, promise, openApp, shotPage, badgePage, quizPage, endPage, icon, ico, line, badgeRow } from '../parts.js';
+import { STYLE, cover, promise, openApp, shotPage, badgePage, quizPage, endPage, icon, ico, badgeRow } from '../parts.js';
 
-const tiles = (me, goal) => `<div class="pb-tiles">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i class="${i === me ? 'me' : i === goal ? 'goal' : ''}">${i === me ? '🤖' : i === goal ? '⭐' : ''}</i>`).join('')}</div>`;
+// 쉬운 길 first-steps: 묶음 1 = TV에서 같이, 묶음 2 = 아이들이 혼자
+const MAZE = (n) => new URL(`../../../../games/robot-maze/?set=first-steps&group=${n}`, import.meta.url).href;
 
 const pages = [
   cover(1, '로봇 친구에게<br>명령해요', '오늘부터 우리는 그림책 작가!', 'line.png'),
@@ -17,45 +18,16 @@ const pages = [
 
   promise,
 
-  { id: 'cards', html: () => `${STYLE}
-    <section class="pg"><span class="tag g">놀이</span><h2>로봇 친구 카드 4장</h2>
-      <div class="pb-cards">
-        <div class="card">${icon('right')}<b>오른쪽으로</b><span>한 칸 가요</span></div>
-        <div class="card">${icon('left')}<b>왼쪽으로</b><span>한 칸 가요</span></div>
-        <div class="card">${icon('jump')}<b>폴짝</b><span>제자리에서 뛰어요</span></div>
-        <div class="card">${icon('wave')}<b>손 흔들기</b><span>안녕~ 해요</span></div>
-      </div>
-      <div class="tip" style="margin-top:26px">🤖 로봇은 <b>카드에 있는 것만</b> 해요. 말로 "저기로 가!" 하면 못 알아들어요.
-        <a href="cards.html" target="_blank" style="float:right;font-size:20px;color:var(--coral-d)">🖨 카드 인쇄</a></div>
-    </section>` },
+  // 놀이 1: 선생님이 직접 진행해요(제목만)
+  { id: 'move', html: () => `<section class="pg" style="align-items:center;justify-content:center;text-align:center"><span class="tag g" style="align-self:center">놀이 1</span><h1 style="font-size:100px;line-height:1.2;margin:26px 0 0">선생님을<br>움직이게 하기 놀이</h1></section>` },
 
-  { id: 'how', html: () => `${STYLE}
-    <section class="pg"><span class="tag g">놀이</span><h2>이렇게 놀아요</h2>
-      ${tiles(1, 5)}
-      <div class="row" style="flex:none;margin-top:18px">
-        <div class="col"><div class="card say">① 짝꿍 한 명은 <b>🤖 로봇</b>, 한 명은 <b>✏️ 작가</b><br>② 작가는 카드를 <b>한 줄로</b> 놓아요<br>③ 로봇은 카드 <b>순서대로</b> 움직여요<br>④ ⭐ 에 도착하면 바꿔서 또 해요</div></div>
-        <div class="col" style="justify-content:center"><div class="mid" style="margin-bottom:8px">⭐ 까지 가서 인사하려면?</div>${line(['right', 'right', 'right', 'right', 'wave'])}</div>
-      </div>
-    </section>` },
-
-  { id: 'mission', html: () => `${STYLE}
-    <section class="pg"><span class="tag y">미션</span><h2>로봇 친구 미션 3개</h2>
-      <div class="pb-list">
-        <div class="card say">⭐ 미션 1. 🤖 가 <b>오른쪽으로 2칸</b> 가서 손 흔들기</div>
-        <div class="card say">⭐⭐ 미션 2. 🤖 가 <b>오른쪽으로 3칸</b> 가서 <b>폴짝 2번</b></div>
-        <div class="card say">⭐⭐⭐ 미션 3. 🤖 가 <b>2칸 갔다가 다시 돌아와서</b> 손 흔들기</div>
-      </div>
-      <div class="tip" style="margin-top:20px">⏱ 아래 <b>타이머</b>로 5분! 다 하면 로봇과 작가를 바꿔요.</div>
-    </section>` },
-
-  { id: 'bug', html: () => `${STYLE}
-    <section class="pg"><span class="tag">앗!</span><h2>로봇이 엉뚱한 데로 갔어요</h2>
-      <div class="row" style="flex:none">
-        <div class="col">${tiles(3, 2)}<div class="mid" style="margin-top:10px">⭐ 에 가고 싶었는데…</div>${line(['right', 'right', 'wave'])}</div>
-        <div class="col"><div class="card say">카드를 <b>하나씩 손가락으로 짚으며</b><br>로봇이 어디로 가는지 따라가 봐요.<br><br>틀린 카드를 찾았나요?<br>→ 카드 <b>하나만 고치면</b> 돼요!</div></div>
-      </div>
-      <div class="tip" style="margin-top:20px">💡 틀린 곳을 찾아 고치는 것도 작가의 일이에요. 틀려도 괜찮아요!</div>
-    </section>` },
+  // 놀이 2: 블록 로봇 교실 미로: 선생님과 같이 → QR로 혼자
+  { id: 'maze', keys: true, onShow: (root) => drawQrs(root), html: () => `${STYLE}
+    <section class="pg"><span class="tag g">놀이 2</span><h2>블록 로봇 교실 미로 · 같이 해 봐요</h2>
+      <div class="row" style="gap:22px">
+        <iframe class="appframe" src="${MAZE(1)}" title="블록 로봇 교실 미로" style="flex:1;min-width:0"></iframe>
+        <div class="card getcard" style="width:300px;flex:none;align-self:center;text-align:center"><b class="mid">이제 혼자<br>해 봐요</b><div class="qr" data-qr="${MAZE(2)}" style="width:230px;height:230px;margin:8px auto"></div><div class="url" style="font-size:17px;word-break:break-all">${MAZE(2).replace(/^https?:\/\//, '')}</div></div>
+      </div></section>` },
 
   badgePage(1, `앱에서 ${ico('right')} 블록을 <b>3개</b> 넣고 <b>▶ 해 보기</b>를 누르면 🤖 <b>명령 배지</b>!`),
 
@@ -66,15 +38,15 @@ const pages = [
     '<b>▶ 해 보기</b>를 눌러요',
   ], '💡 주인공 꾸미기는 다음 시간에 해요. 오늘은 ① 처음만!'),
 
-  shotPage('same', '앱에서도', '카드 놀이랑 똑같아요', 'line.png', `
-    <div class="card say">블록 줄 = 카드 줄<br>주인공 = 로봇 친구<br><br>주인공은 블록 <b>순서대로</b> 움직여요.</div>
+  shotPage('same', '앱에서도', '로봇 미로랑 똑같아요', 'line.png', `
+    <div class="card say">미로의 로봇 = 그림책의 주인공<br><br>주인공은 블록 <b>순서대로</b> 움직여요.</div>
     <div class="tip">✔ 잘못 넣었으면 블록의 <b>✖</b> 를 눌러 빼요.</div>`),
 
   quizPage,
   endPage(1, '명령은 순서대로!', [
     [icon('right'), '명령', '하라고 하는 말'],
     ['🔢', '순서', '줄 선 차례대로 해요'],
-    ['🔍', '고치기', '틀린 카드 하나만 바꿔요'],
+    ['🔍', '고치기', '틀린 블록 하나만 바꿔요'],
   ], '나만의 <b>주인공</b>을 꾸미고 걸어가게 해요!'),
 ];
 
