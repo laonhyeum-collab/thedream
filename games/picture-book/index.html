@@ -2,73 +2,36 @@
 <html lang="ko" data-cat="make">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>꼬마 그림책 작가</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
-  <a class="btn sm" data-me data-exit href="../../hub/voyage/" style="text-decoration:none">🏠 홈으로</a>
-  <h1>📚 꼬마 그림책 작가</h1>
-  <div class="badges" id="badges" aria-label="작가 배지"></div>
-  <a class="btn sm" data-me href="../../hub/me/" style="text-decoration:none">🙂 마이페이지</a>
+  <a class="btn" data-me data-exit href="../../hub/voyage/">홈으로</a>
+  <h1>꼬마 그림책 작가</h1>
+  <nav class="tabs" id="tabs"></nav>
+  <button class="btn quest" id="quest" type="button"></button>
+  <button class="btn sq" id="more" type="button" aria-label="더 보기"></button>
 </header>
-<nav class="steps" id="steps"></nav>
-
-<main>
-  <!-- 🧑 주인공 -->
-  <section id="p-hero" class="panel" hidden>
-    <div class="herobox">
-      <div class="heroview" id="heroView"></div>
-      <div class="looks" id="looks"></div>
-    </div>
-    <div class="row center"><button class="btn go big" id="heroDone">✅ 주인공 완성!</button></div>
+<main id="make" class="make">
+  <section class="pages" id="pages" aria-label="쪽 고르기"></section>
+  <section class="stagebox"><div class="stage" id="stage"></div>
+    <div class="ctitle" id="ctitle" hidden></div>
+    <div class="tools left"><button class="btn sq" id="bg" type="button" aria-label="배경 바꾸기"></button><button class="btn sq" id="undo" type="button" aria-label="되돌리기"></button></div>
+    <div class="tools right" id="tools" hidden></div>
+    <button class="btn go playbtn" id="play" type="button"></button>
+    <button class="story" id="story" type="button"></button>
+    <p class="empty" id="empty" hidden></p>
   </section>
-
-  <!-- 🎬 장면 -->
-  <section id="p-scene" class="panel" hidden>
-    <div class="scenewrap">
-      <div class="stage" id="stage"></div>
-      <div class="bgs" id="bgs"></div>
-    </div>
-    <div class="linebar">
-      <div class="line" id="line" aria-label="내 블록 줄"></div>
-      <div class="lineact">
-        <button class="btn go big" id="playBtn">▶ 해 보기</button>
-        <button class="btn sm" id="clearBtn">🗑 다 지우기</button>
-      </div>
-    </div>
-    <div class="palette" id="palette"></div>
-    <p class="tip" id="sceneTip">블록을 누르면 줄에 들어가요. 줄에 있는 블록의 ✖를 누르면 빠져요.</p>
-  </section>
-
-  <!-- 📕 표지 -->
-  <section id="p-cover" class="panel" hidden>
-    <div class="coverbox">
-      <div id="coverView"></div>
-      <div class="coverform">
-        <label>📕 그림책 제목<input id="title" maxlength="14" placeholder="예: 눈 오는 날" autocomplete="off"></label>
-        <label>✏️ 작가 별명<input id="nick" maxlength="8" placeholder="진짜 이름 말고 별명" autocomplete="off"></label>
-        <div class="lrow" id="coverColors"><span>표지 색</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 📖 책 보기 -->
-  <section id="p-read" class="panel" hidden>
-    <div class="reader" id="reader"></div>
-  </section>
-
-  <!-- 📮 출판하기 -->
-  <section id="p-send" class="panel" hidden>
-    <div class="sendbox" id="sendBox"></div>
-  </section>
+  <section class="things" id="things" aria-label="놓은 것들"></section>
+  <section class="code" id="code"></section>
 </main>
-
-<div class="over" id="pop" hidden><div class="card" id="popCard"></div></div>
-<script type="module" src="js/app.js?v=1220f"></script>
+<main id="read" class="full" hidden></main>
+<main id="send" class="full" hidden></main>
+<div class="veil" id="veil" hidden></div>
+<script type="module" src="js/app.js?v=2"></script>
 <script src="../../hub/me-link.js?v=2"></script>
 </body>
 </html>

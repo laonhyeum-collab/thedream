@@ -1,13 +1,13 @@
 {
   "id": "game/maggok-12/05",
   "code": "pb12-5",
-  "version": 1,
+  "version": 2,
   "course": "꼬마 그림책 작가",
   "school": "마곡초 겨울방학 특강",
   "grade": "1~2학년",
   "n": 5,
   "title": "말하고, 소리 내고, 표지",
-  "sub": "💬 말풍선 · 🔔 소리 · 📕 표지",
+  "sub": "신호로 말을 주고받고 표지를 꾸며요",
   "subject": "game",
   "app": {
     "url": "../../../../games/picture-book/",

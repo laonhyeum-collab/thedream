@@ -1,13 +1,13 @@
 {
   "id": "game/maggok-12/02",
   "code": "pb12-2",
-  "version": 1,
+  "version": 2,
   "course": "꼬마 그림책 작가",
   "school": "마곡초 겨울방학 특강",
   "grade": "1~2학년",
   "n": 2,
-  "title": "내 주인공이 걸어요",
-  "sub": "나만의 주인공을 만들고 걸어가게 해요",
+  "title": "내 주인공과 무대",
+  "sub": "친구와 물건을 놓아 나만의 무대를 꾸며요",
   "subject": "game",
   "app": {
     "url": "../../../../games/picture-book/",

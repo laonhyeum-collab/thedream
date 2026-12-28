@@ -7,8 +7,8 @@ const gw = (n, title, sheet) => ({ title, sheet, tv: `lessons/game/maggok-34/0${
 
 export default [
   { app: 'picture-book', title: '꼬마 그림책 작가', unit: '차시', lessons: [
-    pb(1, '로봇 친구에게 명령해요', () => import('../../../lessons/game/maggok-12/01/quiz.js')),
-    pb(2, '내 주인공이 걸어요', () => import('../../../lessons/game/maggok-12/02/quiz.js')),
+    pb(1, '말랑 친구에게 명령해요', () => import('../../../lessons/game/maggok-12/01/quiz.js')),
+    pb(2, '내 주인공과 무대', () => import('../../../lessons/game/maggok-12/02/quiz.js')),
     pb(3, '한 번 더! 반복', () => import('../../../lessons/game/maggok-12/03/quiz.js')),
     pb(4, '처음·가운데·끝', () => import('../../../lessons/game/maggok-12/04/quiz.js')),
     pb(5, '말하고, 소리 내고, 표지', () => import('../../../lessons/game/maggok-12/05/quiz.js')),

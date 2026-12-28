@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>로봇 친구 카드 · 꼬마 그림책 작가 1차시</title>
+<title>말랑 친구 카드 · 꼬마 그림책 작가 1차시</title>
 <style>
   @page { size: A4; margin: 10mm; }
   body { margin: 0; font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: #4a3426; background: #fff8ee; }
@@ -18,13 +18,13 @@
 <link rel="stylesheet" href="../../../../hub/theme.css">
 </head>
 <body>
-<div class="bar"><button onclick="print()">🖨 인쇄하기</button><span>A4 2장 · 짝꿍마다 한 세트(➡️4 · ⬅️3 · 🦘2 · 👋3)</span></div>
+<div class="bar"><button onclick="print()">🖨 인쇄하기</button><span>A4 2장 · 짝꿍마다 한 세트(12장)</span></div>
 <div id="out"></div>
 <script type="module">
-import { icon } from '../../../../games/picture-book/js/art.js';
-const NAME = { right: '오른쪽으로', left: '왼쪽으로', jump: '폴짝', wave: '손 흔들기' };
-const set = ['right', 'right', 'right', 'right', 'left', 'left', 'left', 'jump', 'jump', 'wave', 'wave', 'wave'];
-const card = (id) => `<div class="c">${icon(id)}<b>${NAME[id]}</b></div>`;
+import { ic } from '../../../../games/picture-book/js/icons.js';
+const NAME = { right: '오른쪽으로', left: '왼쪽으로', far: '멀리', near: '가까이', jump: '폴짝', spin: '빙글' };
+const set = ['right', 'right', 'right', 'left', 'left', 'far', 'far', 'near', 'near', 'jump', 'jump', 'spin'];
+const card = (id) => `<div class="c">${ic(id)}<b>${NAME[id]}</b></div>`;
 document.getElementById('out').innerHTML = [set.slice(0, 6), set.slice(6)].map((p) => `<div class="sheet">${p.map(card).join('')}</div>`).join('');
 </script>
 </body>
