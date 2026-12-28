@@ -1,7 +1,7 @@
 // 🎄 핀란드 산타 마을 — 글과 문제만. 볼거리마다: 살펴볼 곳(look) · 해 보기(act) · 문제(low: 1~2학년, high: 3학년부터)
 //   사실은 여기서 확인했어요: 순록 pbs.org · wcs.org · whipsnadezoo.org / 산타 우체국 santaclausvillage.info · visitrovaniemi.fi / 오로라 science.nasa.gov · nps.gov
 export default {
-  id: 'finland', cc: 'fi', name: '핀란드 산타 마을', letter: 'post', letterSay: '우체국에 선생님 편지가 왔어요', letterDone: '편지를 다 읽었어요. 이제 우체통을 써 봐요.',
+  id: 'finland', cc: 'fi', name: '핀란드 산타 마을', letter: 'post', letterSay: '우체국에 오늘 활동지가 왔어요', letterDone: '활동지를 다 풀었어요. 이제 우체통을 써 봐요.',
   why: { post: '산타 우체국에 가 볼까요?', deer: '순록이 기다리고 있어요', aurora: '전망대에 올라가 오로라를 봐요' },
   sights: {
     deer: {

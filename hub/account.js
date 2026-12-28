@@ -90,7 +90,7 @@ export const Account = {
   //   opts: { app: '앱 이름', guest: false(연습 단추 없음), cancel: true(닫기 단추 → { cancel: true }) }
   require(opts = {}) {
     const me = this.current();
-    if (me) return Promise.resolve(me);
+    if (me && !opts.pick) return Promise.resolve(me);   // pick: 선생님이 반을 다시 골라요
     return new Promise((resolve) => openSheet(opts, resolve));
   },
 };

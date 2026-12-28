@@ -33,6 +33,8 @@ export class Book {
     const h = this.hold(); this.trip = merge(v || {}, h || {}); if (h) this.save(); return this.trip;
   }
   save() { this.keep(this.trip); this.dirty = true; if (!this.busy) this.push(); }
+  // 나가기 전에: 다 저장될 때까지 잠깐 기다려요. 못 했으면 false(이 기기에 적어 둔 것은 그대로 남아요)
+  async flush(ms = 8000) { const end = Date.now() + ms; while ((this.busy || this.dirty) && Date.now() < end) await new Promise((r) => setTimeout(r, 100)); return !this.busy && !this.dirty; }
   async push() {
     this.busy = true; let wait = 1500;
     while (this.dirty) { this.dirty = false; try { await Account.call({ action: 'kvSet', key: this.key, value: JSON.stringify(this.trip) }); if (!this.dirty) this.keep(null); wait = 1500; } catch (e) { this.dirty = true; this.onFail?.(e); if (/다시 로그인/.test(e.message)) break; await new Promise((r) => setTimeout(r, wait)); wait = Math.min(30000, wait * 2); } }

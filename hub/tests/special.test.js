@@ -21,6 +21,7 @@ test('차시마다 활동지나 앱이 있고, 답 자리와 교안 주소가 �
     for (const q of S) { assert.ok(q.q && q.why && q.choices[q.answer], at); assert.equal(new Set(q.choices).size, q.choices.length, at); assert.ok(q.q.length <= 120 && q.why.length <= 80 && q.choices.every((c) => typeof c === 'string' && c.length <= 40), at + ' 고치기 창에 들어가는 길이'); }
     if (L.tv) assert.ok(existsSync(new URL(L.tv.split('?')[0] + 'index.html', root)), at + ' 교안');
     if (L.tv?.startsWith('lessons/')) assert.equal(JSON.parse(readFileSync(new URL(L.tv + 'lesson.json', root), 'utf8')).title, L.title, at + ' 제목이 교안과 같아요');
+    if (L.make) { const M = await L.make(); assert.ok(!T && M.name && M.parts.length && M.checks.length, at + ' 공방'); assert.ok(existsSync(new URL(M.img, root)), at + ' 공방 그림'); }
     if (T) { assert.ok(T.name && T.path, at); const f = T.path.split('?')[0]; assert.ok(existsSync(new URL(f.endsWith('/') ? f + 'index.html' : f, root)), at + ' 앱'); }
   }
   const e = courseOf(cls('lego-note-e')); assert.equal(toolOf(e, 1), null); assert.match(toolOf(e, 2).path, /note\.html\?id=e02$/); assert.equal(e.lessons[1].tv, 'hub/spike/?id=e02');

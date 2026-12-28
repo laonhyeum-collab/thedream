@@ -79,10 +79,10 @@ await t.waitForSelector('.msg.kid.new');
 ok((await t.textContent('.msg.kid')).includes('질문이 있어요'), '선생님 쪽지함에 아이 답장이 「새」로 와요');
 if (SHOT) await t.screenshot({ path: SHOT + '/hub-msgs.png' });
 
-// 앱 머리글의 마이페이지 단추
+// 앱 머리글의 홈 단추
 const app = await open(BASE + 'games/app-invent/' + Q, { width: 1200, height: 800 });
 const href = await app.getAttribute('a[data-me]', 'href');
-ok(href.includes('/hub/me/') && href.includes('class=' + CODE), '앱 머리글 마이페이지 단추에 반이 붙어요');
+ok(href.includes('/hub/voyage/') && href.includes('class=' + CODE), '앱 머리글 홈 단추에 반이 붙어요');
 await b.close();
 console.log(errs.length ? '오류:\n' + errs.join('\n') : 'e2e 통과');
 process.exit(errs.length ? 1 : 0);

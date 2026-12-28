@@ -1,7 +1,7 @@
 // 🎄 핀란드 산타 마을 풍경과 자리. 마을 틀(tour.js)이 불러요. 새 여행지는 이 파일과 course/tour/<이름>.js 를 본떠 만들어요
 import { THREE, mat, G, put, disc, terrain, many } from '../scene.js';
 import { prop, ferris } from '../lands.js';
-import { rn, house, deer, deerAct, lamp, forest, garland, mailbox, letter, lookout, aurora, snowfall, board } from './models.js';
+import { rn, house, deer, deerAct, deerReact, lamp, forest, garland, mailbox, letter, lookout, aurora, snowfall, board } from './models.js';
 export default {
   scene: { sky: ['#143B46', '#7FB3A6'], sun: [-20, 34, 26], area: 46, near: 62, far: 210 }, start: [0.4, 6], ends: [8, -36],
   // at 물건 · stand 아이가 서는 곳 · tag 이름표 자리 · near 가까이 볼 때 카메라(t: 휴대폰)
@@ -25,14 +25,17 @@ export default {
     const M = mailbox(); M.position.set(-4.1, 0, -18.6); M.rotation.y = 0.5; M.scale.setScalar(1.15); S.add(M); const Lt = letter(); Lt.visible = false; S.add(Lt);
     prop(S, 'snowman', 5.2, -5.8, 1.05, -0.6); prop(S, 'snowman', -5.6, -36.6, 1.6, 0.6); ferris(S, 10.4, -29, 0.95); const bd = board('놀이터', 2.8); bd.position.set(6, 1.6, -20.4); bd.rotation.y = -0.5; S.add(bd); put(S, G.box(0.18, 1.6, 0.18), '#4A3426', 6, 0.6, -20.5);
     const L = lookout(); L.position.set(0, 0, -44); S.add(L); garland(S, [-6, 6, -3], [6, 6, -4]); garland(S, [-6, 6.4, -15], [6, 6.4, -16]); garland(S, [-6, 6.6, -27], [6, 6.6, -28]);
-    const lamps = [[-3.2, 0.5], [4.9, -1], [3.4, -9.6], [-3.2, -10.6], [3.2, -15], [-3.2, -23], [3.2, -21], [-3.2, -30]].map(([x, z]) => lamp(S, x, z)), sky = aurora(S), snow = snowfall(S); let eat = 0, mail = -1, from = null;
+    const lamps = [[-3.2, 0.5], [4.9, -1], [3.4, -9.6], [-3.2, -10.6], [3.2, -15], [-3.2, -23], [3.2, -21], [-3.2, -30]].map(([x, z]) => lamp(S, x, z)), R = deerReact(S, D), mark = board('북극권 도장', 1.9, '#FBD9C0'), V = (x, y, z) => new THREE.Vector3(x, y, z), sky = aurora(S), snow = snowfall(S); let eat = 0, mail = -1, from = null, pop = '', pt = 9; mark.position.set(-3.7, 3.5, -17.9); mark.rotation.y = 0.2; mark.visible = false; S.add(mark);
     return {
       lamps, turn: { deer: D },   // 손가락으로 돌려 보는 것
-      zoom: { deer: { 뿔: [0.4, 3.7], 코: [0.5, 2.7], 발굽: [0.2, 0.9], 눈: [0.5, 3] } },
+      // 누른 곳을 화면 가운데로([자리, 거리]) · 누르면 그것이 움직여요
+      part: (k, n) => (k === 'deer' ? R.at(n) : k === 'post' ? (n === '산타 마을' ? [V(-6.8, 3.6, -18.6), 5] : [V(-3.8, n === '도장' ? 3.3 : 2.9, -17.9), 6]) : null),
+      react(k, n) { if (k === 'deer') { eat = 0; R.go(n); } if (k === 'post') { pop = n; pt = 0; } },
       say(k, v) { if (k === 'aurora') sky.color(v || 'green'); },
-      act(k, kid) { if (k === 'deer') { eat = 3.4; const a = D.rotation.y; food.position.set(D.position.x + Math.sin(a) * 2.75, 0, D.position.z + Math.cos(a) * 2.75); food.visible = true; } if (k === 'post') { mail = 0; from = [kid.position.x - 0.5, 2, kid.position.z - 0.4]; Lt.visible = true; } if (k === 'aurora') sky.dance(); },
+      act(k, kid) { if (k === 'deer') { eat = 3.4; const a = D.rotation.y; food.position.set(D.position.x + Math.sin(a) * 2.75, 0, D.position.z + Math.cos(a) * 2.75); food.visible = true; } if (k === 'post') { pt = 9; mail = 0; from = [kid.position.x - 0.5, 2, kid.position.z - 0.4]; Lt.visible = true; } if (k === 'aurora') sky.dance(); },
       tick(dt, T, p) {
-        lamps.forEach((l) => l.userData.tick(dt)); sky.tick(dt, T); snow.o.visible = !E.quiet; snow.o.position.set(p[0], 0, p[1] + 2); snow.tick(T); eat = Math.max(0, eat - dt); const e = Math.min(1, eat * 1.6, (3.4 - eat) * 1.8); deerAct(D, T, eat ? Math.max(0, e) : 0); deerAct(D2, T + 3); if (!eat) food.visible = false;
+        lamps.forEach((l) => l.userData.tick(dt)); sky.tick(dt, T); snow.o.visible = !E.quiet; snow.o.position.set(p[0], 0, p[1] + 2); snow.tick(T); eat = Math.max(0, eat - dt); const e = Math.min(1, eat * 1.6, (3.4 - eat) * 1.8); deerAct(D, T, eat ? Math.max(0, e) : 0); R.tick(dt, T); deerAct(D2, T + 3); if (!eat) food.visible = false;
+        pt += dt; const show = pt < 4 ? Math.min(1, pt * 5, (4 - pt) * 4) : 0; mark.visible = pop === '도장' && show > 0; mark.scale.setScalar(Math.max(0.01, show * (1 + Math.max(0, 0.35 - pt) * 1.5))); if (mail < 0) { Lt.visible = pop === '편지' && show > 0; if (Lt.visible) { Lt.position.set(-3.8, 3.5 + Math.sin(T * 3) * 0.12, -17.9); Lt.rotation.set(0, 0.2 + Math.sin(T * 2) * 0.35, 0); Lt.scale.setScalar(Math.max(0.01, show * 1.7)); } }
         if (mail >= 0) { mail += dt / 1.1; const t = Math.min(1, mail), s = Math.sin(0.5), c = Math.cos(0.5), x = -4.1 + s * 0.62, z = -18.6 + c * 0.62; Lt.position.set(from[0] + (x - from[0]) * t, from[1] + (2.25 - from[1]) * t + Math.sin(t * Math.PI) * 1.3, from[2] + (z - from[2]) * t); Lt.rotation.set(0, 0.5 + (1 - t) * 6, 0); Lt.scale.setScalar(1.2 - t * 0.35); if (t >= 1) { Lt.visible = false; mail = -1; } }
       },
     };

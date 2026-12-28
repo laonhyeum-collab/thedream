@@ -2,6 +2,7 @@
 //   반에 켠 수업 앱(cls.apps)으로 과정을 찾아요. 새 특강은 과정 파일을 하나 만들고 아래 COURSES 에 더해요
 //   과정: { app: 수업 앱 id, title, unit: '차시'|'회차', lessons: [차시] }
 //   차시: { title, date?, sheet?: () => Promise<[{ q, choices, answer, why }]>, tool?: false(앱 없음) | { path, name, say }, tv?: 교안 주소 }
+//     make: 앱 없이 교구로 만드는 차시에 공방에서 보여 줄 것 () => Promise<{ name, img, parts, checks }>
 //     sheet 가 없으면 활동지 없는 차시, tool 을 안 적으면 반의 수업 앱이 그대로 열려요
 import { appById } from '../../apps.js';
 import MAGGOK from './maggok.js';

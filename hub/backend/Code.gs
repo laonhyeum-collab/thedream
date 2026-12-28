@@ -588,10 +588,19 @@ function myLook_(p, me) {
 // ---------- 👋 지금 접속한 아이(함께 하기) ----------
 // 아이 화면이 1분마다 「여기 있어요」를 보내요. 선생님 함께 하기 화면은 2분 안에 온 아이만 보여 줘요
 var PLACES = ['home', 'lesson', 'plaza', 'me'];
+// 돌려주는 friends = 지금 같이 들어와 있는 같은 반 친구. 아이디는 주지 않고 별명과 꾸민 모습만 줘요. 나갈 때(place: 'out')는 바로 지워요
 function hello_(p, me) {
-  if (me.teacher) return { done: true };
+  if (me.teacher) return { done: true, friends: mates_('') };
+  if (p.place === 'out') return withLock_(function () { var o = get_('here', {}); delete o[me.id]; set_('here', o); return { done: true }; });
   var place = PLACES.indexOf(String(p.place)) >= 0 ? String(p.place) : 'home';
-  return withLock_(function () { var h = get_('here', {}); h[me.id] = { at: new Date().toISOString(), place: place }; set_('here', h); return { done: true }; });
+  return withLock_(function () { var h = get_('here', {}); h[me.id] = { at: new Date().toISOString(), place: place }; set_('here', h); return { done: true, friends: mates_(me.id) }; });
+}
+function mates_(mine) {
+  var ids = accList_().map(function (a) { return a.id; });
+  return hereList_().here.filter(function (x) { return x.id !== mine; }).slice(0, 8).map(function (x) {
+    var nick = ''; try { nick = JSON.parse(raw_().getProperty(pre_() + 'kv_world.' + x.id) || '{}').nick || ''; } catch (e) { /* 별명 없이 */ }
+    return { k: ids.indexOf(x.id), look: x.look, nick: str_(nick, 8) };
+  });
 }
 function hereList_() {
   var h = get_('here', {}), now = new Date().getTime(), out = [];
