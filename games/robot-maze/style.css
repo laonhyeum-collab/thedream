@@ -441,3 +441,10 @@ footer {
 .board-wrap { position: relative; }
 @media (max-width: 899px) { .board3d { aspect-ratio: 16 / 11; max-height: 40vh; } }
 @media (min-width: 900px) { .board3d { aspect-ratio: auto; height: clamp(300px, calc(100dvh - 250px), 760px); max-height: none; } main { max-width: 1280px; } .play-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+
+/* 말랑 친구 고르기 */
+.who { margin: 14px 0 6px; text-align: center; font-size: 22px; font-weight: 400; }
+.pals { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 10px; scrollbar-width: thin; }
+.pal { flex: none; width: 76px; height: 76px; padding: 4px; border: 3px solid #EFE6D8; border-radius: 20px; background: #fff; }
+.pal[aria-pressed=true] { border-color: #E0573F; background: #FFE9D6; }
+.pal svg { display: block; width: 100%; height: 100%; }

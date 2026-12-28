@@ -6,6 +6,7 @@ import DEFAULT_LEVELS from './default-levels.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { Arena } from '../../../hub/3d/arena.js';
 import { MazeView } from './view3d.js';
+import { FRIENDS, friendById, friendSvg, randomFriend } from '../../../friends/friends.js';
 
 const STEP_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 180 : 450;
 const SAVE_KEY = 'robot-maze-progress-v1';
@@ -85,22 +86,7 @@ function fitStage() {
 }
 
 /* ---------- 그림 ---------- */
-const ROBOT_SVG = `
-<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect x="29" y="3" width="6" height="9" rx="2" fill="#4A3426"/>
-  <circle cx="32" cy="4" r="4" fill="#E0573F"/>
-  <rect x="10" y="11" width="44" height="30" rx="7" fill="#ffb627" stroke="#4A3426" stroke-width="3"/>
-  <rect x="18" y="19" width="10" height="10" rx="2" fill="#4A3426"/>
-  <rect x="38" y="19" width="10" height="10" rx="2" fill="#4A3426"/>
-  <rect x="21" y="21" width="4" height="4" fill="#fff"/>
-  <rect x="44" y="21" width="4" height="4" fill="#fff"/>
-  <rect x="24" y="33" width="16" height="3" rx="1.5" fill="#4A3426"/>
-  <rect x="16" y="43" width="32" height="15" rx="4" fill="#5B8C1A" stroke="#4A3426" stroke-width="3"/>
-  <circle cx="26" cy="50" r="3" fill="#fff"/>
-  <circle cx="38" cy="50" r="3" fill="#ffb627"/>
-  <rect x="5" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#4A3426" stroke-width="2.5"/>
-  <rect x="50" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#4A3426" stroke-width="2.5"/>
-</svg>`;
+const palSvg = (mood) => friendSvg(who, { mood, size: 64 });
 
 let tiles = new Map();   // "r,c" → 별 요소
 let robotEl = null;
@@ -134,15 +120,15 @@ function buildBoard() {
   });
   robotEl = document.createElement('div');
   robotEl.className = 'robot';
-  robotEl.innerHTML = ROBOT_SVG;
+  robotEl.innerHTML = palSvg('smile');
   board.append(robotEl);
-  if (view3d) view3d.build(level);
+  if (view3d) { view3d.who = who; view3d.build(level); }
 }
 
 function describeMap() {
   const p = (q) => `위에서 ${q.r + 1}째 줄 왼쪽에서 ${q.c + 1}째 칸`;
   const stars = level.stars.map((s, i) => `별${i + 1} ${p(s)}`).join(', ');
-  return `로봇은 ${p(level.start)}, 깃발은 ${p(level.goal)}${stars ? `, ${stars}` : ''}.`;
+  return `친구는 ${p(level.start)}, 깃발은 ${p(level.goal)}${stars ? `, ${stars}` : ''}.`;
 }
 
 let shownStars = 0;
@@ -268,7 +254,7 @@ function run() {
   startTrace();
   mode = 'run';
   if (ar) ar.shout('출발!');
-  say('로봇이 블록을 차례대로 실행해요…', 'info');
+  say('블록을 차례대로 실행해요', 'info');
   render();
   timer = setInterval(() => {
     shown++;
@@ -314,6 +300,15 @@ function show(name) {
   if (view3d) { if (name === 'play') view3d.start(); else view3d.stop(); }
 }
 
+// 누구랑 갈까요: 말랑 친구 고르기(이 기기에만 기억해요)
+const PAL_KEY = 'robot-maze-pal';
+let who = (() => { try { return friendById(localStorage.getItem(PAL_KEY))?.id; } catch { return ''; } })() || randomFriend('robot-maze').id;
+function renderPals() {
+  $('pals').replaceChildren(...FRIENDS.map((f) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pal'; b.innerHTML = friendSvg(f, { mood: f.id === who ? 'cheer' : 'smile', size: 64, label: false }); b.setAttribute('aria-label', `${f.name} (${f.animal})`); b.setAttribute('aria-pressed', f.id === who);
+    b.onclick = () => { who = f.id; try { localStorage.setItem(PAL_KEY, who); } catch { /* 이번만 */ } const x = $('pals').scrollLeft; renderPals(); $('pals').scrollLeft = x; }; return b;
+  }));
+}
 function renderLevels() {
   const box = $('levels');
   const btns = levelSet.levels.map((lv) => {
@@ -394,6 +389,7 @@ document.addEventListener('keydown', (e) => {
 await loadSet();
 $('title').textContent = levelSet.title;
 document.title = levelSet.title;
+renderPals();
 renderLevels();
 show('start');
 window.__game = { get level() { return level; }, get view() { return view3d; }, get ar() { return ar; } };   // 화면 시험용

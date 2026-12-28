@@ -38,8 +38,8 @@ const pages = [
     '<b>▶ 해 보기</b>를 눌러요',
   ], '💡 주인공 꾸미기는 다음 시간에 해요. 오늘은 ① 처음만!'),
 
-  shotPage('same', '앱에서도', '로봇 미로랑 똑같아요', 'line.png', `
-    <div class="card say">미로의 로봇 = 그림책의 주인공<br><br>주인공은 블록 <b>순서대로</b> 움직여요.</div>
+  shotPage('same', '앱에서도', '미로랑 똑같아요', 'line.png', `
+    <div class="card say">미로의 말랑 친구 = 그림책의 주인공<br><br>주인공은 블록 <b>순서대로</b> 움직여요.</div>
     <div class="tip">✔ 잘못 넣었으면 블록의 <b>✖</b> 를 눌러 빼요.</div>`),
 
   quizPage,
