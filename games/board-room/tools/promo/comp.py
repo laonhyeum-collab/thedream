@@ -1,5 +1,5 @@
 # 합치기: python comp.py <이름> v|h|cover
-import json, sys, os, math, subprocess, wave
+import json, re, sys, os, math, subprocess, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 P = os.path.dirname(os.path.abspath(__file__)) + '/'; name, mode = sys.argv[1], sys.argv[2]
@@ -8,7 +8,7 @@ DUR = json.load(open(P + 'voice/dur.json')); n0 = R['n']; N = len(V['L']); ea = 
 F = lambda s, f='Jua-Regular': ImageFont.truetype(f'{P}../fonts/{f}.ttf', int(s)); bg, fg, ac, ln = V['bg'], V['fg'], V['ac'], V['ln']; hexc = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 W, H = (1080, 1920) if mode == 'v' else (1920, 1080); GX, GY, GW, GH = (40, 470, 1000, 1140) if mode == 'v' else (960, 27, 900, 1026)
 CX, CY, CW, CS = (540, 285, 1000, 124) if mode == 'v' else (480, 500, 860, 124)
-CD = {'park': [3], 'sum77': [2], 'sound': [1, 4], 'when': [2], 'tube': [2]}.get(name, [])
+CD = {'park': [3], 'sum77': [2], 'sound': [1, 4], 'when': [2], 'tube': [2]}.get(name, V.get('cd', []))
 def back():
     im = Image.new('RGB', (W, H), bg); d = ImageDraw.Draw(im); c = hexc(bg); l = sum(c) / 3; k = tuple(int(v + (12 if l < 120 else -9)) for v in c)
     for j in range(-1, H // 120 + 2):
@@ -21,7 +21,7 @@ def parts(t):
         on = not on
     return out
 def text(cap, size, wide, fgc=None, acc=None, gap=1.22):
-    lines, L, on = cap.split('|'), [], False
+    lines, L, on = cap.replace('…', '...').split('|'), [], False
     for l in lines:  # 강조가 줄을 넘어가도 돼요
         seg = []
         for i, q in enumerate(l.split('*')):
@@ -29,13 +29,17 @@ def text(cap, size, wide, fgc=None, acc=None, gap=1.22):
             if q: seg.append((q, on))
         L.append(seg)
     while True:
-        f = F(size); ws = [sum(f.getlength(q) for q, _ in l) for l in L]
+        f = F(size); ws = [sum(f.getlength(q.replace('×', '0')) for q, _ in l) for l in L]
         if max(ws) <= wide or size < 40: break
         size -= 4
     h = int(size * gap); im = Image.new('RGBA', (int(max(ws)) + 40, h * len(L) + 30)); d = ImageDraw.Draw(im)
     for j, l in enumerate(L):
         x = (im.width - ws[j]) / 2
-        for q, o in l: d.text((x, 8 + j * h), q, font=f, fill=(acc or ac) if o else (fgc or fg)); x += f.getlength(q)
+        for q, o in l:
+            for w in re.split('(×)', q):
+                if not w: continue
+                if w == '×': a = size * .17; mx, my = x + f.getlength('0') / 2, 8 + j * h + size * .52; [d.line((mx - a, my - a * k, mx + a, my + a * k), fill=(acc or ac) if o else (fgc or fg), width=int(size * .1)) for k in (1, -1)]; x += f.getlength('0')
+                else: d.text((x, 8 + j * h), w, font=f, fill=(acc or ac) if o else (fgc or fg)); x += f.getlength(w)
     return im
 def put(base, im, cx, cy, s=1.0, a=1.0):
     if s != 1: im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.BICUBIC)
@@ -72,7 +76,7 @@ def add(B, x, t, g=1): i = int(t * SR); x = x[:max(0, len(B) - i)]; B[i:i + len(
 def note(f, l=.5, g=1, h=(1, .35, .12), dec=7): t = np.arange(int(l * SR)) / SR; return g * sum(a * np.sin(2 * math.pi * f * (k * 1.0 + (0 if k < 3 else .9)) * t) * np.exp(-dec * k ** .6 * t) for k, a in enumerate(h, 1)) * np.minimum(1, t * 400)
 for k in range(N): add(VO, load(f'{P}voice/{name}_{k}.wav'), R['marks'][k][1] + .05)
 t0 = n0 / FPS; add(VO, load(f'{P}voice/{name}_{N}.wav'), t0 + .15); add(VO, load(f'{P}voice/{name}_{N+1}.wav'), t0 + .45 + ea)
-no = V['no']; bpm = [112, 104, 96, 118, 108, 100, 110, 84, 116, 98, 106][no - 26]; root = [0, 5, 2, -3, 7, 4, 0, -5, 3, -2, 5][no - 26]; minor = name in ('island', 'sum77'); chords = [[0, 3, 7], [-4, 0, 3], [-9, -5, -2], [-2, 2, 5]] if minor else [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]]; beat = 60 / bpm; hz = lambda s: 261.63 * 2 ** ((s + root) / 12); rg = np.random.default_rng(no); t = 0; bar = 0
+no = V['no']; bpm = [112, 104, 96, 118, 108, 100, 110, 84, 116, 98, 106][(no - 26) % 11]; root = [0, 5, 2, -3, 7, 4, 0, -5, 3, -2, 5][(no - 26) % 11]; minor = name in ('island', 'sum77'); chords = [[0, 3, 7], [-4, 0, 3], [-9, -5, -2], [-2, 2, 5]] if minor else [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]]; beat = 60 / bpm; hz = lambda s: 261.63 * 2 ** ((s + root) / 12); rg = np.random.default_rng(no); t = 0; bar = 0
 patt = [[0, 1, 2, 1, 3, 2, 1, 2], [0, 2, 1, 3, 2, 1, 2, 3], [2, 1, 0, 1, 2, 3, 2, 1]][no % 3]
 while t < total / FPS:
     c = chords[bar % 4]; c4 = c + [c[0] + 12]
@@ -95,6 +99,8 @@ for i in range(total):
     s = i / FPS
     if i < n0:
         g = Image.frombuffer('RGB', (GW, GH), vid.stdout.read(sz)).copy(); ov = ImageDraw.Draw(g, 'RGBA')
+        for tt, x, y, rr, dd in R.get('rings', []):
+            if 0 <= s - tt < dd: r = rr * kx * (1.12 + .08 * math.sin((s - tt) * 9)); ov.ellipse((x * kx - r, y * ky - r, x * kx + r, y * ky + r), outline=(224, 60, 40, 255), width=14)
         for tt, x, y in R['taps']:
             u = s - tt
             if -.3 < u < .35:
