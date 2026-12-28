@@ -53,7 +53,7 @@
 
   <!-- 특강 -->
   <section id="p-special" class="panel" hidden>
-    <div class="bar"><h2>특강</h2><p class="hint">특강 반은 정규 반과 따로 모여요. 특강이 끝나면 「숨기기」로 아이 화면에서 빼 두세요.</p></div>
+    <div class="bar"><h2>특강</h2><p class="hint">「오늘 수업」에서 차시를 고르면 아이 마을에 그날 활동지와 앱이 나와요. 특강이 끝나면 「숨기기」로 아이 화면에서 빼 두세요.</p></div>
     <div id="presets" class="presets"></div>
     <div id="specials"></div>
   </section>
@@ -159,6 +159,11 @@
     </ul>
   </section>
 </main>
+
+<!-- 활동지 고치기 창 -->
+<dialog id="sheetBox"><form class="dlg" id="sheetForm"><h3 id="sheetTitle"></h3><p class="hint" id="sheetTip"></p><div id="sheetList"></div>
+  <p class="say" id="sheetSay" aria-live="polite"></p>
+  <div class="row"><button class="btn" type="button" id="sheetAdd">문제 더하기</button><button class="btn" type="button" id="sheetReset">처음 활동지로</button><span class="grow"></span><button class="btn" type="button" id="sheetClose">닫기</button><button class="btn main" id="sheetOk">저장</button></div></form></dialog>
 
 <!-- 링크·QR 창 -->
 <dialog id="linkBox"><div class="dlg"><h3 id="linkTitle"></h3><div id="linkList"></div><div class="row"><button class="btn" id="linkPrint">인쇄</button><button class="btn main" id="linkClose">닫기</button></div></div></dialog>

@@ -42,6 +42,7 @@ function respond_(fn) {
 var TEACHER_ = {
   hubState: hubState_, teacherAcc: teacherAcc_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
   classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
+  sheetGet: inClass_(sheetGet_), sheetSave: inClass_(sheetSave_),
   accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
   subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
   msgList: inClass_(msgList_), msgSend: inClass_(msgSend_), msgReadAll: inClass_(msgReadAll_), msgRemove: inClass_(msgRemove_),
@@ -51,7 +52,7 @@ var TEACHER_ = {
   homeSave: homeSave_, askList: askList_, askMark: askMark_, askRemove: askRemove_,
 };
 var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
-  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_ };
+  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_, mySheet: sheetGet_ };
 
 function route_(p) {
   var a = String(p.action || '');
@@ -107,16 +108,16 @@ function cleanApps_(v) { return (Array.isArray(v) ? v : []).map(function (x) { r
 
 // 아이 로그인 화면용: 학교 이름 → 반 이름 (반 코드는 로그인 요청에 같이 보내요)
 function classList_() {
-  var sc = schools_();
+  var sc = schools_(), sh = rget_('hub_sheets', {});
   return {
     schools: sc.map(function (s) { return { id: s.id, name: s.name }; }),
-    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null }; }),
+    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null, sheets: sh[c.code] || {} }; }),
   };
 }
 function hubState_() {
-  var list = classes_().map(function (c) {
+  var sh = rget_('hub_sheets', {}), list = classes_().map(function (c) {
     CUR_ = c.code;
-    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at, week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null };
+    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at, week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null, sheets: sh[c.code] || {} };
   });
   CUR_ = null;
   return { schools: schools_(), classes: list };
@@ -188,7 +189,36 @@ function classRemove_(p) {
     var pre = pre_();
     Object.keys(raw_().getProperties()).forEach(function (k) { if (k.indexOf(pre) === 0) raw_().deleteProperty(k); });
     CUR_ = null;
+    var sh = rget_('hub_sheets', {}); if (sh[c.code]) { delete sh[c.code]; rset_('hub_sheets', sh); }
     rset_('hub_classes', classes_().filter(function (x) { return x.code !== c.code; }));
+    return hubState_();
+  });
+}
+
+// ---------- ✉️ 활동지 고쳐 넣기: 반마다, 차시마다 하나 ----------
+// 고친 차시만 저장해요. 언제 고쳤는지는 hub_sheets { 반코드: { 차시: 고친 표시 } } 에 두어서, 아이 화면은 고친 차시만 받아 가요
+var SHEET_MAX = 5;
+function sheetN_(v) { var n = Math.floor(Number(v)); if (!(n >= 1 && n <= 60)) throw new Error('차시는 1~60이에요'); return n; }
+function sheetGet_(p) { return { sheet: get_('sheet_' + sheetN_(p.n), null) }; }
+function sheetText_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }   // 부등호도 그대로 둬요(화면에서 글자로만 보여요)
+function sheetSave_(p) {
+  var n = sheetN_(p.n), list = null;
+  if (p.sheet != null) {   // 비우면(null) 처음 활동지로 돌아가요. 빈 목록은 「활동지 없음」
+    if (!Array.isArray(p.sheet) || p.sheet.length > SHEET_MAX) throw new Error('문제는 ' + SHEET_MAX + '개까지예요');
+    list = p.sheet.map(function (q, i) {
+      var c = (Array.isArray(q && q.choices) ? q.choices : []).map(function (x) { return sheetText_(x, 40); }), a = q && q.answer != null ? Math.floor(Number(q.answer)) : NaN, t = sheetText_(q && q.q, 120), no = (i + 1) + '번 문제: ';
+      if (!t) throw new Error(no + '문제 글을 써 주세요');
+      if (c.length < 2 || c.length > 4 || c.some(function (x) { return !x; })) throw new Error(no + '보기는 2~4개, 빈칸 없이 써 주세요');
+      if (c.some(function (x, k) { return c.indexOf(x) !== k; })) throw new Error(no + '똑같은 보기가 있어요');
+      if (!(a >= -1 && a < c.length)) throw new Error(no + '정답을 골라 주세요');
+      return { q: t, choices: c, answer: a, why: sheetText_(q.why, 80) };
+    });
+  }
+  return withLock_(function () {
+    var sh = rget_('hub_sheets', {}), my = sh[CUR_] || {};
+    if (list) { set_('sheet_' + n, list); my[n] = new Date().getTime().toString(36); } else { del_('sheet_' + n); delete my[n]; }
+    if (Object.keys(my).length) sh[CUR_] = my; else delete sh[CUR_];
+    rset_('hub_sheets', sh);
     return hubState_();
   });
 }

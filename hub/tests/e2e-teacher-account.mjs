@@ -11,9 +11,9 @@ const open = async (vp) => { const c = await browser.newContext({ viewport: vp }
 const shot = (p, n) => (SHOT ? p.screenshot({ path: `${SHOT}/${n}.png` }) : null);
 const t = await open({ width: 1200, height: 900 });
 await t.goto(BASE + 'hub/teacher/?' + Q); await t.fill('#tkey', 't1'); await t.click('#enter'); await t.waitForSelector('#tabs:not([hidden])');
-await t.click('[data-tab=special]'); await t.locator('#specials [data-a=see]').first().click(); await t.waitForSelector('#teaBox', { state: 'visible' }); ok(true, '선생님 계정이 없으면 만드는 곳으로 가요');
+await t.click('[data-tab=special]'); await t.locator('#specials [data-t=see]').first().click(); await t.waitForSelector('#teaBox', { state: 'visible' }); ok(true, '선생님 계정이 없으면 만드는 곳으로 가요');
 await t.waitForFunction(() => /아직 없어요/.test(document.querySelector('#teaSay').textContent)); await t.fill('#teaPin', '9876'); await t.click('#teaForm .btn.main'); await t.waitForFunction(() => /저장했어요/.test(document.querySelector('#teaSay').textContent)); ok(true, '선생님 계정을 만들어요'); await shot(t, 'make');
-await t.click('[data-tab=special]'); const [s] = await Promise.all([t.context().waitForEvent('page'), t.locator('#specials .school').nth(1).locator('[data-a=see]').first().click()]);
+await t.click('[data-tab=special]'); const [s] = await Promise.all([t.context().waitForEvent('page'), t.locator('#specials .school').nth(1).locator('[data-t=see]').first().click()]);
 await s.waitForSelector('#bb-teacher', { timeout: 30000 }); ok(/산양초 1-2학년/.test(await s.getAttribute('#bb-teacher', 'title')), '반 카드에서 누르면 로그인 없이 그 반 학생 화면'); ok(!(await t.$('#bb-teacher')), '선생님 앱에는 표가 없어요'); await s.close();
 // 다른 기기에서 아이디로
 for (const [vp, tag] of [[{ width: 1180, height: 820 }, 'pc'], [{ width: 390, height: 844 }, 'phone']]) {

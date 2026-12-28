@@ -1,5 +1,6 @@
 // 꼬마 그림책 작가 5차시 「말하고, 소리 내고, 표지」 — 💬 말하기 · 🔔 소리 · 📕 표지 · 📖 책 보기
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { STYLE, cover, shotPage, badgePage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
@@ -35,12 +36,6 @@ const pages = [
     [icon('ding'), '소리', '딩동♪'],
     ['📕', '표지', '제목 · 별명 · 색'],
   ], '선생님께 내고, <b>출판 기념회</b>를 해요!'),
-];
-
-const QUIZ = [
-  { q: '주인공이 말을 하게 하는 블록은?', opts: [[null, '💬 말하기'], [null, '🔔 소리'], [null, '❄️ 눈 내리기']], a: 0, why: '💬 를 넣으면 말풍선이 나와요.' },
-  { q: '표지에 작가 이름은 어떻게 써요?', opts: [[null, '진짜 이름'], [null, '별명'], [null, '안 써요']], a: 1, why: '내 진짜 이름 대신 별명으로 써요.' },
-  { q: '내 그림책을 처음부터 넘겨 보려면?', opts: [[null, '🗑 다 지우기'], [null, '🧑 주인공'], [null, '📖 책 보기']], a: 2, why: '📖 책 보기에서 한 장씩 넘겨 봐요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

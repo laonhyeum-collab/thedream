@@ -1,5 +1,6 @@
 // 꼬마 그림책 작가 3차시 「한 번 더! 반복」 — 율동 놀이로 반복 → 🔁 블록 · ❄️ 눈 내리기
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { STYLE, cover, shotPage, badgePage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
@@ -57,12 +58,6 @@ const pages = [
     ['👉', '바로 뒤 하나', '🔁 뒤 블록 하나만'],
     [icon('snow'), '눈 내리기', '장면에 눈이 펑펑'],
   ], '장면 3개로 <b>처음 · 가운데 · 끝</b> 이야기를 만들어요.'),
-];
-
-const QUIZ = [
-  { q: '「🔁×3 🦘」 이면 주인공은 몇 번 폴짝 뛸까요?', opts: [[null, '1번'], [null, '3번'], [null, '4번']], a: 1, why: '🔁×3 은 바로 뒤 블록을 3번 해요.' },
-  { q: '🔁 는 어떤 블록을 여러 번 할까요?', opts: [[null, '바로 뒤 블록 하나'], [null, '줄에 있는 모든 블록'], [null, '바로 앞 블록']], a: 0, why: '🔁 바로 뒤에 있는 블록 하나만 여러 번 해요.' },
-  { q: '🔁 횟수를 바꾸려면?', opts: [[null, '🗑 다 지우기'], [null, '배경을 바꿔요'], [null, '줄에 있는 🔁 를 눌러요']], a: 2, why: '누를 때마다 ×2 → ×3 → ×4 로 바뀌어요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

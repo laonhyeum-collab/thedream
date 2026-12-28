@@ -1,5 +1,6 @@
 // 꼬마 그림책 작가 1차시 「로봇 친구에게 명령해요」 — 짝꿍 로봇 카드 놀이(언플러그드) → 앱에서 똑같이
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { STYLE, cover, promise, openApp, shotPage, badgePage, quizPage, endPage, icon, ico, line, badgeRow } from '../parts.js';
 
 const tiles = (me, goal) => `<div class="pb-tiles">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i class="${i === me ? 'me' : i === goal ? 'goal' : ''}">${i === me ? '🤖' : i === goal ? '⭐' : ''}</i>`).join('')}</div>`;
@@ -75,12 +76,6 @@ const pages = [
     ['🔢', '순서', '줄 선 차례대로 해요'],
     ['🔍', '고치기', '틀린 카드 하나만 바꿔요'],
   ], '나만의 <b>주인공</b>을 꾸미고 걸어가게 해요!'),
-];
-
-const QUIZ = [
-  { q: '로봇이 ⭐ 까지 오른쪽으로 2칸 가려면 어떤 카드가 필요할까요?', opts: [[null, '➡️ ➡️'], [null, '⬅️ ⬅️'], [null, '🦘 🦘']], a: 0, why: '오른쪽으로 가는 카드 2장이에요.' },
-  { q: '로봇 친구는 어떻게 움직일까요?', opts: [[null, '마음대로'], [null, '카드 순서대로'], [null, '말로 한 대로']], a: 1, why: '로봇은 카드에 있는 것만, 순서대로 해요.' },
-  { q: '로봇이 엉뚱한 데로 갔어요. 어떻게 할까요?', opts: [[null, '처음부터 다 버려요'], [null, '울어요'], [null, '틀린 카드를 찾아 바꿔요']], a: 2, why: '카드를 하나씩 짚어 보며 틀린 곳만 고치면 돼요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

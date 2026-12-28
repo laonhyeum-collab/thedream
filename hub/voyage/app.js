@@ -4,6 +4,7 @@
 import { Account } from '../account.js';
 import { appById, FREE_APPS, HUB_APPS, classLink, SITE_ROOT } from '../apps.js';
 import { WEEKS, SPECIAL } from '../course/world/index.js';
+import { courseOf, totalOf, lessonNo, lessonName, toolOf, sheetOf } from '../course/special/index.js';
 import { ensureLook, openMaker, lookColors } from '../look.js';
 import { lookPhoto } from '../3d/photo.js';
 import { PORTS, portOf, px, pz } from './map-data.js';
@@ -17,7 +18,7 @@ import { KINDS } from './puzzle-data.js';
 import { openPuzzle } from './puzzles.js';
 import { passport } from './passport.js';
 import { ic, emblem, flag, esc } from './icons.js';
-import { PLACES, STREETS, DAYS } from './tour/places.js';
+import { PLACES, STREETS } from './tour/places.js';
 import { lampsOn, LAMPS } from './tour/path.js';
 import { village } from './tour/village.js';
 import { entrance } from './tour/tour.js';
@@ -34,7 +35,7 @@ function stage(make) { E?.end(); town?.end(); town = null; E = null; scene.repla
 function toast(t) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const el = Object.assign(document.createElement('p'), { className: 'toast', textContent: t }); el.setAttribute('role', 'status'); document.body.append(el); setTimeout(() => el.remove(), 3600); }
 function sheet(html, { close = true } = {}) { const b = document.createElement('div'); b.className = 'veil'; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; if (close) b.onclick = (e) => { if (e.target === b) b.remove(); }; over.append(b); return b; }
 const on = (q, f, el = ui) => { const b = $(q, el); if (b) b.onclick = f; };
-const special = () => cls?.kind === 'special', season = () => (special() && SEASON[cls.season] ? cls.season : seasonNow()), week = () => Math.max(1, Math.min(30, cls?.week || 1));
+const special = () => cls?.kind === 'special', season = () => (special() && SEASON[cls.season] ? cls.season : seasonNow()), week = () => (special() ? lessonNo(cls) : Math.max(1, Math.min(30, cls?.week || 1)));
 const tripPlace = () => (special() ? PLACES[season()] : null);   // 특강 여행지(다 만든 계절만)
 const streetOf = (p) => (special() || p.home ? null : STREETS[p.id]);   // 걸어 다니는 나라(다 만든 나라만)
 const placeName = (p) => `${p.name} ${p.port}`;
@@ -43,7 +44,19 @@ let ping = ''; function hello(place) { if (ping === place) return; ping = place;
 const tb = (id, icon, name, cls = '', n = 0) => `<button class="tb ${cls}" id="${id}" type="button">${ic[icon]}<span>${name}</span>${n ? `<i>${n}</i>` : ''}</button>`;
 const top = (title, more = '') => `<div class="top"><span class="chip">${title}</span><span class="sp"></span>${more}${tb('tMail', 'mail', '쪽지', 'mail', mail)}${tripPlace() ? tb('tPass', 'home', '내 방', 'green') : tb('tPass', 'pass', '내 여권', 'navy')}</div>`;
 const wireTop = () => { on('#tMail', () => openPass('mail')); on('#tPass', () => openPass('pass')); };
-async function content() { if (special()) return (await SPECIAL()).default; return here in WEEKS ? (await WEEKS[here]()).default : { week: here, sheet: [], app: '', title: '' }; }
+// 오늘 내용. week: 기록을 적는 칸(열 때의 차시를 그대로 써요 — 중간에 차시가 바뀌어도 다른 칸에 적히지 않아요)
+async function content() {
+  if (!special()) return here in WEEKS ? { ...(await WEEKS[here]()).default, week: here } : { week: here, sheet: [], app: '', title: '' };
+  const c = courseOf(cls), n = week(), v = cls.sheets?.[n] || '', mine = await ownSheet(n, v);   // 특강: 오늘 차시 → 활동지와 수업 앱
+  if (!c) { const D = (await SPECIAL()).default; return { ...D, week: n, v: mine ? v : '', want: v, sheet: mine || D.sheet }; }
+  const app = toolOf(c, n); return { week: n, v: mine ? v : '', want: v, sheet: mine || await sheetOf(c, n), tool: app, say: app?.say, today: lessonName(c, n) };
+}
+// 선생님이 고쳐 넣은 활동지: 고친 차시(cls.sheets)만 받아 와요. 못 받으면 처음 활동지로 해요
+const sheets = {};
+async function ownSheet(n, v) {
+  if (!v) return null; const k = `${cls.code}.${n}.${v}`; if (k in sheets) return sheets[k];
+  for (let i = 0; i < 2; i++) try { const s = (await Account.call({ action: 'mySheet', n }, 12000)).sheet; return (sheets[k] = Array.isArray(s) ? s : null); } catch { /* 한 번 더 */ } return null;
+}
 
 // ---------- 로그인 ----------
 const KIND = 'bb.trip.kind';   // 지난번에 특강으로 들어왔거나 특강 반 주소로 왔으면 배 대신 마을 입구에서 로그인해요
@@ -83,9 +96,10 @@ async function refreshMail() { try { const d = await Account.call({ action: 'myP
 async function refresh() {
   if (document.hidden) return; const place = { map: 'home', land: 'lesson', free: 'plaza' }[view] || 'home'; Account.call({ action: 'hello', place }).catch(() => {}); refreshMail();
   try { const old = week(), port = cls?.port, d = await Account.classList(), c = (d.classes || []).find((x) => x.code === Account.classCode()); if (!c) return; cls = c;
-    if (special()) return void town?.changed(c); if (town && week() === old) return void town.changed(c); if (week() !== old) { remember(week()); const was = here; toast(`${sheetTitle(portOf(week()))}에 도착했어요`); if (view === 'map' && !over.childElementCount) { here = week(); map(); } else if (was === old) here = old; } else if (port !== c.port && view === 'land' && !over.childElementCount) steps(await content()); } catch { /* 다음에 */ }
+    if (special()) { town?.changed(c); if (view !== 'land' || !day || (week() === day.week && (c.sheets?.[day.week] || '') === day.want) || over.childElementCount || town?.near()) return; const next = week() !== day.week; await land(town ? town.at() : dock); return void toast(next ? '새 차시가 시작됐어요' : '선생님이 새 편지를 보냈어요'); }
+    if (town && week() === old) return void town.changed(c); if (week() !== old) { remember(week()); const was = here; toast(`${sheetTitle(portOf(week()))}에 도착했어요`); if (view === 'map' && !over.childElementCount) { here = week(); map(); } else if (was === old) here = old; } else if (port !== c.port && view === 'land' && !over.childElementCount) steps(await content()); } catch { /* 다음에 */ }
 }
-const done = (w) => trip['w' + w] || {};
+const done = (w) => trip['w' + w] || {}, sheetDone = (C) => !!done(C.week).done && [C.v || '', C.want || ''].includes(done(C.week).v || '');
 
 // ---------- 지도 ----------
 function map(all = false, move = '') {
@@ -110,7 +124,7 @@ let dock = '';   // 배가 서 있는 섬
 const NAME = { sheet: '활동지 섬', together: '함께 섬', puzzle: '퍼즐 섬', port: '항구', free: '놀이 섬' };
 async function land(from = '') {
   if (tripPlace()) return visit(from); if (streetOf(portOf(here))) return street(from);
-  view = 'land'; dock = from; hello('lesson'); const C = await content(), p = portOf(here); if (view !== 'land') return;
+  view = 'land'; dock = from; hello('lesson'); const C = await content(), p = portOf(here); if (view !== 'land') return; day = C;
   ui.innerHTML = top(special() ? `${SEASON_NAME[season()]} 특강` : flag(p.cc) + sheetTitle(p), special() ? '' : tb('tMap', 'map', '지도', 'green')) + '<div class="signs"></div><section class="card guide" id="guide" aria-live="polite"></section>';
   on('#tMap', () => { here = week(); map(); }); wireTop(); const L = stopList(C), n = portOf(Math.min(30, here + 1));
   stage(() => isles(scene, { land: p, season: special() ? season() : '', next: p.home ? 'kr' : n.cc, stops: L, at: dock, mine: look, signs: $('.signs'), onArrive: (k) => { dock = k; open(k, C); } }));
@@ -118,13 +132,13 @@ async function land(from = '') {
 }
 // 나라 화면의 섬: 교안에서 고른 것(content.steps)만. 안 골랐으면 있는 것 모두
 function plan(C) {
-  const p = portOf(here), app = appById(C.app || (cls?.apps || [])[0]), have = { sheet: !!C.sheet?.length, together: !!app, puzzle: !special() && hasPuzzle(p), port: !special() };
+  const p = portOf(here), app = 'tool' in C ? C.tool : appById(C.app || (cls?.apps || [])[0]), have = { sheet: !!C.sheet?.length, together: !!app, puzzle: !special() && hasPuzzle(p), port: !special() };
   return { app, list: [...(C.steps || ['sheet', 'together', 'puzzle', 'port']).filter((k) => have[k]), ...(special() ? ['free'] : [])] };
 }
 const canGo = () => here < week() || canSail(trip, portOf(here), cls?.port && here === week());
 function stopList(C) {
-  const p = portOf(here), { app, list } = plan(C), t = done(special() ? 0 : here), n = solved(trip, p.id), got = (t.answers || []).filter((x) => x != null).length, go = canGo();
-  const S = { sheet: [t.done, t.done ? '다 풀었어요' : got ? `${got}문제 풀었어요` : `${C.sheet?.length}문제`], together: [t.app, app?.name], puzzle: [n === 4, n === 4 ? '도장 받았어요' : n ? `4단계 중 ${n}단계` : '4단계 풀면 도장'], port: [t.sailed, t.sailed ? (p.home ? '여행을 마쳤어요' : '떠났어요') : go ? (p.home ? '여권 완성' : '떠날 준비 끝') : hasPuzzle(p) ? '도장 받으면 출발' : '수업 끝나면 출발'], free: [false, '게임하기'] };
+  const p = portOf(here), { app, list } = plan(C), t = done(C.week), n = solved(trip, p.id), got = (t.answers || []).filter((x) => x != null).length, go = canGo();
+  const S = { sheet: [sheetDone(C), sheetDone(C) ? '다 풀었어요' : got ? `${got}문제 풀었어요` : `${C.sheet?.length}문제`], together: [t.app, app?.name], puzzle: [n === 4, n === 4 ? '도장 받았어요' : n ? `4단계 중 ${n}단계` : '4단계 풀면 도장'], port: [t.sailed, t.sailed ? (p.home ? '여행을 마쳤어요' : '떠났어요') : go ? (p.home ? '여권 완성' : '떠날 준비 끝') : hasPuzzle(p) ? '도장 받으면 출발' : '수업 끝나면 출발'], free: [false, '게임하기'] };
   const next = list.find((k) => !S[k][0] && (k !== 'port' || go));
   return list.map((k) => ({ k, name: NAME[k], sub: S[k][1] || '', state: S[k][0] ? 'done' : k === next ? 'on' : k === 'port' && !go ? 'lock' : '' }));
 }
@@ -136,10 +150,11 @@ function guide(L) {
   on('#gGo', () => E ? E.sailTo(n.k) : $(`.signs [data-k=${n.k}]`)?.click());
 }
 // ---------- 특강: 계절 마을 관광 ----------
+let day = null, turnNo = 0;   // 지금 마을에 나온 차시 내용
 async function visit(from = '') {
-  view = 'land'; dock = from; hello('lesson'); const pl = tripPlace(), [P, X, C] = await Promise.all([pl.scene(), pl.text(), content()]); if (view !== 'land') return; const T = X.default, { app } = plan(C), t = (trip.w0 ||= {}); document.title = T.name;
+  view = 'land'; dock = from; hello('lesson'); const my = ++turnNo, pl = tripPlace(), [P, X, C] = await Promise.all([pl.scene(), pl.text(), content()]); if (view !== 'land' || my !== turnNo) return; day = C; const T = X.default, { app } = plan(C), t = (trip['w' + C.week] ||= {}); document.title = T.name;
   const list = freeList(), v = village({ T, P: P.default, stage, scene, ui, over, top, wireTop, cls, trip, save: () => book.save(), mine: look, at: from, total: totalDays(), who: me.classCode + '.' + me.loginId, face: () => lookPhoto(look, lookColors(look)), toast,
-    app, appDone: () => t.app, sheet: () => ({ n: C.sheet?.length || 0, done: !!t.done }), openSheet: (then) => work(C, then), openApp: () => { t.app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, 'work'); },
+    today: C.today, workSay: C.say, app, appDone: () => t.app, sheet: () => ({ n: C.sheet?.length || 0, done: sheetDone(C) }), openSheet: (then) => work(C, then), openApp: () => { t.app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, 'work'); },
     free: list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })), thumb: (k) => `${SITE_ROOT}site/thumbs/${k}.jpg`, openFree: (k) => { hello('plaza'); const a = list.find((q) => q.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, 'play'); } });
   town = v; if (from === 'play') v.play();
 }
@@ -151,22 +166,23 @@ async function street(from = '') {
     app: list.includes('together') ? app : null, appDone: () => t().app, sheet: () => ({ n: list.includes('sheet') ? C.sheet.length : 0, done: !!t().done }), openSheet: (then) => work(C, then), openApp: () => open('together', C, 'work'),
     puzzle: list.includes('puzzle') ? { done: () => solved(trip, p.id) === 4, open: () => puzzles(C) } : null, port: { home: p.home, open: canGo, done: () => !!t().sailed, go: () => depart(C, canGo()) } });
 }
-const totalDays = () => DAYS[(cls?.apps || []).find((a) => DAYS[a])] || 4;
+const totalDays = () => totalOf(cls) || 4;
 const freeList = () => FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === season()));
 function plain(L, C) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign ${s.state}" data-k="${s.k}" type="button"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => { dock = b.dataset.k; open(dock, C); }; }); }   // 입체를 못 그리는 기기
 function steps(C) { if (view !== 'land') return; if (town) return town.town(); const L = stopList(C); E?.set ? E.set(L) : plain(L, C); guide(L); }
 function open(k, C, back = k) {
   const { app } = plan(C); if (view !== 'land') return;
-  ({ sheet: () => work(C), together: () => { (trip['w' + (special() ? 0 : here)] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, back); }, puzzle: () => puzzles(C), port: () => depart(C, canGo()), free })[k]();
+  ({ sheet: () => work(C), together: () => { (trip['w' + C.week] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, back); }, puzzle: () => puzzles(C), port: () => depart(C, canGo()), free })[k]();
 }
 function work(C, then = () => steps(C)) {   // 활동지
-  const key = 'w' + (special() ? 0 : here), t = (trip[key] ||= {}), ans = (t.answers ||= []), empty = () => C.sheet.findIndex((_, i) => ans[i] == null); let i = Math.max(0, empty()); const b = sheet(''), box = b.firstChild;
+  const t = (trip['w' + C.week] ||= {}); if ((t.v || '') !== (C.v || '')) { t.answers = []; t.done = false; if (C.v) t.v = C.v; else delete t.v; }   // 선생님이 활동지를 바꿨으면 처음부터
+  const ans = (t.answers ||= []), empty = () => C.sheet.findIndex((_, i) => ans[i] == null); let i = Math.max(0, empty()); const b = sheet(''), box = b.firstChild;
   b.addEventListener('click', (e) => { if (e.target === b) then(); });
   const show = () => {
     const Q = C.sheet[i]; box.innerHTML = `<div class="dots">${C.sheet.map((_, k) => `<i class="${ans[k] != null ? 'on' : ''}"></i>`).join('')}</div><h2>${i + 1}번</h2><p class="q">${esc(Q.q)}</p><div class="choices">${Q.choices.map((c, k) => `<button type="button" data-k="${k}" class="${ans[i] === k ? 'ok' : ''}">${esc(c)}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
     box.querySelectorAll('[data-k]').forEach((c) => { c.onclick = async () => {
       const k = +c.dataset.k; if (Q.answer >= 0 && Q.answer !== k) { c.classList.add('no'); $('.fb', box).textContent = '다시 생각해 봐요'; return; }
-      ans[i] = k; c.classList.add('ok'); box.querySelectorAll('button').forEach((x) => { x.disabled = true; }); $('.fb', box).textContent = '맞았어요!'; const n = empty(); if (n < 0) t.done = true; book.save(); await new Promise((r) => setTimeout(r, 750)); if (!b.isConnected) return; if (n >= 0) { i = n; return show(); }
+      ans[i] = k; c.classList.add('ok'); box.querySelectorAll('button').forEach((x) => { x.disabled = true; }); $('.fb', box).textContent = `맞았어요! ${Q.why || ''}`; const n = empty(); if (n < 0) t.done = true; book.save(); if (Q.why) { box.insertAdjacentHTML('beforeend', '<button class="bt gold go" type="button">다음</button>'); $('.go', box).focus({ preventScroll: true }); $('.go', box).scrollIntoView({ block: 'nearest' }); await new Promise((r) => { $('.go', box).onclick = r; }); } else await new Promise((r) => setTimeout(r, 750)); if (!b.isConnected) return; if (n >= 0) { i = n; return show(); }
       E?.party?.(); box.innerHTML = `<h2>활동지를 다 풀었어요</h2><button class="bt gold go" type="button">좋아요</button>`; $('.go', box).onclick = () => { b.remove(); then(); }; if (!town) steps(C);
     }; });
   }; show();

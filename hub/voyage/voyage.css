@@ -85,7 +85,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 .calm *{animation:none!important;transition:none!important}
 /* 특강 마을: 이름표 · 가까이 보기 · 엽서 · 놀이터 · 내 방 */
 .labs{position:fixed;inset:0;z-index:2;pointer-events:none}.lab{position:absolute;left:0;top:0;pointer-events:auto;background:#FFF8EC;border:3px solid #4A3426;border-radius:14px;box-shadow:0 4px 0 #4A3426;padding:6px 16px;font-size:21px;min-height:50px;white-space:nowrap}
-.lab.on{background:#F2C14E;font-size:25px}.lab.done{background:#DDEBC5}.bt.green{background:#CFE6A8}
+.today{display:block;font-size:17px;color:#7A5C46}.lab.on{background:#F2C14E;font-size:25px}.lab.done{background:#DDEBC5}.bt.green{background:#CFE6A8}
 .guide.near{display:grid;gap:11px;width:min(660px,calc(100% - 32px));padding:14px 20px 18px}.guide.near header,.sheet.wide header{display:flex;align-items:center;justify-content:space-between;gap:12px}.guide.near h2{font-size:25px;line-height:1.2}.guide.near .tell{font-size:20px;min-height:2.6em}
 .guide.near .spots{display:flex;gap:9px;flex-wrap:wrap}.guide.near .spots .bt{flex:1;padding:5px 10px}.guide.near .bt.go{width:100%}
 .pcard{margin:0;background:#fff;border:2px solid #E5D2B4;border-radius:8px;padding:7px 7px 5px;box-shadow:0 3px 0 #E5D2B4}.pcard img,.pcard span{display:grid;place-items:center;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;background:#EADBC0;font-size:34px;color:#A88E72}.pcard figcaption{font-size:17px;padding-top:4px;display:flex;gap:8px;align-items:center;justify-content:center}

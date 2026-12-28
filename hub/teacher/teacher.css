@@ -89,3 +89,10 @@ textarea{font:inherit;width:100%;border:2px solid var(--line);border-radius:10px
 #homeUndo[hidden]{display:none}
 @media (min-width:1100px) and (max-width:1420px){.top{gap:8px;padding:12px 14px}.tabs button{padding:6px 9px;font-size:16px}.top .out{padding:5px 10px}}
 @media (max-width:900px){.pub .st{justify-self:start}}
+
+/* 특강: 오늘 수업 · 활동지 고치기 */
+.today{background:#FFF1D2;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.today-top{display:flex;align-items:center;gap:8px}.today-top b{font:400 19px Jua}.today select{width:100%;font-family:Jua,sans-serif;font-size:17px;text-overflow:ellipsis}.today .hint{margin:0}.today .row .btn:not(.small){flex:1}.today .btn.small{min-height:40px;font-size:15px}
+#specials .cards{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+#sheetBox{width:min(720px,94vw)}#sheetBox .grow{flex:1}.qedit{border:2px solid var(--line);border-radius:14px;padding:8px 12px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;min-width:0}.qedit legend{font:400 18px Jua;padding:0 6px}.qedit .inline{flex-wrap:nowrap}.qedit input:not([type=radio]){flex:1;width:100%;min-width:0;display:block;margin:0}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}.opt input[type=radio]{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--leaf);display:block}.opt.any{font-size:15px;color:var(--soft)}
+#sheetReset[hidden]{display:none}
+@media(max-width:560px){.opts{grid-template-columns:1fr}#specials .cards{grid-template-columns:minmax(0,1fr)}}
