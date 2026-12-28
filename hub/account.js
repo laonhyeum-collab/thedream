@@ -82,13 +82,15 @@ export const Account = {
     return this.current() || { teacher: true, pick: true };
   },
   // 나가기: 이 기기에서 계정을 지워요(다음 아이는 자기 아이디로)
+  // 선생님: 어느 학교 반으로 볼지 다시 골라요
+  chooseClass(app) { return new Promise((resolve) => openSheet({ app, guest: false }, resolve)); },
   logout() { write({}); },
   forgetClass() { write({}); },
   // 로그인 화면을 띄우고, 들어가면 아이 정보를 돌려줘요. 저장소가 없으면 { guest: true } (연습)
   //   opts: { app: '앱 이름', guest: false(연습 단추 없음), cancel: true(닫기 단추 → { cancel: true }) }
   require(opts = {}) {
     const me = this.current();
-    if (me) return Promise.resolve(me);
+    if (me && !opts.pick) return Promise.resolve(me);   // pick: 선생님이 반을 다시 골라요
     return new Promise((resolve) => openSheet(opts, resolve));
   },
 };
@@ -174,10 +176,10 @@ function pickClass(box, title, done) {
 }
 // 학생 화면 왼쪽의 작은 「선생님」 표: 지금 어느 반인지 보이고, 누르면 반을 바꾸거나 나가요
 function teacherTag(k) {
-  if (document.getElementById('bb-teacher') || !document.body) return;
-  const b = Object.assign(document.createElement('button'), { id: 'bb-teacher', type: 'button', textContent: '선생님' });
+  if (!document.body) return; const name = ['선생님', k.school, k.name].filter(Boolean).join(' · '), had = document.getElementById('bb-teacher'); if (had?.textContent === name) return; had?.remove();
+  const b = Object.assign(document.createElement('button'), { id: 'bb-teacher', type: 'button', textContent: name });
   b.title = `${k.school || ''} ${k.name || ''} · 반 바꾸기`.trim(); b.setAttribute('aria-label', b.title);
-  b.style.cssText = 'position:fixed;left:0;top:42%;z-index:9990;writing-mode:vertical-rl;font:17px Jua,system-ui,sans-serif;letter-spacing:1px;color:#FFF8EC;background:#4A3426;border:0;border-radius:0 14px 14px 0;padding:14px 7px;min-height:44px;cursor:pointer;opacity:.9';
+  b.style.cssText = 'position:fixed;left:0;top:50%;transform:translateY(-50%);max-height:80vh;overflow:hidden;z-index:9990;writing-mode:vertical-rl;font:17px Jua,system-ui,sans-serif;letter-spacing:1px;color:#FFF8EC;background:#4A3426;border:0;border-radius:0 14px 14px 0;padding:14px 7px;min-height:44px;cursor:pointer;opacity:.9';
   b.onclick = () => openSheet({ cancel: true, app: `지금 ${[k.school, k.name].filter(Boolean).join(' ')}` }, (r) => { if (!r.cancel) location.reload(); });
   document.body.append(b);
 }

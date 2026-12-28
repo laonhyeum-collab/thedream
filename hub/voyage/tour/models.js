@@ -18,17 +18,34 @@ export function house({ wall = '#A8653F', dark = '#7E4A2E', w = 6.4, h = 3.3, d 
   const cols = ['#FFD36B', '#F0765F', '#8FD08A'], N = Array.from({ length: 15 }, (_, i) => i); many(g, G.ball(0.13, 8), mat('#fff', { emissive: '#FFC97A', emissiveIntensity: 0.55 }), N, (i, _, q) => { const t = i / 7 - 1; q.position.set(t * (w / 2 + 0.6), h + top - Math.abs(t) * (top + 0.45) - 0.12, d / 2 + 0.72); }, cols).castShadow = false; return g;
 }
 export function deer(s = 1) {
-  const g = new THREE.Group(), b = '#9A7354', l = '#E6D5BF', a = '#D8BE94', neck = new THREE.Group(), head = new THREE.Group();
+  const g = new THREE.Group(), b = '#9A7354', l = '#E6D5BF', a = '#D8BE94', neck = new THREE.Group(), head = new THREE.Group(), eyeM = new THREE.MeshStandardMaterial({ color: '#2E1E14', roughness: 0.4 }), eyes = [], leg = [];
   put(g, G.ball(0.8, 22), b, 0, 1.55, 0, { s: [0.8, 0.84, 1.35] }); put(g, G.ball(0.2, 10), l, 0, 1.85, -1.08); neck.position.set(0, 1.85, 0.75); g.add(neck); put(neck, G.cyl(0.3, 0.45, 1.2, 14), l, 0, 0.45, 0.25, { r: [0.5, 0, 0] }); head.position.set(0, 1, 0.55); neck.add(head);
-  put(head, G.ball(0.42, 20), b, 0, 0, 0, { s: [0.86, 0.9, 1.2] }); put(head, G.ball(0.27, 16), l, 0, -0.12, 0.42); put(head, G.ball(0.1, 12), '#4A3426', 0, -0.04, 0.68);
+  put(head, G.ball(0.42, 20), b, 0, 0, 0, { s: [0.86, 0.9, 1.2] }); put(head, G.ball(0.27, 16), l, 0, -0.12, 0.42); const nose = put(head, G.ball(0.1, 12), '#4A3426', 0, -0.04, 0.68);
   for (const k of [-1, 1]) {
-    put(head, G.ball(0.075, 12), '#2E1E14', k * 0.29, 0.11, 0.3); put(head, G.ball(0.024, 6), new THREE.MeshBasicMaterial({ color: '#fff' }), k * 0.31, 0.145, 0.355); put(head, G.cone(0.14, 0.42, 10), b, k * 0.44, 0.2, -0.16, { r: [0, 0, -k * 1.2] });
+    eyes.push(put(head, G.ball(0.075, 12), eyeM, k * 0.29, 0.11, 0.3)); put(head, G.ball(0.024, 6), new THREE.MeshBasicMaterial({ color: '#fff' }), k * 0.31, 0.145, 0.355); put(head, G.cone(0.14, 0.42, 10), b, k * 0.44, 0.2, -0.16, { r: [0, 0, -k * 1.2] });
     const h = new THREE.Group(); h.position.set(k * 0.17, 0.3, -0.12); h.rotation.set(-0.25, 0, -k * 0.42); head.add(h); put(h, G.cyl(0.055, 0.085, 1.25, 8), a, 0, 0.62, 0); const t = new THREE.Group(); t.position.set(0, 1.2, 0); t.rotation.set(0.35, 0, k * 0.55); h.add(t); put(t, G.cyl(0.035, 0.056, 0.95, 8), a, 0, 0.44, 0);
     for (const [y, r, n] of [[0.3, 1.15, 0.5], [0.75, 0.95, 0.55], [1.15, -0.7, 0.45]]) { const p = new THREE.Group(); p.position.set(0, y, 0); p.rotation.set(r, 0, -k * 0.2); h.add(p); put(p, G.cyl(0.03, 0.05, n, 7), a, 0, n / 2, 0); }
-    for (const j of [-1, 1]) { put(g, G.cyl(0.14, 0.1, 1.15, 10), l, k * 0.36, 0.72, j * 0.66); put(g, G.cyl(0.13, 0.17, 0.22, 10), '#4A3426', k * 0.36, 0.11, j * 0.66); }
+    for (const j of [-1, 1]) { const L = [put(g, G.cyl(0.14, 0.1, 1.15, 10), l, k * 0.36, 0.72, j * 0.66), put(g, G.cyl(0.13, 0.17, 0.22, 10), '#4A3426', k * 0.36, 0.11, j * 0.66)]; if (k < 0 && j > 0) leg.push(...L); }
   }
   put(g, G.box(1.36, 0.1, 1.25), '#D9503C', 0, 2.2, -0.1); put(g, G.box(1.4, 0.06, 0.16), '#F2C14E', 0, 2.24, 0.4); put(neck, new THREE.TorusGeometry(0.44, 0.09, 10, 24), '#D9503C', 0, 0.22, 0.12, { r: [1.2, 0, 0] }); put(neck, G.ball(0.13, 12), glow('#F2C14E', '#C98A2E', 0.3), 0, -0.02, 0.56);
-  g.scale.setScalar(s); Object.assign(g.userData, { neck, head }); return g;
+  g.scale.setScalar(s); Object.assign(g.userData, { neck, head, nose, eyes, eyeM, leg }); return g;
+}
+// 순록의 한 곳을 눌렀을 때: 뿔 흔들기 · 코에서 하얀 김 · 발 구르기 · 눈 깜빡이며 빛깔 바꾸기
+export function deerReact(S, g) {
+  const N = 14, puff = Array.from({ length: N }, () => { const p = put(S, G.ball(0.1, 8), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0 }), 0, 0, 0, { cast: false }); p.visible = false; return Object.assign(p, { v: new THREE.Vector3(), t: 9 }); }), base = g.userData.leg.map((m) => m.position.y), dark = C('#2E1E14'), gold = C('#F2B632'), blue = C('#3E8FD6'); let name = '', t = 9, next = 0, i = 0;
+  const at = (o, y = 0) => o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, y, 0)), blow = (p, v) => { const q = puff[i++ % N]; q.position.copy(p); q.v.copy(v); q.t = 0; q.visible = true; };
+  return {
+    at: (n) => { const u = g.userData; g.updateMatrixWorld(true); return n === '뿔' ? [at(u.head, 1.25), 6.2] : n === '코' ? [at(u.nose), 3.7] : n === '발굽' ? [at(u.leg[1], 0.1), 4.2] : [at(u.eyes[0]), 3.1]; },
+    go: (n) => { name = n; t = 0; next = 0; },
+    tick(dt, T) {
+      t += dt; const u = g.userData, on = t < 3.2 ? Math.min(1, t * 5, (3.2 - t) * 3) : 0, is = (n) => (name === n ? on : 0);
+      u.head.rotation.z = Math.sin(t * 9) * 0.24 * is('뿔'); u.nose.scale.setScalar(1 + (0.35 + Math.sin(t * 10) * 0.25) * is('코')); if (on && (name === '코' || name === '눈' || name === '발굽')) { u.head.rotation.y *= 1 - on; u.neck.rotation.x *= 1 - on; }
+      const step = Math.max(0, Math.sin(t * 7)) * 0.42 * is('발굽'); u.leg.forEach((m, k) => { m.position.y = base[k] + step; });
+      const wink = is('눈') && t % 1.05 < 0.16 ? 0.12 : 1; u.eyes.forEach((e) => e.scale.set(1 + is('눈') * 0.35, wink * (1 + is('눈') * 0.35), 1 + is('눈') * 0.35)); u.eyeM.color.copy(dark).lerp(t < 1.6 ? gold : blue, is('눈')); u.eyeM.emissive.copy(u.eyeM.color).multiplyScalar(0.35 * is('눈'));
+      if (on && t > next) { if (name === '코') { next = t + 0.16; const f = new THREE.Vector3(0, -0.05, 1).transformDirection(g.matrixWorld); blow(at(u.nose), f.multiplyScalar(0.9).add(new THREE.Vector3((rn(i) - 0.5) * 0.3, 0.25, 0))); } if (name === '발굽') { next = t + 0.9; for (let k = 0; k < 5; k++) blow(at(u.leg[1], -0.05), new THREE.Vector3((rn(i) - 0.5) * 1.6, 0.8, (rn(i + 40) - 0.2) * 1.2)); } }
+      for (const p of puff) { if (p.t > 1.2) { p.visible = false; continue; } p.t += dt; p.position.addScaledVector(p.v, dt); p.v.multiplyScalar(1 - dt * 1.4); p.scale.setScalar(0.7 + p.t * 1.9); p.material.opacity = Math.max(0, 0.85 - p.t * 0.75); }
+    },
+  };
 }
 // 순록 움직임: eat 1이면 고개를 내려 먹어요
 export function deerAct(g, T, eat = 0) { const u = g.userData; u.neck.rotation.x = Math.sin(T * 0.9) * 0.04 + eat * 1.15; u.head.rotation.x = -eat * 0.25 + (eat ? Math.sin(T * 9) * 0.09 * eat : 0); u.head.rotation.y = Math.sin(T * 0.55) * 0.22 * (1 - eat); }

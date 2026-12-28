@@ -37,3 +37,7 @@ test('30주 뱃길: 한국에서 출발해 한국으로, 주차 번호가 차례
 test('계절 테마 4개가 모두 있어요(고른 계절과 다른 배경이 나오지 않게)', async () => {
   for (const id of ['spring', 'summer', 'autumn', 'winter']) assert.equal((await import(new URL('../world/themes/' + id + '.js', import.meta.url))).default.id, id);
 });
+
+test('예전 섬 화면은 지웠어요: 학생 화면은 hub/voyage 하나', () => {
+  assert.deepEqual(readdirSync(new URL('../world/', import.meta.url)).filter((f) => /\.html$/.test(f)).sort(), ['together.html', 'tv.html']);
+});

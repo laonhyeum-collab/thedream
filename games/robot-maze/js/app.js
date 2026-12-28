@@ -207,7 +207,7 @@ function resetRun() {
 function addBlock(cmd) {
   if (mode === 'run' || program.length >= level.maxBlocks) return;
   resetRun();
-  program.push(cmd);
+  program.push(cmd); view3d?.front();
   say(program.length >= level.maxBlocks ? `블록은 ${level.maxBlocks}개까지 놓을 수 있어요.` : '');
   render();
 }

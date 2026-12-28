@@ -207,6 +207,7 @@ jobs:
           cp -r budget _site/budget   # 한달 가계부(앱 모음에만 있고 공개용 홈페이지에는 넣지 않아요)
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
           for f in index.html concept.html js/m21.js video/m21_func1.mp4; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done
+          node site/add-back.mjs _site   # 앱마다 「돌아가기」 단추
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

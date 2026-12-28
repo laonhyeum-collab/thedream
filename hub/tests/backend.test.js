@@ -153,6 +153,7 @@ test('진도·계절·항구·자유시간 앱, 지금 접속한 아이', () => 
   assert.equal(l.week, 4); assert.equal(l.season, 'winter');
   const a = s.made[0], r = s.call({ action: 'login', classCode: s.code, loginId: a.loginId, pin: a.pin });
   s.call({ action: 'hello', classCode: s.code, loginId: r.loginId, token: r.token, place: 'lesson' });
+  assert.deepEqual(s.call({ action: 'hello', classCode: s.code, loginId: r.loginId, token: r.token, place: 'lesson' }).friends, [], '나는 친구 목록에 없어요');
   const h = s.T({ action: 'hereList', classCode: s.code });
   assert.equal(h.here.length, 1); assert.equal(h.here[0].place, 'lesson'); assert.equal(h.total, 3);
 });
