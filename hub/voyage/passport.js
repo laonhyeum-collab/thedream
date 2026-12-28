@@ -7,10 +7,10 @@ import { ic, flag, esc } from './icons.js';
 const when = (t) => (t ? new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const size = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB');
 export const passNo = (id) => '배-' + String([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10000).padStart(4, '0');
-const ALL = [['pass', 'pass', '여권'], ['mail', 'mail', '쪽지'], ['file', 'file', '자료'], ['art', 'art', '내 작품'], ['face', 'face', '꾸미기']];
+const ALL = [['pass', 'pass', '여권'], ['card', 'cam', '엽서'], ['mail', 'mail', '쪽지'], ['file', 'file', '자료'], ['art', 'art', '내 작품'], ['face', 'face', '꾸미기']];
 
 export function passport(over, o) {
-  const TABS = o.place ? [['pass', 'home', '내 방'], ...ALL.slice(1)] : ALL;
+  const TABS = o.place ? [['pass', 'home', '내 방'], ...ALL.slice(2)] : o.streets?.length ? ALL : ALL.filter(([k]) => k !== 'card');
   const b = document.createElement('div'); b.className = 'veil'; b.innerHTML = `<div class="passwrap ${o.place ? 'room' : ''}" role="dialog" aria-label="${o.place ? '내 방' : '내 여권'}"><div class="book" id="bk"></div><nav class="tabs">${TABS.map(([k, i, n]) => `<button class="bt" data-t="${k}" type="button">${ic[i]}${n}</button>`).join('')}<button class="bt" id="px" type="button">닫기</button></nav></div>`; over.append(b);
   const $ = (q) => b.querySelector(q), bk = $('#bk'); let page = null, look = o.look, cur = '';
   const close = () => { b.remove(); if (look !== o.look) o.redraw(); }; $('#px').onclick = close; b.onclick = (e) => { if (e.target === b) close(); };
@@ -31,6 +31,11 @@ export function passport(over, o) {
       bk.innerHTML = `<section class="pg"><div class="id"><img class="ph" alt="내 캐릭터"><div><small>별명</small><button class="nick" type="button">${esc(o.trip.nick || '별명 짓기')}</button><small>여권 번호</small><b>${passNo(o.me.classCode + o.me.loginId)}</b><small>탄 곳</small><b>부산항</b><small>도장</small><b>${n}개</b></div></div><small style="margin-top:16px;font-size:18px">내가 푼 퍼즐</small><div class="bars">${KINDS.map((k) => `<div>${k.name}<span><i style="width:${count(k.id) / 29 * 100}%"></i></span>${count(k.id)}</div>`).join('')}</div></section>
         <section class="pg"><h2>입국 도장</h2>${o.special ? '<p class="sm" style="margin-top:10px">특강에서는 계절 바다를 여행해요</p>' : `<div class="stamps">${list.map((p) => `<button type="button" data-w="${p.week}" class="${stamped(o.trip, p) ? '' : 'no'}">${flag(p.cc)}${p.home ? '인천 도착' : p.name}</button>`).join('')}</div>`}</section>`;
       o.photo(look).then((u) => { const i = bk.querySelector('.ph'); if (i && u) i.src = u; }); bk.querySelector('.nick').onclick = nick; bk.querySelectorAll('[data-w]').forEach((x) => { x.onclick = () => { b.remove(); o.visit(+x.dataset.w); }; });
+    },
+    async card() {   // 일반 반: 거리를 걸은 나라에서 찍은 엽서
+      const L = (await Promise.all(o.streets.map((s) => s.text()))).map((m) => m.default); if (cur !== 'card') return; const got = (P, k) => o.trip.tour?.[P.id]?.[k];
+      wide(`<h2>내 엽서 ${L.reduce((n, P) => n + Object.keys(P.sights).filter((k) => got(P, k)).length, 0)}장</h2>${L.map((P) => `<h3 class="cards-h">${flag(P.cc)}${esc(P.name)}</h3><div class="cards three">${Object.entries(P.sights).map(([k, s]) => `<figure class="pcard ${got(P, k) ? '' : 'no'}" data-c="${P.id}.${k}"><span>${got(P, k) ? '' : '?'}</span><figcaption>${esc(s.name)}</figcaption></figure>`).join('')}</div>`).join('')}`);
+      for (const P of L) for (const k in P.sights) if (got(P, k)) o.card(P.id, k).then((u) => { const s = bk.querySelector(`[data-c="${P.id}.${k}"] span`); if (s && u) s.outerHTML = `<img src="${u}" alt="">`; });
     },
     async mail() {
       wide('<p class="sm">쪽지를 가져오고 있어요</p>'); await load(); if (cur !== 'mail') return; let re = '';

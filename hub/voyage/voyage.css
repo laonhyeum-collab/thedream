@@ -99,3 +99,6 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 @media(min-width:701px){.guide.near{left:auto;right:20px;top:104px;bottom:auto;translate:none;width:380px;max-height:calc(100% - 120px);overflow:auto;padding:16px 20px 22px}.guide.near .spots .bt{flex:1 1 40%}}
 .veil:has(.room){background:rgba(58,40,28,.82)}
 @media(max-height:620px) and (min-width:701px){.guide.near{top:92px;max-height:calc(100% - 100px);padding:9px 14px 13px;gap:6px}.guide.near h2{font-size:20px}.guide.near .tell{font-size:16.5px;min-height:2.6em}.guide.near .spots{flex-wrap:nowrap;gap:6px}.guide.near .spots .bt{flex:1 1 auto;padding:3px 5px;font-size:16px}.guide.near .bt{min-height:48px}.guide.near .bt.go{min-height:50px;font-size:20px}.lab{font-size:17px;padding:3px 10px;min-height:48px}.lab.on{font-size:19px}}
+.cards.three{grid-template-columns:repeat(3,1fr)}.cards-h{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:21px;font-weight:400}.cards-h .fl{width:36px}
+@media(max-width:700px){.cards.three{grid-template-columns:1fr 1fr}}
+.lab.lock{opacity:.8}

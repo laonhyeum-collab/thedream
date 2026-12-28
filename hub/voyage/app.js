@@ -17,7 +17,7 @@ import { KINDS } from './puzzle-data.js';
 import { openPuzzle } from './puzzles.js';
 import { passport } from './passport.js';
 import { ic, emblem, flag, esc } from './icons.js';
-import { PLACES, DAYS } from './tour/places.js';
+import { PLACES, STREETS, DAYS } from './tour/places.js';
 import { lampsOn, LAMPS } from './tour/path.js';
 import { village } from './tour/village.js';
 import { entrance } from './tour/tour.js';
@@ -36,6 +36,7 @@ function sheet(html, { close = true } = {}) { const b = document.createElement('
 const on = (q, f, el = ui) => { const b = $(q, el); if (b) b.onclick = f; };
 const special = () => cls?.kind === 'special', season = () => (special() && SEASON[cls.season] ? cls.season : seasonNow()), week = () => Math.max(1, Math.min(30, cls?.week || 1));
 const tripPlace = () => (special() ? PLACES[season()] : null);   // 특강 여행지(다 만든 계절만)
+const streetOf = (p) => (special() || p.home ? null : STREETS[p.id]);   // 걸어 다니는 나라(다 만든 나라만)
 const placeName = (p) => `${p.name} ${p.port}`;
 const sheetTitle = (p) => (p.home ? '한국 인천' : placeName(p));
 let ping = ''; function hello(place) { if (ping === place) return; ping = place; Account.call({ action: 'hello', place }).catch(() => {}); }
@@ -82,7 +83,7 @@ async function refreshMail() { try { const d = await Account.call({ action: 'myP
 async function refresh() {
   if (document.hidden) return; const place = { map: 'home', land: 'lesson', free: 'plaza' }[view] || 'home'; Account.call({ action: 'hello', place }).catch(() => {}); refreshMail();
   try { const old = week(), port = cls?.port, d = await Account.classList(), c = (d.classes || []).find((x) => x.code === Account.classCode()); if (!c) return; cls = c;
-    if (special()) return void town?.changed(c); if (week() !== old) { remember(week()); const was = here; toast(`${sheetTitle(portOf(week()))}에 도착했어요`); if (view === 'map' && !over.childElementCount) { here = week(); map(); } else if (was === old) here = old; } else if (port !== c.port && view === 'land' && !over.childElementCount) steps(await content()); } catch { /* 다음에 */ }
+    if (special()) return void town?.changed(c); if (town && week() === old) return void town.changed(c); if (week() !== old) { remember(week()); const was = here; toast(`${sheetTitle(portOf(week()))}에 도착했어요`); if (view === 'map' && !over.childElementCount) { here = week(); map(); } else if (was === old) here = old; } else if (port !== c.port && view === 'land' && !over.childElementCount) steps(await content()); } catch { /* 다음에 */ }
 }
 const done = (w) => trip['w' + w] || {};
 
@@ -108,7 +109,7 @@ const spot = (p) => [px(p.at[1]), pz(p.at[0])];
 let dock = '';   // 배가 서 있는 섬
 const NAME = { sheet: '활동지 섬', together: '함께 섬', puzzle: '퍼즐 섬', port: '항구', free: '놀이 섬' };
 async function land(from = '') {
-  if (tripPlace()) return visit(from);
+  if (tripPlace()) return visit(from); if (streetOf(portOf(here))) return street(from);
   view = 'land'; dock = from; hello('lesson'); const C = await content(), p = portOf(here); if (view !== 'land') return;
   ui.innerHTML = top(special() ? `${SEASON_NAME[season()]} 특강` : flag(p.cc) + sheetTitle(p), special() ? '' : tb('tMap', 'map', '지도', 'green')) + '<div class="signs"></div><section class="card guide" id="guide" aria-live="polite"></section>';
   on('#tMap', () => { here = week(); map(); }); wireTop(); const L = stopList(C), n = portOf(Math.min(30, here + 1));
@@ -142,13 +143,21 @@ async function visit(from = '') {
     free: list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })), thumb: (k) => `${SITE_ROOT}site/thumbs/${k}.jpg`, openFree: (k) => { hello('plaza'); const a = list.find((q) => q.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, 'play'); } });
   town = v; if (from === 'play') v.play();
 }
+// ---------- 일반 반: 나라 거리를 걸어요 ----------
+async function street(from = '') {
+  view = 'land'; dock = from; hello('lesson'); const w = here, p = portOf(w), pl = streetOf(p), [P, X, C] = await Promise.all([pl.scene(), pl.text(), content()]); if (view !== 'land' || here !== w) return; const T = X.default, { app, list } = plan(C), t = () => done(w);
+  town = village({ T, P: P.default, stage, scene, ui, over, cls, trip, toast, save: () => book.save(), mine: look, at: from, who: me.classCode + '.' + me.loginId, face: () => lookPhoto(look, lookColors(look)),
+    top: (title) => top(title, tb('tMap', 'map', '지도', 'green')), wireTop: () => { wireTop(); on('#tMap', () => { here = week(); map(); }); },
+    app: list.includes('together') ? app : null, appDone: () => t().app, sheet: () => ({ n: list.includes('sheet') ? C.sheet.length : 0, done: !!t().done }), openSheet: (then) => work(C, then), openApp: () => open('together', C, 'work'),
+    puzzle: list.includes('puzzle') ? { done: () => solved(trip, p.id) === 4, open: () => puzzles(C) } : null, port: { home: p.home, open: canGo, done: () => !!t().sailed, go: () => depart(C, canGo()) } });
+}
 const totalDays = () => DAYS[(cls?.apps || []).find((a) => DAYS[a])] || 4;
 const freeList = () => FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === season()));
 function plain(L, C) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign ${s.state}" data-k="${s.k}" type="button"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => { dock = b.dataset.k; open(dock, C); }; }); }   // 입체를 못 그리는 기기
-function steps(C) { if (view !== 'land') return; const L = stopList(C); E?.set ? E.set(L) : plain(L, C); guide(L); }
-function open(k, C) {
+function steps(C) { if (view !== 'land') return; if (town) return town.town(); const L = stopList(C); E?.set ? E.set(L) : plain(L, C); guide(L); }
+function open(k, C, back = k) {
   const { app } = plan(C); if (view !== 'land') return;
-  ({ sheet: () => work(C), together: () => { (trip['w' + (special() ? 0 : here)] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name); }, puzzle: () => puzzles(C), port: () => depart(C, canGo()), free })[k]();
+  ({ sheet: () => work(C), together: () => { (trip['w' + (special() ? 0 : here)] ||= {}).app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, back); }, puzzle: () => puzzles(C), port: () => depart(C, canGo()), free })[k]();
 }
 function work(C, then = () => steps(C)) {   // 활동지
   const key = 'w' + (special() ? 0 : here), t = (trip[key] ||= {}), ans = (t.answers ||= []), empty = () => C.sheet.findIndex((_, i) => ans[i] == null); let i = Math.max(0, empty()); const b = sheet(''), box = b.firstChild;
@@ -178,7 +187,7 @@ async function depart(C, open) {
   const p = portOf(here), t = done(here); if (t.sailed && here < 30) return here === week() ? goSea(p) : toast('이미 다녀온 나라예요. 지도에서 배를 찾아봐요');
   if (!open) return toast(hasPuzzle(p) ? '퍼즐을 다 풀면 배가 떠나요. 선생님이 수업을 마쳐도 떠나요' : '선생님이 수업을 마치면 배가 떠나요');
   const st = sail(trip, p); book.save(); if (p.home) { E?.party?.(); return stampSheet(p, () => openPass('pass')); }
-  $('#guide').hidden = true; $('.signs').hidden = true; await E?.leave?.(); if (view !== 'land') return; st ? stampSheet(p, () => goSea(p)) : goSea(p);
+  $('#guide').hidden = true; if ($('.signs')) $('.signs').hidden = true; await E?.leave?.(); if (view !== 'land') return; st ? stampSheet(p, () => goSea(p)) : goSea(p);
 }
 
 // ---------- 출항: 다음 나라 알려 주기 ----------
@@ -199,13 +208,14 @@ function free(from = '') {
 }
 // 앱을 이 화면 안에서 열어요: 언제든 위쪽 단추로 배에 돌아와요. 그동안 배 장면은 꺼서 앱이 느려지지 않아요
 function inApp(url, name, from = 'together') {
-  const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${tripPlace() ? ic.home + '마을로 돌아가기' : ic.ship + '배로 돌아가기'}</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
+  const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${tripPlace() ? ic.home + '마을로 돌아가기' : again === 'land' && town ? ic.home + '거리로 돌아가기' : ic.ship + '배로 돌아가기'}</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
   $('button', f).onclick = () => { f.remove(); again === 'free' ? free(from) : again === 'land' ? land(from) : map(); };
 }
 
 // ---------- 여권 ----------
 function openPass(tab) {
-  passport(over, { tab, me, cls, trip, look, week: week(), special: special(), place: special() && tripPlace() ? { ...tripPlace(), lamps: [lampsOn(cls, totalDays()), LAMPS], card: (id, k) => pickCard(me.classCode + '.' + me.loginId, id, k, () => lookPhoto(look, lookColors(look))) } : null, apps: HUB_APPS.filter((a) => (cls?.apps || []).includes(a.id)), calm: isCalm(), photo: (c) => lookPhoto(c, lookColors(c)),
+  const card = (id, k) => pickCard(me.classCode + '.' + me.loginId, id, k, () => lookPhoto(look, lookColors(look)));
+  passport(over, { tab, me, cls, trip, look, week: week(), special: special(), place: special() && tripPlace() ? { ...tripPlace(), lamps: [lampsOn(cls, totalDays()), LAMPS], card } : null, card, streets: special() ? [] : PORTS.filter((p) => p.week <= Math.max(1, week()) && streetOf(p)).map(streetOf), apps: HUB_APPS.filter((a) => (cls?.apps || []).includes(a.id)), calm: isCalm(), photo: (c) => lookPhoto(c, lookColors(c)),
     nick: (v) => { trip.nick = v; book.save(); }, seen: () => { mail = 0; $('#tMail i')?.remove(); }, toast,
     dress: async () => { look = (await openMaker(me, look)) || look; return look; }, setCalm: (v) => { setCalm(v); if (E) E.quiet = v; document.body.classList.toggle('calm', v); },
     visit: (w) => { here = w; land(); }, redraw: () => { if (view === 'land') land(dock); }, out: () => { Account.logout(); location.reload(); } });

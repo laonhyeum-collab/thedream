@@ -26,13 +26,13 @@ export function tour(box, place, o) {
   // 넓은 화면은 오른쪽에 설명 칸이 있어서 그만큼 장면을 왼쪽으로 밀어요
   const shot1 = (k, side = true) => { const s = tall ? place.stops[k].t : place.stops[k].near; if (tall) return s; const d = s.d * (side && !place.stops[k].fix ? Math.max(1, 1.75 * innerHeight / innerWidth) : 1); return { ...s, d, x: s.x + (side ? d * 0.404 * 400 / innerHeight : 0) }; };
   const friends = (v) => kids.forEach((q, i) => { if (i) q.visible = v || q.position.z < pos[1] - 9; });   // 가까이 볼 때 카메라를 막는 친구는 잠깐 비켜요
-  E.near = (k) => { near = k; signs.hidden = true; friends(false); face(k); if (k !== 'aurora') me.userData.how = 'cheer'; setTimeout(() => { if (near) me.userData.how = 'idle'; }, 1500); E.go(shot1(k)); };
+  E.near = (k) => { near = k; signs.hidden = true; friends(false); face(k); if (!place.stops[k].fix) me.userData.how = 'cheer'; setTimeout(() => { if (near) me.userData.how = 'idle'; }, 1500); E.go(shot1(k)); };
   E.back = () => { near = ''; friends(true); signs.hidden = false; me.userData.how = 'idle'; az = 0; if (W.turn[E.last]) W.turn[E.last].rotation.y = 0.75; E.go(view(pos)); };
-  E.look1 = (k, name, v) => { const s = shot1(k), z = W.zoom?.[k]?.[name], d = s.d * 0.66; W.say?.(k, v); E.go(z ? { ...s, d, x: place.stops[k].at[0] + z[0] + (tall ? 0 : d * 0.404 * 380 / innerHeight), y: z[1] - (tall ? 1.1 : 0) } : s); };
+  E.look1 = (k, name, v) => { const s = shot1(k), z = W.zoom?.[k]?.[name], d = s.d * 0.66 * (z?.[2] || 1); W.say?.(k, v); E.go(z ? { ...s, d, x: place.stops[k].at[0] + z[0] + (tall ? 0 : d * 0.404 * 380 / innerHeight), y: z[1] - (tall ? 1.1 * (z[2] || 1) : 0) } : s); };
   E.act = (k) => { E.go(shot1(k)); W.act?.(k, me); me.userData.how = 'cheer'; clearTimeout(shot); shot = setTimeout(() => { if (near) me.userData.how = 'idle'; }, 2200); };
   E.party = () => { me.userData.how = 'cheer'; clearTimeout(shot); shot = setTimeout(() => { me.userData.how = 'idle'; }, 2600); };
   // 사진: 내가 앞을 보고 웃어요 → 그림 주소
-  E.photo = async (k) => { const s = shot1(k, false); busy = true; E.go((tall && place.stops[k].shot) || { ...s, y: s.y + (tall ? 1.1 : 0) }); me.rotation.y = s.az + (k === 'aurora' ? 0 : -0.25); me.userData.how = 'cheer'; await new Promise((r) => setTimeout(r, E.quiet ? 120 : 900)); const u = await E.snap(480, 320); me.userData.how = 'idle'; face(k); E.go(shot1(k)); busy = false; return u; };
+  E.photo = async (k) => { const P = place.stops[k], s = { ...P.near, d: P.near.d * 1.12, x: P.near.x + (P.fix ? -0.3 : 0.9) }; busy = true; me.rotation.y = s.az + (place.stops[k].fix ? 0 : -0.25); me.userData.how = 'cheer'; await new Promise((r) => setTimeout(r, E.quiet ? 120 : 900)); const u = await E.snap(480, 320, s); me.userData.how = 'idle'; face(k); E.go(shot1(k)); busy = false; return u; };
   // 손가락: 걸을 때는 밀어서 둘러보고 톡 눌러 걸어요. 가까이 볼 때는 물건을 돌려요
   const ray = new THREE.Raycaster(), flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), el = E.canvas; el.style.touchAction = 'none';
   el.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; el.setPointerCapture?.(e.pointerId); });
@@ -49,8 +49,10 @@ export function tour(box, place, o) {
     }
     me.position.x = pos[0]; me.position.z = pos[1]; if (!near) { const v = view(pos); E.go({ ...v, az: v.az + az }); }
     E.sun.position.set(sun0.x, sun0.y, sun0.z + pos[1] - 8); E.sun.target.position.set(0, 0, pos[1] - 8); E.sun.target.updateMatrixWorld();
-    kids.forEach((q, i) => { if (i && Math.hypot(q.position.x - pos[0], q.position.z - pos[1]) < 1.3 && !way.length) q.position.x += Math.sign(q.position.x - pos[0] || 1) * dt; act(q, T + i * 0.7, q.userData.how); }); W.tick(dt, T, pos);
+    kids.forEach((q, i) => { if (i && Math.hypot(q.position.x - pos[0], q.position.z - pos[1]) < 1.3 && !way.length) q.position.x += Math.sign(q.position.x - pos[0] || 1) * dt; act(q, T + i * 0.7, q.userData.how); }); kids.forEach((q, i) => { if (i && !near) q.visible = q.position.z < E.cam.position.z - 6.5; }); W.tick(dt, T, pos);
     if (!near) { const used = [], low = [0, 0], floor = innerHeight - (tall ? 150 : 118); stops.map((s, i) => [s, tag[i], place.stops[s.k]]).sort((a, b) => b[2].at[1] - a[2].at[1]).forEach(([s, b, p]) => { const q = E.at(...p.tag), far = E.cam.position.z - p.tag[2], w = b.offsetWidth / 2 + 6, h = b.offsetHeight + 6, off = q.back || far < 9 || q.x < w * 0.5 || q.x > innerWidth - w * 0.5; b.classList.toggle('behind', off); if (off) { const r = p.at[0] > 0 ? 1 : 0, y = floor - low[r]++ * h; b.style.transform = `translate(${r ? innerWidth - w - 8 : w + 8}px,${y}px) translate(-50%,-100%)`; return; } const x = Math.max(w, Math.min(innerWidth - w, q.x)); let y = Math.max(tall ? 142 : 134, q.y); for (let n = 0; n < 6; n++) { const u = used.find((r) => Math.abs(r[0] - x) < r[2] + w && Math.abs(r[1] - y) < h); if (!u) break; y = u[1] + h; } used.push([x, y, w]); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }); }
   };
+  // 떠나기: 배에 오르면 배가 항구를 나가요
+  E.leave = () => new Promise((ok) => { if (E.quiet || !W.leave) return ok(); busy = true; near = 'port'; friends(false); signs.hidden = true; me.userData.how = 'cheer'; W.leave(me); if (W.sea) E.go(tall ? { ...W.sea, d: W.sea.d * 1.35 } : W.sea); setTimeout(ok, 3600); });
   E.pos = pos; return E;
 }
