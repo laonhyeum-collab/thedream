@@ -1,0 +1,6 @@
+// node film.mjs still <편> <장수>   ·  node film.mjs part <편> <몇째> <모두>
+import { open } from './srv.mjs'; import fs from 'node:fs'; import { spawn } from 'node:child_process';
+const [mode, s, a, b] = process.argv.slice(2), { p, base, end } = await open(1920, 1080); await p.goto(base + '/film.html?s=' + s); await p.waitForFunction('window.ok', { timeout: 90000 }); const E = await p.evaluate('END');
+if (mode === 'still') { for (let i = 0; i < +a; i++) { const t = E * (i + 0.5) / +a; await p.evaluate((t) => seek(t), t); fs.writeFileSync(`st_${s}_${String(i).padStart(2, '0')}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); } }
+else { const N = Math.round(E * 30), f0 = Math.floor(N * +a / +b), f1 = Math.floor(N * (+a + 1) / +b), ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-threads', '2', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_range=tv', `pt_${s}_${a}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] }); for (let f = f0; f < f1; f++) { await p.evaluate((t) => seek(t), f / 30); const d = await p.screenshot({ type: 'jpeg', quality: 95 }); if (!ff.stdin.write(d)) await new Promise((r) => ff.stdin.once('drain', r)); } ff.stdin.end(); await new Promise((r) => ff.on('close', r)); }
+await end();

@@ -1,4 +1,0 @@
-import {open} from './srv.mjs';import fs from 'node:fs';const {p,base,end}=await open(900,1300);await p.goto(base+'/teen.html');await p.waitForFunction('window.ok');
-const boy={color:0x6E8F78,look:{hair:0,style:0,skin:0,hat:-1,top:1,bottom:1}},girl={color:0xC9836B,look:{hair:4,style:2,skin:0,hat:-1,top:0,bottom:1}},g2={color:0xE9E2D3,look:{hair:0,style:2,skin:0,hat:-1,top:1,bottom:1}};
-const Q={boy_point:{...boy,ry:.45,head:[0,.25,0],aR:[-.25,0,1.75],aL:[0,0,-.18]},boy_front:{...boy,cam:[2.4,3.4]},girl_think:{...girl,ry:-.4,head:[-.08,-.25,.06],aL:[-.35,0,-.2],aR:[-.35,0,.2]},girl_front:{...girl,cam:[2.4,3.4]},girl_side:{...girl,ry:-1.2,cam:[2.4,3.4]},g2_talk:{...g2,ry:-.45,mood:'talk',aL:[-.2,0,-1.6],aR:[0,0,.18]},g2_front:{...g2,cam:[2.4,3.4]},boy_left:{...boy,ry:-.4,head:[-.05,-.2,0],aL:[-.2,0,-1.75],aR:[0,0,.18]}};
-for(const k in Q)fs.writeFileSync(k+'.png',Buffer.from((await p.evaluate(q=>shot(q),Q[k])).split(',')[1],'base64'));await end();
