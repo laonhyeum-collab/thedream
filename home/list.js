@@ -4,7 +4,7 @@
 //   from: 저장소에서 가져올 폴더 · open: 홈페이지에서 여는 주소
 export const KINDS = [['math', '수학'], ['class', '수업용'], ['play', '혼자 · 둘이']];
 export const APPS = [
-  { id: 'robot-maze', name: '블록 로봇 교실 미로', line: '화살표 블록으로 로봇 길 찾기', k: ['play'] },
+  { id: 'robot-maze', name: '블록 로봇 교실 미로', line: '화살표 블록으로 말랑 친구 길 찾기', k: ['play'] },
   { id: 'doll-claw', name: '문방구 앞 인형뽑기', line: '몰래 적어 둔 것을 집게로 뽑아요', k: ['class'] },
   { id: 'star-sum', name: '셈셈 별 따기', line: '주사위 세 개로 셈해서 별 따기', k: ['play'] },
   { id: 'snow-match', name: '눈송이 짝 맞추기', line: '그림자, 반쪽 그림의 짝을 찾아요', k: ['play'] },
