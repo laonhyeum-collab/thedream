@@ -2,12 +2,21 @@
 import * as B from './book-logic.js';
 import * as S from './scene.js';
 import * as PB from './pb.js';
+import { openStore, flushAll } from '../../../hub/drafts.js';
 import { icon, badgeIcon } from './art.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = S.esc;
+// 만들던 책은 아이 계정에 저장해요(hub/drafts.js). 로그인하지 않고 연습할 때만 이 기기에 남아요
 const KEY = 'picture-book.draft';
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+let store = await openStore('picture-book');
+const read = () => { try { return JSON.parse(store.getItem(KEY) || 'null'); } catch { return null; } };
+// 연습하다가 로그인했을 때: 계정에 만들던 책이 있으면 어느 것으로 할지 물어봐요
+async function joinAccount() {
+  const now = JSON.stringify({ book, st }); store = await openStore('picture-book'); if (!store.account) return;
+  if (store.getItem(KEY) && !confirm('내 계정에 만들던 책이 있어요. 지금 화면의 책으로 바꿀까요? 취소를 누르면 계정에 있던 책을 열어요')) return location.reload();
+  store.setItem(KEY, now); try { localStorage.removeItem(KEY); } catch { /* 괜찮아요 */ }
+}
 let saved = read();
 let book = B.cleanBook(saved?.book) || B.freshBook();
 let st = { heroDone: false, ran: [false, false, false], sent: false, got: [], ...(saved?.st || {}) };
@@ -15,7 +24,7 @@ if (!Array.isArray(st.got)) st.got = [];
 // 한 번 받은 배지는 블록을 지워도 그대로예요
 const gotNow = (award = true) => { if (!award) return new Set(st.got); const s = new Set([...st.got, ...B.earned(book, st)]); st.got = B.BADGES.map((b) => b.id).filter((id) => s.has(id)); return new Set(st.got); };
 let had = gotNow();
-function save(award = true) { gotNow(award); try { localStorage.setItem(KEY, JSON.stringify({ book, st })); } catch { /* 이 기기에 저장이 안 돼도 만들기는 돼요 */ } badges(true, award); }
+function save(award = true) { gotNow(award); try { store.setItem(KEY, JSON.stringify({ book, st })); } catch { /* 이 기기에 저장이 안 돼도 만들기는 돼요 */ } badges(true, award); }
 
 // ── 배지 ──
 function badges(announce = true, award = true) {
@@ -166,7 +175,7 @@ async function sendPanel() {
   if (!a) {
     box.innerHTML = `<h2>📮 출판하기</h2><p>우리 학교 › 우리 반을 고르고<br>내 아이디로 들어와요.</p>
       <button class="btn go big" id="lgo">🔑 들어가기</button>`;
-    $('#lgo').onclick = async () => { $('#lgo').disabled = true; await PB.login(); sendPanel(); };
+    $('#lgo').onclick = async () => { $('#lgo').disabled = true; const r = await PB.login(); if (r && !r.cancel) await joinAccount(); sendPanel(); };
     return;
   }
   let mine = null; try { mine = await PB.mine(); } catch { /* 못 읽어도 낼 수는 있어요 */ }
@@ -180,7 +189,7 @@ async function sendPanel() {
     try { await PB.submit(book); st.sent = true; save(); sendPanel(); }
     catch (e) { $('#serr').textContent = e.message; $('#sgo').disabled = false; }
   };
-  $('#sout').onclick = () => { PB.logout(); sendPanel(); };
+  $('#sout').onclick = async () => { await flushAll(); PB.logout(); location.reload(); };
 }
 
 badges(false);

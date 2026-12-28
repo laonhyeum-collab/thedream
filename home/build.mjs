@@ -24,6 +24,9 @@ for (const a of APPS) {
   else copy(a.from);
   mark(a.open.endsWith('/') ? a.open + 'index.html' : a.open, a.id);
 }
+// 공개용에는 로그인이 없어요: 저장 부품은 「이 기기에 저장」만 하는 빈 껍데기로, 수업 저장소 주소도 빼요
+writeFileSync(join(OUT, 'hub/drafts.js'), 'export const openStore = async () => localStorage;\nexport const flushAll = async () => true;\n');
+(function off(d) { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) off(p); else if (f.name.endsWith('.html')) { const t = readFileSync(p, 'utf8'), c = t.replace(' https://script.google.com https://script.googleusercontent.com', ''); if (/Content-Security-Policy/.test(t) && c !== t) writeFileSync(p, c); } } })(OUT);
 mark('math-drill/index.html', 'math-concept');   // 문제지 만들기: 수학 개념과 한 묶음이에요
 const V = req('../math-drill/js/videos.js'), U = req('../math-drill/js/units.js'), C = req('../math-drill/js/concepts.js');
 writeFileSync(join(OUT, 'units.json'), JSON.stringify(unitList(V, U.UNITS, C.CONCEPTS || C)));

@@ -1696,7 +1696,10 @@ $('#playerForm').addEventListener('submit', (e) => {
 $('#playerChange').addEventListener('click', openPlayerGate);
 // 마곡랜드(앱 월드) 안에서 열면 이미 로그인했으니 「누가 할까요?」를 묻지 않아요: 그 아이디로 저장하며 시작
 const fromWorld = (() => { try { const q = new URLSearchParams(location.search); return q.get('world') === '1' ? { player: profile.cleanName(q.get('player') || '') } : null; } catch { return null; } })();
-if (fromWorld) {
+const account = await (async () => { try { const a = JSON.parse(sessionStorage.getItem('bb.account') || '{}'); if (!a.token) return null; const s = await (await import('../../hub/drafts.js')).openStore('music-factory'); return s.account ? { name: a.loginId, store: s } : null; } catch { return null; } })();
+if (account) {
+  profile.startAccount(account.name, account.store); $('#playerChange').hidden = true; renderPlayerNow(); go('home');
+} else if (fromWorld) {
   if (fromWorld.player) profile.startNamed(fromWorld.player); else profile.startGuest();
   $('#playerChange').hidden = true;
   renderPlayerNow();

@@ -23,7 +23,6 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 .boarding form{padding:19px 24px 20px}.boarding label{display:block;font-size:17px;margin:0 0 5px}.f{position:relative;margin-bottom:14px}
 .f input{width:100%;height:56px;border:3px solid #4A3426;border-radius:14px;background:#fff;font-size:23px;padding:0 16px;user-select:text;-webkit-user-select:text}.f input::placeholder{color:#A88E72}.f input:focus{outline:4px solid #F2C14E;outline-offset:0}
 .eye{position:absolute;right:4px;bottom:4px;width:48px;height:48px;border:0;background:none;padding:12px;color:#7A5C46}.eye[aria-pressed=true]{color:#D9503C}
-.boarding [hidden]{display:none}.again{padding:19px 24px 22px;text-align:center;display:grid;gap:11px}.again .big{overflow-wrap:anywhere;margin-top:-6px}.again .sm+.bt,.again .big+.bt{margin-top:6px}
 .help{min-height:1.5em;margin-top:15px;font-size:16px;color:#7A5C46;text-align:center}.help.bad{color:#B33A22}
 /* 지도 */
 .here{position:fixed;left:24px;bottom:26px;width:392px;z-index:2}.here .row{display:flex;gap:16px;align-items:center;margin-bottom:14px}.here .fl{width:86px}

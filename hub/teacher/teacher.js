@@ -251,7 +251,7 @@ async function seeClass(c) {
   try {
     const r = await call({ action: 'teacherAcc' });
     if (!r.login) { if (w) w.close(); $('#accClass').dataset.want = c.code; tab('accounts'); return; }
-    Account.asTeacher(r.login, c.code); document.getElementById('bb-teacher')?.remove();
+    Account.handTeacher(r.login, c.code);
     const u = new URL('hub/voyage/', SITE_ROOT); u.searchParams.set('class', c.code); if (hubParam()) u.searchParams.set('hub', hubParam());
     if (w) w.location = u.href; else location.href = u.href;
   } catch (e) { if (w) w.close(); throw teaErr(e); }

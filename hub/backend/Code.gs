@@ -51,7 +51,7 @@ var TEACHER_ = {
   lessonReady: lessonReady_, lessonDraft: lessonDraft_, lessonSave: lessonSave_, lessonRemove: lessonRemove_,
   homeSave: homeSave_, askList: askList_, askMark: askMark_, askRemove: askRemove_,
 };
-var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
+var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, draftLoad: draftLoad_, draftSave: draftSave_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
   myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_, mySheet: sheetGet_ };
 
 function route_(p) {
@@ -187,6 +187,7 @@ function classRemove_(p) {
     var c = classOf_(p.classCode); if (!c) throw new Error('반을 찾지 못했어요');
     CUR_ = c.code;
     var pre = pre_();
+    accList_().forEach(function (a) { wipe_(a.id); });
     Object.keys(raw_().getProperties()).forEach(function (k) { if (k.indexOf(pre) === 0) raw_().deleteProperty(k); });
     CUR_ = null;
     var sh = rget_('hub_sheets', {}); if (sh[c.code]) { delete sh[c.code]; rset_('hub_sheets', sh); }
@@ -339,9 +340,16 @@ function removeAccount_(p) {
   return withLock_(function () {
     var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
     if (keep.length === list.length) throw new Error('없는 아이디예요');
-    set_('acc', keep); del_('look_' + id);
+    set_('acc', keep); del_('look_' + id); wipe_(id);
     return { loginId: id };
   });
+}
+
+// 계정을 지우면 그 아이의 기록과 만들던 것도 지워요: 나중에 같은 아이디를 새 아이에게 줘도 앞 아이 것이 보이지 않게(파일은 드라이브 휴지통에 30일 남아요)
+function wipe_(id) {
+  keys_('kv_').forEach(function (k) { if (kvMine_(k.slice(3), id)) del_(k); });
+  keys_('draft_').forEach(function (k) { if (k.slice(-id.length - 1) !== '_' + id) return; try { DriveApp.getFileById(get_(k, {}).f).setTrashed(true); } catch (e) { /* 이미 없음 */ } del_(k); });
+  del_('seen_' + id);
 }
 
 // ---------- 💾 아이 기록(계정에 저장: 어느 기기에서도 같아요) ----------
@@ -364,6 +372,26 @@ function kvSet_(p, me) {
   if (!kvMine_(k, me.id)) throw new Error('내 기록만 저장할 수 있어요');
   if (p.value == null) del_('kv_' + k); else raw_().setProperty(pre_() + 'kv_' + k, kvVal_(p.value));
   return { saved: true };
+}
+
+// ---------- ✏️ 만들던 것(계정에 저장): 앱(name)마다, 아이 한 명에 파일 하나 ----------
+// 어느 태블릿에서 로그인해도 자기 것이 이어져요. 크기가 커서 드라이브 폴더의 파일에 두고, 여기에는 파일 번호와 몇 번째 저장인지(rev)만 둬요
+var DRAFT_MAX = 1500000;
+function draftKey_(name, me) { name = String(name || ''); if (!/^[a-z0-9-]{1,20}$/.test(name)) throw new Error('앱 이름이 올바르지 않아요'); return 'draft_' + name + '_' + me.id; }
+function draftLoad_(p, me) {
+  var d = get_(draftKey_(p.name, me), null);
+  return d ? { rev: d.rev, data: DriveApp.getFileById(d.f).getBlob().getDataAsString('UTF-8') } : { rev: 0, data: null };
+}
+function draftSave_(p, me) {
+  var k = draftKey_(p.name, me), v = String(p.data == null ? '' : p.data);
+  if (v.length > DRAFT_MAX) throw new Error('만든 것이 너무 커서 저장하지 못했어요');
+  try { JSON.parse(v); } catch (e) { throw new Error('만든 것이 올바르지 않아요'); }
+  // 아이마다 칸이 달라서 잠그지 않아요(여러 아이가 한꺼번에 저장해도 서로 기다리지 않게)
+  var d = get_(k, null), file = null;
+  if (d) { try { file = DriveApp.getFileById(d.f); file.setContent(v); } catch (e) { file = null; } }
+  if (!file) file = folder_().createFile('draft_' + CUR_ + '_' + p.name + '_' + me.id + '.json', v, 'text/plain');
+  var rev = (d ? d.rev : 0) + 1; set_(k, { f: file.getId(), rev: rev, at: new Date().toISOString() });
+  return { rev: rev };
 }
 
 // ---------- 📮 제출함: 수업(lesson)마다, 아이 한 명에 한 칸 ----------

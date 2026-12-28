@@ -9,6 +9,8 @@ import { MazeView } from './view3d.js';
 import { FRIENDS, friendById, friendSvg, randomFriend } from '../../../friends/friends.js';
 
 const STEP_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 180 : 450;
+// 진행 기록은 로그인한 아이의 계정에 저장해요. 공개용 홈페이지에서는(계정이 없어요) 이 기기에만
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../../hub/drafts.js')).openStore('robot-maze'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const SAVE_KEY = 'robot-maze-progress-v1';
 const $ = (id) => document.getElementById(id);
 const screens = { start: $('start'), play: $('play') };
@@ -26,14 +28,14 @@ let progress = loadProgress();
 /* ---------- 진행 기록 (선택: 저장이 막혀 있어도 게임은 그대로 돼요) ---------- */
 function loadProgress() {
   try {
-    const v = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    const v = JSON.parse(box.getItem(SAVE_KEY) || '{}');
     return v && typeof v === 'object' ? v : {};
   } catch {
     return {};
   }
 }
 function saveProgress() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* 저장 안 돼도 괜찮아요 */ }
+  try { box.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* 저장 안 돼도 괜찮아요 */ }
 }
 const progressKey = (n) => `${setName}:${n}`;
 
@@ -302,11 +304,11 @@ function show(name) {
 
 // 누구랑 갈까요: 말랑 친구 고르기(이 기기에만 기억해요)
 const PAL_KEY = 'robot-maze-pal';
-let who = (() => { try { return friendById(localStorage.getItem(PAL_KEY))?.id; } catch { return ''; } })() || randomFriend('robot-maze').id;
+let who = (() => { try { return friendById(box.getItem(PAL_KEY))?.id; } catch { return ''; } })() || randomFriend('robot-maze').id;
 function renderPals() {
   $('pals').replaceChildren(...FRIENDS.map((f) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pal'; b.innerHTML = friendSvg(f, { mood: f.id === who ? 'cheer' : 'smile', size: 64, label: false }); b.setAttribute('aria-label', `${f.name} (${f.animal})`); b.setAttribute('aria-pressed', f.id === who);
-    b.onclick = () => { who = f.id; try { localStorage.setItem(PAL_KEY, who); } catch { /* 이번만 */ } const x = $('pals').scrollLeft; renderPals(); $('pals').scrollLeft = x; }; return b;
+    b.onclick = () => { who = f.id; try { box.setItem(PAL_KEY, who); } catch { /* 이번만 */ } const x = $('pals').scrollLeft; renderPals(); $('pals').scrollLeft = x; }; return b;
   }));
 }
 function renderLevels() {
