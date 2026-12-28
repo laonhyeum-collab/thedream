@@ -31,7 +31,8 @@ ok((await page.$$('#specials .cls')).length === 3, '마곡초 겨울방학 특�
 if (SHOT) await page.screenshot({ path: SHOT + '/teacher-special.png', fullPage: true });
 
 await page.locator('#specials .cls').nth(2).locator('[data-a=link]').click();
-const url = await page.inputValue('#linkList input');
+ok(/hub\/voyage\/\?class=/.test(await page.inputValue('#linkList input >> nth=0')), '특강 반 링크 맨 위는 아이 마을이에요');
+const url = await page.inputValue('#linkList input >> nth=1');
 ok(/games\/app-invent\/\?class=[a-z0-9]{8}/.test(url), '5~6학년 반 링크에 반 코드가 붙어요');
 ok(!!(await page.$('#linkList svg')), 'QR 이 보여요');
 if (SHOT) await page.screenshot({ path: SHOT + '/teacher-qr.png' });

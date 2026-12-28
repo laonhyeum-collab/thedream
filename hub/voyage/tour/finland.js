@@ -23,7 +23,7 @@ export default {
     many(S, G.box(0.16, 1.1, 0.16), '#8A5A3B', [[-6.6, -4], [-6.6, -7], [-6.6, -10]], ([x, z], _, d) => d.position.set(x, 0.55, z)); put(S, G.box(0.1, 0.12, 6.4), '#A9764A', -6.6, 0.85, -7); put(S, G.box(0.1, 0.12, 6.4), '#A9764A', -6.6, 0.45, -7);
     const food = new THREE.Group(); many(food, G.rock(0.17), mat('#B9C79A', { flatShading: true }), Array.from({ length: 16 }, (_, i) => i), (i, _, d) => d.position.set((rn(i) - 0.5) * 0.9, 0.12 + rn(i + 3) * 0.16, (rn(i + 6) - 0.5) * 0.7)); food.visible = false; S.add(food);
     const M = mailbox(); M.position.set(-4.1, 0, -18.6); M.rotation.y = 0.5; M.scale.setScalar(1.15); S.add(M); const Lt = letter(); Lt.visible = false; S.add(Lt);
-    prop(S, 'snowman', 4.4, -5, 1.45, -0.6); prop(S, 'snowman', -5.6, -36.6, 1.6, 0.6); ferris(S, 10.4, -29, 0.95); const bd = board('놀이터', 2.8); bd.position.set(6, 1.6, -20.4); bd.rotation.y = -0.5; S.add(bd); put(S, G.box(0.18, 1.6, 0.18), '#4A3426', 6, 0.6, -20.5);
+    prop(S, 'snowman', 5.7, -4.6, 1.35, -0.6); prop(S, 'snowman', -5.6, -36.6, 1.6, 0.6); ferris(S, 10.4, -29, 0.95); const bd = board('놀이터', 2.8); bd.position.set(6, 1.6, -20.4); bd.rotation.y = -0.5; S.add(bd); put(S, G.box(0.18, 1.6, 0.18), '#4A3426', 6, 0.6, -20.5);
     const L = lookout(); L.position.set(0, 0, -44); S.add(L); garland(S, [-6, 6, -3], [6, 6, -4]); garland(S, [-6, 6.4, -15], [6, 6.4, -16]); garland(S, [-6, 6.6, -27], [6, 6.6, -28]);
     const lamps = [[-3.2, 0.5], [4.9, -1], [3.4, -9.6], [-3.2, -10.6], [3.2, -15], [-3.2, -23], [3.2, -21], [-3.2, -30]].map(([x, z]) => lamp(S, x, z)), sky = aurora(S), snow = snowfall(S); let eat = 0, mail = -1, from = null;
     return {

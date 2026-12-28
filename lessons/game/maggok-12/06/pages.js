@@ -1,5 +1,6 @@
 // 꼬마 그림책 작가 6차시 「출판 기념회」 — 마지막 확인 → 📮 출판하기 → 선생님 통과 → TV 우리 반 책장
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { STYLE, cover, shotPage, badgePage, liveApp, quizPage, endPage, badgeRow, badgeIcon } from '../parts.js';
 
 const pages = [
@@ -50,12 +51,6 @@ const pages = [
     ['📖', '이야기', '처음 · 가운데 · 끝'],
     ['📮', '출판', '선생님께 내요'],
   ], ''),
-];
-
-const QUIZ = [
-  { q: '그림책을 선생님께 내는 곳은?', opts: [[null, '📮 출판하기'], [null, '📕 표지'], [null, '① 처음']], a: 0, why: '📮 출판하기에서 선생님께 내요.' },
-  { q: '「↩️ 다시 고쳐서 내 주세요」가 나오면?', opts: [[null, '그만해요'], [null, '고치고 🔄 다시 내기'], [null, '새 책을 만들어요']], a: 1, why: '고친 다음 다시 내면 돼요.' },
-  { q: '친구 책을 보고 먼저 할 말은?', opts: [[null, '"이상해"'], [null, '"내 게 더 좋아"'], [null, '"이 장면이 재밌어!"']], a: 2, why: '친구 책은 칭찬부터!' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

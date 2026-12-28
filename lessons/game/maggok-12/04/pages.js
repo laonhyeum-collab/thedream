@@ -1,5 +1,6 @@
 // 꼬마 그림책 작가 4차시 「처음·가운데·끝」 — 말로 먼저 이야기 → 장면 3개에 블록
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { STYLE, cover, shotPage, badgePage, quizPage, endPage, line } from '../parts.js';
 import { IMG } from '../../../common/shell.js';
 
@@ -57,12 +58,6 @@ const pages = [
     ['②', '가운데', '무슨 일이?'],
     ['③', '끝', '어떻게 됐어요?'],
   ], '주인공이 <b>말</b>하고 <b>소리</b>도 내고, <b>표지</b>도 만들어요.'),
-];
-
-const QUIZ = [
-  { q: '이야기 순서로 맞는 것은?', opts: [[null, '끝 → 처음 → 가운데'], [null, '처음 → 가운데 → 끝'], [null, '가운데 → 끝 → 처음']], a: 1, why: '처음, 가운데, 끝 순서예요.' },
-  { q: '「무슨 일이 생겼어요?」는 어느 장면일까요?', opts: [[null, '가운데'], [null, '처음'], [null, '끝']], a: 0, why: '가운데에서 일이 생겨요.' },
-  { q: '다른 장면으로 가려면?', opts: [[null, '앱을 새로 열어요'], [null, '🗑 다 지우기'], [null, '위의 ① ② ③ 단추를 눌러요']], a: 2, why: '위에 있는 장면 단추로 옮겨요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

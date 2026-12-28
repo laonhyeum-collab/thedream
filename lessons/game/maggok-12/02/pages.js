@@ -1,5 +1,6 @@
 // 꼬마 그림책 작가 2차시 「내 주인공이 걸어요」 — 주인공 꾸미기 → 걸어가게 하기 → 끝에 닿으면?
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { STYLE, cover, openApp, shotPage, badgePage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
@@ -53,12 +54,6 @@ const pages = [
     [icon('right'), '걷기', '블록 순서대로'],
     ['🧱', '끝', '닿으면 멈춰요'],
   ], '같은 블록을 여러 번! <b>🔁 반복 블록</b>을 배워요.'),
-];
-
-const QUIZ = [
-  { q: '주인공을 다 꾸미면 무엇을 눌러요?', opts: [[null, '✅ 주인공 완성!'], [null, '🗑 다 지우기'], [null, '📮 출판하기']], a: 0, why: '「주인공 완성」을 누르면 주인공 배지를 받아요.' },
-  { q: '잘못 넣은 블록은 어떻게 빼요?', opts: [[null, '앱을 껐다 켜요'], [null, '블록의 ✖ 를 눌러요'], [null, '화면을 흔들어요']], a: 1, why: '블록 오른쪽 위 ✖ 를 누르면 빠져요.' },
-  { q: '주인공이 장면 끝에 닿으면?', opts: [[null, '밖으로 나가요'], [null, '사라져요'], [null, '멈춰요']], a: 2, why: '끝에 닿으면 콩! 하고 멈춰요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

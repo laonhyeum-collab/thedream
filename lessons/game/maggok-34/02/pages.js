@@ -1,5 +1,6 @@
 // 우리 게임 회사 2차시 「내가 고른 게임」 — 12가지 중 하나를 골라 ① ② ③ 블록을 혼자 넣어 봐요
 import { runLesson } from '../../../common/shell.js';
+import QUIZ from './quiz.js';
 import { cover, promise, openApp, liveApp, shotPage } from '../parts.js';
 
 const pages = [
@@ -71,12 +72,6 @@ const pages = [
       </div>
       <div class="next">⏭ 다음 시간: 카드 3장으로 <b>진짜 내 게임</b>을 기획하고 만들어요!</div>
     </section>` },
-];
-
-const QUIZ = [
-  { q: '기획서에 ⬜ 가 남아 있어요. 무슨 뜻일까요?', opts: [[null, '게임이 고장 났어요'], [null, '아직 안 넣은 블록이 있어요'], [null, '다 만들었어요']], a: 1, why: '블록을 넣으면 그 줄이 ✅ 로 바뀌어요.' },
-  { q: '「만약 ~에 닿으면」 블록은 무슨 색깔일까요?', opts: [[null, '🟧 주황 (이벤트)'], [null, '🟩 초록 (반복)'], [null, '🟥 빨강 (조건)']], a: 2, why: '「만약 ~하면」은 조건 블록, 빨간색이에요.' },
-  { q: '게임이 너무 쉬워요. 어떻게 고칠까요?', opts: [[null, '빠르기를 빠르게'], [null, '목숨을 더 많이'], [null, '목표를 더 낮게']], a: 0, why: '빠르기를 올리면 어려워져요. 목숨을 늘리거나 목표를 낮추면 오히려 쉬워져요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });
