@@ -679,6 +679,7 @@ function lessonRemove_(p) {
 
 // ---------- 🏠 공개용 홈페이지: 앱 관리 · 문의함 ----------
 var ASK = 'hub_ask_', ASK_MAX = 200, ASK_DAY = 50, ASK_DAYS = 90;
+var ASK_MAIL = 'blockbitedu@gmail.com';   // 새 문의를 알려 줄 메일(비우면 문의함에만 와요). 처음 한 번 mailTest 를 실행해 메일 권한을 허용해 주세요
 function homeSave_(p) {
   var h = p.home || {}, seen = {}, vids = {};
   var apps = (Array.isArray(h.apps) ? h.apps : []).filter(function (a) { return a && /^[a-z0-9-]{1,30}$/.test(String(a.id || '')) && !seen[a.id] && (seen[a.id] = 1); }).slice(0, 60).map(function (a) {
@@ -709,13 +710,22 @@ function askSend_(p) {
   var q = { who: clean(p.who, 20), app: clean(p.app, 40), text: clean(p.text, 800), mail: clean(p.mail, 100) };
   if (!q.text) throw new Error('내용을 적어 주세요');
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(q.mail)) throw new Error('답장 받을 메일을 확인해 주세요');
-  return withLock_(function () {
+  var out = withLock_(function () {
     var list = askAll_(), day = new Date(new Date().getTime() - 86400000).toISOString();
-    if (list.some(function (x) { return x.mail === q.mail && x.text === q.text; })) return { got: true };   // 두 번 눌러도 하나만
+    if (list.some(function (x) { return x.mail === q.mail && x.text === q.text; })) return { got: true, again: true };   // 두 번 눌러도 하나만
     if (list.length >= ASK_MAX || list.filter(function (x) { return x.at > day; }).length >= ASK_DAY) throw new Error('지금은 문의가 많아요. 내일 다시 보내 주세요');
     q.id = newCode_(); q.at = new Date().toISOString(); q.done = false; rset_(ASK + q.id, q); return { got: true };
   });
+  if (!out.again) askMail_(q);
+  return { got: true };
 }
+// 문의함에 넣은 다음 메일로도 알려요. 메일이 안 가도 문의함에는 남아요. 메일에서 「답장」을 누르면 보낸 분에게 가요
+function askMail_(q) {
+  if (!ASK_MAIL) return;
+  try { MailApp.sendEmail({ to: ASK_MAIL, replyTo: q.mail, subject: '[홈페이지 문의] ' + (q.app || '앱') + ' · ' + q.who, body: q.text + '\n\n보낸 분: ' + q.who + '\n궁금한 앱: ' + q.app + '\n답장 받을 메일: ' + q.mail + '\n\n답장이 끝나면 이 메일과 교실 관리의 문의함에서 지워 주세요(늦어도 90일 안).' }); } catch (e) { /* 문의함에는 있어요 */ }
+}
+// 편집기에서 한 번 실행: 메일 권한 허용 + 시험 메일
+function mailTest() { MailApp.sendEmail(ASK_MAIL, '[시험] 홈페이지 문의 메일', '이 메일이 보이면 문의가 이 메일함으로 와요.'); }
 function askOne_(id) { var q = /^[a-z0-9]{8}$/.test(String(id || '')) ? rget_(ASK + id, null) : null; if (!q) throw new Error('문의를 찾지 못했어요'); return q; }
 function askList_() { return { list: askAll_() }; }
 function askMark_(p) { return withLock_(function () { var q = askOne_(p.id); q.done = !!p.done; rset_(ASK + q.id, q); return { ask: q }; }); }

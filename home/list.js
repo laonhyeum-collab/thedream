@@ -51,3 +51,5 @@ export const ytOf = (id, vids) => ((vids || {})[id] || {}).yt || YT[id] || '';
 export function ytId(v) { const m = String(v || '').trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/); return m ? m[1] : ''; }
 /** 인스타그램 주소. 비어 있으면 그림이 나오지 않아요 */
 export const INSTA = 'https://www.instagram.com/blockbit_edu/';
+/** 문의 화면의 메일 주소. 비어 있으면 나오지 않아요 */
+export const MAIL = 'blockbitedu@gmail.com';

@@ -13,8 +13,8 @@ test('공개하기로 한 것만 들어 있어요', () => {
   assert.deepEqual(files.filter((f) => !ok.some((r) => r.test(f))), []);
   assert.deepEqual(files.filter((f) => /(^|\/)(tests?|tools|docs|lessons|backend|teacher|course|spike|blender)\/|\.(md|docx|hwpx?|pdf|gs|zip|py|map)$/.test(f)), []);
 });
-test('저장소 주소, 메일, 열쇠, 학교 이름, 교안이 화면 파일에 없어요', () => {
-  const bad = /script\.google|github\.io|laonhyeum|@gmail|teacherKey|TEACHER_KEY|lessonGet|AIza[\w-]{20}|마곡초|수업지도안/;
+test('저장소 주소, 메일(문의 메일만 빼고), 열쇠, 학교 이름, 교안이 화면 파일에 없어요', () => {
+  const bad = /script\.google|github\.io|laonhyeum|(?<!\bblockbitedu)@gmail|teacherKey|TEACHER_KEY|lessonGet|AIza[\w-]{20}|마곡초|수업지도안/;
   for (const f of files.filter((f) => /\.(html|js|css|json|webmanifest|svg|txt)$/.test(f))) assert.ok(!bad.test(readFileSync(join(DIST, f), 'utf8')), f);
 });
 test('앱마다 여는 화면과 그림이 있고, 다른 앱으로 새는 링크가 없어요', () => {
