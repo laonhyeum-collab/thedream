@@ -80,7 +80,10 @@ export function makeScene(box, { fov = 36, sky = ['#EDC493', '#FFF2DA'], sun: su
     // 입체 자리 → 화면 자리(px)
     at(x, y, z) { const v = new THREE.Vector3(x, y, z).project(cam); return { x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, back: v.z > 1 }; },
     // 지금 장면을 사진으로(가운데를 가로 w · 세로 h 에 맞춰요)
-    snap(w, h) { place(); R.render(S, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; const k = Math.max(w / el.width, h / el.height), a = w / k, b = h / k; c.getContext('2d').drawImage(el, (el.width - a) / 2, (el.height - b) * 0.42, a, b, 0, 0, w, h); return c.toDataURL('image/webp', 0.82); },
+    snap(w, h, v) {   // 사진: 화면이 세로여도 늘 같은 가로 구도(v)로 찍고 화면은 그대로 돌려놓아요
+      const old = { ...view }, z = zoom, a = cam.aspect; if (v) { Object.assign(view, v); zoom = 1; } place(); cam.aspect = w / h; cam.updateProjectionMatrix(); R.render(S, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(el, 0, 0, w, h);
+      Object.assign(view, old); zoom = z; cam.aspect = a; cam.updateProjectionMatrix(); place(); R.render(S, cam); return c.toDataURL('image/webp', 0.82);
+    },
     end() { dead = true; ro.disconnect(); S.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); R.dispose(); R.forceContextLoss(); el.remove(); },
   };
   const place = () => { const d = view.d * zoom; cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * d, Math.max(0.9, view.y + Math.sin(view.el) * d - 1), view.z + Math.cos(view.az) * Math.cos(view.el) * d); cam.lookAt(view.x, view.y, view.z); };

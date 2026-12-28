@@ -31,7 +31,7 @@ await p.evaluate(async ({ tall }) => {
   for (const d of order) for (const m of ['smile', 'open', 'wow', 'cheer', 'cry']) { const i = new Image(); i.src = img(d, m); await i.decode(); }
   // 게임 조종: 2.2초부터 한 번 놓치고, 한 번 뽑아요
   let plan = 0, goal = 0, T0 = 0; const find = (f, near) => { let best = null; for (let x = 230; x < 550; x += 2) { const q = c.probe(x); if (!q || !f(q, Math.abs(q.dx) / c.grip(q.o))) continue; if (best === null || Math.abs(x - near) < Math.abs(best - near)) best = x; } return best; };
-  const say = (s, col = '#FFFDF5') => { if (cap.dataset.s !== s) { cap.dataset.s = s; cap.t = now; cap.innerHTML = s; cap.style.background = col; } }; let now = 0, wonAt = 1e9; window.LOG = [];
+  const say = (s, col = '#FFFDF5') => { if (cap.dataset.s !== s) { cap.dataset.s = s; cap.t = now; cap.innerHTML = s; cap.style.background = col; } }; let now = 0, wonAt = 1e9; window.LOG = []; let st0 = '';
   const log = (s) => LOG.push(now.toFixed(2) + ' ' + s);
   window.__show = (t) => {
     now = t; GAME.view.pad = tall ? { l: 4, r: 4, t: 26, b: 330 } : { l: 0, r: 0, t: 12, b: 70 };
@@ -39,7 +39,7 @@ await p.evaluate(async ({ tall }) => {
     if (plan === 1 || plan === 3) { const d = goal - c.x; c.key = Math.abs(d) < 14 ? 0 : Math.sign(d); if (Math.abs(d) < 14) { c.x += d * 0.3; c.v *= 0.6; if (Math.abs(d) < 2 && Math.abs(c.a) < 0.03) { c.x = goal; c.v = 0; c.drop(); plan++; log('drop'); } } }
     if (plan === 2 && c.state === 'idle') { goal = find((q, g) => g < 0.2 && q.o.q.doll !== 'girin', c.x + 90); plan = 3; log('again'); }
     if (plan === 4 && c.state === 'won' && wonAt > 1e8) { wonAt = t; window.PRIZE = c.last; log('won'); }
-    __step(t * 1000 + 1); if (c.held) c.last = c.held.q.doll;
+    __step(t * 1000 + 1); if (c.state !== st0) { st0 = c.state; log(st0); } if (c.res === 'slipped' && !window.SL) { window.SL = 1; log('slip'); } if (c.held) c.last = c.held.q.doll;
     const A = t < 2.3, w = t - wonAt, B = w > 0.5 && w < 3.1, C = w >= 3.1 && w < 6.2, D = w >= 6.2;
     veil.style.display = B || C || D ? '' : 'none'; veil.style.opacity = B ? clamp((w - 0.5) * 6) : 1;
     // ① 톡 튀어나오기
