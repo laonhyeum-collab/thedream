@@ -31,20 +31,20 @@ const login = async (p, id) => { await p.waitForSelector('#bbId', { timeout: 600
 const Q = (c) => `?hub=${encodeURIComponent(HUB)}&class=${c}`;
 
 // 아이 홈(정규: 한국)
-const k = await open(BASE + 'hub/world/' + Q(REG));
+const go = await open(BASE + 'hub/world/' + Q(REG)); await go.waitForURL(/hub\/voyage\/\?.*class=/); ok(true, '예전 첫 화면 주소로 와도 지금 학생 화면이 열려요'); await go.context().close();
+const k = await open(BASE + 'hub/me/' + Q(REG));
 await login(k, 'mg01');
 // 처음 들어오면 내 캐릭터 만들기
 await k.waitForSelector('.lk', { timeout: 60000 }); await k.waitForTimeout(500);
 await k.screenshot({ path: SHOT + '/w0-maker.png' });
-await k.click('.op[data-i="1"][data-v="2"]'); await k.click('.op[data-i="6"][data-v="3"]'); await k.click('#lkOk');
-await k.waitForSelector('#doors:not([hidden])');
+await k.click('.lk [data-t="1"]'); await k.click('.op[data-i="1"][data-v="2"]'); await k.click('.lk [data-t="0"]'); await k.click('.op[data-i="6"][data-v="3"]'); await k.click('#lkOk');
+await k.waitForSelector('#buddy[code]');
 const look = hub.props.get('k:' + REG + ':look_mg01');
 ok(look && JSON.parse(look)[1] === '2' && JSON.parse(look)[6] === '3', '내 캐릭터를 만들어 계정에 저장해요');
-ok(await k.getAttribute('#buddy', 'code') === JSON.parse(look), '홈에 내 캐릭터가 보여요'); await k.waitForTimeout(1500);
-ok((await k.textContent('#place')).includes('1주차 · 한국'), '아이 홈: 1주차 한국');
+ok(await k.getAttribute('#buddy', 'code') === JSON.parse(look), '마이페이지에 내 캐릭터가 보여요'); await k.waitForTimeout(1500);
 await k.screenshot({ path: SHOT + '/w1-home.png' });
 // 수업 맵
-await k.click('#dLesson');
+await k.goto(BASE + 'hub/world/lesson.html' + Q(REG));
 await k.waitForSelector('.pin'); await k.waitForTimeout(1500);
 await k.screenshot({ path: SHOT + '/w2-lesson.png' });
 await k.click('.pin >> text=활동지');
@@ -103,7 +103,7 @@ await tv.context().close();
 const me = await open(BASE + 'hub/me/' + Q(REG));
 await login(me, 'mg01'); await me.waitForSelector('#buddy[code]');
 ok((await me.getAttribute('#buddy', 'code')) === JSON.parse(hub.props.get('k:' + REG + ':look_mg01')), '마이페이지에 내 캐릭터');
-await me.click('#lookEdit'); await me.waitForSelector('.lk'); await me.click('.op[data-i="7"][data-v="1"]'); await me.click('#lkOk');
+await me.click('#lookEdit'); await me.waitForSelector('.lk'); await me.click('.lk [data-t="2"]'); await me.click('.op[data-i="7"][data-v="1"]'); await me.click('#lkOk');
 await me.waitForFunction(() => document.querySelector('#buddy').getAttribute('code')[7] === '1');
 ok(JSON.parse(hub.props.get('k:' + REG + ':look_mg01'))[7] === '1', '마이페이지에서 캐릭터를 바꿔요');
 await me.context().close();

@@ -17,11 +17,12 @@ const lathe = (pts, seg = 28) => new THREE.LatheGeometry(new THREE.SplineCurve(p
 // ---------- Blender 부품 ----------
 // 부품 이름 → [{ slot(재질 이름), geo }]. 한 번만 풀어서 모든 아이가 같이 써요
 const PARTS = {}, FLIP = {};
-{
-  const bin = Uint8Array.from(atob(DATA), (c) => c.charCodeAt(0)); let o = 0;
+// 꾸미기 옷·머리·소품(hub/3d/kiditems.js)은 아이가 꾸민 모습을 쓰는 화면(hub/3d/photo.js)에서만 더해요
+export function addParts(index, data) {
+  const bin = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); let o = 0;
   const i16 = (n) => { const a = new Int16Array(n); for (let i = 0; i < n; i++) a[i] = bin[o + i] | (bin[o + n + i] << 8); o += n * 2; return a; };   // 앞 점과의 차이로 적혀 있어요
   const add8 = (n, k, Out) => { const a = new Out(n * 3); for (let c = 0; c < k; c++) for (let i = 0, v = 0; i < n; i++) { v += bin[o++]; if (k === 1) a[i * 3] = a[i * 3 + 1] = a[i * 3 + 2] = v; else a[i * 3 + c] = v; } return a; };
-  for (const [name, list] of Object.entries(INDEX)) PARTS[name] = list.map(([slot, n, t, k]) => {
+  for (const [name, list] of Object.entries(index)) PARTS[name] = list.map(([slot, n, t, k]) => {
     const g = new THREE.BufferGeometry(), q = i16(n * 3), pos = new Float32Array(n * 3), x = i16(t), id = new Uint16Array(t);
     for (let c = 0; c < 3; c++) for (let i = 0, v = 0; i < n; i++) { v += q[c * n + i]; pos[i * 3 + c] = v / 8000; }
     for (let i = 0, top = 0; i < t; i++) { id[i] = top - x[i]; if (id[i] === top) top++; }
@@ -29,6 +30,7 @@ const PARTS = {}, FLIP = {};
     g.setAttribute('normal', new THREE.BufferAttribute(add8(n, 3, Int8Array), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(add8(n, k, Uint8Array), 3, true)); return { slot, geo: g };
   });
 }
+addParts(INDEX, DATA);
 function flipped(name) {   // 왼쪽 팔다리 = 오른쪽을 거울로
   return (FLIP[name] ||= PARTS[name].map(({ slot, geo }) => {
     const g = geo.clone(), p = g.attributes.position, n = g.attributes.normal, x = g.index.array;
@@ -49,31 +51,31 @@ const HALF = {};
 const half = (name, side) => (HALF[name + side] ||= PARTS[name].map(({ slot, geo }) => { const g = geo.clone(), x = geo.index.array, p = geo.attributes.position, out = []; for (let i = 0; i < x.length; i += 3) if (p.getX(x[i]) * side > 0) out.push(x[i], x[i + 1], x[i + 2]); g.setIndex(out); return { slot, geo: g }; }));
 function put(list, mats, cast = true) { const g = new THREE.Group(); for (const { slot, geo } of list) { const m = new THREE.Mesh(geo, mats[slot]); m.castShadow = cast; g.add(m); } return g; }
 
-// opt: { pack: 배낭(기본 있음), shadow: 바닥 그림자, skin·hair: 색을 직접, eyes: 'happy'|'big'|'wink', mouth: 'line'|'talk'|'wide', bun: 올림머리 }
+// opt: { pack: 배낭(기본 있음), shadow: 바닥 그림자, skin·hair: 색을 직접, eyes: 'happy'|'big'|'wink', mouth: 'line'|'talk'|'wide', bun: 올림머리, pants·shoe·accent: 바지·신발·모자 색 }
 export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
   const r = rand(seed * 7919 + 13);
   const lk = look || { hair: Math.floor(r() * 3), style: Math.floor(r() * 7), skin: Math.floor(r() * 3), hat: 0, top: Math.floor(r() * 4), bottom: Math.floor(r() * 3) };
   const main = C(colorHex), skin = C(opt.skin ?? LOOK_OPTS.skin[lk.skin]?.hex ?? 0xFFE0C9).multiply(C(0xFFF3EA)), hair = C(opt.hair ?? LOOK_OPTS.hair[lk.hair]?.hex ?? 0x6B4430);
   const v = (c, o = {}) => mat(c, { vertexColors: true, ...o });
   const top = PARTS['top' + (lk.top | 0)] ? lk.top | 0 : 0, bottom = lk.bottom | 0, overall = top === 3, style = PARTS['hair' + (lk.style | 0)] ? lk.style | 0 : 0;
-  const darkC = main.clone().offsetHSL(0, 0.02, -0.12), pantC = C([0x6B5038, 0x4F5648, 0x7A4038][bottom] ?? 0x6B5038);
+  const darkC = main.clone().offsetHSL(0, 0.02, -0.12), pantC = C(opt.pants ?? [0x6B5038, 0x4F5648, 0x7A4038][bottom] ?? 0x6B5038);
   const clothM = mat(main, { roughness: 0.85 }), darkM = mat(darkC, { roughness: 0.85 }), cream = mat(0xFFF4DF), gold = mat(0xF2C14E, { roughness: 0.35, metalness: 0.35 });
   const mats = {
     skin: v(skin, { roughness: 0.6, emissive: skin.clone().multiply(C(0xFFC9AE)).multiplyScalar(0.26) }), hair: v(hair, { roughness: 0.5 }), main: v(main, { roughness: 0.85 }), dark: v(darkC, { roughness: 0.85 }), cream: v(0xFFF4DF, { roughness: 0.7 }), gold: v(0xF2C14E, { roughness: 0.35, metalness: 0.35 }),
     pants: v(overall ? main : pantC, { roughness: 0.88 }), pantsD: v(overall ? darkC : pantC.clone().multiplyScalar(0.72), { roughness: 0.88 }),
     white: mat(0xFFFFFF, { roughness: 0.18, emissive: 0x2A2624 }), iris: mat(0x6E4128, { roughness: 0.5 }), ink: mat(0x3E2417, { roughness: 0.42 }), glint: new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), lash: mat(0x3E2417),
-    mouth: mat(0xC4574A, { side: THREE.DoubleSide }), tongue: mat(0xFFA79B, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }),
+    mouth: mat(0xC4574A, { side: THREE.DoubleSide }), tongue: mat(0xFFA79B, { side: THREE.DoubleSide }), frame: mat(0x4A3426, { roughness: 0.35 }), wood: v(0x9A6238, { roughness: 0.6 }), pink: v(0xF4A9A8, { roughness: 0.7 }),
   };
-  const armMats = overall ? { ...mats, main: mats.cream, dark: mat(0xE8D8BA) } : mats;
+  const armMats = overall || top === 6 || top === 5 ? { ...mats, main: mats.cream, dark: top === 5 ? mats.dark : mat(0xE8D8BA) } : mats;
   const g = new THREE.Group();
 
   // 다리: 엉덩이 관절(y 0.7)에서 흔들려요
   const legL = new THREE.Group(), legR = new THREE.Group();
-  for (const [L, x, get] of [[legL, -0.152, flipped], [legR, 0.152, (n) => PARTS[n]]]) { L.position.set(x, 0.7, 0); for (const n of [bottom === 1 ? 'legLong' : 'legBare', ...(bottom === 0 ? ['legShort'] : []), 'foot']) L.add(put(get(n), mats)); g.add(L); }
+  for (const [L, x, get] of [[legL, -0.152, flipped], [legR, 0.152, (n) => PARTS[n]]]) { L.position.set(x, 0.7, 0); for (const n of [bottom === 1 ? 'legLong' : 'legBare', ...(bottom === 0 ? ['legShort'] : []), 'foot']) L.add(put(get(n), n === 'foot' && opt.shoe ? { ...mats, main: v(C(opt.shoe), { roughness: 0.8 }) } : mats)); g.add(L); }
   g.add(put(PARTS['top' + top], mats), put(PARTS[bottom === 2 ? 'skirt' : 'hips'], mats), put(PARTS.neck, mats));
   // 팔: 어깨에서 돌고, children[1] = 손
   const armL = new THREE.Group(), armR = new THREE.Group();
-  for (const [A, x, sgn, get] of [[armL, -0.235, 1, flipped], [armR, 0.235, -1, (n) => PARTS[n]]]) { A.position.set(x, 1.345, 0); A.add(put(get(top === 2 ? 'armShort' : 'arm'), armMats)); const h = new THREE.Mesh(get('hand')[0].geo, mats.skin); h.castShadow = true; A.add(h); A.rotation.z = sgn * -0.42; g.add(A); }
+  for (const [A, x, sgn, get] of [[armL, -0.235, 1, flipped], [armR, 0.235, -1, (n) => PARTS[n]]]) { A.position.set(x, 1.345, 0); A.add(put(get(top === 2 ? 'armShort' : PARTS['arm' + top] ? 'arm' + top : 'arm'), armMats)); const h = new THREE.Mesh(get('hand')[0].geo, mats.skin); h.castShadow = true; A.add(h); A.rotation.z = sgn * -0.42; g.add(A); }
   if (opt.pack !== false) {   // 배낭: 덮개·주머니·끈
   const pack = new THREE.Group(); pack.position.set(0, 1.12, -0.42); pack.scale.setScalar(0.92); g.add(pack);
   const leather = mat(0xD98A4A), leatherD = mat(0xA9602E);
@@ -86,14 +88,15 @@ export function makeExplorer(colorHex, seed = 1, look = null, opt = {}) {
 
   // 머리: 표정은 눈·입 조각을 바꿔 끼워요
   const head = new THREE.Group(); head.position.y = 2.105; head.scale.setScalar(0.69); g.add(head);
-  const brows = put(PARTS.brows, mats, false), under = !!lk.beanie || lk.hat === 0 || lk.hat === 1, face = {};
-  head.add(put(PARTS.head, mats), put(under ? pressed('hair' + (style === 3 ? 0 : style)) : PARTS['hair' + (style === 3 && lk.hat === 4 ? 0 : style)], mats), brows);
+  const brows = put(PARTS.brows, mats, false), hatPart = { 7: 'bucket', 8: 'beanie', 9: 'muffs', 10: 'bearears', 11: 'beret', 12: 'ballcap', 13: 'bow' }[lk.hat], under = !!lk.beanie || lk.hat === 0 || lk.hat === 1 || [7, 8, 11, 12].includes(lk.hat), face = {};
+  head.add(put(PARTS.head, mats), put(lk.hat === 10 && style === 8 ? PARTS.hair1 : under ? pressed('hair' + (style === 3 ? 0 : style === 8 ? 1 : style)) : PARTS['hair' + (style === 3 && lk.hat === 4 ? 0 : style)], mats), brows);
   for (const n of ['eyes', 'eyesHappy', 'eyesShut', 'mouthSmile', 'mouthTalk', 'mouthCheer', 'mouthLine']) { face[n] = put(PARTS[n], mats, false); head.add(face[n]); }
   const mood = (m) => { const e = m === 'cheer' || (m === 'smile' && opt.eyes === 'happy') ? 'eyesHappy' : m === 'blink' ? 'eyesShut' : 'eyes', q = m === 'cheer' ? 'mouthCheer' : m === 'talk' || opt.mouth === 'talk' ? 'mouthTalk' : opt.mouth === 'line' ? 'mouthLine' : opt.mouth === 'wide' ? 'mouthCheer' : 'mouthSmile'; for (const n in face) face[n].visible = n === e || n === q; }; mood('smile');
   if (style === 1) head.add(put(PARTS.tails, mats), put(PARTS.ties, mats));
   if (style === 6 && !opt.bun) head.add(put(PARTS.pony, mats), put(PARTS.tie, mats));
   if (opt.bun) { for (const [x, y, z, q] of [[0, 0.84, -0.12, 0.27], [0.1, 0.9, -0.05, 0.19], [-0.1, 0.8, -0.02, 0.18]]) head.add(M(new THREE.SphereGeometry(q, 20, 14), mat(hair, { roughness: 0.5 }), { x, y, z })); head.add(M(new THREE.TorusGeometry(0.2, 0.05, 8, 24), clothM, { y: 0.7, z: -0.1, rx: Math.PI / 2 - 0.15 })); }
   if (opt.eyes === 'wink') { face.eyes.clear(); face.eyes.add(put(half('eyes', -1), mats, false), put(half('eyesHappy', 1), mats, false)); }
+  if (hatPart) { const up = lk.hat === 13 && (style === 8 || opt.bun), h = C(opt.accent ?? main); head.add(put(PARTS[hatPart], { ...mats, main: v(h, { roughness: 0.85 }), dark: v(h.clone().offsetHSL(0, 0.02, -0.12), { roughness: 0.85 }) })); if (up) { const b = head.children.at(-1); b.position.set(0, 0.2, 0.42); b.scale.setScalar(0.7); } }   // 묶은 머리에 가리지 않게 앞쪽에
   if (lk.hat === 6) head.add(put(PARTS.glasses, mats, false));
   // 아이마다 조금씩 다른 얼굴: 눈 크기·눈썹 높이 (고른 모습에서 정해져서 어느 기기에서나 같아요)
   const kind = ((lk.hair | 0) * 3 + style * 5 + (lk.skin | 0) + top + bottom) % 4, EY = -0.076; for (const n of ['eyes', 'eyesHappy', 'eyesShut']) { const k = opt.eyes === 'big' ? 1.14 : opt.eyes ? 1 : [1, 0.9, 1.04, 0.95][kind]; face[n].scale.set(1, k, 1); face[n].position.y = EY * (1 - k); }
