@@ -1,5 +1,5 @@
 // 블록앤비트 공개용 홈페이지 — 첫 화면(섬) · 놀이 · 수학 영상 · 문의. 로그인도, 모으는 기록도 없어요
-import { INSTA, KINDS, mergeApps, shown, ytOf } from './list.js';
+import { INSTA, MAIL, KINDS, mergeApps, shown, ytOf } from './list.js';
 const $ = (id) => document.getElementById(id), KEEP = 'bb.home';
 const mk = (tag, cls, html, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (on) e.onclick = on; return e; };
 const old = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || null; } catch { return null; } };
@@ -37,6 +37,7 @@ $('privacy').onclick = () => $('pd').showModal();
 
 // ---------- 문의 ----------
 if (INSTA) { $('insta').href = INSTA; $('insta').hidden = false; }
+if (MAIL) { const a = $('mailto').querySelector('a'); a.href = `mailto:${MAIL}?subject=${encodeURIComponent('블록앤비트 문의')}`; a.textContent = MAIL; $('mailto').hidden = false; }
 $('qf').onsubmit = async (e) => {
   e.preventDefault(); const t = $('qt').value.trim(), m = $('qm').value.trim(), s = $('qs');
   const bad = !t ? ['qt', '내용을 적어 주세요.'] : !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(m) ? ['qm', '답장 받을 메일을 확인해 주세요.'] : !$('qc').checked ? ['qc', '어른 확인과 동의를 눌러 주세요.'] : null;

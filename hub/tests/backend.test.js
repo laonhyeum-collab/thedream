@@ -252,3 +252,10 @@ test('선생님 계정 하나로 모든 학교·반에 들어가고, 아이들 �
   hub.T({ action: 'teacherAcc', loginId: '선생님', pin: '5555' });
   assert.match(hub.call({ classCode: A, loginId: '선생님', token: r.token, action: 'kvLoad' }).error, /다시 로그인/, '비밀번호를 바꾸면 예전 로그인은 끝나요');
 });
+
+test('홈페이지 문의: 문의함에 넣고 메일로도 한 번만 알려요, 메일이 안 가도 문의는 남아요', () => {
+  const hub = loadHub('t1'), q = { action: 'askSend', who: '학교 선생님', app: '수학 놀이상자', text: '[예시] 태블릿에서 되나요?', mail: 'teacher@example.com' };
+  assert.deepEqual(hub.call(q), { got: true, ok: true }); assert.equal(hub.call(q).ok, true); assert.equal(hub.mails.length, 1);
+  assert.equal(hub.mails[0].to, 'blockbitedu@gmail.com'); assert.equal(hub.mails[0].replyTo, 'teacher@example.com'); assert.ok(hub.mails[0].body.includes(q.text));
+  hub.mails.fail = true; assert.equal(hub.call({ ...q, text: '[예시] 둘째 문의' }).ok, true); assert.equal(hub.T({ action: 'askList' }).list.length, 2);
+});
