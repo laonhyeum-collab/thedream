@@ -1,0 +1,14 @@
+<!doctype html><body style="margin:0"><canvas id=c></canvas><script type="module">
+import * as THREE from '/repo/games/entry-playground/vendor/three/three.module.min.js';
+import { makeExplorer } from '/repo/games/learning-island/js/explorer.js';
+const W=900,H=1300,R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+// 중학생 비율: 머리는 작게, 다리와 몸은 길게
+export function teen(color,look,o={}){const g=makeExplorer(color,3,look,{pack:false,shadow:false,...o}),u=g.userData,up=.46;
+ for(const c of g.children){if(c===u.legL||c===u.legR){c.position.y+=up;c.scale.set(.86,(.7+up)/.7,.9);c.position.x*=.9}else if(c===u.head){c.scale.setScalar(o.hs||.5);c.position.y=1.94+up;}else if(c===u.armL||c===u.armR){c.position.y+=up;c.position.x*=.93;c.scale.set(.84,1.2,.88)}else{c.position.y+=up;c.scale.set(.88,1,.9)}}
+ for(const L of [u.legL,u.legR]){const f=L.children.at(-1);f.scale.set(.95,.62,.95);f.position.y=-.7*(1-.62)}
+ u.head.children[0].traverse(m=>{if(m.geometry){m.geometry=m.geometry.clone();const a=m.geometry.attributes.color,b=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){const v=[a.getX(i),a.getY(i),a.getZ(i)];for(let j=0;j<3;j++)b[i*3+j]=1-(1-v[j])*.55}m.geometry.setAttribute('color',new THREE.BufferAttribute(b,3))}});
+ return g}
+window.shot=(q)=>{const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0xEFE6DA,2.1));const l=new THREE.DirectionalLight(0xFFF6EA,1.9);l.position.set(3,6,6);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.normalBias=.03;Object.assign(l.shadow.camera,{left:-3,right:3,top:4,bottom:-2});S.add(l);
+ const k=teen(q.color,q.look,q.o),u=k.userData;k.rotation.y=q.ry||0;u.head.rotation.set(...(q.head||[0,0,0]));u.armL.rotation.set(...(q.aL||[0,0,-.2]));u.armR.rotation.set(...(q.aR||[0,0,.2]));u.mood(q.mood||'smile');S.add(k);
+ const c=new THREE.PerspectiveCamera(20,W/H,.1,50);const [y,z]=q.cam||[1.45,9.6];c.position.set(0,y+.15,z);c.lookAt(0,y,0);R.setClearColor(0,0);R.render(S,c);return document.getElementById('c').toDataURL('image/png')};window.ok=1;
+</script>
