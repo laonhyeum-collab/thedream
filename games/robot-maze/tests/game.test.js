@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import {
-  COMMANDS, parseMap, obstacleAt, shortestSolution, validateLevelSet, runProgram, stepView,
+  COMMANDS, parseMap, obstacleAt, shortestSolution, validateLevelSet, pickGroup, runProgram, stepView,
   resultMessage, starRating, safeSetName, LIMITS,
 } from '../js/game.js';
 import DEFAULT_LEVELS from '../js/default-levels.js';
@@ -236,4 +236,10 @@ test('별점: 가장 짧으면 3개', () => {
   assert.equal(starRating(l, 9), 1);
   assert.match(resultMessage(l, runProgram(l, ['right', 'right', 'right', 'right'])), /가장 짧은 길/);
   assert.ok(Object.keys(COMMANDS).length === 4, '화살표 블록 4개만');
+});
+
+test('1~2학년 첫 걸음: 같이 3단계, 혼자 6단계이고 혼자 단계는 갈수록 길어진다', () => {
+  const d = load('first-steps.json'), n = (g) => validateLevelSet(pickGroup(d, g)).set.levels;
+  assert.equal(n(1).length, 3); assert.equal(n(2).length, 6); assert.equal(pickGroup(d, 9), d); assert.equal(pickGroup(d, null), d);
+  assert.equal(n(2)[0].number, 1); const best = n(2).map((l) => l.best); assert.deepEqual(best, [...best].sort((a, b) => a - b));
 });
