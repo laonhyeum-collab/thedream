@@ -160,12 +160,19 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 <script src="gw.js"></script>
 <script>
 // ─────────── 저장 ───────────
+// 만들던 게임은 아이 계정에 저장해요(hub/drafts.js). 로그인하지 않고 연습할 때만 이 기기에 남아요
 const KEY = 'game-company-sample-5';
+let store = localStorage;
+const read = () => { try { const s = JSON.parse(store.getItem(KEY)); if (s && s.step) P = { ...fresh(), ...s }; } catch {} if (P.item && !ITEMS[P.item]) P = fresh(); };
+// 연습하다가 로그인했을 때: 계정에 만들던 게임이 있으면 어느 것으로 할지 물어봐요
+async function joinAccount() {
+  store = await GW.store(); if (!store.account) return;
+  if (store.getItem(KEY) && !confirm('내 계정에 만들던 게임이 있어요. 지금 화면의 게임으로 바꿀까요? 취소를 누르면 계정에 있던 게임을 열어요')) return location.reload();
+  save(); try { localStorage.removeItem(KEY); } catch {}
+}
 const fresh = () => ({ step: 1, item: null, hero: null, place: null, name: '', roles: {}, v: {}, script: [], fb: null, dev: '', launched: false });
 let P = fresh();
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.step) P = { ...fresh(), ...s }; } catch {}
-if (P.item && !ITEMS[P.item]) P = fresh();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} }
+function save() { try { store.setItem(KEY, JSON.stringify(P)); } catch {} }
 
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
@@ -338,7 +345,7 @@ async function sendBox(msg) {
     bindBackup();
     $('#lgo').onclick = async () => {
       if (subBusy) return; subBusy = true;
-      try { const r = await GW.login(); subBusy = false; sendBox(r && r.guest ? '저장소가 연결되면 낼 수 있어요.' : ''); } catch (e) { subBusy = false; sendBox(e.message); }
+      try { const r = await GW.login(); subBusy = false; if (r && !r.cancel && !r.guest) await joinAccount(); sendBox(r && r.guest ? '저장소가 연결되면 낼 수 있어요.' : ''); } catch (e) { subBusy = false; sendBox(e.message); }
     };
     return;
   }
@@ -346,7 +353,7 @@ async function sendBox(msg) {
     <div id="subState"><p class="state wait">내 게임 상태를 확인하는 중…</p></div>
     <div class="row"><button class="btn go" id="subGo">📮 선생님께 내기</button><button class="btn" id="subRe">🔄 결과 다시 보기</button></div>` + backup;
   bindBackup();
-  $('#lout').onclick = async () => { await GW.logout(); sendBox(); };
+  $('#lout').onclick = async () => { await GW.logout(); location.reload(); };
   $('#subRe').onclick = () => showMine();
   $('#subGo').onclick = async () => {
     if (subBusy) return; subBusy = true; const b = $('#subGo'); b.disabled = true; b.textContent = '보내는 중…';
@@ -411,7 +418,7 @@ function addBlock(id) {
 
 
 $('#reset').onclick = () => ask('내 게임을 모두 지우고 처음부터 할까요?', '처음부터 하기', () => { P = fresh(); save(); render(); });
-render();
+GW.store().then((s) => { store = s; read(); render(); });
 </script>
 <script src="../../hub/me-link.js?v=2"></script>
 </body>

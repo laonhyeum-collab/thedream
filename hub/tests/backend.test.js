@@ -260,3 +260,16 @@ test('홈페이지 문의: 문의함에 넣고 메일로도 한 번만 알려요
   assert.equal(hub.mails[0].to, 'blockbitedu@gmail.com'); assert.equal(hub.mails[0].replyTo, 'teacher@example.com'); assert.ok(hub.mails[0].body.includes(q.text));
   hub.mails.fail = true; assert.equal(hub.call({ ...q, text: '[예시] 둘째 문의' }).ok, true); assert.equal(hub.T({ action: 'askList' }).list.length, 2);
 });
+
+test('만들던 것: 아이마다 따로, 계정을 지우면 함께 지워져요', () => {
+  const hub = loadHub('t1'), school = hub.T({ action: 'schoolAdd', name: '학교' }).schools[0].id, code = hub.T({ action: 'classAdd', school, name: '반', kind: 'special' }).classes[0].code;
+  hub.T({ action: 'createAccounts', classCode: code, prefix: 'a', count: 2, pin: '1111' });
+  const as = (id) => { const token = hub.call({ action: 'login', classCode: code, loginId: id, pin: '1111' }).token; return (o) => hub.call({ classCode: code, loginId: id, token, ...o }); };
+  const A = as('a01'), B = as('a02'), big = JSON.stringify({ x: 'ㄱ'.repeat(50000) });
+  assert.equal(A({ action: 'draftLoad', name: 'picture-book' }).data, null);
+  assert.equal(A({ action: 'draftSave', name: 'picture-book', data: big }).rev, 1); assert.equal(A({ action: 'draftSave', name: 'picture-book', data: big }).rev, 2);
+  assert.equal(A({ action: 'draftLoad', name: 'picture-book' }).data, big); assert.equal(B({ action: 'draftLoad', name: 'picture-book' }).data, null);
+  assert.ok(A({ action: 'draftSave', name: '../x', data: '{}' }).error); assert.ok(A({ action: 'draftSave', name: 'x', data: '{' }).error); assert.ok(hub.call({ classCode: code, loginId: 'a01', token: '', action: 'draftLoad', name: 'picture-book' }).error);
+  hub.T({ action: 'removeAccount', classCode: code, loginId: 'a01' }); hub.T({ action: 'createAccounts', classCode: code, prefix: 'a', count: 2, pin: '1111' });
+  const again = as('a01'); assert.equal(again({ action: 'draftLoad', name: 'picture-book' }).data, null);
+});

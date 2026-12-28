@@ -19,7 +19,7 @@ export const A = {
   snap() { hist.push([this.M ? this.M.m.id : '', JSON.stringify(this.W), this.w]); if (hist.length > 40) hist.shift(); $('#undo').disabled = false; },
   /** 바꾸기: 되돌릴 수 있게 남기고, 저장하고, 다시 그려요 */
   change(fn, draw = true) { this.snap(); fn(this.W); this.touch(); if (draw) this.render(); },
-  touch() { if (this.M || this.mine) return; this.S.at = Date.now(); dirty = true; $('#saved').textContent = ''; clearTimeout(tLocal); tLocal = setTimeout(() => { if (!Store.saveLocal(this.S)) toast('이 기기에 저장할 자리가 부족해요. 쓰지 않는 그림을 지워 주세요.'); else if (!Store.me()) $('#saved').textContent = '이 기기에 저장됨'; }, 500); if (Date.now() - cloudAt > 60000) this.cloud(); },
+  touch() { if (this.M || this.mine) return; this.S.at = Date.now(); dirty = true; $('#saved').textContent = ''; clearTimeout(tLocal); tLocal = setTimeout(() => { if (!Store.saveLocal(this.S)) toast('저장할 자리가 부족해요. 쓰지 않는 그림을 지워 주세요.'); else if (!Store.me()) $('#saved').textContent = '이 기기에 저장됨'; }, 500); if (Date.now() - cloudAt > 60000) this.cloud(); },
   async cloud(loud = false) {
     if (!Store.me() || saving || !ready || this.mine) return saving; if (!dirty && !loud) return; dirty = false; cloudAt = Date.now(); $('#saved').textContent = '저장하는 중…';
     saving = (async () => { try { const S = this.S; await Store.saveCloud(S, await report(S, { who: Store.me().loginId, data: Store.packed(S) })); $('#saved').textContent = '내 계정에 저장됨'; if (loud) toast('내 계정에 저장했어요. 다른 기기에서도 이어서 할 수 있어요.'); } catch (e) { dirty = true; $('#saved').textContent = '계정에 저장하지 못했어요'; if (loud) toast(e.message); } finally { saving = null; } })(); return saving;
@@ -54,12 +54,12 @@ new MutationObserver(() => paintPics()).observe(document.body, { childList: true
 function paintPics() { document.querySelectorAll('img[data-pic]').forEach(async (i) => { const p = i.dataset.pic; i.removeAttribute('data-pic'); i.dataset.p = p; const u = await picUrl(p || '', A.W); if (i.dataset.p !== p) return; if (u) i.src = u; else i.classList.add('none'); }); }
 
 function show(work) { $('#start').hidden = work; $('#work').hidden = !work; document.body.classList.toggle('working', work); if (SC) work ? SC.stop() : SC.start(); if (!work) { Run.leave(A); who(); } }
-function who() { const m = Store.me(), w = $('#who'); w.replaceChildren(); const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; if (m) { w.append(`${m.loginId} 아이디로 하고 있어요 `); b.textContent = '나가기'; b.onclick = async () => { await A.cloud(); Store.logout(); A.S = P.blank(); ready = false; hist = []; who(); open(); }; } else { w.append('로그인하면 다른 기기에서도 이어서 해요 '); b.textContent = '로그인하기'; b.onclick = async () => { const r = await Store.login(); if (r && !r.cancel && !r.guest) { ready = false; who(); await open(); } }; } w.append(b); }
+function who() { const m = Store.me(), w = $('#who'); w.replaceChildren(); const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; if (m) { w.append(`${m.loginId} 아이디로 하고 있어요 `); b.textContent = '나가기'; b.onclick = async () => { await A.cloud(); await window.bbFlush?.(); Store.logout(); A.S = P.blank(); ready = false; hist = []; who(); open(); }; } else { w.append('로그인하면 다른 기기에서도 이어서 해요 '); b.textContent = '로그인하기'; b.onclick = async () => { const r = await Store.login(); if (r && !r.cancel && !r.guest) { ready = false; who(); await open(); } }; } w.append(b); }
 /** 내 게임들 준비: 이 기기의 목록에 계정에 있는 것을 합쳐요. 지난 게임을 저절로 열지는 않아요 */
 async function open() {
   if (!ready) {
-    Store.works();
-    if (Store.me()) { $('#go').disabled = true; try { const c = await Store.loadCloud(); if (c) { take(c.S); if (c.msg) toast('선생님 말씀: ' + c.msg); } ready = true; } catch (e) { toast(e.message + ' 지금은 이 기기에만 저장해요.'); } finally { $('#go').disabled = false; } } else ready = true;
+    await Store.enter(); Store.works();
+    if (Store.me()) { $('#go').disabled = true; try { const c = await Store.loadCloud(); if (c) { take(c.S); if (c.msg) toast('선생님 말씀: ' + c.msg); } ready = true; } catch (e) { toast(e.message); } finally { $('#go').disabled = false; } } else ready = true;
   }
   if (Store.empty(A.S)) A.S.bugs = [...Store.bugs()]; shelfBtn();
 }
@@ -69,7 +69,7 @@ function load(S) { hist = []; A.S = S; A.S.bugs = [...Store.bugs()]; A.M = null;
 const day = (t) => (t ? new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : '');
 function shelf() {
   const l = Store.works(); if (!l.length) { $('#dlg').close(); shelfBtn(); return; }
-  dialog(`<div class="row"><h2 id="dlg-h">내 게임</h2><button type="button" class="soft" data-close>닫기</button></div><p class="tip">${Store.me() ? '이 기기에 있는 내 게임이에요. 내 계정에는 마지막에 고친 게임 하나가 저장돼요.' : '이 기기에서 만든 게임이에요. 다른 친구의 게임이 있을 수도 있으니 이름을 잘 보고 열어요.'}</p><div class="shelf">${l.map((S, i) => { const o = S.objs.find((q) => q.pic && q.r !== '배경') || {}; return `<div><button type="button" data-load="${i}"><i></i><span><b>${esc(S.title || '이름 없는 게임')}</b>${esc(day(S.at))}</span></button><button type="button" class="x" data-rm="${i}" aria-label="${esc(S.title || '이름 없는 게임')} 지우기">지우기</button></div>`; }).join('')}</div>`, async (e, b) => {
+  dialog(`<div class="row"><h2 id="dlg-h">내 게임</h2><button type="button" class="soft" data-close>닫기</button></div><p class="tip">${Store.me() ? '내 계정에 저장된 내 게임이에요. 어느 기기에서 로그인해도 나와요.' : '이 기기에서 만든 게임이에요. 다른 친구의 게임이 있을 수도 있으니 이름을 잘 보고 열어요.'}</p><div class="shelf">${l.map((S, i) => { const o = S.objs.find((q) => q.pic && q.r !== '배경') || {}; return `<div><button type="button" data-load="${i}"><i></i><span><b>${esc(S.title || '이름 없는 게임')}</b>${esc(day(S.at))}</span></button><button type="button" class="x" data-rm="${i}" aria-label="${esc(S.title || '이름 없는 게임')} 지우기">지우기</button></div>`; }).join('')}</div>`, async (e, b) => {
     if (!b) return; const d = b.dataset;
     if (d.load) { load(l[+d.load]); $('#dlg').close(); show(true); A.go('plan'); }
     if (d.rm) { const S = l[+d.rm]; if (await ask('이 게임을 지울까요?', `「${S.title || '이름 없는 게임'}」을 지우면 되돌릴 수 없어요.`, '지우기')) { Store.remove(S); if (A.S.id === S.id) A.S = P.blank(); } shelf(); }
@@ -88,7 +88,7 @@ $('#save').onclick = async () => {
   if (!Store.me()) {
     const r = await Store.login(); if (!r || r.cancel || r.guest) { toast('이 기기에 저장했어요'); return; } const S = A.S; ready = false; who(); await open(); if (!ready) return;
     const same = Store.works().find((w) => w.id === S.id); if (same && same.title !== S.title) S.id = P.blank().id;   // 계정에 있던 다른 게임을 덮지 않게
-    if (!Store.saveLocal(S)) toast('이 기기에 저장할 자리가 부족해요.');
+    if (!Store.saveLocal(S)) toast('저장할 자리가 부족해요.');
   }
   dirty = true; await A.cloud(true);
 };

@@ -74,24 +74,21 @@ async function ownSheet(n, v) {
 
 // ---------- 로그인 ----------
 const KIND = 'bb.trip.kind';   // 지난번에 특강으로 들어왔거나 특강 반 주소로 왔으면 배 대신 마을 입구에서 로그인해요
-async function gate(had = null) {   // had: 이 기기에 남아 있는 계정 → 「이어서 들어가기」를 보여 줘요
+async function gate() {
   const code = new URLSearchParams(location.search).get('class'); let k = ''; try { k = localStorage.getItem(KIND) || ''; } catch { /* 괜찮아요 */ }
   if (code) try { const c = ((await Account.classList()).classes || []).find((x) => x.code === code); if (c) k = c.kind === 'special' ? (SEASON[c.season] ? c.season : seasonNow()) : ''; } catch { /* 배로 */ }
-  const pl = PLACES[k]; if (!pl) return login(null, had); try { const [P, T] = await Promise.all([pl.scene(), pl.text()]); login({ P: P.default, T: T.default }, had); } catch { login(null, had); }
+  const pl = PLACES[k]; if (!pl) return login(); try { const [P, T] = await Promise.all([pl.scene(), pl.text()]); login({ P: P.default, T: T.default }); } catch { login(); }
 }
-function login(V = null, had = null) {
+function login(V = null) {
   view = 'login'; clearInterval(timer); const w = recall(), p = portOf(w), m = small(); if (V) document.title = V.T.name;
   stage(() => V ? entrance(scene, V.P, m) : harbor(scene, p, { flag: false, cam: m ? { az: 0.1, el: 0.12, d: 74, x: -1, y: -7 } : { az: 0.1, el: 0.12, d: 64, x: innerWidth / innerHeight < 1.45 ? 3.6 : 1, y: 6 }, ship: m ? [-9, 27, 0.2, 0.72] : [-13.5, 26, 0.2, 0.92], quay: m ? [[3.6, 0.2, 0], [6.4, 0.4, -0.2]] : [[2.8, 0.2, 0.1], [5.6, 0.4, -0.1]] }));
   ui.innerHTML = `<button class="bt quiet" id="quiet" type="button" aria-pressed="${isCalm()}">편안한 화면</button><div class="chip port">${V ? flag(V.T.cc) + esc(V.T.name) : `${flag(p.cc)}${p.name} ${p.port}항`}</div>
   <main class="boarding ${V ? 'town' : ''}"><div class="cover">${V ? ic.home : emblem}<div><h1>${V ? '마을에 들어가요' : '배에 타요'}</h1><p>${V ? '아이디를 쓰고 여행을 시작해요' : '아이디를 쓰고 세계 여행을 떠나요'}</p></div></div>
-  ${had ? again(had) : ''}<form id="lf" ${had ? 'hidden' : ''}><div class="f"><label for="bbId">아이디</label><input id="bbId" maxlength="20" placeholder="예: 별빛07" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <form id="lf"><div class="f"><label for="bbId">아이디</label><input id="bbId" maxlength="20" placeholder="예: 별빛07" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div class="f"><label for="bbPin">비밀번호 (숫자)</label><input id="bbPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="new-password"><button class="eye" id="eye" type="button" aria-label="비밀번호 보기" aria-pressed="false">${ic.eye}</button></div>
   <button class="bt gold go" id="bbGo">들어가기</button><p class="help" id="bbSay" aria-live="polite">잊어버렸으면 선생님께 말해요</p></form></main>`;
   const id = $('#bbId'), pin = $('#bbPin'), say = $('#bbSay'), tell = (t, bad) => { say.textContent = t; say.className = 'help' + (bad ? ' bad' : ''); };
   pin.oninput = () => { const v = pin.value.replace(/\D/g, ''); if (v !== pin.value) pin.value = v; };
-  on('#agGo', () => start()); on('#agPick', async () => { const r = await Account.require({ app: V ? V.T.name : '학생 화면', guest: false, cancel: true, pick: true }); if (!r.cancel) { me = r; start(); } });
-  on('#agNew', () => { bye(); Account.logout(); forget(); document.getElementById('bb-teacher')?.remove(); $('.again').remove(); $('#lf').hidden = false; id.focus(); });
-  if (had) document.getElementById('bb-teacher')?.remove();
   on('#eye', () => { const s = pin.type === 'password'; pin.type = s ? 'text' : 'password'; $('#eye').setAttribute('aria-pressed', s); });
   on('#quiet', () => { setCalm(!isCalm()); if (E) E.quiet = isCalm(); $('#quiet').setAttribute('aria-pressed', isCalm()); document.body.classList.toggle('calm', isCalm()); });
   $('#lf').onsubmit = async (e) => {
@@ -101,14 +98,14 @@ function login(V = null, had = null) {
   };
 }
 
-const again = (a) => { const c = [a.school, a.className].filter(Boolean).join(' · '); return `<div class="again"><p class="sm">${a.teacher ? '선생님 계정으로 들어와 있어요' : '이 아이디로 들어와 있어요'}</p><p class="big">${esc(a.teacher ? c || a.loginId : a.loginId)}</p>${!a.teacher && c ? `<p class="sm">${esc(c)}</p>` : ''}
-  <button class="bt gold go" id="agGo" type="button">이어서 들어가기</button>${a.teacher ? '<button class="bt" id="agPick" type="button">다른 반 고르기</button>' : ''}<button class="bt" id="agNew" type="button">${a.teacher ? '로그아웃' : '다른 아이디로 들어가기'}</button></div>`; };
-
 // ---------- 들어온 뒤 ----------
 // 한 번 들어온 탭: 앱에서 돌아오거나 새로 고칠 때는 첫 화면을 건너뛰어요
-const INSIDE = 'bb.inside', forget = () => { try { sessionStorage.removeItem(INSIDE); } catch { /* 괜찮아요 */ } };
+const INSIDE = 'bb.inside', AT = 'bb.inside.at', REST = 30 * 60000, put = (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch { /* 다음에 로그인부터 */ } }, got = (k) => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } };
+const forget = () => put(INSIDE), stay = () => put(AT, String(Date.now()));
+// 태블릿을 덮어 두고 30분이 지났으면 다른 아이일 수 있어요: 로그인 화면으로
+let away = 0; document.addEventListener('visibilitychange', async () => { if (document.hidden) { away = Date.now(); return; } if (!me || me.teacher || view === 'login' || !away || Date.now() - away < REST) return; await book?.flush(4000); await bye(); Account.logout(); forget(); location.reload(); });
 async function enter() {
-  try { sessionStorage.setItem(INSIDE, me.classCode + '.' + me.loginId); } catch { /* 다음에 첫 화면부터 */ }
+  put(INSIDE, me.classCode + '.' + me.loginId); stay();
   const d = await Account.classList(); cls = (d.classes || []).find((c) => c.code === Account.classCode()) || null;
   book = new Book(me); let told = false; book.onFail = () => { if (!told) { told = true; toast('인터넷이 느려요. 이 기기에 적어 두고 다시 저장할게요'); setTimeout(() => { told = false; }, 60000); } };
   trip = await book.load(); look = await ensureLook(me) || '00000000'; if (!special()) remember(week()); try { localStorage.setItem(KIND, special() ? season() : ''); } catch { /* 괜찮아요 */ }
@@ -118,6 +115,7 @@ let fresh = 'mail';   // 새로 온 것이 있는 칸
 async function refreshMail() { try { const d = await Account.call({ action: 'myPage' }), isNew = (x) => !d.seen || x.at > d.seen, m = d.msgs.filter((x) => x.from === 't' && isNew(x)).length, n = m + d.files.filter(isNew).length; fresh = m ? 'mail' : 'file'; if (n !== mail) { mail = n; const b = $('#tPass'); if (b) { b.querySelector('i')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<i>${n}</i>`); } } } catch { /* 다음에 */ } }
 // 30초마다: 선생님이 이번 주 나라를 바꾸거나 「수업 마침」을 누르면 화면도 따라가요
 async function refresh() {
+  if (!document.hidden) stay();
   if (document.hidden) return; const place = { map: 'home', land: 'lesson', free: 'plaza' }[view] || 'home'; greet(place); refreshMail();
   try { const old = week(), port = cls?.port, d = await Account.classList(), c = (d.classes || []).find((x) => x.code === Account.classCode()); if (!c) return; cls = c;
     if (special()) { town?.changed(c); if (view !== 'land' || !day || (week() === day.week && (c.sheets?.[day.week] || '') === day.want) || over.childElementCount || town?.near()) return; const next = week() !== day.week; await land(town ? town.at() : dock); return void toast(next ? '새 차시가 시작됐어요' : '선생님이 활동지를 바꿨어요'); }
@@ -249,7 +247,7 @@ function free(from = '') {
 // 앱을 이 화면 안에서 열어요: 언제든 위쪽 단추로 배에 돌아와요. 그동안 배 장면은 꺼서 앱이 느려지지 않아요
 function inApp(url, name, from = 'together') {
   const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${tripPlace() ? ic.home + '마을로 돌아가기' : again === 'land' && town ? ic.home + '거리로 돌아가기' : ic.ship + '배로 돌아가기'}</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
-  $('button', f).onclick = () => { const now = Account.current(); if (!now || now.loginId !== me.loginId) { forget(); return location.reload(); } f.remove();   // 앱 안에서 나갔거나 다른 아이로 들어왔으면 첫 화면부터
+  $('button', f).onclick = async () => { const bt = $('button', f); bt.disabled = true; const slow = setTimeout(() => { bt.append(' · 저장하는 중'); }, 400); try { await Promise.race([f.querySelector('iframe').contentWindow.bbFlush?.(), new Promise((r) => setTimeout(r, 6000))]); } catch { /* 앱이 먼저 닫혔어요 */ } clearTimeout(slow); if (!f.isConnected) return; const now = Account.current(); if (!now || now.loginId !== me.loginId) { forget(); return location.reload(); } f.remove();   // 앱 안에서 나갔거나 다른 아이로 들어왔으면 첫 화면부터
     again === 'free' ? free(from) : again === 'land' ? land(from) : map(); };
 }
 
@@ -264,12 +262,12 @@ function openPass(tab) {
 
 // ---------- 시작 ----------
 let turned = innerWidth > innerHeight; addEventListener('resize', () => { const t = innerWidth > innerHeight; if (t === turned || over.childElementCount) return; turned = t; if (view === 'map') map(); else if (view === 'land') land(dock); else if (view === 'free') free(); });
-// 주소로 새로 열면 언제나 첫 화면(로그인)부터. 이 탭에서 이미 들어와 있었거나 선생님이 교실 관리에서 반을 눌러 왔을 때만 바로 들어가요
+// 새로 열면 언제나 로그인 화면이에요. 지난 로그인은 지워요(다른 친구 아이디로 들어가지 않게).
+// 바로 들어가는 때는 둘뿐: 이 창에서 방금 들어온 아이가 앱에서 돌아오거나 새로 고쳤을 때, 선생님이 교실 관리에서 반을 눌렀을 때
 function straight() {
   const from = document.referrer.split(/[?#]/)[0].replace(/index\.html$/, ''), root = new URL(SITE_ROOT, location.href).href, mine = from.startsWith(root) && from !== root;
   if (me.teacher && from === root + 'hub/teacher/' && new URLSearchParams(location.search).has('class')) return true;
-  let was = ''; try { was = sessionStorage.getItem(INSIDE) || ''; } catch { /* 첫 화면부터 */ }
-  const how = performance.getEntriesByType('navigation')[0]?.type; return was.endsWith('.' + me.loginId) && (how !== 'navigate' || mine);
+  const how = performance.getEntriesByType('navigation')[0]?.type; return got(INSIDE).endsWith('.' + me.loginId) && Date.now() - (+got(AT) || 0) < REST && (how !== 'navigate' || mine);
 }
 function start() {
   return enter().catch((e) => {
@@ -278,4 +276,4 @@ function start() {
   });
 }
 me = Account.current();
-if (!me) gate(); else if (straight()) start(); else gate(me);
+if (me && straight()) start(); else { if (me) { bye(); Account.logout(); forget(); me = null; document.getElementById('bb-teacher')?.remove(); } gate(); }

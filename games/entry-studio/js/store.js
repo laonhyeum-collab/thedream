@@ -1,20 +1,23 @@
 // 저장: 이 기기에는 바로, 내 계정에는 가끔(1분에 한 번·단계를 옮길 때·저장하기). 새 수업 저장소(hub)의 제출함 두 칸을 써요.
 //   entry-note: 기획 노트(선생님은 제출함에서 언제든 열어 봐요) · entry-game: 완성한 엔트리 작품 주소
 import { Account } from '../../../hub/account.js';
+import { openStore } from '../../../hub/drafts.js';
 import { clean, slim, untouched } from './plan.js';
 export const NOTE = 'entry-note', GAME = 'entry-game';
 export const me = () => Account.current();
 export const login = () => Account.require({ app: '나만의 게임 기획 노트', cancel: true });
-export const logout = () => Account.logout();
+export const logout = () => { Account.logout(); store = localStorage; };
 const who = () => { const m = me(); return m ? `${m.classCode}.${m.loginId}` : 'guest'; };
-const KEY = () => 'egs.works.' + who(), OLD = () => 'egs.work.' + who(), read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+// 내 게임 목록은 로그인한 아이의 계정에 저장해요. 연습(guest)만 이 기기에. enter() 는 로그인한 뒤 한 번
+let store = localStorage; export const enter = async () => { store = await openStore('entry-studio'); if (store.account) for (const k of [KEY(), OLD()]) { const v = localStorage.getItem(k); if (v && !store.getItem(k)) store.setItem(k, v); if (v) localStorage.removeItem(k); } };   // 예전에 이 기기에 둔 내 것도 계정으로
+const KEY = () => 'egs.works.' + who(), OLD = () => 'egs.work.' + who(), read = (k, d) => { try { return JSON.parse(store.getItem(k)) || d; } catch { return d; } };
 export const MAX = 8;
 export const empty = (S) => !S.title.trim() && !S.story.trim() && !Object.values(S.flow).some((f) => f.length) && !Object.keys(S.pics).length && !S.objs.some((o) => o.n);
-const box = () => ({ list: [], bugs: [], gone: {}, ...read(KEY(), {}) }), put = (b) => { try { localStorage.setItem(KEY(), JSON.stringify(b)); return true; } catch { return false; } };
+const box = () => ({ list: [], bugs: [], gone: {}, ...read(KEY(), {}) }), put = (b) => { try { store.setItem(KEY(), JSON.stringify(b)); return true; } catch { return false; } };
 /** 이 기기에 있는 내 게임들(나중에 고친 것 먼저) */
 export function works() {
   const b = box(), old = read(OLD(), null);
-  if (old) { const S = clean(old); b.bugs = [...new Set([...b.bugs, ...S.bugs])]; if (!empty(S) && !untouched(S) && !b.list.some((d) => d.id === S.id)) b.list.push(slim(S)); if (put(b)) localStorage.removeItem(OLD()); }   // 자리가 하나뿐이던 때의 작품 옮기기
+  if (old) { const S = clean(old); b.bugs = [...new Set([...b.bugs, ...S.bugs])]; if (!empty(S) && !untouched(S) && !b.list.some((d) => d.id === S.id)) b.list.push(slim(S)); if (put(b)) store.removeItem(OLD()); }   // 자리가 하나뿐이던 때의 작품 옮기기
   return b.list.map(clean).sort((x, y) => y.at - x.at);
 }
 export const bugs = () => box().bugs;

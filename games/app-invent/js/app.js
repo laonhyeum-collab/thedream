@@ -1,4 +1,5 @@
 // 세상에 없던 앱 발명 — 화면: 들어가기 → ① 기획 → ② 프롬프트 → ③ 만들기·고치기 → ④ 함께 해 보기
+import { openStore, flushAll } from '../../../hub/drafts.js';
 import * as I from './invent.js';
 import * as S from './store.js';
 import '../../../friends/friends.js';   // 말랑 친구들: <ttok-friend> (열 때마다 무작위 친구)
@@ -14,7 +15,7 @@ const GEM_HOME = 'https://gemini.google.com/app';
 let cfg = { ok: false, gemUrl: '' };
 let who = '';            // 로그인 아이디(번호·별명) 또는 'guest'
 let W = blank();         // 기획서·프롬프트 (계정에 저장)
-let code = '';           // 앱 코드 (이 노트북에 저장, 올리면 저장소에도)
+let code = '';           // 앱 코드 (내 계정에 저장)
 let ranOk = false;       // 실행해서 화면이 떴는지
 let sub = null;          // 내가 낸 앱 상태
 let liveFrame = null;    // 작업대 미리보기 칸
@@ -22,8 +23,10 @@ let overApp = null;      // 크게 보기 중인 친구 앱 { f, cheer }
 
 function blank() { return { mode: 'card', cards: null, redrawn: false, idea: '', sys: '', plan: {}, prompt: '', step: 'plan', at: 0 }; }
 const lsKey = (k) => `app-invent.${I.C.lesson}.${k}.${who || 'guest'}`;   // 수업(내용 파일)마다 따로
-function lsGet(k, d) { try { const v = localStorage.getItem(lsKey(k)); return v == null ? d : JSON.parse(v); } catch { return d; } }
-function lsSet(k, v) { try { localStorage.setItem(lsKey(k), JSON.stringify(v)); } catch { /* 공간이 없으면 저장소 저장만 */ } }
+// 기획서·코드는 모두 로그인한 아이의 계정에 저장해요(hub/drafts.js). 연습(guest)만 이 기기에
+let store = localStorage;
+function lsGet(k, d) { try { const v = store.getItem(lsKey(k)); return v == null ? d : JSON.parse(v); } catch { return d; } }
+function lsSet(k, v) { try { store.setItem(lsKey(k), JSON.stringify(v)); } catch { /* 공간이 없으면 저장소 저장만 */ } }
 
 let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
@@ -97,11 +100,12 @@ async function enter() {
   afterLogin();
 }
 $('loginBtn').onclick = enter;
-$('logoutBtn').onclick = () => { if (who !== 'guest') S.logout(); who = ''; W = blank(); code = ''; sub = null; ranOk = false; $('who').textContent = ''; $('logoutBtn').hidden = true; show('login'); };
+$('logoutBtn').onclick = async () => { await flushAll(); if (who !== 'guest') S.logout(); store = localStorage; who = ''; W = blank(); code = ''; sub = null; ranOk = false; $('who').textContent = ''; $('logoutBtn').hidden = true; show('login'); };
 
 async function afterLogin() {
   $('who').textContent = who === 'guest' ? '🧪 연습' : '🙂 ' + who;
   $('logoutBtn').hidden = false;
+  store = who === 'guest' ? localStorage : await openStore('app-invent');
   W = { ...blank(), ...lsGet('work', {}) };
   code = lsGet('code', '') || '';
   ranOk = !!code;
@@ -118,7 +122,7 @@ async function saveCloud(sayId) {
   if (who === 'guest') { say(sayId, '💾 이 노트북에 저장했어요'); return; }
   say(sayId, '저장하는 중…');
   try { await S.saveWork(W); say(sayId, '💾 내 계정에 저장했어요. 다른 노트북에서도 이어서 할 수 있어요'); }
-  catch (e) { say(sayId, '이 노트북에는 저장했어요. ' + e.message, true); }
+  catch (e) { say(sayId, '아직 계정에 저장하지 못했어요. ' + e.message, true); }
 }
 
 // ---------- ① 기획 ----------
@@ -242,7 +246,7 @@ $('saveCode').onclick = () => {
   const old = lsGet('code', '');
   if (old && old !== html) lsSet('prev', old);
   code = html; lsSet('code', code); $('undoCode').disabled = !lsGet('prev', '');
-  say('codeSay', '💾 이 노트북에 저장했어요. ④에서 올리면 선생님께도 가요');
+  say('codeSay', `💾 ${store.account ? '내 계정에' : '이 노트북에'} 저장했어요. ④에서 올리면 선생님께도 가요`);
 };
 $('undoCode').onclick = () => {
   const prev = lsGet('prev', ''); if (!prev) return;

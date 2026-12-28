@@ -8,10 +8,11 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== '') e.textContent = text; return e; };
 const bt = (text, cls = 'btn ghost', label = '') => { const b = el('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); return b; };
 
-// ---------- 기기 저장 ----------
+// ---------- 저장: 로그인한 아이는 계정에, 공개용 홈페이지에서는(계정이 없어요) 이 기기에만 ----------
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../../hub/drafts.js')).openStore('play-yard'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const KEY = 'play-yard.v1';
-const load = () => { try { return { band: 1, bubble: {}, code: {}, sound: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { band: 1, bubble: {}, code: {}, sound: true }; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 놀 수 있어요 */ } };
+const load = () => { try { return { band: 1, bubble: {}, code: {}, sound: true, ...JSON.parse(box.getItem(KEY) || '{}') }; } catch { return { band: 1, bubble: {}, code: {}, sound: true }; } };
+const save = () => { try { box.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 놀 수 있어요 */ } };
 const st = load();
 const bandName = () => BANDS.find((b) => b.id === st.band).name;
 
