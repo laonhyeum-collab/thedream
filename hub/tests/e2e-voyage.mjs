@@ -20,35 +20,42 @@ const fits = async (p, m) => ok(await p.evaluate(() => document.documentElement.
 async function login(p, id, look = true) { await p.fill('#bbId', id); await p.fill('#bbPin', '2027'); await p.click('#bbGo'); if (look) { await p.waitForSelector('.lk'); await p.click('#lkOk'); } await p.waitForSelector('.lk', { state: 'detached' }); await p.waitForSelector('.here,.guide'); }
 // 숫자 추리: 남은 것을 앞에서부터 하나씩 골라 봐요
 async function numbers(p) { for (let i = 0; i < 200 && await p.locator('.pz').count(); i++) { await p.evaluate((n) => { const L = [...document.querySelectorAll('.item-n:not(.no):not(.yes)')]; L[n % L.length]?.click(); }, i); await p.waitForTimeout(120); } }
+// 나라 거리: 이름표를 눌러 걸어가요
+const walkTo = async (p, k) => { await p.waitForSelector('#guide:not(.near)'); await p.waitForTimeout(300); await p.evaluate((q) => document.querySelector(`.lab[data-k=${q}]`).click(), k); };
+const letter = async (p, k) => { await walkTo(p, k); await p.waitForSelector('.near', { timeout: 40000 }); await p.waitForTimeout(1200); };
+const sight = async (p, n) => { await p.click('.spots .bt >> nth=0'); await shot(p, n + '-look'); await p.click('#nGo'); await p.waitForTimeout(1500); await shot(p, n + '-act'); await p.click('#nGo');
+  for (let i = 0; i < 3; i++) { const h = await p.textContent('.sheet h2'); for (const c of [0, 1, 2]) { await p.click(`.choices button >> nth=${c}`, { force: true }); if ((await p.textContent('.fb')).includes('맞았')) break; } await p.waitForFunction((t) => document.querySelector('.sheet h2')?.textContent !== t, h); }
+  await p.click('#nGo'); await p.waitForSelector('.pcard.big img', { timeout: 30000 }); await shot(p, n + '-card'); await p.click('.sheet .go'); await p.waitForSelector('#guide:not(.near)'); };
 const only = process.env.ONLY || '';
 
 if (!only || only === 'pc') {
   const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await fits(p, '로그인 화면이 한 화면에 들어와요'); await shot(p, 'a1-login');
   await p.fill('#bbId', '별빛01'); await p.fill('#bbPin', '9'); await p.click('#bbGo'); await p.waitForSelector('.help.bad'); ok(true, '틀리면 알려 줘요');
   await login(p, '별빛01'); ok((await p.textContent('.here')).includes('한국 부산'), '지도: 부산에서 출발'); await fits(p, '지도 단추가 다 보여요'); await shot(p, 'a2-map');
-  await p.click('#tAll'); await shot(p, 'a3-all'); await p.click('#tAll'); await p.click('#goLand'); await p.waitForSelector('.signs .sign'); ok(await p.locator('.signs .sign').count() === 4, '섬 네 개'); await shot(p, 'a4-korea');
-  await p.click('.signs [data-k=port]'); await p.waitForSelector('.toast'); ok((await p.textContent('.toast')).includes('퍼즐'), '도장 전에는 배가 기다려요');
-  await p.click('.signs [data-k=sheet]'); await p.waitForSelector('.choices'); const W = (await import('../course/world/w01.js')).default; net = false;
+  await p.click('#tAll'); await shot(p, 'a3-all'); await p.click('#tAll'); await p.click('#goLand'); await p.waitForSelector('.lab.on'); ok(await p.locator('.lab').count() === 6, '부산 거리: 볼거리 셋과 공방, 퍼즐 집, 항구'); await fits(p, '거리가 한 화면에 들어와요'); await shot(p, 'a4-korea');
+  await walkTo(p, 'port'); await p.waitForSelector('.toast', { timeout: 40000 }); ok((await p.textContent('.toast')).includes('퍼즐'), '도장 전에는 배가 기다려요');
+  await letter(p, 'hanok'); await fits(p, '한옥이 한 화면에 들어와요'); await shot(p, 'a4-hanok'); await p.click('#nGo'); await p.waitForSelector('.choices'); const W = (await import('../course/world/w01.js')).default; net = false;
   for (const q of W.sheet) { await p.click(`.choices button:not(.ok) >> nth=${Math.max(0, q.answer)}`); await p.waitForTimeout(1000); }
   ok(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('bb.voyage.') && !/last|seen/.test(k))), '인터넷이 끊기면 기기에 적어 둬요'); net = true; await p.click('.sheet .go');
-  await p.waitForFunction(() => !Object.keys(localStorage).some((k) => k.startsWith('bb.voyage.') && !/last|seen/.test(k))); ok(key(REG, '별빛01').w1.done, '다시 이어지면 계정에 저장돼요');
+  await p.waitForFunction(() => !Object.keys(localStorage).some((k) => k.startsWith('bb.voyage.') && !/last|seen/.test(k))); ok(key(REG, '별빛01').w1.done, '다시 이어지면 계정에 저장돼요'); await sight(p, 'a4-hanok'); ok(key(REG, '별빛01').tour.korea.hanok === 1, '한옥 엽서가 계정에 남아요');
+  await letter(p, 'market'); await sight(p, 'a4-market'); await letter(p, 'gate'); await sight(p, 'a4-gate'); await p.click('#tPass'); await p.click('[data-t=card]'); await p.waitForFunction(() => document.querySelectorAll('.cards img').length === 3); await shot(p, 'a4-album'); ok(true, '내 여권에 엽서 세 장');
   await p.context().close();
 }
 if (!only || only === 'puzzle') {
-  const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await login(p, '별빛01', !!only); await p.click('#goLand'); await p.waitForSelector('.signs .sign');
-  await p.click('.signs [data-k=puzzle]'); await p.waitForSelector('.choices'); await p.click('.choices [data-k=board]'); await p.waitForSelector('.pz svg'); await shot(p, 'a5-board'); await p.click('#pzBack'); await p.click('.choices [data-k=tangram]'); await shot(p, 'a6-tangram'); await p.click('#pzBack'); await p.click('.choices [data-k=slide]'); await shot(p, 'a7-slide'); await p.click('#pzBack');
+  const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await login(p, '별빛01', !!only); await p.click('#goLand'); await p.waitForSelector('.lab');
+  await walkTo(p, 'puzzle'); await p.waitForSelector('.choices', { timeout: 40000 }); await p.click('.choices [data-k=board]'); await p.waitForSelector('.pz svg'); await shot(p, 'a5-board'); await p.click('#pzBack'); await p.click('.choices [data-k=tangram]'); await shot(p, 'a6-tangram'); await p.click('#pzBack'); await p.click('.choices [data-k=slide]'); await shot(p, 'a7-slide'); await p.click('#pzBack');
   await p.click('.choices [data-k=number]'); await p.waitForSelector('.item-n'); await shot(p, 'a8-number');
   await numbers(p);
   await p.waitForSelector('#no'); ok(key(REG, '별빛01').pz.korea.number === 1, '숫자 추리를 풀면 저장돼요'); await p.click('#no');
   await p.context().close();
 }
 if (!only || only === 'trip') {
-  const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await login(p, '별빛03'); await p.click('#goLand'); await p.waitForSelector('.signs .sign'); await p.click('.signs [data-k=puzzle]'); await p.click('.choices [data-k=board]'); await p.click('#pzBack'); await p.mouse.click(5, 400);
+  const p = await open({ width: 1280, height: 800 }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await login(p, '별빛03'); await p.click('#goLand'); await p.waitForSelector('.lab'); await walkTo(p, 'puzzle'); await p.waitForSelector('.choices', { timeout: 40000 }); await p.click('.choices [data-k=board]'); await p.click('#pzBack'); await p.mouse.click(5, 400);
   // 나머지 세 퍼즐은 저장값으로 채우고, 숫자 추리를 다시 풀면 도장
-  const v = { stamps: [] }; v.pz = {}; v.pz.korea = { tangram: 1, board: 1, slide: 1 }; hub.props.set(`k:${REG}:kv_world.별빛03`, JSON.stringify(v)); await p.reload(); await p.waitForSelector('#goLand'); await p.click('#goLand'); await p.waitForSelector('.signs .sign'); await p.click('.signs [data-k=puzzle]'); await p.click('.choices [data-k=number]');
+  const v = { stamps: [] }; v.pz = {}; v.pz.korea = { tangram: 1, board: 1, slide: 1 }; hub.props.set(`k:${REG}:kv_world.별빛03`, JSON.stringify(v)); await p.reload(); await p.waitForSelector('#goLand'); await p.click('#goLand'); await p.waitForSelector('.lab'); await walkTo(p, 'puzzle'); await p.waitForSelector('.choices', { timeout: 40000 }); await p.click('.choices [data-k=number]');
   await numbers(p);
   await p.waitForSelector('.slam'); await shot(p, 'a9-stamp'); await p.waitForTimeout(500); ok(key(REG, '별빛03').stamps.includes('korea'), '네 단계를 다 풀면 국기 도장'); await p.click('.sheet .go');
-  await p.click('.signs [data-k=port]'); await p.waitForSelector('.next', { timeout: 30000 }); ok((await p.textContent('.next')).includes('일본 도쿄'), '출항: 다음 나라를 알려 줘요'); await shot(p, 'b1-sea');
+  await walkTo(p, 'port'); await p.waitForSelector('.next', { timeout: 30000 }); ok((await p.textContent('.next')).includes('일본 도쿄'), '출항: 다음 나라를 알려 줘요'); await shot(p, 'b1-sea');
   await p.click('#seaMap'); ok((await p.textContent('.here')).includes('일본'), '지도: 일본으로 가는 길'); await shot(p, 'b2-way');
   await p.context().close();
 }
@@ -64,9 +71,9 @@ if (!only || only === 'pass') {
 if (!only || only === 'phone') {
   const cs = hub.T({ action: 'classEdit', classCode: REG, week: 2, port: false }); ok(!!cs, '선생님: 이번 주를 일본으로');
   const p = await open({ width: 390, height: 844 }); await p.addInitScript(() => { if (!localStorage.getItem('bb.voyage.last')) localStorage.setItem('bb.voyage.last', '2'); }); await p.goto(`${BASE}hub/voyage/?hub=${encodeURIComponent(HUB)}`); await p.waitForSelector('#bbId'); await fits(p, '휴대폰 로그인이 한 화면에 들어와요'); await shot(p, 'c1-login');
-  await login(p, '별빛02'); await fits(p, '휴대폰 지도가 한 화면에 들어와요'); await shot(p, 'c2-map'); await p.click('#tAll'); await shot(p, 'c3-all'); await p.click('#tAll'); await p.click('#goLand'); await p.waitForSelector('.signs .sign'); await fits(p, '휴대폰 나라 화면이 한 화면에 들어와요'); await shot(p, 'c4-japan');
-  await p.click('.signs [data-k=sheet]'); await shot(p, 'c5-sheet'); await p.mouse.click(195, 5); for (const k of ['tangram', 'board', 'slide', 'number']) { await p.click('.signs [data-k=puzzle]'); await p.click(`.choices [data-k=${k}]`); await shot(p, 'c6-' + k); await p.click('#pzBack'); await p.mouse.click(195, 5); }
-  hub.T({ action: 'classEdit', classCode: REG, port: true }); await p.reload(); await p.waitForSelector('#goLand'); await p.click('#goLand'); await p.waitForSelector('.signs .sign'); await p.click('.signs [data-k=port]'); await p.waitForSelector('.next', { timeout: 30000 }); ok(!(key(REG, '별빛02')?.stamps || []).includes('japan'), '수업 마침으로 떠나면 도장은 퍼즐을 풀 때까지 기다려요'); await shot(p, 'c7-sea'); await p.click('#seaMap'); await p.click('#goFree'); await p.waitForSelector('.sign.pic'); await shot(p, 'c8-free'); await p.click('#tPass'); await p.waitForSelector('.book .ph[src]'); await shot(p, 'c9-pass'); await p.context().close();
+  await login(p, '별빛02'); await fits(p, '휴대폰 지도가 한 화면에 들어와요'); await shot(p, 'c2-map'); await p.click('#tAll'); await shot(p, 'c3-all'); await p.click('#tAll'); await p.click('#goLand'); await p.waitForSelector('.lab'); await fits(p, '휴대폰 나라 화면이 한 화면에 들어와요'); await shot(p, 'c4-japan');
+  await letter(p, 'sakura'); await fits(p, '휴대폰 벚나무가 한 화면에 들어와요'); await shot(p, 'c5-near'); await p.click('#nGo'); await p.waitForSelector('.choices'); await shot(p, 'c5-sheet'); await p.mouse.click(195, 5); await p.waitForSelector('.sheet', { state: 'detached' }); await p.click('#nBack'); await letter(p, 'sushi'); await sight(p, 'c5-sushi'); await letter(p, 'fuji'); await sight(p, 'c5-fuji'); for (const k of ['tangram', 'board', 'slide', 'number']) { await walkTo(p, 'puzzle'); await p.waitForSelector('.choices', { timeout: 40000 }); await p.click(`.choices [data-k=${k}]`); await shot(p, 'c6-' + k); await p.click('#pzBack'); await p.mouse.click(195, 5); }
+  hub.T({ action: 'classEdit', classCode: REG, port: true }); await p.reload(); await p.waitForSelector('#goLand'); await p.click('#goLand'); await p.waitForSelector('.lab'); await walkTo(p, 'port'); await p.waitForSelector('.next', { timeout: 30000 }); ok(!(key(REG, '별빛02')?.stamps || []).includes('japan'), '수업 마침으로 떠나면 도장은 퍼즐을 풀 때까지 기다려요'); await shot(p, 'c7-sea'); await p.click('#seaMap'); await p.click('#goFree'); await p.waitForSelector('.sign.pic'); await shot(p, 'c8-free'); await p.click('#tPass'); await p.waitForSelector('.book .ph[src]'); await shot(p, 'c9-pass'); await p.context().close();
 }
 // 특강: 배·세계지도 없이 산타 마을을 걸어요 (special 태블릿 · special-phone 휴대폰)
 for (const [name, id, vp] of [['special', '눈꽃01', { width: 1024, height: 768 }], ['special-phone', '눈꽃02', { width: 390, height: 844 }]]) if (!only || only === name) {

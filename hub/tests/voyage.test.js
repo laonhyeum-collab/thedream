@@ -54,3 +54,12 @@ test('마을 관광: 걷는 길, 등불, 학년 단계, 할 일 순서, 문제 �
   for (const s of Object.values(F.sights)) for (const L of [s.low, s.high]) { assert.equal(L.length, 3); for (const q of L) assert.ok(q.choices[q.answer]); }
   assert.deepEqual(merge({ tour: { finland: { deer: 1 } } }, { tour: { finland: { post: 1 } } }).tour, { finland: { deer: 1, post: 1 } });
 });
+test('나라 거리: 글과 풍경 자리, 할 일 순서, 등불', async () => {
+  const { nextStop, lampsFor } = await import('../voyage/tour/path.js'), { STREETS } = await import('../voyage/tour/places.js'), { PORTS } = await import('../voyage/map-data.js'), fs = await import('node:fs');
+  for (const id of Object.keys(STREETS)) {
+    assert.ok(PORTS.some((p) => p.id === id)); const T = (await STREETS[id].text()).default, K = Object.keys(T.sights), src = fs.readFileSync(new URL(`../voyage/tour/${id}.js`, import.meta.url), 'utf8'); assert.equal(T.id, id); assert.equal(K.length, 3); assert.ok(K.includes(T.letter));
+    for (const k of K) { const s = T.sights[k]; assert.ok(new RegExp(`\\b${k}: \\{ at:`).test(src), `${id} ${k} 자리가 없어요`); assert.ok(T.why[k] && s.after && s.act && s.look.length >= 3); assert.ok(fs.existsSync(new URL(`../voyage/tour/img/${id}-${k}.webp`, import.meta.url))); for (const L of [s.low, s.high]) { assert.equal(L.length, 3); assert.equal(new Set(L.map((q) => q.answer)).size, 3, '답 자리가 골고루'); for (const q of L) { assert.ok(q.choices[q.answer]); assert.equal(new Set(q.choices).size, q.choices.length); } } }
+  }
+  const S = ['a', 'b', 'c'], d = { sheet: 1, app: 1, puzzle: 1, port: 1, seen: {} }; assert.equal(nextStop(d, S, 'a'), 'a'); d.sheetDone = 1; assert.equal(nextStop(d, S, 'a'), 'work'); d.appDone = 1; assert.equal(nextStop(d, S, 'a'), 'puzzle'); d.puzzleDone = 1; assert.equal(nextStop(d, S, 'a'), 'a'); assert.equal(lampsFor(d, S), 4);
+  d.seen = { a: 1, b: 1, c: 1 }; assert.equal(nextStop(d, S, 'a'), ''); assert.equal(lampsFor(d, S), 8); d.canGo = true; assert.equal(nextStop(d, S, 'a'), 'port'); d.sailed = 1; assert.equal(nextStop(d, S, 'a'), '');
+});
