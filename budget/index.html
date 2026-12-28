@@ -5,7 +5,7 @@
 <title>한달 가계부</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="달력으로 한눈에 보는 수입·지출 기록">
-<meta name="theme-color" content="#EEF2EC">
+<meta name="theme-color" content="#F1FAF1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,8 +17,8 @@
 <style>
 @font-face { font-family: 'SUIT Variable'; src: url(font.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
-  --ground: #EEF2EC; --paper: #fff; --ink: #17251E; --soft: #54635A; --line: #DCE3DA;
-  --pine: #17392C; --pine-2: #24503F; --out: #C6431B; --in: #14724C; --press: #E3EAE0;
+  --ground: #F1FAF1; --paper: #fff; --ink: #1C2B23; --soft: #55685C; --line: #DDEBDF;
+  --pine: #0A8556; --out: #DE3F12; --in: #0A7F52;
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,15 +55,15 @@ h1.title { font-size: 1.45rem; font-weight: 800; letter-spacing: -.03em; padding
 .day.sun b { color: #A33A1C; } .day.today.sun b { color: #fff; }
 .day.next { opacity: .6; }
 .day small { font-size: clamp(12.5px, .78rem, 3.75vw); font-weight: 700; letter-spacing: -.045em; white-space: nowrap; }
-.day small.out { color: #A5330F; }
+.day small.out { color: #8F2A05; }
 .day small.in { color: #0E6340; }
-.total { flex: none; position: sticky; bottom: .5rem; background: var(--pine); color: #fff; margin: 0 .45rem .5rem; border-radius: 18px; padding: .7rem 1.1rem .75rem; }
+.total { flex: none; position: sticky; bottom: .5rem; background: #C4F1D6; color: #10402B; margin: 0 .45rem .5rem; border-radius: 18px; padding: .7rem 1.1rem .75rem; }
 .total div { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
-.total span { color: #C5D6CC; font-weight: 600; white-space: nowrap; }
+.total span { color: #2C5C45; font-weight: 600; white-space: nowrap; }
 .total strong { font-size: 1.36rem; font-weight: 800; letter-spacing: -.03em; }
-.total .net { border-top: 1px solid #3A6452; margin-top: .4rem; padding-top: .4rem; }
+.total .net { border-top: 1px solid #93D6B0; margin-top: .4rem; padding-top: .4rem; }
 .total .net strong { font-size: 1.05rem; }
-.install { display: flex; align-items: center; gap: .3rem; margin: 0 .45rem .4rem; padding: .15rem .2rem .15rem .9rem; background: #DDE8DB; border-radius: 14px; font-size: .92rem; font-weight: 600; flex: none; }
+.install { display: flex; align-items: center; gap: .3rem; margin: 0 .45rem .4rem; padding: .15rem .2rem .15rem .9rem; background: #FFE9A8; border-radius: 14px; font-size: .92rem; font-weight: 600; flex: none; }
 .install button.go { font-weight: 800; color: var(--in); min-height: 44px; padding: 0 .6rem; white-space: nowrap; }
 
 /* 아래 메뉴 */
@@ -103,7 +103,7 @@ nav .add { background: var(--out); color: #fff; flex-direction: row; font-size: 
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--ground); border-radius: 14px; padding: 4px; }
 .seg button { min-height: 42px; border-radius: 11px; font-weight: 700; color: var(--soft); padding: 0 1rem; }
 .seg button[aria-pressed=true] { background: var(--paper); color: var(--ink); font-weight: 800; box-shadow: 0 1px 3px rgba(23, 57, 44, .18); }
-.on-ground .seg { background: #DDE5DA; }
+.on-ground .seg { background: #D9EFDE; }
 .entry header { padding: .5rem .5rem; justify-content: space-between; }
 .entry header .seg { width: 12rem; }
 .amt { text-align: right; padding: .3rem 1.2rem .5rem; font-size: 2.1rem; font-weight: 800; letter-spacing: -.04em; border-bottom: 2px solid var(--line); margin: 0 1.2rem; padding-inline: 0; flex: none; white-space: nowrap; }
@@ -121,7 +121,7 @@ nav .add { background: var(--out); color: #fff; flex-direction: row; font-size: 
 .cats button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cats button[aria-pressed=true], .minors button[aria-pressed=true] { background: var(--pine); color: #fff; }
 .minors { display: flex; flex-wrap: wrap; gap: .4rem; grid-column: 1 / -1; padding: .1rem 0 .3rem; }
-.minors button { min-height: 44px; padding: 0 .95rem; border-radius: 22px; border: 1.5px solid #B9C7BC; font-weight: 700; font-size: .95rem; }
+.minors button { min-height: 44px; padding: 0 .95rem; border-radius: 22px; border: 1.5px solid #A9CDB6; font-weight: 700; font-size: .95rem; }
 .minors button[aria-pressed=true] { border-color: var(--pine); }
 .pad { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ground); flex: none; padding: .3rem .4rem; gap: .25rem; }
 .pad button { min-height: 48px; border-radius: 12px; font-size: 1.35rem; font-weight: 700; display: grid; place-items: center; background: var(--paper); }
@@ -161,7 +161,7 @@ nav .add { background: var(--out); color: #fff; flex-direction: row; font-size: 
 .row > svg:last-child { color: var(--soft); width: 1.1rem; height: 1.1rem; }
 .card .btn { margin-top: .7rem; }
 .edit { display: flex; align-items: center; gap: .1rem; margin-bottom: .45rem; }
-.edit input, .name { flex: 1; min-width: 0; width: 100%; min-height: 50px; border: 1.5px solid #B9C7BC; border-radius: 13px; padding: 0 .9rem; font-weight: 700; background: #fff; }
+.edit input, .name { flex: 1; min-width: 0; width: 100%; min-height: 50px; border: 1.5px solid #A9CDB6; border-radius: 13px; padding: 0 .9rem; font-weight: 700; background: #fff; }
 .edit .ib[disabled] { opacity: .25; }
 .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: .35rem; }
 .icons button { height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--ground); }
@@ -328,7 +328,7 @@ function calHTML() {
   for (let d = 1; d <= last; d++) {
     const s = `${ym}-${p2(d)}`, v = by[s], dow = (first + d - 1) % 7;
     // 많이 쓴 날일수록 진하게
-    const bg = v?.out ? ` style="background:color-mix(in srgb, #F0A283 ${Math.round(14 + 60 * Math.sqrt(v.out / max))}%, #fff)"` : '';
+    const bg = v?.out ? ` style="background:color-mix(in srgb, #FF9466 ${Math.round(14 + 60 * Math.sqrt(v.out / max))}%, #fff)"` : '';
     cells += `<button class="day${s === t ? ' today' : ''}${dow ? '' : ' sun'}${s > t && !v ? ' next' : ''}" data-day="${s}"${bg} aria-label="${dayName(s)}${v?.in ? ' 수입 ' + won(v.in) : ''}${v?.out ? ' 지출 ' + won(v.out) : ''}"><b>${d}</b>${v?.out ? `<small class="out">${short(v.out)}</small>` : ''}${v?.in ? `<small class="in">+${short(v.in)}</small>` : ''}</button>`;
   }
   const a = sum(kind(recs, 'in')), b = sum(kind(recs, 'out'));
@@ -380,7 +380,7 @@ function statYear() {
   const bars = ms.map((x, i) => `<g>${col(L + i * sw + sw / 2 - 10, x.in, 'in')}${col(L + i * sw + sw / 2 + 1, x.out, 'out')}<text x="${L + i * sw + sw / 2}" y="174" text-anchor="middle" font-size="14">${x.m}</text></g>`).join('');
   return `<section class="card"><h2>${y}년 합계</h2><div class="mrow" style="grid-template-columns:1fr;border:0;padding:.2rem 0 0"><dl><dt>총 수입</dt><dd>${won(A)}</dd><dt>총 지출</dt><dd>${won(B)}</dd><dt>${A < B ? '더 쓴 돈' : '남은 돈'}</dt><dd>${won(Math.abs(A - B))}</dd></dl></div></section>
     <section class="card"><h2>달마다 비교</h2><p class="legend"><span><i style="background:var(--in)"></i>수입</span><span><i style="background:var(--out)"></i>지출</span></p>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${y}년 월별 수입과 지출 막대그래프. 금액은 아래 목록에 있어요"><path d="M${L} ${T}H${W}M${L} ${(T + B0) / 2}H${W}" stroke="var(--line)"/><text x="0" y="${T + 5}" font-size="13">${short(top)}</text><text x="0" y="${(T + B0) / 2 + 5}" font-size="13">${short(top / 2)}</text>${bars}<path d="M${L} ${B0}H${W}" stroke="#B9C7BC"/></svg></section>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${y}년 월별 수입과 지출 막대그래프. 금액은 아래 목록에 있어요"><path d="M${L} ${T}H${W}M${L} ${(T + B0) / 2}H${W}" stroke="var(--line)"/><text x="0" y="${T + 5}" font-size="13">${short(top)}</text><text x="0" y="${(T + B0) / 2 + 5}" font-size="13">${short(top / 2)}</text>${bars}<path d="M${L} ${B0}H${W}" stroke="#A9CDB6"/></svg></section>
     <section class="card" style="padding-block:.4rem">${has.reverse().map((x) => `<button class="mrow" data-month="${y}-${p2(x.m)}"><b>${x.m}월</b><dl><dt>수입</dt><dd class="in">${won(x.in)}</dd><dt>지출</dt><dd class="out">${won(x.out)}</dd></dl>${ico('chevron-right')}</button>`).join('')}</section>`;
 }
 
