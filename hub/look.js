@@ -7,18 +7,18 @@ import { Account } from './account.js';
 const SKIN = ['#FCE6D2', '#F9DBC0', '#F4CEAC', '#EABD96', '#D9A57A', '#B98259'];
 const HAIRC = ['#231E1F', '#33261F', '#46302A', '#5C3D2C', '#74503A', '#5E332A'];
 const HAIRD = ['#0E0B0D', '#1C1310', '#2B1B17', '#3B251A', '#4F3425', '#3A1C17'];   // 머리 그늘색
-const TOPC = ['#D9604C', '#F08A3C', '#F2C14E', '#6FA35A', '#5FB3A1', '#F29BB0', '#9C6B4A', '#FFF3DC'];
+const TOPC = ['#D9604C', '#EE9A4D', '#F2CB63', '#7C9A5E', '#7DBDAA', '#F2AEBB', '#A2714D', '#F7ECD6', '#3D4858', '#92B7CF'];
 const INK = '#4A3426';
 
 export const PARTS = [
   { key: 'skin', name: '피부', n: SKIN.length, color: SKIN },
-  { key: 'hair', name: '머리 모양', n: 6 },
+  { key: 'hair', name: '머리 모양', n: 10 },
   { key: 'hairColor', name: '머리색', n: HAIRC.length, color: HAIRC },
   { key: 'eyes', name: '눈', n: 4 },
   { key: 'mouth', name: '입', n: 4 },
-  { key: 'top', name: '옷', n: 4 },
+  { key: 'top', name: '윗옷', n: 10 },
   { key: 'topColor', name: '옷 색', n: TOPC.length, color: TOPC },
-  { key: 'acc', name: '소품', n: 5 },
+  { key: 'acc', name: '소품', n: 10 },
 ];
 const pick = (code, i) => Math.min(PARTS[i].n - 1, Number(String(code || '')[i]) || 0);
 export const validLook = (c) => /^[0-9]{8}$/.test(String(c || ''));
@@ -83,7 +83,7 @@ function clothes(t, top, dark, light, skin, skinD) {
 const HEAD = 'translate(100 150) scale(.83) translate(-100 -146)';   // 얼굴이 너무 크지 않게
 let uid = 0;
 export function lookSvg(code) {
-  const [s, h, hc, e, m, t, tc, a] = PARTS.map((_, i) => pick(code, i));
+  const [s, h0, hc, e, m, t0, tc, a0] = PARTS.map((_, i) => pick(code, i)), h = [0, 1, 2, 3, 4, 5, 0, 3, 2, 3][h0], t = [0, 1, 2, 3, 3, 3, 3, 1, 3, 0][t0], a = [0, 1, 2, 3, 4, 2, 2, 4, 3, 2][a0];   // 새 아이템은 가장 비슷한 그림으로
   const id = 'k' + (++uid), skin = SKIN[s], skinD = shade(skin, 0.84), skinL = shade(skin, 1.07), hair = HAIRC[hc], hairD = HAIRD[hc], hairL = shade(hair, 2.1), brow = hair, top = TOPC[tc], dark = shade(top, 0.78), light = shade(top, 1.18), H = HAIR[h];
   const cap = a === 2, grad = (n, c1, c2, o = 'x1="0" y1="0" x2="0.35" y2="1"') => `<linearGradient id="${id}${n}" ${o}><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
   const defs = `<defs>${grad('h', shade(hair, 1.35), shade(hair, 0.88))}${grad('b', shade(hair, 0.84), hairD)}${grad('i', '#1E1210', '#5E3A28', 'x1="0" y1="0" x2="0" y2="1"')}<radialGradient id="${id}s" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="${skinL}"/><stop offset=".62" stop-color="${skin}"/><stop offset="1" stop-color="${shade(skin, 0.92)}"/></radialGradient><radialGradient id="${id}c"><stop offset="0" stop-color="#F0736A" stop-opacity=".55"/><stop offset="1" stop-color="#F0736A" stop-opacity="0"/></radialGradient><clipPath id="${id}f"><path d="${FACE}"/></clipPath></defs>`;
@@ -145,49 +145,49 @@ export async function ensureLook(me) {
 }
 
 // ---------- 만들기 창 ----------
+// 왼쪽에 온몸 모습, 오른쪽에 갈래(머리·얼굴·옷·소품)마다 크게 찍은 카드. 고르는 것이 가까이 보여요
+const TABS = [['옷', [5, 6], 'top'], ['머리', [1, 2], 'head'], ['소품', [7], 'head'], ['얼굴', [3, 4, 0], 'face']];
 const CSS = `
-.lk-back{position:fixed;inset:0;z-index:50;background:rgba(74,52,38,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}
-.lk{background:#FFF8EC;color:${INK};border:3px solid ${INK};border-radius:26px;box-shadow:0 6px 0 ${INK};width:min(780px,100%);max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:16px;padding:18px;font-family:inherit}
-.lk h2{margin:0 0 4px;font-size:28px;font-weight:400}.lk .soft{margin:0;color:#7A5C46;font-size:15px}
-.lk .pv{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0}
-.lk .pv .big{background:#fff;border:3px solid ${INK};border-radius:22px;padding:10px 18px}
-.lk .row{margin:0 0 10px;background:#F3E4C9;border-radius:16px;padding:8px 10px}.lk .row b{display:block;font-size:15px;font-weight:400;margin-bottom:4px}
-.lk .opts{display:flex;flex-wrap:wrap;gap:6px}
-.lk .op{border:2px solid #E5D2B4;background:#fff;border-radius:14px;padding:2px;cursor:pointer;line-height:0}
-.lk .op.on{border-color:${INK};box-shadow:0 3px 0 ${INK}}
-.lk .sw{width:34px;height:34px;border-radius:10px;display:block}
-.lk .btn{font:inherit;font-size:19px;min-height:52px;width:100%;border:3px solid ${INK};border-radius:16px;padding:8px 18px;background:#fff;color:${INK};box-shadow:0 4px 0 ${INK};cursor:pointer}
-.lk .btn.go{background:#F2C14E}
-@media (max-width:600px){.lk{grid-template-columns:1fr}.lk .pv{position:static}}`;
+.lk-back{position:fixed;inset:0;z-index:50;background:rgba(74,52,38,.42);display:flex;align-items:center;justify-content:center;padding:12px}
+.lk{background:#FFF8EC;color:${INK};border:3px solid ${INK};border-radius:26px;box-shadow:0 6px 0 ${INK};width:min(980px,100%);height:min(640px,calc(100dvh - 30px));display:grid;grid-template-columns:300px minmax(0,1fr);overflow:hidden;font-family:inherit}
+.lk h2{margin:0;font-size:26px;font-weight:400;line-height:1.2}.lk p{margin:0}
+.lk .pv{display:flex;flex-direction:column;gap:10px;padding:18px;background:#F6DFB6;min-height:0;text-align:center}
+.lk .big{flex:1;min-height:0;position:relative;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}.lk .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 5px rgba(74,52,38,.22))}.lk .big span{position:absolute;right:0;bottom:0;background:#FFF8EC;border:2px solid ${INK};border-radius:99px;padding:7px 14px;font-size:16px;line-height:1.3;min-height:0}
+.lk .btn{font:inherit;font-size:20px;min-height:52px;border:3px solid ${INK};border-radius:16px;padding:6px 14px;background:#FFF8EC;color:${INK};box-shadow:0 4px 0 ${INK};cursor:pointer;white-space:nowrap}.lk .btn:active{transform:translateY(4px);box-shadow:none}.lk .btn.go{background:#F2C14E;font-size:23px}.lk .two{display:flex;gap:10px}.lk .two .btn{flex:1}
+.lk .side{display:flex;flex-direction:column;min-height:0;min-width:0}.lk .tabs{display:flex;gap:8px;padding:16px 18px 12px}.lk .tabs button{flex:1;font:inherit;font-size:21px;min-height:52px;border:3px solid ${INK};border-radius:16px;background:#fff;color:${INK};cursor:pointer}.lk .tabs button[aria-selected=true]{background:${INK};color:#FFF8EC}
+.lk .pane{flex:1;min-height:0;overflow:auto;padding:2px 18px 18px}.lk .pane[hidden]{display:none}.lk .row b{display:block;font-size:18px;font-weight:400;margin:6px 0 8px}
+.lk .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}.lk .opts.c{display:flex;flex-wrap:wrap}
+.lk .op{border:3px solid #E5D2B4;background:#fff;border-radius:18px;padding:0;cursor:pointer;aspect-ratio:1/1.08;overflow:hidden;position:relative;display:block;color:#7A5C46;font:inherit;font-size:16px}.lk .op img{width:100%;height:100%;object-fit:cover;display:block}.lk .op.on{border-color:#D9503C;box-shadow:0 0 0 3px #D9503C}.lk .c .op{width:52px;height:52px;aspect-ratio:auto;border-radius:50%;background:var(--c)}
+.lk .say{font-size:16px;min-height:0;color:#B33A22}
+@media (max-width:700px){.lk{grid-template-columns:1fr;grid-template-rows:min(39dvh,330px) minmax(0,1fr)}.lk .pv{display:grid;grid-template-columns:minmax(0,1fr) 138px;grid-template-rows:auto 1fr auto auto;gap:7px 10px;padding:12px 14px;text-align:left}.lk .pv h2{grid-column:2;font-size:20px}.lk .big{grid-column:1;grid-row:1/5}.lk .two{grid-column:2;grid-row:3;flex-direction:column;gap:9px}.lk #lkOk{grid-column:2;grid-row:4;font-size:18px;padding:6px}.lk .two .btn{font-size:17px;min-height:48px}.lk .say{grid-column:2;grid-row:2;font-size:14px}.lk .tabs{padding:10px 12px 8px;gap:6px}.lk .tabs button{min-height:48px;font-size:18px}.lk .pane{padding:0 12px 14px}.lk .opts{grid-template-columns:repeat(3,1fr);gap:8px}}`;
 export function openMaker(me, start, { first = false } = {}) {
   return new Promise((done) => {
     if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = CSS; document.head.append(st); }
-    let code = validLook(start) ? start : randomLook();
+    let code = PARTS.map((_, i) => pick(validLook(start) ? start : randomLook(), i)).join(''), tab = 0, turn = 0, gone = false; const TURN = [0.3, 1.5, Math.PI, -1.5];
     const back = document.createElement('div'); back.className = 'lk-back';
-    back.innerHTML = `<div class="lk" role="dialog" aria-label="내 캐릭터 만들기">
-      <div class="pv"><h2>${first ? '내 캐릭터 만들기' : '내 캐릭터 바꾸기'}</h2><p class="soft">나를 닮게 골라 봐요</p>
-        <div class="big"><kid-look id="lkBig" size="150"></kid-look></div>
-        <button class="btn" id="lkDice">🎲 아무거나</button><button class="btn go" id="lkOk">다 만들었어요</button>
-        ${first ? '' : '<button class="btn" id="lkNo">그대로 두기</button>'}<p class="soft" id="lkSay"></p></div>
-      <div id="lkRows"></div></div>`;
-    document.body.append(back);
-    const set = (i, v) => { code = code.slice(0, i) + v + code.slice(i + 1); paint(); };
-    function paint() {
-      back.querySelector('#lkBig').setAttribute('code', code);
-      back.querySelector('#lkRows').innerHTML = PARTS.map((p, i) => `<div class="row"><b>${p.name}</b><div class="opts">${Array.from({ length: p.n }, (_, v) => {
-        const on = Number(code[i]) === v ? ' on' : '';
-        const inner = p.color ? `<span class="sw" style="background:${p.color[v]}"></span>` : `<kid-look size="58" code="${code.slice(0, i) + v + code.slice(i + 1)}"></kid-look>`;
-        return `<button class="op${on}" data-i="${i}" data-v="${v}" aria-label="${p.name} ${v + 1}">${inner}</button>`;
-      }).join('')}</div></div>`).join('');
+    back.innerHTML = `<div class="lk" role="dialog" aria-modal="true" aria-label="내 캐릭터 만들기">
+      <div class="pv"><h2>${first ? '내 캐릭터 만들기' : '내 캐릭터 바꾸기'}</h2><button class="big" id="lkTurn" type="button" aria-label="돌려 보기"><img id="lkBig" alt="내 캐릭터"><span>돌려 보기</span></button><p class="say" id="lkSay" aria-live="polite"></p>
+        <div class="two"><button class="btn" id="lkDice" type="button">아무거나</button>${first ? '' : '<button class="btn" id="lkNo" type="button">그대로</button>'}</div><button class="btn go" id="lkOk" type="button">다 만들었어요</button></div>
+      <div class="side"><div class="tabs" role="tablist">${TABS.map(([n], t) => `<button type="button" role="tab" data-t="${t}">${n}</button>`).join('')}</div>
+        ${TABS.map(([, L], t) => `<div class="pane" data-p="${t}" role="tabpanel">${L.map((i) => { const p = PARTS[i]; return `<div class="row"><b>${p.name}</b><div class="opts ${p.color ? 'c' : ''}">${Array.from({ length: p.n }, (_, v) => `<button class="op" type="button" data-i="${i}" data-v="${v}" ${p.color ? `style="--c:${p.color[v]}"` : ''} aria-label="${p.name} ${v + 1}">${p.color ? '' : (i === 7 && !v ? '없음' : '')}</button>`).join('')}</div></div>`; }).join('')}</div>`).join('')}</div></div>`;
+    document.body.append(back); const $ = (q) => back.querySelector(q);
+    // 그림: 지금 보이는 갈래만, 큰 모습부터 찍어요
+    const snap = (c, part, want, a) => photos().then(async (p) => await p.partPhoto(c, lookColors(c), part, a, want) ?? (want() ? 'data:image/svg+xml,' + encodeURIComponent(lookSvg(c)) : null)).catch(() => 'data:image/svg+xml,' + encodeURIComponent(lookSvg(c)));
+    async function paint() {
+      const now = code, t = tab, a = TURN[turn], big = () => !gone && code === now && TURN[turn] === a; back.querySelectorAll('.op').forEach((b) => { const on = code[b.dataset.i] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      back.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.t === t)); back.querySelectorAll('[data-p]').forEach((p) => { p.hidden = +p.dataset.p !== t; });
+      snap(now, 'full', big, a).then((u) => { if (u && big()) $('#lkBig').src = u; });
+      for (const b of $(`[data-p="${t}"]`).querySelectorAll('.opts:not(.c) .op')) { const i = +b.dataset.i, c = (now.slice(0, i) + b.dataset.v + now.slice(i + 1)).slice(0, i === 7 ? 8 : 7).padEnd(8, '0'), want = () => !gone && code === now && tab === t; if (i === 7 && b.dataset.v === '0') continue; snap(c, TABS[t][2], want).then((u) => { if (!u || !want()) return; let im = b.querySelector('img'); if (!im) { im = new Image(); im.alt = ''; b.append(im); } im.src = u; }); }
     }
-    back.querySelector('#lkRows').addEventListener('click', (e) => { const b = e.target.closest('.op'); if (b) set(Number(b.dataset.i), b.dataset.v); });
-    back.querySelector('#lkDice').onclick = () => { code = randomLook(); paint(); };
-    const close = (v) => { back.remove(); done(v); };
-    if (!first) back.querySelector('#lkNo').onclick = () => close(start || '');
-    back.querySelector('#lkOk').onclick = async (ev) => {
-      ev.target.disabled = true; back.querySelector('#lkSay').textContent = '저장하는 중…';
+    back.addEventListener('click', (e) => { const b = e.target.closest('.op'), t = e.target.closest('[data-t]'); if (b) { const i = +b.dataset.i; code = code.slice(0, i) + b.dataset.v + code.slice(i + 1); paint(); } else if (t) { tab = +t.dataset.t; paint(); } });
+    $('#lkTurn').onclick = () => { turn = (turn + 1) % TURN.length; paint(); };
+    $('#lkDice').onclick = () => { code = randomLook(); paint(); };
+    const close = (v) => { gone = true; back.remove(); done(v); };
+    if (!first) $('#lkNo').onclick = () => close(start || '');
+    $('#lkOk').onclick = async (ev) => {
+      ev.target.disabled = true; $('#lkSay').textContent = '저장하는 중이에요';
       try { await saveLook(me, code); close(code); }
-      catch (e) { ev.target.disabled = false; back.querySelector('#lkSay').textContent = e.message; }
+      catch (e) { ev.target.disabled = false; $('#lkSay').textContent = e.message; }
     };
     paint();
   });

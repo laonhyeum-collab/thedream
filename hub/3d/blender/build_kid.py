@@ -1,6 +1,6 @@
 # 🧒 우리 앱·영상이 함께 쓰는 아이 캐릭터를 Blender 로 빚어 kidparts.js 로 내보내요.
 #   python build_kid.py <폴더>          부품을 빚어 폴더에 저장 (부품 이름을 뒤에 적으면 그것만)
-#   python build_kid.py <폴더> --pack   폴더에 모인 부품을 ../kidparts.js 한 파일로 묶기
+#   python build_kid.py <폴더> --pack   폴더에 모인 부품을 ../kidparts.js 한 파일로 묶기 (꾸미기 아이템은 --pack-items → ../kiditems.js)
 # 부품마다 [재질 이름, 점, 법선, 밝기, 세모] — 색은 웹에서 칠해요(옷 색·머리색·피부를 아이가 고르니까).
 import sys, os, json, math, base64, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -212,6 +212,121 @@ def laces():
     return join(L)
 raw('foot', 'cream', laces, O)
 
+# ── 🧥 꾸미기 아이템 (kiditems.js 로 따로 묶어요: python build_kid.py <폴더> --items, --pack-items)
+# 옷: 색은 고른 색(main·dark) + 크림 배색. 한 벌마다 두꺼움·결·장식이 달라요
+OLD = set(PARTS)
+def tin(p, g=0.): return torso(p)-g
+def zipline(n, f, z0=.79, z1=1.42, slot='gold'):
+    raw(n, slot, lambda: join([tube(onbody(np.zeros(20), np.linspace(z0, z1, 20), .004, f), [.0115]*20), ellipsoid(onbody(np.zeros(1), np.full(1, z1-.05), .018, f)[0], (.020, .012, .036), None, (10, 8))]))
+# top4 숏패딩: 누빔 줄과 목까지 올라오는 깃
+def puffer(p):
+    s = np.abs(np.sin(math.pi*(p[..., 2]-.765)/.128)); d = torso(p)-(.020+.040*np.sqrt(s+.002)); d = np.maximum(d, .765-p[..., 2]); c = torus(p, (0, .02, 1.485), .172, .080, .12, 1.03); d = sm(d, c, .012)
+    return cut(d, cone(p, (0, .02, 1.46), (0, .02, 1.75), .108, .150), .02)
+part('top4', 'main', puffer, (-.48, -.48, .70), (.48, .50, 1.68), .0125, 5200, smooth=2); zipline('top4', puffer, .80, 1.44); part('top4', 'cream', lambda p: torus(p, (0, .02, 1.505), .128, .034, .12, 1.0), (-.24, -.24, 1.40), (.24, .28, 1.62), .010, 500)
+def qsleeve(p):
+    u = np.clip(-p[..., 2]/.405, 0, 1); d = chain(p, APT, np.interp(np.linspace(0, 1, 9), [0, .45, .85, 1], [.128, .128, .122, .108]), .03); return np.maximum(d-.026*np.sqrt(np.abs(np.sin(math.pi*(u*3.4+.12)))+.002)+.008, -.432-p[..., 2])
+part('arm4', 'main', qsleeve, (-.21, -.23, -.48), (.21, .21, .19), .0120, 1700, smooth=2); part('arm4', 'dark', lambda p: cuff(p, -.440, .078, .020), (-.13, -.17, -.50), (.13, .11, -.36), .0085, 600, smooth=2)
+# top5 야구 점퍼: 크림 소매 · 줄무늬 시보리 · 가슴 별
+part('top5', 'main', lambda p: shirt(p)-.010, blo, bhi, .0125, 2600); part('top5', 'dark', lambda p: np.maximum(torso(p)-.028, np.abs(p[..., 2]-.768)-.050), blo, bhi, .0095, 1600, smooth=2)
+part('top5', 'cream', lambda p: np.maximum(np.maximum(torso(p)-.034, -torso(p)-.004), np.abs(p[..., 2]-.768)-.014), (-.42, -.42, .72), (.42, .42, .82), .0085, 900, ao=0, smooth=1)
+part('top5', 'dark', lambda p: torus(p, (0, .02, 1.465), .150, .050, .12, 1.0), (-.28, -.28, 1.36), (.28, .32, 1.58), .010, 600)
+sf5 = lambda p: shirt(p)-.010
+raw('top5', 'dark', lambda: tube(onbody(np.zeros(18), np.linspace(.82, 1.40, 18), .001, sf5), [.0075]*18))
+raw('top5', 'cream', lambda: join([ellipsoid(onbody(np.zeros(1), np.full(1, z), .010, sf5)[0], (.022, .012, .022), None, (12, 8)) for z in (.88, 1.01, 1.14, 1.27)]))
+def badge(f, x, z, R, lift, k=5, inner=.47):   # 별 모양 와펜
+    U = np.linspace(0, 2*math.pi, 61); r = np.array([R*(inner+(1-inner)*abs(((u/(2*math.pi)*k) % 1)*2-1)**1.15) for u in U]); px, pz = x+r*np.sin(U), z+r*np.cos(U); c = onbody(np.full(1, x), np.full(1, z), lift*1.35, f); P = np.concatenate([c, onbody(px, pz, lift, f), onbody(px, pz, -.006, f)]); n = len(U)
+    N = grad(f, P); T = [(0, 1+i, 2+i) for i in range(n-1)]+[t for i in range(n-1) for t in ((1+i, 1+n+i, 2+i), (2+i, 1+n+i, 2+n+i))]; return orient(P, N, np.array(T))
+raw('top5', 'cream', lambda: badge(sf5, .125, 1.185, .066, .014))
+# top6 니트 조끼 + 셔츠 깃
+part('top6', 'cream', lambda p: shirt(p, .003), blo, bhi, .0125, 1800)
+def vest(p):
+    a = np.arctan2(p[..., 0], -p[..., 1]); d = shirt(p, 0)-.022-.008*np.abs(np.cos(a*15)); d = cut(d, cone(ax(p), (SHX+.055, 0, 1.52), (SHX+.055, 0, 1.16), .10, .085), .015); v = np.abs(p[..., 0])*1.35+1.17-p[..., 2]   # 목은 V자
+    return np.maximum(d, np.where(p[..., 1] < .06, -v*.55, p[..., 2]-1.50))
+part('top6', 'main', vest, blo, bhi, .0105, 5200, smooth=2); hem('top6', 'dark', .725, .800, .030)
+raw('top6', 'dark', lambda: join([tube(onbody(s*np.linspace(.0, .155, 12), 1.175+1.35*np.linspace(.0, .155, 12), .028, lambda p: shirt(p, 0)), [.017]*12) for s in (-1, 1)]))
+def collar(s):
+    U, W = np.meshgrid(np.linspace(0, 1, 11), np.linspace(0, 1, 6), indexing='ij'); x = s*(.012+U*.135+W*.030); z = 1.415+U*.075-W*(.115-.060*U); P = onbody(x.ravel(), z.ravel(), .036, lambda p: shirt(p, 0)); R = 6; T = [t for i in range(10) for j in range(5) for t in ((i*R+j, (i+1)*R+j, (i+1)*R+j+1), (i*R+j, (i+1)*R+j+1, i*R+j+1))]; return orient(P, grad(lambda p: shirt(p, 0), P), np.array(T))
+raw('top6', 'white', lambda: join([collar(-1), collar(1)])); part('top6', 'white', lambda p: torus(p, (0, .02, 1.470), .135, .036, .12, 1.0), (-.25, -.25, 1.38), (.25, .28, 1.56), .010, 500)
+# top7 떡볶이 코트: 나무 단추와 끈, 뒤 모자
+def coat(p):
+    fl = .045*np.clip((1.02-p[..., 2])/.42, 0, 1); q = p*v3(1, 1.10, 1); d = chain(q, [(0, .01, .56)]+TP, [.325]+TR, .08); d = sm(d, cone(ax(p), (.05, .01, 1.36), (SHX-.03, .01, 1.335), .118, .118), .06)-.016-fl*.3; return np.maximum(d, .585-p[..., 2])
+def coatH(p): d = sm(coat(p), torus(p, (0, .03, 1.475), .188, .074, .30, 1.02), .015); d = sm(d, ell(p, (0, .265, 1.38), (.215, .115, .19)), .03); return cut(d, ell(p, (0, .04, 1.68), (.150, .148, .17)), .025)
+part('top7', 'main', coatH, (-.46, -.46, .54), (.46, .50, 1.68), .0125, 3600)
+raw('top7', 'dark', lambda: join([tube(onbody(np.full(20, .012), np.linspace(.60, 1.36, 20), .002, coat), [.008]*20)]+[tube(onbody(np.array([-.24, -.24, -.10, -.10, -.24])*s, np.array([.86, .74, .74, .86, .86]), .004, coat), [.009]*5) for s in (-1, 1)]))
+raw('top7', 'cream', lambda: join([tube(onbody(s*np.linspace(.03, .105, 6), np.full(6, z), .012, coat), [.011]*6) for z in (.94, 1.09, 1.24) for s in (-1, 1)]))
+raw('top7', 'wood', lambda: join([tube(onbody(np.linspace(-.040, .040, 7), np.full(7, z), .024, coat), [.012, .019, .021, .021, .021, .019, .012]) for z in (.94, 1.09, 1.24)]))
+# top8 뽀글이 집업: 양털 결, 가슴 주머니
+def fuzz(p, f=58, a=.010): return a*np.sin(p[..., 0]*f+1.7*np.sin(p[..., 2]*21))*np.sin(p[..., 1]*f*.9+1.3*np.sin(p[..., 0]*19))*np.sin(p[..., 2]*f*1.05+1.5*np.sin(p[..., 1]*23))+a*.6*np.sin(p[..., 0]*f*.55+2)*np.sin(p[..., 2]*f*.6)
+def fleece(p): d = np.maximum(torso(p)-.026, .785-p[..., 2]); d = sm(d, torus(p, (0, .02, 1.475), .162, .072, .12, 1.03), .012); return cut(d, cone(p, (0, .02, 1.45), (0, .02, 1.75), .100, .150), .02)+fuzz(p)
+part('top8', 'cream', fleece, blo, (.42, .46, 1.68), .0100, 5600, ao=.05, smooth=1); fl0 = lambda p: torso(p)-.030
+zipline('top8', fl0, .77, 1.40, 'main'); part('top8', 'main', lambda p: np.maximum(np.maximum(box(p, (.135, -.3, 1.165), (.075, .25, .070), .022), torso(p)-.046), -torso(p)-.01), (.03, -.46, 1.06), (.25, -.10, 1.27), .009, 600); part('top8', 'main', lambda p: np.maximum(torso(p)-.036, np.abs(p[..., 2]-.765)-.040), blo, bhi, .0095, 1600, smooth=2)
+part('top8', 'dark', lambda p: np.maximum(np.maximum(box(p, (.135, -.3, 1.218), (.080, .25, .013), .010), torso(p)-.052), -torso(p)-.01), (.03, -.46, 1.17), (.25, -.10, 1.27), .008, 300)
+part('arm8', 'cream', lambda p: np.maximum(sleeve(p)-.004+fuzz(p), -.425-p[..., 2]), (-.17, -.19, -.47), (.17, .17, .17), .0100, 1900, ao=.05, smooth=1); part('arm8', 'main', cuff, (-.13, -.17, -.50), (.13, .11, -.36), .0085, 700, smooth=2)
+# top9 곰돌이 맨투맨: 가슴에 볼록한 곰 얼굴
+part('top9', 'main', lambda p: shirt(p)-.008, blo, bhi, .0125, 2400); part('top9', 'dark', lambda p: np.maximum(torso(p)-.022, np.abs(p[..., 2]-.765)-.042), blo, bhi, .0095, 1600, smooth=2); ring('top9', 'dark', 1.462, .150, .044); sf9 = lambda p: shirt(p, 0)-.008
+def pad(f, x, z, w, h, up, dome, n=(30, 5)):
+    A, R = np.meshgrid(np.linspace(0, 2*math.pi, n[0]+1), np.linspace(0, 1, n[1]+1), indexing='ij'); P0 = onbody((x+w*R*np.cos(A)).ravel(), (z+h*R*np.sin(A)).ravel(), 0, f); N = grad(f, P0); P = P0+N*(up+dome*np.sqrt(np.clip(1-R.ravel()**2, 0, 1)))[:, None]; m = n[1]+1
+    return orient(P, N, np.array([t for i in range(n[0]) for j in range(n[1]) for t in ((i*m+j, (i+1)*m+j, (i+1)*m+j+1), (i*m+j, (i+1)*m+j+1, i*m+j+1))]))
+raw('top9', 'cream', lambda: join([pad(sf9, 0, 1.075, .128, .108, .002, .030)]+[pad(sf9, s*.092, 1.165, .044, .044, .002, .018) for s in (-1, 1)]))
+raw('top9', 'wood', lambda: join([pad(sf9, s*.092, 1.165, .024, .024, .014, .010, (18, 3)) for s in (-1, 1)]))
+raw('top9', 'ink', lambda: join([pad(sf9, s*.050, 1.095, .0125, .0145, .028, .006, (14, 3)) for s in (-1, 1)]+[pad(sf9, 0, 1.062, .019, .013, .031, .007, (14, 3))]))
+raw('top9', 'pink', lambda: join([pad(sf9, s*.080, 1.055, .019, .012, .023, .003, (14, 3)) for s in (-1, 1)]))
+# 머리 모양 네 가지
+PART = [strand(a, b, 6, e, w, 1.0, 1.12, tip=.050) for a, b, e, w in ((4, 58, 74, .082), (8, 44, 62, .086), (12, 30, 49, .080), (-2, -58, 74, .082), (-6, -44, 62, .086), (-10, -30, 49, .080))]
+part('hair7', 'hair', hair(PART+SIDE+backs(114)+CROWN), lo, hi, .013, 4200, HC, HS, .05, smooth=7)
+def odango(p):
+    d = hair(BANGS+SIDE+backs(112)+CROWN)(p); q = ax(p); c = np.array((.390, .05, Z+.600)); r = np.linalg.norm(q-c, axis=-1)-.185; w = q-c; r = r+.012*np.sin(np.arctan2(w[..., 2], w[..., 0])*3+np.linalg.norm(w, axis=-1)*26); return sm(d, r, .02)
+part('hair8', 'main', lambda p: torus((ax(p)-v3(.300, .045, Z+.468))@np.array([[.80, 0, .60], [0, 1, 0], [-.60, 0, .80]]), (0, 0, 0), .115, .030), (-.46, -.14, Z+.30), (.46, .24, Z+.64), .010, 600, HC, HS)
+part('hair8', 'hair', odango, (-.72, -.70, Z-.46), (.72, .72, Z+.88), .013, 4600, HC, HS, .05, smooth=4)
+WAVE = []
+for i, x in enumerate((-.45, -.32, -.19, -.06, .06, .19, .32, .45)):
+    y = .34-1.05*x*x; pts = [v3(x*(.96+.18*t)+.030*math.sin(t*8+i*1.9), y*(1-.18*t)+.05+.022*math.cos(t*8+i), Z+.10-t*.88) for t in np.linspace(0, 1, 9)]; WAVE.append((pts, list(np.interp(np.linspace(0, 1, 9), [0, .7, 1], [.115, .110, .045]))))
+for s in (-1, 1): WAVE.append(([shell(1.2, s*1.42, 1.03)]+[v3(s*(.50+.03*math.sin(t*8)), -.02-.10*t+.02*math.cos(t*8), Z-.12-t*.60) for t in np.linspace(0, 1, 7)], [.085]+list(np.interp(np.linspace(0, 1, 7), [0, .7, 1], [.095, .092, .035]))))
+part('hair9', 'hair', hair(PART+WAVE+CROWN+backs(104), 1), (-.74, -.70, Z-.90), (.74, .74, Z+.70), .0135, 4600, HC, HS, .05, smooth=5)
+part('hair10', 'hair', hair(BANGS+SIDE+backs(116)+CROWN), lo, hi, .013, 3400, HC, HS, .05, smooth=7)
+def braids(p):
+    q = ax(p); d = None
+    for i in range(6):
+        t = i/5; c = v3(.50+.020*math.sin(i*math.pi), -.05-.13*t, Z-.20-.108*i); r = .092-.020*t
+        for k in (-1, 1): b = ell(q, c+v3(k*.034, 0, k*.012), (r*.86, r*.92, r)); d = b if d is None else np.minimum(d, b)
+    return sm(d, cone(q, (.45, -.10, Z-.875), (.44, -.18, Z-1.00), .060, .018), .012)
+part('hair10', 'hair', braids, (-.70, -.36, Z-1.05), (.70, .14, Z-.08), .0120, 3600, HC, HS, .06, smooth=2)
+part('hair10', 'main', lambda p: torus(ax(p), (.455, -.175, Z-.845), .055, .026, 0, 1), (-.56, -.29, Z-.90), (.56, -.06, Z-.79), .0095, 500, HC, HS)
+# 소품: 머리 가운데(HC)에 맞춘 모자·귀마개·머리띠
+def knit(p, n=44): return np.arctan2(p[..., 0], p[..., 1])*n
+def dome(p, g, up=0): return ell(p, (0, .02, Z+.06+up), (.515+g, .505+g, .500+g))
+def bucketR(z): return np.interp(z, [.04, .25, .29, .46, .60], [.735, .560, .548, .500, .400])
+def bucket(p):   # 버킷햇: 위로 갈수록 좁은 몸통 + 부드럽게 퍼지는 챙(회전체)
+    q = p-v3(0, .02, Z); a = np.arctan2(q[..., 0], -q[..., 1]); r = np.hypot(q[..., 0], q[..., 1]*1.02)-.010*np.sin(a*3+1)*np.clip((.27-q[..., 2])/.25, 0, 1); z = q[..., 2]; R = bucketR(z)
+    side = np.maximum(np.abs(r-R)*.88-.022, np.abs(z-.275)-.235); lid = np.maximum(np.abs(ell(q, (0, 0, .20), (.560, .550, .390)))-.024, .44-z); return sm(side, lid, .05)
+part('bucket', 'main', bucket, (-.82, -.82, Z-.04), (.82, .86, Z+.70), .0130, 4200, HC, HS, .05, smooth=4)
+part('bucket', 'dark', lambda p: np.maximum(np.abs(np.hypot(p[..., 0], (p[..., 1]-.02)*1.02)-bucketR(p[..., 2]-Z))-.030, np.abs(p[..., 2]-Z-.320)-.034), (-.64, -.64, Z+.24), (.64, .68, Z+.40), .0110, 1600, HC, HS, 0, smooth=2)
+def beanie(p): d = dome(p, .035, .035)-.011*np.abs(np.cos(knit(p, 17))); return np.maximum(d, Z+.235-p[..., 2])
+def band(p): r = ell(p, (0, .02, Z+.10), (.560, .550, .56)); return np.maximum(np.abs(r+.012)-.052, np.abs(p[..., 2]-(Z+.255)-.05*p[..., 1])-.088)-.010-.011*np.abs(np.cos(knit(p, 26)))
+part('beanie', 'main', beanie, (-.66, -.66, Z+.14), (.66, .70, Z+.70), .0120, 3200, HC, HS, .05, smooth=2); part('beanie', 'main', band, (-.70, -.70, Z+.08), (.70, .74, Z+.46), .0110, 3400, HC, HS, .05, smooth=1)
+part('beanie', 'cream', lambda p: np.linalg.norm(p-v3(0, .02, Z+.69), axis=-1)-.150+fuzz(p, 44, .022), (-.21, -.19, Z+.48), (.21, .23, Z+.90), .0110, 1500, HC, HS, .06, smooth=1)
+def muff(p): q = ax(p); return ell(q, (.590, .02, Z-.03), (.135, .200, .210))+fuzz(p, 40, .022)
+part('muffs', 'cream', muff, (-.78, -.24, Z-.29), (.78, .28, Z+.23), .0115, 3600, HC, HS, .06, smooth=1); part('muffs', 'main', lambda p: np.maximum(np.abs(np.hypot(p[..., 0]*1.0, (p[..., 2]-Z-.02)*.93)-.605)-.017, np.abs(p[..., 1]-.02)-.040)-.012+np.maximum(0, Z+.04-p[..., 2]), (-.70, -.08, Z+.02), (.70, .12, Z+.74), .0105, 1500, HC, HS, .03, smooth=2)
+def ears(p): q = ax(p); c = v3(.375, .00, Z+.580); d = ell(q, c, (.180, .085, .180)); return cut(d, ell(q, c+v3(.0, -.095, .0), (.112, .060, .112)), .02)+fuzz(p, 60, .006)
+part('bearears', 'wood', ears, (-.60, -.13, Z+.36), (.60, .13, Z+.80), .0100, 3000, HC, HS, .05, smooth=1); part('bearears', 'pink', lambda p: ell(ax(p), (.375, -.036, Z+.580), (.108, .038, .108)), (-.50, -.09, Z+.44), (.50, .02, Z+.72), .0090, 700, HC, HS, 0)
+part('bearears', 'wood', lambda p: np.maximum(np.abs(np.hypot(p[..., 0], (p[..., 2]-Z-.03)*.97)-.565)-.018, np.abs(p[..., 1]-.0)-.034)-.012+np.maximum(0, Z+.0-p[..., 2]), (-.66, -.08, Z-.02), (.66, .08, Z+.70), .0105, 1300, HC, HS, .03, smooth=2)
+def beret(p): q = p-v3(.055, .03, Z+.415); s = q[..., 2]-.16*q[..., 0]; d = ell(np.stack([q[..., 0], q[..., 1], s], -1), (0, 0, 0), (.600, .585, .205)); return cut(sm(d, cone(p, (.075, .03, Z+.60), (.09, .03, Z+.70), .020, .017), .02), ell(p, (0, .02, Z+.06), (.505, .495, .47)), .015)
+part('beret', 'main', beret, (-.68, -.68, Z+.10), (.80, .72, Z+.78), .0125, 3000, HC, HS, .05, smooth=4); part('beret', 'dark', lambda p: np.maximum(np.abs(dome(p, .012, .0))-.022, np.abs(p[..., 2]-(Z+.300)-.13*p[..., 0]-.05*p[..., 1])-.036), (-.62, -.62, Z+.15), (.62, .66, Z+.46), .0105, 1800, HC, HS, 0, smooth=1)
+# 볼캡: 앞이 도톰한 여섯 쪽 모자 + 살짝 굽은 챙 + 앞 와펜
+def capd(p): return ell(p, (0, .03, Z+.10), (.540, .535, .500))
+def ballcap(p):
+    a = np.arctan2(p[..., 0], -(p[..., 1]-.03)); d = np.maximum(np.abs(capd(p))-.022, Z+.225-.03*p[..., 1]-p[..., 2])+.006*np.exp(-(np.sin(a*3)/.05)**2); return sm(d, ell(p, (0, .03, Z+.612), (.034, .034, .022)), .008)
+def bill(p): z = Z+.265-.42*p[..., 0]**2-.22*(p[..., 1]+.45); d = np.hypot(p[..., 0]/.365, (p[..., 1]+.46)/.375)-1; return np.maximum(np.maximum(d*.33, np.abs(p[..., 2]-z)*.9-.010), -capd(p)-.01)-.010
+part('ballcap', 'main', ballcap, (-.62, -.62, Z+.16), (.62, .64, Z+.68), .0120, 3000, HC, HS, .05, smooth=2); part('ballcap', 'dark', bill, (-.42, -.90, Z+.06), (.42, -.36, Z+.40), .0100, 1300, HC, HS, .04, smooth=2)
+raw('ballcap', 'cream', lambda: (lambda c, a: tube([(c[0]+.062*math.cos(t), -.03-math.sqrt(max(0, 1-((.062*math.cos(t))/.565)**2-((.355+.062*math.sin(t))/.525)**2))*.556+.055, c[1]+.062*math.sin(t)) for t in a], [.017]*len(a)))((0, Z+.455), np.linspace(0, 2*math.pi, 25)), HC, HS)
+# 큰 리본: 뒷머리 위에 폭신한 고리 두 개와 꼬리
+def bow(p):
+    q = ax(p)-v3(0, .10, Z+.585); c, s_ = math.cos(.32), math.sin(.32); w = np.stack([q[..., 0]*c+q[..., 2]*s_, q[..., 1], -q[..., 0]*s_+q[..., 2]*c], -1)
+    d = cut(ell(w, (.205, 0, 0), (.205, .085, .150)), ell(w, (.235, -.085, 0), (.105, .055, .070)), .03)+.006*np.sin(np.arctan2(w[..., 2], w[..., 0]+.02)*9); d = sm(d, ell(q, (0, -.02, 0), (.066, .085, .072)), .012)
+    return sm(d, chain(q, [(.03, .05, -.03), (.13, .17, -.18), (.17, .27, -.42)], [.040, .060, .066]), .015)
+part('bow', 'main', bow, (-.52, -.10, Z+.05), (.52, .48, Z+.90), .0110, 3200, HC, HS, .06, smooth=2)
+ITEMS = [n for n in PARTS if n not in OLD]
+
 # ── 빚기: 덩어리 → 세모 그물 → 매끈하게 → Blender 로 가볍게 → 원래 덩어리에서 결(법선)과 그늘
 def bake(p):
     if p[0] == 'raw': _, slot, fn, org, k = p; V, N, T = fn(); return slot, (V-v3(*org))/k, N, np.ones((len(V), 3)), T
@@ -238,9 +353,9 @@ def tidy(V, T, N, C):
     from scipy.sparse.csgraph import reverse_cuthill_mckee
     n = len(V); e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); o = reverse_cuthill_mckee(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)).tocsr()); r = np.empty(n, int); r[o] = np.arange(n); T = r[T]
     k = T.argmin(1); T = np.stack([T[np.arange(len(T)), (k+i) % 3] for i in range(3)], 1); T = T[np.lexsort((T[:, 0], T.max(1)))]; u, f = np.unique(T.ravel(), return_index=True); o2 = u[np.argsort(f)]; r = np.empty(n, int); r[o2] = np.arange(len(o2)); return V[o][o2], r[T], N[o][o2], C[o][o2]
-if '--pack' in ARG:
-    blob, idx, off = [], {}, 0
-    for n in PARTS:
+if '--pack' in ARG or '--pack-items' in ARG:
+    blob, idx, off = [], {}, 0; IT = '--pack-items' in ARG
+    for n in (ITEMS if IT else [q for q in PARTS if q in OLD]):
         z = np.load(f'{OUT}/{n}.npz'); g = {}
         for i in range(int(z['n'])): g.setdefault(str(z[f's{i}']), []).append([z[f'{k}{i}'] for k in 'VNCT'])
         idx[n] = []
@@ -252,7 +367,7 @@ if '--pack' in ARG:
             blob += [bytes16(np.diff(q, axis=0, prepend=0).T.ravel()), bytes16(hw-T.ravel()), np.diff(np.round(N*127).astype(int), axis=0, prepend=0).T.astype('i1').tobytes(), np.diff(np.round(np.clip(C[:, :1] if gray else C, 0, 1)*255).astype(int), axis=0, prepend=0).T.astype('i1').tobytes()]
             idx[n].append([slot, len(V), len(T)*3, 1 if gray else 3])
     data = b''.join(blob); js = '// Blender 에서 빚은 아이 부품이에요. 손으로 고치지 말고 blender/build_kid.py 로 다시 만들어요.\nexport const INDEX = '+json.dumps(idx, separators=(',', ':'))+';\nexport const DATA = \''+base64.b64encode(data).decode()+'\';\n'
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../kidparts.js'); open(out, 'w').write(js); print('묶음', len(js)//1024, 'KB', '세모', sum(q[2] for v in idx.values() for q in v)//3)
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../kiditems.js' if IT else '../kidparts.js'); open(out, 'w').write(js); print('묶음', len(js)//1024, 'KB', '세모', sum(q[2] for v in idx.values() for q in v)//3)
 else:
-    for n in (ARG or PARTS):
+    for n in (ITEMS if '--items' in ARG else ARG or PARTS):
         R = [bake(p) for p in PARTS[n]]; np.savez(f'{OUT}/{n}.npz', n=len(R), **{f'{k}{i}': r[j] for i, r in enumerate(R) for k, j in (('s', 0), ('V', 1), ('N', 2), ('C', 3), ('T', 4))}); print(n, [(r[0], len(r[4])) for r in R], flush=True)
