@@ -160,7 +160,7 @@ const CSS = `
 .lk .op{border:3px solid #E5D2B4;background:#fff;border-radius:18px;padding:0;cursor:pointer;aspect-ratio:1/1.08;overflow:hidden;position:relative;display:block;color:#7A5C46;font:inherit;font-size:16px}.lk .op img{width:100%;height:100%;object-fit:cover;display:block}.lk .op.on{border-color:#D9503C;box-shadow:0 0 0 3px #D9503C}.lk .c .op{width:52px;height:52px;aspect-ratio:auto;border-radius:50%;background:var(--c)}
 .lk .say{font-size:16px;min-height:0;color:#B33A22}
 @media (max-width:700px){.lk{grid-template-columns:1fr;grid-template-rows:min(39dvh,330px) minmax(0,1fr)}.lk .pv{display:grid;grid-template-columns:minmax(0,1fr) 138px;grid-template-rows:auto 1fr auto auto;gap:7px 10px;padding:12px 14px;text-align:left}.lk .pv h2{grid-column:2;font-size:20px}.lk .big{grid-column:1;grid-row:1/5}.lk .two{grid-column:2;grid-row:3;flex-direction:column;gap:9px}.lk #lkOk{grid-column:2;grid-row:4;font-size:18px;padding:6px}.lk .two .btn{font-size:17px;min-height:48px}.lk .say{grid-column:2;grid-row:2;font-size:14px}.lk .tabs{padding:10px 12px 8px;gap:6px}.lk .tabs button{min-height:48px;font-size:18px}.lk .pane{padding:0 12px 14px}.lk .opts{grid-template-columns:repeat(3,1fr);gap:8px}}`;
-export function openMaker(me, start, { first = false } = {}) {
+export function openMaker(me, start, { first = false, keep = true } = {}) {   // keep: false 면 내 캐릭터로 저장하지 않고 고른 모습만 돌려줘요(그림책의 다른 아이)
   return new Promise((done) => {
     if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = CSS; document.head.append(st); }
     let code = PARTS.map((_, i) => pick(validLook(start) ? start : randomLook(), i)).join(''), tab = 0, turn = 0, gone = false; const TURN = [0.3, 1.5, Math.PI, -1.5];
@@ -186,7 +186,7 @@ export function openMaker(me, start, { first = false } = {}) {
     if (!first) $('#lkNo').onclick = () => close(start || '');
     $('#lkOk').onclick = async (ev) => {
       ev.target.disabled = true; $('#lkSay').textContent = '저장하는 중이에요';
-      try { await saveLook(me, code); close(code); }
+      try { if (keep) await saveLook(me, code); close(code); }
       catch (e) { ev.target.disabled = false; $('#lkSay').textContent = e.message; }
     };
     paint();

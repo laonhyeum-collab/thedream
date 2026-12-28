@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#FFF8EC;font:14px sans-serif}#a{display:grid;grid-template-columns:repeat(11,150px)}#b{display:grid;grid-template-columns:repeat(5,330px)}img{width:100%;display:block}</style><div id="a"></div><div id="b"></div><div id="s" style="width:660px;height:400px"></div>
+<script type="module">
+// 눈으로 보는 시험: 물건과 배경을 모두 찍어요
+import { makeScene } from '../../../hub/voyage/scene.js'; import { propModel, SCENES } from '../js/props3d.js'; import { PROPS } from '../js/things.js';
+const s = document.querySelector('#s'), E = makeScene(s, { sky: ['#FFF8EC', '#FFF8EC'], fov: 30, area: 8, cam: { az: 0.35, el: 0.2, d: 9, y: 1.2 } });
+const shot = (box, w, h, v, n) => { const i = new Image(); i.src = E.snap(w, h, v); const d = document.createElement('div'); d.append(i, n); box.append(d); };
+for (const k in PROPS) { try { const m = propModel(k); E.S.add(m); shot(document.querySelector('#a'), 150, 150, { az: 0.4, el: 0.2, d: PROPS[k][1] * 2.7 + 1.2, x: 0, y: PROPS[k][1] / 2, z: 0 }, k); E.S.remove(m); } catch (e) { document.title = 'ERR ' + k + ' ' + e.message; console.error(k, e); } } E.end();
+for (const k in SCENES) { const B = SCENES[k], F = makeScene(s, { sky: B.sky, fov: 34, area: 16, near: 34, far: 90 }); try { B.build(F.S); } catch (e) { console.error(k, e); } const i = new Image(); i.src = F.snap(660, 400, { az: 0, el: 0.2, d: 17, x: 0, y: 2.6, z: -0.5 }); const d = document.createElement('div'); d.append(i, k); document.querySelector('#b').append(d); F.end(); }
+document.title = document.title.startsWith('ERR') ? document.title : 'OK';
+</script>

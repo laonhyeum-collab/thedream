@@ -1,9 +1,13 @@
 // 「꼬마 그림책 작가」 6차시가 함께 쓰는 쪽 조각 (표지 · 약속 · 앱 열기 · 앱 띄우기 · 오늘의 배지 · 마무리)
-// 그림은 그림책 앱과 같은 스티커 그림을 써요.
+// 블록 그림과 미션은 그림책 앱의 것을 그대로 불러와요(앱을 고치면 교안도 같이 바뀌어요).
 import { IMG, appUrl, drawQrs } from '../../common/shell.js';
-import { icon, badgeIcon, heroBadge } from '../../../games/picture-book/js/art.js';
+import { badgeIcon } from '../../../games/picture-book/js/art.js';
+import { ic } from '../../../games/picture-book/js/icons.js';
+import { BLOCK, WHEN } from '../../../games/picture-book/js/blocks.js';
+import { LESSONS } from '../../../games/picture-book/js/book-logic.js';
 
-export { icon, badgeIcon, heroBadge };
+export { badgeIcon };
+export const icon = (id) => (BLOCK[id] ? `<span class="pb-b g-${BLOCK[id].g}">${ic(id)}</span>` : `<span class="pb-b g-when">${ic(id)}</span>`);
 const BADGES = [
   ['cmd', '명령 배지', 1], ['hero', '주인공 배지', 2], ['loop', '반복 배지', 3],
   ['story', '이야기 배지', 4], ['voice', '목소리 배지', 5], ['author', '작가 배지', 6],
@@ -30,24 +34,35 @@ export const STYLE = `<style>
   .pb-tiles i.goal { background: var(--yellow-l); border-style: solid; border-color: var(--yellow); }
   .pb-tiles svg { width: 74%; height: auto; }
   .pb-line { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background: #fff1dc; border: 3px dashed #e9cfa8; border-radius: 22px; padding: 14px 18px; }
-  .pb-line .b { background: #fff; border-radius: 16px; padding: 6px 10px; box-shadow: 0 4px 0 var(--line); display: flex; align-items: center; gap: 4px; font-size: 26px; font-weight: 800; }
-  .pb-line .b.rep { background: #ffe7a3; }
-  .pb-line svg { width: 64px; height: 64px; }
+  .pb-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 76px; height: 72px; padding: 0 12px; border: 4px solid #4a3426; border-radius: 18px; background: var(--g); color: #fff; font-size: 30px; font-weight: 400; vertical-align: middle; }
+  .pb-b svg { width: 42px; height: 42px; } .pb-b i { font-style: normal; background: #fff; color: #4a3426; border-radius: 10px; padding: 2px 12px; }
+  .g-move { --g: #4e8f45; } .g-look { --g: #d45f7e; } .g-talk { --g: #d87423; } .g-flow { --g: #b7812a; } .g-when { --g: #c98a1b; }
+  .pb-when { display: inline-flex; align-items: center; gap: 10px; height: 72px; padding: 0 18px; border: 4px solid #4a3426; border-radius: 18px; background: #ffe7a3; font-size: 28px; } .pb-when svg { width: 38px; height: 38px; }
+  .pb-ico .pb-b { min-width: 0; height: 1.7em; padding: 0 .3em; border-width: 3px; border-radius: .4em; } .pb-ico .pb-b svg { width: 1.2em; height: 1.2em; vertical-align: 0; }
+  .em .pb-b { color: #fff !important; height: 104px; min-width: 120px; border-width: 4px; border-radius: 24px; } .em .pb-b svg { width: 64px; height: 64px; }
+  .pb-list > .card.pb-duo { display: flex; align-items: center; gap: 28px; padding: 18px 30px; } .pb-duo .pb-line { margin: 0 !important; flex: 1; } .pb-duo > span { min-width: 120px; }
+  .pb-goals { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 26px; } .pb-goals li { display: flex; align-items: center; gap: 28px; background: #fff; border: 4px solid var(--line); border-radius: 28px; padding: 26px 34px; font-size: 40px; line-height: 1.4; } .pb-goals b { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--yellow-l); display: grid; place-items: center; font-size: 40px; }
   .pb-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; flex: 1; min-height: 0; }
   .pb-three .card { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
   .pb-three img { width: 100%; border-radius: 16px; }
   .pb-three b { font-size: 30px; } .pb-three span { font-size: 24px; color: var(--soft); line-height: 1.45; }
 </style>`;
 export const ico = (id) => `<span class="pb-ico">${icon(id)}</span>`;
+// 블록 줄: 'right*3' 은 3칸, 'say:안녕!' 은 말, '@tap' 은 언제
 export const line = (ids) => `<div class="pb-line">${ids.map((x) => {
-  const [id, n] = String(x).split('*');
-  return `<span class="b${id === 'repeat' ? ' rep' : ''}">${icon(id)}${n ? `×${n}` : ''}</span>`;
+  if (x[0] === '@') return `<span class="pb-when">${ic(x.startsWith('@got') ? 'got' : x.slice(1))}${WHEN[x.slice(1)].name}</span>`;
+  const [, id, sep, v] = /^(\w+)([*:]?)(.*)$/.exec(x); return `<span class="pb-b g-${BLOCK[id].g}">${ic(id)}${sep ? `<i>${v}</i>` : ''}</span>`;
 }).join('')}</div>`;
+// 앱에 있는 오늘의 미션 3개
+export const missionPage = (n, tip = '') => ({ id: 'mission', html: () => `${STYLE}
+  <section class="pg"><span class="tag y">만들기 시간</span><h2>오늘의 미션 3개</h2>
+    <ol class="pb-goals">${LESSONS[n - 1].goals.map(([t], i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
+    <div class="tip">앱 위쪽의 「미션」을 누르면 무엇을 했는지 볼 수 있어요. 3개를 모두 하면 배지를 받아요! ${tip}</div></section>` });
 
 export const cover = (n, title, sub, img) => ({ id: 'cover', html: () => `${STYLE}
   <section class="pg"><div class="row" style="align-items:center">
     <div class="col" style="flex:1;justify-content:center">
-      <span class="tag">📚 꼬마 그림책 작가 · ${n}차시</span>
+      <span class="tag">꼬마 그림책 작가 · ${n}차시</span>
       <h1 style="font-size:84px;margin:18px 0 10px;line-height:1.15">${title}</h1>
       <div class="big" style="color:var(--coral-d);font-weight:800">${sub}</div>
       <div class="mid" style="color:var(--soft);margin-top:14px">1~2학년 · 겨울방학 특강</div>
@@ -79,7 +94,7 @@ export const openApp = (steps, tip) => ({ id: 'open', onShow: (root) => drawQrs(
         ${tip ? `<div class="tip">${tip}</div>` : ''}
       </div>
       <div class="col card getcard">
-        <b class="big">📚 꼬마 그림책 작가</b>
+        <b class="big">꼬마 그림책 작가</b>
         <div class="qr" data-qr="${appUrl(m)}"></div>
         <div class="url">${appUrl(m).replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</div>
       </div>
@@ -101,7 +116,7 @@ export const quizPage = { id: 'quiz', html: () => `<section class="pg"><span cla
 
 export const endPage = (n, title, cards, next) => ({ id: 'end', html: () => `${STYLE}
   <section class="pg"><span class="tag">오늘 배운 것</span><h2>${title}</h2>
-    <div class="wrap4" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.map(([ic, b, s]) => `<div class="card"><div class="em pb-ico" style="font-size:44px">${ic}</div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+    <div class="wrap4" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.map(([ic, b, s]) => `<div class="card"><div class="em">${ic}</div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="card" style="margin-top:24px;display:flex;align-items:center;gap:24px">
       <span class="big"><b>오늘 내 실력은?</b></span><span class="stars5" id="stars5">☆☆☆☆☆</span>
     </div>
