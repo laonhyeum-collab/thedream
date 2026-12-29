@@ -1,7 +1,7 @@
 // 우리 게임 회사 1차시 「다 같이 첫 게임」 — 모두 같은 게임(소방관 · 불꽃 피하기)을 만들며 이벤트·반복·조건·변수를 배워요
 import { runLesson } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { cover, promise, openApp, liveApp, shotPage } from '../parts.js';
+import { cover, promise, openApp, liveApp, shotPage, postPage } from '../parts.js';
 
 const pages = [
   cover(1, '다 같이<br>첫 게임', '오늘부터 우리는 게임 회사 신입 개발자!', 'game.png'),
@@ -70,6 +70,7 @@ const pages = [
 
   liveApp('선생님 화면으로 같이 해 봐요'),
 
+  postPage,
   { id: 'quiz', html: () => `<section class="pg"><span class="tag g">퀴즈</span><div id="quiz" class="quiz"></div></section>` },
 
   { id: 'end', html: () => `

@@ -1,7 +1,7 @@
 // 우리 게임 회사 2차시 「내가 고른 게임」 — 12가지 중 하나를 골라 ① ② ③ 블록을 혼자 넣어 봐요
 import { runLesson } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { cover, promise, openApp, liveApp, shotPage } from '../parts.js';
+import { cover, promise, openApp, liveApp, shotPage, postPage } from '../parts.js';
 
 const pages = [
   cover(2, '내가 고른<br>게임', '12가지 중에 하고 싶은 게임을 골라요', 'items.png'),
@@ -58,6 +58,7 @@ const pages = [
         <li>다른 게임 아이템을 골라 하나 더 만들기</li>
       </ul></section>` },
 
+  postPage,
   { id: 'quiz', html: () => `<section class="pg"><span class="tag g">퀴즈</span><div id="quiz" class="quiz"></div></section>` },
 
   { id: 'end', html: () => `

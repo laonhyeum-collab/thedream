@@ -1,5 +1,6 @@
 // 「우리 게임 회사」 4차시가 함께 쓰는 쪽 조각 (표지 · 앱 열기 · 앱 띄우기 · 약속)
 import { IMG, appUrl, drawQrs } from '../../common/shell.js';
+export { postPage } from '../../common/post.js';
 
 export const cover = (n, title, sub, img) => ({ id: 'cover', html: () => `
   <section class="pg"><div class="row" style="align-items:center">

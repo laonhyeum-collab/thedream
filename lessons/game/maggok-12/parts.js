@@ -7,6 +7,7 @@ import { BLOCK, WHEN } from '../../../games/picture-book/js/blocks.js';
 import { LESSONS } from '../../../games/picture-book/js/book-logic.js';
 
 export { badgeIcon };
+export { postPage } from '../../common/post.js';
 export const icon = (id) => (BLOCK[id] ? `<span class="pb-b g-${BLOCK[id].g}">${ic(id)}</span>` : `<span class="pb-b g-when">${ic(id)}</span>`);
 const BADGES = [
   ['cmd', '명령 배지', 1], ['hero', '주인공 배지', 2], ['loop', '반복 배지', 3],

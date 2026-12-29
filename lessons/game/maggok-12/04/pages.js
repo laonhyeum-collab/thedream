@@ -1,7 +1,7 @@
 // 꼬마 그림책 작가 4차시 「처음·가운데·끝」 — 말로 먼저 이야기 → 쪽 늘리고 글 쓰기 → 「나를 누르면」「누구를 만나면」
 import { runLesson, IMG } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, shotPage, missionPage, quizPage, endPage, icon, ico, line } from '../parts.js';
+import { STYLE, cover, shotPage, missionPage, postPage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
   cover(4, '처음 · 가운데 · 끝', '쪽을 늘려 이야기를 만들어요', 'pages.jpg'),
@@ -18,6 +18,7 @@ const pages = [
   { id: 'check', html: () => `${STYLE}
     <section class="pg"><span class="tag y">확인</span><h2>책 보기로 처음부터 넘겨 봐요</h2>
       <ul class="check"><li>쪽마다 친구가 움직여요</li><li>쪽마다 글이 한 줄 있어요</li><li>누르거나 만나면 움직이는 것이 있어요</li><li>처음, 가운데, 끝이 이어져요</li></ul></section>` },
+  postPage,
   quizPage,
   endPage(4, '이야기에는 순서가 있어요', [
     [icon('open'), '처음', '어디에서?'], [icon('meet'), '가운데', '무슨 일이?'], [icon('tap'), '끝', '어떻게 됐어요?'],
