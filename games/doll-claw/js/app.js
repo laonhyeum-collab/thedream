@@ -7,13 +7,14 @@ const C = window.CONTENT, $ = (i) => document.getElementById(i), el = (t, c = ''
 const btn = (s, c, f) => { const b = el('button', c, s); b.type = 'button'; b.addEventListener('click', f); return b; }, sure = hasWebGL();
 const { photo, isFriend, friendName, ALL, look } = sure ? await import('./dolls.js') : {}, { View } = sure ? await import('./view.js') : {};
 
-/* ── 저장: 이 기기에만 ── items: [{ id, name, left 남은 수, out 뽑은 수 }] */
+/* ── 저장: 로그인했으면 계정에, 아니면 이 기기에 ── items: [{ id, name, left 남은 수, out 뽑은 수 }] */
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../../hub/drafts.js')).openStore('doll-claw'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const KEY = 'claw-list-1'; let save = { items: [], friends: [], pin: '', sound: false, taught: false, machine: C.machines[0].id, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
 try {
-  const now = localStorage.getItem(KEY); if (now) save = { ...save, ...JSON.parse(now) };
-  else { const old = JSON.parse(localStorage.getItem('claw-game-1') || '{}'), p = old.prizes || []; save.sound = !!old.sound; if (!(p.length === 2 && p[0].name === '사탕' && p[1].name === '칭찬쿠폰' && p[0].left + p[0].out === 10 && p[1].left + p[1].out === 5)) save.items = p.filter((q) => q.name).map((q, i) => ({ id: i + 1, name: q.name, left: q.left, out: q.out || 0 })); }   // 앞 버전에서 직접 적은 상품은 이어받아요
+  const now = box.getItem(KEY); if (now) save = { ...save, ...JSON.parse(now) };
+  else { const old = JSON.parse(box.getItem('claw-game-1') || '{}'), p = old.prizes || []; save.sound = !!old.sound; if (!(p.length === 2 && p[0].name === '사탕' && p[1].name === '칭찬쿠폰' && p[0].left + p[0].out === 10 && p[1].left + p[1].out === 5)) save.items = p.filter((q) => q.name).map((q, i) => ({ id: i + 1, name: q.name, left: q.left, out: q.out || 0 })); }   // 앞 버전에서 직접 적은 상품은 이어받아요
 } catch {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, total = () => sumLeft(save.items), M = () => C.machines.find((m) => m.id === save.machine) || C.machines[0];
+const store = () => { try { box.setItem(KEY, JSON.stringify(save)); } catch {} }, total = () => sumLeft(save.items), M = () => C.machines.find((m) => m.id === save.machine) || C.machines[0];
 
 /* ── 소리 ── */
 let ac, motor; const wake = () => { if (!save.sound) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch {} };

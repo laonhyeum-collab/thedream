@@ -166,6 +166,11 @@
   <p class="say" id="sheetSay" aria-live="polite"></p>
   <div class="row"><button class="btn" type="button" id="sheetAdd">문제 더하기</button><button class="btn" type="button" id="sheetReset">처음 활동지로</button><span class="grow"></span><button class="btn" type="button" id="sheetClose">닫기</button><button class="btn main" id="sheetOk">저장</button></div></form></dialog>
 
+<!-- 놀이 고르기 창 -->
+<dialog id="playBox" class="wide"><div class="dlg plays-dlg"><div class="row"><h3 id="playTitle"></h3><span class="grow"></span><input id="playFind" type="search" placeholder="놀이 이름 찾기" aria-label="놀이 이름 찾기" autocomplete="off"></div>
+  <div class="kinds" id="playKinds"></div><div class="playgrid" id="playGrid"></div>
+  <div class="row"><p class="say" id="playSay" aria-live="polite"></p><span class="grow"></span><button class="btn" type="button" id="playNone">모두 빼기</button><button class="btn" type="button" id="playBasic">기본 놀이로</button><button class="btn" type="button" id="playAll">모든 반에 똑같이</button><button class="btn" type="button" id="playClose">닫기</button><button class="btn main" type="button" id="playSave">저장</button></div></div></dialog>
+
 <!-- 링크·QR 창 -->
 <dialog id="linkBox"><div class="dlg"><h3 id="linkTitle"></h3><div id="linkList"></div><div class="row"><button class="btn" id="linkPrint">인쇄</button><button class="btn main" id="linkClose">닫기</button></div></div></dialog>
 
