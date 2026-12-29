@@ -273,3 +273,11 @@ test('만들던 것: 아이마다 따로, 계정을 지우면 함께 지워져�
   hub.T({ action: 'removeAccount', classCode: code, loginId: 'a01' }); hub.T({ action: 'createAccounts', classCode: code, prefix: 'a', count: 2, pin: '1111' });
   const again = as('a01'); assert.equal(again({ action: 'draftLoad', name: 'picture-book' }).data, null);
 });
+
+test('기다리는 작품 수: 반마다 수업마다 한 번에, 통과하거나 선생님이 해 본 것은 빼요', () => {
+  const hub = loadHub('t1'), sc = hub.T({ action: 'schoolAdd', name: '[예시] 별빛초' }).schools[0].id; let st; for (const name of ['가', '나']) st = hub.T({ action: 'classAdd', school: sc, name, kind: 'special', term: 'x', apps: [] }); const [A, B] = st.classes.map((c) => c.code);
+  const send = (c, id, lesson) => { const r = hub.call({ action: 'login', classCode: c, loginId: id, pin: '2027' }); return hub.call({ action: 'subSubmit', classCode: c, loginId: r.loginId, token: r.token, lesson, kind: 'text', title: 'x', data: '글' }); };
+  hub.T({ action: 'createAccounts', classCode: A, prefix: '눈', count: 2, pin: '2027' }); hub.T({ action: 'createAccounts', classCode: B, prefix: '별', count: 1, pin: '2027' }); send(A, '눈01', 'pb-maggok12'); send(A, '눈02', 'pb-maggok12'); send(B, '별01', 'gw-maggok34');
+  assert.deepEqual(JSON.parse(JSON.stringify(hub.T({ action: 'subWait' }).wait)), { [A]: { 'pb-maggok12': 2 }, [B]: { 'gw-maggok34': 1 } });
+  hub.T({ action: 'subMark', classCode: A, lesson: 'pb-maggok12', loginId: '눈01', state: 'ok' }); assert.equal(hub.T({ action: 'subWait' }).wait[A]['pb-maggok12'], 1); assert.equal(hub.call({ action: 'subWait' }).ok, false);
+});
