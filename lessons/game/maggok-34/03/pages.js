@@ -1,6 +1,6 @@
 // 우리 게임 회사 3차시 「내 게임 기획하기」 — 카드 3장으로 내 게임을 정하고, 나올 것·숫자를 정한 뒤 블록으로 만들어요
 import { runLesson } from '../../../common/shell.js';
-import { cover, promise, openApp, liveApp, shotPage } from '../parts.js';
+import { cover, promise, openApp, liveApp, shotPage, postPage } from '../parts.js';
 
 const pages = [
   cover(3, '내 게임<br>기획하기', '게임 회사 회의 시간! 무슨 게임을 만들까?', 'formula.png'),
@@ -58,6 +58,7 @@ const pages = [
       <div class="tip" style="margin-top:20px">💡 걱정되면 ④ 칸의 <b>💾 내 게임 파일로 저장</b>을 눌러 두어도 좋아요.</div>
     </section>` },
 
+  postPage,
   { id: 'end', html: () => `
     <section class="pg"><span class="tag">오늘 배운 것</span><h2>나도 게임 기획자!</h2>
       <div class="wrap3">
