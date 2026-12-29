@@ -40,7 +40,7 @@ function respond_(fn) {
 }
 
 var TEACHER_ = {
-  hubState: hubState_, teacherAcc: teacherAcc_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
+  hubState: hubState_, subWait: subWait_, teacherAcc: teacherAcc_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
   classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
   sheetGet: inClass_(sheetGet_), sheetSave: inClass_(sheetSave_),
   accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
@@ -433,6 +433,18 @@ function subShelf_(p) {
   }) };
 }
 function subList_(p) { var lesson = subLesson_(p.lesson); return { lesson: lesson, list: subAll_(lesson).filter(function (s) { return !s.demo; }) }; }
+// 기다리는 작품 수: 모든 반을 한 번에 → { 반코드: { 수업: 몇 개 } }
+function subWait_() {
+  var all = raw_().getProperties(), out = {};
+  Object.keys(all).forEach(function (k) {
+    var m = /^k:([a-z0-9]{8}):sub_([a-z0-9-]{1,20})_/.exec(k); if (!m) return;
+    var s = null; try { s = JSON.parse(all[k]); } catch (e) { return; }
+    if (!s || s.state !== 'wait' || s.demo) return;
+    if (!out[m[1]]) out[m[1]] = {};
+    out[m[1]][m[2]] = (out[m[1]][m[2]] || 0) + 1;
+  });
+  return { wait: out };
+}
 function subMark_(p) {
   var lesson = subLesson_(p.lesson), id = normId_(p.loginId), state = String(p.state || '');
   if (['ok', 'back', 'wait'].indexOf(state) < 0) throw new Error('상태가 올바르지 않아요');

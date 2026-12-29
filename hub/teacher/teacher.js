@@ -52,7 +52,7 @@ function gate() {
 }
 function open() {
   $('#gate').hidden = true; $('#tabs').hidden = false; $('#out').hidden = false;
-  Home.badge();
+  Home.badge(); countWaits();
   tab(location.hash.slice(1) || 'classes');
 }
 $('#out').onclick = () => { setKey(''); location.reload(); };
@@ -65,7 +65,7 @@ function tab(name) {
   TABS.forEach((t) => { $('#p-' + t).hidden = t !== name; });
   history.replaceState(null, '', '#' + name + '');
   if (name === 'accounts') { fillPick($('#accClass'), loadAccounts); loadTeacher(); }
-  if (name === 'inbox') { fillPick($('#inClass'), () => { fillApps(); loadInbox(); }); }
+  if (name === 'inbox') { fillPick($('#inClass'), () => { fillApps(); loadInbox(); }); if (!waits.size) countWaits(); paintWaits(); }
   if (name === 'msgs') fillPick($('#msgClass'), loadMsgs);
   if (name === 'files') fillPick($('#fileClass'), loadFiles);
   if (name === 'plan') paintPlans();
@@ -330,12 +330,29 @@ function fillApps() {
   if (opts.some(([v]) => v === keep)) sel.value = keep;
 }
 $('#inApp').onchange = () => loadInbox();
-$('#inLoad').onclick = () => loadInbox();
+$('#inLoad').onclick = () => { loadInbox(); countWaits(); };
+// 기다리는 작품: 탭에 숫자, 제출함 위에 어느 반의 어느 앱인지. 누르면 바로 그 반·앱으로 가요
+let waits = new Map(), counting = false;   // '반코드|수업' → 몇 개
+const lessonsOf = (c) => (c.apps.length ? c.apps.map(appById).filter(Boolean) : HUB_APPS).flatMap((a) => (a.lessons ? a.lessons.map(([l, n]) => ({ value: `${a.id}|${l}`, lesson: l, name: `${a.emoji} ${a.name} ${n}` })) : [{ value: a.id, lesson: a.lesson, name: `${a.emoji} ${a.name}` }]));
+async function countWaits() {
+  if (counting) return; counting = true; const list = S.classes.flatMap((c) => lessonsOf(c).map((l) => [c, l])), out = new Map();
+  try {
+    let w = null; try { w = (await call({ action: 'subWait' })).wait; } catch { /* 저장소가 옛 버전이면 아래에서 하나씩 세요 */ }
+    if (w) { for (const [c, l] of list) if (w[c.code]?.[l.lesson]) out.set(`${c.code}|${l.lesson}`, w[c.code][l.lesson]); }
+    else { const todo = list.filter(([c]) => !c.hidden && c.accounts); await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) { const [c, l] = todo.shift(), n = ((await call({ action: 'subList', classCode: c.code, lesson: l.lesson })).list || []).filter((s) => s.state === 'wait').length; if (n) out.set(`${c.code}|${l.lesson}`, n); } })); }
+    waits = out; paintWaits();
+  } catch { /* 다음에 다시 세요 */ } finally { counting = false; }
+}
+function paintWaits() {
+  const all = [...waits.values()].reduce((a, b) => a + b, 0), tabBtn = $('#inTab'); tabBtn.innerHTML = '제출함' + (all ? ` <span class="num">${all}</span>` : ''); tabBtn.setAttribute('aria-label', all ? `제출함, 기다리는 작품 ${all}개` : '제출함');
+  const L = S.classes.flatMap((c) => lessonsOf(c).map((l) => [c, l, waits.get(`${c.code}|${l.lesson}`) || 0])).filter((x) => x[2]); $('#inWaits').replaceChildren(...L.map(([c, l, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + ($('#inClass').value === c.code && $('#inApp').value === l.value ? ' on' : ''); b.innerHTML = `${esc(schoolName(c.school))} ${esc(c.name)} · ${esc(l.name)} <span class="num">${n}</span>`; b.onclick = () => { $('#inClass').value = c.code; fillApps(); $('#inApp').value = l.value; loadInbox(); }; return b; }));
+}
+setInterval(() => { if (!document.hidden && !$('#tabs').hidden) countWaits(); }, 180000);
 async function loadInbox() {
   const code = $('#inClass').value, app = inApp(); subs = []; paintInbox();
-  if (!code || !app) return say($('#inSay'), '반과 앱을 골라 주세요');
+  if (!code || !app) return say($('#inSay'), '반과 앱을 골라 주세요'); paintWaits();
   say($('#inSay'), '불러오는 중…');
-  try { subs = (await call({ action: 'subList', classCode: code, lesson: app.lesson })).list || []; paintInbox(); }
+  try { subs = (await call({ action: 'subList', classCode: code, lesson: app.lesson })).list || []; recount(); paintInbox(); }
   catch (e) { say($('#inSay'), e.message, 'bad'); }
 }
 function viewLink(s, app, code) {
@@ -356,12 +373,14 @@ function viewLink(s, app, code) {
 async function mark(s, state, msg = '') {
   const app = inApp();
   await call({ action: 'subMark', classCode: $('#inClass').value, lesson: app.lesson, loginId: s.id, state, msg });
-  s.state = state; s.msg = msg; paintInbox();
+  s.state = state; s.msg = msg; recount(); paintInbox();
 }
+function recount() { const n = subs.filter((s) => s.state === 'wait').length, k = `${$('#inClass').value}|${inApp().lesson}`; if (n) waits.set(k, n); else waits.delete(k); paintWaits(); }
 function paintInbox() {
   const tb = $('#inTable tbody'); tb.replaceChildren();
   const code = $('#inClass').value, app = inApp();
   const n = { wait: 0, ok: 0, back: 0 }; subs.forEach((s) => (n[s.state] = (n[s.state] || 0) + 1));
+  const shelf = $('#inShelf'), shelfOn = app?.id === 'picture-book' && classOf(code); shelf.hidden = !shelfOn; if (shelfOn) shelf.href = siteLink('games/picture-book/shelf.html', classOf(code));
   say($('#inSay'), subs.length ? `모두 ${subs.length}개 · 기다림 ${n.wait} · 통과 ${n.ok} · 돌려보냄 ${n.back}` : '아직 낸 작품이 없어요');
   for (const s of subs) {
     const tr = document.createElement('tr'), href = viewLink(s, app, code);
@@ -371,7 +390,7 @@ function paintInbox() {
     $('[data-a=back]', tr).onclick = (e) => act(e.target, async () => { const m = prompt('아이에게 한마디 (비워도 돼요)', s.msg || ''); if (m !== null) await mark(s, 'back', m.slice(0, 80)); }, $('#inSay'));
     $('[data-a=del]', tr).onclick = (e) => act(e.target, async () => {
       if (!confirm(`${s.id} 작품을 제출함에서 지울까요?`)) return;
-      await call({ action: 'subRemove', classCode: code, lesson: app.lesson, loginId: s.id }); subs = subs.filter((x) => x !== s); paintInbox();
+      await call({ action: 'subRemove', classCode: code, lesson: app.lesson, loginId: s.id }); subs = subs.filter((x) => x !== s); recount(); paintInbox();
     }, $('#inSay'));
     tb.append(tr);
   }

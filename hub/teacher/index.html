@@ -21,7 +21,7 @@
     <button data-tab="plan">진도·테마</button>
     <button data-tab="special">특강</button>
     <button data-tab="accounts">학생 계정</button>
-    <button data-tab="inbox">제출함</button>
+    <button data-tab="inbox" id="inTab">제출함</button>
     <button data-tab="msgs">쪽지함</button>
     <button data-tab="files">자료실</button>
     <button data-tab="later">앞으로</button>
@@ -89,7 +89,8 @@
 
   <!-- 제출함 -->
   <section id="p-inbox" class="panel" hidden>
-    <div class="bar"><h2>제출함</h2><select id="inClass" class="pickclass"></select><select id="inApp" class="pickclass"></select><button class="btn" id="inLoad">새로 보기</button><button class="btn" id="inAllOk">기다림 모두 통과</button></div>
+    <div class="bar"><h2>제출함</h2><select id="inClass" class="pickclass"></select><select id="inApp" class="pickclass"></select><button class="btn" id="inLoad">새로 보기</button><button class="btn" id="inAllOk">기다림 모두 통과</button><a class="btn" id="inShelf" target="_blank" hidden>우리 반 책장 보기</a></div>
+    <div class="waits" id="inWaits" aria-live="polite"></div>
     <div class="sheet">
       <p class="say" id="inSay" aria-live="polite"></p>
       <table class="grid" id="inTable"><thead><tr><th>아이디</th><th>작품</th><th>낸 때</th><th>상태</th><th></th></tr></thead><tbody></tbody></table>
