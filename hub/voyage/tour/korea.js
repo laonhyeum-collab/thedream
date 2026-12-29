@@ -1,6 +1,6 @@
 // 🏮 한국 부산 거리: 한옥(마루·온돌) · 생선 시장 · 성문. 글과 문제는 course/tour/korea.js
-import { THREE, mat, G, put, many } from '../scene.js';
-import { ground, harbor, lantern, LANTERNS, COMMON, prop, rn, garland, board } from './street.js';
+import { THREE, mat, G, put, many, bake } from '../scene.js';
+import { ground, OPEN, streetField, at2, harbor, lantern, LANTERNS, COMMON, prop, rn, garland, board } from './street.js';
 const WOOD = '#8A5A3C', DARK = '#6B432B', TILE = '#59646C';
 // 기와지붕: 용마루에서 처마까지 부드럽게 휘고 네 귀가 살짝 들려요. 앞쪽이 +z
 function giwa(g, w, d, h, y, over = 0.9) {
@@ -51,8 +51,10 @@ function gate() {
   const S = []; for (const k of [-1, 1]) for (let i = 0; i < 9; i++) for (let r = 0; r < 4; r++) S.push([k * (6.9 + i * 1.7 + (r % 2) * 0.8), 0.5 + r * 0.95, -0.5 - i * 0.55]); many(g, G.box(1.66, 0.92, 1.8), '#fff', S, ([x, yy, z], _, d) => { d.position.set(x, yy, z); d.rotation.y = Math.sign(x) * 0.3; }, ['#C7BAA0', '#BDAF94', '#D0C3AA']); many(g, G.box(1.1, 0.7, 0.6), '#D5C9B0', [-1, 1].flatMap((k) => Array.from({ length: 9 }, (_, i) => [k * (7 + i * 1.7), -0.1 - i * 0.55])), ([x, z], _, d) => { d.position.set(x, 4.2, z); d.rotation.y = Math.sign(x) * 0.3; });
   let o = 0, to = 0, hold = 0; g.userData = { open() { to = 1; hold = 14; }, tick(dt) { hold = Math.max(0, hold - dt); if (!hold) to = 0; o += (to - o) * Math.min(1, dt * 1.6); door[0].rotation.y = -o * 1.75; door[1].rotation.y = o * 1.75; } }; return g;
 }
+const PINES = [[-13.6, -8, 2.2], [13.8, -16.6, 2.2], [5.4, -16.6, 1.2], [7.6, -30, 1.4], [-5.4, -36.5, 1.3], [6.6, -37.5, 1.5], [15, -28, 2.3], [-15, -19, 2.4], [-14, -37, 2.6], [15, -40, 2.7], [-10.5, 4, 1.7], [-20, -12, 2.6], [21, -20, 2.6], [-21, -30, 2.7]];
 export default {
-  scene: { sky: ['#EDC493', '#FFF2DA'], sun: [-20, 36, 26], area: 46, near: 70, far: 230 }, start: [0.4, 6], ends: [8, -36],
+  scene: { sky: ['#EDC493', '#FFF2DA'], sun: [-20, 36, 26], area: 46, near: 70, far: 230 }, start: [0.2, 6], ...OPEN,
+  field: streetField([...at2(-8.2, -10.6, 0.62, 2.9, 2.6), ...at2(-6.7, -19.6, 0.72, 1, 1.4), ...at2(-9.2, -25.4, 0.95, 1, 1.4), ...at2(-8.2, -31.2, 1.05, 1, 1.4), ...at2(9, -12, -0.62, 2, 2), ...at2(9.3, -24, -0.68, 2, 2), { x: -3.9, z: -18.3, r: 0.6 }, { x: -13, z: -5, r: 1.4 }, ...PINES.map(([x, z, s]) => ({ x, z, r: 0.4 * s }))]),
   stops: {
     hanok: { at: [-8, -10], stand: [-1.8, -11.2], tag: [-6.6, 6.6, -8], near: { az: 0.42, el: 0.1, d: 11.5, x: -5.2, y: 2.7, z: -8.5 }, t: { az: 0.42, el: 0.1, d: 17, x: -6.4, y: 0.9, z: -8.5 } },
     market: { at: [-6.6, -19.5], stand: [-2.3, -21.6], tag: [-6, 5.8, -18.6], near: { az: 0.5, el: 0.13, d: 8.4, x: -4.4, y: 1.9, z: -18.6 }, t: { az: 0.5, el: 0.12, d: 11.5, x: -5, y: 0.5, z: -18.6 } },
@@ -64,8 +66,8 @@ export default {
     const H = hanok(); H.position.set(-8.2, 0, -10.6); H.rotation.y = 0.62; S.add(H); const G1 = gate(); G1.position.set(0, 0, -46); S.add(G1);
     const A = stall(['#D9503C', '#FFF3DC'], 0); A.position.set(-6.7, 0, -19.6); A.rotation.y = 0.72; S.add(A); const B1 = stall(['#3F9A6A', '#FFF3DC'], 5); B1.position.set(-9.2, 0, -25.4); B1.rotation.y = 0.95; S.add(B1); const B2 = stall(['#F2B632', '#FFF3DC'], 9); B2.position.set(-8.2, 0, -31.2); B2.rotation.y = 1.05; S.add(B2);
     const K = basket(); K.position.set(-3.9, 0, -18.3); S.add(K); const hop = [0, 1, 2].map((i) => { const f = fish(['#7FAEBB', '#E58A6A', '#B9BFC2'][i]); f.visible = false; S.add(f); return f; });
-    for (const [name, x, z, ry] of [['만들기 공방', 9, -12, -0.62], ['퍼즐 집', 9.3, -24, -0.68]]) { const h = hanok(); h.position.set(x, 0, z); h.rotation.y = ry; h.scale.setScalar(0.72); const b = board(name, 3.4); b.position.set(0, 3.95, 3.5); h.add(b); S.add(h); }
-    for (const [x, z, s] of [[-13.6, -8, 2.2], [13.8, -16.6, 2.2], [5.4, -16.6, 1.2], [7.6, -30, 1.4], [-5.4, -36.5, 1.3], [6.6, -37.5, 1.5], [15, -28, 2.3], [-15, -19, 2.4], [-14, -37, 2.6], [15, -40, 2.7], [-10.5, 4, 1.7], [-20, -12, 2.6], [21, -20, 2.6], [-21, -30, 2.7]]) prop(S, 'pine', x, z, s, x);
+    for (const [name, x, z, ry] of [['만들기 공방', 9, -12, -0.62], ['퍼즐 집', 9.3, -24, -0.68]]) { const h = bake(hanok()); h.position.set(x, 0, z); h.rotation.y = ry; h.scale.setScalar(0.72); const b = board(name, 3.4); b.position.set(0, 3.95, 3.5); h.add(b); S.add(h); }
+    for (const [x, z, s] of PINES) prop(S, 'pine', x, z, s, x);
     // 장독대
     many(S, G.ball(0.42, 14), '#7A4A32', [[-13, -5.6, 1], [-13.9, -5.2, 1.25], [-12.2, -4.8, 1.05], [-13.1, -4.3, 0.85]], ([x, z, s], _, d) => { d.position.set(x, 0.42 * s, z); d.scale.set(s, s * 1.05, s); }); many(S, G.cyl(0.36, 0.32, 0.1, 14), '#5E3826', [[-13, -5.6, 1], [-13.9, -5.2, 1.25], [-12.2, -4.8, 1.05], [-13.1, -4.3, 0.85]], ([x, z, s], _, d) => { d.position.set(x, 0.84 * s, z); d.scale.setScalar(s); });
     garland(S, [-5.6, 6, -14.2], [5.6, 6, -14.8]); garland(S, [-5.6, 6.2, -25.6], [5.6, 6.2, -26]); const lamps = LANTERNS.map(([x, z, s]) => lantern(S, x, z, '#2F6F9A', '#D9503C', s)); let put3 = -1;

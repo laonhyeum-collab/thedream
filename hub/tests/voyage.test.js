@@ -43,11 +43,8 @@ test('뱃길: 어느 섬에서 어느 섬으로 가도 섬에 부딪히지 않�
       assert.ok(len < 130, `너무 돌아가요 ${len}`); }
   }
 });
-test('마을 관광: 걷는 길, 등불, 학년 단계, 할 일 순서, 문제 답', async () => {
-  const { walk, onRoad, lampsOn, level, nextStop, ROAD } = await import('../voyage/tour/path.js'), F = (await import('../course/tour/finland.js')).default;
-  const at = { deer: [-0.35, -4.9], work: [3.6, -9.6], post: [-2.2, -16.4], play: [3.4, -24], aurora: [-0.6, -33.6] };
-  for (const a of Object.values(at)) for (const b of Object.values(at)) { const w = walk(a, b); assert.deepEqual(w.at(-1), b); for (const [x] of w.slice(0, -1)) assert.ok(Math.abs(x) <= ROAD); }
-  assert.deepEqual(onRoad(30, -90), [ROAD, -36]);
+test('마을 관광: 등불, 학년 단계, 할 일 순서, 문제 답', async () => {
+  const { lampsOn, level, nextStop } = await import('../voyage/tour/path.js'), F = (await import('../course/tour/finland.js')).default;
   for (const n of [4, 6]) { assert.equal(lampsOn({ week: 1 }, n), 0); assert.equal(lampsOn({ week: n, port: true }, n), 8); assert.equal(lampsOn({ week: 12 }, n), 8); let last = -1; for (let w = 1; w <= n; w++) { const v = lampsOn({ week: w, port: true }, n); assert.ok(v > last); last = v; } }
   assert.equal(level('1~2학년'), 'low'); assert.equal(level('3~4학년'), 'high'); assert.equal(level('5·6학년 A'), 'high'); assert.equal(level('토요반'), 'high');
   assert.equal(nextStop({ sheet: 1, app: 1 }), 'post'); assert.equal(nextStop({ sheet: 1, sheetDone: 1, app: 1 }), 'work'); assert.equal(nextStop({ app: 1, appDone: 1, seen: { deer: 1 } }), 'post'); assert.equal(nextStop({ seen: { deer: 1, post: 1, aurora: 1 } }), '');
@@ -62,4 +59,18 @@ test('나라 거리: 글과 풍경 자리, 할 일 순서, 등불', async () => 
   }
   const S = ['a', 'b', 'c'], d = { sheet: 1, app: 1, puzzle: 1, port: 1, seen: {} }; assert.equal(nextStop(d, S, 'a'), 'a'); d.sheetDone = 1; assert.equal(nextStop(d, S, 'a'), 'work'); d.appDone = 1; assert.equal(nextStop(d, S, 'a'), 'puzzle'); d.puzzleDone = 1; assert.equal(nextStop(d, S, 'a'), 'a'); assert.equal(lampsFor(d, S), 4);
   d.seen = { a: 1, b: 1, c: 1 }; assert.equal(nextStop(d, S, 'a'), ''); assert.equal(lampsFor(d, S), 8); d.canGo = true; assert.equal(nextStop(d, S, 'a'), 'port'); d.sailed = 1; assert.equal(nextStop(d, S, 'a'), '');
+});
+
+test('열린 산타 마을: 어디로든 길이 나고, 집에 부딪히고, 전망대에 올라가요', async () => {
+  globalThis.matchMedia ??= () => ({ matches: false });
+  const { ground, step, route, free, turn } = await import('../voyage/tour/field.js'), { default: P } = await import('../voyage/tour/finland.js'), F = P.field, K = Object.values(P.stops);
+  for (const s of K) { const foot = s.via ? s.via[0] : s.stand; assert.ok(free(F, ...foot, 0.6), '서는 곳이 비어 있어요 ' + foot); }
+  for (const a of [{ stand: P.start }, ...K]) for (const b of K) { const A = a.via ? a.via[0] : a.stand, B = b.via ? b.via[0] : b.stand, w = route(F, A, B); assert.ok(Math.hypot(w.at(-1)[0] - B[0], w.at(-1)[1] - B[1]) < 0.8); let p = A; for (const q of w) { for (let i = 0; i <= 40; i++) assert.ok(free(F, p[0] + (q[0] - p[0]) * i / 40, p[1] + (q[1] - p[1]) * i / 40, 0.5), '길이 막히지 않아요'); p = q; } }
+  let p = [0, 20]; for (let i = 0; i < 200; i++) p = step(F, p, 0, 0, -0.2); assert.ok(p[1] > 4.4, '트리를 뚫고 가지 않아요'); p = [20, 0]; for (let i = 0; i < 900; i++) p = step(F, p, 0, 0.1, 0.1); assert.ok(Math.hypot(...p) <= F.R + 0.01, '마을 밖으로 나가지 않아요');
+  let y = ground(F, 0, -34.4, 0); assert.ok(y > 5.9); p = [0, -34.4]; for (let i = 0; i < 80; i++) { p = step(F, p, y, 0, -0.1); y = ground(F, ...p, y); } assert.ok(y > 11.7, '계단으로 전망대에 올라가요'); for (let i = 0; i < 60; i++) { p = step(F, p, y, 0.2, 0); y = ground(F, ...p, y); } assert.ok(y > 11.7 && p[0] <= 2.31, '난간 밖으로 떨어지지 않아요');
+  assert.equal(ground(F, 0, -42, 6), 6); assert.ok(Math.abs(turn(3, -3) - 0.2832) < 0.01);
+});
+test('나라 거리도 열린 동네: 모든 곳에 걸어갈 수 있어요', async () => {
+  const { route, free } = await import('../voyage/tour/field.js'); for (const id of ['korea', 'japan']) { const { default: P } = await import(`../voyage/tour/${id}.js`), F = P.field, K = [{ stand: P.start }, ...Object.values(P.stops)]; for (const s of [...K.map((s) => s.stand), ...P.spots]) assert.ok(free(F, s[0], s[1], 0.6), id + ' 서는 곳이 비어 있어요 ' + s);
+    for (const a of K) for (const b of K) { const w = route(F, a.stand, b.stand); let p = a.stand; for (const q of w) { for (let i = 0; i <= 40; i++) assert.ok(free(F, p[0] + (q[0] - p[0]) * i / 40, p[1] + (q[1] - p[1]) * i / 40, 0.5), id + ' 길이 막히지 않아요'); p = q; } assert.ok(Math.hypot(p[0] - b.stand[0], p[1] - b.stand[1]) < 0.8); } }
 });

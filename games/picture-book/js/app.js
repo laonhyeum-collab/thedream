@@ -39,7 +39,7 @@ function play() {
 const paintPlay = () => { const on = stage.playing; $('#play').innerHTML = `${ic(on ? 'stop' : 'play')}<b>${on ? '멈추기' : '해 보기'}</b>`; $('#play').classList.toggle('on', on); document.body.classList.toggle('playing', on); };
 
 // ── 그리기 ──
-function paint(all = true) { if (all) { if (stage.page !== page() || stage.bg !== page().bg) stage.show(page()); else stage.sync(); stage.sel = sel; } paintPages(); paintThings(); paintCode(); paintTools(); paintPlay(); }
+function paint(all = true) { const O = page().objs; if (all && at >= 0 && !thing() && O.length) { sel = O[0].id; line = 0; edit = -1; } $('#make').classList.toggle('nocode', at < 0 || !O.length); if (all) { if (stage.page !== page() || stage.bg !== page().bg) stage.show(page()); else stage.sync(); stage.sel = sel; } paintPages(); paintThings(); paintCode(); paintTools(); paintPlay(); }
 function paintPages() {
   const N = book.pages.length, item = (i, name, sub) => { const p = i < 0 ? book.cover : book.pages[i], u = shots.get(p); return `<button class="pg ${i === at ? 'on' : ''}" data-p="${i}" type="button">${u ? `<img src="${u}" alt="">` : '<i></i>'}<b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</button>`; };
   $('#pages').innerHTML = item(-1, '표지', '') + book.pages.map((_, i) => item(i, `${i + 1}쪽`, N >= 3 ? B.placeName(i, N) : '')).join('') + (N < B.MAX_PAGES ? `<button class="pg add" id="addPage" type="button">${ic('plus')}<b>새 쪽</b></button>` : '');
@@ -53,7 +53,7 @@ function pageMenu(i) {
 function paintThings() {
   const p = page(); $('#things').innerHTML = p.objs.map((o) => `<button class="th ${o.id === sel ? 'on' : ''}" data-o="${o.id}" type="button"><span class="im"></span><b>${esc(o.name || thingName(o.k))}</b></button>`).join('') + (p.objs.length < B.MAX_OBJS ? `<button class="th add" id="add" type="button">${ic('plus')}<b>놓기</b></button>` : '');
   $$('#things [data-o]').forEach((b) => { const o = p.objs.find((q) => q.id === +b.dataset.o); thumb(o.k).then((u) => { $('.im', b).innerHTML = u ? `<img src="${u}" alt="">` : ''; }); b.onclick = () => { stop(); if (sel !== o.id) { line = 0; edit = -1; } sel = o.id; stage.sel = sel; paint(false); }; }); if ($('#add')) $('#add').onclick = pickThing;
-  const e = $('#empty'); e.hidden = !!p.objs.length; e.textContent = at < 0 ? '왼쪽 아래 「놓기」로 표지를 꾸며요' : '「놓기」를 눌러 친구와 물건을 무대에 놓아요'; $('#story').innerHTML = at < 0 ? `${ic('pen')}<span>${book.title ? '제목과 별명 고치기' : '제목과 별명 쓰기'}</span>` : `${ic('pen')}<span>${esc(p.text) || '이야기 글을 써요'}</span>`; $('#story').classList.toggle('none', at < 0 ? !book.title : !p.text);
+  const e = $('#empty'); e.hidden = !!p.objs.length; e.innerHTML = `${ic('plus')}<span>${at < 0 ? '친구와 물건을 놓아 표지를 꾸며요' : '친구와 물건을 무대에 놓아요'}</span>`; e.onclick = pickThing; $('#story').innerHTML = at < 0 ? `${ic('pen')}<span>${book.title ? '제목과 별명 고치기' : '제목과 별명 쓰기'}</span>` : `${ic('pen')}<span>${esc(p.text) || '이야기 글을 써요'}</span>`; $('#story').classList.toggle('none', at < 0 ? !book.title : !p.text);
   const c = $('#ctitle'); c.hidden = at >= 0 || !!thing(); c.style.setProperty('--cv', B.COVERS[book.color]); c.innerHTML = at < 0 ? `<b>${esc(book.title || '제목')}</b><span>글·그림 ${esc(book.nick || '별명')}</span>` : ''; $('.stagebox').classList.toggle('iscover', at < 0); $('.stagebox').style.setProperty('--cv', B.COVERS[book.color]); $('#play').hidden = at < 0;
 }
 function paintTools() {
@@ -90,7 +90,7 @@ $('#play').onclick = play;
 // ── 블록 줄 ──
 const face = (b) => { const d = BLOCK[b.t]; return `${blockIcon(d.id)}${d.n ? `<i>${b.n}</i>` : d.v ? `<i class="w">${d.v[b.v]}</i>` : d.text ? `<i class="w">${esc(b.text)}</i>` : ''}`; };
 function paintCode() {
-  const c = $('#code'), o = thing(); if (at < 0) { c.innerHTML = '<p class="hint">표지에는 친구와 물건을 놓아 꾸며요. 블록은 쪽에서 넣어요.</p>'; return; } if (!o) { c.innerHTML = `<p class="hint">${page().objs.length ? '무대에서 움직이게 할 친구를 눌러요' : '친구를 놓으면 여기에 블록이 나와요'}</p>`; return; }
+  const c = $('#code'), o = thing(); if (at < 0) { c.innerHTML = ''; return; } if (!o) { c.innerHTML = '<p class="hint">무대에서 움직이게 할 친구를 눌러요</p>'; return; }
   line = Math.min(line, o.sc.length - 1); const s = o.sc[line], d = edit >= 0 && s.b[edit] ? BLOCK[s.b[edit].t] : null;
   c.innerHTML = `<div class="whens">${o.sc.map((q, i) => `<button class="when ${i === line ? 'on' : ''}" data-w="${i}" type="button">${whenIcon(q.w)}<span>${WHEN[q.w].name}</span></button>`).join('')}${o.sc.length < B.MAX_LINES ? `<button class="when add" id="addLine" type="button">${ic('plus')}<span>언제</span></button>` : ''}</div>
   <div class="line" id="line">${s.b.map((b, i) => `<button class="b g-${BLOCK[b.t].g} ${i === edit ? 'on' : ''}" data-i="${i}" type="button" aria-label="${BLOCK[b.t].name}">${face(b)}</button>`).join('') || `<p class="hint">아래 블록을 누르면 「${esc(o.name || thingName(o.k))}」의 줄에 들어가요</p>`}</div>

@@ -18,6 +18,7 @@ export const ic = {
   snow:I('<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17"/>'),
   file:I('<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'),
   art:I('<path d="M3 20 12 4l9 16ZM8 20v-5h8v5"/>'),
+  hop:I('<path d="M12 14V3m-5 5 5-5 5 5M4 20c2.500-3 13.500-3 16 0"/>'),
   face:I('<circle cx="12" cy="8.5" r="5"/><path d="M4 21c1-5 4.5-6.5 8-6.500s7 1.5 8 6.5"/>')
 };
 export const flag = (cc) => `<img class="fl" src="${new URL(`./flags/${cc}.webp`, import.meta.url).href}" alt="">`;
