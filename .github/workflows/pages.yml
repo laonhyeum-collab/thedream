@@ -148,6 +148,14 @@ jobs:
         working-directory: home
         run: npm test
 
+      - name: 에듀랜드 검사
+        working-directory: games/eduland
+        run: npm test
+
+      - name: 말랑 경주 검사
+        working-directory: games/friend-race
+        run: npm test
+
       - name: 수업 교안 검사
         working-directory: lessons
         run: npm test
@@ -202,6 +210,7 @@ jobs:
           mkdir -p _site/games/app-invent && cp -r games/app-invent/index.html games/app-invent/play.html games/app-invent/style.css games/app-invent/js games/app-invent/content _site/games/app-invent/
           mkdir -p _site/friends && cp -r friends/index.html friends/friends.js friends/friends3d.js friends/img friends/3d _site/friends/
           mkdir -p _site/hub && cp -r hub/account.js hub/drafts.js hub/config.js hub/apps.js hub/plays.js hub/me-link.js hub/look.js hub/ui.css hub/theme.css hub/3d hub/fonts hub/spike hub/teacher hub/me hub/world hub/voyage hub/course _site/hub/
+          mkdir -p _site/eduland-admin _site/games/eduland/js && cp eduland-admin/index.html eduland-admin/style.css eduland-admin/app.js _site/eduland-admin/ && cp games/eduland/js/catalog.js _site/games/eduland/js/   # 관리자 앱과 놀이 목록(에듀랜드 화면은 공개용 홈페이지에만 있어요)
           mkdir -p _site/home && cp -r home/list.js home/img _site/home/   # 교실 관리 「앱 관리」가 쓰는 공개 앱 목록
           mkdir -p _site/recipe-chef && cp -r recipe-chef/index.html recipe-chef/style.css recipe-chef/js _site/recipe-chef/
           cp -r budget _site/budget   # 한달 가계부(앱 모음에만 있고 공개용 홈페이지에는 넣지 않아요)

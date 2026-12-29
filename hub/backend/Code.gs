@@ -62,7 +62,10 @@ function route_(p) {
   if (a === 'classList') return classList_();
   if (a === 'lessonCards') return lessonCards_();   // 수업 교안 목록·교안 열기(개인정보 없음, 열쇠 없이)
   if (a === 'lessonGet') return lessonGet_(p);
-  if (a === 'homeList') return { home: rget_('hub_home', null) };   // 공개용 홈페이지에 보일 앱(숨긴 것은 앱 이름표만)
+  if (a === 'homeList') return { home: rget_('hub_home', null), edu: rget_('hub_edu', null) };   // 공개용 홈페이지·에듀랜드에 보일 앱(숨긴 것은 앱 이름표만)
+  if (a === 'admCode') return admCode_();      // 관리자 앱: 선생님 메일로 번호 보내기 → 번호로 들어가기 → 앱 목록만 고치기
+  if (a === 'admIn') return admIn_(p);
+  if (ADMIN_[a]) { admOk_(p.adminToken); return ADMIN_[a](p); }
   if (a === 'askSend') return askSend_(p);
   if (TEACHER_[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
@@ -774,6 +777,38 @@ function homeSave_(p) {
   var home = { apps: apps, vids: vids };
   if (JSON.stringify(home).length > 8500) throw new Error('저장할 내용이 너무 많아요');
   return withLock_(function () { rset_('hub_home', home); return { home: home }; });
+}
+// ---------- 🎡 관리자 앱(에듀랜드·홈페이지의 앱 목록) ----------
+// 열쇠나 비밀번호가 없어요. ASK_MAIL 로 번호를 보내고, 그 번호로만 들어가요. 여기서는 앱 목록만 고칠 수 있고 학교·학생 자료에는 닿지 않아요
+var ADMIN_ = { admGet: function () { return { home: rget_('hub_home', null), edu: rget_('hub_edu', null) }; }, admEdu: admEdu_, admHome: homeSave_, admOut: function (p) { return withLock_(function () { var t = rget_('adm_tok', {}); delete t[admHash_(p.adminToken)]; rset_('adm_tok', t); return { out: true }; }); } };
+var ADM_CODE_MIN = 10, ADM_TRY = 5, ADM_DAY = 20, ADM_HOURS = 12;
+function admHash_(v) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'adm:' + String(v || ''), Utilities.Charset.UTF_8)); }
+function admCode_() {
+  if (!ASK_MAIL) throw new Error('Code.gs 의 ASK_MAIL 에 메일 주소를 적어 주세요');
+  return withLock_(function () {
+    var now = new Date().getTime(), c = rget_('adm_code', {}), sent = (c.sent || []).filter(function (t) { return t > now - 86400000; });
+    if (sent.length && now - sent[sent.length - 1] < 60000) throw new Error('방금 보냈어요. 1분 뒤에 다시 눌러 주세요');
+    if (sent.length >= ADM_DAY) throw new Error('오늘은 번호를 너무 많이 보냈어요. 내일 다시 해 주세요');
+    var code = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 10), 16) % 1000000); while (code.length < 6) code = '0' + code;
+    try { MailApp.sendEmail({ to: ASK_MAIL, subject: '[에듀랜드 관리자] 들어가는 번호 ' + code, body: '들어가는 번호: ' + code + '\n\n' + ADM_CODE_MIN + '분 안에 넣어 주세요.\n직접 누르지 않았다면 이 메일을 지우면 돼요. 번호를 다른 사람에게 알려 주지 마세요.' }); } catch (e) { throw new Error('메일을 보내지 못했어요. 편집기에서 mailTest 를 한 번 실행해 주세요'); }
+    sent.push(now); rset_('adm_code', { h: admHash_(code), until: now + ADM_CODE_MIN * 60000, left: ADM_TRY, sent: sent }); return { sent: true };
+  });
+}
+function admIn_(p) {
+  return withLock_(function () {
+    var now = new Date().getTime(), c = rget_('adm_code', {});
+    if (!c.h || c.until < now || c.left < 1) throw new Error('번호를 다시 받아 주세요');
+    if (admHash_(String(p.code || '').replace(/\D/g, '')) !== c.h) { c.left--; rset_('adm_code', c); throw new Error(c.left ? '번호가 맞지 않아요. ' + c.left + '번 더 넣어 볼 수 있어요' : '번호가 맞지 않아요. 번호를 다시 받아 주세요'); }
+    var t = rget_('adm_tok', {}), keep = {}, tok = newTok_() + newTok_(); Object.keys(t).filter(function (k) { return t[k] > now; }).sort(function (a, b) { return t[b] - t[a]; }).slice(0, 4).forEach(function (k) { keep[k] = t[k]; });
+    keep[admHash_(tok)] = now + ADM_HOURS * 3600000; rset_('adm_tok', keep); rset_('adm_code', { sent: c.sent }); return { adminToken: tok };
+  });
+}
+function admOk_(tok) { var until = rget_('adm_tok', {})[admHash_(tok)]; if (!tok || !until || until < new Date().getTime()) throw new Error('다시 들어와 주세요'); }
+function admEdu_(p) {
+  var e = p.edu || {}, seen = {}, list = (Array.isArray(e.list) ? e.list : []).map(String).filter(function (r) { var m = r.match(/^([a-z0-9-]{1,30})\|[a-z]{1,10}\|[012]$/); return m && !seen[m[1]] && (seen[m[1]] = 1); }).slice(0, 260);
+  if (!list.length) throw new Error('놀이 목록이 비어 있어요');
+  var edu = { open: !!e.open, list: list }; if (JSON.stringify(edu).length > 8500) throw new Error('저장할 내용이 너무 많아요');
+  return withLock_(function () { rset_('hub_edu', edu); return { edu: edu }; });
 }
 function askAll_() {   // 90일이 지난 문의는 읽거나 받을 때 저절로 지워요
   var old = new Date(new Date().getTime() - ASK_DAYS * 86400000).toISOString(), all = raw_().getProperties(), out = [];

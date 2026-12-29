@@ -48,3 +48,7 @@ dialog{border:0;border-radius:18px;padding:0;color:var(--navy)}dialog::backdrop{
 @media(min-width:600px) and (max-width:1100px) and (orientation:portrait){.first .sign b{font-size:30px}.isle .t{top:44px}.isle h1{font-size:54px}.isle .t p{font-size:22px}}
 .sns{display:flex;align-items:center;gap:14px;margin-top:20px}.sns a{display:block;transition:transform .2s}.sns a:hover{transform:translateY(-3px)}.sns svg{display:block;width:52px;height:52px}.sns button{min-height:44px;margin-left:6px;border:0;background:none;padding:0;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px),(orientation:portrait) and (max-width:1100px){.sns{margin-top:6px}.sns svg{width:46px;height:46px}}
+
+/* 에듀랜드를 열면 팻말이 넷: 두 줄로 나란히 */
+.sign[hidden]{display:none}.first .four .s4{left:60.5%;top:47%}.first .four .s2{left:82%;top:47%}.first .four .s1{left:60.5%;top:82%}.first .four .s3{left:80%;top:79%}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){.first .four .s4{left:calc(50% - 24vw);top:53%}.first .four .s2{left:calc(50% + 24vw);top:53%}.first .four .s1{left:calc(50% - 24vw);top:85%}.first .four .s3{left:calc(50% + 24vw);top:79%}}
