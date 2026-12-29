@@ -1,7 +1,7 @@
 // 꼬마 그림책 작가 3차시 「한 번 더! 반복」 — 율동 놀이로 반복 → 반복 블록 → 「처음부터 계속」 → 여럿이 함께
 import { runLesson } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, shotPage, missionPage, quizPage, endPage, icon, ico, line } from '../parts.js';
+import { STYLE, cover, shotPage, missionPage, postPage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
   cover(3, '한 번 더! 반복', '여러 번 하는 걸 짧게 말해요', 'forever.jpg'),
@@ -19,6 +19,7 @@ const pages = [
       <div class="pb-list"><div class="card pb-duo"><span>토토</span>${line(['right*3', 'jump*1'])}</div><div class="card pb-duo"><span>곰곰</span>${line(['repeat*3', 'spin*1'])}</div><div class="card pb-duo"><span>별</span>${line(['dance*2', 'forever'])}</div></div>
       <div class="tip">해 보기를 누르면 <b>모두 한꺼번에</b> 시작해요.</div></section>` },
   missionPage(3),
+  postPage,
   quizPage,
   endPage(3, '반복은 짧게!', [
     [icon('repeat'), '반복', '바로 뒤 블록 하나를 여러 번'], [icon('forever'), '처음부터 계속', '멈추지 않아요'], [icon('dance'), '함께', '친구마다 줄이 따로'],

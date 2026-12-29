@@ -1,7 +1,7 @@
 // 꼬마 그림책 작가 6차시 「출판 기념회」 — 고치기 → 출판하기 → 우리 반 책장 → 낭독회와 칭찬
 import { runLesson } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, shotPage, missionPage, badgeRow, liveApp, quizPage, endPage, icon } from '../parts.js';
+import { STYLE, cover, shotPage, missionPage, badgeRow, liveApp, postPage, quizPage, endPage, icon } from '../parts.js';
 
 const pages = [
   cover(6, '출판 기념회', '내 그림책을 우리 반 책장에!', 'shelf.jpg'),
@@ -18,6 +18,7 @@ const pages = [
   shotPage('praise', '친구 책 읽기', '읽고 나서 칭찬해요', 'praise.jpg', `<ul class="check"><li><b>출판하기</b> 아래 우리 반 책장에서 친구 책을 골라요</li><li>끝까지 읽고 칭찬 한마디를 골라요</li><li>작가 친구에게 <b>큰 소리로</b> 말해 줘요</li></ul>`),
   { id: 'all', html: () => `${STYLE}
     <section class="pg"><span class="tag y">축하해요</span><h2>이제 우리는 진짜 그림책 작가!</h2><div class="pb-mid">${badgeRow(7)}</div></section>` },
+  postPage,
   quizPage,
   endPage(6, '6번 동안 배운 것', [
     [icon('right'), '명령', '순서대로 움직여요'], [icon('repeat'), '반복', '여러 번을 짧게'], [icon('open'), '이야기', '처음 · 가운데 · 끝'], [icon('send'), '신호', '주고받으며 함께'],

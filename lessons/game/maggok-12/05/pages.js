@@ -1,7 +1,7 @@
 // 꼬마 그림책 작가 5차시 「말하고, 소리 내고, 표지」 — 말하기 · 신호로 주고받기 · 소리와 날씨 · 표지 꾸미기
 import { runLesson } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, shotPage, missionPage, quizPage, endPage, icon, ico, line } from '../parts.js';
+import { STYLE, cover, shotPage, missionPage, postPage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
   cover(5, '말하고,<br>소리 내고, 표지', '내 그림책이 거의 다 되었어요', 'signal.jpg'),
@@ -16,6 +16,7 @@ const pages = [
     <section class="pg"><span class="tag g">짝꿍과</span><h2>책 보기로 바꿔 읽어요</h2>
       <div class="pb-list"><div class="card">위에서 <b>책 보기</b>를 눌러요. 「읽어 주기」를 누르면 글을 읽어 줘요.</div><div class="card">짝꿍과 기기를 바꿔서 처음부터 끝까지 넘겨 봐요.</div><div class="card">다 보면 <b>칭찬 한 가지</b>! "이 장면이 재밌어!"</div></div>
       <div class="tip">타이머 5분. 고칠 곳이 보이면 그 쪽으로 가서 고쳐요.</div></section>` },
+  postPage,
   quizPage,
   endPage(5, '내 그림책이 말을 해요', [
     [icon('say'), '말하기', '말풍선이 나와요'], [icon('send'), '신호', '같은 색을 기다려요'], [icon('sound'), '소리', '딩동! 쿵!'],

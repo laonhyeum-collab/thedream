@@ -1,7 +1,7 @@
 // 꼬마 그림책 작가 2차시 「내 주인공과 무대」 — 주인공 이름 짓기 → 배경과 물건 놓기 → 크게·작게
 import { runLesson } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, shotPage, missionPage, quizPage, endPage, icon, ico, line } from '../parts.js';
+import { STYLE, cover, shotPage, missionPage, postPage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 const pages = [
   cover(2, '내 주인공과 무대', '이야기 속 친구를 만나요', 'stage.jpg'),
@@ -18,6 +18,7 @@ const pages = [
   { id: 'show', html: () => `${STYLE}
     <section class="pg"><span class="tag g">나누기</span><h2>짝꿍에게 내 무대를 소개해요</h2>
       <div class="pb-list"><div class="card">"내 주인공 <b>이름</b>은 ○○예요."</div><div class="card">"여기는 <b>○○</b>예요. ○○도 있어요."</div><div class="card">짝꿍은 재미있는 것을 <b>하나</b> 찾아 말해 줘요.</div></div></section>` },
+  postPage,
   quizPage,
   endPage(2, '무대가 생겼어요!', [
     [icon('home'), '주인공', '이름이 있는 내 친구'], [icon('big'), '크게', '가까이 있는 것'], [icon('small'), '작게', '멀리 있는 것'],

@@ -1,7 +1,7 @@
 // 꼬마 그림책 작가 1차시 — 선생님을 움직이게 하기 놀이 → 블록 로봇 미로 → 그림책 앱에서 네 방향으로 움직이기
 import { runLesson, drawQrs } from '../../../common/shell.js';
 import QUIZ from './quiz.js';
-import { STYLE, cover, promise, openApp, shotPage, missionPage, badgeRow, quizPage, endPage, icon, ico, line } from '../parts.js';
+import { STYLE, cover, promise, openApp, shotPage, missionPage, badgeRow, postPage, quizPage, endPage, icon, ico, line } from '../parts.js';
 
 // 쉬운 길 first-steps: 묶음 1 = TV에서 같이, 묶음 2 = 아이들이 혼자
 const MAZE = (n) => new URL(`../../../../games/robot-maze/?set=first-steps&group=${n}`, import.meta.url).href;
@@ -31,6 +31,7 @@ const pages = [
   shotPage('same', '앱에서도', '미로랑 똑같아요', 'line.jpg', `<div class="card" style="font-size:34px;line-height:1.6">친구는 <b>블록 순서대로</b> 움직여요.</div>${line(['right*3', 'far*1', 'jump*1'])}<div class="card" style="font-size:32px;line-height:1.6">줄에 있는 블록을 누르면 <b>몇 칸</b> 갈지 바꾸고, 잘못 넣은 블록은 <b>빼기</b>를 눌러요.</div>`),
   shotPage('ways', '새 블록', '네 방향으로 움직여요', 'meet.jpg', `<div class="card" style="font-size:34px;line-height:1.7">${ico('right')} 오른쪽 ${ico('left')} 왼쪽<br>${ico('far')} 멀리 ${ico('near')} 가까이</div><div class="card" style="font-size:32px;line-height:1.6">선물이나 별을 놓고, 친구가 <b>만나러</b> 가게 해 봐요.<br>몇 칸이 필요할까요?</div>`),
   missionPage(1),
+  postPage,
   quizPage,
   endPage(1, '명령은 순서대로!', [
     [icon('right'), '명령', '하라고 하는 말'], [icon('open'), '순서', '줄 선 차례대로 해요'], [icon('repeat'), '고치기', '틀린 블록 하나만 바꿔요'],
