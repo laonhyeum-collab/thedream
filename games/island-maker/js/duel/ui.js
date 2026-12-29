@@ -8,7 +8,7 @@ import { sound, beep, SFX } from '../sound.js';
 import { josa } from '../parts.js';
 import * as R from './race.js';
 import * as B from './battle.js';
-for (const f of ['../../../../hub/3d/arena.css?v=1224c', '../../duel.css?v=1224a']) { const h = new URL(f, import.meta.url).href; if (![...document.styleSheets].some((s) => s.href === h)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: h })); }
+for (const f of ['../../../../hub/3d/arena.css?v=1224c', '../../duel.css?v=1229a']) { const h = new URL(f, import.meta.url).href; if (![...document.styleSheets].some((s) => s.href === h)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: h })); }
 const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const btn = (txt, on, cls = '') => { const b = el('button', 'btn ' + cls, txt); b.type = 'button'; b.onclick = on; return b; };
 // 서로 다른 아이 열두 명. 고른 모습은 이 창을 닫을 때까지 이어져요
@@ -17,7 +17,8 @@ const mine = () => { try { const a = JSON.parse(localStorage.getItem('entry-play
 let seats = null; const kidsNow = () => (seats ||= [mine() ? -1 : 0, 1, 2, 3]), lookOf = (k) => (k < 0 ? mine() || KIDS[0] : KIDS[k]);
 const KEYS = [{ l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', x: 'KeyE' }, { l: 'ArrowLeft', r: 'ArrowRight', u: 'ArrowUp', d: 'ArrowDown', x: 'Enter' }, { l: 'KeyJ', r: 'KeyL', u: 'KeyI', d: 'KeyK', x: 'KeyO' }, { l: 'Numpad4', r: 'Numpad6', u: 'Numpad8', d: 'Numpad5', x: 'Numpad0' }];
 const SAY = [{ l: 'A', r: 'D', u: 'W', d: 'S', x: 'E' }, { l: '←', r: '→', u: '↑', d: '↓', x: 'Enter' }, { l: 'J', r: 'L', u: 'I', d: 'K', x: 'O' }, { l: '숫자판 4', r: '숫자판 6', u: '숫자판 8', d: '숫자판 5', x: '숫자판 0' }];
-const phone = () => Math.min(innerWidth, innerHeight) < 600, near = (x) => Math.round(x * 10) / 10;
+// 3~4명은 휴대폰에서만 막아요. 창 크기로 재면 배움섬 창 안의 태블릿·컴퓨터까지 막혀서, 기기 화면 크기로 봐요
+const phone = () => Math.min(screen.width, screen.height) < 600, near = (x) => Math.round(x * 10) / 10;
 
 export function mountDuel(box, g, { onEnd = () => {}, by = '' } = {}) {
   const D = DUELS[g.duel], race = isRace(g); let mode = 'bot', end = () => {}, dead = false;

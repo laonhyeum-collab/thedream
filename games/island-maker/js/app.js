@@ -66,9 +66,11 @@ async function gallery(fresh = true) {
     if (tab === 'ex') { grid.className = 'grid'; grid.replaceChildren(...SAMPLES.map((g) => frame({ g }, true))); return; }
     if (!list) return;
     const l = tab === 'mine' ? list.filter((x) => x.mine) : [...list].sort((a, b) => (tab === 'hot' ? b.likes - a.likes : 0) || String(b.at).localeCompare(String(a.at)));
-    if (l.length) { grid.className = 'grid'; grid.replaceChildren(...l.map((x) => frame(x))); } else { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, tab === 'mine' ? '아직 건 게임이 없어요. 「게임 만들기」를 눌러 첫 게임을 만들어요!' : '아직 걸린 게임이 없어요. 첫 번째 주인공이 되어 봐요!')); }
+    // 건 게임이 적어도 첫 화면이 비지 않게 예시 게임을 아래에 바로 보여요
+    const note = el('p', { class: 'empty' }, tab === 'mine' ? '아직 건 게임이 없어요. 「게임 만들기」를 눌러 첫 게임을 만들어요!' : '아직 친구들이 건 게임이 없어요. 예시 게임을 먼저 해 봐요!'), ex = tab === 'mine' ? [] : [el('h3', {}, '💡 예시 게임 · 눌러서 바로 해 봐요'), el('div', { class: 'grid' }, ...SAMPLES.map((g) => frame({ g }, true)))];
+    grid.className = ''; grid.replaceChildren(l.length ? el('div', { class: 'grid' }, ...l.map((x) => frame(x))) : note, ...ex);
   };
-  if (!online() && !list && tab === 'new') { list = await store.list(); if (!list.length) tab = 'ex'; }
+  if (!online() && !list) list = await store.list();
   paint();
   if (!list || fresh) { if (!list && tab !== 'ex') { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, '친구들 게임을 불러오는 중…')); } try { list = await store.list(); paint(); } catch (e) { if (me === seq && !list) { grid.className = ''; grid.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), e.relogin ? btn('🔑 로그인', async () => { if (await askLogin('다시 로그인해 주세요') === 'in') gallery(); }) : btn('다시 불러오기', () => gallery()))); } } }
 }
