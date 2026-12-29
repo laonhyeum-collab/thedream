@@ -1,6 +1,6 @@
 // 우리 게임 회사 4차시 「출시 날」 — 친구 테스트 → 고치기 → 🚀 출시 → 📮 선생님께 내기 → 📱 폰으로 받기 → 게임 박람회
 import { runLesson, appUrl, drawQrs } from '../../../common/shell.js';
-import { cover, promise, openApp, shotPage, postPage } from '../parts.js';
+import { cover, promise, openApp, shotPage } from '../parts.js';
 
 const SHOP = '../../../../games/game-workshop/games.html';
 
@@ -78,7 +78,6 @@ const pages = [
         <div class="card"><div class="em">🏆</div><b>나의 최고 게임</b><span>가장 재밌던 게임을<br>마음속으로 골라요</span></div>
       </div></section>` },
 
-  postPage,
   { id: 'end', html: () => `
     <section class="pg"><span class="tag">4차시 동안</span><h2>우리는 진짜 게임 회사였어요!</h2>
       <div class="wrap4">
