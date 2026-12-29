@@ -11,15 +11,14 @@ const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {
   const c = await b.newContext({ viewport: vp });
   await c.route('http://yard.test/**', async (r) => {
-    const p = new URL(r.request().url()).pathname.replace(/^\//, '') || 'index.html';
+    let p = new URL(r.request().url()).pathname.replace(/^\//, '') || 'index.html'; if (p.startsWith('thumbs/')) p = 'site/' + p;
     try { await r.fulfill({ status: 200, contentType: TYPES[p.split('.').pop()] || 'text/plain', body: readFileSync(ROOT + p) }); } catch { await r.fulfill({ status: 404, body: '' }); }
   });
   const s = await c.newPage(); s.on('pageerror', (e) => errors.push(e.message)); s.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await s.goto('http://yard.test/games/play-yard/index.html');
-  await s.waitForSelector('.card');
-  ok((await s.$$('.card')).length === 4, '처음: 게임 카드 4개');
+  await s.click('#view'); await s.waitForSelector('#list .pk');
   await s.screenshot({ path: `${SHOT}${vp.name}-home.png` });
-  await s.click('.card:nth-child(3)');
+  await s.click('#list .pk[data-id=kitchen]');
   await s.waitForSelector('.kshop');
   await s.screenshot({ path: `${SHOT}${vp.name}-pick.png`, fullPage: true });
   await s.click('.stage-grid .stage >> nth=0');
@@ -95,7 +94,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   await ing('아래 빵'); await ing('위 빵'); await s.click('.kserve');
   console.log('  수학 틀림:', await s.textContent('.ksay'));
   await s.click('#kplay .ar-btns button:text-is("그만하기")'); await s.click('#back');
-  ok((await s.textContent('.card:nth-child(3) .mine')).startsWith('★'), '처음 카드 별: ' + await s.textContent('.card:nth-child(3) .mine'));
+  ok((await s.textContent('#list .pk[data-id=kitchen] small')).startsWith('★'), '처음 카드 별: ' + await s.textContent('#list .pk[data-id=kitchen] small'));
   await c.close();
 }
 await b.close();

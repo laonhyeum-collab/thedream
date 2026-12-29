@@ -1,0 +1,25 @@
+/* 놀이공원: 걸어 다니는 장면 · 이름표 · 손잡이 · 구역 창 · 한눈에 보기 */
+body.inpark:not(.listing) { overflow: hidden; }
+body.inpark:not(.listing) .head { position: fixed; left: 0; right: 0; background: none; backdrop-filter: none; pointer-events: none; }
+body.inpark:not(.listing) .head > * { pointer-events: auto; }
+body.inpark:not(.listing) .head .brand { flex: none; margin-right: auto; background: #FFF8EC; border: 3px solid #4A3426; border-radius: 16px; padding: 5px 18px; box-shadow: 0 4px 0 #4A3426; }
+body:not(.inpark) #view { display: none; }
+.head .btn { border: 3px solid #4A3426; box-shadow: 0 4px 0 #4A3426; padding: 6px 14px; }
+#park { position: fixed; inset: 0; }
+.labs { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.lab { position: absolute; left: 0; top: 0; pointer-events: auto; background: #FFF8EC; border: 3px solid #4A3426; border-radius: 14px; box-shadow: 0 4px 0 #4A3426; padding: 5px 15px; font-size: 21px; min-height: 48px; white-space: nowrap; }
+.lab.behind { font-size: 17px; padding: 4px 11px; opacity: .95; } .lab.behind::before { content: "‹ "; } .lab.behind.rt::before { content: ""; } .lab.behind.rt::after { content: " ›"; }
+.stick, .hop { position: absolute; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; border: 3px solid #4A3426; }
+.stick { left: 22px; width: 124px; height: 124px; border-radius: 50%; background: rgba(255,248,236,.62); } .stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #F2C14E; border: 3px solid #4A3426; }
+.hop { right: 22px; width: 88px; height: 88px; border-radius: 50%; background: #FFF8EC; box-shadow: 0 4px 0 #4A3426; font-size: 18px; display: grid; place-items: center; align-content: center; } .hop b { font-weight: 400; } .hop .ic { width: 28px; height: 28px; }
+.guide { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; z-index: 3; display: flex; align-items: center; gap: 18px; max-width: calc(100% - 330px); background: #FFF8EC; border: 3px solid #4A3426; border-radius: 20px; box-shadow: 0 5px 0 #4A3426; padding: 10px 20px; font-size: 21px; } .guide p { margin: 0; } .guide .btn { flex: none; }
+.zone { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: 14px; background: rgba(74,52,38,.45); }
+.zp { width: min(900px, 100%); max-height: calc(100dvh - 28px); display: flex; flex-direction: column; background: #FFF8EC; border: 4px solid #4A3426; border-top: 14px solid var(--z, #F2B632); border-radius: 26px; box-shadow: 0 7px 0 #4A3426; padding: 14px 20px 18px; }
+.zp.small { width: auto; text-align: center; padding: 20px 26px 26px; } .zp h2, #list h2 { margin: 0; font-size: 30px; font-weight: 400; } .zp.small h2 { margin-bottom: 14px; }
+.zp header { display: flex; align-items: center; gap: 14px; } .zp header p { margin: 0; flex: 1; font-size: 19px; color: #6B5140; } .zp header .btn { border: 3px solid #4A3426; box-shadow: 0 4px 0 #4A3426; }
+.zk { display: flex; gap: 8px; margin-top: 10px; } .zk button { border: 3px solid #E5D2B4; background: #fff; border-radius: 22px; min-height: 48px; padding: 4px 20px; font-size: 20px; } .zk button[aria-pressed=true] { background: #4A3426; border-color: #4A3426; color: #FFF8EC; }
+.pks { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); grid-auto-rows: max-content; gap: 14px; margin-top: 12px; padding: 2px 2px 8px; } .zp .pks { overflow: auto; min-height: 0; }
+.pk { display: block; padding: 0 0 8px; background: #fff; border: 3px solid #4A3426; border-radius: 16px; box-shadow: 0 4px 0 #4A3426; overflow: hidden; text-align: center; } .pk img { display: block; width: 100%; height: 104px; object-fit: cover; background: #EADBC0; } .pk b { display: block; font-weight: 400; font-size: 20px; line-height: 1.25; padding: 6px 6px 0; } .pk small { font-size: 16px; color: #8A5B00; } .pk:active { translate: 0 3px; box-shadow: 0 1px 0 #4A3426; }
+#list section { margin-bottom: 22px; }
+.ride { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #FFF8EC; } .ride header { display: flex; align-items: center; gap: 14px; padding: 6px 12px; border-bottom: 3px solid #4A3426; } .ride header .btn { min-height: 48px; padding: 4px 18px; } .ride header b { font-weight: 400; font-size: 20px; } .ride iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+@media (max-width: 700px) { .lab { font-size: 18px; padding: 4px 11px; } .stick { left: 12px; width: 108px; height: 108px; } .hop { right: 12px; width: 76px; height: 76px; font-size: 16px; } .guide { left: 12px; right: 12px; bottom: 14px; translate: none; max-width: none; justify-content: center; font-size: 18px; } .pks { grid-template-columns: 1fr 1fr; gap: 10px; } .pk img { height: 88px; } .pk b { font-size: 17.5px; } .zp { padding: 10px 12px 14px; } .zp header p { display: none; } .zp header h2 { flex: 1; font-size: 25px; } .head { gap: 6px; padding: 8px 10px; } .head .btn { padding: 5px 10px; font-size: 17px; } body.inpark:not(.listing) .head .brand { padding: 4px 12px; font-size: 21px; } }

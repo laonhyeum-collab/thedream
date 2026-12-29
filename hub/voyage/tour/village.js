@@ -1,6 +1,6 @@
 // 🏘️ 마을과 거리 화면: 걸어 다니며 보고(①②) 만지고(③) 문제를 풀고(④) 사진을 남겨요(⑤)
 //   특강: 계절 마을(세계지도·배·여권 없음). 일반 반: 나라 거리 — o.puzzle · o.port 가 있으면 퍼즐 집과 항구가 함께 나와요
-//   village({ T 글, P 풍경, stage, scene, ui, over, top, wireTop, cls, trip, save, mine, at, total, app, today 오늘 차시 이름, workSay, sheet: { n, done }, openSheet, openApp, free: [놀이], openFree, toast })
+//   village({ T 글, P 풍경, stage, scene, ui, over, top, wireTop, cls, trip, save, mine, at, total, app, today 오늘 차시 이름, workSay, sheet: { n, done }, openSheet, openApp, openPark 놀이공원 열기, toast })
 import { square } from './square.js';
 import { lampsOn, lampsFor, level, nextStop } from './path.js';
 import { keepCard, pickCard } from './cards.js';
@@ -10,7 +10,7 @@ export function village(o) {
   const { T, P, ui, over } = o, $ = (q, el = document) => el.querySelector(q), log = () => ((o.trip.tour ||= {})[T.id] ||= {}); const SIGHTS = Object.keys(T.sights), street = !!o.port, spot = street ? '거리' : '마을', book = street ? '「내 여권」' : '「내 방」'; let E = null, open = '', last = o.at || '', dead = false, cls = o.cls;
   const state = () => ({ sheet: !!o.sheet().n, sheetDone: o.sheet().done, app: !!(o.app || o.make), appDone: !!o.appDone(), seen: log(), puzzle: !!o.puzzle, puzzleDone: o.puzzle?.done(), port: street, canGo: o.port?.open(), sailed: o.port?.done() }), names = { work: '만들기 공방', play: '놀이터', puzzle: '퍼즐 집', port: '항구' };
   const count = () => (street ? lampsFor(state(), SIGHTS) : lampsOn(cls, o.total)); let lit = count();
-  const stops = () => { const d = state(), n = nextStop(d, SIGHTS, T.letter), ok = { work: d.appDone, puzzle: d.puzzleDone, port: d.sailed }; return [...SIGHTS, ...(o.app || o.make ? ['work'] : []), ...(o.puzzle ? ['puzzle'] : []), ...(street ? ['port'] : []), ...(o.free?.length ? ['play'] : [])].map((k) => ({ k, name: names[k] || T.sights[k].name, label: k === T.letter && d.sheet && !d.sheetDone ? `${T.sights[k].name} · 활동지` : '', state: k === n ? 'on' : (k in ok ? ok[k] : d.seen[k]) ? 'done' : k === 'port' && !d.canGo ? 'lock' : '' })); };
+  const stops = () => { const d = state(), n = nextStop(d, SIGHTS, T.letter), ok = { work: d.appDone, puzzle: d.puzzleDone, port: d.sailed }; return [...SIGHTS, ...(o.app || o.make ? ['work'] : []), ...(o.puzzle ? ['puzzle'] : []), ...(street ? ['port'] : []), ...(o.openPark ? ['play'] : [])].map((k) => ({ k, name: names[k] || T.sights[k].name, label: k === T.letter && d.sheet && !d.sheetDone ? `${T.sights[k].name} · 활동지` : '', state: k === n ? 'on' : (k in ok ? ok[k] : d.seen[k]) ? 'done' : k === 'port' && !d.canGo ? 'lock' : '' })); };
   ui.innerHTML = `${o.top(flag(T.cc) + esc(T.name))}<div class="labs"></div><section class="card guide" id="guide" aria-live="polite"></section>`; o.wireTop();
   E = o.stage(() => square(o.scene, P, { idle: () => !over.childElementCount, onClose: beside, mine: o.mine, at: o.at, lamps: lit, tags: $('.labs'), stops: stops(), onArrive: enter }));
   if (!E) { $('.labs').className = 'signs flat'; o.scene.innerHTML = `<img src="${new URL(`./img/${T.id}-${T.letter}.webp`, import.meta.url).href}" alt="" style="width:100%;height:100%;object-fit:cover">`; }   // 입체를 못 그리는 기기: 마을 그림
@@ -29,7 +29,7 @@ export function village(o) {
   }
   function relight() { const n = count(); if (n !== lit) { lit = n; E?.lamps(n); } }
   function enter(k) {
-    if (dead || over.childElementCount) return; last = k; if (k === 'work') return o.app ? o.openApp() : make(); if (k === 'play') return play(); if (k === 'puzzle') return o.puzzle.open(); if (k === 'port') return o.port.go(); open = k; E?.near(k); if (!E) $('.signs').hidden = true; const letter = k === T.letter && o.sheet().n && !o.sheet().done; sight(k, letter ? 'letter' : 'act');
+    if (dead || over.childElementCount) return; last = k; if (k === 'work') return o.app ? o.openApp() : make(); if (k === 'play') return o.openPark(); if (k === 'puzzle') return o.puzzle.open(); if (k === 'port') return o.port.go(); open = k; E?.near(k); if (!E) $('.signs').hidden = true; const letter = k === T.letter && o.sheet().n && !o.sheet().done; sight(k, letter ? 'letter' : 'act');
   }
   // 가까이 보기: 노란 단추 하나가 다음 할 일(만져 보기 → 문제 → 사진)
   function sight(k, step, note = '') {
@@ -64,9 +64,5 @@ export function village(o) {
     const all = () => M.checks.every((_, i) => M.got[i]), say = () => { $('.fb', v).textContent = all() ? '다 만들었어요! 최고예요!' : ''; }; say(); $('#mBack', v).onclick = shut;
     v.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { const i = +b.dataset.m; M.got[i] = M.got[i] ? 0 : 1; b.setAttribute('aria-pressed', !!M.got[i]); M.save(all()); say(); if (all()) E?.party(); }; });
   }
-  function play() {   // 놀이터: 선생님이 연 놀이만
-    const v = document.createElement('div'); v.className = 'veil'; v.innerHTML = `<div class="sheet wide" role="dialog" aria-modal="true"><header><h2>놀이터</h2><button class="bt" id="pBack" type="button">${ic.home}마을로</button></header><div class="plays">${o.free.map((s) => `<button data-k="${s.k}" type="button"><img src="${s.img}" alt="">${esc(s.name)}</button>`).join('')}</div></div>`; over.append(v);
-    v.onclick = (e) => { if (e.target === v) v.remove(); }; $('#pBack', v).onclick = () => v.remove(); v.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { v.remove(); o.openFree(b.dataset.k); }; }); v.querySelectorAll('img').forEach((i) => { i.onerror = () => { i.onerror = null; i.src = o.thumb(i.closest('button').dataset.k); }; });
-  }
-  return { E, friends: (l) => E?.friends(l), end() { dead = true; }, near: () => open, at: () => last, play, town: () => { if (!dead) town(); }, changed(c) { cls = c; if (street) { if (!open && !over.childElementCount) town(); return; } const n = lampsOn(c, o.total); if (n > lit) { E?.party(); o.toast(n >= 8 ? '마을 등불이 모두 켜졌어요!' : '마을 등불이 켜졌어요!'); } lit = n; E?.lamps(n); } };
+  return { E, friends: (l) => E?.friends(l), end() { dead = true; }, near: () => open, at: () => last, town: () => { if (!dead) town(); }, changed(c) { cls = c; if (street) { if (!open && !over.childElementCount) town(); return; } const n = lampsOn(c, o.total); if (n > lit) { E?.party(); o.toast(n >= 8 ? '마을 등불이 모두 켜졌어요!' : '마을 등불이 켜졌어요!'); } lit = n; E?.lamps(n); } };
 }

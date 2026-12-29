@@ -3,7 +3,7 @@
 //   학교와 반, 이번 주 나라, 여는 앱은 선생님 교실 관리에서만 바꿔요
 import { Account } from '../account.js';
 import { appById, HUB_APPS, classLink, SITE_ROOT } from '../apps.js';
-import { playsOf } from '../plays.js';
+import { playsOf, parkPath } from '../plays.js';
 import { WEEKS, SPECIAL } from '../course/world/index.js';
 import { courseOf, totalOf, lessonNo, lessonName, toolOf, sheetOf } from '../course/special/index.js';
 import { ensureLook, openMaker, lookColors } from '../look.js';
@@ -178,8 +178,8 @@ async function visit(from = '') {
   view = 'land'; dock = from; hello('lesson'); const my = ++turnNo, pl = tripPlace(), [P, X, C] = await Promise.all([pl.scene(), pl.text(), content()]); if (view !== 'land' || my !== turnNo) return; day = C; const T = X.default, { app } = plan(C), t = (trip['w' + C.week] ||= {}); document.title = T.name;
   const list = freeList(), v = village({ T, P: P.default, stage, scene, ui, over, top, wireTop, cls, trip, save: () => book.save(), mine: look, at: from, total: totalDays(), who: me.classCode + '.' + me.loginId, face: () => lookPhoto(look, lookColors(look)), toast,
     today: C.today, workSay: C.make ? '만들기 공방에서 오늘 만들 것을 봐요' : C.say, make: C.make && { ...C.make, img: SITE_ROOT + C.make.img, got: (t.mk ||= []), save: (all) => { if (all) t.app = true; book.save(); } }, app, appDone: () => t.app, sheet: () => ({ n: C.sheet?.length || 0, done: sheetDone(C) }), openSheet: (then) => work(C, then), openApp: () => { t.app = true; book.save(); inApp(classLink(app, Account.classCode(), new URLSearchParams(location.search).get('hub') || ''), app.name, 'work'); },
-    free: list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })), thumb: (k) => `${SITE_ROOT}site/thumbs/${k}.jpg`, openFree: (k) => { hello('plaza'); const a = list.find((q) => q.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, 'play'); } });
-  town = v; v.friends(mates); if (from === 'play') v.play();
+    openPark: list.length ? () => openPark('play') : null });
+  town = v; v.friends(mates);
 }
 // ---------- 일반 반: 나라 거리를 걸어요 ----------
 async function street(from = '') {
@@ -236,20 +236,14 @@ function goSea(p) {
   ui.innerHTML = `<section class="card next">${flag(n.cc)}<div><p class="sm">다음 나라</p><p class="big">${sheetTitle(n)}</p></div></section><div class="corner"><button class="bt gold go" id="seaMap" type="button">지도 보기</button></div>`; on('#seaMap', () => { here = week(); map(false, 'out'); });
 }
 
-// ---------- 자유 놀이: 놀이 하나가 섬 하나 ----------
-function free(from = '') {
-  view = 'free'; hello('plaza'); const id = season(), list = freeList(), go = (k) => { const a = list.find((x) => x.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, k); };
-  ui.innerHTML = top(`${ic.play}자유 놀이`, special() ? tb('tMap', 'pen', '수업으로', 'green') : tb('tMap', 'map', '지도', 'green')) + `<div class="signs"></div><section class="card guide one"><p>${list.length ? list.length > 8 ? '하고 싶은 놀이를 눌러요' : '하고 싶은 놀이 섬을 눌러요. 배가 데려다줘요!' : '지금은 열린 놀이가 없어요'}</p></section>`;
-  on('#tMap', () => { here = week(); special() ? land('free') : map(); }); wireTop(); if (!list.length) return void stage(() => voyage(scene, { ...SEASON[id], mine: look, cam: { az: 0.16, el: 0.18, d: small() ? 72 : 40, x: 0, y: 3 } }));
-  const L = list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })); stage(() => (L.length > 8 ? null : isles(scene, { season: id, stops: L, at: from, mine: look, signs: $('.signs'), onArrive: go })));   // 놀이가 많으면 섬 대신 그림 목록
-  if (!E) { $('.signs').classList.add('flat'); $('.signs').classList.toggle('lots', L.length > 8); $('.signs').innerHTML = L.map((s) => `<button class="sign pic" data-k="${s.k}" type="button"><img src="${s.img}" alt="">${esc(s.name)}</button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => go(b.dataset.k); }); }
-  ui.querySelectorAll('.signs img').forEach((i) => { const u = `${SITE_ROOT}site/thumbs/${i.closest('button').dataset.k}.jpg`; i.onerror = () => { i.onerror = null; i.src = u; }; });   // 배포 전에는 site/ 안에 있어요
-}
+// ---------- 자유 놀이: 에듀랜드 놀이공원. 선생님이 고른 놀이만 열려 있어요 ----------
+function openPark(from) { hello('plaza'); const u = new URL(parkPath(freeList()), SITE_ROOT), q = new URLSearchParams(location.search).get('hub'); if (q) u.searchParams.set('hub', q); inApp(u.href, '에듀랜드', from); }
+function free() { if (!freeList().length) return void toast('지금은 열린 놀이가 없어요'); openPark(''); }
 // 앱을 이 화면 안에서 열어요: 언제든 위쪽 단추로 배에 돌아와요. 그동안 배 장면은 꺼서 앱이 느려지지 않아요
 function inApp(url, name, from = 'together') {
   const again = view, f = document.createElement('div'); f.className = 'inapp'; f.innerHTML = `<header><button class="bt gold" type="button">${tripPlace() ? ic.home + '마을로 돌아가기' : again === 'land' && town ? ic.home + '거리로 돌아가기' : ic.ship + '배로 돌아가기'}</button><span class="hide">${esc(name)}</span></header><iframe title="${esc(name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; over.append(f); E?.end(); E = null; $('iframe', f).src = url;
   $('button', f).onclick = async () => { const bt = $('button', f); bt.disabled = true; const slow = setTimeout(() => { bt.append(' · 저장하는 중'); }, 400); try { await Promise.race([f.querySelector('iframe').contentWindow.bbFlush?.(), new Promise((r) => setTimeout(r, 6000))]); } catch { /* 앱이 먼저 닫혔어요 */ } clearTimeout(slow); if (!f.isConnected) return; const now = Account.current(); if (!now || now.loginId !== me.loginId) { forget(); return location.reload(); } f.remove();   // 앱 안에서 나갔거나 다른 아이로 들어왔으면 첫 화면부터
-    again === 'free' ? free(from) : again === 'land' ? land(from) : map(); };
+    again === 'land' ? land(from) : map(); };
 }
 
 // ---------- 여권 ----------

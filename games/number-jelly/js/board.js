@@ -3,14 +3,15 @@
 import { FLAVORS, MAX, flavorOf, starsOf } from './rules.js';
 import { jelly } from './art.js';
 
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../../hub/drafts.js')).openStore('number-jelly'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };   // 로그인했으면 계정에, 아니면 이 기기에
 const KEY = 'number-jelly:board2';
 const TEAM_EMO = ['🍓', '🍊', '🍋', '🍈', '🍑', '🍒'];
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const blank = () => ({ link: null, marks: {}, hist: [] });
 let st;
-try { st = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { st = blank(); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 계속 */ } };
+try { st = { ...blank(), ...JSON.parse(box.getItem(KEY) || '{}') }; } catch { st = blank(); }
+const save = () => { try { box.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 계속 */ } };
 
 // TV의 모둠 QR·링크로 들어오면(?k=… 또는 예전 #k=…) 이 태블릿을 그 모둠에 연결해요. 새 게임이면 기록판도 새로.
 function readLink() {

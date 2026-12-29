@@ -13,12 +13,12 @@ const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl
 for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, height: 844, name: 'phone' }]) {
   const c = await b.newContext({ viewport: vp });
   await c.route('http://yard.test/**', async (r) => {
-    const p = new URL(r.request().url()).pathname.replace(/^\//, '') || 'index.html';
+    let p = new URL(r.request().url()).pathname.replace(/^\//, '') || 'index.html'; if (p.startsWith('thumbs/')) p = 'site/' + p;
     try { await r.fulfill({ status: 200, contentType: TYPES[p.split('.').pop()] || 'text/plain', body: readFileSync(ROOT + p) }); } catch { await r.fulfill({ status: 404, body: '' }); }
   });
   const s = await c.newPage(); s.on('pageerror', (e) => errors.push(e.message)); s.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await s.goto('http://yard.test/games/play-yard/index.html');
-  await s.click('.card:nth-child(3)');
+  await s.click('#view'); await s.click('#list .pk[data-id=kitchen]');
   await s.click('.kshop:has-text("카페")');
   ok(await s.evaluate(() => window.__yard.st.kitchen.shop === 'cafe'), '카페 고름');
   await s.screenshot({ path: `${SHOT}${vp.name}-cafe-pick.png`, fullPage: true });

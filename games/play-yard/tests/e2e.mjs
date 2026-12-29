@@ -12,18 +12,18 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
   const c = await b.newContext({ viewport: vp });
   await c.route('http://yard.test/**', async (r) => {
     let p = new URL(r.request().url()).pathname.replace(/^\//, '') || 'index.html';
+    if (p.startsWith('thumbs/')) p = 'site/' + p;   // 배포하면 thumbs/ 로 옮겨져요
     try { await r.fulfill({ status: 200, contentType: TYPES[p.split('.').pop()] || 'text/plain', body: readFileSync(new URL(p, ROOT)) }); } catch { await r.fulfill({ status: 404, body: '' }); }
   });
-  const s = await c.newPage(); s.on('pageerror', (e) => errors.push(e.message)); s.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const s = await c.newPage(); s.on('pageerror', (e) => errors.push(e.message)); s.on('console', (m) => { if (m.type() === 'error') errors.push(m.text() + ' ' + m.location().url); });
   await s.goto('http://yard.test/games/play-yard/index.html');
-  await s.waitForSelector('.card');
+  await s.click('#view'); await s.waitForSelector('#list .pk');
   if (vp.name === 'tab') {
-    ok((await s.$$('.card')).length === 4 && (await s.$$('.band')).length === 3, '처음: 학년 3개 · 게임 4개');
+    ok((await s.$$('#list .pk')).length > 110 && (await s.$$('#list section')).length === 7, '한눈에 보기: 일곱 구역에 놀이가 모두 있어요');
     await s.screenshot({ path: `${SHOT}/yard-home.png` });
     // 버블팡: 정답만 눌러 10문제
     for (const band of [1, 2, 3]) {
-      await s.click(`.band:nth-child(${band})`);
-      await s.click('.card:nth-child(1)');
+      await s.click('#list .pk[data-id=bubble]'); await s.click(`.band:nth-child(${band})`);
       await s.waitForSelector('.bub');
       if (band === 3) { await s.waitForTimeout(1200); await s.screenshot({ path: `${SHOT}/yard-bubble.png` }); }
       // 틀린 방울 하나 누르기
@@ -38,7 +38,7 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
       await s.click('#dNext');
     }
     // 로봇: 1-1 정답(오른쪽 3) → ★3, 2-1 벽 부딪힘
-    await s.click('.band:nth-child(1)'); await s.click('.card:nth-child(2)');
+    await s.click('#list .pk[data-id=turtle]');
     await s.locator('.stage').first().click();
     for (let i = 0; i < 3; i++) await s.click('.palette .blk:nth-child(4)');
     await s.screenshot({ path: `${SHOT}/yard-robot.png` });
@@ -52,8 +52,8 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     ok(await s.locator('.program li.err').count() === 1, '벽에 부딪히면 그 블록이 빨갛게');
     ok(JSON.parse(await s.evaluate(() => localStorage.getItem('play-yard.v1'))).code['0'] === 3, '기록은 기기에 저장');
     // 학년을 바꿔도 코딩은 같은 단계(1단계 깼으니 2단계 열림, 3단계 잠김)
-    await s.goto('http://yard.test/games/play-yard/index.html'); await s.click('.band:nth-child(3)'); await s.click('.card:nth-child(2)');
-    ok(!(await s.locator('.stage').nth(1).isDisabled()) && await s.locator('.stage').nth(2).isDisabled(), '코딩은 학년 상관없이 단계로');
+    await s.goto('http://yard.test/games/play-yard/index.html'); await s.click('#view'); await s.click('#list .pk[data-id=turtle]');
+    ok(!(await s.locator('.stage').nth(1).isDisabled()) && await s.locator('.stage').nth(2).isDisabled(), '코딩은 단계대로 열려요');
     await s.screenshot({ path: `${SHOT}/yard-stages.png`, fullPage: true });
     // 6단계(앞으로·돌기): 오른쪽 돌기하면 거북이도 돌아요
     await s.evaluate(() => window.__yard.startRobot(5));
@@ -66,9 +66,9 @@ for (const vp of [{ width: 1180, height: 820, name: 'tab' }, { width: 390, heigh
     ok(await s.locator('#bQ .frac').count() > 0, '분수 문제는 세로 분수로 보여요');
     await s.screenshot({ path: `${SHOT}/yard-frac.png` });
   } else {
-    await s.click('.card:nth-child(1)'); await s.waitForSelector('.bub'); await s.waitForTimeout(1000);
+    await s.click('#list .pk[data-id=bubble]'); await s.click('.band'); await s.waitForSelector('.bub'); await s.waitForTimeout(1000);
     await s.screenshot({ path: `${SHOT}/yard-phone-bubble.png` });
-    await s.goto('http://yard.test/games/play-yard/index.html'); await s.click('.card:nth-child(2)'); await s.locator('.stage').first().click();
+    await s.goto('http://yard.test/games/play-yard/index.html'); await s.click('#view'); await s.click('#list .pk[data-id=turtle]'); await s.locator('.stage').first().click();
     await s.screenshot({ path: `${SHOT}/yard-phone-robot.png`, fullPage: true });
   }
   await c.close();

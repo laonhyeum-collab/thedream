@@ -5,6 +5,7 @@ import { jelly, mascot, basket } from './art.js';
 import { startEffects, setCalm, isCalm, spot, burst, ring, party, fly, shout } from './effect.js';
 
 const $ = (s) => document.querySelector(s);
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../../hub/drafts.js')).openStore('number-jelly'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };   // 로그인했으면 계정에, 아니면 이 기기에
 const KEY = 'number-jelly:game';
 const NAMES_KEY = 'number-jelly:names';
 const TEAM_EMO = ['🍓', '🍊', '🍋', '🍈', '🍑', '🍒'];
@@ -12,8 +13,8 @@ const TEAM_EMO = ['🍓', '🍊', '🍋', '🍈', '🍑', '🍒'];
 let g = null, hist = [], sel = null, mode = null, teamCount = 4, names = [];
 
 // ───────── 저장 ─────────
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ g, hist: hist.slice(-30) })); } catch { /* 저장 못 함 */ } }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.g ? s : null; } catch { return null; } }
+function save() { try { box.setItem(KEY, JSON.stringify({ g, hist: hist.slice(-30) })); } catch { /* 저장 못 함 */ } }
+function load() { try { const s = JSON.parse(box.getItem(KEY)); return s && s.g ? s : null; } catch { return null; } }
 function snap() { hist.push(JSON.stringify(g)); if (hist.length > 40) hist.shift(); }
 
 // ───────── 소리 ─────────
@@ -32,13 +33,13 @@ addEventListener('resize', fit);
 // ───────── 준비 화면 ─────────
 function setupInit() {
   $('#mascots').innerHTML = [0, 1, 2, 3, 4].map((f) => mascot(f, 92)).join('');
-  try { names = JSON.parse(localStorage.getItem(NAMES_KEY)) || []; } catch { names = []; }
+  try { names = JSON.parse(box.getItem(NAMES_KEY)) || []; } catch { names = []; }
   $('#counts').innerHTML = [2, 3, 4, 5, 6].map((n) => `<button data-n="${n}">${n}모둠</button>`).join('');
   $('#counts').onclick = (e) => { const n = +e.target.dataset.n; if (n) { teamCount = n; drawNames(); } };
   drawNames();
   $('#start').onclick = () => {
     const list = [...document.querySelectorAll('#names input')].map((i, k) => i.value.trim() || `${k + 1}모둠`);
-    try { localStorage.setItem(NAMES_KEY, JSON.stringify(list)); } catch { /* */ }
+    try { box.setItem(NAMES_KEY, JSON.stringify(list)); } catch { /* */ }
     g = newGame(list); g.id = newId(); hist = []; save(); chime([523, 659, 784]); showGame(); openLink(0); shout('게임 시작!');
   };
   const old = load();

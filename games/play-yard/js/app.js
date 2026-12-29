@@ -1,6 +1,7 @@
-// 에듀랜드 — 숫자 버블팡(수학) · 거북이 길 찾기(코딩) · 냠냠 주문 키친(js/kitchen.js) · 보드게임(숫자 콩콩이, 따로 열려요). 기록은 이 기기에만 저장해요(나중에 배움섬 계정으로 옮겨요)
+// 에듀랜드 — 놀이를 모두 모은 놀이공원(js/park.js) + 직접 가진 게임: 숫자 버블팡 · 거북이 길 찾기 · 냠냠 주문 키친(js/kitchen.js)
 import { initKitchen, openKitchen, kitchenStars, kitchenTotal } from './kitchen.js';
 import { BANDS, bubbleQ, bubbleStars, CODE_LEVELS, CODE_GROUPS, parseMap, run, shortest, robotStars } from './logic.js';
+import { park } from './park.js';
 import { Arena } from '../../../hub/3d/arena.js';
 import { make, can3d, BubbleView, TurtleView } from './view3d.js';
 
@@ -69,40 +70,18 @@ function show(id, title, back = '') {
   $('#done').hidden = true;
   document.body.classList.toggle('kbg', id === 'kplay');   // 냠냠 주문 키친 근무 중에는 가게 배경 그림
   $('#title').textContent = title;
-  $('#back').hidden = id === 'home'; $('#backText').textContent = back || '처음으로';
+  $('#back').hidden = id === 'home'; $('#backText').textContent = back || '놀이공원으로';
 }
 $('#back').onclick = () => { if (screen === 'robot') openStages(); else if (screen === 'kplay') openKitchen(); else goHome(); };
 
-const GAMES = [
-  { id: 'bubble', area: '수학', icon: '🫧', name: '숫자 버블팡', desc: '정답 방울을 톡! 터뜨려요', color: '#FF7A6B', open: () => startBubble() },
-  { id: 'robot', area: '코딩', icon: '🐢', name: '거북이 길 찾기', desc: '명령 블록으로 거북이를 깃발까지! · 1단계부터 차례로', color: '#2F7A3F', open: () => openStages() },
-  { id: 'kitchen', area: '코딩·수학', icon: '🍔', name: '냠냠 주문 키친', desc: '버거 가게 · 카페! 주문서대로 만들어 내보내요', color: '#D2553F', open: () => openKitchen() },
-  // 보드게임은 모두 에듀랜드에 넣어요 (따로 열리는 앱으로 이동)
-  { id: 'jelly', area: '보드게임', icon: '🍓', name: '숫자 콩콩이', desc: '교실 TV에서 모둠끼리 숨은 젤리 숫자 추리 대결', color: '#E0782A', board: '👥 2~6모둠 · 교실 TV', open: () => { location.href = '../number-jelly/'; } },
-  { id: 'land', area: '보드게임', icon: '🍅', name: '네모 땅 채우기', desc: '곱셈구구로 받은 네모 땅을 텃밭에 채우는 게임', color: '#C2572B', board: '👥 혼자 · 로봇 · 둘이', open: () => { location.href = '../math-box/?from=eduland#u=e22_times'; } },
-  { id: 'path', area: '보드게임', icon: '🪨', name: '수 길 막기', desc: '약수와 배수로 징검다리를 건너며 길을 막는 게임', color: '#3E8E6B', board: '👥 혼자 · 로봇 · 둘이', open: () => { location.href = '../math-box/?from=eduland#u=e51_gcdlcm'; } },
-];
-function goHome() {
-  show('home', '에듀랜드');
-  const bands = $('#bands'); bands.replaceChildren();
-  for (const b of BANDS) {
-    const x = bt(b.name, 'band' + (st.band === b.id ? ' on' : '')); x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', String(st.band === b.id));
-    x.onclick = () => { st.band = b.id; save(); goHome(); };
-    bands.append(x);
-  }
-  const cards = $('#cards'); cards.replaceChildren();
-  for (const g of GAMES) {
-    const c = bt('', 'card', `${g.area} ${g.name}`); c.style.setProperty('--g', g.color);
-    if (g.board) {
-      c.append(el('span', 'tag', g.area), el('span', 'icon', g.icon), el('b', '', g.name), el('span', 'desc', g.desc), el('span', 'mine', g.board));
-      c.onclick = g.open; cards.append(c); continue;
-    }
-    const best = g.id === 'bubble' ? (st.bubble[st.band] || 0) : g.id === 'kitchen' ? kitchenStars() : CODE_LEVELS.reduce((n, _, i) => n + (st.code[i] || 0), 0);
-    const total = g.id === 'bubble' ? 3 : g.id === 'kitchen' ? kitchenTotal : CODE_LEVELS.length * 3;
-    c.append(el('span', 'tag', g.area), el('span', 'icon', g.icon), el('b', '', g.name), el('span', 'desc', g.desc), el('span', 'mine', `★ ${best} / ${total}`));
-    c.onclick = g.open;
-    cards.append(c);
-  }
+// 에듀랜드가 직접 가진 게임 셋. 나머지 놀이는 hub/plays.js 에 있고 놀이공원(js/park.js) 안에서 열려요
+const codeSum = () => CODE_LEVELS.reduce((n, _, i) => n + (st.code[i] || 0), 0);
+const Park = park({ own: { bubble: () => pickBand(), turtle: () => { Park.hide(); openStages(); }, kitchen: () => { Park.hide(); openKitchen(); } }, stars: (id) => (id === 'bubble' ? `★ ${Math.max(0, ...Object.values(st.bubble))} / 3` : id === 'turtle' ? `★ ${codeSum()} / ${CODE_LEVELS.length * 3}` : id === 'kitchen' ? `★ ${kitchenStars()} / ${kitchenTotal}` : '') });
+function goHome() { show('home', '에듀랜드'); Park.show(); }
+// 버블팡은 학년마다 문제가 달라요
+function pickBand() {
+  const box = $('#zone'); box.hidden = false; box.innerHTML = '<div class="zp small" role="dialog" aria-modal="true"><h2 id="bandH">몇 학년이에요?</h2><div class="bands" id="bands" role="group" aria-labelledby="bandH"></div></div>'; box.onclick = (e) => { if (e.target === box) { box.hidden = true; box.replaceChildren(); } };
+  for (const b of BANDS) { const x = bt(b.name, 'band' + (st.band === b.id ? ' on' : '')); x.onclick = () => { st.band = b.id; save(); Park.hide(); startBubble(); }; $('#bands').append(x); }
 }
 
 // ---------- 끝 창 ----------
@@ -328,5 +307,5 @@ function startRobot(i) {
 }
 
 initKitchen({ canvas, arena, finale, rect, $, el, bt, st, save, show, sfx, tone, done, goHome, setStop: (f) => { stop = f; } });
-paintSound(); goHome();
+paintSound(); { const h = location.hash.slice(1); if (['bubble', 'turtle', 'kitchen'].includes(h)) { history.replaceState(null, '', location.pathname + location.search); goHome(); Park.play(h); } else goHome(); }
 window.__yard = { arenas, v3: { get bubble() { return bubble3(); }, get turtle() { return turtle3(); } }, get ans() { return curAns; }, st, startBubble, startRobot, openStages, goHome, openKitchen };   // 시험용

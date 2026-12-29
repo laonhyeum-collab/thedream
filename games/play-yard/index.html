@@ -6,7 +6,7 @@
 <!-- 이 앱은 자기 파일 말고는 아무 곳에도 연결하지 않아요. 기록은 이 기기에만 저장해요. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>에듀랜드</title>
-<meta name="description" content="수학·코딩 놀이 게임 — 숫자 버블팡(1~2 · 3~4 · 5~6학년) · 거북이 길 찾기(1~15단계) · 냠냠 주문 키친(코딩·수학 요리 가게) · 보드게임 숫자 콩콩이">
+<meta name="description" content="걸어 다니며 놀이를 고르는 입체 놀이공원 — 수학·낱말·생각·음악·만들기·코딩·경제 놀이 모음">
 <meta name="theme-color" content="#F2C46B">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/icon-192.png">
@@ -14,22 +14,22 @@
 <link rel="stylesheet" href="../../hub/theme.css">
 <link rel="stylesheet" href="../../hub/3d/arena.css">
 <link rel="stylesheet" href="stage.css?v=1224a">
+<link rel="stylesheet" href="park.css?v=1">
 </head>
 <body>
 <header class="head">
   <button type="button" class="btn ghost" id="back" hidden>⬅️ <span id="backText">처음으로</span></button>
   <h1 class="brand"><span class="bt"><span id="title">에듀랜드</span></span></h1>
+  <button type="button" class="btn ghost" id="view">한눈에 보기</button>
   <button type="button" class="btn ghost" id="sound" aria-pressed="true">🔊</button>
 </header>
 
-<!-- 처음: 학년 고르기 + 게임 고르기 -->
-<main id="home" class="screen">
-  <section class="band-pick" aria-labelledby="bandH">
-    <h2 id="bandH">몇 학년이에요?</h2>
-    <div class="bands" id="bands" role="radiogroup" aria-labelledby="bandH"></div>
-  </section>
-  <div class="cards" id="cards"></div>
+<!-- 처음: 걸어 다니는 놀이공원 · 한눈에 보기 -->
+<main id="home">
+  <div id="parkBox"><div id="park"></div><div class="labs" id="labs"></div><section class="guide" id="guide" aria-live="polite"></section></div>
+  <div id="list" class="screen" hidden></div>
 </main>
+<div class="zone" id="zone" hidden></div>
 
 <!-- 🫧 숫자 버블팡 -->
 <main id="bubble" class="screen" hidden>
@@ -82,6 +82,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/app.js?v=1224a"></script>
+<script type="module" src="js/app.js?v=1230a"></script>
 </body>
 </html>

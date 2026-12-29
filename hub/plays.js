@@ -2,11 +2,18 @@
 //   새 놀이를 만들면 여기에 한 줄만 더해요. 이름과 주소는 앱 모음(site/index.html)과 같아야 해요(시험이 확인해요)
 //   아무것도 고르지 않은 반은 FREE_APPS(기본 놀이)가 나와요 · tv: 선생님이 교실 화면에 띄우는 앱
 import { FREE_APPS } from './apps.js';
-export const KINDS = [['play', '놀이'], ['music', '음악'], ['make', '만들기'], ['math', '수학'], ['word', '낱말'], ['logic', '생각'], ['space', '공간'], ['memory', '기억'], ['money', '경제'], ['society', '사회'], ['science', '과학'], ['team', '함께']];
+export const KINDS = [['play', '놀이'], ['music', '음악'], ['make', '만들기'], ['math', '수학'], ['word', '낱말'], ['logic', '생각'], ['space', '공간'], ['memory', '기억'], ['money', '경제'], ['society', '사회'], ['science', '과학·코딩'], ['team', '함께']];
 export const MAX_PLAYS = 20;   // 한 반에 고를 수 있는 수(저장소가 받는 만큼)
-const BASIC = { 'play-yard': 'play', 'music-factory': 'music', 'robot-maze': 'make', 'signal-tap': 'play', 'music-street': 'music', 'snow-match': 'play' };
+const BASIC = { 'music-factory': 'music', 'robot-maze': 'science', 'signal-tap': 'play', 'music-street': 'music', 'snow-match': 'memory' };
+const YARD = ['bubble', 'turtle', 'kitchen'];   // 에듀랜드가 직접 가진 게임. 예전에 「에듀랜드」를 골라 둔 반은 이 셋이 나와요
 export const PLAYS = [
-  ...FREE_APPS.map((a) => ({ ...a, kind: BASIC[a.id] || 'play' })),
+  { id: 'bubble', name: '숫자 버블팡', kind: 'math', path: 'games/play-yard/#bubble' },
+  { id: 'turtle', name: '거북이 길 찾기', kind: 'science', path: 'games/play-yard/#turtle' },
+  { id: 'kitchen', name: '냠냠 주문 키친', kind: 'science', path: 'games/play-yard/#kitchen' },
+  ...FREE_APPS.filter((a) => a.id !== 'play-yard').map((a) => ({ ...a, kind: BASIC[a.id] || 'play' })),
+  { id: 'number-jelly', name: '숫자 콩콩이', kind: 'math', path: 'games/number-jelly/', tv: true },
+  { id: 'land', name: '네모 땅 채우기', kind: 'math', path: 'games/math-box/#u=e22_times' },
+  { id: 'path', name: '수 길 막기', kind: 'math', path: 'games/math-box/#u=e51_gcdlcm' },
   { id: 'random-race', name: '랜덤뽑기 경주장', kind: 'play', path: 'games/random-race/', tv: true },
   { id: 'doll-claw', name: '문방구 앞 인형뽑기', kind: 'play', path: 'games/doll-claw/', tv: true },
   { id: 'brain-board', name: '우리 반 두뇌 보드게임 대결', kind: 'play', path: 'games/brain-board/' },
@@ -119,4 +126,7 @@ export const PLAYS = [
 ];
 export const playById = (id) => PLAYS.find((a) => a.id === id) || null;
 // 이 반 놀이터에 나오는 놀이: 고른 것이 있으면 고른 차례대로, 없으면 기본 놀이(계절 놀이는 그 계절에만)
-export const playsOf = (cls, season = '') => (cls?.free ? cls.free.map(playById).filter(Boolean) : PLAYS.filter((a) => FREE_APPS.some((f) => f.id === a.id) && (!a.season || a.season === season)));
+const BASE = [...YARD, ...FREE_APPS.map((a) => a.id)];
+export const playsOf = (cls, season = '') => [...new Set((cls?.free || BASE).flatMap((id) => (id === 'play-yard' ? YARD : [id])))].map(playById).filter((a) => a && (cls?.free || !a.season || a.season === season));
+// 에듀랜드(놀이공원)를 고른 놀이만으로 여는 주소
+export const parkPath = (list) => `games/play-yard/?only=${list.map((a) => a.id).join(',')}`;
