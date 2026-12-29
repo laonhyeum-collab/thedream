@@ -12,6 +12,8 @@ export const getUrl = (meta) => (meta.code ? `${ROOT}get.html?c=${meta.code}` : 
 // 이 TV 가 선생님 화면에서 다른 반(반 추가)을 골라 두었으면 그 반 코드를 붙여, 아이 기기가 우리 반 저장소에 바로 이어져요.
 export function appUrl(meta, path) {
   const u = new URL(path || (meta.app && meta.app.url) || './', location.href);
+  // 교실 관리에서 「TV 교안」으로 열면 주소에 그 반이 있어요. 앱과 책장에도 그대로 넘겨요
+  const here = new URLSearchParams(location.search), cls = here.get('class') || ''; if (/^[a-z0-9]{8}$/.test(cls)) { u.searchParams.set('class', cls); if (here.get('hub')) u.searchParams.set('hub', here.get('hub')); return u.href; }
   try {
     const saved = JSON.parse(localStorage.getItem('entry-playground.config') || '{}');
     if (saved.classCode && /^[A-Za-z0-9-]{1,30}$/.test(saved.classCode)) u.searchParams.set('class', saved.classCode);
