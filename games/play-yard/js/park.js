@@ -19,6 +19,7 @@ export function park({ own, stars, muted }) {
   function open(a) {
     stop(); const u = new URL(a.path, ROOT), q = new URLSearchParams(location.search); for (const k of ['class', 'hub']) if (q.get(k)) u.searchParams.set(k, q.get(k));
     const f = document.createElement('div'); f.className = 'ride'; f.innerHTML = `<header><button type="button" class="btn go">놀이공원으로</button><b>${esc(a.name)}</b></header><iframe title="${esc(a.name)}" allow="fullscreen; autoplay; microphone; camera; clipboard-write"></iframe>`; document.body.append(f); inner = $('iframe', f); inner.src = u.href;
+    inner.addEventListener('load', () => { try { if (new URL(f.querySelector('iframe').contentWindow.location.href).pathname.includes('/games/play-yard/')) $('button', f).click(); } catch { /* 다른 곳 */ } });   // 놀이 안의 「에듀랜드」 단추를 눌러도 놀이공원이 겹쳐 열리지 않아요
     $('button', f).onclick = async (e) => { e.target.disabled = true; await flush(); f.remove(); inner = null; const me = account(); if (me !== who) return location.reload(); show(); };
   }
   const account = () => { try { return JSON.parse(sessionStorage.getItem('bb.account') || '{}').loginId || ''; } catch { return ''; } }, who = account(), flush = () => Promise.race([Promise.resolve().then(() => inner?.contentWindow.bbFlush?.()).catch(() => {}), new Promise((r) => setTimeout(r, 6000))]);
