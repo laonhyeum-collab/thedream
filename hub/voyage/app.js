@@ -2,7 +2,8 @@
 //   나라 순서 map-data.js · 풍경 lands.js · 퍼즐 puzzle-data.js · 차시 내용 hub/course/world/wNN.js · 저장 state.js
 //   학교와 반, 이번 주 나라, 여는 앱은 선생님 교실 관리에서만 바꿔요
 import { Account } from '../account.js';
-import { appById, FREE_APPS, HUB_APPS, classLink, SITE_ROOT } from '../apps.js';
+import { appById, HUB_APPS, classLink, SITE_ROOT } from '../apps.js';
+import { playsOf } from '../plays.js';
 import { WEEKS, SPECIAL } from '../course/world/index.js';
 import { courseOf, totalOf, lessonNo, lessonName, toolOf, sheetOf } from '../course/special/index.js';
 import { ensureLook, openMaker, lookColors } from '../look.js';
@@ -189,7 +190,7 @@ async function street(from = '') {
     puzzle: list.includes('puzzle') ? { done: () => solved(trip, p.id) === 4, open: () => puzzles(C) } : null, port: { home: p.home, open: canGo, done: () => !!t().sailed, go: () => depart(C, canGo()) } }); town.friends(mates);
 }
 const totalDays = () => totalOf(cls) || 4;
-const freeList = () => FREE_APPS.filter((a) => (!cls?.free || cls.free.includes(a.id)) && (!a.season || a.season === season()));
+const freeList = () => playsOf(cls, season());   // 선생님이 교실 관리에서 고른 놀이
 function plain(L, C) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign ${s.state}" data-k="${s.k}" type="button"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => { dock = b.dataset.k; open(dock, C); }; }); }   // 입체를 못 그리는 기기
 function steps(C) { if (view !== 'land') return; if (town) return town.town(); const L = stopList(C); E?.set ? E.set(L) : plain(L, C); guide(L); }
 function open(k, C, back = k) {
@@ -238,10 +239,10 @@ function goSea(p) {
 // ---------- 자유 놀이: 놀이 하나가 섬 하나 ----------
 function free(from = '') {
   view = 'free'; hello('plaza'); const id = season(), list = freeList(), go = (k) => { const a = list.find((x) => x.id === k); inApp(new URL(a.path, SITE_ROOT).href, a.name, k); };
-  ui.innerHTML = top(`${ic.play}자유 놀이`, special() ? tb('tMap', 'pen', '수업으로', 'green') : tb('tMap', 'map', '지도', 'green')) + `<div class="signs"></div><section class="card guide one"><p>${list.length ? '하고 싶은 놀이 섬을 눌러요. 배가 데려다줘요!' : '지금은 열린 놀이가 없어요'}</p></section>`;
+  ui.innerHTML = top(`${ic.play}자유 놀이`, special() ? tb('tMap', 'pen', '수업으로', 'green') : tb('tMap', 'map', '지도', 'green')) + `<div class="signs"></div><section class="card guide one"><p>${list.length ? list.length > 8 ? '하고 싶은 놀이를 눌러요' : '하고 싶은 놀이 섬을 눌러요. 배가 데려다줘요!' : '지금은 열린 놀이가 없어요'}</p></section>`;
   on('#tMap', () => { here = week(); special() ? land('free') : map(); }); wireTop(); if (!list.length) return void stage(() => voyage(scene, { ...SEASON[id], mine: look, cam: { az: 0.16, el: 0.18, d: small() ? 72 : 40, x: 0, y: 3 } }));
-  const L = list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })); stage(() => isles(scene, { season: id, stops: L, at: from, mine: look, signs: $('.signs'), onArrive: go }));
-  if (!E) { $('.signs').classList.add('flat'); $('.signs').innerHTML = L.map((s) => `<button class="sign pic" data-k="${s.k}" type="button"><img src="${s.img}" alt="">${esc(s.name)}</button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => go(b.dataset.k); }); }
+  const L = list.map((a) => ({ k: a.id, name: a.name, img: `${SITE_ROOT}thumbs/${a.id}.jpg` })); stage(() => (L.length > 8 ? null : isles(scene, { season: id, stops: L, at: from, mine: look, signs: $('.signs'), onArrive: go })));   // 놀이가 많으면 섬 대신 그림 목록
+  if (!E) { $('.signs').classList.add('flat'); $('.signs').classList.toggle('lots', L.length > 8); $('.signs').innerHTML = L.map((s) => `<button class="sign pic" data-k="${s.k}" type="button"><img src="${s.img}" alt="">${esc(s.name)}</button>`).join(''); $('.signs').querySelectorAll('button').forEach((b) => { b.onclick = () => go(b.dataset.k); }); }
   ui.querySelectorAll('.signs img').forEach((i) => { const u = `${SITE_ROOT}site/thumbs/${i.closest('button').dataset.k}.jpg`; i.onerror = () => { i.onerror = null; i.src = u; }; });   // 배포 전에는 site/ 안에 있어요
 }
 // 앱을 이 화면 안에서 열어요: 언제든 위쪽 단추로 배에 돌아와요. 그동안 배 장면은 꺼서 앱이 느려지지 않아요

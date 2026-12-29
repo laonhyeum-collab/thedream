@@ -6,11 +6,12 @@ import { decideMode, PROBLEM_TEXT, ManualGame, TEAM_LOOK, MANUAL_GOAL } from './
 
 const $ = (id) => document.getElementById(id);
 
-// ---------- 설정 (이 기기에만 기억) ----------
+// ---------- 설정·최고 기록 (로그인했으면 계정에, 아니면 이 기기에) ----------
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../hub/drafts.js')).openStore('mugunghwa'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const settings = { players: '1', difficulty: 'normal', voice: 'on', teams: '2' };
-try { Object.assign(settings, JSON.parse(localStorage.getItem('mugunghwa.settings') || '{}')); } catch {}
+try { Object.assign(settings, JSON.parse(box.getItem('mugunghwa.settings') || '{}')); } catch {}
 function saveSettings() {
-  try { localStorage.setItem('mugunghwa.settings', JSON.stringify(settings)); } catch {}
+  try { box.setItem('mugunghwa.settings', JSON.stringify(settings)); } catch {}
 }
 
 document.querySelectorAll('.choice').forEach((fs) => {
@@ -265,9 +266,9 @@ function showResult() {
   } else {
     const key = `mugunghwa.best.${game.difficulty}`;
     let best = null;
-    try { best = parseFloat(localStorage.getItem(key)); } catch {}
+    try { best = parseFloat(box.getItem(key)); } catch {}
     const isBest = !best || game.elapsed < best;
-    if (isBest) { try { localStorage.setItem(key, String(game.elapsed)); } catch {} }
+    if (isBest) { try { box.setItem(key, String(game.elapsed)); } catch {} }
     $('resultEmoji').textContent = isBest ? '🏆' : '🎉';
     $('resultTitle').textContent = isBest ? '새 기록이에요!' : '도착했어요!';
     $('resultText').textContent =

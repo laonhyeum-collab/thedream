@@ -113,3 +113,5 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,b{f
 
 /* 세계지도 나라 이름 */
 .pnames{position:fixed;inset:0;z-index:1;pointer-events:none}.pname{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:16px;line-height:1.1;color:#4A3426;background:rgba(255,248,236,.88);border-radius:9px;padding:3px 8px}.pname .fl{width:22px;border-radius:3px}.pname.been{background:#FFF8EC;border:2px solid #4A3426}.pname.now{background:#F2C14E;border:3px solid #4A3426;font-size:20px;padding:4px 11px}.pname.off{visibility:hidden}@media(max-width:700px){.pname{font-size:14px;padding:2px 6px}.pname.now{font-size:17px}}
+/* 놀이가 많을 때: 위 단추와 아래 안내 사이에서만 움직여요 */
+.signs.flat.lots{top:96px;bottom:104px;padding:8px 14px;align-content:flex-start;pointer-events:auto}.signs.lots .sign{width:168px;white-space:normal;justify-content:center}@media(max-width:700px){.signs.flat.lots{top:84px;bottom:92px;gap:10px;padding:6px 10px}.signs.lots .sign{width:calc(50% - 5px)}}
