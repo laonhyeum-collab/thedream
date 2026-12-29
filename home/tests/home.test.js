@@ -4,12 +4,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APPS as EDU } from '../../games/eduland/js/catalog.js';
 import { APPS, KINDS, mergeApps, shown, YT, ytId, ytOf } from '../list.js';
 const HOME = fileURLToPath(new URL('../', import.meta.url)), DIST = join(HOME, 'dist');
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(DIST.length + 1));
 
 test('공개하기로 한 것만 들어 있어요', () => {
-  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font|box)\//, /^friends\/(friends(3d)?\.js$|img\/|3d\/)/, /^hub\/(theme\.css|drafts\.js$|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
+  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font|box)\//, /^friends\/(friends(3d)?\.js$|img\/|3d\/)/, /^hub\/(theme\.css|drafts\.js$|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, /^games\/(eduland|friend-race|music-street)\//, /^music-factory\/(index\.html|style\.css|js\/|assets\/)/, /^hub\/voyage\/tour\/field\.js$/, /^thumbs\/[a-z0-9-]+\.jpg$/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
   assert.deepEqual(files.filter((f) => !ok.some((r) => r.test(f))), []);
   assert.deepEqual(files.filter((f) => /(^|\/)(tests?|tools|docs|lessons|backend|teacher|course|spike|blender)\/|\.(md|docx|hwpx?|pdf|gs|zip|py|map)$/.test(f)), []);
 });
@@ -25,6 +26,10 @@ test('앱마다 여는 화면과 그림이 있고, 다른 앱으로 새는 링�
     assert.ok(a.k.length && a.k.every((k) => KINDS.some((x) => x[0] === k)));
   }
   assert.match(readFileSync(join(DIST, 'math-drill/index.html'), 'utf8'), /data-pub[^]*pub\.js/); assert.ok(!existsSync(join(DIST, 'games/play-yard')));
+});
+test('에듀랜드: 고를 수 있는 놀이가 모두 홈페이지 안에서 열리고, 로고가 나와요', () => {
+  const t = readFileSync(join(DIST, 'games/eduland/index.html'), 'utf8'); assert.match(t, /data-pub/); assert.match(t, /블록앤비트/); assert.ok(!t.includes('<!--공개용'));
+  for (const a of EDU) { assert.ok(existsSync(join(DIST, a.path.split('#')[0], 'index.html')), a.path); assert.ok(existsSync(join(DIST, 'thumbs', a.id + '.jpg')), a.id); }
 });
 test('화면이 부르는 파일이 빠짐없이 들어 있어요', () => {
   const miss = [];

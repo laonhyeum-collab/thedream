@@ -68,7 +68,7 @@ import('./games/math-box/js/units.js').then(({ BOXES }) => {
 fetch('units.json').then((r) => r.json()).then((v) => { units = v; drawVideo(); }).catch(() => drawVideo());
 // 선생님이 교실 관리에서 정한 앱·묶음·순서. 못 받으면 지난번 것(처음이면 기본 목록)을 그대로 보여요
 fetch('/api/home').then((r) => r.json()).then((d) => {
-  if (!d.ok) return; const now = d.home || null; if (JSON.stringify(now) === JSON.stringify(saved)) return;
+  if (!d.ok) return; if (d.edu && d.edu.open) { $('toEdu').hidden = false; $('toEdu').parentElement.classList.add('four'); } const now = d.home || null; if (JSON.stringify(now) === JSON.stringify(saved)) return;
   saved = now; try { localStorage.setItem(KEEP, JSON.stringify(now)); } catch { /* 이번만 */ }
   apps = shown(mergeApps(saved)); drawPlay(); drawVideo();
 }).catch(() => {});
