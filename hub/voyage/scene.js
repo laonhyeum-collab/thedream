@@ -21,6 +21,13 @@ export function many(g, geo, m, list, each, cols) {
   list.forEach((p, i) => { dm.position.set(0, 0, 0); dm.rotation.set(0, 0, 0); dm.scale.set(1, 1, 1); each(p, i, dm); dm.updateMatrix(); x.setMatrixAt(i, dm.matrix); if (cols) x.setColorAt(i, C(typeof cols === 'function' ? cols(p, i) : cols[i % cols.length])); });
   g.add(x); return x;
 }
+// 움직이지 않는 물건의 조각들을 한 덩어리로 합쳐요(그리는 횟수를 줄여 느린 태블릿도 가볍게). 빛나는 것·그림이 붙은 것은 그대로 둬요
+export function bake(g) {
+  g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), P = [], N = [], K = [], gone = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), mx = new THREE.Matrix4(), one = new THREE.Matrix4(), cc = new THREE.Color();
+  g.traverse((m) => { const t = m.material; if (!m.isMesh || !m.visible || !t || Array.isArray(t) || !t.isMeshStandardMaterial || t.map || t.transparent || t.flatShading || t.vertexColors || t.side !== THREE.FrontSide || t.emissive.getHex() || t.roughness < 0.6) return; const e = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = e.attributes.position, n = e.attributes.normal; if (p.count * (m.count || 1) > 20000) return;
+    for (let k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) { mx.multiplyMatrices(inv, m.matrixWorld); cc.copy(t.color); if (m.isInstancedMesh) { m.getMatrixAt(k, one); mx.multiply(one); if (m.instanceColor) { m.getColorAt(k, cc); cc.multiply(t.color); } } n3.getNormalMatrix(mx); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mx); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(n3).normalize(); N.push(v.x, v.y, v.z); K.push(cc.r, cc.g, cc.b); } } gone.push(m); });
+  for (const m of gone) { m.removeFromParent(); m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); } if (!P.length) return g; const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); e.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); e.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); const m = new THREE.Mesh(e, mat('#fff', { vertexColors: true })); m.castShadow = m.receiveShadow = true; g.add(m); return g;
+}
 export const disc = (g, r, c, y = 0) => put(g, new THREE.CircleGeometry(r, 56), mat(c, { roughness: 1 }), 0, y, 0, { r: [-Math.PI / 2, 0, 0], cast: false });
 // 높이 함수로 만드는 각진 언덕
 export function terrain(g, w, d, nx, nz, high, color, x0 = 0, z0 = 0) {
@@ -72,7 +79,7 @@ export function makeScene(box, { fov = 36, sky = ['#EDC493', '#FFF2DA'], sun: su
     el.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) return; if (ptr.size === 1) { const k = to.d * zoom * 0.0013; to.x = Math.max(-64, Math.min(64, to.x - (e.clientX - p.clientX) * k)); to.z = Math.max(-28, Math.min(32, to.z - (e.clientY - p.clientY) * k * 1.3)); } ptr.set(e.pointerId, e); if (ptr.size === 2) { const [a, b] = [...ptr.values()], q = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pin) zoom = Math.min(2.2, Math.max(0.4, zoom * pin / q)); pin = q; } });
     el.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(2.2, Math.max(0.4, zoom * (1 + e.deltaY * 0.001))); }, { passive: false });
   }
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.4, 1, 0.75][level])); R.setSize(w, h, false); el.style.cssText += ';width:100%;height:100%;display:block'; cam.aspect = w / h; cam.updateProjectionMatrix(); shade = 2; };
+  const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.4, 1, 0.75][level])); R.setSize(w, h, false); el.style.cssText += ';width:100%;height:100%;display:block'; cam.aspect = w / h; cam.updateProjectionMatrix(); shade = 2; if (n) R.render(S, cam); };   // 크기를 바꾸면 화면이 지워지니 바로 다시 그려요(번쩍임 없이)
   const E = {
     S, cam, view, sun, canvas: el, onFrame: null, get calm() { return E.quiet; }, quiet: isCalm(),
     shade() { shade = 2; }, look(f) { Object.assign(view, f); Object.assign(to, view); place(); cam.updateMatrixWorld(); },
@@ -86,7 +93,7 @@ export function makeScene(box, { fov = 36, sky = ['#EDC493', '#FFF2DA'], sun: su
     },
     end() { dead = true; ro.disconnect(); S.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); R.dispose(); R.forceContextLoss(); el.remove(); },
   };
-  const place = () => { const d = view.d * zoom; cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * d, Math.max(0.9, view.y + Math.sin(view.el) * d - 1), view.z + Math.cos(view.az) * Math.cos(view.el) * d); cam.lookAt(view.x, view.y, view.z); };
+  const place = () => { const d = view.d * zoom; cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * d, Math.max(0.9, view.y + Math.sin(view.el) * d - 1), view.z + Math.cos(view.az) * Math.cos(view.el) * d); if (E.floor) cam.position.y = Math.max(cam.position.y, E.floor(cam.position.x, cam.position.z) + 1); cam.lookAt(view.x, view.y, view.z); };
   function frame(ms) {
     if (dead) return; requestAnimationFrame(frame); if (document.hidden) { last = ms; return; }
     const raw = last ? (ms - last) / 1000 : 0.016, dt = Math.min(0.05, raw); last = ms; if (!E.quiet) T += dt; n++;

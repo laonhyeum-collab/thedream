@@ -126,14 +126,14 @@ const done = (w) => trip['w' + w] || {}, sheetDone = (C) => !!done(C.week).done 
 // ---------- 지도 ----------
 function map(all = false, move = '') {
   if (!all && !move) { const k = 'bb.voyage.seen', w = String(week()); try { if (localStorage.getItem(k) !== w) { move = 'in'; localStorage.setItem(k, w); } } catch { /* 괜찮아요 */ } }
-  view = 'map'; hello('home'); const w = week(), p = portOf(w), gone = done(w).sailed && w < 30, nx = portOf(w + 1), m = small(), sp = gone ? nx : p;
-  stage(() => world(scene, w, { sailed: gone, move, near: !all, pin: all ? 0.95 : 0.62, ship: all ? 0.3 : 0.2, flag: all ? 1.5 : 1 }));
-  const whole = () => { const a = innerWidth / innerHeight; return { az: 0, el: 1, d: Math.max(84, 192 / a), x: 0, y: 0, z: small() ? 6 : 3 }; };
-  if (E) { const [x, z, q] = E.here, cx = gone ? q.x : (x + q.x) / 2, cz = gone ? q.z : (z + q.z) / 2; E.go(all ? (m ? { az: 0, el: 0.85, d: 74, x: x, y: 0, z: 4 } : whole()) : m ? { az: -0.06, el: 0.72, d: 31, x: cx, y: -2.2, z: cz } : { az: -0.08, el: 0.62, d: 25, x: cx - 1.8, y: 0, z: cz + 1.6 }, true); tapMap(w); }
+  view = 'map'; hello('home'); const w = week(), p = portOf(w), gone = done(w).sailed && w < 30, nx = portOf(w + 1), m = small(), sp = gone ? nx : p, tags = document.createElement('div'); tags.className = 'pnames';
+  stage(() => world(scene, w, { sailed: gone, move, near: !all, names: tags, pin: all ? 0.95 : 0.62, ship: all ? 0.26 : 0.13, flag: all ? 1.3 : 0.75 }));
+  const whole = () => { const a = innerWidth / innerHeight; return { az: 0, el: 0.82, d: Math.max(82, 200 / a), x: 0, y: 0, z: small() ? 6 : 3 }; };
+  if (E) { const [x, z, q] = E.here, cx = gone ? q.x : (x + q.x) / 2, cz = gone ? q.z : (z + q.z) / 2; E.go(all ? (m ? { az: 0, el: 0.85, d: 74, x: x, y: 0, z: 4 } : whole()) : m ? { az: -0.06, el: 0.72, d: 31, x: cx, y: -2.2, z: cz } : { az: -0.08, el: 0.66, d: 20, x: cx - 1.2, y: 0, z: cz + 1.2 }, true); tapMap(w); }
   ui.innerHTML = top(all ? '전체 지도' : '세계 지도', tb('tAll', all ? 'ship' : 'map', all ? '내 배' : '전체 지도', 'green'))
     + (all ? `<p class="chip" style="position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:2">다녀온 나라를 누르면 다시 가 볼 수 있어요</p>` : `<section class="card here"><div class="row">${flag(sp.cc)}<div><p class="sm">${gone ? '다음 나라로 가는 길이에요' : w === 1 ? '여기서 배가 떠나요' : w === 30 ? '세계를 한 바퀴 돌아 도착했어요' : `${w}번째 나라에 도착했어요`}</p><p class="big">${sheetTitle(sp)}</p></div></div><button class="bt gold go" id="goLand" type="button">${gone ? `${p.name} 다시 보기` : '오늘 수업 시작'}</button></section>
     <div class="side"><button class="bt" id="goFree" type="button">${ic.play}자유 놀이</button></div>`);
-  on('#tAll', () => map(!all)); on('#goLand', () => { here = w; land(); }); on('#goFree', () => free()); wireTop();
+  ui.prepend(tags); on('#tAll', () => map(!all)); on('#goLand', () => { here = w; land(); }); on('#goFree', () => free()); wireTop();
 }
 function tapMap(w) {   // 다녀온 나라의 항구를 톡 누르면 그 나라로
   let d = null; E.canvas.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; });

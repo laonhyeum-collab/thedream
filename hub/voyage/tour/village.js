@@ -1,7 +1,7 @@
 // 🏘️ 마을과 거리 화면: 걸어 다니며 보고(①②) 만지고(③) 문제를 풀고(④) 사진을 남겨요(⑤)
 //   특강: 계절 마을(세계지도·배·여권 없음). 일반 반: 나라 거리 — o.puzzle · o.port 가 있으면 퍼즐 집과 항구가 함께 나와요
 //   village({ T 글, P 풍경, stage, scene, ui, over, top, wireTop, cls, trip, save, mine, at, total, app, today 오늘 차시 이름, workSay, sheet: { n, done }, openSheet, openApp, free: [놀이], openFree, toast })
-import { tour } from './tour.js';
+import { square } from './square.js';
 import { lampsOn, lampsFor, level, nextStop } from './path.js';
 import { keepCard, pickCard } from './cards.js';
 import { ic, flag, esc } from '../icons.js';
@@ -12,7 +12,7 @@ export function village(o) {
   const count = () => (street ? lampsFor(state(), SIGHTS) : lampsOn(cls, o.total)); let lit = count();
   const stops = () => { const d = state(), n = nextStop(d, SIGHTS, T.letter), ok = { work: d.appDone, puzzle: d.puzzleDone, port: d.sailed }; return [...SIGHTS, ...(o.app || o.make ? ['work'] : []), ...(o.puzzle ? ['puzzle'] : []), ...(street ? ['port'] : []), ...(o.free?.length ? ['play'] : [])].map((k) => ({ k, name: names[k] || T.sights[k].name, label: k === T.letter && d.sheet && !d.sheetDone ? `${T.sights[k].name} · 활동지` : '', state: k === n ? 'on' : (k in ok ? ok[k] : d.seen[k]) ? 'done' : k === 'port' && !d.canGo ? 'lock' : '' })); };
   ui.innerHTML = `${o.top(flag(T.cc) + esc(T.name))}<div class="labs"></div><section class="card guide" id="guide" aria-live="polite"></section>`; o.wireTop();
-  E = o.stage(() => tour(o.scene, P, { mine: o.mine, at: o.at, lamps: lit, tags: $('.labs'), stops: stops(), onArrive: enter }));
+  E = o.stage(() => square(o.scene, P, { idle: () => !over.childElementCount, onClose: beside, mine: o.mine, at: o.at, lamps: lit, tags: $('.labs'), stops: stops(), onArrive: enter }));
   if (!E) { $('.labs').className = 'signs flat'; o.scene.innerHTML = `<img src="${new URL(`./img/${T.id}-${T.letter}.webp`, import.meta.url).href}" alt="" style="width:100%;height:100%;object-fit:cover">`; }   // 입체를 못 그리는 기기: 마을 그림
   town();
   function town() {   // 마을 거리: 다음에 갈 곳을 알려 줘요
@@ -21,6 +21,11 @@ export function village(o) {
     const d = state(), left = (d.sheet && !d.sheetDone) || (d.app && !d.appDone), tour = !street && !left, today = o.today ? `<small class="today">${esc(o.today)}${left ? ' · 오늘 할 일' : ' · 오늘 할 일 끝!'}</small>` : '';   // 특강: 오늘 할 일(활동지·공방)과 구경거리를 나눠 알려 줘요
     if (tour && n) why[n.k] = `이제 마을을 구경해요. ${why[n.k]}`; g.innerHTML = n ? `<p>${today}${why[n.k]}</p><button class="bt gold go" id="gGo" type="button">${ic.walk}${esc(n.name)}${ro(n.name)} 가기</button>` : `<p>${today}${L.some((s) => s.state === 'lock') ? '모두 둘러봤어요! 선생님이 수업을 마치면 배가 떠나요' : `${spot}를 모두 둘러봤어요! 가고 싶은 곳을 눌러 보세요`.replace('마을를', '마을을')}</p>`; relight();
     const b = $('#gGo'); if (b) b.onclick = () => (E ? E.walkTo(n.k) : enter(n.k));
+  }
+  // 걸어서 가까이 가면 바로 들어가는 단추
+  function beside(k) {
+    if (dead || open || over.childElementCount) return; if (!k) return town(); const s = stops().find((q) => q.k === k); if (!s || s.state === 'on') return town();
+    const g = $('#guide'), go = k === 'work' || k === 'play'; g.innerHTML = `<p>${esc(s.name)} 앞이에요</p><button class="bt gold go" id="gGo" type="button">${ic[go ? 'play' : 'eye']}${go ? '들어가기' : '자세히 보기'}</button>`; $('#gGo').onclick = () => (E ? E.walkTo(k) : enter(k));
   }
   function relight() { const n = count(); if (n !== lit) { lit = n; E?.lamps(n); } }
   function enter(k) {

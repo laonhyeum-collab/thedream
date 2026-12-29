@@ -1,6 +1,6 @@
 // 🌸 일본 거리: 벚꽃길 · 회전 초밥집 · 후지산 전망대. 글과 문제는 course/tour/japan.js
-import { THREE, mat, G, put, many } from '../scene.js';
-import { ground, harbor, lantern, LANTERNS, COMMON, prop, rn, board } from './street.js';
+import { THREE, mat, G, put, many, bake } from '../scene.js';
+import { ground, OPEN, streetField, at2, harbor, lantern, LANTERNS, COMMON, prop, rn, board } from './street.js';
 const PINK = ['#FFC4D0', '#FFB0C2', '#FFDCE4'], WOOD = '#8A5A3C', DARK = '#5E4030';
 function blossomTree(s = 1, n = 26) {   // 벚나무: 굽은 줄기와 뭉게뭉게 핀 꽃
   const g = new THREE.Group(), limb = (a, b, r) => { const v = new THREE.Vector3().subVectors(b, a), m = put(g, G.cyl(r * 0.6, r, v.length(), 9), '#6E4B3C', (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -12,7 +12,7 @@ function roof(g, w, d, h, y, c = '#4F5F66', over = 0.7) { const W = w / 2 + over
 function house(name, cloth = '#D9503C') {   // 나무 격자집과 천 가리개(노렌)
   const g = new THREE.Group(); put(g, G.box(6.4, 0.24, 4.6), '#CDBDA2', 0, 0.12, 0); put(g, G.box(6, 3, 4), '#F1E2C6', 0, 1.7, 0); many(g, G.box(0.2, 3, 0.2), DARK, [-3, -1.2, 1.2, 3], (x, _, d) => d.position.set(x, 1.7, 2.02)); put(g, G.box(6.2, 0.2, 0.2), DARK, 0, 3.15, 2.02);
   for (const s of [-1, 1]) { put(g, G.box(1.5, 1.7, 0.06), mat('#FFF3D6', { emissive: '#FFD98A', emissiveIntensity: 0.35 }), s * 2.1, 1.65, 2.02); for (let i = 0; i < 5; i++) put(g, G.box(0.05, 1.7, 0.1), WOOD, s * 2.1 - 0.6 + i * 0.3, 1.65, 2.06); for (const y of [1.1, 1.65, 2.2]) put(g, G.box(1.5, 0.05, 0.1), WOOD, s * 2.1, y, 2.06); } put(g, G.box(2, 2.3, 0.06), '#7A5238', 0, 1.35, 2.01);
-  for (let i = 0; i < 4; i++) put(g, G.box(0.52, 0.85, 0.05), cloth, -0.83 + i * 0.555, 2.6, 2.2); put(g, G.cyl(0.04, 0.04, 2.4, 6), DARK, 0, 3.02, 2.2, { r: [0, 0, Math.PI / 2] }); roof(g, 6, 4, 1.5, 3.2); const b = board(name, 2.8); b.position.set(0, 3.85, 2.6); g.add(b); return g;
+  for (let i = 0; i < 4; i++) put(g, G.box(0.52, 0.85, 0.05), cloth, -0.83 + i * 0.555, 2.6, 2.2); put(g, G.cyl(0.04, 0.04, 2.4, 6), DARK, 0, 3.02, 2.2, { r: [0, 0, Math.PI / 2] }); roof(g, 6, 4, 1.5, 3.2); const b = board(name, 2.8); b.position.set(0, 3.85, 2.6); g.add(b); return bake(g);
 }
 const TOP = [['#F08A5D', 0], ['#E8574A', 0], ['#F6C945', 0], ['#FFD0B0', 1]];
 function sushi(i) { const g = new THREE.Group(), [c, shrimp] = TOP[i % 4]; put(g, G.ball(0.15, 12), '#FFFDF4', 0, 0.07, 0, { s: [1.45, 0.7, 0.8] }); put(g, G.box(0.46, 0.09, 0.23), c, 0, 0.19, 0, { r: [0, 0, 0.03] }); if (shrimp) for (const x of [-0.14, 0, 0.14]) put(g, G.box(0.05, 0.1, 0.24), '#F0784E', x, 0.195, 0); else for (const x of [-0.12, 0.04]) put(g, G.box(0.025, 0.095, 0.235), '#FFE1CE', x, 0.195, 0, { r: [0, 0.4, 0] }); if (i % 4 === 2) put(g, G.box(0.09, 0.24, 0.27), '#33463C', 0, 0.12, 0); return g; }
@@ -32,8 +32,10 @@ function fuji(S) {
   const m = mat('#FFFFFF', { fog: false, flatShading: true, emissive: '#FFF1E0', emissiveIntensity: 0.35 }), cl = [-1, 1].map((s) => { const g = new THREE.Group(); many(g, G.rock(1, 1), m, Array.from({ length: 9 }, (_, i) => i), (i, _, d) => { const r = 6 + rn(i + s) * 4; d.position.set(s * (2 + i * 6.5), 27 + rn(i + 4) * 4, -100 + rn(i) * 4); d.scale.set(r * 1.25, r * 0.55, r * 0.6); }).castShadow = false; S.add(g); return g; });
   let o = 0, to = 0; return { clear() { to = 1; }, tick(dt, T) { o += (to - o) * Math.min(1, dt * 0.9); cl.forEach((g, i) => { const s = i ? 1 : -1; g.position.x = s * (10 + o * 46) + Math.sin(T * 0.2 + i) * 1.5; }); } };
 }
+const TREES = [[5.3, -17.4, 0.92], [8.4, -31.4, 1], [-4.9, -27.4, 0.8], [-6.4, -38.6, 1.05], [7.4, -38.4, 1.1], [-13.6, -4, 1.4], [-13.6, -14.5, 1.5], [14.6, -18, 1.5], [15.2, -31, 1.5], [-15.4, -27, 1.5], [-15, -40, 1.6], [16, -42, 1.6], [-9.6, 3.4, 1.15]];
 export default {
-  scene: { sky: ['#F0BE92', '#FFF1DC'], sun: [-20, 36, 26], area: 46, near: 80, far: 260 }, start: [0.4, 6], ends: [8, -36],
+  scene: { sky: ['#F0BE92', '#FFF1DC'], sun: [-20, 36, 26], area: 46, near: 80, far: 260 }, start: [0.2, 6], ...OPEN,
+  field: streetField([{ x: -5.8, z: -9, r: 0.8 }, ...at2(-7.9, -20.8, 0.68, 1.9, 2.4), ...at2(8.9, -12, -0.62, 1.7, 2.3), ...at2(9.2, -24.2, -0.68, 1.7, 2.3), ...at2(-9.4, -31.6, 0.85, 1.7, 2.3), ...[-0.9, -0.45, 0, 0.45, 0.9].map((a) => ({ x: Math.sin(a) * 6.6, z: -40.6 - Math.cos(a) * 6.6, r: 0.9 })), ...TREES.map(([x, z, s]) => ({ x, z, r: 0.5 * s }))]),
   stops: {
     sakura: { at: [-5.6, -8.6], stand: [-1.9, -10.8], tag: [-5.6, 7.6, -8.6], near: { az: 0.32, el: 0.04, d: 9.8, x: -4, y: 3.2, z: -7.8 }, t: { az: 0.3, el: 0.05, d: 13.5, x: -4, y: 1.7, z: -7.8 } },
     sushi: { at: [-7.6, -20.4], stand: [-2.2, -22.4], tag: [-6.8, 7.2, -18.6], near: { az: 0.55, el: 0.17, d: 8.4, x: -5.4, y: 2, z: -18.9 }, t: { az: 0.55, el: 0.16, d: 12, x: -5.6, y: 0.6, z: -18.9 } },
@@ -44,7 +46,7 @@ export default {
     const cl = ground(S, { land: '#B9C97F', road: '#E6D3B4' }), sea = harbor(S, 'jp'), F = fuji(S); cl.visible = false;
     const M = blossomTree(1.35, 34); M.position.set(-5.8, 0, -9); S.add(M); const big = flower(1.15); big.position.set(-3.7, 3.75, -6.9); big.rotation.y = 0.35; S.add(big); const small = [[-4.9, 3.2, -6.7, 0.6], [-3, 4.6, -7.5, 0.55], [-4.6, 4.7, -6.9, 0.5]].map(([x, y, z, s]) => { const f = flower(s); f.position.set(x, y, z); f.rotation.y = 0.3; S.add(f); return f; });
     const Q = sushiBar(); Q.position.set(-7.9, 0, -20.8); Q.rotation.y = 0.68; S.add(Q); const A = house('만들기 공방'); A.position.set(8.9, 0, -12); A.rotation.y = -0.62; S.add(A); const B = house('퍼즐 집', '#3F8A66'); B.position.set(9.2, 0, -24.2); B.rotation.y = -0.68; S.add(B); const D = house('찻집', '#E0A03C'); D.position.set(-9.4, 0, -31.6); D.rotation.y = 0.85; S.add(D);
-    for (const [x, z, s] of [[5.3, -17.4, 0.92], [8.4, -31.4, 1], [-4.9, -27.4, 0.8], [-6.4, -38.6, 1.05], [7.4, -38.4, 1.1], [-13.6, -4, 1.4], [-13.6, -14.5, 1.5], [14.6, -18, 1.5], [15.2, -31, 1.5], [-15.4, -27, 1.5], [-15, -40, 1.6], [16, -42, 1.6], [-9.6, 3.4, 1.15]]) { const t = blossomTree(s, 18); t.position.set(x, 0, z); t.rotation.y = x * 1.7; S.add(t); }
+    for (const [x, z, s] of TREES) { const t = blossomTree(s, 18); t.position.set(x, 0, z); t.rotation.y = x * 1.7; S.add(t); }
     // 언덕과 전망대 난간
     many(S, G.rock(1, 2), mat('#fff'), Array.from({ length: 17 }, (_, i) => i), (i, _, d) => { const s = 5 + (i % 3) * 1.6; d.position.set(-72 + i * 9, -0.4, -66 - (i * 5 % 9)); d.scale.set(s * 1.7, s * 0.75, s); }, ['#93AE68', '#A2BC70', '#88A462']);
     put(S, new THREE.CylinderGeometry(6.2, 6.6, 0.3, 40), '#D8C5A0', 0, 0.02, -40.6); const R = Array.from({ length: 13 }, (_, i) => Math.PI * (0.06 + i / 12 * 0.88)); many(S, G.cyl(0.11, 0.12, 1.1, 8), '#A8553E', R, (a, _, d) => d.position.set(Math.cos(a) * 5.9, 0.7, -40.6 - Math.sin(a) * 5.9)); for (const y of [0.75, 1.2]) put(S, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R.map((a) => new THREE.Vector3(Math.cos(a) * 5.9, y, -40.6 - Math.sin(a) * 5.9))), 40, 0.075, 8), '#C86A4E', 0, 0, 0);
