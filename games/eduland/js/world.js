@@ -4,8 +4,9 @@ import { T, kid, act, friend3d, sky, light, renderer, canvas, add, tor } from '.
 import { ground as floorAt, step, route, turn, free } from '../../../hub/voyage/tour/field.js';
 import { FRIENDS } from '../../../friends/friends.js';
 const SPEED = 9, KID = ['#EE5A43', '#FFC53D', '#58B56B', '#F98F3F', '#F7A1B5', '#2FA79B'];
+let kept = globalThis.__q || 0;   // 느린 기기에서 낮춘 화질은 다음 장면에도 그대로
 export async function openWorld(cv, place, o) {
-  const R = renderer(cv), S = new T.Scene(), F = place.field, cam = new T.PerspectiveCamera(46, 1, 0.4, 900), keys = new Set(), ptr = new Map(); let dead = false, level = 0, slow = 0, n = 0, shade = 3, time = 0, last = 0;
+  const R = renderer(cv), S = new T.Scene(), F = place.field, cam = new T.PerspectiveCamera(46, 1, 0.4, 900), keys = new Set(), ptr = new Map(); let dead = false, level = kept, slow = 0, n = 0, shade = 3, time = 0, last = 0;
   sky(S, ...place.sky); if (place.fog) S.fog = new T.Fog(...place.fog); const sun = light(S, R, 34); const B = await place.build(S); if (dead) return null;
   // 나
   const s0 = o.at && place.stops[o.at], pos = [...(s0 ? s0.stand : place.start)], me = kid(o.kid, KID[o.kid % 6]); me.scale.setScalar(1.12); S.add(me); let y = floorAt(F, ...pos), yaw = s0 ? Math.atan2(pos[0] - s0.at[0], pos[1] - s0.at[1]) : 0, el = 0.27, D = 13.5, vx = 0, vz = 0, vy = 0, air = false, way = [], goal = '', near = o.at || '', hands = 0, cheer = 0, over = !!o.map, clock = 0, pad = [0, 0], moved = 0, drag = null, pin = 0, shown = 0; me.rotation.y = yaw + Math.PI;
@@ -65,6 +66,6 @@ export async function openWorld(cv, place, o) {
     });
   }
   if (over) { W.map(true); tick(0.016); Object.assign(view, to); } else W.map(false);
-  requestAnimationFrame(function loop(ms) { if (dead) return; requestAnimationFrame(loop); if (document.hidden || o.stop?.()) { last = ms; return; } const raw = last ? (ms - last) / 1000 : 0.016, dt = Math.min(0.05, raw); last = ms; time += o.calm() ? dt * 0.4 : dt; n++; tick(dt); if (shade > 0 || (level < 2 && n % 3 === 0)) { R.shadowMap.needsUpdate = true; shade--; } R.render(S, cam); if (raw < 0.25) { slow = raw > 0.036 ? slow + raw : Math.max(0, slow - raw * 0.5); if (slow > 1.8 && level < 3) { level++; slow = 0; size(); } } });
+  requestAnimationFrame(function loop(ms) { if (dead) return; requestAnimationFrame(loop); if (document.hidden || o.stop?.()) { last = ms; return; } const raw = last ? (ms - last) / 1000 : 0.016, dt = Math.min(0.1, raw); last = ms; time += o.calm() ? dt * 0.4 : dt; n++; tick(dt); if (shade > 0 || (level < 2 && n % 3 === 0)) { R.shadowMap.needsUpdate = true; shade--; } R.render(S, cam); if (raw < 0.25) { slow = raw > 0.036 ? slow + raw : Math.max(0, slow - raw * 0.5); if (slow > 1.8 && level < 3) { kept = ++level; slow = 0; size(); } } });
   return W;
 }
