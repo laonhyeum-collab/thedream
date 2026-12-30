@@ -42,3 +42,6 @@ button[aria-pressed=true] { background: var(--gold); }
 #tools button { white-space: nowrap; } .n3 .pad button, .n4 .pad button { width: clamp(56px, 11vmin, 84px); height: clamp(56px, 11vmin, 84px); } .n3 .pad .it, .n4 .pad .it { margin-left: calc(clamp(56px, 11vmin, 84px) / -2); }
 @media (max-width: 700px) { .tabs button { min-width: 0; padding: 4px 6px; font-size: 16px; white-space: nowrap; } .tabs { gap: 6px; } .n2 #tools button, .n3 #tools button, .n4 #tools button { font-size: 13px; padding: 2px 8px; } }
 .n4 .pad:nth-child(4) .rank { left: auto; right: 14px; } @media (max-width: 700px) { .n2 #mini { right: auto; left: 8px; } }
+/* 빠른 줄: 부스터를 쓰면 화면 가장자리에서 가운데로 뻗어요 */
+.pad .fast { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; background: repeating-conic-gradient(from 3deg at 50% 46%, rgba(255, 255, 255, 0) 0deg 5deg, rgba(255, 255, 255, .5) 5.6deg 6.1deg, rgba(255, 255, 255, 0) 6.8deg 13deg, rgba(255, 255, 255, .34) 13.5deg 13.8deg, rgba(255, 255, 255, 0) 14.4deg 19deg); -webkit-mask: radial-gradient(ellipse 62% 62% at 50% 46%, transparent 58%, #000 100%); mask: radial-gradient(ellipse 62% 62% at 50% 46%, transparent 58%, #000 100%); animation: rush .16s steps(2) infinite; } .calm .pad .fast { display: none; }
+@keyframes rush { to { transform: rotate(5deg) scale(1.08); } }
