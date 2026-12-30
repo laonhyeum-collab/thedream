@@ -1,11 +1,17 @@
 // 산등성이를 따라가는 만리장성
-export const conf = { sky: ['#EFC896', '#FFF2D8'], paint: ['#CDB48A', '#B4553A'], count: 4, fall: { az: 0.05, el: 0.3, d: 38, y: 6 }, guard: { az: 0.12, el: 0.26, d: 56, y: 6 }, spot: [9, 17, 1.5, 0, 18], show: { az: 0.35, el: 0.24, d: 64, y: 6, wide: 18 }, focus: [{ az: 0.1, el: 0.22, d: 34, x: -9, y: 7 }, { az: 0.15, el: 0.24, d: 48, x: -5, y: 6 }, { az: 0.2, el: 0.26, d: 60, y: 6 }], fires: [[-9, 12, 4], [0, 12, 4], [9, 12, 4]], kid: 0.8 };
+export const conf = {
+  // 가을 아침 산: 왼쪽에서 비스듬히 드는 햇빛, 바람에 날리는 낙엽
+  mood: { light: '#FFD59A', sun: 3.3, hemi: 1.35, glow: ['#FFE9B4', -150, 78, -290, 210], air: { n: 80, kind: 'leaf', cols: ['#E8743B', '#F2A93B', '#C9502F', '#F6C95A'], size: 0.62, fall: 1.1, wind: [3.2, 0.7] }, puff: '#F0DDB6' }, sun: [-36, 32, 24],
+  sky: ['#E9B98A', '#FFF0D2'], paint: ['#CDB48A', '#B4553A'], count: 4, fall: { az: 0.05, el: 0.3, d: 38, y: 6 }, guard: { az: 0.12, el: 0.26, d: 56, y: 6 }, spot: [9, 17, 1.5, 0, 18], show: { az: 0.35, el: 0.24, d: 64, y: 6, wide: 18 }, focus: [{ az: 0.1, el: 0.22, d: 34, x: -9, y: 7 }, { az: 0.15, el: 0.24, d: 48, x: -5, y: 6 }, { az: 0.2, el: 0.26, d: 60, y: 6 }], fires: [[-9, 12, 4], [0, 12, 4], [9, 12, 4]], kid: 0.8 };
 export function scene(K) {
-  const { add, many, B, Co, unit, dm, c1, c2, group } = K, G = 2.5, px = (i) => -13.75 + i * G, pz = (x) => Math.sin(x * 0.24) * 2.6, py = (x) => 5.2 + Math.sin(x * 0.33 + 0.6) * 1.9 + Math.sin(x * 0.12) * 1.2;
+  const { add, many, B, Co, unit, dm, c1, c2, group, fx } = K, G = 2.5, px = (i) => -13.75 + i * G, pz = (x) => Math.sin(x * 0.24) * 2.6, py = (x) => 5.2 + Math.sin(x * 0.33 + 0.6) * 1.9 + Math.sin(x * 0.12) * 1.2;
   // 산: 성벽 길이 가장 높고 양옆으로 내려가요
   const hill = (x, z) => { const d = Math.abs(z - pz(x)), e = Math.max(0, Math.abs(x) - 15); return Math.max(-0.4, py(Math.max(-16, Math.min(16, x))) * Math.max(0, 1 - Math.pow(Math.max(0, d - 1.1) / 12, 0.8)) * Math.max(0, 1 - e / 8) + (d > 2 ? Math.sin(x * 1.7) * Math.cos(z * 1.3) * 0.45 : 0)); };
-  K.terrain(K.solid, 50, 34, 50, 34, hill, (x, y, z, n) => (y < 0.4 ? '#B9C07C' : n < 0.72 ? '#A9A06A' : (Math.sin(x * 3 + z * 5) > 0 ? '#8FA85E' : '#9DB46A')));
+  fx.weave(c1, 'brick'); fx.weave(c2, 'rock');
+  const land = K.terrain(K.solid, 50, 34, 50, 34, hill, (x, y, z, n) => (y < 0.4 ? '#B9C07C' : n < 0.72 ? '#A9A06A' : (Math.sin(x * 3 + z * 5) > 0 ? '#8FA85E' : '#9DB46A'))); fx.weave(land.material, 'grass');
   const bush = K.ring(80, 6, 17, 0, 6.28).filter(([x, z]) => Math.abs(z - pz(x)) > 3); many(K.solid, K.Ic(0.8, 1), K.mat('#fff', { flatShading: true }), bush, ([x, z], i) => { dm.position.set(x, hill(x, z) + 0.3, z); dm.scale.setScalar(0.6 + (i % 5) * 0.16); }, ['#7F9A50', '#93AB5E', '#D98F4A', '#A9B96C']);
+  // 덤불과 성벽 밑 그늘
+  fx.shade(K.solid, [...bush.map(([x, z], i) => [x, z, 1.15 + (i % 5) * 0.28]), ...Array.from({ length: 24 }, (_, i) => { const x = px(Math.floor(i / 2)); return [x, pz(x) + (i % 2 ? 1.5 : -1.5), 1.9]; })], hill);
   const dark = K.m('#6E5136'), step = K.m('#B99E74');
   const at = (g, i) => { const x = px(i), dx = 0.2; g.position.set(x, py(x), pz(x)); g.rotation.set(0, -Math.atan2(pz(x + dx) - pz(x - dx), dx * 2), Math.atan2(py(x + dx) - py(x - dx), dx * 2)); return g; };
   const wrap = (f, i) => { const o = group(), g = group(); f(g); at(g, i); o.add(g); return o; };
@@ -20,7 +26,7 @@ export function scene(K) {
     add(g, B(1.7, 1.2, 1.7), '#E9D7B2', 0, 4.4, 0); add(g, Co(1.9, 1.1, 4), c2, 0, 5.5, 0, { r: [0, Math.PI / 4, 0] }); add(g, B(1.3, 0.18, 0.18), c2, 0, 6.05, 0); return o; };
   const holes = new Map(), make = (it) => (it.k === 'wall' ? wall(it.x) : tower(it.x));
   return {
-    make, high: 7,
+    make, high: 7, joy: (M, goals) => (M.guard ? Array.from({ length: 12 }, (_, x) => ({ x })) : goals.length ? goals : [{ x: 2 }, { x: 5 }, { x: 8 }]).map((it) => { const x = px(it.x); return [x, py(x) + 2.4, pz(x)]; }),
     ruin(big) { K.wipe(big); const g = group(); for (let i = 0; i < 12; i++) if (i < 3 || i > 9) g.add(i === 1 || i === 11 ? tower(i) : wall(i)); many(g, unit, c1, Array.from({ length: 26 }, (_, i) => i), (i) => { const x = px(3.2 + i * 0.24); dm.position.set(x, hill(x, pz(x) + Math.sin(i * 5) * 1.6) + 0.3, pz(x) + Math.sin(i * 5) * 1.6); dm.rotation.set(i, i * 2, i * 3); dm.scale.set(0.75, 0.45, 0.45); }); big.add(g); }, dust: (it) => py(px(it.x)) + 1, at: (it) => [px(it.x), pz(px(it.x))],
     kid: (c) => { const x = px(Math.min(12, c.x)); return [x, hill(x, pz(x) + 3.2), pz(x) + 3.2, 0]; },
     full(n) { const g = group(), t = new Set(Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) * 12) / n - 0.5))); for (let i = 0; i < 12; i++) g.add(t.has(i) ? tower(i) : wall(i)); return g; },
@@ -31,8 +37,8 @@ export function scene(K) {
       day: () => { K.weather('storm'); return K.wait(600); },
     },
     home(g) {
-      K.disc(g, 260, '#BFC583'); K.trees(g, K.ring(120, 27, 100), ['#8FA85E', '#A6B86C', '#D59A4F', '#7F9A50']);
-      const far = (z, h, c) => K.terrain(g, 240, 34, 46, 6, (x, zz) => Math.max(-1, (Math.abs(Math.sin(x * 0.05 + z)) * h + Math.abs(Math.sin(x * 0.13)) * h * 0.4) * (1 - Math.abs(zz - z) / 17)), () => c, 0, z); far(-62, 15, '#A9B57C'); far(-92, 26, '#BDBF94'); far(-124, 36, '#D3CDAA'); K.hills(g, ['#C9C28C', '#B9B87E', '#D3C796']); K.sky(g);
+      fx.weave(K.disc(g, 260, '#BFC583').material, 'grass'); const wood = K.ring(120, 27, 100); fx.shade(g, wood.map(([x, z]) => [x, z, 2.7])); K.trees(g, wood, ['#8FA85E', '#A6B86C', '#D59A4F', '#7F9A50']);
+      const far = (z, h, c) => K.terrain(g, 240, 34, 46, 6, (x, zz) => Math.max(-1, (Math.abs(Math.sin(x * 0.05 + z)) * h + Math.abs(Math.sin(x * 0.13)) * h * 0.4) * (1 - Math.abs(zz - z) / 17)), (x, y) => (fx.on ? '#' + K.C('#F6E3BE').lerp(K.C(c), Math.min(1, 0.25 + y / h)).getHexString() : c), 0, z); far(-62, 15, '#A9B57C'); far(-92, 26, '#BDBF94'); far(-124, 36, '#D3CDAA'); K.hills(g, ['#C9C28C', '#B9B87E', '#D3C796']); K.sky(g); fx.sky(g);
     },
   };
 }

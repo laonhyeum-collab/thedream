@@ -6,6 +6,7 @@ import { makeBuilder } from './people.js';
 import { addWorlds } from './worlds.js';
 import { TYPES } from './core.js';
 import { COLORS } from './rules.js';
+import { createFx } from './effects.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -18,7 +19,7 @@ export const Lathe = (pts, n = 24) => new THREE.LatheGeometry(pts.map(([x, y]) =
 
 export function createLand(el, info, conf, scene) {
   const E = createStage(el, { day: conf.sky, night: ['#120B08', '#6B3620'], sunAt: conf.sun || [22, 38, 34], view: { az: 0.5, el: 0.18, d: 66, y: 5, ...conf.show } });
-  const { S, drop, wipe, dirty, anim } = E, grp = () => { const g = new THREE.Group(); S.add(g); return g; };
+  const fx = createFx(E, conf.mood), { S, drop, wipe, dirty, anim } = E, grp = () => { const g = new THREE.Group(); S.add(g); return g; };
   const town = grp(), solid = grp(), base = grp(), now = grp(), ghost = grp();
   const cache = {}, m = (c, o) => (typeof c !== 'string' ? c : cache[c + JSON.stringify(o || '')] ||= mat(c, o));
   const add = (g, geo, c, x = 0, y = 0, z = 0, o = {}) => { const k = new THREE.Mesh(geo, m(c)); k.position.set(x, y, z); if (o.r) k.rotation.set(...o.r); if (o.s) k.scale.set(...(Array.isArray(o.s) ? o.s : [o.s, o.s, o.s])); k.castShadow = o.cast !== false; k.receiveShadow = true; g.add(k); return k; };
@@ -47,15 +48,15 @@ export function createLand(el, info, conf, scene) {
   const spotRing = (x, z, y = 0.05, r = 0.75) => { const o = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 28), dotM); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); ghost.add(o); return o; };
   // 글자판: 자리 번호나 좌표를 적어요
   const label = (g, text, x, y, z, h = 1.3, flat) => { const cv = document.createElement('canvas'), q = cv.getContext('2d'), n = String(text).replace('-', '−'), w = Math.max(96, 60 + n.length * 38); cv.width = w; cv.height = 96; q.fillStyle = '#4A3222'; q.beginPath(); q.roundRect(4, 4, w - 8, 88, 26); q.fill(); q.fillStyle = '#FFF6E4'; q.font = '56px "BM Jua", Jua, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, w / 2, 51); const k = new THREE.Mesh(new THREE.PlaneGeometry(h * w / 96, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); k.position.set(x, y, z); if (flat) k.rotation.x = -Math.PI / 2; g.add(k); return k; };
-  const K = { label, E, S, THREE, C, V, B, Cy, Sp, Co, To, Ic, Lathe, unit, dm, mat, m, rnd, calm, add, many, disc, ring, terrain, trees, hills, rocks, sky, town, solid, base, now, ghost, c1, c2, wait, anim, drop, dirty, wipe, spotRing, group: () => new THREE.Group(), seen: false, get gm() { return gm; }, get wrong() { return wrong; }, recolor: (g, m2, cast = true) => recolor(g, m2, cast) };
+  const K = { fx, label, E, S, THREE, C, V, B, Cy, Sp, Co, To, Ic, Lathe, unit, dm, mat, m, rnd, calm, add, many, disc, ring, terrain, trees, hills, rocks, sky, town, solid, base, now, ghost, c1, c2, wait, anim, drop, dirty, wipe, spotRing, group: () => new THREE.Group(), seen: false, get gm() { return gm; }, get wrong() { return wrong; }, recolor: (g, m2, cast = true) => recolor(g, m2, cast) };
   const X = scene(K); X.home?.(town);
 
   const kid = makeBuilder(); kid.scale.setScalar(conf.kid || 1.1); S.add(kid);
   const fires = (conf.fires || [[0, 5, 8]]).map(([x, y, z]) => { const l = new THREE.PointLight('#FFB04A', 0, 34, 1.2); l.position.set(x, y, z); S.add(l); return l; });
   addWorlds(E, { home: town, homeLook: conf.sky, spot: conf.spot });
-  E.onNight = (n) => { if (clouds) clouds.visible = n < 0.6; X.night?.(n); };
+  E.onNight = (n) => { if (clouds) clouds.visible = n < 0.6; fx.night(n); X.night?.(n); };
   let step = 9, goals = [], T0 = 0;
-  E.onFrame = (dt, T) => { T0 = T; E.tick(T); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
+  E.onFrame = (dt, T) => { T0 = T; E.tick(T); fx.tick(dt, T); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
   const toKid = (c, quick) => {
     const kf = step === 'keep' ? X.guard?.kid : X.kid; if (!kid.visible || !kf) return Promise.resolve(); const [x, y, z, ry = 0] = kf(c, step), p = kid.position.clone(); if (quick || Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05) { kid.position.set(x, y, z); kid.rotation.y = ry; return Promise.resolve(); }
     kid.userData.go = true; kid.rotation.y = Math.atan2(x - p.x, z - p.z); return anim(c.many_ ? 0.14 : 0.3, (k) => { kid.position.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k + (calm ? 0 : Math.abs(Math.sin(k * Math.PI * 2)) * 0.25), p.z + (z - p.z) * k); dirty(); if (k >= 1) { kid.userData.go = false; kid.rotation.y = ry; } });
@@ -72,13 +73,13 @@ export function createLand(el, info, conf, scene) {
   // ───── 날씨와 위험: 비 · 바람 · 모래 · 지진 · 더위 ─────
   const drops = many(S, unit, mat('#FFFFFF', { transparent: true, opacity: 0.7, depthWrite: false }), Array.from({ length: 170 }, (_, i) => i), () => {}); drops.visible = false; drops.castShadow = false;
   const SKY = { rain: ['#8C9A90', '#D8DDCB', 1.1, 1.5], storm: ['#6F7A72', '#C2C4AE', 0.9, 1.1], wind: ['#C9CDA6', '#F3EBCF', 1.4, 2.4], sand: ['#C98F4A', '#EBC88E', 1.2, 2], heat: ['#E8803E', '#FFD79A', 1.5, 3.6], quake: null }, COL = { rain: '#CFE9DF', storm: '#CFE9DF', wind: '#FFFFFF', sand: '#E9BE78' };
-  let fx = '', keepSky = null; const seedOf = Array.from({ length: 170 }, () => [rnd(), rnd(), rnd()]);
+  let sky0 = '', keepSky = null; const seedOf = Array.from({ length: 170 }, () => [rnd(), rnd(), rnd()]);
   const weather = (k) => {
     if (keepSky) { E.look.top.copy(keepSky[0]); E.look.bot.copy(keepSky[1]); E.look.hemi = keepSky[2]; E.look.sun = keepSky[3]; keepSky = null; }
-    fx = k || ''; const t = SKY[fx]; drops.visible = !!COL[fx]; if (COL[fx]) drops.material.color.set(COL[fx]);
+    sky0 = k || ''; const t = SKY[sky0]; drops.visible = !!COL[sky0]; if (COL[sky0]) drops.material.color.set(COL[sky0]);
     if (t) { keepSky = [E.look.top.clone(), E.look.bot.clone(), E.look.hemi, E.look.sun]; E.look.top.set(t[0]); E.look.bot.set(t[1]); E.look.hemi = t[2]; E.look.sun = t[3]; } E.light();
   };
-  const fall = (T) => { const side = fx === 'wind' || fx === 'sand'; seedOf.forEach(([a, b, c], i) => { dm.rotation.set(0, 0, side ? 0 : 0.12); const t = (b + T * (side ? 0.7 : 1.3) * (0.7 + c * 0.6)) % 1; if (side) { dm.position.set(-34 + t * 68, 0.6 + a * (fx === 'sand' ? 9 : 16), -14 + c * 32); dm.scale.set(1.6 + a * 2, 0.07, 0.07); } else { dm.position.set(-24 + a * 48, 26 - t * 26, -14 + c * 32); dm.scale.set(0.07, 0.9, 0.07); } dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); }); drops.instanceMatrix.needsUpdate = true; };
+  const fall = (T) => { const side = sky0 === 'wind' || sky0 === 'sand'; seedOf.forEach(([a, b, c], i) => { dm.rotation.set(0, 0, side ? 0 : 0.12); const t = (b + T * (side ? 0.7 : 1.3) * (0.7 + c * 0.6)) % 1; if (side) { dm.position.set(-34 + t * 68, 0.6 + a * (sky0 === 'sand' ? 9 : 16), -14 + c * 32); dm.scale.set(1.6 + a * 2, 0.07, 0.07); } else { dm.position.set(-24 + a * 48, 26 - t * 26, -14 + c * 32); dm.scale.set(0.07, 0.9, 0.07); } dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); }); drops.instanceMatrix.needsUpdate = true; };
   const frame0 = E.onFrame; E.onFrame = (dt, T) => { frame0(dt, T); if (drops.visible) fall(calm ? 0 : T); };
   // 흔들림: 작품과 놓은 것이 함께 흔들려요
   const quake = (len = 0.8, amp = 0.35) => anim(len, (k) => { const x = calm || k >= 1 ? 0 : Math.sin(k * 55) * amp * (1 - k); for (const g of [solid, big, base, now]) g.position.x = x; dirty(); });
@@ -101,12 +102,12 @@ export function createLand(el, info, conf, scene) {
       if (!item) { await Promise.all([g8.kid ? toKid(c) : null, g8.move ? g8.move(T.short, c, o.v, step) : wait(quick ? 60 : 240)]); return; }
       if (g8.act) { const done = g8.act(item, c, bad, step, quick); if (done) { await Promise.all([done, step === 'keep' && G.kid ? toKid(c) : null]); return; } }
       if (step === 'keep' && G.kid) await toKid(c);
-      const g = g8.make?.(item, step, c); if (!g) return wait(200); if (bad) recolor(g, wrong, true); now.add(g); const p = g8.at?.(item, step) || [0, 0]; await drop(g, X.high || 8, g8.dust?.(item) ?? 0.3, 1.2, quick ? 0.24 : 0.48, p[0], p[1]);
+      const g = g8.make?.(item, step, c); if (!g) return wait(200); if (bad) recolor(g, wrong, true); now.add(g); const p = g8.at?.(item, step) || [0, 0]; const dy = g8.dust?.(item) ?? 0.3; await drop(g, X.high || 8, dy, 1.2, quick ? 0.24 : 0.48, p[0], p[1], fx.on && (() => fx.puff(p[0], dy, p[1])));
     },
     async day(w, k, M) { if (!M.walk && G.daily !== false) wipe(now); if (G.day) await G.day(w, k, M); else await wait(300); },
     async dusk(w, bad, M) { if (bad) { E.onHit?.(); E.spark(0, 5, 0, 30, 4, '#E0562F', 0.8, 5); if (step === 'keep' && G.harm) await G.harm(w, M); else await quake(); } else { if (G.dusk) await G.dusk(w, M); else await wait(450); E.spark(0, 9, 3, 20, 4, '#FFD25A', 0.8, 1); } },
     async keep(k, v) { if (k === 'c1') return paint(c1, COLORS[v]); if (k === 'c2') return paint(c2, COLORS[v]); return wait(60); },
-    async bonus(M) { ghost.visible = false; weather(''); if (M.guard) { E.spark(0, 10, 2, 60, 6, '#FFD25A', 1.1, 3); return wait(500); } if (X.bonus && (typeof M.view === 'number' || X.mineToo)) await X.bonus(now, M.view, M); else await wait(400); },
+    async bonus(M) { ghost.visible = false; weather(''); if (fx.on && X.joy) fx.joy(X.joy(M, goals)); if (M.guard) { E.spark(0, 10, 2, 60, 6, '#FFD25A', 1.1, 3); return wait(500); } if (X.bonus && (typeof M.view === 'number' || X.mineToo)) await X.bonus(now, M.view, M); else await wait(400); },
     // 이야기 쪽: fall 망가진 모습,  storm 두 번째 위험
     async page(act) { weather(''); if (act === 'fall') { E.focus({ az: 0.5, el: 0.18, y: 5, d: 66, ...(conf.fall || conf.show) }); quake(1, 0.5); E.onHit?.(); await wait(300); if (X.ruin) { await X.ruin(big); dirty(); return; } const f = info.missions[1]; wipe(big); X.start?.(f.view, f); X.base?.(base, f.view, f); for (const s of f.broken || []) { const g = X.make(s, f.view); if (g) base.add(g); } dirty(); } if (act === 'storm') { const f = info.missions.find((x) => x.id === 'keep1'); if (G.day) await G.day(f.storm ?? f.days[f.days.length - 1], 1, f); else weather(f.storm || 'storm'); } },
     lights(v) { const a = fires[0].intensity; anim(0.6, (k) => fires.forEach((l) => { l.intensity = a + ((v ? 90 : 0) - a) * k; })); X.lights?.(!!v); },

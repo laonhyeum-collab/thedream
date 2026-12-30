@@ -79,11 +79,11 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
   }
   const anim = (len, f) => new Promise((done) => anims.add({ t: 0, len: calm ? 0.01 : len, f, done }));
   // 위에서 내려놓는 느낌: 내려와서 살짝 튀어요
-  function drop(o, h, dustY, r = 3, len = 0.62, cx = 0, cz = 0) {
+  function drop(o, h, dustY, r = 3, len = 0.62, cx = 0, cz = 0, land = null) {
     o.position.y = h; let hit = false;
     return anim(len, (k) => {
       const a = 0.72; let y; if (k < a) { const q = k / a; y = h * (1 - q * q); } else { const q = (k - a) / (1 - a); y = Math.sin(q * Math.PI) * h * 0.035; }
-      if (k >= a && !hit) { hit = true; E.onHit?.(); if (!calm) for (let i = 0; i < 6; i++) spark(cx + Math.cos(i) * r, dustY, cz + Math.sin(i) * r, 5, 1.6, '#FFE7B8', 0.6, -0.4); }
+      if (k >= a && !hit) { hit = true; E.onHit?.(); if (land) land(); else if (!calm) for (let i = 0; i < 6; i++) spark(cx + Math.cos(i) * r, dustY, cz + Math.sin(i) * r, 5, 1.6, '#FFE7B8', 0.6, -0.4); }
       o.position.y = k >= 1 ? 0 : y; dirty();
     });
   }
