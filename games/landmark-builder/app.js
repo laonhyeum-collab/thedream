@@ -95,8 +95,14 @@ const find = (id, list = prog) => { for (let i = 0; i < list.length; i++) { if (
 const snap = () => { document.body.classList.add('work'); hist.push(JSON.stringify(prog)); if (hist.length > 40) hist.shift(); };
 const endCur = () => ({ list: prog, i: prog.length });
 
-const wide = () => innerWidth > 760;
-const fit = () => city.setPad(wide() && !document.body.matches('.intro,.end') ? $('desk').offsetWidth + 16 : wide() && document.body.matches('.intro') ? -innerWidth * 0.12 : 0, document.body.matches('.end') ? $('finale').querySelector('.card').offsetHeight : 0);
+const wide = () => innerWidth > 760 && !(innerWidth <= 1000 && innerHeight >= innerWidth);   // style.css 의 세로 화면 조건과 같아요
+// 폰에서는 도움말을 작업판 안에 넣어서 입체 장면을 가리지 않아요
+function fit() {
+  const B = document.body, w = wide(), end = B.matches('.end'), S = $('say'), home = w || end || B.matches('.intro') ? B : $('desk'); if (S.parentNode !== home) home === B ? B.append(S) : $('desk').querySelector('.letter').after(S);
+  const tale = !!MISSIONS[step]?.story && !B.matches('.intro,.end'), left = B.matches('.intro') ? -innerWidth * 0.12 : end ? 0 : $('desk').offsetWidth + 16 - (tale ? Math.min(innerWidth * 0.3, 380) : 0);
+  city.setPad(w ? left : 0, end ? $('finale').querySelector('.card').offsetHeight - (w ? 0 : 90) : !w && tale ? 70 : 0);
+}
+new ResizeObserver(() => document.body.style.setProperty('--dh', $('desk').offsetHeight + 'px')).observe($('desk'));
 addEventListener('resize', fit);
 
 // ───── 블록 그리기 ─────

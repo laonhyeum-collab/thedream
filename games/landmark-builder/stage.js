@@ -90,7 +90,7 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
   const wipe = (g) => { g.children.slice().forEach((c) => { g.remove(c); c.traverse((x) => { if (x.isInstancedMesh) x.dispose(); if (x.geometry && x.geometry !== unit && !x.geometry.userData.keep) x.geometry.dispose(); }); }); dirty(); };
   const ro = new ResizeObserver(size);
   const E = {
-    S, look, light, spark, anim, drop, dirty, wipe, im, size, onHit: null, onTap: null, onFrame: null, onNight: null, onSize: null, canvas: el, debug: R.info,
+    R, hemi, S, look, light, spark, anim, drop, dirty, wipe, im, size, onHit: null, onTap: null, onFrame: null, onNight: null, onSize: null, canvas: el, debug: R.info,
     setPad(l, b) { left = l; low = b; size(); },
     focus(f, spin) { const { az, ...rest } = f; Object.assign(to, { x: 0, z: 0, wide: 0 }, rest); zoom = 1; auto = !!spin; if (!spin) { view.az = Math.atan2(Math.sin(view.az), Math.cos(view.az)); to.az = az; } },
     night(v) { nightTo = v ? 1 : 0; }, isNight: () => nightTo === 1,

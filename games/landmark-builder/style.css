@@ -113,25 +113,25 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 
 @media (max-width:1400px) and (min-width:761px) { #route button { padding:4px 8px; font-size:16px; } #top { gap:8px; } #top .btn { padding:4px 9px; font-size:16px; } }
 @media (max-width:1180px) and (min-width:761px) { :root { --desk:372px; } #route button { padding:4px 5px; font-size:15px; } }
-@media (max-width:760px) {
-  .story #say { right:42vw; }
-  #hero { right:0; bottom:62%; width:42vw; height:30vh; } .intro #hero { bottom:calc(var(--box, 230px) + 28px); height:27vh; } #hero p { left:auto; right:8px; transform:none; bottom:4px; padding:2px 10px 3px; } #hero b { font-size:17px; margin-right:6px; } #hero small { font-size:14px; }
-  #view { bottom:62%; } .intro #view,.end #view { bottom:0; }
+@media (max-width:760px), (max-width:1000px) and (orientation:portrait) {
+  #hero { right:0; bottom:var(--dh,60%); width:34vw; height:21vh; } .intro #hero { bottom:calc(var(--box, 230px) + 28px); height:27vh; } #hero p { left:auto; right:8px; transform:none; bottom:4px; padding:2px 10px 3px; } #hero b { font-size:17px; margin-right:6px; } #hero small { font-size:14px; }
+  /* 장면은 위 단추와 작업판 사이에 통째로 보여요. 날씨 칸이 있으면 그 아래부터 */
+  #view { top:70px; bottom:calc(60% - 24px); } body:not(.intro,.end):has(#sky:not(.hide)) #view { top:128px; } .story #view { bottom:calc(var(--dh,60%) - 24px); } body:is(.intro,.end) #view { top:0; bottom:0; }
   #tabs:has(.tab:nth-child(7)) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } #tabs:has(.tab:nth-child(7)) .tab { min-height:50px; padding:3px 4px; font-size:16px; border-radius:14px; } #tabs:has(.tab:nth-child(7)) .tab svg { display:none; }
   #cover { padding:12px 12px 16px; } #cover .head { gap:8px; } #cover h1 { font-size:31px; } #teachBtn { font-size:16px; padding:4px 10px; line-height:1.15; } .tab { font-size:18px; min-height:60px; padding:4px 14px 4px 8px; } .tab svg { width:38px; height:38px; } #cover .go-box { padding:14px 18px 18px; } #cLearn { margin-bottom:10px; }
   #top { left:8px; right:8px; top:8px; } #route { padding:3px; border-radius:16px; min-width:0; overflow-x:auto; } #route button { padding:4px 8px; font-size:16px; } #soundBtn,#homeBtn { padding:4px 8px; font-size:16px; white-space:nowrap; }
   #gauge { left:auto; right:8px; top:72px; padding:0 12px 2px; } #gauge b { font-size:26px; margin-left:6px; }
-  #sky { left:8px; top:72px; gap:4px; } #sky :is(span,button) { min-width:48px; min-height:54px; padding:2px 3px; border-width:2px; border-radius:12px; } #askQ { font-size:18px; margin-bottom:8px; } #ask { padding:10px; } #askO { gap:8px; } #askO .btn { min-height:48px; padding:4px 14px; } .story #desk { bottom:0; } .story #mSay { font-size:18px; } #starts:not(:has(.hide)) .btn { font-size:19px; padding:10px 8px; }
-  #desk { left:0; right:0; width:auto; bottom:0; top:38%; border-radius:24px 24px 0 0; border-width:3px 0 0; box-shadow:none; padding:12px 12px 14px; gap:8px; overflow:auto; }
+  #sky,#sky.tight { left:6px; right:6px; top:74px; gap:3px; flex-wrap:nowrap; } #sky li { flex:0 1 56px; min-width:0; } #sky :is(span,button),#sky.tight :is(span,button) { width:100%; min-width:0; min-height:50px; padding:2px 0; border-width:2px; border-radius:11px; } #sky svg,#sky.tight svg { width:22px; height:22px; } #sky small { font-size:14px; white-space:nowrap; } #askQ { font-size:18px; margin-bottom:8px; } #ask { padding:10px; } #askO { gap:8px; } #askO .btn { min-height:48px; padding:4px 14px; } .story #desk { bottom:0; top:auto; max-height:62%; } .story #mSay { font-size:18px; } #starts:not(:has(.hide)) .btn { font-size:19px; padding:10px 8px; }
+  #desk { left:0; right:0; width:auto; bottom:0; top:40%; border-radius:24px 24px 0 0; border-width:3px 0 0; box-shadow:none; padding:12px 12px 14px; gap:8px; overflow:auto; }
   .letter h2 { font-size:21px!important; } .letter p { font-size:16px; line-height:1.35; } #chief,#chief svg { width:58px; } #code { flex:1 0 108px; }
   .work #mSay,.work #chief { display:none; } .work .letter { grid-template-columns:1fr auto; } .work .letter h2 { grid-column:1; } .work #hintBtn { grid-column:2; min-height:48px; } .work #hintBtn br { display:none; } .work .letter h2 { font-size:18px!important; }
   #code { padding:8px 8px 14px; } #code .hat { min-height:36px; padding-top:2px; padding-bottom:2px; } #code .val { min-height:44px; } #code .face { min-height:46px; padding-top:1px; padding-bottom:1px; }
   #chief,#chief svg { width:46px; } #desk { padding-top:8px; gap:6px; }
-  #palette { padding:8px; gap:8px; flex:none; } .pal { font-size:16px; min-height:48px; padding:2px 10px 2px 6px; gap:5px; } .pal .ic { width:24px; height:24px; }
-  #code { flex:1 0 108px; }
+  #palette { padding:8px; gap:8px; flex:none; } .pal { font-size:16px; min-height:48px; padding:2px 10px 2px 6px; gap:5px; } .pal .ic { width:24px; height:24px; } #desk:has(> #say span:not(:empty)) .pal { padding-left:10px; } #desk:has(> #say span:not(:empty)) .pal .ic { display:none; }   /* 도움말이 있을 때는 블록을 작게 */
+  #code { flex:1 0 132px; }
   .bar { position:sticky; bottom:-14px; margin:0 -12px -14px; padding:8px 12px 14px; background:var(--paper); z-index:4; }
-  #say { left:8px; right:8px; bottom:calc(62% + 8px); } #say span { font-size:16px; padding:8px 12px; }
+  #desk > #say { position:sticky; top:-8px; z-index:5; flex:none; } #desk > #say span { width:100%; max-width:none; border-width:2px; border-radius:14px; box-shadow:none; background:#FFF1C9; } #desk > #say.no span { background:#FFE0D3; } #desk > #say:has(span:empty) { display:none; } #say span { font-size:16px; padding:8px 12px; }
   #done { left:0; right:0; width:auto; bottom:0; border-radius:24px 24px 0 0; border-width:3px 0 0; box-shadow:none; }
-  #finale .card { bottom:12px; padding:12px; } #finale h2 { font-size:25px; } #tapHint { top:12px; font-size:19px; } .end #say { top:12px; left:8px; right:8px; bottom:auto; } #finale .btn { padding:6px 12px; }
+  #finale .card { bottom:12px; padding:12px; } #finale h2 { font-size:25px; } #stamp { right:8px; top:10px; width:92px; } #tapHint { top:12px; font-size:19px; } .end #say { top:12px; left:8px; right:8px; bottom:auto; } #finale .btn { padding:6px 12px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
