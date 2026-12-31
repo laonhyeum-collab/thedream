@@ -70,7 +70,7 @@ function board(p) {
   for (const [k, t] of [['#3A2A1E', '검은색'], ['#D9482B', '빨간색'], ['#EDAE1C', '노란색'], ['#2F9464', '초록색'], ['#3E86C4', '파란색']]) { const i = el('button', 'ink'); i.type = 'button'; i.style.setProperty('--c', k); i.setAttribute('aria-label', t); i.setAttribute('aria-pressed', String(k === ink)); i.onclick = () => { ink = k; for (const x of bar.querySelectorAll('.ink')) x.setAttribute('aria-pressed', String(x === i)); }; bar.append(i); }
   const u = el('button', 'tool', '한 줄 지우기'); u.type = 'button'; u.onclick = () => { strokes.pop(); again(); }; bar.append(u); b.append(c, bar); $('pad-ok').textContent = '다 그렸어요'; f.onsubmit = (e) => { e.preventDefault(); if (mine() && strokes.length) tap({ go: p.go(strokes) }); };
 }
-let shoutId = 0; function shout(t, k) { const p = $('shout'), id = ++shoutId; p.textContent = t; p.className = `shout ${k === 'bad' ? 'bad' : ''}`; void p.offsetWidth; p.classList.add('pop'); after(1300, () => id === shoutId && (p.textContent = '')); }
+let shoutId = 0; function shout(t, k) { const p = $('shout'), id = ++shoutId; p.textContent = t; p.className = `shout ${k === 'bad' ? 'bad' : ''} ${view?.live.on ? 'up' : ''}`; void p.offsetWidth; p.classList.add('pop'); after(1300, () => id === shoutId && (p.textContent = '')); }
 /* 누르는 곳: 3D 물건 위에 보이지 않는 단추를 얹어요(키보드·화면 읽기도 돼요) */
 let spots = [];
 function hits(L) {

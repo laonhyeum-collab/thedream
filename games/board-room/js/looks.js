@@ -42,7 +42,7 @@ story-dice: grass #4B7B54 #43704C | wood #E0B070 #6B4630 logs #9A6A44,#E3BE84 | 
 first-sound: tile #F9C35A #F6B743 | plain #5CB389 #FFFDF6 studs #E0573F,#FFFDF6 | bus tree cones bench balloon | phones:#E0573F:#FFFDF6 jester:#FFF3DE:#E0573F | petal #FFFFFF,#E0573F
 
 gold-road: cobble #4F4138 #5E4E43 | stone #DDAA66 #3A2C22 logs #8A5A38,#D9A268 | gold barrel gold crate crystal | miner:#D9A25C:#D9482F miner:#7DB85E:#F6BE33 | bubble #FFC83A,#FFE28A
-bus-out: road #77756F #6E6C66 | bus #A9ABA2 #3E3A38 stripe #FFC93C,#3E3A38 | bus cones car tree cones | conductor:#E0573F:#FFC83A builder:#FFC93C:#F28A3A | petal #FFFFFF
+bus-out: road #A39A8E #938A7E | plain #D8CDB9 #BFB39E none #FFC93C | bus cones car tree cones | conductor:#E0573F:#FFC83A builder:#FFC93C:#F28A3A | petal #E9A93C,#A9C95A
 four-same: diamond #F0E2C8 #E3CFAA | wood #7C4C32 #4A2C1C posts #E5B23A,#4A2C1C | shelf blocks sofa piece plant | beret:#8E2C3A:#E5B23A cat:#4A423C:#4A423C | dust #FFFFFF
 who: dots #D9EE8A #CAE374 | plain #F0823F #FFFDF6 studs #FFFDF6,#8CC25A | shelf lens books globe lens | frog:#8CC25A:#8CC25A antenna:#F2C33C:#E0573F | dust #FFF6D8
 like-unlike: tile #FBD3DB #F8C2CC | dots #FFF8F4 #CF5575 scallop #F08AA0,#FFFDF6 | blossom lens flower mushroom blossom | antenna:#F08AA0:#FFD04A frog:#F2B233:#F2B233 | petal #FFFFFF,#F9BEC6

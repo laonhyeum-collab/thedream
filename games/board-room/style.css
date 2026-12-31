@@ -65,6 +65,7 @@ h1 em { font-style: normal; color: #FFD34F; }
 .shout { position: absolute; z-index: 4; left: 50%; top: 46%; width: max-content; max-width: calc(100vw - 24px); padding: 8px 28px; border-radius: 30px; background: #FFD04A; font-size: clamp(24px, 6vw, 40px); line-height: 1.2; text-align: center; transform: translate(-50%, -50%); box-shadow: 0 6px 0 #D08400, 0 16px 34px rgba(80, 50, 20, .4); pointer-events: none; }
 .shout:empty { display: none; }
 .shout.bad { background: var(--cream); color: var(--coral); box-shadow: 0 6px 0 #E8D9BF; }
+.shout.up { top: 21%; }
 .shout.pop { animation: pop .34s cubic-bezier(.3, 1.7, .5, 1); }
 @keyframes pop { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } }
 
