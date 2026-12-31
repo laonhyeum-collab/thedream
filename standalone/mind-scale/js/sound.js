@@ -1,0 +1,5 @@
+// 짧은 소리. 처음에는 꺼져 있고, 켰을 때만 나요
+let ac = null, off = true; export const muted = () => off;
+export function toggle() { off = !off; if (!off) { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); sfx('ding'); } }
+const note = (f, at = 0, len = 0.16, type = 'triangle', v = 0.16, to = f) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); };
+export function sfx(k) { if (off || !ac) return; if (k === 'pop') note(420, 0, 0.12, 'sine', 0.2, 760); if (k === 'tick') note(660, 0, 0.06, 'triangle', 0.1); if (k === 'ding') { note(784); note(1175, 0.09, 0.3); } if (k === 'stop') { note(523, 0, 0.16, 'square', 0.07); note(392, 0.15, 0.4, 'square', 0.07); } if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.1, 0.3)); }

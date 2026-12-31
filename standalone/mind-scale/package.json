@@ -1,0 +1,1 @@
+{ "name": "mind-scale", "private": true, "type": "module", "scripts": { "test": "node --test tests/play.test.mjs", "build": "node build.mjs" } }
