@@ -6,7 +6,7 @@ import { THREE as T, C, calm } from './stage.js';
 let sd = 9; const rs = () => { const s = Math.sin(++sd * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const time = { value: 0 }, caus = { value: 0 };
-const NET = 'uniform float cau,tmc; float net(vec2 w){ vec2 p=mod(w*.55,6.2832)-250.,i=p; float c=1.; for(int n=0;n<4;n++){ float t=tmc*.5*(1.-3.5/float(n+1)); i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x)); c+=1./length(vec2(p.x*.005/sin(i.x+t),p.y*.005/cos(i.y+t))); } c=1.17-pow(c/4.,1.4); return min(1.9,pow(abs(c),8.)*1.5); }';
+const NET = 'uniform float cau,tmc; float net(vec2 w){ vec2 p=mod(w*.55,6.2832)-250.,i=p; float c=1.; for(int n=0;n<4;n++){ float t=tmc*.5*(1.-3.5/float(n+1)); i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x)); c+=1./length(vec2(p.x*.005/sin(i.x+t),p.y*.005/cos(i.y+t))); } c=1.17-pow(min(c/4.,3.),1.4); return min(1.9,pow(abs(c),8.)*1.5); }';
 // ───── 되풀이해도 이음매가 없는 얼룩 ─────
 const N = 256, field = (() => {
   const h = (x, y, p, s) => { x = ((x % p) + p) % p; y = ((y % p) + p) % p; const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };

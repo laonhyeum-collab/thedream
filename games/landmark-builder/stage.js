@@ -53,7 +53,7 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
     R.setSize(w, h, false); el.style.width = w + 'px'; el.style.height = h + 'px'; cam.aspect = w / h;
     if (left || low) cam.setViewOffset(w, h, -left / 2, low / 2, w, h); else cam.clearViewOffset();
-    E.onSize?.(R.getPixelRatio() * h / 860); cam.updateProjectionMatrix();
+    E.onSize?.(R.getPixelRatio() * h / 860); cam.updateProjectionMatrix(); if (T > 0 && !dead) draw();   // 크기가 바뀌면 그림이 지워져서 바로 다시 그려요
   }
 
   let swingT = 0, nightK = 0, nightTo = 0, last = performance.now(), T = 0, shadowFrames = 3, fw = 0, fwNext = 0, dead = false; const anims = new Set();

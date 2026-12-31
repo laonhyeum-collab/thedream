@@ -84,7 +84,7 @@ function slides(id, n) {
   add(1, `${tag('오늘의 코딩')}<h2>${esc(learn)}</h2><p class="lead">${esc(c.mean)}</p><p class="words">오늘 쓰는 블록</p><div class="palette">${kit.map(chip).join('')}</div>`, { m: story });
   if (idea.quiz) add(1, `${tag('오늘의 코딩')}<h2>${esc(idea.quiz.q)}</h2>${opts(idea.quiz)}`, { m: story });
   // 코드 장면: 앱에서 처음 보이는 코드 → 정답 코드. 둘 다 바로 실행해 볼 수 있어요
-  const code = (part, m, t, right, w, more) => add(part, `${tag(t)}<div class="duo"><div class="code"></div><div>${right}<div class="row"><button class="btn go" data-run>▶ 실행하기</button>${more?.fix === 1 ? '' : '<button class="btn" data-swap>정답 보기</button>'}</div><p class="say" id="res" aria-live="polite"></p></div></div>`, { m, ...w }, 'wide', { code: m, ...more });
+  const code = (part, m, t, right, w, more) => add(part, `${tag(t)}<div class="duo"><div class="code"></div><div>${right}<div class="row">${more?.fix === 1 && !m.start?.length ? '' : '<button class="btn go" data-run>▶ 실행하기</button>'}${more?.fix === 1 ? '' : '<button class="btn" data-swap>정답 보기</button>'}</div><p class="say" id="res" aria-live="polite"></p></div></div>`, { m, ...w }, 'wide', { code: m, ...more });
   if (n === 1) land.warm?.missions.forEach((m, i) => code(1, m, `연습 ${i + 1}`, `<h2>${esc(m.title)}</h2><p class="lead">${esc(m.say)}</p>`, { warm: true }));
   three.forEach((m, i) => {
     const t = `${verb} ${i + 1}`, g = m.guess;
@@ -93,11 +93,11 @@ function slides(id, n) {
     if (m.why) add(2, `${tag(t)}<div class="duo"><div class="code"></div><div><h2>${esc(m.why.q)}</h2>${opts(m.why)}</div></div>`, { m, done: true }, 'wide', { code: m, fixed: true });
   });
   code(3, make, n === 1 ? '나만의 작품' : '내 작품 지키기', `<h2>${esc(make.title)}</h2><p class="lead">${esc(make.say)}</p>`, {}, { sample: true });
-  if (n === 1) { const keys = make.palette.filter((t) => TYPES[t].keep || t === 'place'); add(3, `${tag('바꿔 봐요')}<h2>어떻게 다르게 꾸밀까요?</h2><div class="chips">${keys.map((t) => `<p>${esc(TYPES[t].label.replace(/(은|는|으로|로)? ?□.*/, ''))}</p><div>${TYPES[t].opts.map((o) => `<button class="btn" data-try="${t}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`).join('')}</div>`); }
+  if (n === 1) { const keys = make.palette.filter((t) => TYPES[t].keep || t === 'place'); add(3, `${tag('바꿔 봐요')}<h2>어떻게 다르게 꾸밀까요?</h2><div class="chips">${keys.map((t) => `<p>${esc(TYPES[t].label.replace(/(은|는|으로|로)? ?□.*/, '') || '색')}</p><div>${TYPES[t].opts.map((o) => `<button class="btn" data-try="${t}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`).join('')}</div>`); }
   else add(3, `${tag('내 작품 지키기')}<h2>친구와 자리를 바꿔요</h2>${big(['친구의 위험 칸을 눌러 바꿔요.', '코드가 지켜 내는지 함께 봐요.', '무너지면 까닭을 말해 줘요.'])}`, { m: make }, '', { days: make });
   add(4, `${tag('발표하기')}<div class="who"><img alt="${esc(WHO[id][0])}" src="${PIC(`who-${id}`)}"><div><h2>작품을 소개해요</h2><p class="blank">${n === 1 ? '제 작품은 <i></i>이에요.<br><i></i> 블록을 썼어요.' : '<i></i>이 와도 괜찮아요.<br><i></i> 블록이 지켜 줘요.'}</p></div></div>`, {}, 'wide');
   add(4, `${tag('발표하기')}<h2>이야기해 봐요</h2><p class="lead">${esc(d.talk[n - 1])}</p>`);
-  add(4, `${tag('오늘 나는?')}<h2>별을 눌러 칠해요</h2><ul class="big rate">${goals.map((g) => `<li><div>${esc(g.replace(/알아봐요/, '알아요').replace(/배워요/, '쓸 수 있어요').replace(/고쳐요/, '고쳤어요').replace(/지켜요/, '지켰어요').replace('코딩을 쓸', '코딩을 쓸'))}</div><span>${[1, 2, 3].map((k) => `<button data-star aria-label="별 ${k}개">★</button>`).join('')}</span></li>`).join('')}</ul>`);
+  add(4, `${tag('오늘 나는?')}<h2>별을 눌러 칠해요</h2><ul class="big rate">${goals.map((g) => `<li><div>${esc(g.replace(/알아봐요/, '알아요').replace(/배워요/, '쓸 수 있어요').replace(/고쳐요/, '고쳤어요').replace(/지켜요/, '지켰어요'))}</div><span>${[1, 2, 3].map((k) => `<button data-star aria-label="별 ${k}개">★</button>`).join('')}</span></li>`).join('')}</ul>`);
   add(4, `${tag(`${n}차시 끝`)}<h1>잘했어요!</h1><p class="lead">${n === 1 ? `다음 시간에는 내가 만든 작품을 위험에서 지켜요. 「${esc(split(land)[1])}」 코딩을 배워요.` : '세계유산을 고치고 지킨 멋진 건축가예요.'}</p><div class="row">${n === 1 ? `<a class="btn go" href="#${id}/2/1">2차시 보기</a>` : ''}<a class="btn" href="#">작품 고르기</a></div>`, {}, 'full', { party: true });
   return (kept[key] = out);
 }
@@ -151,7 +151,7 @@ addEventListener('click', async (e) => {
   t = q('[data-star]'); if (t) { const l = [...t.parentElement.children], k = l.indexOf(t); l.forEach((x, i) => x.classList.toggle('on', i <= k)); return; }
   t = q('[data-try]'); if (t) { const o = { type: t.dataset.try, v: t.dataset.v }; t.parentElement.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); t.classList.add('on'); shownKey = ''; if (city) { if (o.type === 'place') city.place(o.v); else LAND.exec(o, {}, {}, city, () => {}); } return; }
   if (q('[data-swap]')) { code(!right); shownKey = ''; scene(LAND, X.w, `swap${uid}`); return; }
-  t = q('[data-run]'); if (t) { const my = X, r = $('#res'); t.disabled = true; r.textContent = ''; shownKey = ''; const res = await run(LAND, X.w, prog, $('.code')); if (my !== X || !t.isConnected) return; t.disabled = false; if (res) { r.textContent = res.ok ? '성공이에요!' : res.why; r.classList.toggle('no', !res.ok); fit(); } }
+  t = q('[data-run]'); if (t) { const my = X, r = $('#res'); t.disabled = true; r.textContent = ''; shownKey = ''; const res = await run(LAND, X.w, prog, $('.code')); if (my !== X || !t.isConnected) return; t.disabled = false; if (res) { r.textContent = res.ok ? '성공이에요!' : prog.length ? res.why : '아직 블록이 없어요. 어떤 블록이 필요할까요?'; r.classList.toggle('no', !res.ok); fit(); } }
 });
 // 화면 안 재생을 막는 곳이면 새 창으로 여는 그림으로 되돌려요
 addEventListener('securitypolicyviolation', (e) => { if (/youtube/.test(e.blockedURI) && $('iframe')) { online = false; route(); } });
