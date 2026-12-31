@@ -1,6 +1,7 @@
 // 우리 게임 회사 1차시 「다 같이 첫 게임」 — 모두 같은 게임(소방관 · 불꽃 피하기)을 만들며 이벤트·반복·조건·변수를 배워요
 import { runLesson } from '../../../common/shell.js';
-import { cover, promise, openApp, liveApp, shotPage } from '../parts.js';
+import QUIZ from './quiz.js';
+import { cover, promise, openApp, liveApp, shotPage, postPage } from '../parts.js';
 
 const pages = [
   cover(1, '다 같이<br>첫 게임', '오늘부터 우리는 게임 회사 신입 개발자!', 'game.png'),
@@ -69,6 +70,7 @@ const pages = [
 
   liveApp('선생님 화면으로 같이 해 봐요'),
 
+  postPage,
   { id: 'quiz', html: () => `<section class="pg"><span class="tag g">퀴즈</span><div id="quiz" class="quiz"></div></section>` },
 
   { id: 'end', html: () => `
@@ -84,12 +86,6 @@ const pages = [
       </div>
       <div class="next">⏭ 다음 시간: 12가지 게임 중에 <b>내가 고른 게임</b>을 코딩해요!</div>
     </section>` },
-];
-
-const QUIZ = [
-  { q: '「→ 키를 누르면 오른쪽으로」 같은 블록을 무엇이라고 할까요?', opts: [[null, '이벤트'], [null, '변수'], [null, '반복']], a: 0, why: '키를 누르는 일이 생기면 실행돼서 이벤트예요.' },
-  { q: '불꽃이 한 번만 떨어지고 끝났어요. 어떤 블록이 빠졌을까요?', opts: [[null, '만약 불꽃에 닿으면'], [null, '계속 반복'], [null, '→ 키를 누르면']], a: 1, why: '「계속 반복」이 있어야 불꽃이 계속 떨어져요.' },
-  { q: '목숨·시간·점수처럼 게임하면서 바뀌는 수는?', opts: [[null, '조건'], [null, '이벤트'], [null, '변수']], a: 2, why: '바뀌는 수를 변수라고 해요.' },
 ];
 
 runLesson({ pages, quiz: QUIZ });

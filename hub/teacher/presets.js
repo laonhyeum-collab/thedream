@@ -11,4 +11,14 @@ export const PRESETS = [
       { name: '5~6학년', apps: ['app-invent'] },
     ],
   },
+  {
+    id: 'gsy-2027-01',
+    title: '강경산양초 레고 스파이크 겨울방학 특강',
+    school: '강경산양초',
+    term: '2027년 1월 겨울방학',
+    classes: [
+      { name: '1~2학년', apps: ['lego-note-e'] },
+      { name: '3~6학년', apps: ['lego-note-p'] },
+    ],
+  },
 ];

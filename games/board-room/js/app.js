@@ -99,3 +99,5 @@ $('sound').onclick = () => { sound = !sound; setSound(sound); $('sound').setAttr
 document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); });
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== info?.id && !running) open(id); }); if (location.hash) open(location.hash.slice(1));
 if (test) window.__b = { get view() { return view; }, get s() { return s; }, get g() { return g; }, set pick(v) { Object.assign(pickd, v); seg(); demo(); }, open, start, get mine() { return mine(); }, get humans() { return humans; }, same, get stamp() { return stamp; } };
+// 아이 놀이터 안에서 한 게임만 열었을 때: 선생님이 고르지 않은 게임으로는 가지 않아요
+if (location.hash && window.top !== window) { let kid = false; try { kid = !!JSON.parse(sessionStorage.getItem('bb.account') || '{}').token; } catch { /* 그대로 */ } if (kid) { $('back').hidden = $('other').hidden = true; } }

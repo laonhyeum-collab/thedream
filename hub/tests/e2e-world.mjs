@@ -31,30 +31,17 @@ const login = async (p, id) => { await p.waitForSelector('#bbId', { timeout: 600
 const Q = (c) => `?hub=${encodeURIComponent(HUB)}&class=${c}`;
 
 // 아이 홈(정규: 한국)
-const k = await open(BASE + 'hub/world/' + Q(REG));
+const k = await open(BASE + 'hub/me/' + Q(REG));
 await login(k, 'mg01');
 // 처음 들어오면 내 캐릭터 만들기
 await k.waitForSelector('.lk', { timeout: 60000 }); await k.waitForTimeout(500);
 await k.screenshot({ path: SHOT + '/w0-maker.png' });
-await k.click('.op[data-i="1"][data-v="2"]'); await k.click('.op[data-i="6"][data-v="3"]'); await k.click('#lkOk');
-await k.waitForSelector('#doors:not([hidden])');
+await k.click('.lk [data-t="1"]'); await k.click('.op[data-i="1"][data-v="2"]'); await k.click('.lk [data-t="0"]'); await k.click('.op[data-i="6"][data-v="3"]'); await k.click('#lkOk');
+await k.waitForSelector('#buddy[code]');
 const look = hub.props.get('k:' + REG + ':look_mg01');
 ok(look && JSON.parse(look)[1] === '2' && JSON.parse(look)[6] === '3', '내 캐릭터를 만들어 계정에 저장해요');
-ok(await k.getAttribute('#buddy', 'code') === JSON.parse(look), '홈에 내 캐릭터가 보여요'); await k.waitForTimeout(1500);
-ok((await k.textContent('#place')).includes('1주차 · 한국'), '아이 홈: 1주차 한국');
+ok(await k.getAttribute('#buddy', 'code') === JSON.parse(look), '마이페이지에 내 캐릭터가 보여요'); await k.waitForTimeout(1500);
 await k.screenshot({ path: SHOT + '/w1-home.png' });
-// 수업 맵
-await k.click('#dLesson');
-await k.waitForSelector('.pin'); await k.waitForTimeout(1500);
-await k.screenshot({ path: SHOT + '/w2-lesson.png' });
-await k.click('.pin >> text=활동지');
-for (const a of [1, 0, 1]) { await k.waitForSelector('.sheet .choice:not([disabled])'); await k.click(`.sheet .choice[data-k="${a}"]`); await k.waitForTimeout(900); }
-await k.waitForSelector('#toApp'); ok(true, '활동지 3문제를 풀어요');
-await k.screenshot({ path: SHOT + '/w3-sheet-done.png' });
-await k.click('.sheet', { position: { x: 5, y: 5 } });
-ok((await k.textContent('.pin >> nth=0')).includes('✔'), '활동지 완료 표시');
-await k.click('.pin >> text=항구'); await k.waitForSelector('.toast');
-ok((await k.textContent('.toast')).includes('수업 마침'), '수업 마침 전에는 항구가 잠겨요');
 
 // 선생님: 진도·테마에서 수업 마침
 const t = await open(BASE + 'hub/teacher/' + Q(REG));
@@ -65,23 +52,10 @@ await t.click('#plans .cls >> nth=0 >> [data-a=port]');
 await t.waitForFunction(() => document.querySelector('#plans [data-a=port]').textContent.includes('닫기'));
 ok(true, '선생님: 수업 마침(항구 열기)');
 
-// 아이: 다시 열면 항구 출발
-await k.reload(); await k.waitForSelector('.pin'); await k.waitForTimeout(800);
-await k.click('.pin >> text=항구');
-await k.waitForTimeout(2500); await k.screenshot({ path: SHOT + '/w5-sailing.png' });
-await k.waitForSelector('.stamp', { timeout: 10000 });
-ok((await k.textContent('.sheet .next')).includes('일본'), '배가 떠나고 여권 도장 + 다음 나라 일본');
-await k.screenshot({ path: SHOT + '/w6-stamp.png' });
 await k.context().close(); await t.context().close();
 
-// 광장(한국)
-const pz = await open(BASE + 'hub/world/plaza.html' + Q(REG));
-await login(pz, 'mg02'); await pz.waitForSelector('.pin'); await pz.waitForTimeout(1500);
-ok(!(await pz.textContent('#pins')).includes('눈송이'), '정규 반 광장에는 겨울 특강 앱이 없어요');
-await pz.screenshot({ path: SHOT + '/w7-plaza-korea.png' });
-await pz.context().close();
-
 // 함께 하기(TV)
+for (const id of ['mg01', 'mg02']) { const r = hub.call({ action: 'login', loginId: id, pin: '2027' }); hub.call({ action: 'hello', place: 'lesson', classCode: REG, loginId: id, token: r.token }); }
 const tg = await open(BASE + 'hub/world/together.html' + Q(REG));
 await tg.waitForSelector('.gate input'); await tg.fill('.gate input', 't1'); await tg.click('#go');
 await tg.waitForSelector('.kid'); await tg.waitForTimeout(1500);
@@ -103,21 +77,10 @@ await tv.context().close();
 const me = await open(BASE + 'hub/me/' + Q(REG));
 await login(me, 'mg01'); await me.waitForSelector('#buddy[code]');
 ok((await me.getAttribute('#buddy', 'code')) === JSON.parse(hub.props.get('k:' + REG + ':look_mg01')), '마이페이지에 내 캐릭터');
-await me.click('#lookEdit'); await me.waitForSelector('.lk'); await me.click('.op[data-i="7"][data-v="1"]'); await me.click('#lkOk');
+await me.click('#lookEdit'); await me.waitForSelector('.lk'); await me.click('.lk [data-t="2"]'); await me.click('.op[data-i="7"][data-v="1"]'); await me.click('#lkOk');
 await me.waitForFunction(() => document.querySelector('#buddy').getAttribute('code')[7] === '1');
 ok(JSON.parse(hub.props.get('k:' + REG + ':look_mg01'))[7] === '1', '마이페이지에서 캐릭터를 바꿔요');
 await me.context().close();
-
-// 특강(겨울)
-const sp = await open(BASE + 'hub/world/plaza.html' + Q(SP));
-await login(sp, 'w01'); await sp.waitForSelector('.pin'); await sp.waitForTimeout(1500);
-ok((await sp.textContent('#pins')).includes('눈송이') && (await sp.textContent('#place')).includes('겨울'), '특강 반 광장: 겨울 배경 + 겨울 앱');
-await sp.screenshot({ path: SHOT + '/w10-plaza-winter.png' });
-await sp.context().close();
-const sl = await open(BASE + 'hub/world/lesson.html' + Q(SP), { width: 390, height: 844 });
-await login(sl, 'w02'); await sl.waitForSelector('.pin', { timeout: 60000 }); await sl.waitForTimeout(1500);
-ok(!(await sl.textContent('#pins')).includes('항구'), '특강 수업 맵에는 항구가 없어요');
-await sl.screenshot({ path: SHOT + '/w11-lesson-winter-phone.png' });
 
 await b.close();
 console.log(errs.length ? '오류:\n' + errs.join('\n') : 'e2e 통과');

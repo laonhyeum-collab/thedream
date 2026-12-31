@@ -1,0 +1,20 @@
+// 🌍 세계지도 자료 만들기: Natural Earth 1:50m 나라 경계(퍼블릭 도메인) → hub/voyage/coast.js
+//   npm pack world-atlas 를 풀어서   node tools/worldmap/build.mjs <countries-50m.json>
+import fs from 'node:fs';
+const T = JSON.parse(fs.readFileSync(process.argv[2])), { scale: [sx, sy], translate: [tx, ty] } = T.transform, TOL = +process.env.TOL || 0.17;
+const px = (lon) => ((lon + 25 + 720) % 360) / 3 - 60, pz = (lat) => (75 - lat) / 2.5 - 25;
+const arcs = T.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
+const thin = (L) => { if (L.length < 3) return L; const keep = new Uint8Array(L.length); keep[0] = keep[L.length - 1] = 1; const S = [[0, L.length - 1]], loop = Math.hypot(L[0][0] - L.at(-1)[0], L[0][1] - L.at(-1)[1]) < 1e-6; if (loop) { let m = 0, far = 0; L.forEach((p, i) => { const d = Math.hypot(p[0] - L[0][0], p[1] - L[0][1]); if (d > far) { far = d; m = i; } }); keep[m] = 1; S.splice(0, 1, [0, m], [m, L.length - 1]); }
+  while (S.length) { const [a, b] = S.pop(); let m = -1, far = TOL; const [ax, ay] = L[a], [bx, by] = L[b], D = Math.hypot(bx - ax, by - ay) || 1e-9; for (let i = a + 1; i < b; i++) { const d = D < 1e-8 ? Math.hypot(L[i][0] - ax, L[i][1] - ay) : Math.abs((bx - ax) * (ay - L[i][1]) - (ax - L[i][0]) * (by - ay)) / D; if (d > far) { far = d; m = i; } } if (m > 0) { keep[m] = 1; S.push([a, m], [m, b]); } } return L.filter((_, i) => keep[i]); };
+const A = arcs.map(thin), ring = (r) => r.flatMap((i, k) => { const L = i < 0 ? [...A[~i]].reverse() : A[i]; return k ? L.slice(1) : L; });
+// 왼쪽 끝(서경 25도)에서 지도를 자르고, 남극은 빼요
+const cut = (L, side, v, less) => { const out = [], ok = (p) => (less ? p[side] <= v : p[side] >= v); L.forEach((p, i) => { const q = L[(i + 1) % L.length], mid = () => { const t = (v - p[side]) / (q[side] - p[side]); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }; if (ok(p)) { out.push(p); if (!ok(q)) out.push(mid()); } else if (ok(q)) out.push(mid()); }); return out; };
+const area = (L) => Math.abs(L.reduce((s, p, i) => { const q = L[(i + 1) % L.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+const NAME = { '410': 'kr', '392': 'jp', '156': 'cn', '704': 'vn', '764': 'th', '702': 'sg', '360': 'id', '036': 'au', '554': 'nz', '152': 'cl', '604': 'pe', '076': 'br', '484': 'mx', '840': 'us', '124': 'ca', '826': 'gb', '578': 'no', '528': 'nl', '276': 'de', '250': 'fr', '724': 'es', '504': 'ma', '380': 'it', '300': 'gr', '792': 'tr', '818': 'eg', '404': 'ke', '710': 'za', '356': 'in' };
+const out = []; let n = 0;
+for (const g of T.objects.countries.geometries) {
+  if (g.id === '010') continue; const cc = NAME[String(g.id).padStart(3, '0')] || '', polys = (g.type === 'Polygon' ? [g.arcs] : g.arcs || []).flatMap((p) => { const R = p.map(ring); if (R[0].length < 4) return []; const crosses = R[0].some((q) => q[0] < -25) && R[0].some((q) => q[0] > -25) && Math.min(...R[0].map((q) => q[0])) > -120 && Math.max(...R[0].map((q) => q[0])) < 20; return (crosses ? [R.map((r) => cut(r, 0, -25.02, true)), R.map((r) => cut(r, 0, -24.98, false))] : [R]).map((X) => X.map((r) => cut(cut(r, 1, 79, true), 1, -56, false).map(([a, b]) => [px(Math.abs(a - 180) < 1e-6 ? 180 : a), pz(b)]))); })
+    .filter((R) => R[0].length >= 4 && area(R[0]) > (cc ? 0.1 : 0.4)).map((R) => R.filter((r, i) => !i || (r.length >= 4 && area(r) > 0.12)));
+  if (polys.length) { out.push([cc, polys.map((R) => R.map((r) => { let x = 0, z = 0; const L = []; const q = r.map(([a, b]) => [Math.round(a * 50), Math.round(b * 50)]).filter((p, i, s) => !i || p[0] !== s[i - 1][0] || p[1] !== s[i - 1][1]); if (q.length > 1 && q[0][0] === q.at(-1)[0] && q[0][1] === q.at(-1)[1]) q.pop(); for (const [a, b] of q) { L.push(a - x, b - z); x = a; z = b; n++; } return L; }))]); }
+}
+fs.writeFileSync(new URL('../../hub/voyage/coast.js', import.meta.url), '// 나라 모양(저절로 만든 파일: tools/worldmap/build.mjs). Natural Earth 1:50m, 퍼블릭 도메인. [국기 이름, [[바깥선, 구멍…], …]], 숫자는 앞 점과의 차이(지도 한 칸 = 50)\nexport const COAST = ' + JSON.stringify(out) + ';\n'); console.log(out.length, '나라', n, '점', out.filter((c) => c[0]).length);

@@ -17,7 +17,9 @@ const GW = (() => {
   async function auth() { const me = (await acc()).current(); return me ? { loginId: me.loginId, token: me.token } : null; }
   // 로그인 화면을 띄워요. 저장소가 없으면 { guest: true }
   async function login() { return (await acc()).require({ app: '우리 게임 회사', guest: false, cancel: true }); }
-  async function logout() { (await acc()).logout(); }
+  async function logout() { await window.bbFlush?.(); (await acc()).logout(); }
+  // 만들던 게임을 두는 곳: 로그인했으면 아이 계정, 아니면 이 기기
+  async function store() { return (await import(new URL('../../hub/drafts.js', BASE).href)).openStore('game-workshop'); }
 
   // 학생: 내 게임 내기 · 내 것 보기
   async function submit(game) {
@@ -53,5 +55,5 @@ const GW = (() => {
     if (q.get('hub')) u.searchParams.set('hub', q.get('hub'));
     return u.href;
   }
-  return { LESSON, config, call, auth, login, logout, submit, mine, shelf, buildHtml, download, playUrl, shopUrl, fileName };
+  return { LESSON, config, call, auth, login, logout, store, submit, mine, shelf, buildHtml, download, playUrl, shopUrl, fileName };
 })();

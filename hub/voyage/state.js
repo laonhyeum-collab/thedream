@@ -7,7 +7,8 @@ const uniq = (a) => [...new Set(a)];
 // 두 기록을 합쳐요: 한 번 한 일은 사라지지 않아요
 export function merge(a = {}, b = {}) {
   const out = { ...a, ...b, stamps: uniq([...(a.stamps || []), ...(b.stamps || [])]), pz: {} }, nick = b.nick || a.nick; if (nick) out.nick = nick;
-  for (const k of uniq([...Object.keys(a), ...Object.keys(b)]).filter((q) => /^w\d+$/.test(q))) { const p = a[k] || {}, q = b[k] || {}, n = Math.max((p.answers || []).length, (q.answers || []).length); out[k] = { ...p, ...q, answers: Array.from({ length: n }, (_, i) => q.answers?.[i] ?? p.answers?.[i] ?? null) }; for (const f of ['done', 'sailed']) if (p[f] || q[f]) out[k][f] = true; }
+  for (const k of uniq([...Object.keys(a), ...Object.keys(b)]).filter((q) => /^w\d+$/.test(q))) { const p = a[k] || {}, q = b[k] || {}, n = Math.max((p.answers || []).length, (q.answers || []).length); out[k] = { ...p, ...q, answers: Array.from({ length: n }, (_, i) => q.answers?.[i] ?? p.answers?.[i] ?? null) }; if (a[k] && b[k] && (p.v || '') !== (q.v || '')) { out[k] = { ...q, ...(p.app ? { app: true } : {}) }; continue; }   // 선생님이 활동지를 바꿨으면 새로 푼 것만
+    for (const f of ['done', 'sailed']) if (p[f] || q[f]) out[k][f] = true; }
   for (const k of uniq([...Object.keys(a.pz || {}), ...Object.keys(b.pz || {})])) out.pz[k] = { ...(a.pz || {})[k], ...(b.pz || {})[k] };
   // 마을 관광: 본 곳과 찍은 엽서도 사라지지 않아요
   if (a.tour || b.tour) { out.tour = {}; for (const k of uniq([...Object.keys(a.tour || {}), ...Object.keys(b.tour || {})])) out.tour[k] = { ...(a.tour || {})[k], ...(b.tour || {})[k] }; }
@@ -32,6 +33,8 @@ export class Book {
     const h = this.hold(); this.trip = merge(v || {}, h || {}); if (h) this.save(); return this.trip;
   }
   save() { this.keep(this.trip); this.dirty = true; if (!this.busy) this.push(); }
+  // 나가기 전에: 다 저장될 때까지 잠깐 기다려요. 못 했으면 false(이 기기에 적어 둔 것은 그대로 남아요)
+  async flush(ms = 8000) { const end = Date.now() + ms; while ((this.busy || this.dirty) && Date.now() < end) await new Promise((r) => setTimeout(r, 100)); return !this.busy && !this.dirty; }
   async push() {
     this.busy = true; let wait = 1500;
     while (this.dirty) { this.dirty = false; try { await Account.call({ action: 'kvSet', key: this.key, value: JSON.stringify(this.trip) }); if (!this.dirty) this.keep(null); wait = 1500; } catch (e) { this.dirty = true; this.onFail?.(e); if (/다시 로그인/.test(e.message)) break; await new Promise((r) => setTimeout(r, wait)); wait = Math.min(30000, wait * 2); } }

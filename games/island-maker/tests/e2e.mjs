@@ -30,7 +30,7 @@ const opt = (p, t) => p.locator('.opt', { hasText: t }).first().click();
 try {
   // 1) 휴대폰으로 만들기 + 그림 그리기
   const p = await kid(0, { width: 390, height: 844 }, true);
-  await p.goto(ROOT + 'island-maker/'); await p.waitForSelector('.empty'); ok(/아직 걸린/.test(await p.textContent('.empty')), '빈 오락실 안내'); await wide(p, '오락실'); await small(p, '오락실'); await shot(p, 'm1', true);
+  await p.goto(ROOT + 'island-maker/'); await p.waitForSelector('.empty'); ok(/아직 친구들이 건/.test(await p.textContent('.empty')) && await p.locator('.frame').count() === 9, '빈 오락실: 예시 게임이 첫 화면에 바로 보여요'); await wide(p, '오락실'); await small(p, '오락실'); await shot(p, 'm1', true);
   await p.click('text=🔨 게임 만들기');
   for (const t of ['혼자 하기', '내 마음대로', '사방으로 걷기', '끝까지 버티기', '쫓아와요']) { await wide(p, t); await small(p, t); await opt(p, t); }
   await shot(p, 'm2', true); await opt(p, '내가 그리기');

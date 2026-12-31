@@ -90,5 +90,5 @@ $('#ask').onsubmit = async (e) => {
   finally { b.disabled = false; }
 };
 $('#out').onclick = () => { Account.logout(); location.reload(); };
-$('#homeLink').href = new URL('../world/' + location.search, location.href).href;
+$('#homeLink').href = new URL('../voyage/' + location.search, location.href).href;
 start();

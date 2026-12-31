@@ -1,131 +1,46 @@
-// 꼬마 그림책 작가 — 브라우저로 끝까지 해 보기 (games 폴더에서 python3 -m http.server 8765)
+// 아이가 되어 처음부터 끝까지: 로그인 → 놓기 → 블록 → 여러 쪽 → 미션 → 표지 → 책 보기 → 내기 → 선생님 통과 → 친구 책 읽고 칭찬
+//   BASE=http://localhost:8765/ SHOT=폴더 SIZE=390x790 PART=make|publish node games/picture-book/tests/e2e.mjs
 import { createRequire } from 'node:module';
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
-import assert from 'node:assert/strict';
-const BASE = process.env.BASE || 'http://localhost:8765/games/picture-book/';
-const API = 'https://script.google.com/macros/s/TEST/exec';
-const OUT = process.env.SHOTS || '/tmp';
-const browser = await chromium.launch();
-const errs = [];
-let sent = null;
-async function page(opts) {
-  const ctx = await browser.newContext(opts);
-  const p = await ctx.newPage();
-  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|fonts/.test(m.text())) errs.push(m.text()); });
-  p.on('pageerror', (e) => errs.push(String(e)));
-  await p.route('https://fonts.googleapis.com/**', (r) => r.abort());
-  await p.route(API, async (r) => {
-    const b = JSON.parse(r.request().postData());
-    let d = { ok: true };
-    if (b.action === 'classList') d = { ok: true, schools: [{ id: 'sm', name: '마곡초' }], classes: [{ code: 'testcls1', school: 'sm', name: '1~2학년', kind: 'special', term: '겨울방학', apps: ['picture-book'] }] };
-    if (b.action === 'login') d = b.pin === '1234' ? { ok: true, loginId: b.loginId, token: 'tk' } : { ok: false, error: '비밀번호가 달라요' };
-    if (b.action === 'subMine') d = { ok: true, sub: sent ? { state: 'wait', data: sent.data } : null };
-    if (b.action === 'subSubmit') { sent = b; }
-    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) });
-  });
-  return p;
-}
-const p = await page({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
-await p.goto(BASE + `?hub=${encodeURIComponent(API)}&class=testcls1`);
-// 주인공
-await p.click('#looks [data-k="hat"][data-i="1"]');
-await p.click('#looks [data-k="shirt"][data-i="2"]');
-await p.screenshot({ path: OUT + '/pb-1-hero.png' });
-await p.click('#heroDone');
-await p.click('#pop .btn'); // 주인공 배지
-// 장면 1: 오른쪽 3번 + 손 흔들기
-for (const b of ['right', 'right', 'right', 'repeat', 'wave']) await p.click(`#palette [data-b="${b}"]`);
-await p.click('#line .blk.rep'); // ×3
-assert.match(await p.textContent('#line .blk.rep'), /×3/);
-await p.click('#playBtn');
-await p.waitForSelector('#pop:not([hidden])', { timeout: 15000 });
-assert.match(await p.textContent('#popCard'), /명령 배지|반복 배지/);
-await p.screenshot({ path: OUT + '/pb-2-scene.png' });
-await p.click('#pop .btn');
-// 블록을 다 지웠다가 다시 넣어도 배지는 그대로, 새 배지 창도 다시 안 떠요
-await p.click('#clearBtn'); await p.click('#pop .btn.go');
-assert.equal((await p.$$('#badges .bdg.on')).length, 3, '지워도 배지 그대로');
-for (const b of ['right', 'right', 'right', 'repeat', 'wave']) await p.click(`#palette [data-b="${b}"]`);
-await p.click('#playBtn'); await p.waitForTimeout(3800);
-assert.equal(await p.isVisible('#pop'), false, '같은 배지 창이 또 뜨면 안 돼요');
-// 장면 2: 숲, 눈, 말하기
-await p.click('#steps [data-s="s1"]');
-await p.click('#bgs [data-bg="park"]');
-await p.click('#palette [data-b="snow"]');
-await p.click('#palette [data-b="say"]');
-await p.click('#popCard [data-p="와, 눈이다!"]'); await p.click('#popCard .btn.go');
-await p.click('#palette [data-b="jump"]');
-await p.click('#playBtn');
-await p.waitForTimeout(4500);
-await p.screenshot({ path: OUT + '/pb-3-scene2.png' });
-// 장면 3
-await p.click('#steps [data-s="s2"]');
-for (const b of ['left', 'ding', 'say']) await p.click(`#palette [data-b="${b}"]`);
-await p.click('#popCard .btn.go');
-await p.click('#playBtn');
-await p.waitForSelector('#pop:not([hidden])', { timeout: 15000 });
-assert.match(await p.textContent('#popCard'), /이야기 배지/);
-await p.click('#pop .btn');
-// 표지
-await p.click('#steps [data-s="cover"]');
-await p.fill('#title', '눈 오는 날 산책');
-await p.fill('#nick', '해님7<b>');
-assert.equal(await p.inputValue('#nick'), '해님7b', '기호는 빠져요');
-await p.waitForSelector('#pop:not([hidden])'); await p.click('#pop .btn'); // 목소리 배지
-await p.click('#coverColors [data-c="2"]');
-await p.screenshot({ path: OUT + '/pb-4-cover.png' });
+import { loadHub } from '../../../hub/tests/fake-gas.mjs';
+let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/')('playwright'); }
+const BASE = process.env.BASE || 'http://localhost:8765/', HUB = 'https://script.google.com/macros/s/TESTHUB/exec', SHOT = process.env.SHOT || '/tmp', hub = loadHub('t1'), errs = [], [W, H] = (process.env.SIZE || '1024x700').split('x').map(Number);
+const ok = (c, m) => { if (!c) throw new Error('실패: ' + m); console.log('✓ ' + m); };
+const sc = hub.T({ action: 'schoolAdd', name: '[예시] 별빛초' }).schools[0].id, C = hub.T({ action: 'classAdd', school: sc, name: '1~2학년', kind: 'special', term: 'x', apps: ['picture-book'] }).classes[0].code; hub.T({ action: 'classEdit', classCode: C, week: 3 }); hub.T({ action: 'createAccounts', classCode: C, prefix: '눈꽃', count: 2, pin: '2027' });
+const b = await pw.chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), Q = '?hub=' + encodeURIComponent(HUB) + '&class=' + C;
+const tab = async (path = 'games/picture-book/') => { const c = await b.newContext({ viewport: { width: W, height: H } }); await c.route(/^https:\/\/script\.google\.com\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hub.call(JSON.parse(r.request().postData() || '{}'))) })); const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept()); await p.addLocatorHandler(p.locator('#yay'), async () => { await p.evaluate(() => document.querySelector('#yay')?.click()); }); await p.goto(BASE + path + Q); return p; };
+const shot = (p, n) => p.screenshot({ path: `${SHOT}/pb2-${W}-${n}.png` });
+const inside = async (p, id) => { const r = hub.call({ action: 'login', loginId: id, pin: '2027' }); await p.evaluate((a) => sessionStorage.setItem('bb.account', JSON.stringify(a)), { classCode: C, loginId: r.loginId, token: r.token }); await p.reload(); await p.waitForFunction(() => window.__pb?.stage.E); };
+const put = async (p, shelf, k) => { await p.click('#add'); await p.click(`#kinds [data-k=${shelf}]`); await p.click(`#grid [data-g="${k}"]`); await p.waitForSelector('#things .on'); }, add = async (p, g, ...L) => { await p.click(`.groups [data-g=${g}]`); for (const k of L) { await p.click(`[data-b=${k}]`); if (await p.locator('.ed').count()) await p.click('[data-a=ok]'); } }, goals = (p) => p.evaluate(() => __pb.B.goalsDone(__pb.book, __pb.st));
+const yay = async (p) => { await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#yay')?.click()); }, big = (p) => p.evaluate(() => [...document.querySelectorAll('button,a.btn')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 41.5).map((e) => e.className + ' ' + e.textContent.trim().slice(0, 12)));
+
+const PART = process.env.PART || '';
+if (PART !== 'publish') { const p = await tab(); await inside(p, '눈꽃01'); ok(await p.isVisible('#empty') && !(await p.locator('#things [data-o]').count()), '처음 온 아이는 빈 무대'); ok(!(await p.isVisible('#code')), '빈 쪽에서는 블록 칸을 접어요'); await p.click('#empty'); await p.waitForSelector('#kinds'); await p.click('.shut'); ok(true, '안내 글을 누르면 바로 놓기가 열려요'); await p.waitForFunction(() => document.querySelector('#quest').textContent.includes('0/3')); await p.click('#quest'); ok((await p.textContent('.q h2')).startsWith('3차시'), '오늘 차시의 미션이 먼저 나와요'); await p.click('[data-l="0"]'); await shot(p, '0-quest'); await p.click('.shut');
+// 1차시
+await put(p, 'friend', 'f:tokki'); await add(p, 'move', 'right', 'left', 'far', 'near'); await p.locator('#line .b').first().click(); await p.click('[data-n="5"]'); await p.click('[data-a=ok]'); await put(p, 'thing', 'p:gift'); ok(await p.evaluate(() => __pb.book.pages[0].objs[0].sc[0].b[0].n) === 5, '블록을 눌러 칸 수를 바꿔요');
+await p.click('#play'); await p.waitForFunction(() => __pb.st.met); await yay(p); ok((await goals(p))[0].every(Boolean), '1차시 미션: 놓고, 네 방향, 물건 만나기'); await shot(p, '1-first'); if (await p.evaluate(() => __pb.stage.playing)) await p.click('#play');
+// 옮기기 · 되돌리기
+await p.waitForTimeout(700); await yay(p); const box = await p.locator('#stage').boundingBox(), spot = await p.evaluate(() => { const m = __pb.stage.items.get(2), q = __pb.stage.E.at(m.position.x, 0.5, m.position.z); return [q.x, q.y]; }); await p.mouse.move(box.x + spot[0], box.y + spot[1]); await p.mouse.down(); await p.mouse.move(box.x + spot[0] + 60, box.y + spot[1] + 10, { steps: 5 }); await p.mouse.up(); const moved = await p.evaluate(() => __pb.book.pages[0].objs[1].x); ok(moved !== 2.5, '손가락으로 끌어서 옮겨요 → ' + moved); await p.click('#undo'); ok(await p.evaluate(() => __pb.book.pages[0].objs[1].x) === 2.5, '되돌리기');
+// 2차시
+await p.click('#things [data-o="1"]'); await p.click('[data-t=name]'); await p.fill('.sheet input', '토토'); await p.click('.sheet .go'); await p.click('[data-t=big]'); for (const k of ['p:cabin', 'p:tent']) await put(p, 'place', k); await p.click('[data-t=small]'); await put(p, 'kid', 'k:13011410'); await yay(p); ok((await goals(p))[1].every(Boolean), '2차시 미션: 이름, 5개, 크기'); await yay(p); await shot(p, '2-five');
+// 3차시
+await add(p, 'flow', 'repeat'); await add(p, 'move', 'jump'); await p.click('#things [data-o="2"]'); await add(p, 'move', 'spin'); await add(p, 'flow', 'forever'); await p.click('#play'); await p.waitForTimeout(900); await yay(p); ok((await goals(p))[2].every(Boolean), '3차시 미션: 반복, 계속, 셋이 함께'); if (await p.evaluate(() => __pb.stage.playing)) await p.click('#play');
+// 4차시
+await p.click('#story'); await p.fill('.sheet textarea', '토토가 선물을 찾았어요.'); await p.click('.sheet .go'); for (const [i, bg] of ['forest', 'sea', 'camp'].entries()) { await p.click('#addPage'); await p.click(`.bgs [data-g=${bg}]`); await put(p, 'friend', ['f:gom', 'f:peng', 'f:horang'][i]); await add(p, 'look', 'wave', 'dance'); await p.click('#story'); await p.fill('.sheet textarea', `${i + 2}쪽 이야기예요.`); await p.click('.sheet .go'); }
+await p.click('#addLine'); await p.click('.menu [data-w=tap]'); await add(p, 'look', 'big'); await yay(p); ok((await goals(p))[3].every(Boolean), '4차시 미션: 네 쪽, 글, 누르면'); await p.click('#play'); const at = await p.evaluate(() => { const m = __pb.stage.items.get(1), q = __pb.stage.E.at(m.position.x, 0.8, m.position.z); return [q.x, q.y]; }), bx = await p.locator('#stage').boundingBox(); await p.mouse.click(bx.x + at[0], bx.y + at[1]); await p.waitForFunction(() => __pb.stage.show3?.actors[0].grow > 1.1); ok(true, '무대에서 친구를 누르면 움직여요'); await shot(p, '3-tap'); await p.click('#play');
+// 5차시
+await add(p, 'talk', 'sound', 'sky'); await add(p, 'look', 'mood'); await add(p, 'flow', 'send'); await put(p, 'friend', 'f:yang'); await p.click('#addLine'); await p.click('.menu [data-w=got0]'); await p.click('.groups [data-g=talk]'); await p.click('[data-b=say]'); await p.click('[data-s="고마워!"]'); await p.click('[data-a=ok]');
+await p.click('[data-p="-1"]'); await p.click('#story'); await p.fill('#ct', '토토의 선물'); await p.fill('#cn', '별님'); await p.click('[data-c="2"]'); await p.click('.sheet .go'); for (const k of ['f:tokki', 'f:gom', 'f:peng']) await put(p, 'friend', k); await yay(p); ok((await goals(p))[4].every(Boolean), '5차시 미션: 신호, 소리·날씨·표정, 표지'); await p.waitForTimeout(900); await shot(p, '4-cover');
+await p.click('[data-tab=make]'); const small = await big(p); ok(!small.length, '누르기 작은 단추가 없어요 ' + small.join(' | ')); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '옆으로 넘치지 않아요'); await p.context().close(); }
+if (PART !== 'make') {
+const O = (k, x, z, ...sc) => ({ k, x, z, s: 2, sc: sc.map(([w, ...b]) => ({ w, b })) }), BOOK = { v: 2, title: '토토의 선물', nick: '별님', color: 2, cover: { bg: 'field', text: '', objs: [O('f:tokki', 0, 0)] }, pages: [['village', '토토가 선물을 찾았어요.'], ['sea', '바다에 갔어요.'], ['camp', '잘 자요.']].map(([bg, text]) => ({ bg, text, objs: [O('f:tokki', -2, 0, ['open', { t: 'right', n: 2 }, { t: 'say', text: '안녕!' }]), O('p:gift', 2, 0)] })) };
+const p = await tab(); await inside(p, '눈꽃01'); await p.evaluate((B) => { __pb.change(() => Object.assign(__pb.book, __pb.B.cleanBook(B))); }, BOOK); await p.waitForTimeout(600);
 // 책 보기
-await p.click('#steps [data-s="read"]');
-await p.click('#rNext'); await p.waitForTimeout(800);
-await p.screenshot({ path: OUT + '/pb-5-read.png' });
-// 출판하기
-await p.click('#steps [data-s="send"]');
-await p.click('#lgo'); await p.waitForSelector('#bbId');
-await p.screenshot({ path: OUT + '/pb-6-login.png' });
-await p.fill('#bbId', '7'); await p.fill('#bbPin', '0000'); await p.click('#bbGo');
-await p.waitForSelector('#bbSay.bad');
-await p.fill('#bbPin', '1234'); await p.click('#bbGo');
-await p.click('#sgo');
-await p.waitForSelector('#pop:not([hidden])');
-assert.match(await p.textContent('#popCard'), /작가 배지/);
-await p.click('#pop .btn');
-await p.waitForSelector('text=선생님이 보고 있어요');
-assert.equal(sent.kind, 'book'); assert.equal(sent.lesson, 'pb-maggok12');
-const data = JSON.parse(sent.data);
-assert.equal(data.scenes.length, 3); assert.equal(data.title, '눈 오는 날 산책');
-assert.equal((await p.$$('#badges .bdg.on')).length, 6, '배지 6개');
-await p.screenshot({ path: OUT + '/pb-6-send.png' });
-// 새로 고침해도 남아 있어요
-await p.reload();
-assert.equal((await p.$$('#badges .bdg.on')).length, 6);
-// 읽기 화면(선생님 제출함 링크)
-const b64 = Buffer.from(sent.data, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-await p.goto(BASE + 'read.html#b=' + b64);
-assert.match(await p.textContent('.cover'), /눈 오는 날 산책/);
-await p.click('#n'); await p.click('#n');
-await p.waitForTimeout(1500);
-await p.screenshot({ path: OUT + '/pb-7-reader.png' });
-// 우리 반 책장
-await p.unroute(API);
-await p.route(API, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, list: [{ title: data.title, kind: 'book', data: sent.data }, { title: data.title, kind: 'book', data: sent.data.replace('눈 오는 날 산책', '눈사람 친구') }] }) }));
-await p.goto(BASE + `shelf.html?hub=${encodeURIComponent(API)}&class=testcls1`);
-await p.waitForTimeout(800);
-assert.equal((await p.$$('.shelf a')).length, 2, '책장에 2권');
-await p.screenshot({ path: OUT + '/pb-8-shelf.png' });
-// 휴대폰
-for (const dev of ['iPhone SE', 'Galaxy S9+']) {
-  const m = await page({ ...devices[dev] });
-  await m.goto(BASE);
-  for (const s of ['hero', 's0', 'cover', 'read', 'send']) {
-    await m.evaluate((x) => document.querySelector(`#steps [data-s="${x}"]`).click(), s);
-    await m.waitForTimeout(200);
-    const over = await m.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(over <= 1, `${dev} ${s} 옆으로 넘침 ${over}`);
-  }
-  await m.evaluate(() => document.querySelector('#steps [data-s="s0"]').click());
-  for (const b of ['right', 'jump', 'repeat', 'left']) await m.click(`#palette [data-b="${b}"]`);
-  await m.screenshot({ path: OUT + `/pb-phone-${dev.replace(/\W/g, '')}.png`, fullPage: true });
+await p.click('[data-tab=read]'); for (let i = 0; i < 4; i++) { await p.waitForTimeout(500); if (i === 1) await shot(p, '5-read'); await p.click('[data-r=next]'); } ok((await p.textContent('.rend')).includes('별님') && await p.evaluate(() => __pb.st.all), '끝까지 읽으면 「끝」');
+// 내기 → 통과 → 책장
+await p.click('[data-tab=send]'); await p.waitForSelector('#sgo'); ok(await p.isEnabled('#sgo'), '낼 준비가 됐어요'); await p.click('#sgo'); await p.waitForFunction(() => /보고 있어요/.test(document.querySelector('.state')?.textContent)); ok(true, '선생님께 냈어요'); const L = hub.T({ action: 'subList', classCode: C, lesson: 'pb-maggok12' }).list; ok(L.length === 1 && L[0].kind === 'book' && L[0].data.length < 5900, `제출함에 도착(${L[0].data.length}자)`); hub.T({ action: 'subMark', classCode: C, lesson: 'pb-maggok12', loginId: '눈꽃01', state: 'ok' });
+const link = Buffer.from(L[0].data).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), t = await tab('games/picture-book/read.html'); await t.goto(BASE + 'games/picture-book/read.html#b=' + link); await t.reload(); await t.waitForSelector('.cover'); await t.click('[data-r=next]'); ok((await t.textContent('.rtext')).includes('선물을 찾았어요'), '선생님이 제출함에서 책을 넘겨 봐요'); await t.context().close();
+const s = await tab('games/picture-book/shelf.html'); await s.click('.shelf [data-r="0"]'); await s.click('[data-r=out]'); ok(await s.locator('.shelf .cover').count() === 1, 'TV 책장에서 열고 닫아요'); await s.waitForSelector('.shelf .cpic img'); await shot(s, '7-shelf'); await s.context().close();
+// 친구가 읽고 칭찬
+const q = await tab(); await inside(q, '눈꽃02'); ok(await q.isVisible('#empty'), '다음 아이는 빈 무대'); await q.click('[data-tab=send]'); ok(await q.locator('#sgo').isDisabled(), '빈 책은 낼 수 없고 까닭을 알려 줘요: ' + await q.textContent('.need')); await q.click('#shelf [data-r="0"]'); for (let i = 0; i < 4; i++) await q.click('[data-r=next]'); await q.click('.praise button >> nth=1'); ok((await q.textContent('.rend')).includes('별님') && await q.evaluate(() => __pb.st.read) === 1, '친구 책을 읽고 칭찬해요'); await shot(q, '8-praise');
 }
-await browser.close();
-assert.deepEqual(errs, []);
-console.log('e2e 통과');
+await b.close(); ok(!errs.length, '화면 오류 0건 ' + errs.join('|')); console.log('e2e 통과');

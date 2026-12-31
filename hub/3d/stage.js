@@ -49,12 +49,12 @@ export class Stage {
     this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(canvas);
   }
   ratio() { return Math.min(devicePixelRatio || 1, [1.75, 1.25, 1, 0.75][this.level]); }
-  fit() { const w = this.canvas.clientWidth || 640, h = this.canvas.clientHeight || 360; this.R.setPixelRatio(this.ratio()); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1.2 ? Math.min(74, this.fov * 1.35) : this.fov; this.baseFov = this.cam.fov; this.cam.updateProjectionMatrix(); }
+  fit() { const w = this.canvas.clientWidth || 640, h = this.canvas.clientHeight || 360; this.R.setPixelRatio(this.ratio()); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1.2 ? Math.min(74, this.fov * 1.35) : this.fov; this.baseFov = this.cam.fov; this.cam.updateProjectionMatrix(); if (this.on) this.R.render(this.S, this.cam); }   // 크기를 바꾸면 화면이 지워지니 바로 다시 그려요
   aim(x, z) { this.sun.target.position.set(x, 0, z); this.sun.position.copy(this.sun.target.position).add(this.off); }   // 그림자가 카메라를 따라오게
   cameraTo(p, l, k, dt) { const c = this.cam; if (!k || !this.placed) { c.position.copy(p); this.look.copy(l); this.placed = true; } else { const v = 1 - Math.exp(-k * dt); c.position.lerp(p, v); this.look.lerp(l, v); } c.lookAt(this.look); if (this.shake > 0.01 && !calm) { c.position.x += (Math.random() - 0.5) * this.shake; c.position.y += (Math.random() - 0.5) * this.shake; } this.shake *= Math.exp(-7 * dt); }
   zoom(f, dt) { const v = damp(this.cam.fov, this.baseFov * f, 5, dt); if (Math.abs(v - this.cam.fov) > 0.02) { this.cam.fov = v; this.cam.updateProjectionMatrix(); } }
   render(raw = 0.016) {   // raw: 진짜로 흐른 시간(초)
-    this.R.render(this.S, this.cam); if (raw > 0.2 || document.hidden) return; this.slow = raw > 0.034 ? this.slow + raw : Math.max(0, this.slow - raw * 0.5);
+    this.on = true; this.R.render(this.S, this.cam); if (raw > 0.2 || document.hidden) return; this.slow = raw > 0.034 ? this.slow + raw : Math.max(0, this.slow - raw * 0.5);
     if (this.slow > 1.6 && this.level < 3) { this.level++; this.slow = 0; if (this.level === 2) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } if (this.level === 3) { this.R.shadowMap.enabled = false; this.sun.castShadow = false; this.S.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); }); } this.fit(); }
   }
   clear() { const keep = new Set([this.hemi, this.sun, this.sun.target]); for (const o of [...this.S.children]) if (!keep.has(o)) { this.S.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material) [].concat(m.material).forEach((q) => { q.map?.dispose(); q.dispose(); }); m.dispose?.(); }); } this.placed = false; }

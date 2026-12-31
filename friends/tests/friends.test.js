@@ -32,3 +32,7 @@ test('무작위: 같은 key는 같은 친구, rnd로 고를 수 있어요', () =
   assert.equal(friendById('없음'), null);
   assert.equal(friendSvg('없음'), '');
 });
+test('게임에 세우는 입체: 18마리 모두 있고, 몸 두 가지와 표정 세 가지가 들어 있어요', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of FRIENDS) { const b = readFileSync(new URL(`../3d/${f.id}.bin`, import.meta.url)), n = b.readUInt32LE(0), h = JSON.parse(b.subarray(4, 4 + n).toString()); assert.deepEqual(Object.keys(h).sort(), ['down', 'face-cheer', 'face-cry', 'face-smile', 'up'], f.id); assert.equal(b.length, 4 + n + Object.values(h).reduce((s, [v, t]) => s + v * 12 + t * 2, 0), f.id); assert.ok(b.length < 900000, f.id); }
+});

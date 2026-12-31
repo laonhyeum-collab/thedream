@@ -4,17 +4,18 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APPS as EDU } from '../../games/eduland/js/catalog.js';
 import { APPS, KINDS, mergeApps, shown, YT, ytId, ytOf } from '../list.js';
 const HOME = fileURLToPath(new URL('../', import.meta.url)), DIST = join(HOME, 'dist');
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(DIST.length + 1));
 
 test('공개하기로 한 것만 들어 있어요', () => {
-  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font|box)\//, /^friends\/(friends\.js$|img\/)/, /^hub\/(theme\.css|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
+  const ok = [/^(index\.html|404\.html|_headers|style\.css|app\.js|list\.js|pub\.js|units\.json)$/, /^(img|font|box)\//, /^friends\/(friends(3d)?\.js$|img\/|3d\/)/, /^hub\/(theme\.css|drafts\.js$|fonts\/|3d\/)/, /^games\/entry-playground\/vendor\/three\//, /^games\/(learning-island\/js\/explorer|entry-playground\/js\/(look|animals))\.js$/, /^math-drill\/((concept|index)\.html|style\.css|js\/|video\/)/, /^games\/(eduland|friend-race|music-street)\//, /^music-factory\/(index\.html|style\.css|js\/|assets\/)/, /^hub\/voyage\/tour\/field\.js$/, /^thumbs\/[a-z0-9-]+\.jpg$/, ...APPS.filter((a) => a.id !== 'math-concept').map((a) => new RegExp('^' + a.from + '/'))];
   assert.deepEqual(files.filter((f) => !ok.some((r) => r.test(f))), []);
   assert.deepEqual(files.filter((f) => /(^|\/)(tests?|tools|docs|lessons|backend|teacher|course|spike|blender)\/|\.(md|docx|hwpx?|pdf|gs|zip|py|map)$/.test(f)), []);
 });
-test('저장소 주소, 메일, 열쇠, 학교 이름, 교안이 화면 파일에 없어요', () => {
-  const bad = /script\.google|github\.io|laonhyeum|@gmail|teacherKey|TEACHER_KEY|lessonGet|AIza[\w-]{20}|마곡초|수업지도안/;
+test('저장소 주소, 메일(문의 메일만 빼고), 열쇠, 학교 이름, 교안이 화면 파일에 없어요', () => {
+  const bad = /script\.google|github\.io|laonhyeum|(?<!\bblockbitedu)@gmail|teacherKey|TEACHER_KEY|lessonGet|AIza[\w-]{20}|마곡초|수업지도안/;
   for (const f of files.filter((f) => /\.(html|js|css|json|webmanifest|svg|txt)$/.test(f))) assert.ok(!bad.test(readFileSync(join(DIST, f), 'utf8')), f);
 });
 test('앱마다 여는 화면과 그림이 있고, 다른 앱으로 새는 링크가 없어요', () => {
@@ -25,6 +26,10 @@ test('앱마다 여는 화면과 그림이 있고, 다른 앱으로 새는 링�
     assert.ok(a.k.length && a.k.every((k) => KINDS.some((x) => x[0] === k)));
   }
   assert.match(readFileSync(join(DIST, 'math-drill/index.html'), 'utf8'), /data-pub[^]*pub\.js/); assert.ok(!existsSync(join(DIST, 'games/play-yard')));
+});
+test('에듀랜드: 고를 수 있는 놀이가 모두 홈페이지 안에서 열리고, 로고가 나와요', () => {
+  const t = readFileSync(join(DIST, 'games/eduland/index.html'), 'utf8'); assert.match(t, /data-pub/); assert.match(t, /블록앤비트/); assert.ok(!t.includes('<!--공개용'));
+  for (const a of EDU) { assert.ok(existsSync(join(DIST, a.path.split('#')[0], 'index.html')), a.path); assert.ok(existsSync(join(DIST, 'thumbs', a.id + '.jpg')), a.id); }
 });
 test('화면이 부르는 파일이 빠짐없이 들어 있어요', () => {
   const miss = [];
@@ -66,4 +71,11 @@ test('서버: 문의는 이 사이트에서 온 것만, 저장소에는 정해 �
 test('영상 파일 주소는 닫고 표지 그림만 보내요', async () => {
   const { onRequest: v } = await import('../functions/math-drill/video/[name].js'), get = (name) => v({ params: { name }, next: () => new Response('그림') });
   assert.equal(get('e11_num1.mp4').status, 404); assert.equal(get('e11_num1.jpg').status, 200);
+});
+test('홈페이지 코딩·사고력: 고르기 전에는 기본 놀이, 고른 뒤에는 고른 것만. 저장소가 받는 모양이에요', async () => {
+  const { HOME, homePicks, merge, pack, APPS: E } = await import('../../games/eduland/js/catalog.js');
+  const b = homePicks(null); for (const h of HOME) assert.deepEqual(b[h.id], h.base.filter((id) => E.some((a) => a.id === id))), assert.equal(b[h.id].length, h.base.length);
+  const all = merge(null).map((a) => ({ ...a, on: true, star: true })), pick = { code: ['snow-match', 'robot-maze'], think: ['snow-match'] }, s = pack(all, true, pick);
+  assert.deepEqual(homePicks(s), pick); assert.deepEqual(homePicks(pack(all, true, { code: [], think: [] })), { code: [], think: [] }); assert.equal(merge(s).length, E.length);
+  const full = pack(all, true, { code: E.map((a) => a.id).slice(0, 60), think: E.map((a) => a.id).slice(0, 60) }); assert.ok(JSON.stringify(full).length < 8500 && full.list.length <= 260); for (const r of full.list) assert.match(r, /^([a-z0-9-]{1,30})\|[a-z]{1,10}\|[012]$/); assert.equal(new Set(full.list.map((r) => r.split('|')[0])).size, full.list.length);
 });

@@ -1,6 +1,7 @@
 // ✏️ 선 그림과 국기
 const I = (d) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ic = {
+  out:I('<path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/>'),
   home:I('<path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-5.500h4V20"/>'),
   cam:I('<path d="M3 7.500h4.500L9 5h6l1.500 2.500H21V19H3Z"/><circle cx="12" cy="13" r="3.600"/>'),
   walk:I('<circle cx="13" cy="4.500" r="2"/><path d="m9 21 2.500-6L9 12l1-5 4 2 3 2M11.500 15l4 6M10 7 6.500 9.500V13"/>'),
@@ -17,6 +18,7 @@ export const ic = {
   snow:I('<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17"/>'),
   file:I('<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'),
   art:I('<path d="M3 20 12 4l9 16ZM8 20v-5h8v5"/>'),
+  hop:I('<path d="M12 14V3m-5 5 5-5 5 5M4 20c2.500-3 13.500-3 16 0"/>'),
   face:I('<circle cx="12" cy="8.5" r="5"/><path d="M4 21c1-5 4.5-6.5 8-6.500s7 1.5 8 6.5"/>')
 };
 export const flag = (cc) => `<img class="fl" src="${new URL(`./flags/${cc}.webp`, import.meta.url).href}" alt="">`;

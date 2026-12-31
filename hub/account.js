@@ -6,7 +6,8 @@
 //   학교·반은 선생님 교실 관리 앱에서만 바꿔요. 앱 코드는 그대로예요.
 //   반은 고르지 않아요: 계정에 반이 들어 있어서 아이디·비밀번호만 넣으면 돼요.
 //   선생님 계정(teacher: true)은 어느 학교·반이든 들어가요: 로그인한 뒤 반을 고르고, 화면 왼쪽 「선생님」 표로 바꿔요.
-//   이 기기에서 한 번 들어가면 같은 사이트의 다른 앱도 같은 반·계정으로 열려요.
+//   로그인은 기기에 남기지 않아요(태블릿을 여럿이 돌려 써요). 지금 열린 창에만 있고, 창을 닫거나 새로 열면 다시 로그인해요.
+//   같은 창에서 옮겨 다니는 앱은 같은 반·계정으로 이어져요.
 import { HUB_CONFIG } from './config.js';
 import '../friends/friends.js';   // 말랑 친구들(<ttok-friend>)
 
@@ -14,8 +15,15 @@ const KEY = 'bb.account';
 const API_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const CODE_RE = /^[a-z0-9]{8}$/;
 
-function read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch { return {}; } }
-function write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* 저장 못 해도 이번엔 돼요 */ } }
+const HAND = 'bb.hand';   // 선생님이 교실 관리에서 누른 반을 새 창에 한 번만 건네줘요
+let mem = {};   // 창 저장을 못 쓰는 기기에서는 이 화면에서만 기억해요
+function read() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null') || mem; } catch { return mem; } }
+function write(v) { mem = v; try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch { /* 이 화면에서만 */ } }
+try {
+  localStorage.removeItem(KEY);   // 예전에 기기에 남겨 둔 로그인은 지워요
+  const h = JSON.parse(localStorage.getItem(HAND) || 'null'), q = new URLSearchParams(location.search).get('class');
+  if (h && (Date.now() - h.at > 60000 || (q && h.me.classCode === q))) { localStorage.removeItem(HAND); if (Date.now() - h.at <= 60000) write(h.me); }
+} catch { /* 로그인 화면부터 */ }
 
 function endpoint() {
   const q = new URLSearchParams(location.search).get('hub');
@@ -81,7 +89,11 @@ export const Account = {
     write({ teacher: true, loginId: r.loginId, token: r.token, classCode: code || '', classes: r.classes || [] });
     return this.current() || { teacher: true, pick: true };
   },
-  // 나가기: 이 기기에서 계정을 지워요(다음 아이는 자기 아이디로)
+  // 교실 관리에서 반을 눌렀을 때: 새로 여는 창(?class=)이 1분 안에 한 번 받아 가요
+  handTeacher(r, code) { try { localStorage.setItem(HAND, JSON.stringify({ at: Date.now(), me: { teacher: true, loginId: r.loginId, token: r.token, classCode: code, classes: r.classes || [] } })); } catch { /* 로그인 화면이 나와요 */ } },
+  // 선생님: 어느 학교 반으로 볼지 다시 골라요
+  chooseClass(app) { return new Promise((resolve) => openSheet({ app, guest: false }, resolve)); },
+  // 나가기: 계정을 지워요(다음 아이는 자기 아이디로)
   logout() { write({}); },
   forgetClass() { write({}); },
   // 로그인 화면을 띄우고, 들어가면 아이 정보를 돌려줘요. 저장소가 없으면 { guest: true } (연습)
@@ -174,10 +186,10 @@ function pickClass(box, title, done) {
 }
 // 학생 화면 왼쪽의 작은 「선생님」 표: 지금 어느 반인지 보이고, 누르면 반을 바꾸거나 나가요
 function teacherTag(k) {
-  if (document.getElementById('bb-teacher') || !document.body) return;
-  const b = Object.assign(document.createElement('button'), { id: 'bb-teacher', type: 'button', textContent: '선생님' });
+  if (!document.body) return; const name = ['선생님', k.school, k.name].filter(Boolean).join(' · '), had = document.getElementById('bb-teacher'); if (had?.textContent === name) return; had?.remove();
+  const b = Object.assign(document.createElement('button'), { id: 'bb-teacher', type: 'button', textContent: name });
   b.title = `${k.school || ''} ${k.name || ''} · 반 바꾸기`.trim(); b.setAttribute('aria-label', b.title);
-  b.style.cssText = 'position:fixed;left:0;top:42%;z-index:9990;writing-mode:vertical-rl;font:17px Jua,system-ui,sans-serif;letter-spacing:1px;color:#FFF8EC;background:#4A3426;border:0;border-radius:0 14px 14px 0;padding:14px 7px;min-height:44px;cursor:pointer;opacity:.9';
+  b.style.cssText = 'position:fixed;left:0;top:50%;transform:translateY(-50%);max-height:80vh;overflow:hidden;z-index:9990;writing-mode:vertical-rl;font:17px Jua,system-ui,sans-serif;letter-spacing:1px;color:#FFF8EC;background:#4A3426;border:0;border-radius:0 14px 14px 0;padding:14px 7px;min-height:44px;cursor:pointer;opacity:.9';
   b.onclick = () => openSheet({ cancel: true, app: `지금 ${[k.school, k.name].filter(Boolean).join(' ')}` }, (r) => { if (!r.cancel) location.reload(); });
   document.body.append(b);
 }

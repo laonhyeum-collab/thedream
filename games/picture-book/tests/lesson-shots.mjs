@@ -1,85 +1,32 @@
-// 교안(lessons/game/maggok-12) 그림 만들기: games 폴더에서 python3 -m http.server 8765 후 node tests/lesson-shots.mjs
+// 교안(lessons/game/maggok-12) 그림 만들기: 저장소 맨 위에서 python3 -m http.server 8765 를 켜고 node games/picture-book/tests/lesson-shots.mjs
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-const { chromium } = createRequire(import.meta.url)('playwright');
-const BASE = process.env.BASE || 'http://localhost:8765/picture-book/';
-const API = 'https://script.google.com/macros/s/TEST/exec';
-const OUT = fileURLToPath(new URL('../../../lessons/game/maggok-12/', import.meta.url));
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
-const p = await ctx.newPage();
-await p.route('https://fonts.googleapis.com/**', (r) => r.abort());
-let sent = null;
-await p.route(API, async (r) => {
-  const b = JSON.parse(r.request().postData()); let d = { ok: true };
-  if (b.action === 'login') d = { ok: true, loginId: b.loginId, token: 'tk' };
-  if (b.action === 'subMine') d = { ok: true, sub: sent ? { state: 'wait', data: sent.data } : null };
-  if (b.action === 'subSubmit') sent = b;
-  if (b.action === 'subShelf') d = { ok: true, list: sent ? [0, 1, 2, 3].map((i) => { const x = JSON.parse(sent.data); x.title = ['눈 오는 날 산책', '눈사람 친구', '폴짝 토끼 놀이', '우리 집 파티'][i]; x.cover = i; x.nick = ['해님7', '별빛', '구름이', '딸기'][i]; x.hero = { skin: i % 3, hair: (i + 1) % 3, style: i % 3, shirt: i, hat: (i + 1) % 4 }; return { kind: 'book', data: JSON.stringify(x) }; }) : [] };
-  await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) });
-});
-const shot = (sel, n, f) => p.locator(sel).screenshot({ path: `${OUT}${n}/img/${f}` });
-const closePop = async () => { if (await p.isVisible('#pop')) await p.click('#pop .btn'); };
-const done = async () => { await p.waitForFunction(() => !document.querySelector('#line .blk.now'), null, { timeout: 15000 }); await p.waitForTimeout(150); };
-const add = async (...ids) => { for (const b of ids) await p.click(`#palette [data-b="${b}"]`); };
-p.setDefaultTimeout(8000);
-try {
-await p.goto(BASE + `?api=${encodeURIComponent(API)}&class=t1`);
-await p.evaluate(() => localStorage.clear()); await p.reload();
-
-// 1차시: 빈 장면 → 화살표 줄
-await p.click('#steps [data-s="s0"]');
-await add('right', 'right', 'right', 'wave');
-await p.click('#playBtn'); await done(); await p.waitForTimeout(300); await closePop();
-await shot('#p-scene', '01', 'line.png');
-console.log('2차시');
-// 2차시: 주인공 꾸미기 → 걷기
-await p.click('#steps [data-s="hero"]');
-await p.click('#looks [data-k="style"][data-i="1"]'); await p.click('#looks [data-k="hair"][data-i="1"]'); await p.click('#looks [data-k="shirt"][data-i="3"]'); await p.click('#looks [data-k="hat"][data-i="2"]');
-await shot('#p-hero', '02', 'hero.png');
-await p.click('#heroDone'); await done(); await closePop();
-await p.click('#clearBtn'); await p.click('#pop .btn.go');
-await add('right', 'right', 'right', 'right', 'wave');
-await p.click('#playBtn'); await p.waitForTimeout(3300);
-await shot('#p-scene', '02', 'walk.png');
-await done(); await closePop();
-console.log('3차시');
-// 3차시: 반복
-await p.click('#clearBtn'); await p.click('#pop .btn.go');
-await add('repeat', 'jump', 'snow'); await p.click('#line .blk.rep');
-await p.click('#playBtn'); await p.waitForTimeout(700);
-await shot('#p-scene', '03', 'repeat.png');
-await p.waitForTimeout(2600); await done(); await closePop();
-await shot('#p-scene', '03', 'snow.png');
-// 4차시: 3장면
-await p.click('#clearBtn'); await p.click('#pop .btn.go');
-await add('right', 'right', 'wave'); await p.click('#playBtn'); await p.waitForTimeout(2400); await done(); await closePop();
-await shot('#p-scene .stage', '04', 'scene1.png');
-await p.click('#steps [data-s="s1"]'); await p.click('#bgs [data-bg="forest"]');
-await add('snow', 'repeat', 'jump'); await p.click('#playBtn'); await p.waitForTimeout(2400); await done(); await closePop();
-await shot('#p-scene .stage', '04', 'scene2.png');
-await p.click('#steps [data-s="s2"]');
-await add('left', 'left', 'wave'); await p.click('#playBtn'); await p.waitForTimeout(2600); await done(); await closePop();
-await shot('#p-scene .stage', '04', 'scene3.png');
-// 5차시: 말풍선 · 소리 · 표지
-await add('say');
-await shot('#popCard', '05', 'say.png');
-await p.click('#popCard [data-p="고마워!"]'); await p.click('#popCard .btn.go');
-await add('ding'); await p.click('#playBtn'); await p.waitForTimeout(5200); await done(); await closePop();
-await shot('#p-scene', '05', 'talk.png');
-await p.click('#steps [data-s="cover"]');
-await p.fill('#title', '눈 오는 날 산책'); await p.fill('#nick', '해님7'); await done(); await closePop();
-await p.click('#coverColors [data-c="1"]');
-await shot('#p-cover', '05', 'cover.png');
-// 6차시: 출판하기 → 책장
-await p.click('#steps [data-s="send"]'); await p.waitForSelector('#lid');
-await shot('#p-send', '06', 'login.png');
-await p.fill('#lid', '7'); await p.fill('#lpin', '1234'); await p.click('#lgo');
-await p.waitForSelector('#sgo'); await shot('#p-send', '06', 'send.png');
-await p.click('#sgo'); await p.waitForSelector('#pop:not([hidden])'); await done(); await closePop();
-await p.waitForSelector('text=선생님이 보고 있어요'); await shot('#p-send', '06', 'wait.png');
-await p.goto(BASE + `shelf.html?api=${encodeURIComponent(API)}&class=t1`); await p.waitForSelector('.shelf a');
-await p.screenshot({ path: `${OUT}06/img/shelf.png` });
-} catch (e) { console.log('ERR', e.message.split('\n')[0]); await p.screenshot({ path: process.env.FAIL || 'fail.png' }); process.exitCode = 1; }
-await browser.close();
-console.log('그림 저장:', OUT);
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { loadHub } from '../../../hub/tests/fake-gas.mjs';
+import { BOOK } from './sample-book.mjs';
+let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/')('playwright'); }
+const BASE = process.env.BASE || 'http://localhost:8765/', HUB = 'https://script.google.com/macros/s/TESTHUB/exec', OUT = fileURLToPath(new URL('../../../lessons/game/maggok-12/', import.meta.url)), hub = loadHub('t1');
+const sc = hub.T({ action: 'schoolAdd', name: '[예시] 학교' }).schools[0].id, C = hub.T({ action: 'classAdd', school: sc, name: '1~2학년', kind: 'special', term: 'x', apps: ['picture-book'] }).classes[0].code; hub.T({ action: 'createAccounts', classCode: C, prefix: '별', count: 6, pin: '2027' });
+const b = await pw.chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), ctx = await b.newContext({ viewport: { width: 1120, height: 800 } }); await ctx.route(/^https:\/\/script\.google\.com\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hub.call(JSON.parse(r.request().postData() || '{}'))) }));
+const copy = (o) => JSON.parse(JSON.stringify(o)), U = `${BASE}games/picture-book/?hub=${encodeURIComponent(HUB)}&class=${C}`;
+const enter = async (id, book) => { const r = hub.call({ action: 'login', loginId: id, pin: '2027' }), me = { classCode: C, loginId: r.loginId, token: r.token }; hub.call({ action: 'draftSave', name: 'picture-book', data: JSON.stringify({ 'picture-book.draft': JSON.stringify({ book, st: { got: ['cmd', 'hero', 'loop', 'story', 'voice', 'author'] } }) }), ...me }); const p = await ctx.newPage(); p.setDefaultTimeout(30000); await p.goto(BASE + 'hub/config.js'); await p.evaluate((a) => sessionStorage.setItem('bb.account', JSON.stringify(a)), me); await p.goto(U); await p.waitForFunction(() => window.__pb?.stage.ready); await p.waitForTimeout(2600); return p; };
+const shot = async (p, f, sel) => { const [d, n] = f.split('/'); mkdirSync(`${OUT}${d}/img`, { recursive: true }); const o = { path: `${OUT}${d}/img/${n}.jpg`, type: 'jpeg', quality: 84 }; sel ? await p.locator(sel).screenshot(o) : await p.screenshot(o); console.log(f); }, pick = (p, id) => p.click(`#things [data-o="${id}"]`), wait = (p, ms) => p.waitForTimeout(ms);
+const R = (n) => ({ t: 'right', n }), one = (bg, objs) => ({ ...copy(BOOK), pages: [{ bg, text: '', objs }] }), O = (k, x, z, s, name, ...sc) => ({ k, x, z, s, name, sc: sc.map(([w, ...q]) => ({ w, b: q })) });
+const JOBS = {
+  a: async () => {
+    let p = await enter('별01', one('village', [O('f:tokki', -3.5, 0.5, 3, '토토', ['open', R(3), { t: 'far', n: 1 }, { t: 'jump', n: 1 }])])); await pick(p, 1); await wait(p, 900); await shot(p, '01/line'); await p.close();
+    p = await enter('별01', one('field', [O('f:tokki', -3.5, 0.5, 3, '토토', ['open', R(4), { t: 'near', n: 1 }]), O('p:gift', 1.75, 1.5, 3, '')])); await pick(p, 1); await wait(p, 900); await shot(p, '01/meet'); await p.close();
+    p = await enter('별02', copy(BOOK)); await pick(p, 2); await wait(p, 900); await shot(p, '02/stage'); await p.close();
+    p = await enter('별02', one('park', [O('f:gom', -2.25, 1.5, 4, '곰곰'), O('f:tokki', 1.5, 0.25, 2, '토토'), O('p:cabin', 4.5, -3.25, 1, ''), O('p:leaf', -4.75, -3, 1, '')])); await pick(p, 1); await wait(p, 900); await shot(p, '02/size'); await p.close(); },
+  b: async () => {
+    let p = await enter('별03', one('forest', [O('f:daram', -2.5, 0.5, 3, '토리', ['open', { t: 'repeat', n: 3 }, { t: 'jump', n: 1 }]), O('p:snowman', 2.5, 0, 2, '')])); await pick(p, 1); await wait(p, 900); await shot(p, '03/repeat'); await p.close();
+    const camp = copy(BOOK); camp.pages = [camp.pages[2]]; p = await enter('별03', camp); await pick(p, 2); await p.click('#play'); await wait(p, 1500); await shot(p, '03/forever'); await p.close();
+    p = await enter('별04', copy(BOOK)); await wait(p, 1500); await shot(p, '04/pages'); for (let i = 0; i < 3; i++) { if (i) await p.click(`#pages [data-p="${i}"]`); await wait(p, 1300); const u = await p.evaluate(() => __pb.stage.snap(640, 400)); writeFileSync(`${OUT}04/img/b${i + 1}.jpg`, Buffer.from((await p.evaluate((x) => new Promise((ok) => { const m = new Image(); m.onload = () => { const c = document.createElement('canvas'); c.width = 640; c.height = 400; c.getContext('2d').drawImage(m, 0, 0); ok(c.toDataURL('image/jpeg', 0.85)); }; m.src = x; }), u)).split(',')[1], 'base64')); }
+    await p.click('#pages [data-p="1"]'); await pick(p, 1); await p.click('[data-w="2"]'); await wait(p, 900); await shot(p, '04/tap'); await p.close(); },
+  c: async () => {
+    let p = await enter('별05', copy(BOOK)); await pick(p, 1); await p.click('#play'); await p.waitForFunction(() => __pb.stage.show3?.actors.some((a) => a.id === 2 && a.say)); await wait(p, 250); await shot(p, '05/signal'); await p.click('#play'); await p.click('.groups [data-g=talk]'); await p.click('[data-b=sound]'); await wait(p, 500); await shot(p, '05/sound'); await p.click('#undo'); await p.click('[data-p="-1"]'); await wait(p, 1500); await shot(p, '05/cover'); await p.click('[data-tab=send]'); await p.waitForSelector('.mybook .cpic img'); await shot(p, '06/send');
+    for (const [i, [title, nick, color, k, bg]] of [['토토의 겨울 소풍', '별님', 0, null], ['바다로 간 펭펭', '구름', 1, 'f:peng', 'sea'], ['달나라 여행', '초코', 2, 'f:horang', 'space'], ['꽃밭의 비밀', '해님', 4, 'f:byeong', 'field']].entries()) { const q = copy(BOOK); Object.assign(q, { title, nick, color }); if (k) { q.cover = { bg, text: '', objs: [{ ...q.cover.objs[0], k, x: -1.5, s: 4 }, { ...q.cover.objs[1], k: 'f:daram', x: 2.25, s: 2 }] }; } const id = `별0${i + 1}`, r = hub.call({ action: 'login', loginId: id, pin: '2027' }), data = await p.evaluate((x) => __pb.B.packBook(__pb.B.cleanBook(x)), q); hub.call({ action: 'subSubmit', lesson: 'pb-maggok12', kind: 'book', title, data, classCode: C, loginId: id, token: r.token }); hub.T({ action: 'subMark', classCode: C, lesson: 'pb-maggok12', loginId: id, state: 'ok' }); }
+    await p.close(); p = await ctx.newPage(); await p.goto(`${BASE}games/picture-book/shelf.html?hub=${encodeURIComponent(HUB)}&class=${C}`); await p.waitForFunction(() => document.querySelectorAll('.cpic img').length === 4, null, { timeout: 40000 }); await shot(p, '06/shelf'); await p.close();
+    p = await enter('별06', copy(BOOK)); await p.click('[data-tab=send]'); await p.click('#shelf [data-r="1"]'); for (let i = 0; i < 4; i++) await p.click('[data-r=next]'); await wait(p, 300); await shot(p, '06/praise'); await p.close(); },
+};
+for (const k of process.env.JOB ? [process.env.JOB] : Object.keys(JOBS)) await JOBS[k](); await b.close();

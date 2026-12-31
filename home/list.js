@@ -4,7 +4,7 @@
 //   from: 저장소에서 가져올 폴더 · open: 홈페이지에서 여는 주소
 export const KINDS = [['math', '수학'], ['class', '수업용'], ['play', '혼자 · 둘이']];
 export const APPS = [
-  { id: 'robot-maze', name: '블록 로봇 교실 미로', line: '화살표 블록으로 로봇 길 찾기', k: ['play'] },
+  { id: 'robot-maze', name: '블록 로봇 교실 미로', line: '화살표 블록으로 말랑 친구 길 찾기', k: ['play'] },
   { id: 'doll-claw', name: '문방구 앞 인형뽑기', line: '몰래 적어 둔 것을 집게로 뽑아요', k: ['class'] },
   { id: 'star-sum', name: '셈셈 별 따기', line: '주사위 세 개로 셈해서 별 따기', k: ['play'] },
   { id: 'snow-match', name: '눈송이 짝 맞추기', line: '그림자, 반쪽 그림의 짝을 찾아요', k: ['play'] },
@@ -51,3 +51,7 @@ export const ytOf = (id, vids) => ((vids || {})[id] || {}).yt || YT[id] || '';
 export function ytId(v) { const m = String(v || '').trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/); return m ? m[1] : ''; }
 /** 인스타그램 주소. 비어 있으면 그림이 나오지 않아요 */
 export const INSTA = 'https://www.instagram.com/blockbit_edu/';
+/** 문의 화면의 메일 주소. 비어 있으면 나오지 않아요 */
+export const MAIL = 'blockbitedu@gmail.com';
+/** 「코딩」「사고력」 칸 맨 위에 놓을 자료. 한 줄씩 더하면 나타나고, 비어 있으면 자리도 안 보여요: { title: '이름', line: '한 줄 설명', open: '주소' } */
+export const STUFF = { code: [], think: [] };

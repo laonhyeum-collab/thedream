@@ -49,10 +49,10 @@ const pages = [
   liveApp('선생님 게임으로 같이 기획해 봐요'),
 
   { id: 'save', html: () => `
-    <section class="pg"><span class="tag g">끝나기 전에</span><h2>내 게임은 이 컴퓨터에 저장돼요</h2>
+    <section class="pg"><span class="tag g">끝나기 전에</span><h2>내 게임은 내 아이디에 저장돼요</h2>
       <ul class="check" style="max-width:1250px">
-        <li>다음 시간에도 <b>오늘 앉은 자리, 같은 컴퓨터</b>에서 열어요</li>
-        <li>앱 창은 그냥 닫아도 돼요. 다시 열면 그대로 있어요</li>
+        <li>다음 시간에도 <b>내 아이디</b>로 들어와요. 다른 컴퓨터여도 괜찮아요</li>
+        <li>끝나면 <b>마을로 돌아가기</b>를 눌러요. 저장하고 나가요</li>
         <li><b>🆕 새 게임</b>은 누르지 않아요 (다 지워져요)</li>
       </ul>
       <div class="tip" style="margin-top:20px">💡 걱정되면 ④ 칸의 <b>💾 내 게임 파일로 저장</b>을 눌러 두어도 좋아요.</div>

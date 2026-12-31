@@ -76,10 +76,14 @@ export function startNamed(name, { fresh = false } = {}, store = device()) {
   return current;
 }
 
+// 수업 마을에서 로그인하고 왔으면 그 아이의 계정 칸에 저장해요(이름을 고르지 않아요)
+export function startAccount(name, store) { current = { name, store }; return current; }
+
 export const currentPlayer = () => current;
 
 // 작품·기록 저장소: 이름이 있으면 그 이름 칸에, 처음부터 하기면 이번 창에만
 export function playerStore() {
+  if (current?.store) return current.store;
   if (current?.name) {
     const base = device();
     if (!base) return null;

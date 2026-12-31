@@ -53,6 +53,11 @@ function frame(x, sample) {
   if (x.mine) f.append(el('div', { class: 'row' }, btn('고치기', async () => { if (D && ready(D.g) && D.id !== x.id && !await ask('만들던 게임이 있어요. 그 게임 대신 이걸 고칠까요?', '이걸 고칠래요')) return; D = { g: x.g, won: false, id: x.id }; studio(); }), btn('내리기', async (e) => { if (!await ask(`「${x.g.name}」을 오락실에서 내릴까요?`, '내릴래요')) return; e.target.disabled = true; try { await store.del(x.id); if (D?.id === x.id) D.id = ''; toast('게임을 내렸어요'); gallery(true); } catch (er) { toast(er.message); e.target.disabled = false; } })));
   return f;
 }
+// 걸린 게임 받기: 어느 답이든 먼저 온 것을 지금 화면에 바로 그려요. 잠깐 끊기면 저절로 두 번 더 불러요
+let asked = 0, got = 0, waiting = 0, draw = () => {}, fail = () => {};
+function pull(tries = 2) {
+  const no = ++asked, on = online(); waiting++; store.list().then((l) => { waiting--; if (no < got || on !== online()) return; got = no; list = l; draw(); }, (e) => { waiting--; if (no < asked) return; if (tries && !e.relogin) return void setTimeout(() => { if (no === asked) pull(tries - 1); }, tries === 2 ? 700 : 2500); fail(e); });
+}
 async function gallery(fresh = true) {
   const grid = el('div', { class: 'grid' }), tabs = el('div', { class: 'tabs' });
   const art = el('div', { class: 'art' }, ...['소방관', '공주', '우주비행사'].map((n) => img(A.heroSvg(n, 0, 'happy'))));
@@ -64,13 +69,16 @@ async function gallery(fresh = true) {
     if (me !== seq) return;
     tabs.replaceChildren(...[['new', '🆕 새 게임'], ['hot', '👍 인기 게임'], ['mine', '🙂 내 게임'], ['ex', '💡 예시 게임']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)), ...(online() ? [] : [el('button', { type: 'button', onclick: async () => { if (await askLogin('로그인하면 우리 반 친구들 게임도 보여요') === 'in') { list = null; gallery(); } } }, '🔑 로그인')]));
     if (tab === 'ex') { grid.className = 'grid'; grid.replaceChildren(...SAMPLES.map((g) => frame({ g }, true))); return; }
-    if (!list) return;
+    if (!list) { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, '친구들 게임을 불러오는 중…')); return; }
     const l = tab === 'mine' ? list.filter((x) => x.mine) : [...list].sort((a, b) => (tab === 'hot' ? b.likes - a.likes : 0) || String(b.at).localeCompare(String(a.at)));
-    if (l.length) { grid.className = 'grid'; grid.replaceChildren(...l.map((x) => frame(x))); } else { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, tab === 'mine' ? '아직 건 게임이 없어요. 「게임 만들기」를 눌러 첫 게임을 만들어요!' : '아직 걸린 게임이 없어요. 첫 번째 주인공이 되어 봐요!')); }
+    // 건 게임이 적어도 첫 화면이 비지 않게 예시 게임을 아래에 바로 보여요
+    const note = el('p', { class: 'empty' }, tab === 'mine' ? '아직 건 게임이 없어요. 「게임 만들기」를 눌러 첫 게임을 만들어요!' : '아직 친구들이 건 게임이 없어요. 예시 게임을 먼저 해 봐요!'), ex = tab === 'mine' ? [] : [el('h3', {}, '💡 예시 게임 · 눌러서 바로 해 봐요'), el('div', { class: 'grid' }, ...SAMPLES.map((g) => frame({ g }, true)))];
+    grid.className = ''; grid.replaceChildren(l.length ? el('div', { class: 'grid' }, ...l.map((x) => frame(x))) : note, ...ex);
   };
-  if (!online() && !list && tab === 'new') { list = await store.list(); if (!list.length) tab = 'ex'; }
+  if (!online() && !list) list = await store.list();
   paint();
-  if (!list || fresh) { if (!list && tab !== 'ex') { grid.className = ''; grid.replaceChildren(el('p', { class: 'empty' }, '친구들 게임을 불러오는 중…')); } try { list = await store.list(); paint(); } catch (e) { if (me === seq && !list) { grid.className = ''; grid.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), e.relogin ? btn('🔑 로그인', async () => { if (await askLogin('다시 로그인해 주세요') === 'in') gallery(); }) : btn('다시 불러오기', () => gallery()))); } } }
+  draw = paint; fail = (e) => { if (me !== seq || list) return; if (tab === 'ex') return; grid.className = ''; grid.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), e.relogin ? btn('🔑 로그인', async () => { if (await askLogin('다시 로그인해 주세요') === 'in') gallery(); }) : btn('다시 불러오기', () => gallery()))); };
+  if (fresh || (!list && !waiting)) pull();
 }
 function playFriend(x, sample) {
   const box = el('div'), row = el('div', { class: 'row', style: 'margin-top:16px;justify-content:center' });

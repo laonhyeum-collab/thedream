@@ -40,8 +40,9 @@ function respond_(fn) {
 }
 
 var TEACHER_ = {
-  hubState: hubState_, teacherAcc: teacherAcc_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
+  hubState: hubState_, subWait: subWait_, teacherAcc: teacherAcc_, schoolAdd: schoolAdd_, schoolEdit: schoolEdit_, schoolRemove: schoolRemove_,
   classAdd: classAdd_, classEdit: classEdit_, classRemove: classRemove_,
+  sheetGet: inClass_(sheetGet_), sheetSave: inClass_(sheetSave_),
   accounts: inClass_(accounts_), createAccounts: inClass_(createAccounts_), resetPin: inClass_(resetPin_), setAllPins: inClass_(setAllPins_), removeAccount: inClass_(removeAccount_),
   subList: inClass_(subList_), subMark: inClass_(subMark_), subRemove: inClass_(subRemove_),
   msgList: inClass_(msgList_), msgSend: inClass_(msgSend_), msgReadAll: inClass_(msgReadAll_), msgRemove: inClass_(msgRemove_),
@@ -50,8 +51,8 @@ var TEACHER_ = {
   lessonReady: lessonReady_, lessonDraft: lessonDraft_, lessonSave: lessonSave_, lessonRemove: lessonRemove_,
   homeSave: homeSave_, askList: askList_, askMark: askMark_, askRemove: askRemove_,
 };
-var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
-  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_ };
+var STUDENT_ = { kvLoad: kvLoad_, kvSet: kvSet_, draftLoad: draftLoad_, draftSave: draftSave_, subSubmit: subSubmit_, subMine: subMine_, appCheer: appCheer_,
+  myPage: myPage_, mySeen: mySeen_, myMsgSend: myMsgSend_, myFile: myFile_, hello: hello_, myLook: myLook_, mySheet: sheetGet_ };
 
 function route_(p) {
   var a = String(p.action || '');
@@ -61,7 +62,10 @@ function route_(p) {
   if (a === 'classList') return classList_();
   if (a === 'lessonCards') return lessonCards_();   // 수업 교안 목록·교안 열기(개인정보 없음, 열쇠 없이)
   if (a === 'lessonGet') return lessonGet_(p);
-  if (a === 'homeList') return { home: rget_('hub_home', null) };   // 공개용 홈페이지에 보일 앱(숨긴 것은 앱 이름표만)
+  if (a === 'homeList') return { home: rget_('hub_home', null), edu: rget_('hub_edu', null) };   // 공개용 홈페이지·에듀랜드에 보일 앱(숨긴 것은 앱 이름표만)
+  if (a === 'admCode') return admCode_();      // 관리자 앱: 선생님 메일로 번호 보내기 → 번호로 들어가기 → 앱 목록만 고치기
+  if (a === 'admIn') return admIn_(p);
+  if (ADMIN_[a]) { admOk_(p.adminToken); return ADMIN_[a](p); }
   if (a === 'askSend') return askSend_(p);
   if (TEACHER_[a]) {
     if (String(p.teacherKey || '') !== TEACHER_KEY) throw new Error('선생님 열쇠가 맞지 않아요');
@@ -107,16 +111,16 @@ function cleanApps_(v) { return (Array.isArray(v) ? v : []).map(function (x) { r
 
 // 아이 로그인 화면용: 학교 이름 → 반 이름 (반 코드는 로그인 요청에 같이 보내요)
 function classList_() {
-  var sc = schools_();
+  var sc = schools_(), sh = rget_('hub_sheets', {});
   return {
     schools: sc.map(function (s) { return { id: s.id, name: s.name }; }),
-    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null }; }),
+    classes: classes_().filter(function (c) { return !c.hidden; }).map(function (c) { return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null, sheets: sh[c.code] || {} }; }),
   };
 }
 function hubState_() {
-  var list = classes_().map(function (c) {
+  var sh = rget_('hub_sheets', {}), list = classes_().map(function (c) {
     CUR_ = c.code;
-    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at, week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null };
+    return { code: c.code, school: c.school, name: c.name, kind: c.kind, term: c.term || '', apps: c.apps || [], hidden: !!c.hidden, accounts: get_('acc', []).length, at: c.at, week: c.week || 1, season: c.season || '', port: !!c.port, free: c.free || null, sheets: sh[c.code] || {} };
   });
   CUR_ = null;
   return { schools: schools_(), classes: list };
@@ -186,9 +190,39 @@ function classRemove_(p) {
     var c = classOf_(p.classCode); if (!c) throw new Error('반을 찾지 못했어요');
     CUR_ = c.code;
     var pre = pre_();
+    accList_().forEach(function (a) { wipe_(a.id); });
     Object.keys(raw_().getProperties()).forEach(function (k) { if (k.indexOf(pre) === 0) raw_().deleteProperty(k); });
     CUR_ = null;
+    var sh = rget_('hub_sheets', {}); if (sh[c.code]) { delete sh[c.code]; rset_('hub_sheets', sh); }
     rset_('hub_classes', classes_().filter(function (x) { return x.code !== c.code; }));
+    return hubState_();
+  });
+}
+
+// ---------- ✉️ 활동지 고쳐 넣기: 반마다, 차시마다 하나 ----------
+// 고친 차시만 저장해요. 언제 고쳤는지는 hub_sheets { 반코드: { 차시: 고친 표시 } } 에 두어서, 아이 화면은 고친 차시만 받아 가요
+var SHEET_MAX = 5;
+function sheetN_(v) { var n = Math.floor(Number(v)); if (!(n >= 1 && n <= 60)) throw new Error('차시는 1~60이에요'); return n; }
+function sheetGet_(p) { return { sheet: get_('sheet_' + sheetN_(p.n), null) }; }
+function sheetText_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }   // 부등호도 그대로 둬요(화면에서 글자로만 보여요)
+function sheetSave_(p) {
+  var n = sheetN_(p.n), list = null;
+  if (p.sheet != null) {   // 비우면(null) 처음 활동지로 돌아가요. 빈 목록은 「활동지 없음」
+    if (!Array.isArray(p.sheet) || p.sheet.length > SHEET_MAX) throw new Error('문제는 ' + SHEET_MAX + '개까지예요');
+    list = p.sheet.map(function (q, i) {
+      var c = (Array.isArray(q && q.choices) ? q.choices : []).map(function (x) { return sheetText_(x, 40); }), a = q && q.answer != null ? Math.floor(Number(q.answer)) : NaN, t = sheetText_(q && q.q, 120), no = (i + 1) + '번 문제: ';
+      if (!t) throw new Error(no + '문제 글을 써 주세요');
+      if (c.length < 2 || c.length > 4 || c.some(function (x) { return !x; })) throw new Error(no + '보기는 2~4개, 빈칸 없이 써 주세요');
+      if (c.some(function (x, k) { return c.indexOf(x) !== k; })) throw new Error(no + '똑같은 보기가 있어요');
+      if (!(a >= -1 && a < c.length)) throw new Error(no + '정답을 골라 주세요');
+      return { q: t, choices: c, answer: a, why: sheetText_(q.why, 80) };
+    });
+  }
+  return withLock_(function () {
+    var sh = rget_('hub_sheets', {}), my = sh[CUR_] || {};
+    if (list) { set_('sheet_' + n, list); my[n] = new Date().getTime().toString(36); } else { del_('sheet_' + n); delete my[n]; }
+    if (Object.keys(my).length) sh[CUR_] = my; else delete sh[CUR_];
+    rset_('hub_sheets', sh);
     return hubState_();
   });
 }
@@ -309,9 +343,16 @@ function removeAccount_(p) {
   return withLock_(function () {
     var id = normId_(p.loginId), list = accList_(), keep = list.filter(function (x) { return x.id !== id; });
     if (keep.length === list.length) throw new Error('없는 아이디예요');
-    set_('acc', keep); del_('look_' + id);
+    set_('acc', keep); del_('look_' + id); wipe_(id);
     return { loginId: id };
   });
+}
+
+// 계정을 지우면 그 아이의 기록과 만들던 것도 지워요: 나중에 같은 아이디를 새 아이에게 줘도 앞 아이 것이 보이지 않게(파일은 드라이브 휴지통에 30일 남아요)
+function wipe_(id) {
+  keys_('kv_').forEach(function (k) { if (kvMine_(k.slice(3), id)) del_(k); });
+  keys_('draft_').forEach(function (k) { if (k.slice(-id.length - 1) !== '_' + id) return; try { DriveApp.getFileById(get_(k, {}).f).setTrashed(true); } catch (e) { /* 이미 없음 */ } del_(k); });
+  del_('seen_' + id);
 }
 
 // ---------- 💾 아이 기록(계정에 저장: 어느 기기에서도 같아요) ----------
@@ -334,6 +375,26 @@ function kvSet_(p, me) {
   if (!kvMine_(k, me.id)) throw new Error('내 기록만 저장할 수 있어요');
   if (p.value == null) del_('kv_' + k); else raw_().setProperty(pre_() + 'kv_' + k, kvVal_(p.value));
   return { saved: true };
+}
+
+// ---------- ✏️ 만들던 것(계정에 저장): 앱(name)마다, 아이 한 명에 파일 하나 ----------
+// 어느 태블릿에서 로그인해도 자기 것이 이어져요. 크기가 커서 드라이브 폴더의 파일에 두고, 여기에는 파일 번호와 몇 번째 저장인지(rev)만 둬요
+var DRAFT_MAX = 1500000;
+function draftKey_(name, me) { name = String(name || ''); if (!/^[a-z0-9-]{1,20}$/.test(name)) throw new Error('앱 이름이 올바르지 않아요'); return 'draft_' + name + '_' + me.id; }
+function draftLoad_(p, me) {
+  var d = get_(draftKey_(p.name, me), null);
+  return d ? { rev: d.rev, data: DriveApp.getFileById(d.f).getBlob().getDataAsString('UTF-8') } : { rev: 0, data: null };
+}
+function draftSave_(p, me) {
+  var k = draftKey_(p.name, me), v = String(p.data == null ? '' : p.data);
+  if (v.length > DRAFT_MAX) throw new Error('만든 것이 너무 커서 저장하지 못했어요');
+  try { JSON.parse(v); } catch (e) { throw new Error('만든 것이 올바르지 않아요'); }
+  // 아이마다 칸이 달라서 잠그지 않아요(여러 아이가 한꺼번에 저장해도 서로 기다리지 않게)
+  var d = get_(k, null), file = null;
+  if (d) { try { file = DriveApp.getFileById(d.f); file.setContent(v); } catch (e) { file = null; } }
+  if (!file) file = folder_().createFile('draft_' + CUR_ + '_' + p.name + '_' + me.id + '.json', v, 'text/plain');
+  var rev = (d ? d.rev : 0) + 1; set_(k, { f: file.getId(), rev: rev, at: new Date().toISOString() });
+  return { rev: rev };
 }
 
 // ---------- 📮 제출함: 수업(lesson)마다, 아이 한 명에 한 칸 ----------
@@ -375,6 +436,18 @@ function subShelf_(p) {
   }) };
 }
 function subList_(p) { var lesson = subLesson_(p.lesson); return { lesson: lesson, list: subAll_(lesson).filter(function (s) { return !s.demo; }) }; }
+// 기다리는 작품 수: 모든 반을 한 번에 → { 반코드: { 수업: 몇 개 } }
+function subWait_() {
+  var all = raw_().getProperties(), out = {};
+  Object.keys(all).forEach(function (k) {
+    var m = /^k:([a-z0-9]{8}):sub_([a-z0-9-]{1,20})_/.exec(k); if (!m) return;
+    var s = null; try { s = JSON.parse(all[k]); } catch (e) { return; }
+    if (!s || s.state !== 'wait' || s.demo) return;
+    if (!out[m[1]]) out[m[1]] = {};
+    out[m[1]][m[2]] = (out[m[1]][m[2]] || 0) + 1;
+  });
+  return { wait: out };
+}
 function subMark_(p) {
   var lesson = subLesson_(p.lesson), id = normId_(p.loginId), state = String(p.state || '');
   if (['ok', 'back', 'wait'].indexOf(state) < 0) throw new Error('상태가 올바르지 않아요');
@@ -558,10 +631,19 @@ function myLook_(p, me) {
 // ---------- 👋 지금 접속한 아이(함께 하기) ----------
 // 아이 화면이 1분마다 「여기 있어요」를 보내요. 선생님 함께 하기 화면은 2분 안에 온 아이만 보여 줘요
 var PLACES = ['home', 'lesson', 'plaza', 'me'];
+// 돌려주는 friends = 지금 같이 들어와 있는 같은 반 친구. 아이디는 주지 않고 별명과 꾸민 모습만 줘요. 나갈 때(place: 'out')는 바로 지워요
 function hello_(p, me) {
-  if (me.teacher) return { done: true };
+  if (me.teacher) return { done: true, friends: mates_('') };
+  if (p.place === 'out') return withLock_(function () { var o = get_('here', {}); delete o[me.id]; set_('here', o); return { done: true }; });
   var place = PLACES.indexOf(String(p.place)) >= 0 ? String(p.place) : 'home';
-  return withLock_(function () { var h = get_('here', {}); h[me.id] = { at: new Date().toISOString(), place: place }; set_('here', h); return { done: true }; });
+  return withLock_(function () { var h = get_('here', {}); h[me.id] = { at: new Date().toISOString(), place: place }; set_('here', h); return { done: true, friends: mates_(me.id) }; });
+}
+function mates_(mine) {
+  var ids = accList_().map(function (a) { return a.id; });
+  return hereList_().here.filter(function (x) { return x.id !== mine; }).slice(0, 8).map(function (x) {
+    var nick = ''; try { nick = JSON.parse(raw_().getProperty(pre_() + 'kv_world.' + x.id) || '{}').nick || ''; } catch (e) { /* 별명 없이 */ }
+    return { k: ids.indexOf(x.id), look: x.look, nick: str_(nick, 8) };
+  });
 }
 function hereList_() {
   var h = get_('here', {}), now = new Date().getTime(), out = [];
@@ -679,6 +761,7 @@ function lessonRemove_(p) {
 
 // ---------- 🏠 공개용 홈페이지: 앱 관리 · 문의함 ----------
 var ASK = 'hub_ask_', ASK_MAX = 200, ASK_DAY = 50, ASK_DAYS = 90;
+var ASK_MAIL = 'blockbitedu@gmail.com';   // 새 문의를 알려 줄 메일(비우면 문의함에만 와요). 처음 한 번 mailTest 를 실행해 메일 권한을 허용해 주세요
 function homeSave_(p) {
   var h = p.home || {}, seen = {}, vids = {};
   var apps = (Array.isArray(h.apps) ? h.apps : []).filter(function (a) { return a && /^[a-z0-9-]{1,30}$/.test(String(a.id || '')) && !seen[a.id] && (seen[a.id] = 1); }).slice(0, 60).map(function (a) {
@@ -695,6 +778,38 @@ function homeSave_(p) {
   if (JSON.stringify(home).length > 8500) throw new Error('저장할 내용이 너무 많아요');
   return withLock_(function () { rset_('hub_home', home); return { home: home }; });
 }
+// ---------- 🎡 관리자 앱(에듀랜드·홈페이지의 앱 목록) ----------
+// 열쇠나 비밀번호가 없어요. ASK_MAIL 로 번호를 보내고, 그 번호로만 들어가요. 여기서는 앱 목록만 고칠 수 있고 학교·학생 자료에는 닿지 않아요
+var ADMIN_ = { admGet: function () { return { home: rget_('hub_home', null), edu: rget_('hub_edu', null) }; }, admEdu: admEdu_, admHome: homeSave_, admOut: function (p) { return withLock_(function () { var t = rget_('adm_tok', {}); delete t[admHash_(p.adminToken)]; rset_('adm_tok', t); return { out: true }; }); } };
+var ADM_CODE_MIN = 10, ADM_TRY = 5, ADM_DAY = 20, ADM_HOURS = 12;
+function admHash_(v) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'adm:' + String(v || ''), Utilities.Charset.UTF_8)); }
+function admCode_() {
+  if (!ASK_MAIL) throw new Error('Code.gs 의 ASK_MAIL 에 메일 주소를 적어 주세요');
+  return withLock_(function () {
+    var now = new Date().getTime(), c = rget_('adm_code', {}), sent = (c.sent || []).filter(function (t) { return t > now - 86400000; });
+    if (sent.length && now - sent[sent.length - 1] < 60000) throw new Error('방금 보냈어요. 1분 뒤에 다시 눌러 주세요');
+    if (sent.length >= ADM_DAY) throw new Error('오늘은 번호를 너무 많이 보냈어요. 내일 다시 해 주세요');
+    var code = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 10), 16) % 1000000); while (code.length < 6) code = '0' + code;
+    try { MailApp.sendEmail({ to: ASK_MAIL, subject: '[에듀랜드 관리자] 들어가는 번호 ' + code, body: '들어가는 번호: ' + code + '\n\n' + ADM_CODE_MIN + '분 안에 넣어 주세요.\n직접 누르지 않았다면 이 메일을 지우면 돼요. 번호를 다른 사람에게 알려 주지 마세요.' }); } catch (e) { throw new Error('메일을 보내지 못했어요. 편집기에서 mailTest 를 한 번 실행해 주세요'); }
+    sent.push(now); rset_('adm_code', { h: admHash_(code), until: now + ADM_CODE_MIN * 60000, left: ADM_TRY, sent: sent }); return { sent: true };
+  });
+}
+function admIn_(p) {
+  return withLock_(function () {
+    var now = new Date().getTime(), c = rget_('adm_code', {});
+    if (!c.h || c.until < now || c.left < 1) throw new Error('번호를 다시 받아 주세요');
+    if (admHash_(String(p.code || '').replace(/\D/g, '')) !== c.h) { c.left--; rset_('adm_code', c); throw new Error(c.left ? '번호가 맞지 않아요. ' + c.left + '번 더 넣어 볼 수 있어요' : '번호가 맞지 않아요. 번호를 다시 받아 주세요'); }
+    var t = rget_('adm_tok', {}), keep = {}, tok = newTok_() + newTok_(); Object.keys(t).filter(function (k) { return t[k] > now; }).sort(function (a, b) { return t[b] - t[a]; }).slice(0, 4).forEach(function (k) { keep[k] = t[k]; });
+    keep[admHash_(tok)] = now + ADM_HOURS * 3600000; rset_('adm_tok', keep); rset_('adm_code', { sent: c.sent }); return { adminToken: tok };
+  });
+}
+function admOk_(tok) { var until = rget_('adm_tok', {})[admHash_(tok)]; if (!tok || !until || until < new Date().getTime()) throw new Error('다시 들어와 주세요'); }
+function admEdu_(p) {
+  var e = p.edu || {}, seen = {}, list = (Array.isArray(e.list) ? e.list : []).map(String).filter(function (r) { var m = r.match(/^([a-z0-9-]{1,30})\|[a-z]{1,10}\|[012]$/); return m && !seen[m[1]] && (seen[m[1]] = 1); }).slice(0, 260);
+  if (!list.length) throw new Error('놀이 목록이 비어 있어요');
+  var edu = { open: !!e.open, list: list }; if (JSON.stringify(edu).length > 8500) throw new Error('저장할 내용이 너무 많아요');
+  return withLock_(function () { rset_('hub_edu', edu); return { edu: edu }; });
+}
 function askAll_() {   // 90일이 지난 문의는 읽거나 받을 때 저절로 지워요
   var old = new Date(new Date().getTime() - ASK_DAYS * 86400000).toISOString(), all = raw_().getProperties(), out = [];
   Object.keys(all).forEach(function (k) {
@@ -709,13 +824,22 @@ function askSend_(p) {
   var q = { who: clean(p.who, 20), app: clean(p.app, 40), text: clean(p.text, 800), mail: clean(p.mail, 100) };
   if (!q.text) throw new Error('내용을 적어 주세요');
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(q.mail)) throw new Error('답장 받을 메일을 확인해 주세요');
-  return withLock_(function () {
+  var out = withLock_(function () {
     var list = askAll_(), day = new Date(new Date().getTime() - 86400000).toISOString();
-    if (list.some(function (x) { return x.mail === q.mail && x.text === q.text; })) return { got: true };   // 두 번 눌러도 하나만
+    if (list.some(function (x) { return x.mail === q.mail && x.text === q.text; })) return { got: true, again: true };   // 두 번 눌러도 하나만
     if (list.length >= ASK_MAX || list.filter(function (x) { return x.at > day; }).length >= ASK_DAY) throw new Error('지금은 문의가 많아요. 내일 다시 보내 주세요');
     q.id = newCode_(); q.at = new Date().toISOString(); q.done = false; rset_(ASK + q.id, q); return { got: true };
   });
+  if (!out.again) askMail_(q);
+  return { got: true };
 }
+// 문의함에 넣은 다음 메일로도 알려요. 메일이 안 가도 문의함에는 남아요. 메일에서 「답장」을 누르면 보낸 분에게 가요
+function askMail_(q) {
+  if (!ASK_MAIL) return;
+  try { MailApp.sendEmail({ to: ASK_MAIL, replyTo: q.mail, subject: '[홈페이지 문의] ' + (q.app || '앱') + ' · ' + q.who, body: q.text + '\n\n보낸 분: ' + q.who + '\n궁금한 앱: ' + q.app + '\n답장 받을 메일: ' + q.mail + '\n\n답장이 끝나면 이 메일과 교실 관리의 문의함에서 지워 주세요(늦어도 90일 안).' }); } catch (e) { /* 문의함에는 있어요 */ }
+}
+// 편집기에서 한 번 실행: 메일 권한 허용 + 시험 메일
+function mailTest() { MailApp.sendEmail(ASK_MAIL, '[시험] 홈페이지 문의 메일', '이 메일이 보이면 문의가 이 메일함으로 와요.'); }
 function askOne_(id) { var q = /^[a-z0-9]{8}$/.test(String(id || '')) ? rget_(ASK + id, null) : null; if (!q) throw new Error('문의를 찾지 못했어요'); return q; }
 function askList_() { return { list: askAll_() }; }
 function askMark_(p) { return withLock_(function () { var q = askOne_(p.id); q.done = !!p.done; rset_(ASK + q.id, q); return { ask: q }; }); }

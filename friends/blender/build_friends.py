@@ -1,5 +1,6 @@
 # 🧸 말랑 친구들 18마리를 Blender 로 빚어 투명 배경 그림으로 뽑아요.
 #   python build_friends.py <폴더> [친구,친구|all] [표정,표정|all] [크기]
+#   python build_friends.py ../3d all 3d      게임에서 걸어 다니는 입체 파일(friends3d.js 가 읽어요)
 # 앞 = -y, 위 = z. 모양은 둥근 덩어리(거리함수), 색은 자리마다 정해요.
 import sys, os, math, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../hub/3d/blender'))
@@ -294,6 +295,45 @@ def render(who, mood, path):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, .965, .935, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .60
     cam = bpy.data.cameras.new('c'); cam.lens = 85; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); tall = who in ('tokki', 'girin', 'yong'); zc = 1.12 if tall else .90; dist = 6.9 if tall else 7.0 if who in ('jwi', 'so', 'horang', 'wonsung') else 6.75 if who in ('gae', 'daram', 'baem') else 6.2; xc = .10 if who in ('daram', 'horang', 'wonsung', 'baem') else 0; co.location = (xc, -dist, zc+dist*.155); co.rotation_euler = (np_v((xc, 0, zc))-co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co
     sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SAMPLES', 48)); sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 2)); sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+# ── 게임용 입체: 몸 두 가지(손 내림 · 손 올림) + 얼굴 세 가지. 색은 점마다 담아요
+def take(objs):   # Blender 물건들 → 점 · 법선 · 색 · 세모
+    dg = bpy.context.evaluated_depsgraph_get(); L = []
+    for o in objs:
+        m = o.evaluated_get(dg).to_mesh(); m.calc_loop_triangles(); V = np.array([v.co[:] for v in m.vertices]); N = np.array([v.normal[:] for v in m.vertices]); T = np.array([t.vertices[:] for t in m.loop_triangles])
+        A, B, D = (V[T[:, i]]-V.mean(0) for i in range(3)); X = np.cross(B-A, D-A); out = (X[:, 1].sum() < 0) if o.name.startswith('p') else (X*A).sum() > 0   # 바깥이 앞면이 되게(입 조각은 앞쪽)
+        if not out: T, N = T[:, ::-1], -N
+        a = m.color_attributes.get('c'); mt = o.data.materials[0].name
+        C = np.array([d.color[:3] for d in a.data]) if a else np.tile(lin(mt[1:8]), (len(V), 1)); L.append((V, N, C, T))
+    k = np.cumsum([0]+[len(q[0]) for q in L]); return [np.concatenate([q[i] for q in L]) for i in range(3)]+[np.concatenate([q[3]+k[i] for i, q in enumerate(L)])]
+def thin(objs, r):
+    for o in objs:
+        if o.type == 'MESH' and len(o.data.polygons) > 60: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = r; d.use_collapse_triangulate = True
+        elif o.type == 'CURVE': o.data.bevel_resolution = 1
+def export3d(who, path):
+    global MAT, ROOT
+    import json; out, blob = {}, []
+    def add(name, V, N, C, T):
+        V, N = (np.stack([A[:, 0], A[:, 2], -A[:, 1]], -1) for A in (V, N)); C = np.clip(C, 0, 1); C = np.where(C <= .0031308, C*12.92, 1.055*C**(1/2.4)-.055); assert len(V) < 65536
+        out[name] = [len(V), T.size]; blob.extend([np.round(V*8000).astype('<i2').T.tobytes(), T.astype('<u2').tobytes(), np.round(N*127).astype('i1').T.tobytes(), np.round(C*255).astype('u1').T.tobytes()])
+    for name, mood in (('down', 'smile'), ('up', 'cheer')):
+        bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; ROOT = bpy.data.objects.new('root', None); sc.collection.objects.link(ROOT); MAT = {k: material(k) for k in ('soft', 'gloss', 'eye', 'glint', 'tear', 'flat')}
+        parts, F = ALL[who](mood == 'cheer'); W = dict(WHOLE[who], fur=0); F.update({q: W[q] for q in ('x', 'z') if q in W}); s = F.get('s', 1); big = []; k = 0; tg = 1 if who == 'yang' else 0
+        def blush(P, C): q = np.hypot((np.abs(P[:, 0])-(F['x']+.155*s))/(.125*s), (P[:, 2]-(F['z']-.125*s))/(.078*s)); m = np.clip(1.25-q, 0, 1); m = m*m*(3-2*m)*.85*(P[:, 1] < -.12); return C+(lin('#FF9BAA')-C)*m[:, None]
+        for o in parts:
+            if 'f' in o:
+                q = dict(o, h=.038 if k == tg else max(o['h'], .02), col=lambda P: np.zeros((len(P), 3))); m = sdf(q); n = len(m.data.polygons); d = m.modifiers.new('d', 'DECIMATE'); d.ratio = 1 if k == tg else min(1, 2600/n); V, N, _, T = take([m]); f = o['f']; V = V-grad(f, V)*np.clip(f(V), -.02, .02)[:, None]; g = grad(f, V, .012);   # 몸은 점을 고르게 두어야 볼과 무늬 색이 살아요
+                T = T if (np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]])*g[T[:, 0]]).sum(1).mean() > 0 else T[:, ::-1]
+                C = o['col'](V); C = blush(V, C) if k == tg else C; ao = sum(np.clip(f(V+g*h)/h, 0, 1) for h in (.08, .2))/2; big.append((V, g, C*(.80+.20*ao)[:, None], T)); bpy.data.objects.remove(m); k += 1
+            elif 'ball' in o: ellip(*o['ball'], o['color'], o['mat'], seg=18)
+            else: P, r, tip = o['line']; tube(P, r, o['color'], o['mat'], tip)
+        rest = [o for o in bpy.context.scene.objects if o.type in ('MESH', 'CURVE')]; thin(rest, .6); big += [take(rest)] if rest else []; k = np.cumsum([0]+[len(q[0]) for q in big]); add(name, *[np.concatenate([q[i] for q in big]) for i in range(3)], np.concatenate([q[3]+k[i] for i, q in enumerate(big)]))
+        for mm in (('smile', 'cry') if name == 'down' else ('cheer',)):
+            for o in list(bpy.context.scene.objects):
+                if o != ROOT: bpy.data.objects.remove(o)
+            face(F, mm, W); fo = [o for o in bpy.context.scene.objects if o.type in ('MESH', 'CURVE')]; thin(fo, .22); add('face-'+mm, *take(fo))
+    head = json.dumps(out, separators=(',', ':')).encode(); head += b' '*((4-len(head) % 4) % 4); data = len(head).to_bytes(4, 'little')+head+b''.join(blob); open(path, 'wb').write(data); print(who, out, len(data)//1024, 'KB', flush=True)
+if __name__ == '__main__' and MOOD == '3d':
+    os.makedirs(OUT, exist_ok=True); [export3d(w, f'{OUT}/{w}.bin') for w in (ALL if WHO == 'all' else WHO.split(','))]; sys.exit()
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for w in (ALL if WHO == 'all' else WHO.split(',')):

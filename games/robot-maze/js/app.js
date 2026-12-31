@@ -1,13 +1,16 @@
 // 화면 연결: 단계표 불러오기 → 단계 고르기 → 블록 놓기 → 실행(한 칸씩 보기) → 성공
 import {
-  COMMANDS, validateLevelSet, runProgram, stepView, resultMessage, starRating, safeSetName,
+  COMMANDS, validateLevelSet, pickGroup, runProgram, stepView, resultMessage, starRating, safeSetName,
 } from './game.js';
 import DEFAULT_LEVELS from './default-levels.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { Arena } from '../../../hub/3d/arena.js';
 import { MazeView } from './view3d.js';
+import { FRIENDS, friendById, friendSvg, randomFriend } from '../../../friends/friends.js';
 
 const STEP_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 180 : 450;
+// 진행 기록은 로그인한 아이의 계정에 저장해요. 공개용 홈페이지에서는(계정이 없어요) 이 기기에만
+const box = (await (async () => { try { if (JSON.parse(sessionStorage.getItem('bb.account') || '{}').token) return (await import('../../../hub/drafts.js')).openStore('robot-maze'); } catch { /* 이 기기에 */ } return null; })()) || { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 const SAVE_KEY = 'robot-maze-progress-v1';
 const $ = (id) => document.getElementById(id);
 const screens = { start: $('start'), play: $('play') };
@@ -25,14 +28,14 @@ let progress = loadProgress();
 /* ---------- 진행 기록 (선택: 저장이 막혀 있어도 게임은 그대로 돼요) ---------- */
 function loadProgress() {
   try {
-    const v = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    const v = JSON.parse(box.getItem(SAVE_KEY) || '{}');
     return v && typeof v === 'object' ? v : {};
   } catch {
     return {};
   }
 }
 function saveProgress() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* 저장 안 돼도 괜찮아요 */ }
+  try { box.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* 저장 안 돼도 괜찮아요 */ }
 }
 const progressKey = (n) => `${setName}:${n}`;
 
@@ -53,13 +56,14 @@ async function loadSet() {
   try {
     const res = await fetch(`./data/${name}.json`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const r = validateLevelSet(await res.json());
+    const data = await res.json(), group = new URLSearchParams(location.search).get('group'), part = pickGroup(data, group);
+    const r = validateLevelSet(part);
     if (!r.ok) {
       notice(`단계표(${name}.json)에 고칠 곳이 있어 기본 단계로 할게요: ${r.errors[0]}`);
       return;
     }
     levelSet = r.set;
-    setName = name;
+    setName = part === data ? name : `${name}-g${Number(group)}`;
   } catch {
     if (location.protocol !== 'file:') notice(`단계표(${name}.json)를 불러오지 못해서 기본 단계로 할게요.`);
   }
@@ -84,22 +88,7 @@ function fitStage() {
 }
 
 /* ---------- 그림 ---------- */
-const ROBOT_SVG = `
-<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect x="29" y="3" width="6" height="9" rx="2" fill="#4A3426"/>
-  <circle cx="32" cy="4" r="4" fill="#E0573F"/>
-  <rect x="10" y="11" width="44" height="30" rx="7" fill="#ffb627" stroke="#4A3426" stroke-width="3"/>
-  <rect x="18" y="19" width="10" height="10" rx="2" fill="#4A3426"/>
-  <rect x="38" y="19" width="10" height="10" rx="2" fill="#4A3426"/>
-  <rect x="21" y="21" width="4" height="4" fill="#fff"/>
-  <rect x="44" y="21" width="4" height="4" fill="#fff"/>
-  <rect x="24" y="33" width="16" height="3" rx="1.5" fill="#4A3426"/>
-  <rect x="16" y="43" width="32" height="15" rx="4" fill="#5B8C1A" stroke="#4A3426" stroke-width="3"/>
-  <circle cx="26" cy="50" r="3" fill="#fff"/>
-  <circle cx="38" cy="50" r="3" fill="#ffb627"/>
-  <rect x="5" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#4A3426" stroke-width="2.5"/>
-  <rect x="50" y="44" width="9" height="8" rx="3" fill="#ffb627" stroke="#4A3426" stroke-width="2.5"/>
-</svg>`;
+const palSvg = (mood) => friendSvg(who, { mood, size: 64 });
 
 let tiles = new Map();   // "r,c" → 별 요소
 let robotEl = null;
@@ -133,15 +122,15 @@ function buildBoard() {
   });
   robotEl = document.createElement('div');
   robotEl.className = 'robot';
-  robotEl.innerHTML = ROBOT_SVG;
+  robotEl.innerHTML = palSvg('smile');
   board.append(robotEl);
-  if (view3d) view3d.build(level);
+  if (view3d) { view3d.who = who; view3d.build(level); }
 }
 
 function describeMap() {
   const p = (q) => `위에서 ${q.r + 1}째 줄 왼쪽에서 ${q.c + 1}째 칸`;
   const stars = level.stars.map((s, i) => `별${i + 1} ${p(s)}`).join(', ');
-  return `로봇은 ${p(level.start)}, 깃발은 ${p(level.goal)}${stars ? `, ${stars}` : ''}.`;
+  return `친구는 ${p(level.start)}, 깃발은 ${p(level.goal)}${stars ? `, ${stars}` : ''}.`;
 }
 
 let shownStars = 0;
@@ -220,7 +209,7 @@ function resetRun() {
 function addBlock(cmd) {
   if (mode === 'run' || program.length >= level.maxBlocks) return;
   resetRun();
-  program.push(cmd);
+  program.push(cmd); view3d?.front();
   say(program.length >= level.maxBlocks ? `블록은 ${level.maxBlocks}개까지 놓을 수 있어요.` : '');
   render();
 }
@@ -267,7 +256,7 @@ function run() {
   startTrace();
   mode = 'run';
   if (ar) ar.shout('출발!');
-  say('로봇이 블록을 차례대로 실행해요…', 'info');
+  say('블록을 차례대로 실행해요', 'info');
   render();
   timer = setInterval(() => {
     shown++;
@@ -313,6 +302,15 @@ function show(name) {
   if (view3d) { if (name === 'play') view3d.start(); else view3d.stop(); }
 }
 
+// 누구랑 갈까요: 말랑 친구 고르기(이 기기에만 기억해요)
+const PAL_KEY = 'robot-maze-pal';
+let who = (() => { try { return friendById(box.getItem(PAL_KEY))?.id; } catch { return ''; } })() || randomFriend('robot-maze').id;
+function renderPals() {
+  $('pals').replaceChildren(...FRIENDS.map((f) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pal'; b.innerHTML = friendSvg(f, { mood: f.id === who ? 'cheer' : 'smile', size: 64, label: false }); b.setAttribute('aria-label', `${f.name} (${f.animal})`); b.setAttribute('aria-pressed', f.id === who);
+    b.onclick = () => { who = f.id; try { box.setItem(PAL_KEY, who); } catch { /* 이번만 */ } const x = $('pals').scrollLeft; renderPals(); $('pals').scrollLeft = x; }; return b;
+  }));
+}
 function renderLevels() {
   const box = $('levels');
   const btns = levelSet.levels.map((lv) => {
@@ -330,7 +328,11 @@ function renderLevels() {
     b.addEventListener('click', () => openLevel(lv.number));
     return b;
   });
-  box.replaceChildren(...btns);
+  // 묶음이 있으면(같이 해 봐요 · 혼자 해 봐요) 묶음 이름을 위에 붙여요
+  box.replaceChildren(...btns.flatMap((b, i) => {
+    const g = levelSet.levels[i].group; if (!g || g === levelSet.levels[i - 1]?.group) return [b];
+    const h = document.createElement('h3'); h.className = 'group'; h.textContent = g; return [h, b];
+  }));
 }
 
 function openLevel(n) {
@@ -389,6 +391,7 @@ document.addEventListener('keydown', (e) => {
 await loadSet();
 $('title').textContent = levelSet.title;
 document.title = levelSet.title;
+renderPals();
 renderLevels();
 show('start');
 window.__game = { get level() { return level; }, get view() { return view3d; }, get ar() { return ar; } };   // 화면 시험용

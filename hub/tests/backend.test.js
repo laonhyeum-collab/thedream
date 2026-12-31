@@ -153,6 +153,7 @@ test('진도·계절·항구·자유시간 앱, 지금 접속한 아이', () => 
   assert.equal(l.week, 4); assert.equal(l.season, 'winter');
   const a = s.made[0], r = s.call({ action: 'login', classCode: s.code, loginId: a.loginId, pin: a.pin });
   s.call({ action: 'hello', classCode: s.code, loginId: r.loginId, token: r.token, place: 'lesson' });
+  assert.deepEqual(s.call({ action: 'hello', classCode: s.code, loginId: r.loginId, token: r.token, place: 'lesson' }).friends, [], '나는 친구 목록에 없어요');
   const h = s.T({ action: 'hereList', classCode: s.code });
   assert.equal(h.here.length, 1); assert.equal(h.here[0].place, 'lesson'); assert.equal(h.total, 3);
 });
@@ -251,4 +252,32 @@ test('선생님 계정 하나로 모든 학교·반에 들어가고, 아이들 �
   }
   hub.T({ action: 'teacherAcc', loginId: '선생님', pin: '5555' });
   assert.match(hub.call({ classCode: A, loginId: '선생님', token: r.token, action: 'kvLoad' }).error, /다시 로그인/, '비밀번호를 바꾸면 예전 로그인은 끝나요');
+});
+
+test('홈페이지 문의: 문의함에 넣고 메일로도 한 번만 알려요, 메일이 안 가도 문의는 남아요', () => {
+  const hub = loadHub('t1'), q = { action: 'askSend', who: '학교 선생님', app: '수학 놀이상자', text: '[예시] 태블릿에서 되나요?', mail: 'teacher@example.com' };
+  assert.deepEqual(hub.call(q), { got: true, ok: true }); assert.equal(hub.call(q).ok, true); assert.equal(hub.mails.length, 1);
+  assert.equal(hub.mails[0].to, 'blockbitedu@gmail.com'); assert.equal(hub.mails[0].replyTo, 'teacher@example.com'); assert.ok(hub.mails[0].body.includes(q.text));
+  hub.mails.fail = true; assert.equal(hub.call({ ...q, text: '[예시] 둘째 문의' }).ok, true); assert.equal(hub.T({ action: 'askList' }).list.length, 2);
+});
+
+test('만들던 것: 아이마다 따로, 계정을 지우면 함께 지워져요', () => {
+  const hub = loadHub('t1'), school = hub.T({ action: 'schoolAdd', name: '학교' }).schools[0].id, code = hub.T({ action: 'classAdd', school, name: '반', kind: 'special' }).classes[0].code;
+  hub.T({ action: 'createAccounts', classCode: code, prefix: 'a', count: 2, pin: '1111' });
+  const as = (id) => { const token = hub.call({ action: 'login', classCode: code, loginId: id, pin: '1111' }).token; return (o) => hub.call({ classCode: code, loginId: id, token, ...o }); };
+  const A = as('a01'), B = as('a02'), big = JSON.stringify({ x: 'ㄱ'.repeat(50000) });
+  assert.equal(A({ action: 'draftLoad', name: 'picture-book' }).data, null);
+  assert.equal(A({ action: 'draftSave', name: 'picture-book', data: big }).rev, 1); assert.equal(A({ action: 'draftSave', name: 'picture-book', data: big }).rev, 2);
+  assert.equal(A({ action: 'draftLoad', name: 'picture-book' }).data, big); assert.equal(B({ action: 'draftLoad', name: 'picture-book' }).data, null);
+  assert.ok(A({ action: 'draftSave', name: '../x', data: '{}' }).error); assert.ok(A({ action: 'draftSave', name: 'x', data: '{' }).error); assert.ok(hub.call({ classCode: code, loginId: 'a01', token: '', action: 'draftLoad', name: 'picture-book' }).error);
+  hub.T({ action: 'removeAccount', classCode: code, loginId: 'a01' }); hub.T({ action: 'createAccounts', classCode: code, prefix: 'a', count: 2, pin: '1111' });
+  const again = as('a01'); assert.equal(again({ action: 'draftLoad', name: 'picture-book' }).data, null);
+});
+
+test('기다리는 작품 수: 반마다 수업마다 한 번에, 통과하거나 선생님이 해 본 것은 빼요', () => {
+  const hub = loadHub('t1'), sc = hub.T({ action: 'schoolAdd', name: '[예시] 별빛초' }).schools[0].id; let st; for (const name of ['가', '나']) st = hub.T({ action: 'classAdd', school: sc, name, kind: 'special', term: 'x', apps: [] }); const [A, B] = st.classes.map((c) => c.code);
+  const send = (c, id, lesson) => { const r = hub.call({ action: 'login', classCode: c, loginId: id, pin: '2027' }); return hub.call({ action: 'subSubmit', classCode: c, loginId: r.loginId, token: r.token, lesson, kind: 'text', title: 'x', data: '글' }); };
+  hub.T({ action: 'createAccounts', classCode: A, prefix: '눈', count: 2, pin: '2027' }); hub.T({ action: 'createAccounts', classCode: B, prefix: '별', count: 1, pin: '2027' }); send(A, '눈01', 'pb-maggok12'); send(A, '눈02', 'pb-maggok12'); send(B, '별01', 'gw-maggok34');
+  assert.deepEqual(JSON.parse(JSON.stringify(hub.T({ action: 'subWait' }).wait)), { [A]: { 'pb-maggok12': 2 }, [B]: { 'gw-maggok34': 1 } });
+  hub.T({ action: 'subMark', classCode: A, lesson: 'pb-maggok12', loginId: '눈01', state: 'ok' }); assert.equal(hub.T({ action: 'subWait' }).wait[A]['pb-maggok12'], 1); assert.equal(hub.call({ action: 'subWait' }).ok, false);
 });
