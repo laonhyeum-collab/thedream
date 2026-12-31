@@ -104,7 +104,7 @@ function fit() {
   city.setPad(w ? left : 0, end ? $('finale').querySelector('.card').offsetHeight - (w ? 0 : 90) : !w && tale ? 70 : 0);
 }
 new ResizeObserver(() => document.body.style.setProperty('--dh', $('desk').offsetHeight + 'px')).observe($('desk'));
-addEventListener('resize', () => { fit(); fitCode(); });
+addEventListener('resize', () => { fit(); fitCode(); }); new ResizeObserver(() => fitCode()).observe($('code'));
 
 // ───── 블록 그리기 ─────
 function face(x, pal) {
@@ -138,7 +138,7 @@ function draw() {
     });
     if (cur && cur.list === list && cur.i === list.length) into.append(mark());
   })(prog, box);
-  $('delBtn').disabled = busy || !sel; $('undoBtn').disabled = busy || !hist.length; $('hintBtn').disabled = busy; dim();
+  $('delBtn').disabled = busy || !sel; $('undoBtn').disabled = busy || !hist.length; $('hintBtn').disabled = busy; dim(); fitCode();
 }
 function pick(id) {
   if (busy) return; const f = find(id); if (!f) return;
@@ -249,9 +249,13 @@ let askId = 0;
 function askOff() { askId++; document.body.classList.remove('asking', 'story'); $('list').inert = false; fitCode(); }
 // 물음에 답하는 동안에는 코드가 잘리지 않게 줄여서 처음부터 끝까지 한눈에 보여요
 function fitCode() {
-  const K = $('code'), B = document.body; K.style.setProperty('--z', 1); if (!B.matches('.asking:not(.story)')) return; K.scrollTop = 0;
-  const need = $('list').getBoundingClientRect().bottom - K.getBoundingClientRect().top + 10; if (need > K.clientHeight) K.style.setProperty('--z', Math.max(0.6, K.clientHeight / need).toFixed(3));
+  const K = $('code'), B = document.body, quiz = B.matches('.asking:not(.story)'), P = $('palette'), set = (z) => K.style.setProperty('--z', z); set(1); K.classList.remove('wrap');
+  P.classList.remove('scroll'); P.classList.toggle('scroll', P.scrollHeight > P.clientHeight + 6); more(); if (B.matches('.story,.intro,.end')) return; if (quiz) K.scrollTop = 0;
+  const low = quiz ? 0.6 : 0.72, w = K.clientWidth / K.scrollWidth; if (w < 0.8) K.classList.add('wrap');   // 아주 긴 블록만 두 줄로 접어요
+  const z = Math.min(1, K.clientHeight / K.scrollHeight, K.clientWidth / K.scrollWidth); if (z < 1) set(Math.max(low, z - 0.01).toFixed(3));
 }
+function more() { const P = $('palette'); P.classList.toggle('end', P.scrollTop + P.clientHeight > P.scrollHeight - 12); }
+$('palette').addEventListener('scroll', more, { passive: true });
 // 고른 번호를 돌려줘요. strict 면 맞을 때까지 다시 골라요. 다른 곳으로 가면 답을 기다리지 않고 버려요
 function ask(q) {
   const my = ++askId, O = $('askO'); document.body.classList.add('asking'); $('list').inert = true; $('askQ').textContent = q.q || ''; O.innerHTML = '';
