@@ -248,7 +248,7 @@ export function createParis(box) {
     if (!calm && town.visible) { people(T); boat.position.x = -45 + (T * 1.6 + 25) % 90; balloons.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(T * 0.5 + i * 2) * 0.8; }); clouds.position.x = Math.sin(T * 0.02) * 14; }
   };
   const api = Object.assign(E, {
-    show(id, spin) { const f = FOCUS[id] || FOCUS[id === 'story1' ? 'show' : 'guard']; craneTo = f[3]; E.focus({ d: f[0], y: f[1] + (f === FOCUS.guard && box.clientWidth <= 760 ? 10 : 0), el: f[2], az: 0.42 }, spin); },
+    show(id, spin) { const f = FOCUS[id] || FOCUS[id === 'story1' ? 'show' : 'guard']; craneTo = f[3]; E.focus({ d: f[0], y: f[1], el: f[2], az: 0.42 }, spin); },
     crane(v) { crane.visible = v; dirty(); },
     // 앞에서 고친 곳까지 지어 놓기 + 이번에 고칠 곳의 설계도.  own: 1차시에 지은 내 탑
     build(m, own) {
