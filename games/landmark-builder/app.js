@@ -325,7 +325,7 @@ async function run(trial) {
   for (const o of todo) {
     document.querySelectorAll('.run').forEach((x) => x.classList.remove('run'));
     const node = document.querySelector(`[data-id="${o.id}"]`); node?.classList.add('run');
-    if (o.type === 'loop' || o.type === 'day') { node?.querySelectorAll('[data-k]').forEach((x) => { delete x.dataset.k; }); if (node && lesson()) node.firstElementChild.dataset.k = `${o.k}번째`; if (o.type === 'day') sky(o.k); } if (o.type === 'check' && node) node.firstElementChild.dataset.k = o.hit ? '맞아요' : '아니에요'; if (o.type === 'end' && (o.miss || o.extra || o.bad)) sky(o.k, true); node?.scrollIntoView({ block: 'nearest' });
+    if (o.type === 'loop' || o.type === 'day') { node?.querySelectorAll('[data-k]').forEach((x) => { delete x.dataset.k; }); if (node && lesson()) node.querySelector('.t').dataset.k = `${o.k}번째`; if (o.type === 'day') sky(o.k); } if (o.type === 'check' && node) node.querySelector('.t').dataset.k = o.hit ? '맞아요' : '아니에요'; if (o.type === 'end' && (o.miss || o.extra || o.bad)) sky(o.k, true); node?.scrollIntoView({ block: 'nearest' });
     if (KEEP.includes(o.type)) deco[o.type] = o.v;
     if (o.type === 'loop') await wait(m.slow ? 420 : m.id === 'side' || c.many_ ? 30 : 110);
     else if (o.type === 'secret') { trick = o.todo; await wait(300); }
