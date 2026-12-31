@@ -50,7 +50,7 @@ export class BoardStage {
   constructor(canvas, { still = false, room = {} } = {}) {
     this.still = still; const st = (this.st = new Stage(canvas, { fov: 30, fog: null, sun: [-9, 22, 10], area: 17, hemi: 1.25, sunPower: 2.3, sky: 0xFFFFFF, floor: 0xE6D6C4, top: '#F6D9AE', bottom: '#E9B880' }));
     st.R.toneMapping = THREE.NeutralToneMapping; st.R.toneMappingExposure = 0.98;
-    this.tw = []; this.t = 0; this.seats = []; this.cur = null; this.pad = { l: 0, r: 0, t: 0, b: 0 }; this.last = 0; this.pitch = 0.8; this.sway = true;
+    this.tw = []; this.t = 0; this.seats = []; this.cur = null; this.pad = { l: 0, r: 0, t: 0, b: 0 }; this.last = 0; this.pitch = 0.8; this.camYaw = 0; this.camAt = [0, 0, 0]; this.camNear = 14; this.camPace = 5; this.sway = true;
     this.env(); if (room) this.room(room); this.bits = new Bits(st.S, 200); this.conf = new Confetti(st.S, 220);
   }
   go() { requestAnimationFrame((m) => this.tick(m)); }
@@ -81,16 +81,16 @@ export class BoardStage {
   tween(dur, fn, done, wait = 0) { this.tw.push({ t: -wait, dur: calm ? Math.min(dur, 0.12) : dur, fn, done }); }
   view(pts = this.pts()) {
     const W = this.st.canvas.clientWidth, H = this.st.canvas.clientHeight, p = this.pad, cam = this.st.cam, c = this.scratch || (this.scratch = new THREE.PerspectiveCamera()); c.fov = cam.fov; c.aspect = W / H; c.near = 1; c.far = 300; c.clearViewOffset(); c.updateProjectionMatrix();
-    const rw = Math.max(60, W - p.l - p.r), rh = Math.max(60, H - p.t - p.b), v = V(0, 0, 0), at = (d) => { c.position.set(0, Math.sin(this.pitch) * d, Math.cos(this.pitch) * d); c.lookAt(0, 0, 0); c.updateMatrixWorld(); let a = 9, b = -9, e = 9, f = -9; for (const q of pts) { v.set(...q).project(c); a = Math.min(a, v.x); b = Math.max(b, v.x); e = Math.min(e, v.y); f = Math.max(f, v.y); } return [a, b, e, f]; };
-    let lo = 14, hi = 120; for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2, [a, b, e, f] = at(m); if (((b - a) / 2) * W > rw || ((f - e) / 2) * H > rh) lo = m; else hi = m; } const [a, b, e, f] = at(hi);
-    return { d: hi, x: ((a + b) / 4 + 0.5) * W - (p.l + rw / 2), y: (0.5 - (e + f) / 4) * H - (p.t + rh / 2), p: this.pitch };
+    const rw = Math.max(60, W - p.l - p.r), rh = Math.max(60, H - p.t - p.b), v = V(0, 0, 0), [tx, ty, tz] = this.camAt, at = (d) => { c.position.set(tx + Math.sin(this.camYaw) * Math.cos(this.pitch) * d, ty + Math.sin(this.pitch) * d, tz + Math.cos(this.camYaw) * Math.cos(this.pitch) * d); c.lookAt(tx, ty, tz); c.updateMatrixWorld(); let a = 9, b = -9, e = 9, f = -9; for (const q of pts) { v.set(...q).project(c); a = Math.min(a, v.x); b = Math.max(b, v.x); e = Math.min(e, v.y); f = Math.max(f, v.y); } return [a, b, e, f]; };
+    let lo = this.camNear, hi = 120; for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2, [a, b, e, f] = at(m); if (((b - a) / 2) * W > rw || ((f - e) / 2) * H > rh) lo = m; else hi = m; } const [a, b, e, f] = at(hi);
+    return { d: hi, x: ((a + b) / 4 + 0.5) * W - (p.l + rw / 2), y: (0.5 - (e + f) / 4) * H - (p.t + rh / 2), p: this.pitch, w: this.camYaw, tx, ty, tz };
   }
   /** 3D 위치 → 화면 픽셀 */
   at(x, y, z) { const c = this.st.cam, v = V(x, y, z).project(c), W = this.st.canvas.clientWidth, H = this.st.canvas.clientHeight; return [(v.x / 2 + 0.5) * W, (0.5 - v.y / 2) * H]; }
   tick(ms) {
     this.go(); const raw = this.last ? (ms - this.last) / 1000 : 0.016, dt = Math.min(raw, 0.1), t = (this.t += dt), st = this.st, pts = this.pts(); this.last = ms; if (document.hidden || !pts.length) return;
-    const W = st.canvas.clientWidth, H = st.canvas.clientHeight, g = this.view(pts); if (!this.cur || calm) this.cur = g; else for (const k in g) this.cur[k] = damp(this.cur[k], g[k], 5, dt);
-    const c = this.cur, sway = calm || !this.sway ? 0 : Math.sin(t * 0.35) * 0.35; st.cameraTo(V(sway, Math.sin(c.p) * c.d, Math.cos(c.p) * c.d), V(0, 0, 0), 0, dt); st.cam.setViewOffset(W, H, c.x, c.y, W, H); st.cam.updateMatrixWorld(); st.aim(0, -1);
+    const W = st.canvas.clientWidth, H = st.canvas.clientHeight, g = this.view(pts); if (!this.cur || calm) this.cur = g; else for (const k in g) this.cur[k] = damp(this.cur[k], g[k], this.camPace, dt);
+    const c = this.cur, sway = calm || !this.sway ? 0 : Math.sin(t * 0.35) * 0.35; st.cameraTo(V(c.tx + sway + Math.sin(c.w) * Math.cos(c.p) * c.d, c.ty + Math.sin(c.p) * c.d, c.tz + Math.cos(c.w) * Math.cos(c.p) * c.d), V(c.tx, c.ty, c.tz), 0, dt); st.cam.setViewOffset(W, H, c.x, c.y, W, H); st.cam.updateMatrixWorld(); st.aim(0, -1);
     const now = this.tw; this.tw = []; for (const w of now) { w.t += dt; if (w.t < 0) { this.tw.push(w); continue; } const v = clamp(w.t / w.dur); w.fn(v); if (v < 1) this.tw.push(w); else w.done?.(); }
     this.step(dt, t); this.bits.move(dt); this.conf.move(t); this.after?.(); if (!this.mute) st.render(this.still ? 0.016 : raw);
   }
