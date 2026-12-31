@@ -1,5 +1,6 @@
 // 이미 구운 영상에서 고친 장면만 다시 그려 끼우기: WORK=… node patch.mjs <id> 장면,장면   (목소리와 시각표가 그대로일 때만 써요)
 import { open, W } from './srv.mjs'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import os from 'node:os'; os.setPriority(10); // 목소리 만들기가 먼저예요(함께 돌면 목소리가 크게 느려져요)
 const id = process.argv[2], S = process.argv[3].split(',').map(Number), FPS = 24, mp4 = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../video', id + '.mp4'), Q = JSON.parse(fs.readFileSync(`${W}/cues/${id}.json`)), was = JSON.parse(fs.readFileSync(`${W}/${id}.times.json`)), dir = fs.mkdtempSync(`${W}/bake/patch_`);
 if (Math.abs(was.total - Q.total) > 0.001 || Q.scenes.some((z, i) => Math.abs(z.T - was.at[i]) > 0.001)) { console.error('시각표가 달라졌어요. bake.mjs 로 처음부터 구워요'); process.exit(1); }
 const M = Math.round(Q.total * FPS), R = S.sort((a, b) => a - b).map((s) => [Math.floor(Q.scenes[s].T * FPS), s + 1 < Q.scenes.length ? Math.floor(Q.scenes[s + 1].T * FPS) : M]);
