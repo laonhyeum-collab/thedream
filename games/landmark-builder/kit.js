@@ -9,6 +9,7 @@ import { COLORS } from './rules.js';
 import { createFx } from './effects.js';
 import * as Toy from './toy.js';
 import * as Real from './real.js';
+import { herd } from './animals.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -55,7 +56,7 @@ export function createLand(el, info, conf, scene) {
   const spotRing = (x, z, y = 0.05, r = 0.75) => { const o = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 28), dotM); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); ghost.add(o); return o; };
   // 글자판: 자리 번호나 좌표를 적어요
   const label = (g, text, x, y, z, h = 1.3, flat) => { const cv = document.createElement('canvas'), q = cv.getContext('2d'), n = String(text).replace('-', '−'), w = Math.max(96, 60 + n.length * 38); cv.width = w; cv.height = 96; q.fillStyle = '#4A3222'; q.beginPath(); q.roundRect(4, 4, w - 8, 88, 26); q.fill(); q.fillStyle = '#FFF6E4'; q.font = '56px "BM Jua", Jua, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, w / 2, 51); const k = new THREE.Mesh(new THREE.PlaneGeometry(h * w / 96, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); k.position.set(x, y, z); if (flat) k.rotation.x = -Math.PI / 2; g.add(k); return k; };
-  const K = { fx, toy, Toy, real, Real, label, E, S, THREE, C, V, B: toy ? (w, h, d) => Toy.Rb(w, h, d, Math.min(0.14, Math.min(w, h, d) * 0.22), 2) : B, Cy, Sp, Co, To, Ic: toy ? (r) => Toy.Ball(r, 16) : Ic, Lathe, unit, dm, mat: real ? rm : toy ? (c, o) => Toy.tm(c, { ...o, flatShading: false }) : mat, m, rnd, calm, add, many, disc, ring, terrain, trees, hills, rocks, sky, town, solid, base, now, ghost, c1, c2, wait, anim, drop, dirty, wipe, spotRing, group: () => new THREE.Group(), seen: false, get gm() { return gm; }, get wrong() { return wrong; }, recolor: (g, m2, cast = true) => recolor(g, m2, cast) };
+  const herds = [], K = { herd: (g, kind, list, o) => herds.push([g, herd(g, kind, list, { dirty, ...o })]), fx, toy, Toy, real, Real, label, E, S, THREE, C, V, B: toy ? (w, h, d) => Toy.Rb(w, h, d, Math.min(0.14, Math.min(w, h, d) * 0.22), 2) : B, Cy, Sp, Co, To, Ic: toy ? (r) => Toy.Ball(r, 16) : Ic, Lathe, unit, dm, mat: real ? rm : toy ? (c, o) => Toy.tm(c, { ...o, flatShading: false }) : mat, m, rnd, calm, add, many, disc, ring, terrain, trees, hills, rocks, sky, town, solid, base, now, ghost, c1, c2, wait, anim, drop, dirty, wipe, spotRing, group: () => new THREE.Group(), seen: false, get gm() { return gm; }, get wrong() { return wrong; }, recolor: (g, m2, cast = true) => recolor(g, m2, cast) };
   const X = scene(K); X.home?.(town);
 
   const kid = makeBuilder(); kid.scale.setScalar(conf.kid || 1.1); S.add(kid);
@@ -63,7 +64,7 @@ export function createLand(el, info, conf, scene) {
   addWorlds(E, { home: town, homeLook: conf.sky, spot: conf.spot });
   E.onNight = (n) => { if (clouds) clouds.visible = n < 0.6; fx.night(n); real?.night(n); X.night?.(n); };
   let step = 9, goals = [], T0 = 0;
-  E.onFrame = (dt, T) => { T0 = T; E.tick(T); fx.tick(dt, T); real?.tick(dt, T, town.visible); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
+  E.onFrame = (dt, T) => { T0 = T; E.tick(T); fx.tick(dt, T); real?.tick(dt, T, town.visible); if (town.visible) for (const [, f] of herds) f(dt, T); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
   const toKid = (c, quick) => {
     const kf = step === 'keep' ? X.guard?.kid : X.kid; if (!kid.visible || !kf) return Promise.resolve(); const [x, y, z, ry = 0] = kf(c, step), p = kid.position.clone(); if (quick || Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05) { kid.position.set(x, y, z); kid.rotation.y = ry; return Promise.resolve(); }
     kid.userData.go = true; kid.rotation.y = Math.atan2(x - p.x, z - p.z); return anim(c.many_ ? 0.14 : 0.3, (k) => { kid.position.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k + (calm ? 0 : Math.abs(Math.sin(k * Math.PI * 2)) * 0.25), p.z + (z - p.z) * k); dirty(); if (k >= 1) { kid.userData.go = false; kid.rotation.y = ry; } });

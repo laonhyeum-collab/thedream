@@ -11,7 +11,6 @@ export function scene(K) {
     if (s > 2.2) add(g, B(s - 1.2, H - 0.02, s - 1.2), m, x0, (i + 0.5) * H, z0); many(g, unit, m, L, ([x, z, r], k) => { dm.position.set(x0 + x, (i + 0.5) * H, z0 + z); dm.scale.set(r ? 1.12 : d * 0.97, H * 0.965, r ? d * 0.97 : 1.12); }, (p, k) => shade[(k * 11 + i * 3 + (k >> 2)) % 7]); return g; };
   const X2 = 15.5, off = (s) => (s === 2 ? [X2, 5] : [0, 0]);
   const palm = (g, x, z, s = 1) => L.palms(g, [[x, z, s * 1.05]]);
-  const camel = (g, x, z, r, s = 1) => { const p = group(); g.add(p); p.position.set(x, 0, z); p.rotation.y = r; p.scale.setScalar(s); const c = L.pbr('#C08F54', 'fur', { s: 2, wear: 0.3 }); add(p, new K.THREE.CapsuleGeometry(0.55, 1.5, 4, 10), c, 0, 1.75, 0, { r: [0, 0, Math.PI / 2] }); add(p, K.Sp(0.55, 12), c, -0.1, 2.35, 0); add(p, new K.THREE.CapsuleGeometry(0.2, 1.1, 4, 8), c, 1.45, 2.4, 0, { r: [0, 0, -0.5] }); add(p, new K.THREE.CapsuleGeometry(0.25, 0.45, 4, 8), c, 1.95, 3.05, 0, { r: [0, 0, 1.4] }); for (const [a, b] of [[-0.8, 0.3], [-0.8, -0.3], [0.8, 0.3], [0.8, -0.3]]) add(p, K.Cy(0.13, 0.1, 1.5, 7), c, a, 0.75, b); add(p, K.Sp(0.62, 14), '#B4431F', -0.1, 2.36, 0, { s: [0.9, 0.98, 1.04] }); add(p, K.Sp(0.3, 10), c, 2.25, 2.98, 0, { s: [1.2, 0.8, 0.8] }); };
   let pile = null, pots = null;
   return {
     high: 6, dust: (it) => it.i * H, at: () => [0, 0], make: (it, s) => layer(it.w, it.i, ...off(s)), kid: (c, s) => (s === 2 ? [X2 - 2, 0, 13.5] : [-6, 0, 12]),
@@ -36,7 +35,7 @@ export function scene(K) {
       const hood = new T.CylinderGeometry(0.95, 1.75, 2.5, 26, 1, false); add(s, hood, d, 0, 4.35, 2.25, { s: [1, 1, 0.62] }); add(s, K.Sp(1, 22), d, 0, 5.5, 2.3, { s: [1.02, 0.62, 0.78] }); for (let i = 0; i < 7; i++) add(s, K.To(1.02 + i * 0.12, 0.035, 30), c, 0, 5.3 - i * 0.3, 2.25, { r: [R, 0, 0], s: [1, 0.64, 1] });
       for (const e of [-1, 1]) { add(s, K.Sp(0.13, 12), '#5A4028', e * 0.34, 4.92, 3.52, { s: [1.35, 0.7, 0.6] }); } add(s, K.Sp(0.15, 12), c, 0, 4.72, 3.62, { s: [0.8, 1.2, 1] }); add(s, cap(0.05, 0.4), '#8B6238', 0, 4.38, 3.58, { r: [0, 0, R] }); add(s, B(0.3, 0.7, 0.3), d, 0, 3.75, 3.4);
       L.palms(g, [[-20, 17, 1.2], [-23, 14, 0.95], [-17, 21, 1.05], [22, -14, 1.3], [26, -10, 1.05], [-30, -8, 1.2], [30, -20, 1.15], [-34, 14, 1.25], [24, 3, 1.1], [-38, -4, 1.2]], { hAt: H2 }); L.bushes(g, [[-21, 19], [-18, 15.5], [24, -12.4], [-33, 12], [28, -17]], { hAt: H2, s: 1.1, cols: ['#8E9A4C', '#7C8C46'] });
-      camel(g, -14, 19, 0.3, 1.1); camel(g, -18, 23, 0.1, 1); camel(g, 24, -4, 2.6, 1.1); L.mist(g, [[0, 2, -60, 220, 18, 0.35], [-60, 3, -90, 200, 26, 0.45], [70, 3, -100, 200, 26, 0.45]], '#F6D9A4'); K.fx.sky(g);
+      K.herd(g, 'camel', [[-14, 19, 1.1], [-19, 23, 1], [24, -4, 1.1], [29, 3, 1.05]], { H: H2, ok: (x, z) => Math.hypot(x, z) > 18 && Math.hypot(x + 25, z - 5) > 9 && !(z > 10 && Math.abs(x) < 11), range: 6, speed: 0.8 }); L.mist(g, [[0, 2, -60, 220, 18, 0.35], [-60, 3, -90, 200, 26, 0.45], [70, 3, -100, 200, 26, 0.45]], '#F6D9A4'); K.fx.sky(g);
     },
   };
 }

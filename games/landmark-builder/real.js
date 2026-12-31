@@ -171,12 +171,12 @@ export function rocks(g, list, { hAt = () => 0, s = 1, col = '#A3968A' } = {}) {
   const mk = (v) => geo(`rock${v}`, () => { const q = new T.IcosahedronGeometry(1, 3), p = q.attributes.position, a = new T.Vector3(); for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const f = noise('ridge', a.x * 0.13 + v * 0.3 + a.y * 0.1, a.z * 0.13 + a.y * 0.17), k = 0.72 + f * 0.5; a.multiplyScalar(k); a.x = Math.max(-0.82, Math.min(0.86, a.x)); a.y = Math.min(0.62, a.y); p.setXYZ(i, a.x, a.y * 0.85, a.z); } q.computeVertexNormals(); q.userData.keep = true; return q; });
   const m = pbr(col, 'rock', { s: 2.4, wear: 0.7 }); [0, 1].forEach((v) => put(g, list.filter((_, i) => i % 2 === v), mk(v), m, ([x, z, r = 1], i, d) => { const q = s * r * (0.6 + ((i * 29) % 11) * 0.08); d.position.set(x, hAt(x, z) + q * 0.1, z); d.rotation.set(0.1 * (i % 3), i * 2.2, 0); d.scale.set(q * 1.25, q, q); }));
 }
-// 골짜기 안개: list [[x, y, z, 너비, 높이, 진하기]]
+// 골짜기 안개(작품 앞에 오면 저절로 걷혀요): list [[x, y, z, 너비, 높이, 진하기]]
 export function mist(g, list, col = '#FFE9C8') {
   const t = paint(128, (x) => { for (let i = 0; i < 22; i++) { const a = 20 + rs() * 88, b = 50 + rs() * 28, r = 14 + rs() * 24, q = x.createRadialGradient(a, b, 0, a, b, r); q.addColorStop(0, 'rgba(255,255,255,.22)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); } }), L = [];
-  for (const [x, y, z, w, h, a] of list) { const o = new T.Sprite(new T.SpriteMaterial({ map: t, color: col, transparent: true, opacity: a, depthWrite: false, fog: false })); o.position.set(x, y, z); o.scale.set(w, h, 1); o.userData = { x, a }; g.add(o); L.push(o); } mists.push(L); return L;
+  for (const [x, y, z, w, h, a] of list) { const o = new T.Sprite(new T.SpriteMaterial({ map: t, color: col, transparent: true, opacity: a, depthWrite: false, fog: false })); o.position.set(x, y, z); o.scale.set(w, h, 1); o.userData = { x, a }; o.onBeforeRender = (R, S, cam) => { o.getWorldPosition(mp).applyMatrix4(cam.matrixWorldInverse); const d = -mp.z, c = -mp.set(0, 2, 0).applyMatrix4(cam.matrixWorldInverse).z; o.material.opacity = a * (o.userData.n ?? 1) * sm(c + 9, c + 24, d); }; g.add(o); L.push(o); } mists.push(L); return L;
 }
-const mists = [], grass = [];
+const mists = [], grass = [], mp = new T.Vector3();
 
 // ───── 켜기: 하늘·빛·반사·빛 번짐 ─────
 export function createReal(E, conf) {
@@ -204,7 +204,7 @@ export function createReal(E, conf) {
   const set = (n) => { level = n; free(); thin(); caus.value = q.caustic || 0; pxs.value = [0.7, 1, 1.3][n]; R.setPixelRatio(Math.min(n === 2 ? 1.75 : n === 1 ? 1.2 : 0.85, devicePixelRatio || 1)); E.size(); }; set(2);
   return {
     quality(n) { lock = true; set(n); },
-    night(n) { const w = clamp(look.sun / sun0); U.day.value = (1 - n) * (0.15 + 0.85 * w); U.cover.value = (q.cloud ?? 0.5) + (1 - w) * 0.7; S.environmentIntensity = env * (0.35 + 0.65 * w) * (1 - n * 0.82); for (const L of mists) for (const o of L) o.material.opacity = o.userData.a * (1 - n * 0.8); },
+    night(n) { const w = clamp(look.sun / sun0); U.day.value = (1 - n) * (0.15 + 0.85 * w); U.cover.value = (q.cloud ?? 0.5) + (1 - w) * 0.7; S.environmentIntensity = env * (0.35 + 0.65 * w) * (1 - n * 0.82); for (const L of mists) for (const o of L) o.userData.n = 1 - n * 0.8; },
     tick(dt, t, home = true) { U.own.value = home && q.cloud !== 0 ? 1 : 0; if (!calm) { time.value = t; for (const L of mists) for (const o of L) o.position.x = o.userData.x + Math.sin(t * 0.05 + o.userData.x) * 5; } warm += dt; if (lock || level === 0 || warm < 2.5 || dt <= 0) return; sum += dt; if (++cnt === 50) { if (sum / cnt > 0.034) { set(level - 1); warm = 1; } sum = cnt = 0; } },
   };
 }
