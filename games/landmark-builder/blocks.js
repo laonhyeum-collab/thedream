@@ -1,0 +1,55 @@
+// 코딩 블록의 그림과 모양. 앱(app.js)과 교안(guide/app.js)이 함께 써서 언제나 똑같이 보여요. 색과 고리 모양은 blocks.css
+import { TYPES } from './core.js';
+const P = {
+  hole: '<path d="M3 5H27V25H3ZM12 5L16 11L11 15L17 20L14 25"/>', heat: '<path d="M12 17V6A3 3 0 0 1 18 6V17A6 6 0 1 1 12 17ZM15 9V21M22 7H26M22 12H26"/>', sand: '<path d="M2 25Q9 11 15 18Q21 9 28 25ZM6 8H7M13 5H14M20 7H21M25 4H26"/>', moon: '<path d="M19 4A11 11 0 1 0 26 19A9 9 0 0 1 19 4Z"/>', coin: '<path d="M15 4A11 11 0 1 0 15 26A11 11 0 1 0 15 4M15 9V21M11 12Q15 8 19 12M11 18Q15 22 19 18"/>', bell: '<path d="M7 22Q9 19 9 13A6 6 0 0 1 21 13Q21 19 23 22ZM13 26H17M15 4V7"/>', fire: '<path d="M15 3Q24 12 23 19A8 8 0 0 1 7 19Q7 14 11 11Q12 15 14 15Q17 10 15 3Z"/>', mud: '<path d="M5 6H19V13H5ZM19 9H25V17H14V21M12 21H16V28H12Z"/>', broom: '<path d="M24 3L14 15M8 14L17 22L11 28L3 20ZM8 21L12 25"/>', eye: '<path d="M2 15Q15 3 28 15Q15 27 2 15ZM15 11A4 4 0 1 0 15 19A4 4 0 1 0 15 11"/>', crowd: '<path d="M9 6A3.5 3.5 0 1 0 9 13A3.5 3.5 0 1 0 9 6M21 6A3.5 3.5 0 1 0 21 13A3.5 3.5 0 1 0 21 6M3 26Q3 16 9 16Q14 16 15 22Q16 16 21 16Q27 16 27 26"/>',
+  wall: '<path d="M3 12H7V8H11V12H13V8H17V12H19V8H23V12H27V26H3ZM3 19H27M10 12V19M20 12V19M15 19V26"/>',
+  tower: '<path d="M8 27V11H5V4H9V7H13V4H17V7H21V4H25V11H22V27ZM13 27V21H17V27M12 14H18"/>',
+  layer: '<path d="M3 25H27V19H3ZM5 19H25V13H5ZM8 13H22V7H8Z"/>',
+  water: '<path d="M3 9Q7 5 11 9T19 9T27 9M3 16Q7 12 11 16T19 16T27 16M3 23Q7 19 11 23T19 23T27 23"/>',
+  stone: '<path d="M4 25H26V17H4ZM9 17V9H21V17M15 17V25"/>',
+  set: '<path d="M5 11H25V25H5ZM10 16H20M10 20H20M15 3V11M11 7L15 11L19 7"/>',
+  star: '<path d="M15 3L18.5 11L27 12L21 18L22.5 27L15 22.5L7.5 27L9 18L3 12L11.5 11Z"/>',
+  dome: '<path d="M15 2V6M7 18Q4 10 15 6Q26 10 23 18ZM5 18H25V26H5Z"/>',
+  tree: '<path d="M15 3Q24 13 21 21H9Q6 13 15 3ZM15 21V28"/>',
+  mirror: '<path d="M15 3V27M11 9L4 15L11 21ZM19 9L26 15L19 21Z"/>',
+  wing: '<path d="M13 3V28M13 5H23V18H13M13 11H23M18 5V18"/>',
+  wind: '<path d="M3 11H19Q24 11 24 7Q24 4 20 4M3 16H25M3 21H17Q21 21 21 24Q21 27 17 27"/>',
+  shake: '<path d="M3 15L7 7L12 24L17 6L22 23L27 15"/>',
+  smoke: '<path d="M9 27Q5 21 10 18Q5 12 11 9Q12 3 18 5Q25 5 23 12Q27 17 21 19Q22 25 15 24"/>',
+  lava: '<path d="M4 27L11 14H19L26 27ZM15 10V3M10 10L7 5M20 10L23 5"/>',
+  flower: '<path d="M15 11A3 3 0 1 0 15 17A3 3 0 1 0 15 11M15 11Q10 3 15 3Q20 3 15 11M18 14Q26 9 26 14Q26 19 18 14M15 17Q20 25 15 25Q10 25 15 17M12 14Q4 19 4 14Q4 9 12 14"/>',
+  signal: '<path d="M4 12V18H9L17 24V6L9 12ZM21 11Q24 15 21 19M24 8Q29 15 24 22"/>',
+  hear: '<path d="M10 24Q8 27 11 27Q15 27 16 22Q22 18 22 11A7 7 0 0 0 8 11M12 12Q12 9 15 9Q18 9 18 12Q18 15 15 16"/>',
+  clock: '<path d="M15 4A11 11 0 1 0 15 26A11 11 0 1 0 15 4M15 9V15L19 18"/>',
+  copy: '<path d="M4 4H19V19H4ZM11 19V26H26V11H19"/>',
+  dice: '<path d="M5 5H25V25H5ZM10 10V10.1M20 10V10.1M15 15V15.1M10 20V20.1M20 20V20.1"/>',
+  coral: '<path d="M15 28V15M15 20L8 14V6M8 11L4 8M15 17L22 11V4M22 8L26 5M15 15V5"/>',
+  fish: '<path d="M4 15Q11 6 20 15Q11 24 4 15ZM20 15L27 9V21ZM9 14V14.1"/>',
+  if: '<path d="M15 3L27 15L15 27L3 15ZM12 12Q12 9 15 9Q18 9 18 12Q18 14 15 15V17M15 20.5V20.6"/>',
+  henge: '<path d="M3 8H27V13H3ZM6 13V27H11V13M19 13V27H24V13"/>',
+  hook: '<path d="M15 3V12M15 12Q22 12 22 19A7 7 0 0 1 8 19"/>',
+  lift: '<path d="M15 27V5M7 13L15 5L23 13"/>',
+  down: '<path d="M15 3V25M7 17L15 25L23 17"/>',
+  gate: '<path d="M2 13Q8 11 10 5H20Q22 11 28 13ZM6 13V27H24V13M12 27V22Q15 18 18 22V27"/>',
+  drop: '<path d="M15 3Q24 14 24 19A9 9 0 0 1 6 19Q6 14 15 3Z"/>',
+  trash: '<path d="M6 8H24M12 8V4H18V8M8 8L10 27H20L22 8M13 13V22M17 13V22"/>',
+  line: '<path d="M5 25L25 5M5 25V25.1M25 5V5.1"/>',
+  fn: '<path d="M8 3H22V27H8ZM12 9H18M12 14H18M12 19H16"/>',
+  hex: '<path d="M15 3L25 9V21L15 27L5 21V9Z"/>',
+  umb: '<path d="M3 16Q4 4 15 4Q26 4 27 16ZM15 2V4M15 16V24Q15 28 11 27"/>', wire: '<path d="M15 3V27M15 7L3 26M15 7L27 26M1 27H29"/>', rod: '<path d="M15 12V28M9 28H21M15 6A3 3 0 1 0 15 12A3 3 0 1 0 15 6M7 3L10 6M23 3L20 6"/>', bolt: '<path d="M17 2L7 17H14L12 28L23 12H16Z"/>', sun: '<path d="M15 9A6 6 0 1 0 15 21A6 6 0 1 0 15 9M15 2V5M15 25V28M2 15H5M25 15H28M6 6L8 8M24 6L22 8M6 24L8 22M24 24L22 22"/>',
+  hop: '<path d="M4 21Q15 1 25 17M25 17L26 9M25 17L18 14M3 26H9M20 26H27"/>', leap: '<path d="M3 20Q10 5 15 17Q20 5 26 17M26 17L27 10M26 17L20 15M2 26H7M23 26H28"/>',
+  leg: '<path d="M8 27Q9 14 17 4H23Q17 15 17 27ZM9 20H17M11 13H19"/>', turn: '<path d="M23 17A9 9 0 1 0 15 25M23 17L27 12M23 17L18 13"/>',
+  floor: '<path d="M4 25L8 7H22L26 25ZM4 25L22 7M26 25L8 7"/>', var: '<path d="M4 15H26M9 10L4 15L9 20M21 10L26 15L21 20"/>',
+  loop: '<path d="M6 13Q7 6 15 6H24M20 2L24 6L20 10M24 17Q23 24 15 24H6M10 20L6 24L10 28"/>', top: '<path d="M15 2V10M10 18Q10 10 15 10Q20 10 20 18ZM6 18H24V26H6Z"/>',
+  paint: '<path d="M5 5H22V12H5ZM22 8H26V16H15V20M13 20H17V28H13Z"/>', on: '<path d="M15 5A7 7 0 0 1 19 18V21H11V18A7 7 0 0 1 15 5ZM12 25H18M3 11H5M25 11H27M6 3L8 5M24 3L22 5"/>',
+  col: '<path d="M7 4H23M9 8H21M11 8V24M15 8V24M19 8V24M7 27H23"/>', go: '<path d="M4 15H25M18 8L25 15L18 22"/>', roof: '<path d="M15 5L28 15H2ZM5 19H25M5 24H25"/>',
+  place: '<path d="M15 27Q6 17 6 12A9 9 0 0 1 24 12Q24 17 15 27ZM15 9A3 3 0 1 0 15 15A3 3 0 1 0 15 9"/>', guest: '<path d="M15 4A5 5 0 1 0 15 14A5 5 0 1 0 15 4M5 27Q5 17 15 17Q25 17 25 27"/>',
+  boom: '<path d="M15 11V3M15 19V27M11 15H3M19 15H27M12 12L6 6M18 12L24 6M12 18L6 24M18 18L24 24"/>', tap: '<path d="M12 17V6Q12 4 14 4Q16 4 16 6V13L23 15Q25 16 24 19L22 27H13L7 19Q8 16 12 19"/>',
+  off: '<path d="M15 5A7 7 0 0 1 19 18V21H11V18A7 7 0 0 1 15 5ZM12 25H18M4 26L26 3"/>',
+};
+export const icon = (k) => `<svg class="ic" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const inside = (x) => { const T = TYPES[x.type], [a, z] = T.label.split('□'); return `${icon(T.icon)}<span class="t">${esc(a)}${z === undefined ? '' : `<span class="val">${esc(String(x.v ?? T.def).replace('-', '−'))}</span>${esc(z)}`}</span>`; };
+export const chip = (type) => `<div class="pal k-${TYPES[type].kind}">${inside({ type })}</div>`;
+// 눌러서 바꾸지 않는 코드 그림. fresh: 새로 바뀐 블록 번호 모음
+export const paint = (list, fresh = new Set()) => list.map((x) => `<div class="blk k-${TYPES[x.type].kind}${x.body ? ' loop' : ''}${fresh.has(x.id) ? ' new' : ''}" data-id="${x.id}"><div class="face">${inside(x)}</div>${x.body ? `<div class="in">${x.body.length ? paint(x.body, fresh) : '<div class="void">여기에 블록을 넣어요</div>'}</div><div class="foot"></div>` : ''}</div>`).join('');

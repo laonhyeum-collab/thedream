@@ -56,21 +56,9 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 .bar { display:flex; gap:8px; } .bar .btn { padding:8px 12px; } .bar .go { flex:1; font-size:22px; }
 
 /* 퍼즐처럼 끼워지는 블록 */
-.hat,.blk>.face,.pal { position:relative; display:flex; align-items:center; gap:8px; width:max-content; max-width:100%; min-height:50px; padding:4px 14px 4px 10px; color:#fff; background:var(--c); border:2px solid #0000002e; border-radius:10px; text-align:left; font-size:18px; box-shadow:inset 0 2px #ffffff40; touch-action:none; }
-.hat { --c:#6B4A34; border-radius:22px 22px 10px 10px; padding-left:18px; } .pal { cursor:grab; } .pal .t { white-space:normal; word-break:keep-all; }
-.blk { position:relative; margin-top:2px; } .ic { width:28px; height:28px; flex:none; }
-.blk.loop>.in { border-left:var(--rail) solid var(--c); margin-left:0; padding:0 0 0 4px; min-height:50px; }
-.blk.loop>.face { border-radius:10px 10px 10px 0; } .blk.loop>.in,.blk.loop>.foot { touch-action:none; } .blk.loop>.foot { position:relative; width:170px; height:18px; background:var(--c); border-radius:0 0 10px 10px; }
-.void { color:var(--soft); padding:12px 14px 10px; font-size:16px; }
 .cur { height:8px; width:150px; background:var(--gold); border:2px solid var(--ink); border-radius:6px; margin:5px 0 3px; animation:cur 1.4s 4; } @keyframes cur { 50% { opacity:.45; } }
 .cur.hot { height:26px; width:190px; animation:none; }
-.blk.sel>.face { outline:4px solid var(--ink); outline-offset:1px; }
-.blk.run>.face { outline:5px solid var(--gold); outline-offset:1px; }
 .into>.face,.into>.foot { filter:brightness(1.18); } .into>.in { background:#FFE9A8; }
-.val { touch-action:none; min-width:54px; min-height:48px; padding:0 12px; border:0; border-radius:24px; background:#fff; color:var(--ink); font-size:20px; box-shadow:inset 0 -2px #0002; }
-.pal .val { min-width:34px; padding:0 8px; min-height:30px; display:inline-grid; place-items:center; font-size:17px; }
-.t { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.k-build{--c:var(--build)} .k-move{--c:var(--move)} .k-var{--c:var(--var)} .k-loop{--c:var(--loop)} .k-deco{--c:var(--deco)} .k-light{--c:var(--light)} .k-event{--c:#6B4A34}
 #ghostblk { position:fixed; z-index:40; pointer-events:none; opacity:.92; transform:rotate(-2deg); filter:drop-shadow(0 8px 6px #0004); }
 .dragging { opacity:.25; } .kill #delBtn { background:#D9604C; color:#fff; }
 
@@ -105,7 +93,6 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 /* 실행하는 동안에는 고르는 칸을 접어서 코드가 움직이는 것을 크게 봐요 */
 .running #palette { display:none; } #palette.many { gap:8px 6px; padding:10px; } #palette.many .ic { display:none; } #palette.many .pal { font-size:16px; padding:4px 12px; min-height:46px; }
 /* 몇 번째 반복인지, 물음이 맞는지 */
-.t[data-k]::before { content:attr(data-k); position:absolute; right:-10px; top:-14px; z-index:3; background:var(--gold); color:var(--ink); border:2px solid var(--ink); border-radius:99px; padding:0 9px; font-size:16px; }
 #sky { list-style:none; padding:0; position:fixed; left:calc(var(--desk) + 32px); top:92px; display:flex; gap:6px; }
 #sky :is(span,button) { display:grid; justify-items:center; min-width:58px; min-height:62px; padding:4px 6px; background:var(--paper); color:var(--ink); border:3px solid var(--ink); border-radius:16px; line-height:1; } #sky small { font-size:16px; } #sky button { box-shadow:0 4px 0 var(--ink); }
 #sky .now { background:var(--gold); } #sky .now.bad { background:#D9604C; color:#fff; } #sky .past { opacity:.6; } #sky.tight { flex-wrap:wrap; right:12px; } #sky.tight :is(span,button) { min-width:46px; min-height:56px; padding:3px 2px; } #sky.tight svg { width:26px; height:26px; }
@@ -166,19 +153,9 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 #code.wrap .t { flex-wrap:wrap!important; white-space:normal!important; word-break:keep-all; } #code.wrap .face { max-width:100%!important; }
 
 /* 진짜 퍼즐 조각처럼: 위에는 목이 잘록한 고리, 아래에는 동그란 홈. 아래 블록의 고리가 위 블록의 홈에 쏙 들어가요 */
-:root { --k:14px; --pb:10px; } .blk { --rail:16px; }
-.hat,.blk>.face,.pal,.blk.loop>.foot { isolation:isolate; background:none; box-shadow:none; border:0; }
-.hat::before,.blk>.face::before,.pal::before,.blk.loop>.foot::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--c); border:2px solid #0000002e; border-radius:7px; box-shadow:inset 0 2px #ffffff40; }
-.hat::before,.blk>.face::before,.pal::before,.blk.loop>.foot::before { --hx:var(--k); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18'%3E%3Cg transform='translate(0 22) scale(1 -1)'%3E%3Cpath d='M7.5 0V2C10.5 2 11.4 3.2 10.6 4.6A6.6 6 0 1 0 19.4 4.6C18.6 3.2 19.5 2 22.5 2V0Z' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") var(--hx) 100% no-repeat,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18'%3E%3Cg transform='translate(0 22) scale(1 -1)'%3E%3Cpath d='M7.5 0V2C10.5 2 11.4 3.2 10.6 4.6A6.6 6 0 1 0 19.4 4.6C18.6 3.2 19.5 2 22.5 2V0Z' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") var(--hx) 100% no-repeat,linear-gradient(#000 0 0); mask-composite:exclude; }
-.hat::before { border-radius:22px 22px 7px 7px; } .blk.loop>.face::before { border-radius:7px 7px 7px 0; }
-.blk.loop>.in { display:flow-root; padding-bottom:2px; } .blk.loop>.face::before { --hx:calc(var(--rail) + 4px + var(--k)); } .blk.loop>.foot::before { border-width:0 0 2px; border-radius:0 7px 7px 7px; box-shadow:none; }
-.blk>.face::after,.pal::after,.blk.loop>.foot::after { content:""; position:absolute; left:var(--k); bottom:calc(100% - 2px); transform:scaleY(-1); width:30px; height:16px; background:var(--c); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16'%3E%3Cpath d='M7.5 0V2C10.5 2 11.4 3.2 10.6 4.6A6.6 6 0 1 0 19.4 4.6C18.6 3.2 19.5 2 22.5 2V0Z'/%3E%3C/svg%3E") 0 0 no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16'%3E%3Cpath d='M7.5 0V2C10.5 2 11.4 3.2 10.6 4.6A6.6 6 0 1 0 19.4 4.6C18.6 3.2 19.5 2 22.5 2V0Z'/%3E%3C/svg%3E") 0 0 no-repeat; pointer-events:none; }
-.blk.loop>.foot::after { left:calc(var(--rail) + 4px + var(--k)); }
 /* 고리가 들어올 자리만큼 글자와 흰 칸을 아래로 내려요. 흰 칸은 작아 보여도 누르는 넓이는 그대로 */
-.blk>.face,.pal { padding-top:5px!important; padding-bottom:15px!important; } .blk>.face .val,#code .blk>.face .val { position:relative; min-height:34px; } .val::after { content:""; position:absolute; inset:-6px -4px -9px; }
 #palette,body:not(.story,.asking,.intro,.end) #palette { row-gap:16px; padding-top:18px; } #ghostblk { --rail:16px; }
 /* 폰: 코드 칸은 고리 오른쪽에 글자를 두어 블록 높이를 아껴요 */
 @media (max-width:760px), (max-width:1000px) and (orientation:portrait), (max-height:500px) and (orientation:landscape) {
   body:not(.asking) #code .blk>.face { padding:4px 12px 4px 31px!important; } body:not(.asking) #code .blk>.face .val { min-height:34px; } body:not(.asking) #code .val::after { inset:-5px -4px; } :root { --k:3px; --pb:6px; } #code .hat { padding-left:31px!important; } body:not(.asking) #code .blk.loop>.face { padding-left:47px!important; } body:not(.story,.asking,.intro,.end) .pal { padding:5px 8px 15px!important; } .pal .t { line-height:1.25!important; }
 }
-.blk.loop>.in:has(>.blk) { min-height:0; }

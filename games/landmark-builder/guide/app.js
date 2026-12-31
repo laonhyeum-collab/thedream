@@ -1,187 +1,160 @@
-// 랜드마크 건축가 교안. 이야기·문제·정답 코드는 학생 앱의 missions.js 에서 바로 읽어 와요.
-import { TYPES } from '../core.js';
-import { L1, L2 } from '../lands/eiffel/missions.js';
-import parthenon from '../lands/parthenon/missions.js'; import wall from '../lands/wall/missions.js'; import canyon from '../lands/canyon/missions.js'; import pyramid from '../lands/pyramid/missions.js'; import star from '../lands/star/missions.js';
-import taj from '../lands/taj/missions.js'; import mill from '../lands/mill/missions.js'; import jeju from '../lands/jeju/missions.js'; import geyser from '../lands/geyser/missions.js'; import savanna from '../lands/savanna/missions.js';
-import reef from '../lands/reef/missions.js'; import henge from '../lands/henge/missions.js'; import suwon from '../lands/suwon/missions.js'; import iguazu from '../lands/iguazu/missions.js'; import causeway from '../lands/causeway/missions.js';
-import { DATA, FLOW, ORDER } from './data.js';
+// 랜드마크 건축가 교안: 아이들과 함께 보는 화면. 입체 풍경·블록·문제·정답은 학생 앱의 파일을 그대로 써서 앱을 고치면 교안도 같이 바뀌어요.
+//   선생님만 보는 지도안은 plan.html
+import { TYPES, flatten } from '../core.js';
+import { LANDS } from '../lands/index.js';
+import { icon, paint, chip } from '../blocks.js';
+import { DAY } from '../lands/eiffel/missions.js';
+import { DATA, FLOW } from './data.js';
 import { CREDIT } from './credit.js';
 import { WHO } from './who.js';
 
-const eiffel = { id: 'eiffel', name: '에펠탑', where: '프랑스 파리', star: 1, learn1: '반복하기', learn2: '만약 ~라면', lead: '무너진 에펠탑을 코드로 고치고, 날씨에서 지켜요.', L1, L2 };
-const LANDS = [parthenon, eiffel, wall, canyon, pyramid, taj, star, mill, jeju, geyser, savanna, reef, henge, suwon, iguazu, causeway];
-const PLAN = globalThis.GUIDE === 'plan', PIC = globalThis.PIC || ((k) => `img/${k}.webp`);
-const $ = (s, el = document) => el.querySelector(s), LV = ['', '쉬움', '보통', '도전'], stars = (n) => `<span class="star">${'★'.repeat(n)}</span> ${LV[n]}`;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const last = (w) => { const m = w.match(/[가-힣](?=[^가-힣]*$)/); return m ? (m[0].charCodeAt(0) - 0xac00) % 28 > 0 : false; }, eul = (w) => w + (last(w) ? '을' : '를');
+const PIC = globalThis.PIC || ((k) => `img/${k}.webp`), $ = (s, el = document) => el.querySelector(s), B = document.body, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const LV = ['', '쉬움', '보통', '도전'], esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ALL = [...LANDS].sort((a, b) => a.star - b.star), byId = (id) => LANDS.find((l) => l.id === id), tall = () => innerWidth <= innerHeight;
+const split = (l) => (l.learn1 ? [l.learn1, l.learn2] : l.learn.split(' · ').map((x) => x.replace(/^\d차시 /, '')));
+const PARTS = [['알아보기', '연습 놀이', '고치기', '나만의 작품', '발표하기'], ['두 번째 보고', '새 블록', '지키기', '내 작품 지키기', '발표하기']];
 let online = location.protocol.startsWith('http') && window.top === window;
 
-// ───── 블록 그림 ─────
-const flat = (l, up = '') => l.flatMap((x) => { const k = `${up}/${x.type}`; return [`${k}:${x.v ?? ''}`, ...(x.body ? flat(x.body, k) : [])]; });
-function blocks(list, was) {
-  const left = was ? flat(was) : null;
-  const face = (x, up) => {
-    const T = TYPES[x.type], k = `${up}/${x.type}`, key = `${k}:${x.v ?? ''}`; let fresh = false; if (left) { const i = left.indexOf(key); fresh = i < 0; if (i >= 0) left.splice(i, 1); }
-    const label = esc(T.label).replace('□', `<i>${esc(x.v ?? T.def ?? '')}</i>`), hat = T.when ? ' hat' : '';
-    return `<div class="b k-${T.kind}${fresh ? ' new' : ''}"><div class="face${hat}${T.body ? ' loopface' : ''}">${label}</div>${T.body ? `<div class="body">${(x.body || []).map((y) => face(y, k)).join('')}</div><div class="foot"></div>` : ''}</div>`;
-  };
-  const main = list.filter((x) => !TYPES[x.type].when), wait = list.filter((x) => TYPES[x.type].when);
-  return `<div class="stacks">${main.length || !wait.length ? `<div class="stack"><div class="b k-event"><div class="face hat">공사를 시작하면</div></div>${main.map((x) => face(x, '')).join('') || '<p class="none">어떤 블록을 넣을까요?</p>'}</div>` : ''}${wait.map((x) => `<div class="stack">${face(x, '')}</div>`).join('')}</div>`;
+// ───── 입체 풍경: 앱과 같은 무대를 하나만 켜 두고 돌려 써요 ─────
+let city = null, on = null, job = 0, running = Promise.resolve(), uid = 1, shownKey = '';
+const number = (l) => l.map((x) => ({ id: uid++, type: x.type, v: x.v ?? TYPES[x.type].def, ...(TYPES[x.type].body ? { body: number(x.body || []) } : {}) }));
+function stage(part, id) {
+  if (on === part && city) return true; city?.end(); city = null; on = part; $('#world').innerHTML = ''; $('#world').style.backgroundImage = '';
+  try { city = part.create($('#world')); city.onHit = city.onBoom = () => {}; } catch { $('#world').style.backgroundImage = `url(${PIC(`${id}-1`)})`; }   // 입체 그림이 막힌 컴퓨터: 사진으로 보여 줘요
+  return !!city;
 }
-const box = (cls, name, code, was) => `<div class="codebox ${cls}"><p class="t">${name}</p>${blocks(code, was)}</div>`;
+const pad = () => city?.setPad(B.classList.contains('full') && !tall() ? innerWidth * 0.4 : 0, 0);
+async function halt() { const my = ++job; await Promise.race([running, wait(1500)]); return my === job; }
+// w: { warm 연습 마당인가, m 단계, act 이야기 장면, done 다 된 모습 }
+async function scene(land, w, key) {
+  if (key === shownKey && on === (w.warm ? land.warm : land)) return void pad();
+  shownKey = key; const part = w.warm ? land.warm : land; if (!(await halt())) return; if (!stage(part, land.id)) return; const M = part.missions, i = w.m ? M.indexOf(w.m) : M.length;
+  city.night(false); city.reset(); city.noGuest(); city.lights(false); city.crane?.(false); if (w.m?.own) part.use?.(); part.prepare(city, i); city.clear(i, M); city.show(w.m ? w.m.id : 'show', !w.m); if (w.m?.story) city.page?.(w.act); pad();
+  if (w.done) await run(land, w, number(w.m.answer), null, true);
+}
+function sky(m, k = 0, bad) {
+  const S = $('#sky'), CH = m?.chips || DAY; S.hidden = !m?.days; if (!m?.days) return; S.className = m.days.length > 8 ? 'tight' : '';
+  S.innerHTML = m.days.map((d, i) => `<li><span class="${i + 1 === k ? (bad ? 'now bad' : 'now') : i + 1 < k && !m.hop ? 'past' : ''}">${icon(CH[d][1]).replace('#fff', 'currentColor')}<small>${m.days.length > 8 ? i + 1 : CH[d][0]}</small></span></li>`).join('');
+}
+// 앱의 「지어 보기」와 같은 차례로 코드를 한 블록씩 해 봐요
+async function run(land, w, prog, box, quick) {
+  if (!(await halt()) || !city) return null; const my = job, part = w.warm ? land.warm : land, m = w.m, i = part.missions.indexOf(m), ops = flatten(prog), res = m.judge(ops), c = part.begin(m, ops), todo = m.steps ? m.steps(ops) : ops; if (quick) c.many_ = true;
+  const clean = () => { box?.querySelectorAll('.run').forEach((x) => x.classList.remove('run')); box?.querySelectorAll('[data-k]').forEach((x) => { delete x.dataset.k; }); };
+  let end; running = new Promise((r) => { end = r; }); clean();
+  try {
+    city.clear(i, part.missions); if (box) city.show(m.id); part.before?.(m, city); if (!quick) sky(m);
+    for (const o of todo) {
+      if (my !== job) return null; const node = box?.querySelector(`[data-id="${o.id}"]`), t = node && $('.t', node); box?.querySelectorAll('.run').forEach((x) => x.classList.remove('run')); node?.classList.add('run');
+      if (o.type === 'loop' || o.type === 'day') { node?.querySelectorAll('[data-k]').forEach((x) => { delete x.dataset.k; }); if (t) t.dataset.k = `${o.k}번째`; if (o.type === 'day' && !quick) sky(m, o.k); }
+      if (o.type === 'check' && t) t.dataset.k = o.hit ? '맞아요' : '아니에요'; if (o.type === 'end' && (o.miss || o.extra || o.bad)) sky(m, o.k, true);
+      if (o.type === 'loop') await wait(quick ? 0 : 420); else if (o.type === 'boom') city.boom(); else if (o.type === 'guest') city.guest(o.v); else if (o.type === 'place') await city.place(o.v);
+      else if (o.type !== 'secret' && await part.exec(o, c, m, city, () => {}) === false) break; else if (m.walk && o.item?.cell && !quick) sky(m, o.item.cell, o.item.miss);
+    }
+    if (my !== job) return null; if (res.ok) await part.after(m, city, () => {}); else await part.fail?.(m, city, c, () => {});
+  } catch (e) { console.warn(e); } finally { clean(); end(); }
+  return my === job ? res : null;
+}
 
 // ───── 사진과 영상 ─────
 const file = (n) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(n)}`;
 const cred = (n) => { const [a, l] = CREDIT[n] || ['', '']; return `사진: ${a ? `${esc(a)}, ` : ''}${l ? `${l}, ` : ''}<a href="${file(n)}" target="_blank" rel="noopener">위키미디어 공용</a>`; };
 const real = (n) => { for (const k in DATA) { const i = DATA[k].photo.findIndex((p) => p[0] === n); if (i >= 0) return PIC(`real-${k}-${i}`); } return ''; };
-const img = ([n, cap], cls = 'ph') => `<img class="${cls}" alt="${esc(cap)}" src="${real(n)}">`;
-const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
-// 유튜브는 새 창으로 열어요. 새 창을 막는 화면(메신저·파일 미리보기)도 있어서 QR과 주소를 함께 보여 줘요
+const one = (p) => `<h2>${esc(p[2])}</h2><p class="lead">${esc(p[1])}</p><p class="cred">${cred(p[0])}</p>`;
 const qr = (t) => { if (typeof window.qrcode !== 'function') return ''; const q = window.qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); };
-const frame = (v, id) => `<a class="frame" data-video="${v[0]}" href="${watch(v[0])}" target="_blank" rel="noopener" aria-label="${esc(v[1])} 영상 보기" style="background-image:url(https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg),url(${PIC(`${id}-${v[4] || 1}`)})"></a>`;
+// 유튜브는 새 창으로 열어요. 새 창을 막는 화면도 있어서 QR과 주소를 함께 보여 줘요
+const frame = (v, id) => `<a class="frame" data-video="${v[0]}" href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener" aria-label="${esc(v[1])} 영상 보기" style="background-image:url(https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg),url(${PIC(`${id}-1`)})"></a>`;
 
-// ───── 한 차시에 쓰는 재료 모으기 ─────
-function lesson(id, n) {
-  const land = LANDS.find((l) => l.id === id), d = DATA[id], L = n === 1 ? land.L1 : land.L2, story = L.find((m) => m.story);
-  return { land, d, n, story, pages: story.pages, idea: story.pages.at(-1), do3: L.filter((m) => /^(fix|keep)\d$/.test(m.id)), make: L.at(-1), c: n === 1 ? d.c1 : d.c2, name: n === 1 ? land.learn1 : land.learn2, flow: FLOW[n - 1], head: n === 1 ? '고치기' : '지키기', videos: d.video.filter((v) => v[4] === n), looks: d.photo.filter((p) => p[3] === 'look'), harms: d.photo.filter((p) => p[3] === 'harm') };
-}
-
-// ───── 첫 화면 ─────
-const top = (html) => { $('#bar').innerHTML = html; };
-let weeks = 8;
-function plan(n) {
-  const list = [], ids = ORDER.slice(0, Math.floor(n / 2));
-  ids.forEach((id) => { for (const k of [1, 2]) list.push([id, k]); }); if (n % 2) list.push(null);
-  return list.map((x, i) => { if (!x) return `<tr><td>${i + 1}주</td><td>모두의 랜드마크 발표회</td><td>작품을 소개하고, 친구 작품으로 재난 시험을 해요.</td><td></td></tr>`; const l = LANDS.find((o) => o.id === x[0]); return `<tr><td>${i + 1}주</td><td>${l.name} ${x[1]}차시: ${x[1] === 1 ? '고치기' : '지키기'}</td><td>${x[1] === 1 ? l.learn1 : l.learn2}</td><td><a class="btn" href="#${l.id}/${x[1]}">지도안 보기</a></td></tr>`; }).join('');
-}
-function home() {
-  document.title = '랜드마크 건축가 교안'; top('<span class="t">랜드마크 건축가</span>');
-  $('#main').innerHTML = `<div class="wrap"><section class="intro"><div><h1>세계유산을 고치고 지켜요!</h1><p>오늘은 어디로 떠날까요?</p></div><div class="crowd">${['suwon', 'pyramid', 'taj', 'jeju'].map((k) => `<img alt="${WHO[k][0]}, ${WHO[k][1]}" src="${PIC(`who-${k}`)}">`).join('')}</div></section>
-  <div class="cards">${LANDS.map((l) => `<article class="card"><div class="pic" style="background-image:url(${PIC(`${l.id}-1`)})"><img alt="" src="${PIC(`who-${l.id}`)}"></div><div class="in"><h3>${l.name}</h3><small>${l.where} · ${stars(l.star)}</small><div class="two"><a class="btn" href="#${l.id}/1"><b>1차시</b>${l.learn1}</a><a class="btn" href="#${l.id}/2"><b>2차시</b>${l.learn2}</a></div></div></article>`).join('')}</div></div>`;
-}
-
-// ───── 지도안(plan.html): 선생님만 보는 문서. 교안(index.html)은 아이들과 함께 보는 화면이라 선생님용 글을 넣지 않아요 ─────
-function teacher() {
-document.title = '랜드마크 건축가 지도안'; top('<span class="t">랜드마크 건축가 지도안</span>');
-  $('#main').innerHTML = `<div class="wrap"><div class="head"><div><h2>차시별 지도안</h2><p>선생님만 보는 문서예요. 80분 흐름, 도움말, 정답 코드가 있어요.</p></div></div>
-  <ul class="papers">${LANDS.map((l) => `<li><span>${l.name}<small>${stars(l.star)}</small></span><a class="btn" href="#${l.id}/1">1차시</a><a class="btn" href="#${l.id}/2">2차시</a></li>`).join('')}</ul>
-  <div class="head"><div><h2>주차 계획</h2><p>한 주에 한 차시씩, 쉬운 작품부터 넣은 추천 순서예요. 작품은 바꿔도 돼요.</p></div><label class="pick"><span>모두 몇 주 수업인가요?</span><select id="wk">${Array.from({ length: 17 }, (_, i) => `<option ${i + 4 === weeks ? 'selected' : ''} value="${i + 4}">${i + 4}주</option>`).join('')}</select></label></div>
-  <div class="scroll"><table id="plan"><thead><tr><th>주차</th><th>작품</th><th>배우는 코딩</th><th></th></tr></thead><tbody>${plan(weeks)}</tbody></table></div></div>`;
-  $('#wk').onchange = (e) => { weeks = +e.target.value; $('#plan tbody').innerHTML = plan(weeks); }; scrollTo(0, 0);
-}
-
-// ───── 수업 시작 화면: 한눈에 보고 바로 시작 ─────
-function start(id, n) {
-  const s = lesson(id, n), { land, d } = s; document.title = `${land.name} ${n}차시`;
-  top(`<a class="btn" href="#">작품 고르기</a><span class="gap"></span><div class="seg">${[1, 2].map((k) => `<a class="btn" ${k === n ? 'aria-current="true"' : ''} href="#${id}/${k}">${k}차시</a>`).join('')}</div>`);
-  $('#main').innerHTML = `<div class="begin"><div class="pict" style="background-image:url(${PIC(`${id}-${n}`)})"><img alt="" src="${PIC(`who-${id}`)}"></div>
-   <div class="what"><p>${n}차시 ${s.head}</p><h1>${land.name}</h1><p>오늘의 코딩: <b>${esc(s.name)}</b></p><a class="btn go huge" href="#${id}/${n}/1">수업 시작하기</a></div>
-   <ol class="five">${s.flow.map((f, i) => `<li><a href="#${id}/${n}/${first(id, n, i)}"><b>${i + 1}</b><span>${f[0]}</span></a></li>`).join('')}</ol></div>`;
-  scrollTo(0, 0);
-}
-
-// ───── 지도안 한 장: 수업 전에 읽고 인쇄하는 표 ─────
-function sheet(id, n) {
-  const s = lesson(id, n), { land, d, flow } = s; document.title = `${land.name} ${n}차시 지도안`;
-  top(`<a class="btn" href="#">지도안 목록</a><span class="gap"></span><div class="seg">${[1, 2].map((k) => `<a class="btn" ${k === n ? 'aria-current="true"' : ''} href="#${id}/${k}">${k}차시</a>`).join('')}</div><button class="btn go" id="print">인쇄하기</button>`); $('#print').onclick = () => print();
-  const rows = [
-    [n === 1 ? '실제 사진과 영상을 보고, 무엇이 훼손됐는지 알아봐요.' : '실제로 어떻게 지키는지 알아봐요.', `${d.real.what} ${d.made}`],
-    [n === 1 ? '코드의 뜻을 배우고 앱에서 연습 놀이 세 판을 해요.' : '새 블록의 뜻을 배우고 문제를 맞혀요.', n === 1 ? `${s.c.mean} 틀리면 "어디에서 멈췄어?"라고 묻고, 한 번에 하나만 바꾸게 해요.` : s.c.mean],
-    ['예상하고, 앱에서 고치고, 까닭을 말해요. 한 문제에 10분이에요.', s.c.miss.map(([a, b]) => `${a}: ${b}`)],
-    [n === 1 ? '배운 블록으로 새 작품을 만들어요.' : '내 작품을 지키고, 친구와 자리를 바꿔 시험해요.', s.make.tip],
-    ['작품을 한 문장으로 소개해요.', d.talk[n - 1]],
-  ];
-  $('#main').innerHTML = `<div class="paper"><h1>${land.name} ${n}차시 지도안</h1><p>${s.head} · 오늘의 코딩: <b>${esc(s.name)}</b> · 80분 · ${stars(land.star)}</p>
-   <p>준비물: 태블릿이나 컴퓨터, 「랜드마크 건축가」 앱, 큰 화면. ${n === 1 ? '2차시에도 같은 기기를 써요.' : '1차시에 쓴 기기를 그대로 써요.'}</p>
-   <table class="rate"><tr><th>시간</th><th>아이들 활동</th><th>선생님이 할 말과 도움말</th></tr>${rows.map(([a, b], i) => `<tr><td><b>${flow[i][1]}분</b><br>${flow[i][0]}</td><td>${esc(a)}</td><td>${Array.isArray(b) ? b.map((x) => `<p>${esc(x)}</p>`).join('') : esc(b)}</td></tr>`).join('')}</table>
-   <h2>정답 코드</h2><div class="keys">${s.do3.map((m, i) => `<div>${box('good', `${i + 1}. ${esc(m.title)}`, m.answer, m.start)}<p>${esc(m.why.o[m.why.a])}</p></div>`).join('')}</div>
-   ${s.videos.length ? `<p class="src">영상: ${s.videos.map((v) => `<a href="${watch(v[0])}" target="_blank" rel="noopener">${esc(v[1])}</a> (${v[3]}, ${v[5]})`).join(' ')}</p>` : ''}
-   ${d.care ? `<p class="care"><b>미리 알아 두기</b> ${esc(d.care)}</p>` : ''}<p class="src">출처 ${d.src.map(([a, b]) => `<a href="${b}" target="_blank" rel="noopener">${esc(a)}</a>`).join('')}</p></div>`;
-  scrollTo(0, 0);
-}
-
-// ───── 수업 화면: 한 장에 하나씩 ─────
-let S = null, at = 0, left = 0, tick = 0, showing = {};
-const DO = { look: '함께 봐요', app: '앱에서 해요', talk: '말해 봐요' };
-const lines = (t) => t.split(/(?<=[.!?]) /);
+// ───── 수업 장면 짜기: 앱의 단계 순서를 그대로 따라가요 ─────
 const kept = {};
 function slides(id, n) {
   const key = `${id}/${n}`; if (kept[key]) return kept[key];
-  const s = lesson(id, n), { d, land } = s, out = [], add = (part, kind, html) => out.push({ part, kind, html });
-  const opts = (q, after = '') => `<div class="opts" data-a="${q.a}" data-yes="${esc(`${q.yes || q.then || '맞아요!'}${after}`)}" data-no="${esc(q.no || '다시 생각해 봐요.')}">${q.o.map((o) => `<button>${esc(o)}</button>`).join('')}</div><p class="say" aria-live="polite"></p>`;
-  const two = (l, r, c = '') => `<div class="row ${c}"><div>${l}</div><div>${r}</div></div>`, pic = (k) => `<img class="${k.startsWith('who') ? 'guy' : 'big'}" alt="" src="${PIC(k)}">`;
-  const album = (list, head) => `<div class="album" data-list="${esc(JSON.stringify(list.map((p) => p[0])))}"><div class="now">${one(list[0])}</div>${list.length > 1 ? `<div class="thumbs" aria-label="${head}">${list.map((p, i) => `<button data-pic="${i}" class="${i ? '' : 'on'}">${i + 1}</button>`).join('')}</div>` : ''}</div>`;
-  const video = (v) => add(0, 'look', `<h2>${esc(v[6])}</h2><div class="vid"><div class="bvid">${frame(v, id)}</div><div class="vqr"><div class="qr" role="img" aria-label="영상 주소 QR">${qr(`https://youtu.be/${v[0]}`)}</div><p>안 열리면 QR을 찍어요.</p><p class="addr">youtu.be/${v[0]}</p><button class="btn" data-copy="https://youtu.be/${v[0]}">영상 주소 복사하기</button></div></div>`);
-  const step = (list) => `<ol class="steps">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
-  add(0, 'look', `<div class="cover-slide" style="background-image:url(${PIC(`${id}-${n}`)})"><div><p>${n}차시 ${s.head}</p><h2>${esc(land.name)}</h2></div></div>`);
+  const land = byId(id), d = DATA[id], L = land.lessons[n - 1].steps.filter((m) => m !== 'warm'), story = L.find((m) => m.story), pages = story.pages, idea = pages.at(-1), three = L.filter((m) => /^(fix|keep)\d$/.test(m.id)), make = L.at(-1), learn = split(land)[n - 1], c = n === 1 ? d.c1 : d.c2, verb = n === 1 ? '고치기' : '지키기';
+  const out = [], add = (part, html, w = {}, look = '', more = {}) => out.push({ part, html, w, look, ...more }), tag = (t) => `<p class="tag">${esc(t)}</p>`, big = (l) => `<ol class="big">${l.map((x, i) => `<li><b>${i + 1}</b><div>${esc(x)}</div></li>`).join('')}</ol>`;
+  const opts = (q) => `<div class="opts${q.o.some((o) => o.length > 9) ? ' tall' : ''}" data-a="${q.a}" data-yes="${esc(q.yes || q.then || '맞아요!')}" data-no="${esc(q.no || '다시 생각해 봐요.')}">${q.o.map((o) => `<button class="btn">${esc(o)}</button>`).join('')}</div><p class="say" aria-live="polite"></p>`;
+  const album = (list) => list.length && add(0, `<div class="photo"><img alt="${esc(list[0][1])}" src="${real(list[0][0])}"><div><div class="now">${one(list[0])}</div>${list.length > 1 ? `<div class="thumbs">${list.map((p, i) => `<button class="btn${i ? '' : ' on'}" data-pic="${esc(p[0])}" aria-label="사진 ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}</div></div>`, null, 'flat');
+  const videos = () => d.video.filter((v) => v[4] === n).forEach((v) => add(0, `<div class="video">${frame(v, id)}<div><h2>${esc(v[6])}</h2><div class="qr" role="img" aria-label="영상 주소 QR">${qr(`https://youtu.be/${v[0]}`)}</div><p>안 열리면 QR을 찍어요.</p><p class="addr">youtu.be/${v[0]}</p><button class="btn" data-copy="https://youtu.be/${v[0]}">영상 주소 복사하기</button></div></div>`, null, 'flat'));
+  const page = (p) => add(0, `${tag(n === 1 ? '알아보기' : '두 번째 보고')}<h2>${esc(p.quiz ? p.quiz.q : p.title)}</h2>${p.quiz ? `<p class="lead">${esc(p.say)}</p>${opts(p.quiz)}` : `<p class="lead">${esc(p.say)}</p>`}`, { m: story, act: p.act });
+  const goals = n === 1 ? [`${land.name}의 진짜 이야기를 알아봐요.`, `「${learn}」 코딩을 배워요.`, '망가진 곳 세 군데를 코드로 고쳐요.'] : [`${land.name}에 어떤 위험이 오는지 알아봐요.`, `「${learn}」 코딩을 배워요.`, '세 가지 위험에서 코드로 지켜요.'];
+  add(0, `${tag(`${n}차시 ${verb}`)}<h1>${esc(land.name)}</h1>${big(goals)}<p class="words">오늘의 낱말 ${[learn, ...three.map((m) => m.learn)].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4).map((x) => `<i>${esc(x)}</i>`).join(' ')}</p>`, {}, 'full');
   if (n === 1) {
-    add(0, 'look', album(s.looks, '사진 고르기')); s.videos.forEach(video);
-    add(0, 'look', `<h2>${esc(land.name)}, 한눈에 보기</h2><dl class="facts">${d.info.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`);
-    const q = s.pages.find((p) => p.quiz && p !== s.idea); if (q) add(0, 'talk', two(`<h2>${esc(d.ask || q.quiz.q)}</h2>${opts(q.quiz)}`, pic(`${id}-2`), 'wide'));
-    add(0, 'look', two(`<p class="tag">진짜 있었던 일</p><h2>${esc(d.real.when)}</h2>${lines(d.real.what).map((x) => `<p>${esc(x)}</p>`).join('')}`, pic(`${id}-1`)));
-    add(0, 'look', `<h2>더 알아봐요</h2>${step(d.real.more)}`);
-    if (s.harms.length) add(0, 'look', album(s.harms, '사진 고르기'));
-  } else {
-    add(0, 'talk', two(`<p class="tag">${WHO[id][0]}의 말</p>${lines(s.pages[0].say).map((x) => `<h3>${esc(x)}</h3>`).join('')}`, pic(`who-${id}`), 'wide'));
-    add(0, 'look', `<h2>진짜 사람들은 이렇게 지켜요</h2>${step(d.keep)}`); s.videos.forEach(video);
-  }
-  add(1, 'look', two(`<p class="tag">오늘의 코딩</p><h2>${esc(s.name)}</h2><p>${esc(s.c.mean)}</p>`, pic(`who-${id}`), 'wide'));
-  if (s.idea.quiz) add(1, 'talk', `<h2>${esc(s.idea.quiz.q)}</h2>${opts(s.idea.quiz)}`);
-  if (n === 1) add(1, 'app', two('<h2>연습 놀이 세 판!</h2><p>실행하기 전에 어디에서 멈출지 먼저 말해요.</p>', pic(`who-${id}`), 'wide'));
-  s.do3.forEach((m, i) => {
-    add(2, 'talk', two(`<p class="tag">${s.head} ${i + 1}</p><h2>${esc(m.guess.q.replace(/^예상해 봐요\. /, ''))}</h2>${opts(m.guess)}`, m.start.length ? box('bad', '망가진 코드', m.start) : pic(`${id}-q${n}`), m.start.length ? 'code' : ''));
-    add(2, 'app', two(`<p class="tag">${s.head} ${i + 1}</p><h2>${esc(m.title)}</h2><p>앱에서 코드를 고쳐요.</p>`, `<div class="ans"><div class="hidden-ans"><button class="btn go huge" data-show>정답 코드 보기</button></div><div hidden>${box('good', '정답 코드', m.answer, m.start)}</div></div>`, 'code'));
-    add(2, 'talk', two(`<p class="tag">${s.head} ${i + 1}</p><h2>${esc(m.why.q)}</h2>${opts(m.why)}`, box('good', '고친 코드', m.answer, m.start), 'code'));
+    page(pages[0]); album(d.photo.filter((p) => p[3] === 'look')); videos(); add(0, `${tag('한눈에 보기')}<h2>${esc(land.name)}</h2><dl class="facts">${d.info.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`);
+    pages.slice(1, -1).forEach(page); add(0, `${tag('진짜 있었던 일')}<h2>${esc(d.real.when)}</h2><p class="lead">${esc(d.real.what)}</p>${big(d.real.more)}`, { m: story, act: pages.find((p) => p.act)?.act }); album(d.photo.filter((p) => p[3] === 'harm'));
+  } else { pages.slice(0, -1).forEach(page); add(0, `${tag('진짜 있는 일')}<h2>사람들은 이렇게 지켜요</h2>${big(d.keep)}`); videos(); }
+  const kit = [...new Set(three.flatMap((m) => m.palette))];
+  add(1, `${tag('오늘의 코딩')}<h2>${esc(learn)}</h2><p class="lead">${esc(c.mean)}</p><p class="words">오늘 쓰는 블록</p><div class="palette">${kit.map(chip).join('')}</div>`, { m: story });
+  if (idea.quiz) add(1, `${tag('오늘의 코딩')}<h2>${esc(idea.quiz.q)}</h2>${opts(idea.quiz)}`, { m: story });
+  // 코드 장면: 앱에서 처음 보이는 코드 → 정답 코드. 둘 다 바로 실행해 볼 수 있어요
+  const code = (part, m, t, right, w, more) => add(part, `${tag(t)}<div class="duo"><div class="code"></div><div>${right}<div class="row"><button class="btn go" data-run>▶ 실행하기</button>${more?.fix === 1 ? '' : '<button class="btn" data-swap>정답 보기</button>'}</div><p class="say" id="res" aria-live="polite"></p></div></div>`, { m, ...w }, 'wide', { code: m, ...more });
+  if (n === 1) land.warm?.missions.forEach((m, i) => code(1, m, `연습 ${i + 1}`, `<h2>${esc(m.title)}</h2><p class="lead">${esc(m.say)}</p>`, { warm: true }));
+  three.forEach((m, i) => {
+    const t = `${verb} ${i + 1}`, g = m.guess;
+    if (g) code(2, m, t, `<h2>${esc(g.q.replace(/^예상해 봐요\. /, ''))}</h2>${opts(g)}`, {}, { fix: 1 });
+    code(2, m, t, `<h2>${esc(m.title)}</h2><p class="lead">${esc(m.say)}</p><p class="lead">${esc(m.tip || '')}</p>`);
+    if (m.why) add(2, `${tag(t)}<div class="duo"><div class="code"></div><div><h2>${esc(m.why.q)}</h2>${opts(m.why)}</div></div>`, { m, done: true }, 'wide', { code: m, fixed: true });
   });
-  add(3, 'app', two(`<h2>${esc(s.make.title)}</h2>${lines(s.make.say).slice(0, 2).map((x) => `<p>${esc(x)}</p>`).join('')}`, pic(`${id}-2`)));
-  if (n === 2) add(3, 'app', `<h2>친구와 자리를 바꿔요</h2>${step(['친구의 위험 칸을 눌러 바꿔요.', '코드가 지켜 내는지 함께 봐요.', '무너지면 까닭을 말해 줘요.'])}`);
-  add(4, 'talk', two(`<h2>작품을 소개해요</h2><p class="blank">${n === 1 ? '제 작품은 <i></i>이에요.<br><i></i> 블록을 썼어요.' : '<i></i>이 와도 괜찮아요.<br><i></i> 블록이 지켜 줘요.'}</p>`, pic(`who-${id}`), 'wide'));
+  code(3, make, n === 1 ? '나만의 작품' : '내 작품 지키기', `<h2>${esc(make.title)}</h2><p class="lead">${esc(make.say)}</p>`, {}, { sample: true });
+  if (n === 1) { const keys = make.palette.filter((t) => TYPES[t].keep || t === 'place'); add(3, `${tag('바꿔 봐요')}<h2>어떻게 다르게 꾸밀까요?</h2><div class="chips">${keys.map((t) => `<p>${esc(TYPES[t].label.replace(/(은|는|으로|로)? ?□.*/, ''))}</p><div>${TYPES[t].opts.map((o) => `<button class="btn" data-try="${t}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`).join('')}</div>`); }
+  else add(3, `${tag('내 작품 지키기')}<h2>친구와 자리를 바꿔요</h2>${big(['친구의 위험 칸을 눌러 바꿔요.', '코드가 지켜 내는지 함께 봐요.', '무너지면 까닭을 말해 줘요.'])}`, { m: make }, '', { days: make });
+  add(4, `${tag('발표하기')}<div class="who"><img alt="${esc(WHO[id][0])}" src="${PIC(`who-${id}`)}"><div><h2>작품을 소개해요</h2><p class="blank">${n === 1 ? '제 작품은 <i></i>이에요.<br><i></i> 블록을 썼어요.' : '<i></i>이 와도 괜찮아요.<br><i></i> 블록이 지켜 줘요.'}</p></div></div>`, {}, 'wide');
+  add(4, `${tag('발표하기')}<h2>이야기해 봐요</h2><p class="lead">${esc(d.talk[n - 1])}</p>`);
+  add(4, `${tag('오늘 나는?')}<h2>별을 눌러 칠해요</h2><ul class="big rate">${goals.map((g) => `<li><div>${esc(g.replace(/알아봐요/, '알아요').replace(/배워요/, '쓸 수 있어요').replace(/고쳐요/, '고쳤어요').replace(/지켜요/, '지켰어요').replace('코딩을 쓸', '코딩을 쓸'))}</div><span>${[1, 2, 3].map((k) => `<button data-star aria-label="별 ${k}개">★</button>`).join('')}</span></li>`).join('')}</ul>`);
+  add(4, `${tag(`${n}차시 끝`)}<h1>잘했어요!</h1><p class="lead">${n === 1 ? `다음 시간에는 내가 만든 작품을 위험에서 지켜요. 「${esc(split(land)[1])}」 코딩을 배워요.` : '세계유산을 고치고 지킨 멋진 건축가예요.'}</p><div class="row">${n === 1 ? `<a class="btn go" href="#${id}/2/1">2차시 보기</a>` : ''}<a class="btn" href="#">작품 고르기</a></div>`, {}, 'full', { party: true });
   return (kept[key] = out);
 }
-const everyPhoto = () => Object.values(DATA).flatMap((d) => d.photo);
-const one = (p) => `${img(p, 'full')}<div><h2>${esc(p[2])}</h2><p>${esc(p[1])}</p><p class="cred">${cred(p[0])}</p></div>`;
-const first = (id, n, part) => slides(id, n).findIndex((x) => x.part === part) + 1;
-// 글과 코드가 한 화면에 들어오게 크기를 맞춰요(세로 화면에서는 내려 봐도 돼요)
+
+// ───── 코드 칸 ─────
+let prog = [], right = false, X = null, LAND = null;
+const flat = (l, up = '') => l.flatMap((x) => { const k = `${up}/${x.type}`; return [`${k}:${x.v ?? ''}`, ...(x.body ? flat(x.body, k) : [])]; });
+function changed(list, was) { const left = flat(was), S = new Set(); (function go(l, up) { for (const x of l) { const k = `${up}/${x.type}`, i = left.indexOf(`${k}:${x.v ?? ''}`); if (i < 0) S.add(x.id); else left.splice(i, 1); if (x.body) go(x.body, k); } })(list, ''); return S; }
+function code(answer) {
+  const m = X.code, box = $('.code'); right = answer; const start = number(m.start || []); prog = answer ? number(m.answer) : start; const mark = answer && start.length ? changed(prog, start) : undefined, hat = (X.w.warm ? LAND.warm : LAND).words?.hat || '공사를 시작하면', main = prog.filter((x) => !TYPES[x.type].when), hear = prog.filter((x) => TYPES[x.type].when);
+  box.innerHTML = `<p class="name">${answer ? (X.sample ? '예시 코드' : '정답 코드') : start.length ? (X.w.warm ? '처음 코드' : m.guard ? '처음 코드' : '망가진 코드') : '빈 코드'}</p>${main.length || !hear.length ? `<div class="stack"><div class="hat">${hat}</div>${main.length ? paint(main, mark) : '<div class="void">어떤 블록을 넣을까요?</div>'}</div>` : ''}${hear.map((x) => `<div class="stack">${paint([x], mark)}</div>`).join('')}`;
+  const s = $('[data-swap]'); if (s) s.textContent = answer ? '처음 코드 보기' : X.sample ? '예시 코드 보기' : '정답 보기'; $('#res') && ($('#res').textContent = ''); fit();
+}
 function fit() {
-  const el = $('#slide'); if (!el || $('#board').hidden) return; const wide = innerWidth > innerHeight;
-  const code = () => { for (const c of el.querySelectorAll('.codebox')) { const g = $('.stacks', c); for (let z = 1.5; z >= 0.45; z -= 0.05) { g.style.zoom = z; if (!c.clientHeight || (c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1)) break; } } };
-  for (let k = 1; k >= 0.55; k -= 0.05) { el.style.setProperty('--k', k); if (!wide || el.scrollHeight <= el.clientHeight + 1) break; } code();
+  const p = $('#page'); if (B.classList.contains('home')) return; p.style.setProperty('--uu', Math.max(0.6, Math.min(1.7, Math.min(innerHeight, innerWidth * 0.5625) / 720)) * (tall() ? 1.1 : 1));
+  const c = $('.code'); let z = tall() ? 1 : Math.min(1.5, innerHeight / 720); const room = () => p.clientHeight - ($('.tag', p)?.offsetHeight || 0) - innerHeight * 0.075;
+  if (c) { const st = [...c.querySelectorAll('.stack')], W = tall() ? p.clientWidth - 8 : innerWidth * 0.26, set = () => st.forEach((s) => s.style.setProperty('--z', z)), wide = () => Math.max(...st.map((s) => s.getBoundingClientRect().width)); set(); while (z > 0.42 && ((!tall() && c.scrollHeight > room()) || wide() > W)) { z -= 0.04; set(); } }
+  for (let f = 1; f > 0.6; f -= 0.05) { p.style.setProperty('--f', f); if (tall() || p.scrollHeight <= p.clientHeight + 1) break; }
 }
-async function copy(b) {
-  let ok = false; try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch { const t = document.createElement('textarea'); t.value = b.dataset.copy; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { /* 아래에서 알려 줘요 */ } t.remove(); }
-  b.textContent = ok ? '복사했어요!' : '위 주소를 길게 눌러 복사해요';
-}
-// 화면 안 재생을 막는 곳이면 처음 그림으로 되돌려요
-addEventListener('securitypolicyviolation', (e) => { if (/youtube/.test(e.blockedURI) && $('iframe')) { online = false; route(); } });
+
+// ───── 화면 넘기기 ─────
+let S = [], at = 0, left = 0, tick = 0, showing = {}, pick = null;
 const mmss = (t) => `${t < 0 ? '+' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.abs(t) % 60).padStart(2, '0')}`;
-function clock() { const c = $('#clock'); if (c) { c.innerHTML = `${mmss(left)} <small>${tick ? '멈추기' : '시작'}</small>`; c.classList.toggle('over', left < 0); c.classList.toggle('run', !!tick); c.setAttribute('aria-label', `남은 시간 ${mmss(left)}. 누르면 ${tick ? '멈춰요' : '시간을 재요'}`); } }
+function clock() { const c = $('#clock'); if (c) { c.innerHTML = `${mmss(left)} <small>${tick ? '멈추기' : '시작'}</small>`; c.classList.toggle('over', left < 0); c.setAttribute('aria-label', `남은 시간 ${mmss(left)}. 누르면 ${tick ? '멈춰요' : '시간을 재요'}`); } }
 function setClock(min) { clearInterval(tick); tick = 0; left = min * 60; clock(); }
 function show(id, n, k) {
-  const key = `${id}/${n}`, b = $('#board'), f = FLOW[n - 1]; if (showing.key !== key) showing = { key, part: -1 }; S = slides(id, n); at = Math.max(0, Math.min(S.length - 1, k - 1)); const x = S[at], end = at === S.length - 1;
-  b.hidden = false; document.body.style.overflow = 'hidden';
-  b.innerHTML = `<div id="steps"><a class="btn" href="#${key}">나가기</a>${f.map((t, i) => `<a class="st${i === x.part ? ' on' : i < x.part ? ' done' : ''}" ${i === x.part ? 'aria-current="step"' : ''} href="#${key}/${first(id, n, i)}"><b>${i + 1}</b><span>${t[0]}</span></a>`).join('')}</div>
-   <div id="stage"><div id="slide" class="${x.html.includes('cover-slide') ? 'full' : ''}" tabindex="-1">${x.html.includes('cover-slide') ? '' : `<div class="hd"><p class="do ${x.kind}">${DO[x.kind]}</p>${(x.html.match(/<p class="tag">.*?<\/p>/) || [''])[0]}</div>`}${x.html.replace(/<p class="tag">.*?<\/p>/, '')}</div></div>
-   <div id="nav"><button class="btn" id="clock"></button><span class="gap"></span><span class="count">${at + 1} / ${S.length}</span><button class="btn huge" id="prev" ${at ? '' : 'disabled'}>이전</button><button class="btn go huge" id="next">${end ? '수업 마치기' : '다음'}</button></div>`;
-  if (showing.part !== x.part) { showing.part = x.part; setClock(f[x.part][1]); } else clock(); fit();
-  $('#prev').onclick = () => move(-1); $('#next').onclick = () => move(1);
-  $('#clock').onclick = () => { if (tick) { clearInterval(tick); tick = 0; } else tick = setInterval(() => { left--; clock(); }, 1000); clock(); };
+  const key = `${id}/${n}`; if (showing.key !== key) showing = { key, part: -1 }; LAND = byId(id); S = slides(id, n); at = Math.max(0, Math.min(S.length - 1, k - 1)); X = S[at]; const P = PARTS[n - 1];
+  document.title = `${LAND.name} ${n}차시`; B.className = X.look; $('#page').innerHTML = X.html; $('#nav').hidden = false; sky(X.code || X.days);
+  $('#nav').innerHTML = `<a class="btn" href="#">목록</a><div class="parts">${P.map((t, i) => `<a class="${i === X.part ? 'on' : i < X.part ? 'done' : ''}" ${i === X.part ? 'aria-current="step"' : ''} href="#${key}/${S.findIndex((x) => x.part === i) + 1}"><b>${i + 1}</b>${t}</a>`).join('')}</div><span class="gap"></span><button class="btn" id="clock"></button><button class="btn" id="full">전체 화면</button><button class="btn huge" id="prev" ${at ? '' : 'disabled'} aria-label="이전">◀</button><span class="count">${at + 1} / ${S.length}</span><button class="btn go huge" id="next" aria-label="${at < S.length - 1 ? '다음' : '목록으로'}">${at < S.length - 1 ? '▶' : '끝'}</button>`;
+  if (showing.part !== X.part) { showing.part = X.part; setClock(FLOW[n - 1][X.part][1]); } else clock();
+  if (X.code) code(!!X.fixed); else fit(); $('#page').scrollTop = 0;
+  $('#prev').onclick = () => move(-1); $('#next').onclick = () => move(1); $('#clock').onclick = () => { if (tick) { clearInterval(tick); tick = 0; } else tick = setInterval(() => { left--; clock(); }, 1000); clock(); };
+  $('#full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
+  if (X.w) scene(LAND, X.w, `${key}:${X.w.warm || ''}:${X.w.m?.id || 'all'}:${X.w.act || ''}:${X.w.done || (X.code ? at : '')}`).then(() => { if (X.party) city?.boom(); }); else halt();
 }
-function move(d) { if (!S || $('#board').hidden) return; const k = at + d; if (k < 0) return; location.hash = k >= S.length ? showing.key : `${showing.key}/${k + 1}`; }
-addEventListener('keydown', (e) => { if ($('#board').hidden) return; if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); move(1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1); } if (e.key === 'Escape') location.hash = showing.key; });
-addEventListener('click', (e) => {
-  const t = e.target.closest('[data-pic]'); if (t) { const a = t.closest('.album'), n = JSON.parse(a.dataset.list)[+t.dataset.pic]; $('.now', a).innerHTML = one(everyPhoto().find((p) => p[0] === n)); a.querySelectorAll('[data-pic]').forEach((x) => x.classList.toggle('on', x === t)); return; }
-  const v = e.target.closest('[data-video]'); if (v && online) { e.preventDefault(); const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; fullscreen; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = v.getAttribute('aria-label'); v.replaceWith(f); return; }
-  const c = e.target.closest('[data-copy]'); if (c) { copy(c); return; }
-  const o = e.target.closest('.opts button'); if (o) { const list = o.parentElement, ok = [...list.children].indexOf(o) === +list.dataset.a; o.classList.add(ok ? 'ok' : 'no'); list.nextElementSibling.textContent = ok ? list.dataset.yes : list.dataset.no; fit(); return; }
-  if (e.target.closest('[data-show]')) { const a = e.target.closest('.ans'); a.firstElementChild.hidden = true; a.lastElementChild.hidden = false; fit(); }
-});
+function move(d) { if (B.classList.contains('home')) return; const k = at + d; if (k < 0) return; location.hash = k >= S.length ? '' : `${showing.key}/${k + 1}`; }
+function home() {
+  document.title = '랜드마크 건축가 교안'; clearInterval(tick); tick = 0; showing = {}; X = null; B.className = 'home'; $('#nav').hidden = true; sky(null); pick ||= ALL[0].id;
+  $('#page').innerHTML = `<h1>랜드마크 건축가</h1><p class="lead">오늘은 어디로 떠날까요?</p><ul class="list">${ALL.map((l) => { const [a, b] = split(l); return `<li data-land="${l.id}" class="${l.id === pick ? 'here' : ''}"><button class="pic" aria-label="${l.name} 풍경 보기" style="background-image:url(${PIC(`${l.id}-1`)})"></button><div><h3>${l.name}</h3><small>${'★'.repeat(l.star)} ${LV[l.star]} · ${l.where}</small></div><div class="two"><a class="btn go" href="#${l.id}/1/1" title="${esc(a)}">1차시</a><a class="btn" href="#${l.id}/2/1" title="${esc(b)}">2차시</a></div></li>`; }).join('')}</ul>`;
+  scene(byId(pick), {}, `${pick}:all`);
+}
+async function copy(b) { let ok = false; try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch { const t = document.createElement('textarea'); t.value = b.dataset.copy; B.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { /* 아래에서 알려 줘요 */ } t.remove(); } b.textContent = ok ? '복사했어요!' : '위 주소를 길게 눌러 복사해요'; }
 
-let drawn = null;
-function route() {
-  const [id, n, k] = decodeURIComponent(location.hash.slice(1)).split('/'), here = DATA[id] && (n === '1' || n === '2'), cls = here && !PLAN && /^\d+$/.test(k || '');
-  if (!cls) { $('#board').hidden = true; document.body.style.overflow = ''; clearInterval(tick); tick = 0; showing.part = -1; }
-  const want = here ? `${id}/${n}` : '';
-  if (drawn !== want) { drawn = want; if (!here) { (PLAN ? teacher : home)(); scrollTo(0, 0); } else if (PLAN) sheet(id, +n); else start(id, +n); }
-  if (cls) show(id, +n, +k);
-}
-addEventListener('resize', fit); document.fonts?.addEventListener('loadingdone', fit); addEventListener('hashchange', route); route();
+addEventListener('keydown', (e) => { if (!S.length || B.classList.contains('home')) return; if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); move(1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1); } });
+addEventListener('click', async (e) => {
+  const q = (s) => e.target.closest(s); let t = q('.pic'); if (t) { pick = t.parentElement.dataset.land; document.querySelectorAll('.list .here').forEach((x) => x.classList.remove('here')); t.parentElement.classList.add('here'); scene(byId(pick), {}, `${pick}:all`); return; }
+  t = q('[data-pic]'); if (t) { const p = Object.values(DATA).flatMap((d) => d.photo).find((x) => x[0] === t.dataset.pic), b = t.closest('.photo'); $('img', b).src = real(p[0]); $('img', b).alt = p[1]; $('.now', b).innerHTML = one(p); b.querySelectorAll('[data-pic]').forEach((x) => x.classList.toggle('on', x === t)); return; }
+  t = q('[data-video]'); if (t && online) { e.preventDefault(); const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${t.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; fullscreen; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = t.getAttribute('aria-label'); t.replaceWith(f); return; }
+  t = q('[data-copy]'); if (t) { copy(t); return; }
+  t = q('.opts button'); if (t) { const l = t.parentElement, ok = [...l.children].indexOf(t) === +l.dataset.a, s = l.nextElementSibling; [...l.children].forEach((x) => x.classList.remove('no')); t.classList.add(ok ? 'ok' : 'no'); s.textContent = ok ? l.dataset.yes : l.dataset.no; s.classList.toggle('no', !ok); fit(); return; }
+  t = q('[data-star]'); if (t) { const l = [...t.parentElement.children], k = l.indexOf(t); l.forEach((x, i) => x.classList.toggle('on', i <= k)); return; }
+  t = q('[data-try]'); if (t) { const o = { type: t.dataset.try, v: t.dataset.v }; t.parentElement.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); t.classList.add('on'); shownKey = ''; if (city) { if (o.type === 'place') city.place(o.v); else LAND.exec(o, {}, {}, city, () => {}); } return; }
+  if (q('[data-swap]')) { code(!right); shownKey = ''; scene(LAND, X.w, `swap${uid}`); return; }
+  t = q('[data-run]'); if (t) { const my = X, r = $('#res'); t.disabled = true; r.textContent = ''; shownKey = ''; const res = await run(LAND, X.w, prog, $('.code')); if (my !== X || !t.isConnected) return; t.disabled = false; if (res) { r.textContent = res.ok ? '성공이에요!' : res.why; r.classList.toggle('no', !res.ok); fit(); } }
+});
+// 화면 안 재생을 막는 곳이면 새 창으로 여는 그림으로 되돌려요
+addEventListener('securitypolicyviolation', (e) => { if (/youtube/.test(e.blockedURI) && $('iframe')) { online = false; route(); } });
+function route() { const [id, n, k] = decodeURIComponent(location.hash.slice(1)).split('/'); if (byId(id) && (n === '1' || n === '2')) show(id, +n, +k || 1); else home(); }
+addEventListener('resize', () => { fit(); pad(); }); document.fonts?.addEventListener('loadingdone', fit); addEventListener('hashchange', route); route();
+window.__guide = { get slides() { return S; }, get city() { return city; }, get running() { return running; }, slidesOf: slides, LANDS };
