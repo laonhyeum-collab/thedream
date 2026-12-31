@@ -20,20 +20,19 @@
   <p class="say" id="gateSay" aria-live="polite"></p>
 </main>
 <div id="app" hidden>
-  <header class="top"><div class="brand"><b>에듀랜드 관리자</b></div><nav class="tabs"><button type="button" class="on" data-t="edu">에듀랜드</button><button type="button" data-t="home">홈페이지 앱</button></nav><button class="out" id="out" type="button">나가기</button></header>
+  <header class="top"><div class="brand"><b>에듀랜드 관리자</b></div><nav class="tabs"><button type="button" class="on" data-t="edu">에듀랜드</button><button type="button" data-t="code">코딩</button><button type="button" data-t="think">사고력</button><button type="button" data-t="home">수학 영상</button></nav><button class="out" id="out" type="button">나가기</button></header>
   <main>
     <section id="t-edu">
-      <div class="open"><div><b id="openNow"></b><p class="hint" id="openHint"></p></div><button class="btn" id="openBtn" type="button"></button></div>
+      <div class="open" id="openBox"><div><b id="openNow"></b><p class="hint" id="openHint"></p></div><button class="btn" id="openBtn" type="button"></button></div>
       <div class="zones" id="zones" role="group" aria-label="구역"></div>
-      <div class="bar zbar"><h2 id="zName"></h2><button class="btn main" id="add" type="button">놀이 넣기</button><p class="hint">추천한 놀이부터 네 개가 구역 안 그림판에 걸려요.</p></div>
+      <div class="bar zbar"><h2 id="zName"></h2><button class="btn main" id="add" type="button">놀이 넣기</button><p class="hint" id="zHint"></p></div>
       <div class="grid" id="grid"></div>
-      <div class="savebar foot"><b id="count"></b><button class="btn main" id="save" type="button" disabled>에듀랜드에 적용</button><button class="btn small" id="undo" type="button" hidden>고친 것 되돌리기</button><p class="say" id="say" aria-live="polite"></p></div>
+      <div class="savebar foot"><b id="count"></b><button class="btn main" id="save" type="button" disabled>적용하기</button><button class="btn small" id="undo" type="button" hidden>고친 것 되돌리기</button><p class="say" id="say" aria-live="polite"></p></div>
     </section>
     <section id="t-home" hidden>
-      <div class="bar"><h2>홈페이지 앱</h2><p class="hint">홈페이지에 보일 앱과 묶음, 순서를 정해요.</p></div>
-      <div class="savebar"><b id="homeCount"></b><button class="btn main" id="homeSave" disabled>홈페이지에 적용</button><button class="btn small" id="homeUndo" hidden>고친 것 되돌리기</button><p class="say" id="homeSay" aria-live="polite"></p></div>
-      <div class="sheet pubs" id="pubs"></div>
-      <div class="bar" style="margin-top:34px"><h2>수학 영상</h2></div>
+      <div class="bar"><h2>수학 영상</h2><p class="hint">유튜브에 올린 영상 주소를 넣으면 홈페이지 「수학」에 보여요. 개념과 놀이는 단원마다 저절로 이어져요.</p></div>
+      <div class="savebar"><b id="homeCount" hidden></b><button class="btn main" id="homeSave" disabled>홈페이지에 적용</button><button class="btn small" id="homeUndo" hidden>고친 것 되돌리기</button><p class="say" id="homeSay" aria-live="polite"></p></div>
+      <div id="pubs" hidden></div>
       <div class="sheet pubs" id="pubVids"></div>
     </section>
   </main>

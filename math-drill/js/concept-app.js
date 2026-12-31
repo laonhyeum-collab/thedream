@@ -9,9 +9,9 @@
   const radio = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
   const setRadio = (name, v) => { const el = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  // 공개용 홈페이지에 옮겨진 화면(<html data-pub>)에서는 위쪽 단추가 「← 수학 영상 · 개념 보기 · 문제지 만들기」예요
+  // 공개용 홈페이지에 옮겨진 화면(<html data-pub>)에서는 위쪽 단추가 「← 수학 · 개념 보기 · 문제지 만들기」예요
   const PUB = document.documentElement.hasAttribute('data-pub');
-  if (PUB) { document.querySelector('.tabs').innerHTML = '<a class="tab" href="/#video">← 수학 영상</a><a class="tab on" href="./concept.html" aria-current="page">📘 개념 보기</a><a class="tab" id="toDrill" href="./">🖨 문제지 만들기</a>'; document.querySelector('.lead').textContent = '학년 · 학기 · 단원을 고르면 개념 설명과 영상이 나와요. 같은 단원 문제지도 만들 수 있어요.'; }
+  if (PUB) { document.querySelector('.tabs').innerHTML = '<a class="tab" href="/#math">← 수학</a><a class="tab on" href="./concept.html" aria-current="page">📘 개념 보기</a><a class="tab" id="toDrill" href="./">🖨 문제지 만들기</a>'; document.querySelector('.lead').textContent = '학년 · 학기 · 단원을 고르면 개념, 영상, 놀이가 차례로 나와요. 같은 단원 문제지도 만들 수 있어요.'; }
   // 공개용: 선생님이 유튜브에 올린(확인한) 영상만 나오고, 숨긴 영상은 빼요
   let pub = null, L = null;
   if (PUB) { try { pub = JSON.parse(localStorage.getItem('bb.home')); } catch (e) { /* 처음 */ } import('/list.js').then((m) => { L = m; show(); }).catch(() => {}); fetch('/api/home').then((r) => r.json()).then((d) => { if (d.ok && JSON.stringify(d.home || null) !== JSON.stringify(pub)) { pub = d.home || null; show(); } }).catch(() => {}); }
@@ -31,6 +31,9 @@
     if (keepId && list.some((u) => u.id === keepId)) $('unit').value = keepId;
     show();
   }
+  // 홈페이지에서 「영상」「놀이」를 눌러 왔으면 그 자리로 내려가요(at=v · at=g). 아이가 직접 움직이면 그만둬요
+  let want = new URLSearchParams(location.hash.slice(1)).get('at') || ''; for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(k, () => { want = ''; }, { once: true, passive: true });
+  function jump() { const el = want && $(want === 'g' ? 'c5' : 'c3'); if (el) requestAnimationFrame(() => el.closest('.cbox').scrollIntoView({ block: 'start' })); }
   function loadHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     const u = UNITS.find((x) => x.id === p.get('u'));
@@ -68,7 +71,7 @@
     $('concept').innerHTML = h;
     // 순서: 개념 설명 → 개념 영상 → 게임 → 예제 → 문제지
     if (c) document.querySelector('.concept .cbox').after($('c3').closest('.cbox'));
-    steps(); if (!PUB) playBox(u.id, 'c3');   // 공개용은 개념과 영상만. 놀이는 홈페이지 「놀이」에 따로 있어요
+    steps(); playBox(u.id, 'c3'); jump();
     document.querySelectorAll('.vbtn').forEach((el) => el.addEventListener('click', () => {
       const n = vids[Number(el.dataset.v)];
       document.querySelectorAll('.vbtn').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));
@@ -85,10 +88,10 @@
     document.body.classList.remove('playing');
     (boxes = boxes || import('../../games/math-box/js/units.js').then((m) => m.BOXES).catch(() => [])).then((list) => {
       const b = list.find((x) => x.id === id), first = $(head) && $(head).closest('.cbox'); if (!b || !first || $('unit').value !== id || $('boxGame')) return;
-      first.insertAdjacentHTML('afterend', '<section class="cbox go gamebox" aria-labelledby="c5"><h3 id="c5"><span class="step">2</span> 게임하기</h3><div class="gwrap"><img src="../games/math-box/img/' + b.game + '.jpg" alt="' + esc(b.title) + ' 놀이 화면" width="960" height="600" /><iframe id="boxGame" title="' + esc(b.title) + '" src="../games/math-box/?in=concept#u=' + id + '" allow="fullscreen; autoplay"></iframe></div></section>');
+      first.insertAdjacentHTML('afterend', '<section class="cbox go gamebox" aria-labelledby="c5"><h3 id="c5"><span class="step">2</span> ' + (PUB ? '놀이' : '게임하기') + '</h3><div class="gwrap"><img src="../games/math-box/img/' + b.game + '.jpg" alt="' + esc(b.title) + ' 놀이 화면" width="960" height="600" /><iframe id="boxGame" title="' + esc(b.title) + '" src="../games/math-box/?in=concept#u=' + id + '" allow="fullscreen; autoplay"></iframe></div></section>');
       const paper = document.querySelector('.cbox.go:not(.gamebox)'), c4 = $('c4');
       if (c4 && $('makeSheet')) { c4.lastChild.textContent = ' 종이 문제지'; paper.querySelector('p').textContent = '종이로 더 풀어 보고 싶을 때 문제지를 만들어 인쇄해요.'; $('makeSheet').classList.remove('main'); }
-      steps();
+      steps(); jump();
     });
   }
   window.addEventListener('message', (e) => {

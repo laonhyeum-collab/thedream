@@ -135,11 +135,10 @@
 
   <!-- 앱 관리(공개용 홈페이지) -->
   <section id="p-home" class="panel" hidden>
-    <div class="bar"><h2>앱 관리</h2><p class="hint">누구나 보는 공개용 홈페이지에 보일 앱과 묶음, 순서를 정해요.</p></div>
-    <div class="savebar"><b id="homeCount"></b><button class="btn main" id="homeSave" disabled>홈페이지에 적용</button><button class="btn small" id="homeUndo" hidden>고친 것 되돌리기</button><p class="say" id="homeSay" aria-live="polite"></p></div>
-    <p class="hint">묶음은 여러 개를 골라도 돼요. 맨 위 여섯 개는 홈페이지 섬 위에도 보여요.</p>
-    <div class="sheet pubs" id="pubs"></div>
-    <div class="bar" style="margin-top:34px"><h2>수학 영상</h2><p class="hint">유튜브에 올린 영상만 홈페이지에 나와요. 연결은 따로 하지 않으셔도 돼요. 다른 유튜브 영상으로 바꾸고 싶을 때만 주소를 넣어 주세요.</p></div>
+    <div class="bar"><h2>앱 관리</h2><p class="hint">공개용 홈페이지의 에듀랜드, 코딩, 사고력에 보일 놀이는 관리자 앱에서 골라요.</p><a class="btn main" href="../../eduland-admin/" target="_blank" rel="noopener">관리자 앱 열기</a></div>
+    <div id="pubs" hidden></div>
+    <div class="bar"><h2>수학 영상</h2><p class="hint">유튜브에 올린 영상만 홈페이지에 나와요. 연결은 따로 하지 않으셔도 돼요. 다른 유튜브 영상으로 바꾸고 싶을 때만 주소를 넣어 주세요.</p></div>
+    <div class="savebar"><b id="homeCount" hidden></b><button class="btn main" id="homeSave" disabled>홈페이지에 적용</button><button class="btn small" id="homeUndo" hidden>고친 것 되돌리기</button><p class="say" id="homeSay" aria-live="polite"></p></div>
     <div class="sheet pubs" id="pubVids"></div>
   </section>
 

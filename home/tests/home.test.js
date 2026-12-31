@@ -72,3 +72,10 @@ test('영상 파일 주소는 닫고 표지 그림만 보내요', async () => {
   const { onRequest: v } = await import('../functions/math-drill/video/[name].js'), get = (name) => v({ params: { name }, next: () => new Response('그림') });
   assert.equal(get('e11_num1.mp4').status, 404); assert.equal(get('e11_num1.jpg').status, 200);
 });
+test('홈페이지 코딩·사고력: 고르기 전에는 기본 놀이, 고른 뒤에는 고른 것만. 저장소가 받는 모양이에요', async () => {
+  const { HOME, homePicks, merge, pack, APPS: E } = await import('../../games/eduland/js/catalog.js');
+  const b = homePicks(null); for (const h of HOME) assert.deepEqual(b[h.id], h.base.filter((id) => E.some((a) => a.id === id))), assert.equal(b[h.id].length, h.base.length);
+  const all = merge(null).map((a) => ({ ...a, on: true, star: true })), pick = { code: ['snow-match', 'robot-maze'], think: ['snow-match'] }, s = pack(all, true, pick);
+  assert.deepEqual(homePicks(s), pick); assert.deepEqual(homePicks(pack(all, true, { code: [], think: [] })), { code: [], think: [] }); assert.equal(merge(s).length, E.length);
+  const full = pack(all, true, { code: E.map((a) => a.id).slice(0, 60), think: E.map((a) => a.id).slice(0, 60) }); assert.ok(JSON.stringify(full).length < 8500 && full.list.length <= 260); for (const r of full.list) assert.match(r, /^([a-z0-9-]{1,30})\|[a-z]{1,10}\|[012]$/); assert.equal(new Set(full.list.map((r) => r.split('|')[0])).size, full.list.length);
+});
