@@ -102,6 +102,8 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
 #starts { display:flex; gap:12px; flex-wrap:wrap; } #starts .btn { flex:1 1 auto; } #starts:not(:has(.hide)) .btn { font-size:22px; padding:12px 16px; }
 #ask { display:none; flex:none; background:#F3E4C9; border-radius:18px; padding:14px; } .asking #ask { display:block; } .asking :is(#palette,.bar,#hintBtn) { display:none; } #askQ { font-size:20px; margin-bottom:10px; } #askQ:empty { display:none; } #askO { display:grid; gap:10px; } #askO .btn { text-align:left; } #askO .btn.go { text-align:center; font-size:22px; }
 .story #code { display:none; } .story #desk { bottom:auto; } .story #mSay { font-size:20px; color:var(--ink); } .story #ask { background:none; padding:0; }
+#code > * { zoom:var(--z,1); } #askO.short { grid-auto-flow:column; grid-auto-columns:1fr; } #askO.short .btn { text-align:center; padding-left:6px; padding-right:6px; }
+.asking:not(.story) #ask { background:#FFE9A8; border:3px solid var(--ink); margin-top:4px; } .asking:not(.story) #desk { overflow:hidden; } .asking:not(.story) #code { min-height:0; flex:1 1 0; } .asking:not(.story) #code .face { min-height:38px; padding-top:1px; padding-bottom:1px; } .asking:not(.story) #code .val { min-height:32px; }
 /* 실행하는 동안에는 고르는 칸을 접어서 코드가 움직이는 것을 크게 봐요 */
 .running #palette { display:none; } #palette.many { gap:8px 6px; padding:10px; } #palette.many .ic { display:none; } #palette.many .pal { font-size:16px; padding:4px 12px; min-height:46px; }
 /* 몇 번째 반복인지, 물음이 맞는지 */
@@ -131,7 +133,14 @@ input { font:inherit; color:inherit; min-height:48px; padding:6px 14px; border:3
   #code { flex:1 0 132px; }
   .bar { position:sticky; bottom:-14px; margin:0 -12px -14px; padding:8px 12px 14px; background:var(--paper); z-index:4; }
   #desk > #say { position:sticky; top:-8px; z-index:5; flex:none; } #desk > #say span { width:100%; max-width:none; border-width:2px; border-radius:14px; box-shadow:none; background:#FFF1C9; } #desk > #say.no span { background:#FFE0D3; } #desk > #say:has(span:empty) { display:none; } #say span { font-size:16px; padding:8px 12px; }
+  /* 물음: 장면은 조금 줄이고, 코드는 통째로, 물음은 맨 아래 따로 */
+  .asking:not(.story) #desk { top:31%; } body.asking:not(.story,.intro,.end) #view { bottom:calc(69% - 24px); } .asking:not(.story) :is(#mSay,#chief) { display:none; } .asking:not(.story) .letter h2 { font-size:18px!important; } .asking:not(.story) #code { flex:1 1 0; min-height:0; } .asking:not(.story) #askQ { font-size:19px; }
+  .asking.long:not(.story) #desk { top:23%; gap:4px; } body.asking.long:not(.story,.intro,.end) #view { bottom:calc(77% - 24px); } body.asking.long:not(.story,.intro,.end):has(#sky:not(.hide)) #desk { top:max(31%,190px); } body.asking.long:not(.story,.intro,.end):has(#sky:not(.hide)) #view { bottom:calc(69% - 24px); } .asking.long:not(.story) #askO { gap:6px; } .asking.long:not(.story) #askO .btn { min-height:44px; padding:2px 12px; } .asking.long:not(.story) #ask { padding:8px 10px; } .asking.long:not(.story) #askQ { font-size:17px; margin-bottom:6px; }
   #done { left:0; right:0; width:auto; bottom:0; border-radius:24px 24px 0 0; border-width:3px 0 0; box-shadow:none; }
   #finale .card { bottom:12px; padding:12px; } #finale h2 { font-size:25px; } #stamp { right:8px; top:10px; width:92px; } #tapHint { top:12px; font-size:19px; } .end #say { top:12px; left:8px; right:8px; bottom:auto; } #finale .btn { padding:6px 12px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+/* 가로로 든 폰: 물음이 나오면 코드는 왼쪽, 물음은 오른쪽에 나란히 */
+@media (max-height:500px) and (orientation:landscape) {
+  .asking:not(.story) #desk { width:min(66vw,620px); display:grid; grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr); gap:6px 10px; } .asking:not(.story) .letter { grid-column:1/-1; } .asking:not(.story) :is(#mSay,#chief) { display:none; } .asking:not(.story) .letter h2 { font-size:18px!important; } .asking:not(.story) #ask { align-self:start; max-height:100%; overflow:auto; margin:0; padding:10px; } .asking:not(.story) #askO { gap:7px; } .asking:not(.story) #askO .btn { min-height:46px; padding:3px 12px; } .asking:not(.story) #code { height:100%; }
+}

@@ -92,7 +92,8 @@ function stage(p) { if (part === p && city) return; city?.end(); part = p; city 
 let miss = 0, hinted = false, step = 0, prog = [], uid = 1, cur = null, sel = null, busy = false, hist = [], got = [], saved = {}, deco = {}, trick = null, playing = false;
 const make = (x) => ({ id: uid++, type: x.type, v: x.v ?? TYPES[x.type].def, ...(TYPES[x.type].body ? { body: (x.body || []).map(make) } : {}) });
 const find = (id, list = prog) => { for (let i = 0; i < list.length; i++) { if (list[i].id === id) return { list, i, x: list[i] }; if (list[i].body) { const r = find(id, list[i].body); if (r) return r; } } return null; };
-const snap = () => { document.body.classList.add('work'); hist.push(JSON.stringify(prog)); if (hist.length > 40) hist.shift(); };
+const snap = () => { document.body.classList.add('work'); if (!wide()) say('');   // 폰: 만들기 시작하면 도움말을 접어 코드 칸을 넓혀요
+  hist.push(JSON.stringify(prog)); if (hist.length > 40) hist.shift(); };
 const endCur = () => ({ list: prog, i: prog.length });
 
 const wide = () => innerWidth > 760 && !(innerWidth <= 1000 && innerHeight >= innerWidth);   // style.css 의 세로 화면 조건과 같아요
@@ -103,7 +104,7 @@ function fit() {
   city.setPad(w ? left : 0, end ? $('finale').querySelector('.card').offsetHeight - (w ? 0 : 90) : !w && tale ? 70 : 0);
 }
 new ResizeObserver(() => document.body.style.setProperty('--dh', $('desk').offsetHeight + 'px')).observe($('desk'));
-addEventListener('resize', fit);
+addEventListener('resize', () => { fit(); fitCode(); });
 
 // ───── 블록 그리기 ─────
 function face(x, pal) {
@@ -245,13 +246,18 @@ function open(i) {
 
 // ───── 이야기 · 예상하기 · 까닭 고르기: 코드 아래에 물음 카드가 나와요 ─────
 let askId = 0;
-function askOff() { askId++; document.body.classList.remove('asking', 'story'); $('list').inert = false; }
+function askOff() { askId++; document.body.classList.remove('asking', 'story'); $('list').inert = false; fitCode(); }
+// 물음에 답하는 동안에는 코드가 잘리지 않게 줄여서 처음부터 끝까지 한눈에 보여요
+function fitCode() {
+  const K = $('code'), B = document.body; K.style.setProperty('--z', 1); if (!B.matches('.asking:not(.story)')) return; K.scrollTop = 0;
+  const need = $('list').getBoundingClientRect().bottom - K.getBoundingClientRect().top + 10; if (need > K.clientHeight) K.style.setProperty('--z', Math.max(0.6, K.clientHeight / need).toFixed(3));
+}
 // 고른 번호를 돌려줘요. strict 면 맞을 때까지 다시 골라요. 다른 곳으로 가면 답을 기다리지 않고 버려요
 function ask(q) {
   const my = ++askId, O = $('askO'); document.body.classList.add('asking'); $('list').inert = true; $('askQ').textContent = q.q || ''; O.innerHTML = '';
   return new Promise((done) => {
     q.o.forEach((t, i) => { const k = el('button', 'btn' + (q.o.length < 2 ? ' go' : '')); k.textContent = t; k.onclick = () => { if (my !== askId || busy) return; if (q.strict && i !== q.a) { k.disabled = true; play('no'); return say(q.no, true); } play('snap'); askOff(); done(i); }; O.append(k); });
-    $('ask').scrollIntoView({ block: 'nearest' });
+    document.body.classList.toggle('long', q.o.length > 2 && q.o.some((t) => t.length > 6)); O.classList.toggle('short', q.o.length > 1 && q.o.every((t) => t.length < 7)); requestAnimationFrame(fitCode);
   });
 }
 async function tell(m) {

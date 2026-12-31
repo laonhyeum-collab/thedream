@@ -18,9 +18,9 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
   const look = { top: C(day[0]), bot: C(day[1]), hemi: 1.5, sun: 3, sunC: C('#FFDCA8'), near: 70, far: 210, stars: 0 }, NIGHT = night && { top: C(night[0]), bot: C(night[1]) };
   S.fog = new THREE.Fog(day[1], look.near, look.far);
   const U = { top: { value: look.top.clone() }, bot: { value: look.bot.clone() } };
-  S.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ gl_FragColor = vec4(mix(bot, top, smoothstep(-0.02, 0.55, h)), 1.0);\n#include <colorspace_fragment>\n}' })));
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ gl_FragColor = vec4(mix(bot, top, smoothstep(-0.02, 0.55, h)), 1.0);\n#include <colorspace_fragment>\n}' })); dome.frustumCulled = false; S.add(dome);
   const hemi = new THREE.HemisphereLight('#FFF3DC', '#8FA070', 1.5); S.add(hemi);
   const sun = new THREE.DirectionalLight('#FFDCA8', 3); sun.position.set(...sunAt); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
@@ -56,18 +56,19 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
     E.onSize?.(R.getPixelRatio() * h / 860); cam.updateProjectionMatrix();
   }
 
-  let nightK = 0, nightTo = 0, last = performance.now(), T = 0, shadowFrames = 3, fw = 0, fwNext = 0, dead = false; const anims = new Set();
+  let swingT = 0, nightK = 0, nightTo = 0, last = performance.now(), T = 0, shadowFrames = 3, fw = 0, fwNext = 0, dead = false; const anims = new Set();
   const dirty = () => { shadowFrames = 2; };
   function light() {
     const n = nightK; U.top.value.copy(look.top); U.bot.value.copy(look.bot); if (NIGHT) { U.top.value.lerp(NIGHT.top, n); U.bot.value.lerp(NIGHT.bot, n); }
     S.fog.color.copy(U.bot.value); S.fog.near = look.near; S.fog.far = look.far; sun.color.copy(look.sunC);
     hemi.intensity = look.hemi - n * 1.15; sun.intensity = look.sun - n * 2.55; starM.opacity = Math.max(n, look.stars); E.onNight?.(n);
   }
+  const draw = () => (E.draw ? E.draw(S, cam) : R.render(S, cam));
   function frame(ms) {
     if (dead) return; const dt = Math.min(0.05, (ms - last) / 1000); last = ms; T += dt;
-    if (auto && !calm) to.az += dt * 0.07;
+    if (auto && !calm) to.az = E.swing ? E.swing[0] + Math.sin((swingT += dt) * 0.16) * E.swing[1] : to.az + dt * 0.07; if (E.swing) to.az = Math.max(E.swing[0] - 0.95, Math.min(E.swing[0] + 0.95, to.az));
     const e = 1 - Math.pow(0.02, dt); for (const k in view) view[k] += (to[k] - view[k]) * e;
-    const narrow = cam.aspect < 0.95 ? 1.12 : 1, d = Math.max(view.d * narrow, view.wide / (0.325 * cam.aspect)) * zoom;
+    const narrow = cam.aspect < 0.95 ? 1.12 : E.flat && cam.aspect > 1.9 ? E.flat : 1, d = Math.max(view.d * narrow, view.wide / (0.325 * cam.aspect)) * zoom;
     cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * d, Math.max(0.7, view.y + Math.sin(view.el) * d - 1), view.z + Math.cos(view.az) * Math.cos(view.el) * d); cam.lookAt(view.x, view.y, view.z);
     if (Math.abs(nightTo - nightK) > 0.001) { nightK += Math.sign(nightTo - nightK) * Math.min(Math.abs(nightTo - nightK), dt * 0.7); light(); }
     for (const a of [...anims]) { a.t += dt; const k = Math.min(1, a.t / a.len); a.f(k); if (k >= 1) { anims.delete(a); a.done(); } }
@@ -75,7 +76,7 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
     if (fw && T > fwNext && !calm) { fwNext = T + 0.7; spark((rnd() - 0.5) * 44, 24 + rnd() * 12, -14 - rnd() * 12, 90, 7, ['#FFD25A', '#FF8A5C', '#FFF0C4', '#F29BB0', '#A8D67A'][fw++ % 5], 1.7, 3); }
     pv.forEach((p, i) => { if (p.life > 0) { p.life -= dt; p.y -= p.g * dt; p.x *= 0.985; p.z *= 0.985; pp[i * 3] += p.x * dt; pp[i * 3 + 1] += p.y * dt; pp[i * 3 + 2] += p.z * dt; if (p.life <= 0) pp[i * 3 + 1] = -999; } }); pg.attributes.position.needsUpdate = true;
     if (shadowFrames > 0 || anims.size) { R.shadowMap.needsUpdate = true; shadowFrames--; }
-    R.render(S, cam); requestAnimationFrame(frame);
+    draw(); requestAnimationFrame(frame);
   }
   const anim = (len, f) => new Promise((done) => anims.add({ t: 0, len: calm ? 0.01 : len, f, done }));
   // 위에서 내려놓는 느낌: 내려와서 살짝 튀어요
@@ -90,12 +91,12 @@ export function createStage(box, { day, night, view: first, shadow = 34, sunAt =
   const wipe = (g) => { g.children.slice().forEach((c) => { g.remove(c); c.traverse((x) => { if (x.isInstancedMesh) x.dispose(); if (x.geometry && x.geometry !== unit && !x.geometry.userData.keep) x.geometry.dispose(); }); }); dirty(); };
   const ro = new ResizeObserver(size);
   const E = {
-    R, hemi, S, look, light, spark, anim, drop, dirty, wipe, im, size, onHit: null, onTap: null, onFrame: null, onNight: null, onSize: null, canvas: el, debug: R.info,
+    R, hemi, sky: U, dome, S, look, light, spark, anim, drop, dirty, wipe, im, size, onHit: null, onTap: null, onFrame: null, onNight: null, onSize: null, canvas: el, debug: R.info,
     setPad(l, b) { left = l; low = b; size(); },
     focus(f, spin) { const { az, ...rest } = f; Object.assign(to, { x: 0, z: 0, wide: 0 }, rest); zoom = 1; auto = !!spin; if (!spin) { view.az = Math.atan2(Math.sin(view.az), Math.cos(view.az)); to.az = az; } },
     night(v) { nightTo = v ? 1 : 0; }, isNight: () => nightTo === 1,
     fireworks(v) { fw = v ? 1 : 0; fwNext = 0; },
-    shot() { R.render(S, cam); return el; },
+    shot() { draw(); return el; },
     end() { dead = true; ro.disconnect(); R.dispose(); R.forceContextLoss(); el.remove(); },
   };
   size(); ro.observe(box); requestAnimationFrame(frame); return E;

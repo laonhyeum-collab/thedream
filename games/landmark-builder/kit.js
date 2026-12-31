@@ -8,6 +8,7 @@ import { TYPES } from './core.js';
 import { COLORS } from './rules.js';
 import { createFx } from './effects.js';
 import * as Toy from './toy.js';
+import * as Real from './real.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -20,7 +21,7 @@ export const Lathe = (pts, n = 24) => new THREE.LatheGeometry(pts.map(([x, y]) =
 
 export function createLand(el, info, conf, scene) {
   const E = createStage(el, { day: conf.sky, night: ['#120B08', '#6B3620'], sunAt: conf.sun || [22, 38, 34], view: { az: 0.5, el: 0.18, d: 66, y: 5, ...conf.show } });
-  const toy = !!conf.toy; if (toy) Toy.toyLight(E.R, E.S, E.hemi); const fx = createFx(E, conf.mood), { S, drop, wipe, dirty, anim } = E, grp = () => { const g = new THREE.Group(); S.add(g); return g; };
+  const real = conf.real ? Real.createReal(E, conf) : null, toy = !!conf.toy; if (toy && !real) Toy.toyLight(E.R, E.S, E.hemi); if (conf.real?.flat) E.flat = conf.real.flat; if (real) E.swing = [conf.show.az, conf.real.swing ?? 0.35]; const fx = createFx(E, conf.mood), { S, drop, wipe, dirty, anim } = E, grp = () => { const g = new THREE.Group(); S.add(g); return g; };
   const town = grp(), solid = grp(), base = grp(), now = grp(), ghost = grp();
   const cache = {}, m = (c, o) => (typeof c !== 'string' ? c : cache[c + JSON.stringify(o || '')] ||= (toy ? Toy.tm : mat)(c, o));
   const add = (g, geo, c, x = 0, y = 0, z = 0, o = {}) => { const k = new THREE.Mesh(geo, m(c)); k.position.set(x, y, z); if (o.r) k.rotation.set(...o.r); if (o.s) k.scale.set(...(Array.isArray(o.s) ? o.s : [o.s, o.s, o.s])); k.castShadow = o.cast !== false; k.receiveShadow = true; g.add(k); return k; };
@@ -45,21 +46,21 @@ export function createLand(el, info, conf, scene) {
   const rocks = (g, n, r0, r1, c, big = 1.2) => many(g, toy ? Toy.Ball(1, 16) : Ic(1), toy ? m(c) : mat(c, { flatShading: true }), ring(n, r0, r1, 0, 6.283), ([x, z]) => { const s = 0.3 + rnd() * big; dm.position.set(x, s * 0.25, z); dm.scale.set(s, s * 0.6, s); dm.rotation.y = rnd() * 6; });
   let clouds = null; const sky = (g) => { clouds = new THREE.Group(); g.add(clouds); const cm = mat('#FFFFFF', { flatShading: !toy, emissive: '#FFE9CC', emissiveIntensity: 0.25 }); for (let i = 0; i < 9; i++) { const c = new THREE.Group(); for (let j = 0; j < 5; j++) add(c, toy ? Toy.Ball(3.1 - Math.abs(j - 2) * 0.55, 24) : Ic(2.2 + rnd() * 1.8, 1), cm, j * 2.7 - 5, rnd(), rnd() * 2, { cast: false }); c.position.set(-96 + i * 25, 34 + rnd() * 18, -90 - rnd() * 30); c.scale.set(1.3, 0.6, 1); clouds.add(c); } };
 
-  const natural = conf.paint, c1 = (toy ? Toy.tm : mat)(natural[0], conf.mat1), c2 = (toy ? Toy.tm : mat)(natural[1], conf.mat2);
-  const gm = mat('#F2B92E', { transparent: true, opacity: 0.24, depthWrite: false }), wrong = mat('#E0432B'), dotM = new THREE.MeshBasicMaterial({ color: '#E8A100', transparent: true, opacity: 0.95, depthWrite: false });
+  const natural = conf.paint, rs = conf.real?.skin, c1 = rs ? Real.pbr(natural[0], ...rs[0]) : (toy ? Toy.tm : mat)(natural[0], conf.mat1), c2 = rs ? Real.pbr(natural[1], ...rs[1]) : (toy ? Toy.tm : mat)(natural[1], conf.mat2);
+  const gm = real ? new THREE.MeshBasicMaterial({ color: '#FFF3C9', transparent: true, opacity: 0.4, depthWrite: false, fog: false }) : mat('#F2B92E', { transparent: true, opacity: 0.24, depthWrite: false }), wrong = mat('#E0432B'), dotM = new THREE.MeshBasicMaterial({ color: '#E8A100', transparent: true, opacity: 0.95, depthWrite: false });
   const recolor = (g, mm, cast) => { g.traverse((x) => { if (x.isMesh) { x.material = mm; x.castShadow = cast; } }); return g; };
   const spotRing = (x, z, y = 0.05, r = 0.75) => { const o = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 28), dotM); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); ghost.add(o); return o; };
   // 글자판: 자리 번호나 좌표를 적어요
   const label = (g, text, x, y, z, h = 1.3, flat) => { const cv = document.createElement('canvas'), q = cv.getContext('2d'), n = String(text).replace('-', '−'), w = Math.max(96, 60 + n.length * 38); cv.width = w; cv.height = 96; q.fillStyle = '#4A3222'; q.beginPath(); q.roundRect(4, 4, w - 8, 88, 26); q.fill(); q.fillStyle = '#FFF6E4'; q.font = '56px "BM Jua", Jua, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, w / 2, 51); const k = new THREE.Mesh(new THREE.PlaneGeometry(h * w / 96, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); k.position.set(x, y, z); if (flat) k.rotation.x = -Math.PI / 2; g.add(k); return k; };
-  const K = { fx, toy, Toy, label, E, S, THREE, C, V, B: toy ? (w, h, d) => Toy.Rb(w, h, d, Math.min(0.14, Math.min(w, h, d) * 0.22), 2) : B, Cy, Sp, Co, To, Ic: toy ? (r) => Toy.Ball(r, 16) : Ic, Lathe, unit, dm, mat: toy ? (c, o) => Toy.tm(c, { ...o, flatShading: false }) : mat, m, rnd, calm, add, many, disc, ring, terrain, trees, hills, rocks, sky, town, solid, base, now, ghost, c1, c2, wait, anim, drop, dirty, wipe, spotRing, group: () => new THREE.Group(), seen: false, get gm() { return gm; }, get wrong() { return wrong; }, recolor: (g, m2, cast = true) => recolor(g, m2, cast) };
+  const K = { fx, toy, Toy, real, Real, label, E, S, THREE, C, V, B: toy ? (w, h, d) => Toy.Rb(w, h, d, Math.min(0.14, Math.min(w, h, d) * 0.22), 2) : B, Cy, Sp, Co, To, Ic: toy ? (r) => Toy.Ball(r, 16) : Ic, Lathe, unit, dm, mat: toy ? (c, o) => Toy.tm(c, { ...o, flatShading: false }) : mat, m, rnd, calm, add, many, disc, ring, terrain, trees, hills, rocks, sky, town, solid, base, now, ghost, c1, c2, wait, anim, drop, dirty, wipe, spotRing, group: () => new THREE.Group(), seen: false, get gm() { return gm; }, get wrong() { return wrong; }, recolor: (g, m2, cast = true) => recolor(g, m2, cast) };
   const X = scene(K); X.home?.(town);
 
   const kid = makeBuilder(); kid.scale.setScalar(conf.kid || 1.1); S.add(kid);
   const fires = (conf.fires || [[0, 5, 8]]).map(([x, y, z]) => { const l = new THREE.PointLight('#FFB04A', 0, 34, 1.2); l.position.set(x, y, z); S.add(l); return l; });
   addWorlds(E, { home: town, homeLook: conf.sky, spot: conf.spot });
-  E.onNight = (n) => { if (clouds) clouds.visible = n < 0.6; fx.night(n); X.night?.(n); };
+  E.onNight = (n) => { if (clouds) clouds.visible = n < 0.6; fx.night(n); real?.night(n); X.night?.(n); };
   let step = 9, goals = [], T0 = 0;
-  E.onFrame = (dt, T) => { T0 = T; E.tick(T); fx.tick(dt, T); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
+  E.onFrame = (dt, T) => { T0 = T; E.tick(T); fx.tick(dt, T); real?.tick(dt, T, town.visible); if (!calm) { if (clouds && town.visible) clouds.position.x = Math.sin(T * 0.02) * 14; X.frame?.(T, dt); if (kid.visible) { kid.userData.move(T, kid.userData.go); dirty(); } } };
   const toKid = (c, quick) => {
     const kf = step === 'keep' ? X.guard?.kid : X.kid; if (!kid.visible || !kf) return Promise.resolve(); const [x, y, z, ry = 0] = kf(c, step), p = kid.position.clone(); if (quick || Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05) { kid.position.set(x, y, z); kid.rotation.y = ry; return Promise.resolve(); }
     kid.userData.go = true; kid.rotation.y = Math.atan2(x - p.x, z - p.z); return anim(c.many_ ? 0.14 : 0.3, (k) => { kid.position.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k + (calm ? 0 : Math.abs(Math.sin(k * Math.PI * 2)) * 0.25), p.z + (z - p.z) * k); dirty(); if (k >= 1) { kid.userData.go = false; kid.rotation.y = ry; } });
@@ -89,6 +90,7 @@ export function createLand(el, info, conf, scene) {
   Object.assign(K, { weather, quake, big, X });
 
   return Object.assign(E, {
+    quality: (n) => real?.quality(n),
     show(id, spin) { E.focus({ az: 0.5, el: 0.18, y: 5, d: 66, ...F[id] }, spin); },
     prepare(i, L, work) {
       weather(''); for (const g of [base, now, ghost, big]) wipe(g); solid.position.x = 0; num = conf.count; ghost.visible = true; const M = L[i], view = M?.view ?? 'show', make = typeof view === 'number' || view === 'mine'; step = view; goals = M?.goal || [];
