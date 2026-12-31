@@ -1,6 +1,7 @@
 // ✨ 생동감: 하늘빛·햇빛·구름 그늘·흙먼지·바퀴 자국. looks.js 줄 끝에 live 라고 적은 게임만 써요. 부품은 hub/3d/alive.js
 import { THREE, clamp } from '../../../hub/3d/stage.js';
-const SCENES = { 'bus-out': () => import('./parking.js') };
+import { NAMES } from './scenes.js';
+const SCENES = { 'bus-out': () => import('./parking.js') }; for (const k of NAMES) SCENES[k] = () => import('./scenes.js');
 let sky;   // 바깥 하늘이 물건에 비치게(파란 하늘 · 흰 구름 · 따뜻한 땅)
 function heaven(R) {
   if (sky) return sky; const E = new THREE.Scene(), ball = (r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), side: THREE.DoubleSide })); m.position.set(x, y, z); m.scale.set(sx, sy, 1); E.add(m); return m; };
@@ -20,9 +21,11 @@ export class Live {
       const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); for (const [a, b, r] of [[70, 80, 58], [120, 70, 62], [170, 96, 50], [110, 112, 54], [190, 190, 44], [150, 200, 40]]) { const q = x.createRadialGradient(a, b, r * 0.2, a, b, r); q.addColorStop(0, 'rgba(40,46,60,.75)'); q.addColorStop(1, 'rgba(40,46,60,0)'); x.fillStyle = q; x.fillRect(0, 0, 256, 256); }
       this.cloud = new THREE.Mesh(new THREE.PlaneGeometry(26, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.26, depthWrite: false })); this.cloud.position.y = 1.6; this.cloud.renderOrder = 5; this.g.add(this.cloud);
     }
-    this.scene = sc.outside(al); this.g.add(this.scene); S.add(this.g); this.on = true; return true;
+    this.scene = sc.outside(al, id); this.g.add(this.scene); S.add(this.g); this.on = true; const L = this.scene.userData.light; if (L) { st.sun.intensity = L[0]; st.hemi.intensity = L[1]; if (v.items.length) { v.box = null; v.bound(v.items); } } return true;
   }
-  off() { this.id = null; this.v.place.g.visible = true; if (!this.on) return; this.on = false; const v = this.v, st = v.st, S = st.S, w = this.was; S.remove(this.g); this.g.remove(this.scene); this.scene.traverse((o) => { if (o.isMesh && !o.material.vertexColors) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); S.environment = w.env; S.environmentIntensity = w.k; st.off.copy(w.off); st.hemi.color.copy(w.sky); this.cars.clear(); }
+  off() { this.id = null; this.v.place.g.visible = true; if (!this.on) return; this.on = false; const v = this.v, st = v.st, S = st.S, w = this.was; S.remove(this.g); this.g.remove(this.scene); const mine = !!this.scene.userData.board; this.scene.traverse((o) => { if (o.isMesh && !mine && !o.material.vertexColors) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); S.environment = w.env; S.environmentIntensity = w.k; st.off.copy(w.off); st.hemi.color.copy(w.sky); this.scene = null; this.cars.clear(); }
+  /** 말이 내려앉은 자리: 모래·물·풀잎이 폴짝 */
+  land(x, y, z, kind) { if (!this.on || this.v.calm) return; const m = Math.random, c = { sand: ['#F3DDB0', '#E2C48E'], water: ['#FFFFFF', '#C9F1EC'], leaf: ['#8DBB57', '#C9D77A'], dust: ['#EADCC2', '#D9C6A4'] }[kind]; for (let i = 0; i < 12; i++) { const a = m() * 6.28, p = kind === 'leaf' ? this.bit : this.puff; p.add(x + Math.cos(a) * 0.25, y + 0.06, z + Math.sin(a) * 0.25, Math.cos(a) * (0.8 + m()), 0.6 + m() * (kind === 'water' ? 1.6 : 0.6), Math.sin(a) * (0.8 + m()), { col: c[i % 2], life: 0.45 + m() * 0.35, size: kind === 'water' ? 0.11 : 0.2, a: 0.7, g: kind === 'dust' || kind === 'sand' ? 0.4 : 3, grow: kind === 'water' ? 0.4 : 1.6 }); } }
   /** 차가 달려요: 바퀴가 구르고, 출발할 때 뒤로 눌리고, 멈출 때 앞으로 쏠려요 */
   drive(e, to, done) {
     const g = e.g, a = g.position.clone(), b = new THREE.Vector3(to.x, to.y, to.z), far = Math.hypot(b.x - a.x, b.z - a.z), id = (e.run = (e.run || 0) + 1), dur = 0.42 + far * 0.13, ry = to.ry || 0, fx = Math.cos(ry), fz = -Math.sin(ry), sign = (b.x - a.x) * fx + (b.z - a.z) * fz < 0 ? -1 : 1; let last = 0, wait = 0;
@@ -39,6 +42,6 @@ export class Live {
   step(dt, t) {
     if (!this.on) return; const v = this.v, H = v.st.canvas.height; for (const e of this.cars.keys()) { const c = e.g.userData.car; e.sway = (e.sway || 0) * Math.exp(-5 * dt); if (!c || Math.abs(e.sway) < 0.01) { if (c) c.body.rotation.z = 0; this.cars.delete(e); continue; } c.body.rotation.z = -e.sway * 0.09 * Math.cos((e.wob = (e.wob || 0) + dt) * 16); }
     if (!v.calm) { this.cloud.position.x = ((t * 0.55 + 9) % 40) - 20; this.cloud.position.z = Math.sin(t * 0.05) * 3; if ((this.puffs = (this.puffs || 0) - dt) < 0) { this.puffs = 0.32; for (const e of v.map.values()) if (e.it?.on && e.g.userData.car) { const c = e.g.userData.car, r = e.g.rotation.y, x = -Math.cos(r), z = Math.sin(r); this.puff.add(e.g.position.x + x * c.L * 0.52, e.g.position.y + 0.18, e.g.position.z + z * c.L * 0.52, x * 0.6, 0.5, z * 0.6, { col: '#F1ECE2', life: 0.8, size: 0.16, a: 0.5, g: -0.2, grow: 2 }); c.body.position.y = 0.012; } } }
-    this.cloud.visible = v.st.level < 2 && !v.calm; this.puff.tick(dt, H); this.bit.tick(dt, H); this.marks.tick(t);
+    this.scene.userData.move?.(t, v.calm); this.cloud.visible = v.st.level < 2 && !v.calm; this.puff.tick(dt, H); this.bit.tick(dt, H); this.marks.tick(t);
   }
 }
