@@ -53,3 +53,5 @@ export function ytId(v) { const m = String(v || '').trim().match(/^(?:https?:\/\
 export const INSTA = 'https://www.instagram.com/blockbit_edu/';
 /** 문의 화면의 메일 주소. 비어 있으면 나오지 않아요 */
 export const MAIL = 'blockbitedu@gmail.com';
+/** 「코딩」「사고력」 칸 맨 위에 놓을 자료. 한 줄씩 더하면 나타나고, 비어 있으면 자리도 안 보여요: { title: '이름', line: '한 줄 설명', open: '주소' } */
+export const STUFF = { code: [], think: [] };

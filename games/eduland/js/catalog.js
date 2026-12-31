@@ -130,4 +130,14 @@ export function merge(saved) {
   for (const row of (saved && Array.isArray(saved.list) ? saved.list : [])) { const [id, zone, n] = String(row).split('|'), a = by.get(id); if (!a) continue; by.delete(id); out.push({ ...a, zone: ZONES.some((z) => z.id === zone) ? zone : a.zone, on: n === '1' || n === '2', star: n === '2' }); }
   for (const a of by.values()) out.push({ ...a, on: false, star: false }); return out;   // 새로 생긴 놀이는 선생님이 켤 때까지 숨겨요
 }
-export const pack = (apps, open) => ({ open: !!open, list: apps.map((a) => [a.id, a.zone, a.on ? (a.star ? 2 : 1) : 0].join('|')) });
+export const pack = (apps, open, home = null) => ({ open: !!open, list: [...apps.map((a) => [a.id, a.zone, a.on ? (a.star ? 2 : 1) : 0].join('|')), ...(home ? HOME.flatMap((h) => (home[h.id].length ? home[h.id].map((id) => `h${h.id[0]}-${id}|${h.id}|1`) : [`h${h.id[0]}-none|${h.id}|0`])) : [])] });
+// 홈페이지의 「코딩」「사고력」 칸에 보일 놀이. 관리자 앱에서 고르기 전에는 base 가 보여요. 같은 목록 안에 'hc-이름표|code|1' · 'ht-이름표|think|1' 로 저장해요
+export const HOME = [
+  { id: 'code', name: '코딩', base: ['robot-maze', 'code-bot', 'pixel-magic-lab'] },
+  { id: 'think', name: '사고력', base: APPS.filter((a) => a.kind === 'logic' || ['lunch-fit', 'snow-match'].includes(a.id)).map((a) => a.id) },
+];
+export function homePicks(saved) {
+  const rows = (saved && Array.isArray(saved.list) ? saved.list : []).map((r) => String(r).split('|')).filter((r) => /^h[ct]-/.test(r[0])), out = {};
+  for (const h of HOME) { const mine = rows.filter((r) => r[1] === h.id); out[h.id] = (mine.length ? mine.map((r) => r[0].slice(3)) : h.base).filter((id) => APPS.some((a) => a.id === id)); }
+  return out;
+}
