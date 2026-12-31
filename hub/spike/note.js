@@ -1,16 +1,17 @@
 // 📝 나의 발명 노트 — 2회차 끝에 아이들이 하는 활동지 앱.
-//   note.html?kit=essential  날짜 고르기 · ?id=e02  그날 활동지 · ?id=e02&f=파일&class=반  선생님 보기
+//   note.html?kit=essential  날짜 고르기 · ?id=e02  그날 활동지 · ?id=e02&tv=1  TV 에서 함께 보기(로그인·저장·내기 없음) · ?id=e02&f=파일&class=반  선생님 보기
 // 글은 모두 회차 파일(../course/spike/)에서 와요. 회차 내용을 고치면 활동지도 같이 바뀌어요.
-// 하던 것은 이 기기에 저절로 저장되고, 「선생님께 내기」를 누르면 제출함으로 가요.
+// 하던 것은 아이 계정에 저절로 저장되고(../drafts.js), 「선생님께 내기」를 누르면 제출함으로 가요.
 import { COURSE, LESSONS, load } from '../course/spike/index.js';
 import { ICON } from './blocks.js';
 import { Account, hubPost } from '../account.js';
+import { openStore, flushAll } from '../drafts.js';
 
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const q = new URLSearchParams(location.search), main = $('#main');
-const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
-const keep = (o) => { const u = new URL('note.html', location.href); for (const k of ['class', 'hub']) if (q.get(k)) u.searchParams.set(k, q.get(k)); for (const k in o) u.searchParams.set(k, o[k]); return u.href; };
+const q = new URLSearchParams(location.search), main = $('#main'), TV = q.get('tv') === '1';
+const parse = (v) => { try { return JSON.parse(v || 'null'); } catch { return null; } };
+const keep = (o) => { const u = new URL('note.html', location.href); for (const k of ['class', 'hub', 'tv']) if (q.get(k)) u.searchParams.set(k, q.get(k)); for (const k in o) { if (o[k] == null) u.searchParams.delete(k); else u.searchParams.set(k, o[k]); } return u.href; };
 const APP = '나의 발명 노트';
 
 // ---------- 블록 색칠 ----------
@@ -55,15 +56,18 @@ async function sheet(id) {
   document.title = `${APP} · ${L_(B)}`;
   if (q.get('f')) return view();
 
-  let me = Account.configured() ? await Account.require({ app: APP, guest: false, cancel: true }) : { guest: true };
+  let me = TV ? {} : Account.configured() ? await Account.require({ app: APP, guest: false, cancel: true }) : { guest: true };
   if (me.cancel) { location.replace(keep({ kit: b.kit })); return; }   // 닫기: 로그인 없이 들어가지 않고 활동지 고르는 화면으로
   if (!me.loginId) me = null;
-  const key = () => `lego.note.${me ? me.classCode + '.' + me.loginId : 'guest'}.${id}`;
-  let saved = ls.get(key()), sent = null;
-  if (me) { try { sent = (await Account.call({ action: 'subMine', lesson })).sub; } catch { /* 저장소가 안 되면 이 기기 것만 */ } }
+  // 날마다 저장 칸이 따로예요(그림이 많아도 넉넉하게). TV 에서 함께 볼 때는 아무 데도 저장하지 않아요
+  const store = TV ? null : await openStore(lesson), KEY = 'lego.note.' + id; let saved = store && parse(store.getItem(KEY)), sent = null;
+  if (me && store) { const was = `lego.note.${me.classCode}.${me.loginId}.${id}`; try { const v = parse(localStorage.getItem(was)); if (v) { if (!saved) { saved = v; store.setItem(KEY, JSON.stringify(clean(v))); } localStorage.removeItem(was); } } catch { /* 괜찮아요 */ } }   // 예전에 이 기기에만 저장한 것은 계정으로 옮겨요
+  if (me) { try { sent = (await Account.call({ action: 'subMine', lesson })).sub; } catch { /* 저장소가 안 되면 하던 것만 */ } }
   if (!saved && sent) { try { saved = JSON.parse((await Account.call({ action: 'subApp', lesson, f: JSON.parse(sent.data).f })).html); } catch { /* 새로 시작 */ } }
   let D = clean(saved), at = 0;
-  const save = () => { if (!ls.set(key(), D)) $('#tip').textContent = '이 기기에 저장할 자리가 없어요. 다 하면 바로 내 주세요!'; };
+  let wait = 0; const write = () => { clearTimeout(wait); wait = 0; try { store?.setItem(KEY, JSON.stringify(D)); } catch { /* 자리가 없어도 계속해요 */ } }, save = () => { if (store && !wait) wait = setTimeout(write, 400); };   // 글자마다 저장하지 않게 조금 모아서
+  addEventListener('pagehide', () => wait && write(), true); document.addEventListener('visibilitychange', () => document.hidden && wait && write(), true); const later = window.bbFlush; window.bbFlush = () => { if (wait) write(); return later(); };   // 마을로 돌아가기는 이것을 불러요
+  const leave = async () => { if (wait) write(); return flushAll(); };
 
   const table = (T) => `<table class="tb"><tr>${T.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${T.rows.map((r, y) => `<tr><td>${esc(r)}</td>${T.cols.slice(1).map((c, x) => `<td><input data-c="${y}.${x}" maxlength="60" aria-label="${esc(r)} ${esc(c)}" value="${esc(D.cells[`${y}.${x}`])}"></td>`).join('')}</tr>`).join('')}</table>`;
   const bindTable = () => $$('[data-c]').forEach((i) => { i.oninput = () => { D.cells[i.dataset.c] = i.value; save(); }; });
@@ -109,21 +113,25 @@ async function sheet(id) {
     } },
     send: { tip: '', show() {
       const st = sent && { wait: '선생님이 보고 있어요', ok: '선생님이 통과시켜 줬어요!', back: '선생님이 다시 해 보래요' }[sent.state];
-      main.innerHTML = `<div class="done"><ttok-friend size="120" key="lego-note" mood="cheer"></ttok-friend><h2>다 했어요!</h2>${ess ? '<canvas width="840" height="504"></canvas>' : ''}<p class="lead" style="margin:0">${D.name ? `「${esc(D.name)}」 · ` : ''}별 ${starSum(D)}개</p>${st ? `<p class="note">${st}${sent.msg ? ` · ${esc(sent.msg)}` : ''}</p>` : ''}<p class="say" aria-live="polite"></p><div class="row"><button class="ui-btn go big" id="send">${sent ? '고쳐서 다시 내기' : '선생님께 내기'}</button><a class="ui-btn" href="${esc(keep({ kit: b.kit }))}">다른 날 보기</a></div></div>`;
+      main.innerHTML = `<div class="done"><ttok-friend size="120" key="lego-note" mood="cheer"></ttok-friend><h2>다 했어요!</h2>${ess ? '<canvas width="840" height="504"></canvas>' : ''}<p class="lead" style="margin:0">${D.name ? `「${esc(D.name)}」 · ` : ''}별 ${starSum(D)}개</p>${st ? `<p class="note">${st}${sent.msg ? ` · ${esc(sent.msg)}` : ''}</p>` : ''}<p class="say" aria-live="polite">${TV ? '내 태블릿에서 아이디로 들어가면 저장하고 낼 수 있어요' : ''}</p><div class="row">${TV ? `<a class="ui-btn go big" href="${esc(mine)}">아이디로 들어가기</a>` : `<button class="ui-btn go big" id="send">${sent ? '고쳐서 다시 내기' : '선생님께 내기'}</button>`}<a class="ui-btn" id="more" href="${esc(keep({ kit: b.kit }))}">다른 날 보기</a></div></div>`; $('#more').onclick = home;
       if (ess) paint($('canvas'), D.draw, true);
-      $('#send').onclick = async () => {
+      if (!TV) $('#send').onclick = async () => {
         const btn = $('#send'), say = $('.say'), tell = (t, bad) => { say.textContent = t; say.className = bad ? 'say bad' : 'say'; }; btn.disabled = true;
         try {
-          if (!me) { const m = await Account.require({ app: APP, cancel: true }); if (!m.loginId) { btn.disabled = false; return tell('아이디로 들어가야 낼 수 있어요', true); } me = m; save(); try { localStorage.removeItem(`lego.note.guest.${id}`); } catch { /* 괜찮아요 */ } top(); }
-          tell('보내는 중…');
+          if (!me) { const m = await Account.require({ app: APP, cancel: true }); if (!m.loginId) { btn.disabled = false; return tell('아이디로 들어가야 낼 수 있어요', true); } me = m; top(); }
+          tell('보내는 중…'); if (wait) write();
           sent = (await Account.call({ action: 'subSubmit', lesson, kind: 'app', title: str(`${b.day}일째 · ${D.name || L_(B)}`, 30), data: JSON.stringify({ note: id, star: starSum(D) }), html: JSON.stringify(D) }, 60000)).sub;
           S.send.show(); $('.say').textContent = '선생님께 보냈어요!';
         } catch (e) { btn.disabled = false; if (/로그인/.test(e.message)) { me = null; Account.logout(); } tell(e.message, true); }
       };
     } },
   };
+  const home = async (e) => { if (TV || e.ctrlKey || e.metaKey) return; e.preventDefault(); const to = e.currentTarget.href; await leave(); location.href = to; };   // 활동지 고르기: 하던 것을 계정에 저장하고 나가요
+  const mine = keep({ id, tv: null });   // 아이디로 들어가서 쓰는 주소
   const order = ess ? ['draw', ...(T ? ['table'] : []), 'color', 'star', 'send'] : ['table', 'change', 'answer', 'star', 'send'];
-  const top = () => { $('#top').hidden = false; $('#top').innerHTML = `<img src="img/${esc(B.model)}.jpg" alt=""><b><small>${b.day}일째 · ${esc(B.date)}</small>${esc(B.title)}</b><span class="steps">${order.map((_, i) => `<i class="${i === at ? 'now' : i < at ? 'on' : ''}"></i>`).join('')}</span><button class="who">${me ? `${esc(me.loginId)} · 나가기` : '들어가기'}</button>`; $('.who').onclick = async () => { if (me) { Account.logout(); location.reload(); } else { const g = `lego.note.guest.${id}`, m = await Account.require({ app: APP, guest: false, cancel: true }); if (m.loginId) { const mine = `lego.note.${m.classCode}.${m.loginId}.${id}`; if (!ls.get(mine) && ls.get(g)) { ls.set(mine, D); try { localStorage.removeItem(g); } catch { /* 괜찮아요 */ } } location.reload(); } } }; };
+  const top = () => { $('#top').hidden = false; $('#top').innerHTML = `<img src="img/${esc(B.model)}.jpg" alt=""><b><small>${b.day}일째 · ${esc(B.date)}</small>${esc(B.title)}</b><span class="steps">${order.map((_, i) => `<i class="${i === at ? 'now' : i < at ? 'on' : ''}"></i>`).join('')}</span><a class="ui-btn back" href="${esc(keep({ kit: b.kit }))}">활동지 고르기</a>${TV ? `<a class="who" href="${esc(mine)}">아이디로 들어가기</a>` : `<button class="who">${me ? `${esc(me.loginId)} · 로그아웃` : '들어가기'}</button>`}`;
+    $('.back').onclick = home;
+    if (!TV) $('.who').onclick = async () => { if (me) { if (!(await leave()) && !confirm('아직 계정에 저장하지 못한 것이 있어요. 그래도 로그아웃할까요?')) return; Account.logout(); location.reload(); } else { const m = await Account.require({ app: APP, guest: false, cancel: true }); if (m.loginId) location.reload(); } }; };
   const go = (n) => { at = Math.max(0, Math.min(order.length - 1, n)); top(); $('#foot').hidden = false; $('#tip').textContent = S[order[at]].tip; $('#prev').style.visibility = at ? '' : 'hidden'; $('#next').style.visibility = at < order.length - 1 ? '' : 'hidden'; main.scrollTop = 0; S[order[at]].show(); };
   $('#prev').onclick = () => go(at - 1); $('#next').onclick = () => go(at + 1);
   addEventListener('resize', () => { if (order[at] === 'draw' && S.draw.size) S.draw.size(); });
