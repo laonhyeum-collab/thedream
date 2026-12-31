@@ -11,28 +11,28 @@
 <meta property="og:image" content="__SITE__/img/og.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="hub/fonts/jua.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="oh"><a class="logo" href="#home" aria-label="블록앤비트 첫 화면"><img src="img/icon.png" alt="" width="40" height="40">블록앤비트</a><nav id="on" aria-label="메뉴"><a href="#math">수학</a><a href="#code">코딩</a><a href="#think">사고력</a><a href="games/eduland/" class="edu">에듀랜드</a><a class="mail" href="#ask" aria-label="문의" title="문의"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="7" width="25" height="18.5" rx="3.5"/><path d="M4.8 9.2 16 18l11.2-8.8"/></g></svg></a></nav></header>
 <main>
-<section class="wall" id="pg-home">
-  <div class="say"><h1>한 칸씩 쌓으면<br>어려운 것도 <br>쉬워져요</h1><p>교실에서 직접 쓰는 수학, 코딩, 사고력 놀이예요. 로그인 없이 바로 할 수 있어요.</p></div>
-  <a class="bl math" href="#math" aria-label="수학: 개념부터 영상, 놀이까지"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/b_math_m.webp"><img src="img/b_math_d.webp" alt=""></picture><p>개념부터 영상, 놀이까지</p></a>
-  <a class="bl edu" id="toEdu" href="games/eduland/" aria-label="에듀랜드: 걸어 다니며 고르는 놀이공원"><i class="bit"></i><i class="bit"></i><i class="bit"></i><picture><source media="(max-aspect-ratio:1/1)" srcset="img/b_edu_m.webp"><img src="img/b_edu_d.webp" alt=""></picture><p>걸어 다니며 고르는 놀이공원</p></a>
-  <a class="bl code" href="#code" aria-label="코딩: 블록으로 명령하는 놀이"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/b_code_m.webp"><img src="img/b_code_d.webp" alt=""></picture><p>블록으로 명령하는 놀이</p></a>
-  <a class="bl think" href="#think" aria-label="사고력: 찾아내고 맞추는 생각 놀이"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/b_think_m.webp"><img src="img/b_think_d.webp" alt=""></picture><p>찾아내고 맞추는 생각 놀이</p></a>
+<section class="street" id="pg-home" aria-label="우리 동네 골목">
+  <div class="scene" id="scene"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/st_phone.webp" width="1080" height="1800"><img src="img/st_main.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture><canvas id="air" aria-hidden="true"></canvas>
+    <a class="spot" data-s="수학" href="#math" aria-label="수학: 개념부터 영상, 놀이까지"></a><a class="spot" data-s="코딩" href="#code" aria-label="코딩: 블록으로 명령하는 놀이"></a><a class="spot" data-s="사고력" href="#think" aria-label="사고력: 찾아내고 맞추는 생각 놀이"></a><a class="spot edu" data-s="에듀랜드" id="toEdu" href="games/eduland/" aria-label="에듀랜드: 걸어 다니며 고르는 놀이공원"><b class="soon" id="soon" hidden>꾸미는 중</b></a></div>
+  <h1>한 칸씩 쌓으면 <span>어려운 것도 쉬워져요</span></h1>
+  <button type="button" class="calm" id="calm" aria-pressed="false">편안한 화면</button>
 </section>
 <section class="pg" id="pg-math" hidden>
-  <div class="band math"><div class="w"><h2 class="hid">수학</h2><img src="img/b_math_d.webp" alt=""><p>단원마다 개념을 보고, 영상을 보고, 놀이로 이어 가요.</p></div></div>
+  <div class="band math"><h2 class="hid">수학</h2><img src="img/st_math.webp" alt="" width="1920" height="600"></div><p class="w lead">단원마다 개념을 보고, 영상을 보고, 놀이로 이어 가요.</p>
   <div class="w"><div class="gr" id="grades" role="group" aria-label="학년"></div><div id="units"></div></div>
 </section>
 <section class="pg" id="pg-code" hidden>
-  <div class="band code"><div class="w"><h2 class="hid">코딩</h2><img src="img/b_code_d.webp" alt=""><p>블록을 늘어놓아 명령해 보세요.</p></div></div>
+  <div class="band code"><h2 class="hid">코딩</h2><img src="img/st_code.webp" alt="" width="1920" height="600"></div><p class="w lead">블록을 늘어놓아 명령해 보세요.</p>
   <div class="w"><div class="stuff" data-c="code" hidden></div><div class="games" data-c="code"></div></div>
 </section>
 <section class="pg" id="pg-think" hidden>
-  <div class="band think"><div class="w"><h2 class="hid">사고력</h2><img src="img/b_think_d.webp" alt=""><p>규칙을 찾고, 길을 내고, 숨은 것을 맞혀 보세요.</p></div></div>
+  <div class="band think"><h2 class="hid">사고력</h2><img src="img/st_think.webp" alt="" width="1920" height="600"></div><p class="w lead">규칙을 찾고, 길을 내고, 숨은 것을 맞혀 보세요.</p>
   <div class="w"><div class="stuff" data-c="think" hidden></div><div class="games" data-c="think"></div></div>
 </section>
 <section class="pg" id="pg-ask" hidden><div class="w ask">
