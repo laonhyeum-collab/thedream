@@ -1,8 +1,8 @@
-// 완성 영상 굽기: WORK=… node bake.mjs <id> [조각 수]   → math-drill/video/<id>.mp4 · <id>.jpg(표지) · WORK/<id>.times.json
+// 완성 영상 굽기: WORK=… node bake.mjs <id> [조각 수]   → WORK/master/<id>.mp4(큰 원본. small.sh 로 줄여 math-drill/video 에) · WORK/<id>.times.json
 // 먼저 cues.mjs 로 시각표를 만들어요(목소리가 모두 있어야 해요). 조각마다 따로 그려서 이어 붙이고, 이미 다 그린 조각은 다시 쓰지 않아요.
 import { open, W } from './srv.mjs'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import os from 'node:os'; os.setPriority(10); // 목소리 만들기가 먼저예요(함께 돌면 목소리가 크게 느려져요)
-const id = process.argv[2], N = +(process.argv[3] || 4), FPS = 24, out = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../video'), Q = JSON.parse(fs.readFileSync(`${W}/cues/${id}.json`)), dir = `${W}/bake/${id}`, run = (a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a]); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+const id = process.argv[2], N = +(process.argv[3] || 4), FPS = 24, out = W + '/master', Q = JSON.parse(fs.readFileSync(`${W}/cues/${id}.json`)), dir = `${W}/bake/${id}`, run = (a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a]); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(out, { recursive: true });
 if (Q.scenes.some((z) => z.f.some((f) => !f?.endsWith('_s.wav')))) { console.error('다듬은 목소리가 아직 다 없어요'); process.exit(1); }
 const M = Math.round(Q.total * FPS), t0 = Date.now(); let done = 0;
 await Promise.all([...Array(N).keys()].map(async (n) => { const { p, base, end } = await open(1920, 1080); p.on('pageerror', (e) => { console.error(e.message); process.exit(1); }); await p.goto(base + '/lesson.html?id=' + id); await p.waitForFunction('window.ok', { timeout: 120000 });

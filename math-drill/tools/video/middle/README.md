@@ -22,4 +22,5 @@
 3. `node cues.mjs <이름>` → `bash sheet.sh <이름>`로 문장마다 한 장씩 보고, 겹침·넘침·먼저 나온 답을 고쳐요. 고친 곳만 보기는 `bash pick.sh "이름 장면:때,장면:때"`.
 4. 목소리와 굽기는 줄에 적어 두면 차례로 해요: `tts_queue.sh 목록`, `bake_queue.sh 목록`(발음 검사 `hear.sh` 포함). 한 편에 목소리 15~20분, 굽기 23분쯤(4코어).
 5. `bash vsheet.sh <이름>`로 **완성 영상**을 문장마다 다시 봐요. 고칠 장면이 있으면 그 장면만 `node patch.mjs <이름> 장면번호`(0부터)로 끼워요.
-6. 표지는 영상에서 알맞은 장면을 `math-drill/video/<이름>.jpg`로 뽑고, `js/videos.js`의 SOON에서 이름을 지워요.
+6. 굽기와 끼우기는 큰 원본 `$WORK/master/<이름>.mp4`에 해요. 다 고친 뒤 `bash small.sh <이름> 표지초`로 7MB 아래 영상과 표지를 `math-drill/video/`에 만들고(드라이브는 한 개 7MB까지, 저장소도 가볍게), `js/videos.js`의 SOON에서 이름을 지워요.
+7. 드라이브에 올릴 때 표지 jpg는 구글 문서로 바뀌지 않게 `disableConversionToGoogleType: true`를 넣어요.
