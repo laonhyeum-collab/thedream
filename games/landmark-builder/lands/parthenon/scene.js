@@ -16,42 +16,41 @@ function columnGeo() {                              // 골이 파인 도리스�
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 
 const cam = { az: 0.16, el: 0.1, d: 36, y: 3.8, x: 0, z: Z };
-export const conf = { sky: ['#F0C48A', '#FFF3D8'], sun: [20, 38, 36], paint: ['#F4EBDA', '#F4EBDA'], mat1: { roughness: 0.7 }, mat2: { roughness: 0.75 }, kid: 1.15, count: 8, spot: [13.5, 21, 1.5, 0, 16], show: { d: 66, wide: 19, y: 5.6, el: 0.15, az: 0.6 }, focus: [{ ...cam, d: 30, x: -2 }, cam, cam], fall: { ...cam, d: 40, el: 0.16 }, guard: { ...cam, d: 44, y: 4.6, el: 0.13 }, fires: [[-5, 4, 14], [5, 4, 14], [0, 4, 5], [0, 4, -8]] };
+export const conf = {
+  // 지중해의 맑은 오후: 바위 언덕 위 대리석 신전, 아래로 펼쳐진 하얀 도시
+  toy: true, mood: { air: { n: 40, kind: 'leaf', cols: ['#A9B26A', '#C9C285', '#8F9C58'], size: 0.26, fall: 0.6, wind: [1.8, 0.4] }, puff: '#F2E4C8' },
+  real: { flat: 0.76, sunDir: [-0.7, 0.3, -0.64], cloud: 0.3, glow: '#FFC078', lit: '#FFFFFF', dim: '#C9B8AC', sunC: '#FFE0B4', sun: 4.6, env: 0.9, hemi: 0.35, near: 120, far: 430, expo: 0.94, bloom: 0.4, floor: '#B8A67E', skin: [['marble', { s: 1.6, wear: 0.4 }], ['marble', { s: 1.6, wear: 0.4 }]] },
+  sky: ['#3F8FBE', '#EFDCC0'], sun: [26, 30, 34], paint: ['#F2E6CF', '#F2E6CF'], kid: 1.15, count: 8, spot: [13.5, 21, 1.5, 0, 16], show: { d: 66, wide: 19, y: 5.6, el: 0.15, az: 0.6 }, focus: [{ ...cam, d: 30, x: -2 }, cam, cam], fall: { ...cam, d: 40, el: 0.16 }, guard: { ...cam, d: 44, y: 4.6, el: 0.13 }, fires: [[-5, 4, 14], [5, 4, 14], [0, 4, 5], [0, 4, -8]] };
 
 export function scene(K) {
-  const { E, c1: colM, c2: roofM } = K; let winM = null, clouds = null;
+  const { E, c1: colM, c2: roofM, Real: L } = K; let winM = null;
   const add = (g, geo, m, x, y, z) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; g.add(k); return k; };
   const place = (mesh, i, x, y, z, sx, sy = sx, sz = sx, ry = 0) => { dm.rotation.set(0, ry, 0); dm.position.set(x, y, z); dm.scale.set(sx, sy, sz); dm.updateMatrix(); mesh.setMatrixAt(i, dm.matrix); };
-  // ───── 아테네 언덕: 바위 땅, 하얀 집, 올리브나무, 먼 산 ─────
-  const home = (town) => {
-  const im = (g, m, n, c = true) => E.im(g, m, n, c, town);
-  const disc = (r, c, y) => { const k = add(town, new THREE.CircleGeometry(r, 48), mat(c), 0, y, 0); k.rotation.x = -Math.PI / 2; k.castShadow = false; };
-  disc(260, '#C9BE82', -0.08); disc(42, '#E3CF9E', -0.04); disc(29, '#EEDDB2', 0);
-  const around = (n, r0, r1) => Array.from({ length: n }, () => { const r = r0 + rnd() * (r1 - r0), open = r < 84, a = open ? 1.9 + rnd() * 3.6 : rnd() * 6.283; return [Math.sin(a) * r, Math.cos(a) * r]; });   // 앞쪽과 오른쪽은 카메라 길이라 비워요
-  const homes = around(150, 48, 104), wallM = mat('#FFF8EA'), hw = im(unit, wallM, 150), winMat = winM = mat('#7A5A40', { emissive: '#FFB84D', emissiveIntensity: 0 }), win = im(unit, winM, 300, false);
-  const rg = new THREE.CylinderGeometry(0.1, 0.78, 1, 4, 1); rg.rotateY(Math.PI / 4); const hr = im(rg, mat('#FFFFFF', { flatShading: true }), 150);
-  homes.forEach(([x, z], i) => {
-    const w = 3 + rnd() * 2.6, h = 2 + rnd() * 2.2, d = 3 + rnd() * 2, r = Math.round(rnd() * 4) * 0.3 + Math.atan2(x, z); place(hw, i, x, h / 2, z, w, h, d, r); hw.setColorAt(i, C(['#FFFFFF', '#FBE8CB', '#FFF3DE', '#F7DDBB'][i % 4])); place(hr, i, x, h + 0.55, z, w * 1.1, 1.1, d * 1.1, r); hr.setColorAt(i, C(['#CE7B50', '#C26A44', '#DB8E60'][i % 3]));
-    for (const s of [0, 1]) place(win, i * 2 + s, x - Math.sin(r) * (d / 2 + 0.02) + Math.cos(r) * (s - 0.5) * w * 0.5, h * 0.55, z - Math.cos(r) * (d / 2 + 0.02) - Math.sin(r) * (s - 0.5) * w * 0.5, w * 0.18, h * 0.32, 0.08, r);
-  });
-  const olives = [...around(60, 24, 46), ...around(120, 46, 120)], tr = im(new THREE.CylinderGeometry(0.16, 0.34, 2, 7), mat('#8A6A48'), olives.length), cr = im(new THREE.IcosahedronGeometry(1.25, 1), mat('#FFFFFF', { flatShading: true }), olives.length * 3);
-  olives.forEach(([x, z], i) => { const s = 0.8 + rnd() * 0.6; place(tr, i, x, s, z, s); [[0, 2.7, 0, 1], [0.9, 2.2, 0.3, 0.8], [-0.8, 2.3, -0.3, 0.75]].forEach(([a, y, b, k], j) => { place(cr, i * 3 + j, x + a * s, y * s, z + b * s, s * k, s * k * 0.85, s * k, rnd() * 6); cr.setColorAt(i * 3 + j, C(['#93A65C', '#A2B26A', '#849A55'][(i + j) % 3])); }); });
-  const rocks = im(new THREE.IcosahedronGeometry(1, 0), mat('#D3BE92', { flatShading: true }), 90); [...Array(90)].map(() => { const a = rnd() * 6.283, r = 23 + rnd() * 36; return [Math.sin(a) * r, Math.cos(a) * r]; }).forEach(([x, z], i) => { const s = 0.3 + rnd() * 1.1; place(rocks, i, x, s * 0.25, z, s, s * 0.6, s, rnd() * 6); });
-  const hills = im(new THREE.SphereGeometry(1, 20, 10), mat('#B7B57C'), 16, false); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, r = 150 + rnd() * 40; place(hills, i, Math.sin(a) * r, -4, Math.cos(a) * r, 40 + rnd() * 26, 14 + rnd() * 20, 34); hills.setColorAt(i, C(['#C9C28C', '#B9B87E', '#D3C796'][i % 3])); }
-  clouds = new THREE.Group(); town.add(clouds); const cm = mat('#FFFFFF', { flatShading: true, emissive: '#FFE9CC', emissiveIntensity: 0.25 });
-  for (let i = 0; i < 10; i++) { const c = new THREE.Group(); for (let j = 0; j < 5; j++) { const k = new THREE.Mesh(new THREE.IcosahedronGeometry(2.2 + rnd() * 1.8, 1), cm); k.position.set(j * 2.7 - 5, rnd(), rnd() * 2); c.add(k); } c.position.set(-100 + i * 23, 32 + rnd() * 18, -90 - rnd() * 30); c.scale.set(1.3, 0.6, 1); clouds.add(c); }
-
+  // ───── 아테네 언덕: 바위 언덕, 아래쪽 하얀 도시, 올리브나무와 사이프러스, 먼 산 ─────
+  const home = (g) => {
+    const n2 = L.noise, sf = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, edge = (x, z) => Math.hypot(x / 1.05, (z + 2) / 1.25) + (n2('fbm', x * 0.03 + 0.2, z * 0.03) - 0.5) * 12;
+    const H = L.vista(g, { flat: 34, rise: 120, h: 40, low: 1.4, cols: ['#8E8E4C', '#B9A765', '#C3AD84', '#D9C294'], cz: -60, n: 200, cut: (x, z, y) => { const e = edge(x, z), k = sf(27, 40, e); return y * k - k * 12 + (n2('ridge', x * 0.05, z * 0.05) - 0.5) * 3.4 * sf(24, 30, e) * (1 - sf(40, 50, e)); }, mix: (x, y, z, s) => [Math.max((1 - sf(20, 29, edge(x, z))) * 0.9, 0.28), sf(0.1, 0.34, s)] });
+    const S = K.Toy.scatter, up = (x, z) => edge(x, z) < 26 && !(Math.abs(x) < 11 && Math.abs(z) < 21) && !(z > 16 && Math.abs(x) < 13), low = (x, z) => edge(x, z) > 42;
+    // 도시: 하얀 벽, 붉은 기와
+    const homes = S(330, 260, 200, 5.2, (x, z) => low(x, z) && H(x, z) < -2 && Math.hypot(x, z) < 135 && !(z > 50 && Math.abs(x) < 30), 0, -30), wall = L.pbr('#FFFFFF', 'plain', { wear: 0.35 }), tileM = L.pbr('#C4714A', 'tile', { s: 1, wear: 0.4 }), box1 = K.Toy.Rb(1, 1, 1, 0.03, 1), rg = new THREE.CylinderGeometry(0.06, 0.76, 1, 4, 1); rg.rotateY(Math.PI / 4); const rq = rg.toNonIndexed(); rq.computeVertexNormals();
+    const size = homes.map(([x, z], i) => [3 + rnd() * 2.8, 2 + rnd() * 2.6, 3 + rnd() * 2.4, Math.round(rnd() * 4) * 0.3 + Math.atan2(x, z)]); K.many(g, box1, wall, homes, ([x, z], i, d) => { const [w, h, e, r] = size[i]; d.position.set(x, H(x, z) + h / 2 - 0.4, z); d.scale.set(w, h + 0.8, e); d.rotation.y = r; }, ['#FFF8EC', '#F6E2C6', '#FFF1DC', '#EED3B0']); K.many(g, rq, tileM, homes, ([x, z], i, d) => { const [w, h, e, r] = size[i]; d.position.set(x, H(x, z) + h + 0.5, z); d.scale.set(w * 1.12, 1.1, e * 1.12); d.rotation.y = r; }, ['#FFFFFF', '#EBD3C2', '#FFE9D8']);
+    winM = K.mat('#6B5444', { emissive: '#FFB84D', emissiveIntensity: 0.001 }); const W = homes.flatMap((p, i) => [0, 1, 2, 3].map((s) => [p, i, s])); K.many(g, box1, winM, W, ([[x, z], i, s], _, d) => { const [w, h, e, r] = size[i], a = (s % 2 - 0.5) * w * 0.5, b = (s < 2 ? 1 : -1) * (e / 2 + 0.02), c = Math.cos(r), n = Math.sin(r); d.position.set(x + a * c + b * n, H(x, z) + h * 0.55, z - a * n + b * c); d.scale.set(w * 0.16, h * 0.3, 0.08); d.rotation.y = r; });
+    const olive = { hAt: H, fir: 0, cols: ['#8F9A66', '#A2AB78', '#7D8A58', '#97A36A'] }; L.trees(g, S(26, 60, 70, 4, up), { ...olive, s: 0.75 }); L.trees(g, S(190, 240, 190, 4, (x, z) => low(x, z) && homes.every((h) => Math.hypot(h[0] - x, h[1] - z) > 3.4), 0, -30), { ...olive, s: 0.95, cast: false, far: true }); L.slims(g, S(70, 220, 170, 5, (x, z) => low(x, z) || (up(x, z) && Math.abs(x) > 15), 0, -20), { hAt: H, s: 1 });
+    L.rocks(g, S(120, 90, 100, 1.8, (x, z) => edge(x, z) > 14 && edge(x, z) < 44 && !(Math.abs(x) < 11 && Math.abs(z) < 20)).map(([x, z], i) => [x, z, i % 7 ? 0.4 + (i % 3) * 0.2 : 1.7]), { hAt: H, col: '#CDB991' }); L.tufts(g, S(900, 64, 76, 0.55, (x, z) => up(x, z) && n2('fbm', x * 0.05, z * 0.05) > 0.46), { hAt: H, s: 0.7, cols: ['#C4B468', '#A8A858', '#D8C680'] });
+    // 부서진 기둥 토막과 주춧돌
+    const old = L.pbr('#E6D6B8', 'marble', { s: 1.6, wear: 0.6 }); for (const [x, z, r] of [[-15, 12, 0.4], [-17, 4, 1.3], [16, -6, 0.9], [-16, -10, 2], [15, 15, 2.5]]) { const q = add(g, new THREE.CylinderGeometry(0.72, 0.76, 1.5, 24), old, x, 0.7, z); q.rotation.set(Math.PI / 2, 0, r); add(g, K.Toy.Rb(1.7, 0.7, 1.1, 0.08), old, x + 2.1, 0.3, z + 1).rotation.y = r; }
+    L.mist(g, [[-60, -6, -90, 170, 16, 0.4], [60, -6, -100, 180, 18, 0.4], [0, 4, -150, 300, 34, 0.5]], '#F6E6CC'); K.fx.sky(g);
   };
 
   // ───── 신전 ─────
-  const stone = mat('#EBDDC0'), dark = mat('#C9A877'), wrong = mat('#E0432B'), fig = mat('#FFF9EC');
-  const steps = new THREE.Group(); K.solid.add(steps); [[18.6, 36.6, 0.2], [17.4, 35.4, 0.6], [16.2, 34.2, 1]].forEach(([w, d, y]) => add(steps, new THREE.BoxGeometry(w, 0.4, d), stone, 0, y, 0));
+  const stone = L.pbr('#E8D8B8', 'marble', { s: 1.2, wear: 0.7 }), dark = L.pbr('#B88F62', 'plain', { wear: 0.5 }), fig = L.pbr('#FBF1DE', 'marble', { s: 3, wear: 0.4 });
+  const steps = new THREE.Group(); K.solid.add(steps); [[18.6, 36.6, 0.2], [17.4, 35.4, 0.6], [16.2, 34.2, 1]].forEach(([w, d, y]) => add(steps, K.Toy.Rb(w, 0.42, d, 0.04, 1), stone, 0, y, 0));
   const seam = E.im(unit, mat('#CDB98F'), 44, false, steps); let q = 0; for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { place(seam, q++, -8 + i * 1.6, 0.6, s * 17.71, 0.05, 0.38, 0.02); place(seam, q++, -8.4 + i * 1.68, 0.2, s * 18.31, 0.05, 0.38, 0.02); }
   const colG = columnGeo();
   const column = (x, z, m = colM) => { const g = new THREE.Group(), k = new THREE.Mesh(colG, m); k.position.set(x, FLOOR, z); k.castShadow = k.receiveShadow = true; g.add(k); return g; };
   const frontX = (n) => Array.from({ length: n }, (_, i) => -X + i * 2 * X / (n - 1)), sideZ = Array.from({ length: 15 }, (_, i) => Z - 2 - i * 2);
   function cella() {                                 // 안쪽 방: 벽, 문, 아테나 여신상
-    const g = new THREE.Group(), w = mat('#E2CFA8'); add(g, merge([box(0.5, TALL, 24, -4.4, 0, 0), box(0.5, TALL, 24, 4.4, 0, 0), box(9.3, TALL, 0.5, 0, 0, -12), box(3, TALL, 0.5, -3.15, 0, 12), box(3, TALL, 0.5, 3.15, 0, 12), box(3.4, 0.9, 0.5, 0, 2.15, 12)]), w, 0, FLOOR + TALL / 2, 0);
+    const g = new THREE.Group(), w = L.pbr('#DEC9A0', 'block', { s: 0.9, wear: 0.5 }); add(g, merge([box(0.5, TALL, 24, -4.4, 0, 0), box(0.5, TALL, 24, 4.4, 0, 0), box(9.3, TALL, 0.5, 0, 0, -12), box(3, TALL, 0.5, -3.15, 0, 12), box(3, TALL, 0.5, 3.15, 0, 12), box(3.4, 0.9, 0.5, 0, 2.15, 12)]), w, 0, FLOOR + TALL / 2, 0);
     const gold = mat('#E3A72F', { metalness: 0.35, roughness: 0.4 }); add(g, new THREE.CylinderGeometry(0.5, 0.95, 2.4, 12), gold, 0, FLOOR + 1.3, 8); add(g, new THREE.SphereGeometry(0.42, 16, 12), gold, 0, FLOOR + 2.95, 8); add(g, new THREE.ConeGeometry(0.36, 0.6, 12), gold, 0, FLOOR + 3.45, 8); return g;
   }
   function roof() {
@@ -74,7 +73,7 @@ export function scene(K) {
   // 지진 받침: 기둥 옆에 받쳐 주는 나무 버팀목
   const prop = (it) => { const g = new THREE.Group(), w = K.m('#B5743F'), s = it.side, x = s ? X : px(it.at), z = s ? Z - it.at / 2 : Z, a = s ? 1 : 0; const p = add(g, new THREE.CylinderGeometry(0.2, 0.26, 4.8, 8), w, x + a * 1.35, FLOOR + 1.1, z + (1 - a) * 1.35); p.rotation.set(a ? 0 : -0.52, 0, a ? 0.52 : 0); add(g, new THREE.BoxGeometry(1.1, 0.35, 1.1), K.m('#E9A93A'), x + a * 2.7, 0.15, z + (1 - a) * 2.7); return g; };
   return {
-    home, high: 7, frame(T) { if (clouds && !calm) clouds.position.x = Math.sin(T * 0.02) * 14; }, night: (n) => { if (winM) winM.emissiveIntensity = n * 2.4; if (clouds) clouds.visible = n < 0.6; },
+    home, high: 7, night: (n) => { if (winM) winM.emissiveIntensity = n * 2.4; },
     kid: kidAt, dust: (it) => (it.k === 'roof' ? FLOOR + TALL : FLOOR), at: (it) => (it.k === 'col' ? [px(it.at), Z] : [0, 0]),
     make(it, v) { if (it.k === 'roof') { const g = new THREE.Group(); g.add(roof()); if (v === 'mine') side(g); return g; } const g = column(px(it.at), Z); if (v === 'mine') g.add(column(px(it.at), -Z)); return g; },
     ghost(it) { if (it.k === 'roof') return null; const x = px(it.at), g = column(x, Z, K.gm); g.children[0].castShadow = false; K.spotRing(x, Z, FLOOR + 0.03, 0.86); K.spotRing(x, Z + 3.6, 0.04, 0.86); return g; },
