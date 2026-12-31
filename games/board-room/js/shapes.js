@@ -1,4 +1,4 @@
-// 🧱 모양을 빚는 도구: 부드러운 몸통, 울퉁불퉁한 돌, 잎 뭉치, 얼룩진 색. models.js 와 scenes.js 가 써요.
+// 🧱 모양을 빚는 도구: 부드러운 몸통, 울퉁불퉁한 돌, 잎 뭉치, 얼룩진 색. models.js 와 worlds.js 가 써요.
 import { THREE, rng, rbox } from '../../../hub/3d/stage.js'; import { M, fuse } from '../../../hub/3d/boardgame.js'; import { surf } from './surf.js';
 export { M, THREE, rng }; export const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };

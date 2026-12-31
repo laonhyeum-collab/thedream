@@ -43,3 +43,9 @@ export const grid = (W, H, fn, u = 1) => range(W * H).map((i) => { const x = i %
 
 /** 이름이나 수 뒤에 알맞은 말 붙이기: josa(26, '을', '를') → 26을 */
 export const josa = (w, a, b) => { const c = String(w).at(-1), n = c.charCodeAt(0) - 0xAC00; return `${w}${/\d/.test(c) ? ('013678'.includes(c) ? a : b) : n >= 0 && n < 11172 && n % 28 ? a : b}`; };
+
+/** 구불구불한 길: 점 P 를 부드럽게 이어 같은 간격으로 n 곳. [x, z, 방향] */
+export function trail(P, n, round) {
+  const at = (k) => P[round ? (k + P.length * 4) % P.length : Math.max(0, Math.min(P.length - 1, k))], m = round ? P.length : P.length - 1, L = []; for (let i = 0; i < m; i++) for (let j = 0; j < 24; j++) { const t = j / 24, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; L.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); } L.push(round ? L[0] : P.at(-1));
+  const D = [0]; for (let i = 1; i < L.length; i++) D.push(D[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); return range(n).map((k) => { const w = (k / (round ? n : n - 1)) * D.at(-1); let i = 1; while (i < D.length - 1 && D[i] < w) i++; const t = (w - D[i - 1]) / (D[i] - D[i - 1] || 1), a = L[i - 1], b = L[i]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -Math.atan2(b[1] - a[1], b[0] - a[0])]; });
+}
