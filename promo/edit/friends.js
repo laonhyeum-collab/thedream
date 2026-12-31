@@ -1,8 +1,10 @@
 // 말랑 친구들: 영상마다 누가, 언제, 어디서, 어떤 표정으로 나오는지. 그림은 friends/img (표정 smile·open·wow·cheer·cry)
 // 장면 하나에 [장면 번호, 표정, {x, y(발끝), z(크기), t(장면 안 시작), d(길이), say(말풍선), bx, by, flip}] · 자리를 안 쓰면 앞의 것을 그대로 써요
 // 같은 자리에 이어지면 표정만 바뀌고, 자리가 바뀌거나 쉬었다 나오면 다시 톡 튀어나와요
-export const OPEN = ['race', 'mugung', 'signal', 'snow', 'five', 'lunch', 'star', 'word', 'pixel', 'brain', 'robot', 'math'];   // 공개 홈페이지에 있는 앱
+export const OPEN = ['race', 'mugung', 'signal', 'snow', 'five', 'lunch', 'star', 'word', 'pixel', 'brain', 'robot', 'math', 'park2'];   // 공개 홈페이지에 있는 앱
 export const FR = {
+  park2: { who: 'gae', pal: 'dwaeji',
+    v: [[0, 'open', { x: 940, y: 1890, z: 250, t: 0.2, d: 2, say: '빵빵! 비켜요!', bx: 780, by: 1600 }], [0, 'wow', { t: 2.2 }], [2, 'cry', { x: 140, y: 1890, z: 240, t: 0.7 }], [3, 'smile'], [4, 'cheer'], [6, 'cheer', { x: 940, y: 1890, z: 250 }]] },
   five: { who: 'dak', pal: 'horang',
     v: [[0, 'open', { x: 128, y: 1590, z: 285, t: 0.35, d: 2.3, say: '땡은 내가 먼저!', bx: 330, by: 1215 }], [0, 'smile', { t: 2.65 }], [1, 'cheer'], [2, 'wow'], [3, 'cheer'], [4, 'wow'], [5, 'cry'], [6, 'wow'], [7, 'cheer']],
     h: [[0, 'open', { x: 270, y: 960, z: 400, t: 0.35, d: 2.3, say: '땡은 내가 먼저!', bx: 330, by: 500 }], [0, 'smile', { t: 2.65 }], [1, 'open'], [2, 'cheer'], [3, 'wow'], [4, 'cheer'], [5, 'wow'], [6, 'cry'], [7, 'wow'], [8, 'cheer']] },

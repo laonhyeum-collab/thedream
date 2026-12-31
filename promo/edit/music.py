@@ -29,6 +29,7 @@ S = {
  'shop':   dict(bpm=122, k=57, m='mpen', ch=[0, 0, 3, 4], dr='funk', bass=(38, 'funk'), comp=[(27, 'stab', 66)], lead=(80, 'riff', 56)),
  'invent': dict(bpm=124, k=57, m='min', ch=[0, 5, 6, 0], dr='news', bass=(38, 'drive8'), comp=[(48, 'ost16', 68), (61, 'hit', 64)], lead=None),
  'myapp':  dict(bpm=94, k=61, m='min', ch=[5, 6, 0, 0], sev=1, dr='trap', bass=(38, 'sub'), comp=[(4, 'roll', 68)], lead=(12, 'sparse', 60)),
+ 'parking':dict(bpm=144, k=60, m='maj', ch=[0, 5, 3, 4], dr='edm', bass=(33, 'drive8'), comp=[(7, 'stab', 66), (61, 'hit', 70)], lead=(56, 'riff', 62)),
  'comfort':dict(bpm=112, k=62, m='maj', ch=[0, 3, 4, 0], dr='world', bass=(32, 'two'), comp=[(24, 'arp8', 72)], lead=(21, 'song', 62)),
 }
 K, SN, HH, OH, CR, CL, RIM, TOM, TB, SH, CB, WB, TRI, CONL, CONH, RD = 36, 38, 42, 46, 49, 39, 37, 45, 54, 70, 56, 76, 81, 64, 63, 51
