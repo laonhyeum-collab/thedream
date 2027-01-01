@@ -1,0 +1,4 @@
+# 목소리가 끝난 편부터 차례로 발음 검사 → 굽기: WORK=… PYTHON=… bash bake_queue.sh 목록파일   (그림 파일이 아직 없으면 기다려요. END 를 적으면 끝)
+cd "$(dirname "$0")"; n=1; while true; do i=$(sed -n "${n}p" "$1"); [ "$i" = END ] && break; [ -z "$i" ] && { sleep 8; continue; }; [ -f $WORK/done_$i ] && { n=$((n+1)); continue; }
+  until [ -f lessons/$i.js ] && node --no-warnings cues.mjs $i 2>/dev/null | grep -q "모두 있음" && [ -z "$(node --no-warnings -e "const q=JSON.parse(require('fs').readFileSync('$WORK/cues/$i.json'));if(q.scenes.some(z=>z.f.some(f=>!f.endsWith('_s.wav'))))console.log(1)")" ]; do sleep 8; done
+  bash hear.sh $i > $WORK/hear_$i.txt 2>&1; until ! pgrep -f "bake.mjs m" > /dev/null; do sleep 4; done; node bake.mjs $i ${PARTS:-3} > $WORK/bake_$i.log 2>&1 && touch $WORK/done_$i; echo "$(tail -1 $WORK/bake_$i.log) $(date +%H:%M)"; n=$((n+1)); done; echo 굽기끝
