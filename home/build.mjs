@@ -29,7 +29,7 @@ for (const a of APPS) {
 // 에듀랜드: 걸어 다니는 놀이공원과, 거기서만 여는 놀이. 어떤 놀이를 보일지는 관리자 앱에서 정해요
 for (const f of ['games/eduland', 'games/friend-race', 'games/music-street', 'hub/voyage/tour/field.js']) copy(f);
 for (const f of ['index.html', 'style.css', 'js', 'assets']) copy('music-factory/' + f);
-for (const f of ['games/eduland', 'games/friend-race', 'games/music-street', 'music-factory']) edu(f + '/index.html');
+edu('games/eduland/index.html'); for (const f of ['games/friend-race', 'games/music-street', 'music-factory']) mark(f + '/index.html', f.split('/').pop());   // 에듀랜드 안에서는 바깥에 단추가 있고, 주소로 바로 열면 「← 홈」이 떠요
 { const p = join(OUT, 'music-factory/index.html'); writeFileSync(p, readFileSync(p, 'utf8').replace(/<p class="qr-dl">[^]*?<\/p>/, '')); }   // 수업용 QR 은 공개용에 넣지 않아요
 for (const a of EDU) copy(`site/thumbs/${a.id}.jpg`, `thumbs/${a.id}.jpg`);
 // 공개용에는 로그인이 없어요: 저장 부품은 「이 기기에 저장」만 하는 빈 껍데기로, 수업 저장소 주소도 빼요
