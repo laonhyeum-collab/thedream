@@ -26,7 +26,7 @@ export const PARK = {
     }), m = flat(map, w, w); m.position.y = 0.014; g.add(m); return 0.02;
   },
   /** 출구: 내리막길과 차단기. pk 'open' 이면 막대가 올라가요 */
-  gate(g, it) {
+  parkgate(g, it) {
     const r = rng(5), W = 2.3, D = 1.3, h = -FLOOR - 0.02, ramp = flat(paint(230, 130, (c, w, H) => { asphalt(c, w, H, '#807C78', r, 1500); c.fillStyle = 'rgba(235,92,66,.4)'; c.fillRect(0, 8, w, H - 16); c.fillStyle = 'rgba(255,253,244,.9)'; for (const x of [44, 104, 164]) { c.beginPath(); c.moveTo(x, 30); c.lineTo(x + 34, 65); c.lineTo(x, 100); c.lineTo(x + 14, 65); c.fill(); } }), Math.hypot(W, h), D); ramp.rotation.z = -Math.atan2(h, W); ramp.position.set(W / 2, 0.02 - h / 2, 0); g.add(ramp);
     const mt = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, ...o }), b = (w, hh, d, q = 0.05) => rbox(w, d, hh, q).rotateX(-PI / 2);
     g.add(new THREE.Mesh(fuse([[b(0.22, 0.72, 0.2, 0.03), '#E8B22E', M(0.3, 0.2, -0.82)], [b(0.3, 0.05, 0.28, 0.03), '#3A3B3D', M(0.3, -0.14, -0.82)], [b(0.24, 0.04, 0.22, 0.03), '#3A3B3D', M(0.3, 0.57, -0.82)], [b(0.14, 0.02, 0.16, 0.01), '#26282A', M(0.3, 0.36, -0.715, PI / 2)], [b(0.07, 0.56, 0.07, 0.02), '#8D9397', M(0.3, 0.12, 0.76)]]), mt()));
