@@ -7,6 +7,7 @@
 import json, os, re, subprocess, sys
 import numpy as np, pyworld as pw
 
+HOOK, FALL = 1.2, 1.2  # 말끝이 몇 반음 넘게 다시 들리면 고치는지 · 고친 끝이 0.2초에 몇 반음 내려가는지
 GOAL, COMMA, ASK, MOST = -2.5, 1.5, 3.0, 11.0  # 끝소리가 보통 높이보다 몇 반음에 있어야 하는지(문장 끝 · 쉼표 · 묻는 문장) · 한 번에 낮추는 한계
 
 def pitch(w, sr):  # 5ms마다 높이(Hz), 소리 없는 곳은 0
@@ -26,8 +27,23 @@ def falls(w, sr, spans):  # spans = [(시작 초, 끝 초, 문장)] → 문장�
 WIDE, LIFT, FAST = 1, 1, 1  # 높낮이 폭 · 목소리 높이 · 빠르기 (1이면 그대로)
 def goal(s): s = s.strip(); return ASK if s.endswith('?') else COMMA if s.endswith(',') else GOAL
 
+def hook(f, a, b):  # 내려가던 말끝이 마지막 「요」에서 다시 들리는 자리 → (가장 낮은 칸, 끝 칸, 들린 높이(반음)) — 들리지 않으면 None
+    i = np.flatnonzero(f[a:b]) + a
+    if len(i) < 16: return None
+    e = i[-1]; i = i[i > e - 90]; s = 12 * np.log2(f[i]); s = np.convolve(np.pad(s, 2, mode='edge'), np.ones(5) / 5, 'valid'); k = int(np.argmin(s[:-3])); up = float(s[k:].max() - s[k])
+    return (int(i[k]), int(e), up) if up > HOOK else None
+
+def settle(w, sr, spans):  # 들린 「요」를 가장 낮은 자리에서 그대로 살짝 내려가게 (묻는 문장과 쉼표는 그대로)
+    f, t = pitch(w, sr); H = [h for a, b, s in spans if s.strip()[-1:] not in '?,' and (h := hook(f, int(a * 200), min(len(f), int(b * 200))))]
+    if not H: return w
+    sp, ap, g, m, n = pw.cheaptrick(w, f, t, sr), pw.d4c(w, f, t, sr), f.copy(), np.zeros(len(w)), int(sr * .03)
+    for k, e, _ in H:
+        z = min(len(f), e + 12); base = np.median(f[max(0, k - 4):k + 5][f[max(0, k - 4):k + 5] > 0]); g[k:z] = np.where(f[k:z] > 0, base * 2 ** (-FALL * np.arange(z - k) / 40 / 12), 0)
+        p, q = int(k * sr / 200), min(len(w), int(z * sr / 200)); m[p:q] = 1; c = min(n, len(w) - q); m[q:q + c] = np.maximum(m[q:q + c], np.linspace(1, 0, c)); p0 = max(0, p - n); m[p0:p] = np.maximum(m[p0:p], np.linspace(0, 1, p - p0))
+    y = pw.synthesize(np.where(g > 0, np.maximum(g, 72), 0), sp, ap, sr, 5)[:len(w)]; return w * (1 - m) + np.pad(y, (0, len(w) - len(y))) * m
+
 def lower(w, sr, spans, wide=1):
-    w = np.asarray(w, dtype=np.float64); f, t = pitch(w, sr); todo = []
+    w = settle(np.asarray(w, dtype=np.float64), sr, spans); f, t = pitch(w, sr); todo = []
     for a, b, s in spans:
         r = tail(f, int(a * 200), min(len(f), int(b * 200)))
         if r is not None and r[1] > goal(s) + 1: todo.append([a, b, s, r[0], min(MOST, r[1] - goal(s))])
@@ -48,7 +64,9 @@ def lower(w, sr, spans, wide=1):
 
 def style(src, spans, out, wide=None, lift=None, fast=None):
     import soundfile as sf
-    w, sr = sf.read(src); y = lower(w, sr, spans, wide or WIDE); tmp = out + '.tmp.wav'; sf.write(tmp, np.clip(y, -1, 1), sr)
+    w, sr = sf.read(src); y = lower(w, sr, spans, wide or WIDE)
+    for _ in range(3): y = settle(y, sr, spans)  # 낮춘 뒤에 남은 작은 들림까지
+    tmp = out + '.tmp.wav'; sf.write(tmp, np.clip(y, -1, 1), sr)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af', f'rubberband=pitch={lift or LIFT}:tempo={fast or FAST}:formant=preserved:pitchq=quality,equalizer=f=3200:t=q:w=1:g=1.5', out], check=True); os.remove(tmp)
 
 if __name__ == '__main__':
