@@ -31,11 +31,12 @@ try {
   } else {
     for (const [k, w, h] of [['d', 1280, 800], ['l', 1366, 650], ['m', 390, 844], ['t', 820, 1180], ['tv', 1920, 1080]]) {
       const c = await br.newContext({ viewport: { width: w, height: h }, hasTouch: k === 'm' }), p = await c.newPage(); watch(p, k); home = null; edu = null;
-      await p.goto(H); await p.waitForTimeout(800); const one = await p.evaluate(() => [document.documentElement.scrollHeight, [...document.querySelectorAll('.bl')].every((e) => { const r = e.getBoundingClientRect(), t = e.querySelector('p').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && t.bottom <= innerHeight + 1; })]);
-      ok(one[0] <= h + 1 && one[1], `${w}×${h} 첫 화면: 네 칸이 한 화면에 다 보여요`); ok(/꾸미고/.test(await p.textContent('#toEdu')) && !(await p.getAttribute('#toEdu', 'href')), '에듀랜드를 열기 전에는 꾸미는 중이라고 나와요'); await shot(p, `h_${k}_home`);
+      await p.goto(H); await p.waitForTimeout(800); const one = await p.evaluate(() => [document.documentElement.scrollHeight, [...document.querySelectorAll('.spot')].every((e) => { const i = e.querySelector('i'), r = e.getBoundingClientRect(), P = i.style.clipPath.match(/[\d.]+/g).map(Number), X = P.filter((_, n) => !(n % 2)), Y = P.filter((_, n) => n % 2), mx = r.left + r.width * (Math.min(...X) + Math.max(...X)) / 200, my = r.top + r.height * (Math.min(...Y) + Math.max(...Y)) / 200, half = r.width * (Math.max(...X) - Math.min(...X)) / 200 * 0.55; return mx - half >= 0 && mx + half <= innerWidth && my > 60 && my < innerHeight - 40 && document.elementFromPoint(mx, my).closest('.spot') === e; })]);
+      ok(one[0] <= h + 1 && one[1], `${w}×${h} 첫 화면: 간판 네 개가 다 보이고, 누르면 그 가게예요`); ok(await p.isVisible('#soon') && !(await p.getAttribute('#toEdu', 'href')), '에듀랜드를 열기 전에는 꾸미는 중이라고 나와요'); await shot(p, `h_${k}_home`);
       for (const g of ['math', 'code', 'think', 'ask']) {
-        if (g === 'ask') await p.click('#on [href="#ask"]'); else { await p.click(`.bl[href="#${g}"]`); } await p.waitForSelector('#pg-' + g); await p.waitForTimeout(200); await shot(p, `h_${k}_${g}`);
+        if (g === 'ask') await p.click('#on [href="#ask"]'); else { await p.click(`.spot[href="#${g}"]`); } await p.waitForSelector('#pg-' + g); await p.waitForTimeout(200); await shot(p, `h_${k}_${g}`);
         ok(await p.isHidden('#pg-home') && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await p.locator('#on .on').count() === 1, `${g}: 옆으로 안 넘쳐요`); await p.goBack(); await p.waitForSelector('#pg-home'); }
+      await p.click('#calm'); ok(await p.getAttribute('#calm', 'aria-pressed') === 'true', '「편안한 화면」을 누르면 멈춰요');
       if (k === 'd') {
         await p.goto(H + '#video'); ok(await p.isVisible('#pg-math'), '예전 「수학 영상」 주소는 수학으로 이어져요');
         await p.click('#grades button:has-text("초3")'); await p.locator('#units li', { hasText: '덧셈과 뺄셈' }).locator('.g').click(); await p.waitForSelector('#c5'); await p.waitForTimeout(1200); await shot(p, 'h_concept_game');

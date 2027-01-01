@@ -1,0 +1,33 @@
+// 🧱 모양을 빚는 도구: 부드러운 몸통, 울퉁불퉁한 돌, 잎 뭉치, 얼룩진 색. models.js 와 worlds.js 가 써요.
+import { THREE, rng, rbox } from '../../../hub/3d/stage.js'; import { M, fuse } from '../../../hub/3d/boardgame.js'; import { surf } from './surf.js';
+export { M, THREE, rng }; export const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+export const tint = (c, k) => new THREE.Color(c).multiplyScalar(k), blend = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+/** 얼룩진 색: n 얼룩 세기, 아래쪽은 살짝 어둡게(lo 높이부터 hi 높이까지) */
+export const skin = (c, n = 0.12, lo = null, hi = 1, dark = 0.55) => { const q = new THREE.Color(c); return (x, y, z) => { const k = (1 - n / 2 + hash(Math.round(x * 90), Math.round(y * 90), Math.round(z * 90)) * n) * (lo === null ? 1 : dark + (1 - dark) * Math.min(1, Math.max(0, (y - lo) / (hi - lo)))); return { r: q.r * k, g: q.g * k, b: q.b * k }; }; };
+export const cy = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, n = 18) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), cone = (r, h, n = 16) => new THREE.ConeGeometry(r, h, n), box = (w, h, d, r = 0.02) => (Math.min(w, h, d) < 0.05 || Math.max(w, h, d) < 0.16) && r < 0.05 ? new THREE.BoxGeometry(w, h, d) : rbox(w, d, h, Math.min(r, w / 2.1, d / 2.1)).rotateX(-PI / 2), ico = (d = 1) => new THREE.IcosahedronGeometry(1, d), ringy = (r, t, a = PI * 2, n = 26) => new THREE.TorusGeometry(r, t, 8, n, a), spin = (L, n = 26) => new THREE.LatheGeometry(L.map(([a, b]) => new THREE.Vector2(a, b)), n);
+/** 휘어지는 부드러운 몸통: [x, y, z, 옆 두께, 위아래 두께] 를 이어요 */
+export function tube(P, n = 14, m = 6, open = false) {
+  const pos = new THREE.CatmullRomCurve3(P.map((p) => V(p[0], p[1], p[2]))), N = (P.length - 1) * m, at = (t, k) => { const u = t * (P.length - 1), i = Math.min(P.length - 2, Math.floor(u)), f = u - i, s = f * f * (3 - 2 * f); return P[i][k] + (P[i + 1][k] - P[i][k]) * s; }, L = [], I = [];
+  const ring = (c, T, a, b) => { const side = V(0, 1, 0).cross(T); if (side.lengthSq() < 0.02) side.set(0, 0, 1); side.normalize(); const up = T.clone().cross(side).normalize(); for (let j = 0; j < n; j++) { const w = (j / n) * PI * 2; L.push(c.x + side.x * Math.cos(w) * a + up.x * Math.sin(w) * b, c.y + side.y * Math.cos(w) * a + up.y * Math.sin(w) * b, c.z + side.z * Math.cos(w) * a + up.z * Math.sin(w) * b); } };
+  const ends = (t, s) => [0.98, 0.8, 0.5, 0].map((k) => [t, s * k, Math.sqrt(1 - k * k)]), rows = open ? Array.from({ length: N + 1 }, (_, i) => [i / N, 0, 1]) : [...ends(0, -1), ...Array.from({ length: N + 1 }, (_, i) => [i / N, 0, 1]), ...ends(1, 1).reverse()];
+  for (const [t, off, k] of rows) { const c = pos.getPoint(t), T = pos.getTangent(t), a = at(t, 3), b = at(t, 4) || a; ring(c.addScaledVector(T, off * Math.min(a, b)), T, a * k + 1e-4, b * k + 1e-4); }
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + ((j + 1) % n), c = a + n, d = b + n; I.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/** 돌: 깎인 면이 보이는 덩어리 */
+export function rock(seed, d = 2, rough = 0.34) { const g = new THREE.IcosahedronGeometry(1, d), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 - rough / 2 + rough * (0.5 + 0.5 * Math.sin(x * 2.7 + seed) * Math.cos(z * 2.3 + seed * 1.7)) + (hash(Math.round(x * 50) + seed, Math.round(y * 50), Math.round(z * 50)) - 0.5) * rough * 0.45; p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }
+/** 잎 뭉치로 된 공 모양 숲 */
+export function bush(L, x, y, z, R, cols, n = 60, seed = 1, flat = 0.85) { const r = rng(seed), g = ico(1); L.push([ico(1), tint(cols[0], 0.5), M(x, y, z, 0, 0, 0, [R * 0.8, R * 0.8 * flat, R * 0.8])]); for (let i = 0; i < n; i++) { const h = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996, q = Math.sqrt(1 - h * h), d = 0.78 + r() * 0.3, s = R * (0.2 + r() * 0.13) * Math.sqrt(60 / n); L.push([g, tint(cols[i % cols.length], 0.72 + 0.26 * ((h + 1) / 2) + r() * 0.18), M(x + Math.cos(a) * q * d * R, y + h * d * R * flat, z + Math.sin(a) * q * d * R, r() * 6, r() * 6, 0, [s, s * 0.72, s])]); } return L; }
+const geos = new Map(), mats = new Map();
+export const coat = (rough = 0.75, o = {}) => { const k = `${rough}${JSON.stringify(o)}`; if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, ...o })); return mats.get(k); };
+/** 한 번 빚은 모양은 다시 써요. fn 은 [모양, 색, 자리] 목록, 매끈한 것은 L.shiny 에 담아요 */
+export function put(g, key, fn, { s = 1, x = 0, y = 0, z = 0, ry = 0, rough = 0.78 } = {}) {
+  let q = geos.get(key); if (!q) { const L = [], shiny = []; fn(L, shiny); geos.set(key, (q = [L.length ? fuse(L) : null, shiny.length ? fuse(shiny) : null])); }
+  const o = new THREE.Group(); if (q[0]) o.add(new THREE.Mesh(q[0], coat(rough))); if (q[1]) o.add(new THREE.Mesh(q[1], coat(0.22))); o.children.forEach((m) => { m.castShadow = m.receiveShadow = true; }); s.length ? o.scale.set(...s) : o.scale.setScalar(s); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o;
+}
+const slabs = new Map(); /** 결이 있는 판: 모서리가 둥근 네모 */
+export function slab(g, w, d, h, r, kind, size, col, o) { const k = `${w},${d},${h},${r}`; if (!slabs.has(k)) slabs.set(k, box(w, h, d, r).translate(0, h / 2, 0)); const m = new THREE.Mesh(slabs.get(k), surf(kind, size, col, o)); m.castShadow = m.receiveShadow = true; g.add(m); return m; }
+/** 결이 있는 모양 여러 개를 한 덩어리로(무늬 자리 유지) */
+export function join(L) { const P = [], N = [], U = []; for (const [geo, m] of L) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); const q = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)); U.push(...(b > 0.6 ? [x, -z] : a > 0.6 ? [z, y] : [x, y])); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); return g; }
+const joined = new Map(); export function wall(g, key, fn, kind, size, col, o) { if (!joined.has(key)) { const L = []; fn(L); joined.set(key, join(L)); } const m = new THREE.Mesh(joined.get(key), surf(kind, size, col, o)); m.castShadow = m.receiveShadow = true; g.add(m); return m; }

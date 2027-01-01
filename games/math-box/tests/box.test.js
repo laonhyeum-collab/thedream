@@ -12,7 +12,7 @@ const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; 
 
 test('단원 번호가 문제은행과 같고 개념도 있어요', () => {
   const ids = JSON.stringify(UNITS), con = JSON.stringify(CON);
-  for (const b of BOXES) { assert.ok(ids.includes(`"${b.id}"`), b.id); assert.ok(con.includes(`"${b.id}"`)); assert.equal(b.set.length, 3); }
+  for (const b of BOXES) { assert.ok(ids.includes(`"${b.id}"`), b.id); assert.ok(con.includes(`"${b.id}"`)); assert.equal(b.set.length, b.play.length); assert.ok(b.play.length === 3 || b.names?.length === b.play.length); }
 });
 test('조사', () => { assert.equal(josa(3, '은', '는'), '3은'); assert.equal(josa(4, '은', '는'), '4는'); assert.equal(josa(20, '은', '는'), '20은'); assert.equal(josa(9, '을', '를'), '9를'); });
 

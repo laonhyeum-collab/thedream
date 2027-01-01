@@ -163,7 +163,9 @@ nav .add { background: var(--out); color: #fff; flex-direction: row; font-size: 
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
 .chips button { min-height: 44px; padding: 0 .85rem; border-radius: 22px; background: var(--ground); font-weight: 700; font-size: .95rem; }
 .chips button[aria-pressed=true] { background: var(--pine); color: #fff; }
-.pays { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin-top: .3rem; font-weight: 600; color: var(--soft); } .pays b { color: var(--ink); font-weight: 800; }
+.pays { display: grid; grid-template-columns: 1fr auto; gap: .25rem .6rem; margin: .7rem 0 0; padding: .7rem .9rem; background: var(--ground); border-radius: 14px; }
+.pays dt { font-weight: 600; } .pays dd { margin: 0; font-weight: 800; text-align: right; white-space: nowrap; }
+.mrow .p { font-size: .92rem; } .mrow dt.p { padding-left: .8rem; } .mrow dd.p { font-weight: 600; }
 .pie { display: block; width: min(100%, 300px); margin: .6rem auto .4rem; }
 .pie circle { cursor: pointer; transition: opacity .15s; } .pie text { pointer-events: none; font-weight: 800; }
 .leg { width: 100%; display: flex; align-items: center; gap: .7rem; min-height: 52px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -391,7 +393,7 @@ function statMonth() {
 // 카드·현금을 따로 더해요. 예전에 적어 구분이 없는 돈도 숨기지 않아요
 function paysHTML(recs) {
   const t = (p) => sum(recs.filter((r) => (r.p || '') === p)), none = t('');
-  return recs.length ? `<p class="pays"><span>카드 <b>${won(t('card'))}</b></span><span>현금 <b>${won(t('cash'))}</b></span>${none ? `<span>구분 없음 <b>${won(none)}</b></span>` : ''}</p>` : '';
+  return recs.length ? `<dl class="pays"><dt>카드 지출 계</dt><dd>${won(t('card'))}</dd><dt>현금 지출 계</dt><dd>${won(t('cash'))}</dd>${none ? `<dt>구분 없음</dt><dd>${won(none)}</dd>` : ''}</dl>` : '';
 }
 
 /* ── 월별: 사용 기간으로 찾기 ── */
@@ -416,7 +418,7 @@ function periodOut() {
   const recs = inPeriod(), outs = kind(recs, 'out'), A = sum(kind(recs, 'in')), B = sum(outs);
   if (!recs.length) return '<section class="card"><p class="empty">이 기간에 적은 기록이 없어요.<br>날짜를 바꿔 보세요.</p></section>';
   return `<section class="card"><p class="soft" style="font-weight:600">이 기간 총 지출</p><p class="hero">${won(B)}</p>${paysHTML(outs)}
-    <div class="mrow" style="grid-template-columns:1fr;border-top:1px solid var(--line);border-bottom:0;padding:.6rem 0 0;margin-top:.7rem"><dl><dt>총 수입</dt><dd>${won(A)}</dd><dt>${A < B ? '더 쓴 돈' : '남은 돈'}</dt><dd>${won(Math.abs(A - B))}</dd></dl></div></section>
+    <div class="mrow" style="grid-template-columns:1fr;border-top:1px solid var(--line);border-bottom:0;border-top:0;padding:.6rem .9rem 0;margin-top:0"><dl><dt>총 수입</dt><dd>${won(A)}</dd><dt>${A < B ? '더 쓴 돈' : '남은 돈'}</dt><dd>${won(Math.abs(A - B))}</dd></dl></div></section>
     ${B ? pieHTML(outs, B) : ''}${monthsHTML(recs)}`;
 }
 // 옆 조각끼리 색약인 눈에도 갈리는지 재어 고른 여섯 색. 큰 분류 여섯까지만 색을 주고 나머지는 「그 밖」으로 묶어요
@@ -447,8 +449,8 @@ function pieHTML(outs, B) {
 }
 function monthsHTML(recs) {
   const by = new Map();
-  for (let m = from.slice(0, 7); m <= to.slice(0, 7); m = addM(m, 1)) by.set(m, { ym: m, m: +m.slice(5), in: 0, out: 0, n: 0 });
-  for (const r of recs) { const x = by.get(r.d.slice(0, 7)); x[r.k] += r.a; x.n++; }
+  for (let m = from.slice(0, 7); m <= to.slice(0, 7); m = addM(m, 1)) by.set(m, { ym: m, m: +m.slice(5), in: 0, out: 0, card: 0, cash: 0, none: 0, n: 0 });
+  for (const r of recs) { const x = by.get(r.d.slice(0, 7)); x[r.k] += r.a; x.n++; if (r.k === 'out') x[r.p || 'none'] += r.a; }
   const all = [...by.values()], ms = all.slice(-12), has = all.filter((x) => x.n).reverse(), max = Math.max(...ms.map((x) => Math.max(x.in, x.out)));
   let chart = '';
   if (ms.length > 1 && max) {
@@ -459,7 +461,7 @@ function monthsHTML(recs) {
     chart = `<section class="card"><h2>달마다 비교${all.length > 12 ? ' (마지막 12달)' : ''}</h2><p class="legend"><span><i style="background:var(--in)"></i>수입</span><span><i style="background:var(--out)"></i>지출</span></p>
     <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 수입과 지출 막대그래프. 금액은 아래 목록에 있어요"><path d="M${L} ${T}H${W}M${L} ${(T + B0) / 2}H${W}" stroke="var(--line)"/><text x="0" y="${T + 5}" font-size="13">${short(top)}</text><text x="0" y="${(T + B0) / 2 + 5}" font-size="13">${short(top / 2)}</text>${bars}<path d="M${L} ${B0}H${W}" stroke="#A9CDB6"/></svg></section>`;
   }
-  return chart + `<section class="card" style="padding-block:.4rem">${has.map((x) => `<button class="mrow" data-month="${x.ym}"><b>${from.slice(0, 4) === to.slice(0, 4) ? '' : `<small>${x.ym.slice(0, 4)}년</small>`}${x.m}월</b><dl><dt>수입</dt><dd class="in">${won(x.in)}</dd><dt>지출</dt><dd class="out">${won(x.out)}</dd></dl>${ico('chevron-right')}</button>`).join('')}</section>`;
+  return chart + `<section class="card" style="padding-block:.4rem">${has.map((x) => `<button class="mrow" data-month="${x.ym}"><b>${from.slice(0, 4) === to.slice(0, 4) ? '' : `<small>${x.ym.slice(0, 4)}년</small>`}${x.m}월</b><dl><dt>수입</dt><dd class="in">${won(x.in)}</dd><dt>지출</dt><dd class="out">${won(x.out)}</dd>${x.out ? `<dt class="p">카드 계</dt><dd class="p">${won(x.card)}</dd><dt class="p">현금 계</dt><dd class="p">${won(x.cash)}</dd>${x.none ? `<dt class="p">구분 없음</dt><dd class="p">${won(x.none)}</dd>` : ''}` : ''}</dl>${ico('chevron-right')}</button>`).join('')}</section>`;
 }
 
 function setHTML() {

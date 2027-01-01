@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
+// 앱 모음으로 올릴 때 코드 폴더가 하나라도 빠지면 게임이 열리지 않아요
+test('앱 모음 배포에 모든 코드 폴더가 들어가요', () => { const y = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8').split('\n').find((l) => l.includes('mkdir -p _site/games/board-room')); const dirs = readdirSync(new URL('..', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !['tests', 'tools', 'node_modules'].includes(d.name)).map((d) => d.name); for (const d of dirs) assert(new RegExp(`games/board-room/${d}( |$)`).test(y), d); });

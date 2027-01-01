@@ -7,10 +7,10 @@ export { THREE, paint, rbox, mat, mesh, tag, clamp, ease, SEAT };
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export class World extends BoardStage {
-  constructor(canvas, { top = '#9ED8EE', bottom = '#FFF4D8', ground = 0x9CCB6B, near = 15, seed = 3, free } = {}) {
+  constructor(canvas, { top = '#9ED8EE', bottom = '#FFF4D8', ground = 0x9CCB6B, near = 15, seed = 3, free, own = false } = {}) {
     super(canvas, { room: null }); const S = this.st.S; this.on = false; this.who = []; this.fx = new Fx(S); this.shakeOk = true;
     S.background = paint(4, 512, (c) => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, top); g.addColorStop(0.6, bottom); g.addColorStop(1, bottom); c.fillStyle = g; c.fillRect(0, 0, 4, 512); });
-    outdoors(S, { ground, seed, near, spread: 48, trees: 40, free: free || ((x, z) => z < 4) }); this.ray = new THREE.Raycaster(); this.go();
+    if (!own) outdoors(S, { ground, seed, near, spread: 48, trees: 40, free: free || ((x, z) => z < 4) }); this.ray = new THREE.Raycaster(); this.go();
   }
   set calm(v) { this.fx.calm = v; this.sway = !v; }
   pts() { return this.on ? this.frame() : []; }

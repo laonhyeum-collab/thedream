@@ -2,7 +2,7 @@ import { range, shuffle, sum, tell, pick, SEAT } from '../js/core.js';
 const LOOK = ['#E0573F', '#F3B63F', '#3FA37F', '#F28F3B', '#F29BA6', '#9CC15B'];
 export default {
   id: 'make-ten', name: '열이 보인다', cat: 'math', icon: '🔟', color: '#FFE6A6', place: 'orchard', n: [2, 4], live: true, friends: false, line: '펼쳐진 수에서 더해서 10이 되는 묶음을 먼저 찾아요',
-  how: ['숫자 조각이 하나씩 뒤집혀요.', '더해서 꼭 10이 되는 조각을 두 개 이상 찾아 눌러요.', '맞으면 그 조각들을 모두 가져와요. 조각 하나가 1점이에요.', '10이 아니면 잠깐 쉬어요. 로봇보다 먼저 찾아요.', '조각이 다 없어지면 많이 모은 사람이 이겨요.'],
+  how: ['숫자 조각이 하나씩 뒤집혀요.', '더해서 꼭 10이 되는 조각을 두 개 이상 찾아 눌러요.', '맞으면 그 조각들을 모두 가져와요. 조각 하나가 1점이에요.', '10이 아니면 잠깐 쉬어요. 친구보다 먼저 찾아요.', '조각이 다 없어지면 많이 모은 사람이 이겨요.'],
   setup({ n, r, level }) { return { bag: shuffle(r, range(level === 'easy' ? 48 : 72).map((i) => (i % (level === 'easy' ? 7 : 9)) + 1)), on: Array(12).fill(0), t: 0, next: 0.6, rest: 0, bot: Array(n).fill(0), id: 0, sel: [] }; },
   groups(s) { const f = s.on.flatMap((c, i) => (c ? [i] : [])), L = []; for (let a = 0; a < f.length; a++) for (let b = a + 1; b < f.length; b++) { const q = s.on[f[a]].v + s.on[f[b]].v; if (q === 10) L.push([f[a], f[b]]); else if (q < 10) for (let c = b + 1; c < f.length; c++) if (q + s.on[f[c]].v === 10) L.push([f[a], f[b], f[c]]); } return L; },
   moves(s) { return s.rest > 0 ? [] : s.on.flatMap((c, i) => (c ? [i] : [])); },

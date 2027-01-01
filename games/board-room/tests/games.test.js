@@ -1,6 +1,7 @@
 // 모든 게임을 처음부터 끝까지 로봇끼리 해 보고, 화면에서 고를 수 있는 것이 규칙과 맞는지 살펴요.
 import test from 'node:test'; import assert from 'node:assert'; import { readdirSync } from 'node:fs';
-import { seeded, think, clone, SEAT } from '../js/core.js';
+import { seeded, think, clone, SEAT } from '../js/core.js'; import { sceneOf } from '../js/scene.js';
+globalThis.matchMedia ||= () => ({ matches: false, addEventListener() {} });
 const only = process.env.G?.split(','), dir = new URL('../g/', import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith('.js') && !f.startsWith('_') && (!only || only.includes(f.slice(0, -3)))), J = JSON.stringify, K = (m) => J(m === undefined ? 'undefined' : m);
 /** 화면을 눌러 닿을 수 있는 수 모으기 */
 export function reach(g, s, me, tall, depth = 4) {
@@ -9,6 +10,7 @@ export function reach(g, s, me, tall, depth = 4) {
 export function look(g, s, me, tall) { const v = g.draw(s, { me, ui: {}, tall, names: ['가', '나', '다', '라'], humans: 1 }), ids = new Set(); for (const it of v.items) { assert(it.id !== undefined && !ids.has(it.id), `${g.id} 같은 이름 ${it.id}`); ids.add(it.id); for (const k of ['x', 'z']) assert(Number.isFinite(it[k]), `${g.id} ${it.id} ${k} ${it[k]}`); } assert(v.items.length > 0 && v.items.length < 420, `${g.id} 물건 ${v.items.length}`); return v; }
 for (const f of files) test(f, async () => {
   const g = (await import(new URL(f, dir))).default; for (const k of ['id', 'name', 'cat', 'icon', 'line', 'place', 'how']) assert(g[k], `${f} ${k}`); assert(g.how.length >= 3);
+  const sc = await sceneOf(g.id); if (sc) { assert(sc.guide?.goal && sc.guide.turn.length >= 2 && sc.guide.end, `${g.id} 놀이 방법`); const d0 = g.draw; if (sc.set) g.draw = (s, o) => { const d = d0.call(g, s, o); return { ...d, ...sc.set(d, s, o) }; }; }
   const [lo, hi] = g.n || [2, 2]; let miss = new Map(), most = 0;
   for (const level of ['easy', 'mid', 'hard']) for (const n of [...new Set([lo, hi])]) for (let seed = 1; seed <= 2; seed++) {
     const r = seeded(seed * 31 + n + level.length), s = g.setup({ n, level, r, humans: 1 }); s.n = n; s.turn ??= 0; s.score ??= Array(n).fill(0); s.ev = []; let k = 0;

@@ -4,7 +4,7 @@ import { THREE, V, rbox, mat, mesh, paint, tag } from './world.js';
 import { FULL } from './fruit.js';
 const TOP = 2.6, SKIN = { 사과: 0xE23B32, 귤: 0xF7931E, 배: 0xE2B860, 복숭아: 0xF7A6A0 }, R = 0.42;
 export class FruitView extends ShopView {
-  constructor(canvas) { super(canvas, { top: '#A6DDF2', bottom: '#FFF8E0', ground: 0xA5D271, near: 24, seed: 9, free: (x, z) => z < -17 }); }
+  constructor(canvas, look) { super(canvas, look || { top: '#A6DDF2', bottom: '#FFF8E0', ground: 0xA5D271, near: 24, seed: 9, free: (x, z) => z < -17 }); }
   scene() {
     const S = this.st.S, leaf = mat(0x4E9A57, { roughness: 0.7 }); this.leafM = leaf; this.stem = mat(0x7A5230); this.skin = Object.fromEntries(Object.entries(SKIN).map(([k, c]) => [k, mat(c, { roughness: k === '사과' ? 0.32 : 0.55 })])); this.pale = mat(0xF3D9A8, { roughness: 0.75 });
     const pts = (l) => l.flatMap((p, i) => (i ? [new THREE.Vector2((l[i - 1][0] + p[0]) / 2, (l[i - 1][1] + p[1]) / 2), new THREE.Vector2(...p)] : [new THREE.Vector2(...p)]));
