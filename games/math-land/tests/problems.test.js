@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { fishList, angleList } from '../js/problems.js';
+test('낚시는 1~9마리, 서로 다른 답이고 물음과 답이 맞아요', () => { for (let i = 0; i < 500; i++) { const L = fishList(3); assert.equal(new Set(L.map((q) => q.want)).size, 3); for (const q of L) { assert.ok(q.want >= 1 && q.want <= 9); const m = q.ask.match(/^(\d+)보다 1만큼 더 (큰|작은)/); if (m) assert.equal(q.want, +m[1] + (m[2] === '큰' ? 1 : -1)); else assert.ok(q.ask.includes(`${q.want}마리`)); } } });
+test('각도는 눈금에 꼭 맞고 0°와 180°는 나오지 않아요', () => { for (let i = 0; i < 500; i++) for (const q of angleList(3)) { assert.ok(q.want > 0 && q.want < 180 && q.want % q.step === 0); assert.ok(q.ask.startsWith(`${q.want}°`)); } });
