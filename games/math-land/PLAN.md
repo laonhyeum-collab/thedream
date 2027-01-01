@@ -50,7 +50,7 @@
 **캐릭터는 말랑이예요**(선생님이 정함, 2027-01-01). 아이마다 말랑 친구 18마리(`friends/`) 가운데 하나를 골라 별명을 붙여요. 사람 캐릭터는 쓰지 않아요.
 
 ### 견본
-`mock/?v=o` 커다란 책상(고른 것) · `n` 인형의 집. 그 앞의 견본은 고르지 않으셨어요.
+`mock/?v=o` 커다란 책상(고른 것) · `n` 인형의 집 · `r` 놀이 장면 「지우개 대왕 쫓기」(효과를 넣은 견본, 선생님 확인 전). 효과 부품은 `js/look.js`. 그 앞의 견본은 고르지 않으셨어요.
 
 자료: [로블록스 맵 만들기 안내](https://create.roblox.com/docs/tutorials/curriculums/environmental-art/greybox-your-environment) · [초보자를 위한 맵 만들기(로블록스 게시판)](https://devforum.roblox.com/t/a-beginners-guide-to-simulators-chapter-2-map-building/630444/4)
 
