@@ -29,7 +29,7 @@ h1 em { font-style: normal; color: #FFD34F; }
 .field { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; margin-top: 10px; text-align: left; }
 .field h2 { font-size: 17px; color: var(--soft); }
 .seg { display: flex; gap: 8px; }
-.seg button { flex: 1; min-height: 48px; padding: 5px 6px; border: 2px solid var(--line); border-radius: 15px; background: #fff; line-height: 1.2; }
+.seg button { flex: 1; min-height: 48px; padding: 5px 6px; border: 2px solid var(--line); border-radius: 15px; background: #fff; line-height: 1.2; word-break: keep-all; }
 .seg button[aria-pressed='true'] { background: var(--leaf); border-color: var(--leaf); color: #fff; }
 .seg.big { margin-top: 14px; }
 .seg.big button { min-height: 60px; font-size: 20px; }
