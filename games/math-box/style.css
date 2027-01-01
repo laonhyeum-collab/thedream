@@ -101,3 +101,6 @@ details ol { margin: 0; padding-left: 26px; }
 /* 과일 저울 */
 .opts button[aria-pressed="true"] { background: #FFE3B3; border-color: #C9771A; } .arena .opts button { font-size: clamp(21px, 1.9vw, 30px); padding: 4px 6px; }
 @media (max-width: 640px) { #r-level:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+
+/* 가게 문 열기: 시계 단추 넷 */
+.panel .row.four { flex-wrap: wrap; } .panel .row.four > * { flex: 1 1 40%; }

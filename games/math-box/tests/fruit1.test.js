@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../js/tens.js';
+import * as K from '../js/skewer.js';
+import * as P from '../js/opening.js';
+const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const each = (order, L, f) => { let prev = null; for (let s = 1; s <= 600; s++) { const o = order('', L, rng(s * 7 + L), prev); f(o, prev); prev = o; } };
+const clean = (...L) => { for (const t of L) assert.ok(t && !/undefined|NaN|null|  /.test(t), t); };
+const cardsOk = (o) => { if (!o.cards) return; assert.equal(new Set(o.cards).size, 3, JSON.stringify(o)); assert.ok(o.cards.includes(o.ans)); };
+for (const [name, order, check, answer, talk, tip] of [['10개씩 상자', T.packOrder, T.packCheck, T.answer, T.packTalk, T.packTip], ['배달 수레', T.cartOrder, T.cartCheck, T.answer, T.cartTalk, T.cartTip], ['과일 꼬치', K.order, K.check, K.answer, K.talk, K.tip], ['가게 문 열기', P.order, P.check, P.answer, P.talk, P.tip]])
+  test(`${name}: 모든 주문은 풀 수 있고, 답이 아니면 틀리고, 말에 빈 곳이 없어요`, () => { for (const L of [0, 1, 2]) each(order, L, (o, prev) => { const a = answer('', o), r = check('', o, a); assert.ok(r.ok); clean(r.say, talk('', o), tip('', o)); cardsOk(o); for (const c of o.cards || [a + 1, a - 1]) { const q = check('', o, c); assert.equal(q.ok, c === a); clean(q.say); } if (prev) assert.notDeepEqual(o, prev); }); });
+test('10개씩 상자: 50까지, 단계마다 놀이가 모두 나와요', () => { const seen = new Set(); for (const L of [0, 1, 2]) each(T.packOrder, L, (o) => { seen.add(o.mode); for (const n of o.row || [o.n]) assert.ok(n >= 10 && n <= 50); if (o.mode === 'gap') assert.equal(o.row[o.hole], o.ans); if (o.mode === 'most') assert.equal(o.ans, Math[o.ask === 'big' ? 'max' : 'min'](...o.row)); }); assert.deepEqual([...seen].sort(), ['bundle', 'gap', 'make', 'most']); });
+test('배달 수레: 받아올림과 받아내림이 없고, 싣거나 내리는 물건은 많지 않아요', () => { for (const L of [0, 1, 2]) each(T.cartOrder, L, (o) => { const A = o.a % 10, B = o.b % 10; assert.ok(o.b > 0 && B <= 4 && o.b < 50); if (o.mode === 'take') { assert.ok(A >= B && Math.floor(o.a / 10) >= Math.floor(o.b / 10)); assert.ok(o.ans > 0); } else { assert.ok(A + B <= 9); assert.ok(o.a + o.b < 100); } }); });
+test('과일 꼬치: 10을 먼저 만들 수 있어요', () => { each(K.order, 0, (o) => assert.equal(o.a + o.b, 10)); each(K.order, 1, (o) => { const [a, b, c] = o.nums; assert.equal(a + b + c, o.ans); assert.equal([a + b, b + c, a + c].filter((n) => n === 10).length, 1); }); const m = new Set(); each(K.order, 2, (o) => { m.add(o.mode); if (o.mode === 'plus') assert.ok(o.a < 10 && o.b < 10 && o.ans > 10 && o.ans === o.a + o.b); else { assert.ok(o.a > 10 && o.b > o.a - 10 && o.b < 10); assert.equal(o.ans, 10 - o.b + (o.a - 10)); } }); assert.equal(m.size, 2); });
+test('시계: 몇 시와 몇 시 30분만 나와요', () => { assert.equal(P.text(0), '12시'); assert.equal(P.text(450), '7시 30분'); for (const L of [0, 1, 2]) each(P.order, L, (o) => { assert.ok(o.t >= 0 && o.t < 720 && o.t % 30 === 0); if (L < 2) { assert.equal(o.t % 60, L ? 30 : 0); assert.notEqual(o.from, o.t); } }); });
+test('묶음과 낱개 말', () => { assert.equal(T.say(26), '10개씩 2상자와 낱개 6개'); assert.equal(T.say(40), '10개씩 4상자'); assert.equal(T.say(3), '낱개 3개'); assert.equal(T.cartTip('', { mode: 'add', b: 13 }), '13은 10개씩 1상자와 낱개 3개예요. 상자는 상자끼리, 낱개는 낱개끼리 더해요.'); });

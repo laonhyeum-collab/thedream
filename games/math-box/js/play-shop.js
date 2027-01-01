@@ -9,7 +9,7 @@ export function runShop(G, shop = KIMBAP) {
   const who = () => (G.players > 1 ? served % 2 : 0), T = (t, cls = 't') => h('p', cls, t), html = (t, cls) => { const p = h('p', cls); p.innerHTML = t; return p; };
   const score = () => { G.rows(stars.map((s) => `별 ${s}개`), who()); ar.time(''); ar.rest(`손님 ${Math.min(total, served + 1)} / ${total}`); }; score();
   function next() {
-    if (served >= total) return end(); miss = 0; busy = true; o = G.o = order(kind, G.level, Math.random, o); score(); view[kind](o); act = null; G.put(...head(), T('손님이 와요')); G.later(500, () => { view.mood(0, 'talk', 2.5); busy = false; TASK[kind](); });
+    if (served >= total) return end(); miss = 0; busy = true; o = G.o = order(kind, G.level, Math.random, o); score(); view[kind](o); act = null; G.drag = G.key = null; G.put(...head(), T('손님이 와요')); G.later(500, () => { view.mood(0, 'talk', 2.5); busy = false; TASK[kind](); });
   }
   const head = () => (G.players > 1 ? [G.who(who()), html(talk(kind, o), 't order')] : [html(talk(kind, o), 't order')]);
   let note = null;
@@ -33,7 +33,7 @@ export function runShop(G, shop = KIMBAP) {
   if (shop.tasks) Object.assign(TASK, shop.tasks({ G, view, h, panel, good, bad, locked, open, get o() { return o; }, get busy() { return busy; }, hold() { busy = true; }, free() { busy = false; } }));
   /* 누르기와 끌기, 글쇠 */
   let down = false; const hitAt = (e) => (kind === 'cut' ? view.gridAt(o, e.clientX, e.clientY) : view.pick(e.clientX, e.clientY)?.k);
-  G.on(G.canvas, 'pointerdown', (e) => { if (!o || busy) return; if (kind === 'clock') { down = true; try { G.canvas.setPointerCapture(e.pointerId); } catch { /* 시험 */ } G.drag?.(e, true); } else { const k = hitAt(e); if (k !== undefined && k !== null) G.tap?.(k); } });
+  G.on(G.canvas, 'pointerdown', (e) => { if (!o || busy) return; if (G.drag) { down = true; try { G.canvas.setPointerCapture(e.pointerId); } catch { /* 시험 */ } G.drag?.(e, true); } else { const k = hitAt(e); if (k !== undefined && k !== null) G.tap?.(k); } });
   G.on(G.canvas, 'pointermove', (e) => { if (down) G.drag?.(e, false); }); for (const ev of ['pointerup', 'pointercancel']) G.on(G.canvas, ev, () => { down = false; });
   G.on(window, 'keydown', (e) => { if (busy || !o || e.ctrlKey || e.metaKey) return; const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d && G.key) { e.preventDefault(); G.key(d); } else if (/^[0-9]$/.test(e.key) && kind !== 'cut') G.tap?.((Number(e.key) + 9) % 10); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') act?.ok(); });
   function end() {
