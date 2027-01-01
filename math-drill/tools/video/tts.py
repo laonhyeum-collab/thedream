@@ -10,12 +10,13 @@ import librosa, numpy as np, soundfile as sf, torch
 from faster_whisper import WhisperModel
 from qwen_tts import Qwen3TTSModel
 
-# 본보기 목소리(voice/선생님.wav: 「친절하고 강약이 분명한 선생님」으로 새로 만든 AI 목소리, 실제 사람 아님)를 모든 영상이 똑같이 써요
+# 본보기 목소리(voice/선생님.wav: 「친절하고 강약이 분명한 선생님」으로 새로 만든 AI 목소리, 실제 사람 아님)를 모든 영상이 똑같이 써요. 중학 영상의 남학생 편은 voice/남학생.wav(같은 문장을 읽은 새 AI 목소리)
 VOICE = os.environ.get('VOICE', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice', '선생님.wav'))
 VOICE_TEXT = '음수를 곱하거나 음수로 나누면, 부등호의 방향이 반대로 바뀌어요. 이게 가장 중요해요. 왜 그런지, 수직선에서 차근차근 확인해 볼게요.'
 torch.set_num_threads(int(os.environ.get('THREADS', '4')))
 jobs, out = json.load(open(sys.argv[1])), sys.argv[2]
 os.makedirs(out, exist_ok=True)
+if jobs and 'VOICE' not in os.environ and jobs[0].get('voice'): VOICE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice', jobs[0]['voice'] + '.wav')  # 일감 하나는 한 목소리
 jobs = [j for j in jobs if not os.path.exists(f"{out}/{j['key']}.ok")]
 if not jobs: sys.exit()
 def local(name):   # 이미 받아 둔 모델이 있으면 인터넷에 묻지 않고 그대로 써요
