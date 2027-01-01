@@ -1,11 +1,13 @@
 // 4학년 「각도 다리」: 각도기의 0°에서 시작해 빛 막대를 벌려 각도를 맞추면 다리 블록이 날아가요
 import { T, c, add, box, ball, glow, grp } from '../../../hub/3d/toy.js';
+import { protractor } from './props.js';
+import { grid } from './desk.js';
 import { angleList, kind } from './problems.js';
 import { soft, good, tap } from './sound.js';
-export const ARCH = [14, 21.6, -11.6];
+export const ARCH = [0, 2, -600];
 export class AngleGame {
   constructor(W) {
-    this.W = W; this.list = angleList(); this.cam = { pos: [14, 27.5, 13], look: [14, 24.4, -11.6], tall: [14, 30, 27] }; const g = this.g = grp(W.S, ARCH[0], ARCH[1], ARCH[2] + 1); this.a = 20; this.show = 20;
+    this.W = W; this.list = angleList(); this.cam = { pos: [0, 9.5, -576], look: [0, 4.6, -600], tall: [0, 14, -556] }; const g = this.g = grp(W.S, ARCH[0], ARCH[1], ARCH[2] + 1); this.a = 20; this.show = 20; { const m = new T.Mesh(new T.PlaneGeometry(180, 104), new T.MeshStandardMaterial({ map: grid(180, 104), roughness: 0.8 })); m.rotation.x = -Math.PI / 2; m.position.set(0, -2.6, -6); m.receiveShadow = true; g.add(m); protractor(g, 0, 0, -1); for (const s of [-1, 1]) add(g, box(2.4, 2.4, 3, 0.4), c.orange, s * 7.3, -1.5, -1); for (const [x, h, k] of [[-19, 13, c.gold], [-14.6, 16, c.red], [15, 15, c.leaf], [19, 12, c.orange]]) add(g, box(4, h, 7, 0.4), k, x, h / 2 - 2.6, -9); }
     add(g, box(7.4, 0.34, 0.34, 0.12), '#FFF8EA', 3.5, 0, 0.1); this.arm = grp(g, 0, 0, 0.2); add(this.arm, box(7.8, 0.44, 0.4, 0.15), glow('#FFC53D', 0.4), 3.8, 0, 0); add(this.arm, ball(0.62), c.gold, 7.5, 0, 0); add(g, ball(0.6), c.red, 0, 0, 0.2);
     this.fan = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: '#FF7F8E', transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false })); this.fan.position.z = -0.1; g.add(this.fan); this.plane = new T.Plane(new T.Vector3(0, 0, 1), -(ARCH[2] + 1.2)); this.paint();
   }

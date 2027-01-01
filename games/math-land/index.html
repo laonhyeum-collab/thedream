@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>수학랜드</title>
-<meta name="claude:search" content="수학랜드: 쌓기나무로 된 입체 세계를 말랑이 캐릭터로 걸어 다니며 학년별 수학 미션을 푸는 놀이예요. 미션을 마치면 블록으로 끊긴 길을 이어요.">
+<meta name="claude:search" content="수학랜드: 작아진 말랑이가 커다란 책상 위를 뛰어다니며 학년별 수학 미션과 놀이를 하는 입체 앱이에요. 줄자 길을 따라 여섯 학년 자리가 있고, 사이사이에 징검돌·방방·주사위·미끄럼틀·종이배 놀이가 있어요.">
 <link rel="stylesheet" href="../../hub/fonts/jua.css">
 <link rel="stylesheet" href="../../hub/theme.css">
 <link rel="stylesheet" href="../../hub/3d/arena.css">
@@ -13,13 +13,13 @@
 <body>
 <main id="root">
   <canvas id="stage" aria-label="수학랜드 입체 맵"></canvas>
-  <div id="tags" aria-hidden="true"></div>
-  <div class="top" id="top" hidden><span class="chip" id="where" aria-live="polite"></span><span class="chip" id="bag">블록 0개</span></div>
+  <div id="tilt" hidden></div>
+  <div id="tags"></div>
+  <div class="top" id="top" hidden><span class="chip" id="where" aria-live="polite"></span><span class="chip" id="bag">별 0개</span></div>
   <div class="stick" id="stick" aria-label="밀어서 걷기" hidden><i></i></div>
-  <div class="acts" id="acts" hidden><button class="hop" id="hop" type="button">뛰기</button><button class="big" id="act" type="button" hidden></button><button class="mid" id="lift" type="button">학년 고르기</button></div>
+  <div class="acts" id="acts" hidden><button class="hop" id="hop" type="button">뛰기</button><button class="big" id="act" type="button" hidden></button><button class="mid" id="lift" type="button">전체 맵</button></div>
   <section class="panel" id="mission" hidden aria-label="미션"><p class="ask" id="ask"></p><p class="tip" id="tip" aria-live="polite"></p><div class="dots" id="dots"></div><div class="row" id="ctl"></div></section>
-  <section class="sheet" id="grades" hidden role="dialog" aria-label="학년 고르기"><h2>어느 학년으로 갈까요?</h2><div class="six" id="six"></div><button class="mid" id="gClose" type="button">닫기</button></section>
-  <section class="start" id="start"><div class="card"><h1>수학랜드</h1><p>같이 다닐 말랑이를 골라요</p><div class="pals" id="pals" role="group" aria-label="말랑이"></div><p>내 학년을 골라요</p><div class="six" id="mine" role="group" aria-label="학년"></div><button class="big" id="go" type="button" disabled>맵을 쌓는 중…</button><p class="fine">연습판이에요. 기록은 저장되지 않고, 돌아다니는 친구들은 컴퓨터예요.</p></div></section>
+  <section class="start" id="start"><div class="card"><h1>수학랜드</h1><p>같이 다닐 말랑이를 골라요</p><div class="pals" id="pals" role="group" aria-label="말랑이"></div><p>내 학년을 골라요</p><div class="six" id="mine" role="group" aria-label="학년"></div><button class="big" id="go" type="button" disabled>책상을 차리는 중…</button><p class="fine">연습판이에요. 기록은 저장되지 않고, 돌아다니는 친구들은 컴퓨터예요.</p></div></section>
   <div class="fade" id="fade"></div>
 </main>
 <script type="module" src="js/app.js"></script>

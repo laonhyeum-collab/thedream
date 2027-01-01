@@ -58,3 +58,16 @@ body { margin: 0; overflow: hidden; background: #BFE9EE; }
   .sheet .six { grid-template-columns: repeat(2, minmax(0, 150px)); } .stick { width: 112px; height: 112px; } .ar-say { top: 122px; bottom: auto; }
 }
 @media (max-height: 560px) { .pals { grid-template-columns: repeat(9, minmax(0, 1fr)); } .pals .pick { min-height: 56px; } .card .six { grid-template-columns: repeat(6, minmax(0, 1fr)); } .card h1 { font-size: 32px; } .card p { margin: 4px 0; font-size: 17px; } .panel { padding: 20px 16px 12px; } .sheet .six { grid-template-columns: repeat(3, minmax(0, 160px)); } .sheet .pick { min-height: 66px; } .acts { gap: 8px; } .ask { font-size: 22px; } .tip { font-size: 17px; margin: 2px 0 4px; } }
+#tags button { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; border: 4px solid #FFFBF2; will-change: transform; }
+.arena #tags .gate { color: #fff; background: var(--c); border-radius: 18px; min-height: 52px; padding: 6px 20px; font-size: clamp(19px, 2.1vw, 28px); box-shadow: 0 4px 0 rgba(40, 50, 40, .3); }
+.arena #tags .gate.mine { outline: 5px solid #FFD23D; }
+.arena #tags .spot { color: #4A3426; background: #FFFBF2; border-radius: 99px; min-height: 48px; padding: 4px 16px; font-size: 17px; box-shadow: 0 3px 0 rgba(40, 50, 40, .25); }
+#tags button:focus-visible, .arena button:focus-visible { outline: 4px solid #4A3426; outline-offset: 2px; }
+.mapping .stick, .mapping .hop, .mapping #act { display: none; }
+.ask.big2 { font-size: clamp(34px, 5vw, 54px); }
+@media (max-width: 700px) { .arena #tags .gate { font-size: 17px; min-height: 48px; padding: 4px 12px; } }
+/* 먼 곳이 살짝 흐려서 작은 세상처럼 보여요 */
+#tilt { position: absolute; inset: 0 0 auto; height: 24%; pointer-events: none; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); mask-image: linear-gradient(#000 35%, transparent); -webkit-mask-image: linear-gradient(#000 35%, transparent); }
+.mapping #tilt { height: 12%; }
+.mapping .ar-say { top: 84px; bottom: auto; }
+@media (max-width: 700px) { .mapping .ar-say { top: 124px; } }
