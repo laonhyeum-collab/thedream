@@ -97,3 +97,7 @@ details ol { margin: 0; padding-left: 26px; }
 /* 과일 가게 */
 .panel .count { min-height: 1.35em; color: #B4322A; word-spacing: .12em; white-space: pre-line; line-height: 1.25; } .panel .count.none { color: var(--soft); font-size: 1.05em; }
 .order .tower { height: 92px; width: auto; vertical-align: middle; margin-right: 14px; }
+
+/* 과일 저울 */
+.opts button[aria-pressed="true"] { background: #FFE3B3; border-color: #C9771A; } .arena .opts button { font-size: clamp(21px, 1.9vw, 30px); padding: 4px 6px; }
+@media (max-width: 640px) { #r-level:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
