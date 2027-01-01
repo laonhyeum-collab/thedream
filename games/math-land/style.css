@@ -71,3 +71,4 @@ body { margin: 0; overflow: hidden; background: #BFE9EE; }
 .mapping #tilt { height: 12%; }
 .mapping .ar-say { top: 84px; bottom: auto; }
 @media (max-width: 700px) { .mapping .ar-say { top: 124px; } }
+@media (max-height: 560px) { .arena #tags.wide .spot { visibility: hidden; } }

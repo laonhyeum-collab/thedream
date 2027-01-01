@@ -1,5 +1,6 @@
 // 학년 사이의 놀이: 숫자 징검돌, 지우개 방방, 주사위 마당, 자 미끄럼틀, 종이배. 새 놀이는 이 파일에 하나 더하면 돼요
-import { T, c, COL, add, grp, box, cyl, shape, glow, canvas, label } from '../../../hub/3d/toy.js';
+import { T, add, grp, box, cyl, shape, glow, canvas, label } from '../../../hub/3d/toy.js';
+import { c, COL } from './tone.js';
 import { star, GC } from './props.js';
 import { STONES, SPOTS, SLIDE, BOOKS } from './plan.js';
 import * as snd from './sound.js';
