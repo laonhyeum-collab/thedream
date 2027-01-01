@@ -28,7 +28,7 @@ function seg(el, list, key) { el.replaceChildren(...list.map(([v, t, s]) => { co
 function ready(b) {
   stopPlay(); if (now.box !== b) now.level = 0; now.box = b;
   $('r-where').textContent = `${b.where} · ${b.name}`; $('r-title').textContent = b.title; $('r-pic').src = `./img/${b.game}.jpg`; $('r-pic').alt = `${b.title} 놀이 화면`; $('r-line').textContent = b.line;
-  seg($('r-level'), LEVELS.map((t, i) => [i, t, b.play[i]]), 'level'); if (!modes(b).some(([v]) => v === now.mode)) now.mode = modes(b)[0][0]; seg($('r-mode'), modes(b), 'mode');
+  seg($('r-level'), b.play.map((t, i) => [i, b.names?.[i] || LEVELS[i], t]), 'level'); if (!modes(b).some(([v]) => v === now.mode)) now.mode = modes(b)[0][0]; seg($('r-mode'), modes(b), 'mode');
   $('r-go').textContent = '출발!'; $('r-go').disabled = !ok3d; $('no3d').hidden = ok3d; $('d-concept').href = concept(b);
   $('r-how').querySelector('ol').replaceChildren(...b.how.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
   try { history.replaceState(null, '', `#u=${b.id}`); } catch { /* 파일로 열었을 때 */ } show('ready', 'r-title');

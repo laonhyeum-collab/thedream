@@ -30,7 +30,7 @@ export function runShop(G, shop = KIMBAP) {
       G.drag = (e, start) => { if (busy) return; const q = view.dialAt(e.clientX, e.clientY); if (start && q.far < 12) return; const m = Math.round(q.m / 5) * 5; if (start) last = v % 60; let d = m - (v % 60); if (d > 30) d -= 60; if (d < -30) d += 60; if (d) set(v + d); last = m; }; },
     slice() { let n = o.dec ? 10 : 2, on = []; const say = h('p', 'big'), show = (f) => { view.slices(n, on, f); say.textContent = `${n}조각 가운데 ${on.length}조각`; b.disabled = !on.length; }, s = step('똑같이 썰기', () => n, (x) => { n = x; on = []; show(true); }, 2, 10, '조각'), b = panel([s, say, T('접시에 담을 조각을 눌러요', 'sub')], '드리기', () => { const r = check('slice', o, [n, on.length]); if (r.ok) { busy = true; good(r); } else bad(r); }); G.tap = (k) => { if (busy || k === undefined || k >= n) return; on = on.includes(k) ? on.filter((x) => x !== k) : [...on, k]; G.sfx.flip(); show(); }; G.key = s.mv; show(true); },
   };
-  if (shop.tasks) Object.assign(TASK, shop.tasks({ G, view, h, panel, good, bad, locked, open, get o() { return o; }, get busy() { return busy; } }));
+  if (shop.tasks) Object.assign(TASK, shop.tasks({ G, view, h, panel, good, bad, locked, open, get o() { return o; }, get busy() { return busy; }, hold() { busy = true; }, free() { busy = false; } }));
   /* 누르기와 끌기, 글쇠 */
   let down = false; const hitAt = (e) => (kind === 'cut' ? view.gridAt(o, e.clientX, e.clientY) : view.pick(e.clientX, e.clientY)?.k);
   G.on(G.canvas, 'pointerdown', (e) => { if (!o || busy) return; if (kind === 'clock') { down = true; try { G.canvas.setPointerCapture(e.pointerId); } catch { /* 시험 */ } G.drag?.(e, true); } else { const k = hitAt(e); if (k !== undefined && k !== null) G.tap?.(k); } });

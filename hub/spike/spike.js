@@ -7,6 +7,7 @@ import { ICON, LEVEL } from './blocks.js';
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const q = new URLSearchParams(location.search), id = q.get('id');
+const to = (page, o) => { const u = new URLSearchParams(); for (const k of ['class', 'hub']) if (q.get(k)) u.set(k, q.get(k)); for (const k in o) u.set(k, o[k]); return esc(`${page}?${u}`); }, sheet = (n) => to('note.html', { id: n, tv: 1 });   // 활동지: TV 에서는 로그인하지 않고 바로 보여요(tv=1)
 const safeStage = (o) => { try { return createStage($('#world'), o); } catch { return { view() {}, onSay() {}, reset() {}, idle() {}, act: () => new Promise((ok) => setTimeout(ok, 500)) }; } };   // 3D가 안 되는 기기에서도 글은 보여요
 
 // ---------- 코드 블록 ----------
@@ -29,7 +30,7 @@ function list() {
   let kit = q.get('kit') === 'prime' ? 'prime' : 'essential';
   const draw = () => {
     const mine = LESSONS.filter((l) => l.kit === kit), days = [...new Set(mine.map((l) => l.day))];
-    $('#stage').innerHTML = `<span class="ui-tag">레고 스파이크 교안</span><h1>${esc(COURSE.title.replace('레고 스파이크 ', ''))}</h1><p class="lead soft">오늘 할 회차를 골라요.</p><div class="ui-tabs">${Object.entries(COURSE.kits).map(([k, v]) => `<button data-kit="${k}" class="${k === kit ? 'on' : ''}">${esc(v.name)} · ${esc(v.grade)}</button>`).join('')}</div><div class="days">${days.map((d) => { const two = mine.filter((l) => l.day === d); return `<div class="dy"><span>${esc(two[0].date)}</span><b>${esc(two[0].title)}</b><div>${two.map((l) => `<a class="ui-btn${l.part === 1 ? ' go' : ''}" href="?id=${l.id}">${l.n}회차 <small>${l.part === 1 ? '만들기·코딩' : '놀이 미션'}</small></a>`).join('')}<a class="ui-btn paper" href="note.html?id=${two[1].id}">활동지</a></div></div>`; }).join('')}</div>`;
+    $('#stage').innerHTML = `<span class="ui-tag">레고 스파이크 교안</span><h1>${esc(COURSE.title.replace('레고 스파이크 ', ''))}</h1><p class="lead soft">오늘 할 회차를 골라요.</p><div class="ui-tabs">${Object.entries(COURSE.kits).map(([k, v]) => `<button data-kit="${k}" class="${k === kit ? 'on' : ''}">${esc(v.name)} · ${esc(v.grade)}</button>`).join('')}</div><div class="days">${days.map((d) => { const two = mine.filter((l) => l.day === d); return `<div class="dy"><span>${esc(two[0].date)}</span><b>${esc(two[0].title)}</b><div>${two.map((l) => `<a class="ui-btn${l.part === 1 ? ' go' : ''}" href="${to('', { id: l.id })}">${l.n}회차 <small>${l.part === 1 ? '만들기·코딩' : '놀이 미션'}</small></a>`).join('')}<a class="ui-btn paper" href="${sheet(two[1].id)}">활동지</a></div></div>`; }).join('')}</div>`;
     $$('[data-kit]').forEach((b) => { b.onclick = () => { kit = b.dataset.kit; draw(); }; });
   };
   draw();
@@ -80,14 +81,15 @@ function lesson(L) {
     list: (s) => { W.view({ dist: 36, az: 0.7 }); box.innerHTML = `${H(s.title)}${s.lead ? `<p class="lead soft">${esc(s.lead)}</p>` : ''}<ul class="big">${li(s.items, (x, n) => bold(n) + `<div>${esc(x)}</div>`)}</ul>`; },
     final: (s) => { W.view({ dist: 38, az: -0.2 }); box.innerHTML = `${H(s.title)}<p class="lead">${esc(s.ask)}</p><p style="margin:.6em 0"><span class="core">${esc(s.core)}</span></p>${s.finale ? `<p class="lead soft" style="margin-top:.8em">${esc(s.finale)}</p>` : ''}`; },
     rubric: (s) => { W.view({ dist: 40, az: 0.1 }); box.innerHTML = `${H(s.title)}<ul class="big rate">${li(s.rows, (r) => `<div>${esc(r)}</div><span class="star">${[1, 2, 3].map((n) => `<button aria-label="별 ${n}개">⭐</button>`).join('')}</span>`)}</ul>`; $$('.star').forEach((g) => $$('button', g).forEach((b, n) => { b.onclick = () => $$('button', g).forEach((x, m) => x.classList.toggle('on', m <= n)); })); },
-    end: (s) => { W.view({ dist: 44, el: 0.3, az: 0.5 }); box.innerHTML = `<span class="ui-tag">${esc(L.kitName)} ${L.n}회차</span><h1>${esc(s.title)}</h1><p class="lead">${esc(s.next)}</p><div class="row"><a class="ui-btn go" href="./?kit=${L.kit}">회차 목록으로</a>${L.part === 2 ? `<a class="ui-btn" href="note.html?id=${L.id}">활동지 열기</a>` : ''}</div>`; },
+    end: (s) => { W.view({ dist: 44, el: 0.3, az: 0.5 }); box.innerHTML = `<span class="ui-tag">${esc(L.kitName)} ${L.n}회차</span><h1>${esc(s.title)}</h1><p class="lead">${esc(s.next)}</p><div class="row"><a class="ui-btn go" href="${to('./', { kit: L.kit })}">회차 목록으로</a>${L.part === 2 ? `<a class="ui-btn" href="${sheet(id)}">활동지 열기</a>` : ''}</div>`; },
   };
   // 내용이 많은 장면은 화면에 들어올 때까지 글씨를 조금씩 줄여요
   const fit = () => { box.style.removeProperty('--u'); const small = innerWidth <= 760, unit = small ? 'min(.86vh,1.9vw)' : 'min(1vh,.5625vw)', kids = [...box.children], h = () => kids.at(-1).offsetTop + kids.at(-1).offsetHeight - kids[0].offsetTop; for (let k = 1; k > 0.6 && ((!small && h() > innerHeight * 0.87) || $$('.w,.lp', box).some((e) => e.offsetWidth > box.clientWidth - 8)); k -= 0.04) box.style.setProperty('--u', `calc(${unit}*${k.toFixed(2)})`); };
   new MutationObserver(fit).observe(box, { childList: true }); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit);
-  const memo = $('#memo'), note = (s) => { memo.innerHTML = `<h3>선생님 메모</h3>${(s.memo || []).length ? `<ul>${s.memo.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}<h3>참고 자료</h3><ul>${L.links.map((l) => `<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join('')}</ul>`; };
-  const show = (n) => { i = Math.max(0, Math.min(L.scenes.length - 1, n)); stop(); W.idle(); const s = L.scenes[i]; V[s.kind](s); note(s); $('#pg').textContent = `${i + 1} / ${L.scenes.length}`; };
-  $('#nav').hidden = false; $('#nav a').href = `./?kit=${L.kit}`; $('#prev').onclick = () => show(i - 1); $('#next').onclick = () => show(i + 1); $('#memoBtn').onclick = () => { memo.hidden = !memo.hidden; };
+  // 아이들과 함께 보는 화면이라 회차 파일의 선생님 메모(memo)는 어디에도 보이지 않아요. 참고 자료 링크만 나와요
+  const memo = $('#memo'); memo.innerHTML = `<h3>참고 자료</h3><ul>${L.links.map((l) => `<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join('')}</ul>`; $('#memoBtn').hidden = !L.links.length;
+  const show = (n) => { i = Math.max(0, Math.min(L.scenes.length - 1, n)); stop(); W.idle(); const s = L.scenes[i]; V[s.kind](s); $('#pg').textContent = `${i + 1} / ${L.scenes.length}`; };
+  $('#nav').hidden = false; $('#nav a').href = to('./', { kit: L.kit }).replace(/&amp;/g, '&'); $('#prev').onclick = () => show(i - 1); $('#next').onclick = () => show(i + 1); $('#memoBtn').onclick = () => { memo.hidden = !memo.hidden; };
   addEventListener('keydown', (e) => { if (e.target.isContentEditable) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') show(i + 1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1); });
   show(+q.get('scene') - 1 || 0);
 }
