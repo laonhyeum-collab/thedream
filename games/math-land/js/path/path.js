@@ -5,7 +5,7 @@ import { Look } from '../look.js';
 import { c, COL, POP } from '../tone.js';
 import { protractor, star } from '../props.js';
 import { dusk, makeKing } from '../chase/world.js';
-import { UNITS, STEPS, at, open, total } from './units.js';
+import { UNITS, ASKS, STEPS, at, open, total } from './units.js';
 import { slide } from '../chase/music.js';
 import * as snd from '../sound.js';
 const ROW = 30, W = 84, HOLD = 26, el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t);
@@ -51,7 +51,7 @@ export class Path {
   paint() {
     const { prog, n } = this, cur = Math.min(prog.n, n - 1); this.pads.forEach((g, i) => { const on = i < prog.n, now = i === prog.n, s = prog.stars[i] || 0; g.userData.m.color.set(on ? '#F2B632' : now ? '#F98F3F' : '#DCCFB6'); g.userData.m.emissive.set(now ? '#F98F3F' : '#000000'); g.userData.m.emissiveIntensity = 0.35; g.userData.stars.forEach((q, k) => { q.visible = k < s; }); g.userData.t.material.opacity = on || now ? 1 : 0.45; });
     this.hud.querySelector('.pa-star').textContent = `미션 ${Math.min(prog.n, n)} / ${n} · 별 ${prog.stars.reduce((a, b) => a + (b || 0), 0)}개`; this.marks.forEach((m, u) => { const lock = prog.n < u * STEPS, all = prog.n >= (u + 1) * STEPS; m.tag.className = `pa-tag${lock ? ' lock' : all ? ' all' : ' now'}`; m.tag.querySelector('small').textContent = `${u + 1}단원${lock ? ' · 잠김' : all ? ' · 완성' : ''}`; m.tag.querySelector('b').textContent = m.q.name; m.tag.disabled = lock; });
-    const i = Math.min(this.spot, n - 1), q = at(this.grade, i), fin = this.spot >= n; this.card.hidden = !!this.busy; if (this.busy) return; this.card.querySelector('small').textContent = fin ? '축하해요' : `${q.u + 1}단원 ${q.unit.name} · 「${q.unit.game}」`; this.card.querySelector('b').textContent = fin ? '길과 색을 모두 되찾았어요!' : `${q.s + 1}단계 ${q.unit.stages[q.s]}`; this.card.querySelector('p').textContent = fin ? '지우개 대왕이 왕관을 내려놓았어요' : q.unit.how; this.go.hidden = fin; this.go.textContent = i < prog.n ? '다시 하기' : '미션 시작'; void cur;
+    const i = Math.min(this.spot, n - 1), q = at(this.grade, i), fin = this.spot >= n; this.card.hidden = !!this.busy; if (this.busy) return; this.card.querySelector('small').textContent = fin ? '축하해요' : `${q.u + 1}단원 ${q.unit.name} · 「${q.unit.game}」`; this.card.querySelector('b').textContent = fin ? '길과 색을 모두 되찾았어요!' : `${q.s + 1}단계 ${q.unit.stages[q.s]}`; this.card.querySelector('p').textContent = fin ? '지우개 대왕이 왕관을 내려놓았어요' : `문제 ${ASKS}개 · ${q.unit.how}`; this.go.hidden = fin; this.go.textContent = i < prog.n ? '다시 하기' : '미션 시작'; void cur;
   }
   ahead() { return Math.min(this.n, this.prog.n >= this.n ? this.n : this.prog.n + 1.5); }
   begin() { if (this.busy || this.spot >= this.n) return; const i = this.spot; this.play({ ...at(this.grade, i), i }, (stars) => this.win(i, stars)); }

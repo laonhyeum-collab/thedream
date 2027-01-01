@@ -8,8 +8,14 @@ export const UNITS = {
     { id: 'move', name: '평면도형의 이동', game: '뒤집어 블록', how: '밀고 뒤집고 돌려서 빈칸에 쏙 넣어요', tone: '#2C6A74', stages: ['밀기', '뒤집기', '돌리기', '뒤집고 돌리기', '대왕 도전'] },
     { id: 'bar', name: '막대그래프', game: '막대 다리 달리기', how: '자료대로 막대를 올려 다리를 만들고 건너요', tone: '#5F7340', stages: ['한 칸이 1', '한 칸이 2', '한 칸이 5와 10', '빠진 수 찾기', '대왕 도전'] }] },
 };
+/** 미션 하나에 나오는 문제 수 */
+export const ASKS = 5;
 export const STEPS = 5, total = (g) => UNITS[g].units.length * STEPS;
 /** i번째 미션의 단원과 단계 */
 export const at = (g, i) => { const u = Math.min(UNITS[g].units.length - 1, (i / STEPS) | 0); return { u, s: i - u * STEPS, unit: UNITS[g].units[u] }; };
 /** 깬 수만큼만 열려요: 깬 미션은 다시 할 수 있고, 바로 다음 하나만 새로 할 수 있어요 */
 export const open = (cleared, i) => i <= cleared;
+/** 이 학년 길을 끝까지 깼나요 */
+export const cleared = (prog, g) => !!UNITS[g] && (prog[g]?.n || 0) >= total(g);
+/** 내 학년과 아래 학년은 언제나 들어가요. 위 학년은 내 학년부터 차례로 다 깨야 열려요. 막고 있는 학년을 돌려주고, 들어갈 수 있으면 0이에요 */
+export const blocked = (prog, mine, k) => { for (let g = mine; g < k; g++) if (!cleared(prog, g)) return g; return 0; };

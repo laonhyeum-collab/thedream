@@ -1,3 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { UNITS, STEPS, at, open, total } from '../js/path/units.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { blocked, UNITS, STEPS, at, open, total } from '../js/path/units.js';
 test('단원마다 다섯 단계, 이름이 겹치지 않아요', () => { for (const g of Object.keys(UNITS)) { const u = UNITS[g].units; for (const q of u) assert.equal(new Set(q.stages).size, STEPS); assert.equal(new Set(u.map((q) => q.game)).size, u.length); } });
 test('미션을 차례로 깨야 다음 단원이 열려요', () => { assert.ok(open(0, 0)); assert.ok(!open(0, 1)); assert.ok(!open(4, 5)); assert.ok(open(5, 5)); assert.equal(at(4, 4).u, 0); assert.equal(at(4, 5).u, 1); assert.equal(at(4, 5).s, 0); assert.equal(total(4), 25); });
+test('위 학년은 내 학년 길을 다 깨야 열려요', () => { for (const k of [1, 2, 3, 4]) assert.equal(blocked({}, 4, k), 0); assert.equal(blocked({}, 4, 5), 4); assert.equal(blocked({ 4: { n: 24 } }, 4, 5), 4); assert.equal(blocked({ 4: { n: 25 } }, 4, 5), 0); assert.equal(blocked({ 4: { n: 25 } }, 4, 6), 5); });
