@@ -24,7 +24,7 @@ export const coat = (rough = 0.75, o = {}) => { const k = `${rough}${JSON.string
 /** 한 번 빚은 모양은 다시 써요. fn 은 [모양, 색, 자리] 목록, 매끈한 것은 L.shiny 에 담아요 */
 export function put(g, key, fn, { s = 1, x = 0, y = 0, z = 0, ry = 0, rough = 0.78 } = {}) {
   let q = geos.get(key); if (!q) { const L = [], shiny = []; fn(L, shiny); geos.set(key, (q = [L.length ? fuse(L) : null, shiny.length ? fuse(shiny) : null])); }
-  const o = new THREE.Group(); if (q[0]) o.add(new THREE.Mesh(q[0], coat(rough))); if (q[1]) o.add(new THREE.Mesh(q[1], coat(0.22))); o.children.forEach((m) => { m.castShadow = m.receiveShadow = true; }); o.scale.setScalar(s); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o;
+  const o = new THREE.Group(); if (q[0]) o.add(new THREE.Mesh(q[0], coat(rough))); if (q[1]) o.add(new THREE.Mesh(q[1], coat(0.22))); o.children.forEach((m) => { m.castShadow = m.receiveShadow = true; }); s.length ? o.scale.set(...s) : o.scale.setScalar(s); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o;
 }
 const slabs = new Map(); /** 결이 있는 판: 모서리가 둥근 네모 */
 export function slab(g, w, d, h, r, kind, size, col, o) { const k = `${w},${d},${h},${r}`; if (!slabs.has(k)) slabs.set(k, box(w, h, d, r).translate(0, h / 2, 0)); const m = new THREE.Mesh(slabs.get(k), surf(kind, size, col, o)); m.castShadow = m.receiveShadow = true; g.add(m); return m; }

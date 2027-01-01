@@ -101,3 +101,27 @@ dialog h2 { font-size: 28px; text-align: center; }
 @media (max-width: 620px) { .chips { grid-column: 1 / -1; grid-row: 2; } .tools { grid-column: 3; } .say { font-size: 16px; } .tool { padding: 4px 9px; } }
 @media (max-height: 560px) { .panel { justify-content: flex-start; overflow-y: auto; } .say { grid-column: 2; font-size: 16px; } .act { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 놀이 방법 · 놀이 예시 */
+.peek { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.peek .tool { min-height: 52px; background: #FFF1CC; font-size: 18px; }
+#dlg-b .guide, #dlg-b .guide p { text-align: left; }
+#dlg-r { position: sticky; bottom: -24px; margin-bottom: -24px; padding: 12px 0 22px; background: var(--cream); }
+.guide h3 { margin-top: 12px; font-size: 20px; color: var(--leaf); }
+.guide h3:first-child { margin-top: 0; }
+.guide p, .guide li { margin-top: 4px; font-size: 18px; line-height: 1.5; }
+.guide ol, .guide ul { padding-left: 24px; }
+.tale { position: absolute; z-index: 4; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(680px, calc(100vw - 20px)); padding: 12px 16px; border-radius: 22px; background: rgba(255, 253, 246, .97); text-align: center; box-shadow: 0 6px 18px rgba(80, 50, 20, .3); }
+.tale #tale-t { font-size: 21px; line-height: 1.35; }
+.tale #tale-s { margin-top: 3px; font-size: 16px; line-height: 1.35; color: var(--soft); }
+.tale div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.tale .tool { background: #F6E7C8; }
+.hand { position: absolute; z-index: 5; left: -20px; top: -4px; font-size: 52px; line-height: 1; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(60, 35, 10, .5)); transition: transform .55s cubic-bezier(.3, .8, .4, 1); }
+.hand.tap { animation: tap .32s; }
+@keyframes tap { 50% { scale: .78; } }
+.chips li img { width: 28px; height: 28px; margin: -2px 0 -2px -5px; }
+.rank li { grid-template-columns: 52px 40px 1fr auto; align-items: center; }
+.rank li img { width: 40px; height: 40px; }
+@media (prefers-reduced-motion: reduce) { .hand { transition: none; } .hand.tap { animation: none; } }
+.tale:not([hidden]) ~ .acts { bottom: 158px; pointer-events: none; }
+.tale:not([hidden]) ~ .acts .act { pointer-events: none; }
