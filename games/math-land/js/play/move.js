@@ -10,7 +10,7 @@ const W = (q) => Math.max(...q.map((p) => p[0])) + 1, HH = (q) => Math.max(...q.
 export class MoveGame extends Play {
   wide = [[0, 15, 46], [0, 13.6, 0]]; tall = [[0, 13, 64], [0, 10.8, 0]];
   build() {
-    const g = this.g, w = COLS * U, h = ROWS * U; add(g, box(w + 2, h + 2, 1, 0.5), c.wood, 0, h / 2 + 1, -1.9); add(g, box(w + 0.6, h + 0.6, 0.4, 0.2), '#1E5A50', 0, h / 2 + 1, -1.35); for (let i = 1; i < COLS; i++) { const m = add(g, box(0.07, h, 0.1, 0.01), '#3B7A6E', (i - COLS / 2) * U, h / 2 + 0.95, -1.12); m.castShadow = false; } this.wall = grp(g); this.holes = grp(g); this.piece = grp(g); this.ghost = grp(g); this.cube = box(2.02, 2.02, 2.02, 0.28); this.box.scale.setScalar(3.6); this.box.position.set(-13.4, 0, 3.4); this.ry = 0.6; Object.assign(this.kx, { x: 14.2, z: 1, s: 0.46 });
+    const g = this.g, w = COLS * U, h = ROWS * U; add(g, box(w + 2, h + 2, 1, 0.5), c.wood, 0, h / 2 + 1, -1.9); add(g, box(w + 0.6, h + 0.6, 0.4, 0.2), '#1E5A50', 0, h / 2 + 1, -1.35); for (let i = 1; i < COLS; i++) { const m = add(g, box(0.07, h, 0.1, 0.01), '#3B7A6E', (i - COLS / 2) * U, h / 2 + 0.95, -1.12); m.castShadow = false; } this.wall = grp(g); this.holes = grp(g); this.piece = grp(g); this.ghost = grp(g); for (const x of [-14, 14.8]) add(g, box(6, 2.4, 5, 0.4), c.orange, x, 1.2, -2); this.cube = box(2.02, 2.02, 2.02, 0.28); this.box.scale.setScalar(3.6); this.box.position.set(-14, 2.4, -2); this.ry = 0.6; Object.assign(this.kx, { x: 14.8, y: 2.4, z: -2, s: 0.44 });
   }
   code(e) { return { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'go', Space: 'go', Enter: 'go', KeyE: 'cw', KeyQ: 'ccw', KeyF: 'lr', KeyG: 'ud', ArrowUp: this.q?.ops[0] }[e.code]; }
   set(q) {
