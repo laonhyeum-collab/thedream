@@ -28,7 +28,7 @@ export const ranking = (score, low) => { const l = score.map((v, i) => ({ i, v }
 
 /** 로봇이 고를 수. g.bot 이 있으면 그것, g.deep 이면 몇 수 앞까지, 아니면 g.rate 로 한 수 앞을 봐요 */
 export function think(g, s, r, level = 'mid', ms = 260) {
-  const L = g.moves(s); if (L.length < 2) return L[0]; const me = s.turn, wild = { easy: 0.45, mid: 0.12, hard: 0 }[level]; if (!g.noWild && r() < wild) return g.bot && r() < 0.6 ? g.bot(s, L, r, level) : pick(r, L); if (g.bot) return g.bot(s, L, r, level); if (!g.rate) return pick(r, L);
+  const L = g.moves(s); if (L.length < 2) return L[0]; const me = s.turn, wild = { easy: 0.6, mid: 0.25, hard: 0 }[level]; if (!g.noWild && r() < wild) return g.bot && r() < 0.4 ? g.bot(s, L, r, level) : pick(r, L); if (g.bot) return g.bot(s, L, r, level); if (!g.rate) return pick(r, L);
   const val = (q, p) => (q.over ? (q.win === p ? 1e6 : q.win >= 0 ? -1e6 : 0) : 0) + g.rate(q, p), end = Date.now() + ms;
   const step = (q, m) => { const c = clone(q); c.ev = []; g.play(c, m, r); return c; };
   const look = (q, d, a, b) => { if (q.over || !d || Date.now() > end) return val(q, me) + (q.over ? d : 0); const mine = q.turn === me; let v = mine ? -Infinity : Infinity; for (const m of (g.good?.(q) || g.moves(q)).slice(0, 60)) { const x = look(step(q, m), d - 1, a, b); if (mine) { v = Math.max(v, x); a = Math.max(a, v); } else { v = Math.min(v, x); b = Math.min(b, v); } if (a >= b) break; } return v; };

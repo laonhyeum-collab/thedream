@@ -33,7 +33,7 @@ export const GAMES = [
   {"id":"word-catch","name":"낱말 잡기","cat":"word","icon":"🦋","color":"#DDEDBE","line":"펼쳐지는 글자로 낱말을 먼저 만들어 잡아요"},
   {"id":"same-mind","name":"너도 그 생각","cat":"word","icon":"💭","color":"#FAD8CC","line":"모두가 떠올릴 것 같은 낱말을 써서 마음을 맞춰요"},
   {"id":"gift-heart","name":"마음을 맞혀 봐","cat":"word","icon":"🎁","color":"#FBD5D2","line":"친구가 받고 싶은 선물이 무엇인지 마음을 맞혀요"},
-  {"id":"twenty","name":"스무 번 물어봐","cat":"word","icon":"❓","color":"#F7E3B0","line":"예, 아니요로만 답하는 로봇에게 물어 정답을 찾아요"},
+  {"id":"twenty","name":"스무 번 물어봐","cat":"word","icon":"❓","color":"#F7E3B0","line":"예, 아니요로만 답하는 친구에게 물어 정답을 찾아요"},
   {"id":"word-cross","name":"알파벳 십자 낱말","cat":"word","icon":"🔤","color":"#F9E2B4","line":"알파벳 조각을 이어 영어 낱말을 만들어요"},
   {"id":"team-word","name":"우리 팀 낱말 찾기","cat":"word","icon":"🕵️","color":"#F8D9BC","line":"힌트 한마디와 숫자로 우리 편 낱말을 먼저 다 찾아요"},
   {"id":"story-card","name":"이야기 그림 찾기","cat":"word","icon":"🖼️","color":"#F9DCC4","line":"한마디 힌트를 듣고 이야기꾼의 그림을 찾아요"},

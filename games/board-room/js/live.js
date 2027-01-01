@@ -12,8 +12,8 @@ function heaven(R) {
 export class Live {
   constructor(table) { this.v = table; this.cars = new Map(); }
   /** 게임을 열 때: 빛과 바깥 풍경을 바꿔요. 준비되면 true */
-  async set(id) {
-    if (this.id === id) return this.on; const v = this.v, st = v.st, S = st.S; this.off(); if (!SCENES[id]) return false; this.id = id; v.place.fly.o.visible = v.place.g.visible = false; const [al, sc] = await Promise.all([import('../../../hub/3d/alive.js'), SCENES[id]()]); if (this.id !== id) return false;
+  async set(id, world) {
+    if (this.id === id) return this.on; const v = this.v, st = v.st, S = st.S; this.off(); if (!SCENES[id] && !world) return false; this.id = id; v.place.fly.o.visible = v.place.g.visible = false; const [al, sc] = await Promise.all([import('../../../hub/3d/alive.js'), world ? import('./worlds.js') : SCENES[id]()]); if (this.id !== id) return false;
     this.was ||= { env: S.environment, k: S.environmentIntensity, off: st.off.clone(), sky: st.hemi.color.clone(), bg: S.background, fog: S.fog };
     S.environment = heaven(st.R); S.environmentIntensity = 0.5; st.off.set(-11, 17, 6.5); st.sun.color.set('#FFE7BE'); st.sun.intensity = 2.75; st.hemi.color.set('#E2F0F6'); st.hemi.groundColor.set('#D9C4A4'); st.hemi.intensity = 0.95;
     if (!this.g) {
@@ -21,7 +21,7 @@ export class Live {
       const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); for (const [a, b, r] of [[70, 80, 58], [120, 70, 62], [170, 96, 50], [110, 112, 54], [190, 190, 44], [150, 200, 40]]) { const q = x.createRadialGradient(a, b, r * 0.2, a, b, r); q.addColorStop(0, 'rgba(40,46,60,.75)'); q.addColorStop(1, 'rgba(40,46,60,0)'); x.fillStyle = q; x.fillRect(0, 0, 256, 256); }
       this.cloud = new THREE.Mesh(new THREE.PlaneGeometry(26, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.26, depthWrite: false })); this.cloud.position.y = 1.6; this.cloud.renderOrder = 5; this.g.add(this.cloud);
     }
-    this.scene = sc.outside(al, id); this.g.add(this.scene); S.add(this.g); this.on = true; const L = this.scene.userData.light, u = this.scene.userData; if (u.sky) { S.background = u.sky; S.fog = u.fog; st.off.set(...u.sun); this.cloud.visible = false; } if (L) { st.sun.intensity = L[0]; st.hemi.intensity = L[1]; if (v.items.length && !v.cam) { v.box = null; v.bound(v.items); } } return true;
+    this.scene = sc.outside(al, id, world); this.g.add(this.scene); S.add(this.g); this.on = true; const L = this.scene.userData.light, u = this.scene.userData; if (u.sky) { S.background = u.sky; S.fog = u.fog; st.off.set(...u.sun); this.cloud.visible = false; } if (L) { st.sun.intensity = L[0]; st.hemi.intensity = L[1]; if (L[2]) st.sun.color.set(L[2]); if (L[3]) S.environmentIntensity = L[3]; if (v.items.length && !v.cam) { v.box = null; v.bound(v.items); } } return true;
   }
   off() { this.id = null; this.v.place.fly.o.visible = this.v.place.g.visible = true; if (!this.on) return; this.on = false; const v = this.v, st = v.st, S = st.S, w = this.was; S.remove(this.g); this.g.remove(this.scene); this.scene.traverse((o) => { if (o.isMesh && !o.material.vertexColors) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); this.scene.userData.sky?.dispose(); S.background = w.bg; S.fog = w.fog; S.environment = w.env; S.environmentIntensity = w.k; st.off.copy(w.off); st.hemi.color.copy(w.sky); this.scene = null; this.cars.clear(); }
   /** 말이 내려앉은 자리: 모래·물·풀잎이 폴짝 */
