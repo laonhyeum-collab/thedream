@@ -76,7 +76,7 @@ export class Table extends BoardStage {
   spinPals() { const a = this.camYaw, c = Math.cos(a), n = Math.sin(a); this.bots.forEach((o, i) => { const q = this.cam.bots?.[i]; if (q) { o.position.set(q[0] * c + q[2] * n, q[1], -q[0] * n + q[2] * c); o.rotation.y = a + (q[3] || 0); } }); }
   /** 주사위 던지기 */
   throw(d, done) { roll(this, d, KIND.cube, done); }
-  toss(d, done) { toss(this, d, KIND, done); }
+  toss(d, done) { toss(this, d, KIND, top, done); }
   spin(d, done) { spin(this, d, done); }
   /** 둥근 지구 위의 것: 발이 지구 가운데를 보게 */
   orbs() { const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), m = new THREE.Matrix4(); for (const e of this.map.values()) { const it = e.it; if (it.veil) e.g.visible = Math.sin(this.camYaw) * e.g.position.x + Math.cos(this.camYaw) * e.g.position.z < it.veil; if (!it.orb) continue; const p = e.g.position; Y.copy(p).normalize(); if (e.was && it.fly && e.was.distanceTo(p) > 0.004) X.copy(p).sub(e.was); else if (e.head && it.fly) X.copy(e.head); else X.set(Math.cos(it.head || 0) * p.z, 0, -Math.cos(it.head || 0) * p.x).addScaledVector(Y, 0); if (it.fly) e.head = X.clone(); e.was = p.clone(); X.addScaledVector(Y, -X.dot(Y)).normalize(); Z.crossVectors(X, Y); e.g.quaternion.setFromRotationMatrix(m.makeBasis(X, Y, Z)); } }
