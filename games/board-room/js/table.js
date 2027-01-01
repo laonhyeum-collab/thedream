@@ -1,7 +1,7 @@
 // 식탁: 게임이 넘겨준 물건 목록(items)을 입체로 놓고, 바뀐 것만 움직여요. 물건의 모양은 KIND 한 곳에서만 만들어요.
 import { THREE, Bits, paint, rbox, mat, mesh, ease } from '../../../hub/3d/stage.js';
 import { BoardStage, SEAT, C, M, fuse, lathe } from '../../../hub/3d/boardgame.js';
-import { Fx } from '../../../hub/3d/fx.js'; import { Place } from './places.js'; import { boardTop, trim, lum } from './skins.js'; import { pal, movePal, piece } from './pals.js'; import { who } from './cast.js'; import { Live } from './live.js'; import { PARK } from './parking.js'; import { MODELS } from './models.js'; import { sight, walk, roll, spin, tidy } from './move.js';
+import { Fx } from '../../../hub/3d/fx.js'; import { Place } from './places.js'; import { boardTop, trim, lum } from './skins.js'; import { pal, movePal, piece } from './pals.js'; import { who } from './cast.js'; import { Live } from './live.js'; import { PARK } from './parking.js'; import { MODELS } from './models.js'; import { sight, walk, roll, spin, toss, tidy } from './move.js';
 export { SEAT }; const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const geos = new Map(), mats = new Map(), faces = new Map(), keep = (m, k, fn) => { let v = m.get(k); if (!v) m.set(k, (v = fn())); return v; };
 const solid = (c, o = {}) => keep(mats, `${c}${JSON.stringify(o)}`, () => mat(c, { roughness: 0.5, ...o }));
@@ -76,6 +76,7 @@ export class Table extends BoardStage {
   spinPals() { const a = this.camYaw, c = Math.cos(a), n = Math.sin(a); this.bots.forEach((o, i) => { const q = this.cam.bots?.[i]; if (q) { o.position.set(q[0] * c + q[2] * n, q[1], -q[0] * n + q[2] * c); o.rotation.y = a + (q[3] || 0); } }); }
   /** 주사위 던지기 */
   throw(d, done) { roll(this, d, KIND.cube, done); }
+  toss(d, done) { toss(this, d, KIND, done); }
   spin(d, done) { spin(this, d, done); }
   /** 둥근 지구 위의 것: 발이 지구 가운데를 보게 */
   orbs() { const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), m = new THREE.Matrix4(); for (const e of this.map.values()) { const it = e.it; if (it.veil) e.g.visible = Math.sin(this.camYaw) * e.g.position.x + Math.cos(this.camYaw) * e.g.position.z < it.veil; if (!it.orb) continue; const p = e.g.position; Y.copy(p).normalize(); if (e.was && it.fly && e.was.distanceTo(p) > 0.004) X.copy(p).sub(e.was); else if (e.head && it.fly) X.copy(e.head); else X.set(Math.cos(it.head || 0) * p.z, 0, -Math.cos(it.head || 0) * p.x).addScaledVector(Y, 0); if (it.fly) e.head = X.clone(); e.was = p.clone(); X.addScaledVector(Y, -X.dot(Y)).normalize(); Z.crossVectors(X, Y); e.g.quaternion.setFromRotationMatrix(m.makeBasis(X, Y, Z)); } }

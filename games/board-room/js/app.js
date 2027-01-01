@@ -52,7 +52,7 @@ function step() {
 }
 function act(m) {
   if (!running || (s.over && !s.dice)) return; const bot = !mine() && !sim; if (view) view.fast = bot; g.play(s, m, r); ui = {}; stamp++; flipSound(); const d = s.dice, id = run; s.dice = null; if (!d || !view) return shown();
-  moving = true; d.fast = bot; hits([]); $('acts').replaceChildren(); $('say').textContent = d.say || '주사위가 굴러가요'; if (d.wheel) return view.spin(d, () => { if (running && id === run) { moving = false; shown(); } }); if (sc?.dice || g.dice) Object.assign(d, (sc?.dice || g.dice.bind(g))(s, d, innerWidth < innerHeight)); view.throw(d, () => { if (running && id === run) { moving = false; shown(); } });
+  moving = true; d.fast = bot; hits([]); $('acts').replaceChildren(); $('say').textContent = d.say || '주사위가 굴러가요'; if (d.wheel || d.toss) return view[d.wheel ? 'spin' : 'toss'](d, () => { if (running && id === run) { moving = false; shown(); } }); if (sc?.dice || g.dice) Object.assign(d, (sc?.dice || g.dice.bind(g))(s, d, innerWidth < innerHeight)); view.throw(d, () => { if (running && id === run) { moving = false; shown(); } });
 }
 /** 바뀐 것을 보여 주고, 말이 다 걸어간 뒤 다음 사람에게 */
 function shown() { moving = true; refresh(true); const w = view?.lag || 0; if (w) return after(w * 1000, () => { moving = false; refresh(); step(); }); moving = false; refresh(); step(); }
