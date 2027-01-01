@@ -1,7 +1,7 @@
 import { range, shuffle, tell, SEAT } from '../js/core.js';
 export default {
   id: 'quiet-order', name: '말없이 차례로', cat: 'team', icon: '🤫', color: '#F8DDBD', place: 'night', n: [2, 4], team: true, live: true, friends: false, levels: true, line: '말하지 않고 눈치로 작은 수부터 차례차례 내요',
-  how: ['1부터 100까지 카드가 있어요. 1단계에는 한 장, 2단계에는 두 장씩 받아요.', '차례는 없어요. 모두의 카드를 작은 수부터 내야 해요.', '내 수가 작으면 빨리, 크면 기다렸다가 내요. 로봇 친구들도 속으로 시간을 재고 있어요.', '누가 더 작은 수를 들고 있는데 큰 수를 내면 하트가 하나 줄어요.', '별을 쓰면 모두 가장 작은 카드를 한 장씩 내려놓아요. 끝 단계까지 가면 성공이에요!'],
+  how: ['1부터 100까지 카드가 있어요. 1단계에는 한 장, 2단계에는 두 장씩 받아요.', '차례는 없어요. 모두의 카드를 작은 수부터 내야 해요.', '내 수가 작으면 빨리, 크면 기다렸다가 내요. 친구들도 속으로 시간을 재고 있어요.', '누가 더 작은 수를 들고 있는데 큰 수를 내면 하트가 하나 줄어요.', '별을 쓰면 모두 가장 작은 카드를 한 장씩 내려놓아요. 끝 단계까지 가면 성공이에요!'],
   setup({ n, r, level }) { const s = { n, lv: 0, max: { easy: 4, mid: 6, hard: 8 }[level], life: n + (level === 'easy' ? 1 : 0), star: 1, pace: { easy: 0.42, mid: 0.36, hard: 0.3 }[level] }; this.deal(s, r); return s; },
   deal(s, r) { s.lv++; const d = shuffle(r, range(100, 1)); s.hand = range(s.n).map(() => d.splice(0, s.lv).sort((a, b) => a - b)); s.top = 0; s.t = -1.5; s.pile = []; s.mind = range(s.n).map(() => 0.85 + r() * 0.3); },
   moves: (s) => [...(s.hand[0].length ? ['put'] : []), ...(s.star ? ['star'] : [])],

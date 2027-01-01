@@ -1,7 +1,7 @@
 import { range, shuffle, tell, SEAT } from '../js/core.js'; import { PIC } from '../js/lexicon.js';
 export default {
   id: 'pic-bingo', name: '그림 낱말 빙고', cat: 'word', icon: '🎯', color: '#FBE3A6', place: 'spring', n: [2, 4], live: true, friends: false, fast: true, line: '나온 영어 낱말의 그림을 내 판에서 먼저 찾아요',
-  how: ['내 판에는 그림 아홉 개가 있어요.', '위쪽에 영어 낱말 두 개가 나와요. 내 판에 그 그림이 있으면 얼른 눌러요.', '같은 그림이 로봇 판에도 있을 수 있어요. 먼저 누른 사람이 가져가요.', '없는 그림을 누르면 잠깐 쉬어요.', '아홉 칸을 먼저 다 채우면 이겨요!'],
+  how: ['내 판에는 그림 아홉 개가 있어요.', '위쪽에 영어 낱말 두 개가 나와요. 내 판에 그 그림이 있으면 얼른 눌러요.', '같은 그림이 친구 판에도 있을 수 있어요. 먼저 누른 사람이 가져가요.', '없는 그림을 누르면 잠깐 쉬어요.', '아홉 칸을 먼저 다 채우면 이겨요!'],
   setup({ n, r, level }) { const P = shuffle(r, range(PIC.length)).slice(0, 14 + n * 2), s = { P, card: range(n).map(() => shuffle(r, P).slice(0, 9)), got: range(n).map(() => []), lv: level, rest: 0, no: 0 }; s.n = n; this.next(s, r); return s; },
   next(s, r) { const need = [...new Set(range(s.n).flatMap((p) => s.card[p].filter((c) => !s.got[p].includes(c))))], other = s.P.filter((c) => !need.includes(c)); s.show = shuffle(r, need).slice(0, r() < 0.7 ? 2 : 1); if (s.show.length < 2) { const o = shuffle(r, other)[0]; if (o !== undefined) s.show.push(o); } const T = { easy: [3.6, 3.4], mid: [2.5, 2.2], hard: [1.5, 1.6] }[s.lv]; s.t = 0; s.no++; s.bot = range(s.n).map(() => s.show.map(() => T[0] + r() * T[1])); s.max = { easy: 8.5, mid: 6.5, hard: 5 }[s.lv]; },
   moves: (s) => (s.rest > 0 ? [] : s.card[0].filter((c) => !s.got[0].includes(c))), take(s, p, c, r) { s.got[p].push(c); s.score[p]++; s.show = s.show.map((x) => (x === c ? -1 : x)); tell(s, p ? 'say' : 'good', p ? p : `m${c}`, `${PIC[c][1]} ${PIC[c][2]}`); if (s.got[p].length >= 9) { s.over = true; return; } if (s.show.every((x) => x < 0)) this.next(s, r); },
