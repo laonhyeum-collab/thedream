@@ -13,6 +13,6 @@ export default (v, E) => {
     S(5, 'cf6', (g, t) => { film(g, T()[5], t); head(g, ['[항이 완성!]'], t, 300, 200, { h: ['[항이]', '완성!'], hs: 160, hy: 250 }); const k = t - 0.9; if (k > 0) D.tag(g, '뉴질랜드 마오리의 잔치 음식', k, 1740, OR, { sz: 72, hs: 44, hy: 590 }); }, { at: 0.15, sfx: [['boom', 0.1, 0.6], ['tada', 0.35], ['sizzle', 0.3, 0.8]] }),
     D.end('cf7', ['#FFF0D2', '#E9A66B'], { name: ['대륙별', 'Comfort Food'], top: '다른 나라 집밥은 어떨까?', say: ['세계 지도에서 골라 보는', '나라별 집밥 이야기'], hi: OR, btn: OR, hero: [Math.round((T()[6] - 1.2) * 30), [0, 0.3, 1, 0.72]], sz: 150, hsz: 124 }),
   ];
-  const thumb = (g) => { g.clip(D.clip, Math.round((T()[3] + 2.1) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['땅속에서', '[요리를?]'], 310, 210, 150, 9, { f: F, wt: 400, st, sw: 30, hi: '#FFE15A', lh: 176, max: 580 }); };
+  const thumb = (g) => { g.clip(D.clip, Math.round((T()[3] + 2.1) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['땅속에서', '[요리를?]'], 310, 455, 150, 9, { f: F, wt: 400, st, sw: 30, hi: '#FFE15A', lh: 176, max: 580 }); };
   return { clips: [D.clip], fonts: [F], qr: 'comfort-food', music: 'comfort', scenes, thumb, mix: { app: 0, music: 0.5 } };
 };
