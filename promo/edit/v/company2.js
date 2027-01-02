@@ -11,6 +11,6 @@ export default (v, E) => {
     S(5, 'gc6', (g, t) => { film(g, T()[5], t); head(g, ['카드만으로 [720가지]'], t, 250, 124, { h: ['카드만으로', '[720가지]'], hs: 120, hy: 170 }); if (t > 0.7) D.tag(g, '사람 [10] × 장소 [6] × 게임 [12]', t - 0.7, 1690, GR, { sz: 66, hs: 56, hy: 950, pad: 40 }); }, { at: 0.2, sfx: [['tada', 0.05], ['sparkle', 0.3], ['pop', 0.7]] }),
     D.end('gc7', ['#FFE3C2', '#F4A868'], { name: '우리 게임 회사', top: '내 카드는 무엇이 나올까?', say: ['카드로 기획하고', '블록으로 코딩해요'], hi: RED, btn: RED, hero: [Math.round((T()[4] + 1.2) * 30), [0, 0.3, 1, 0.62]], sz: 150, hsz: 150 }),
   ];
-  const thumb = (g) => { g.clip(D.clip, Math.round((T()[1] + 0.75) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['할머니가', '[우주 점프!]'], 300, 210, 120, 9, { f: F, wt: 400, st, sw: 28, hi: '#FFD84A', lh: 150, max: 560 }); };
+  const thumb = (g) => { g.clip(D.clip, Math.round((T()[1] + 1.8) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['할머니가', '[우주 점프!]'], 300, 210, 120, 9, { f: F, wt: 400, st, sw: 28, hi: '#FFD84A', lh: 150, max: 560 }); };
   return { clips: [D.clip], fonts: [F], qr: 'game-workshop', music: 'parking', scenes, thumb, mix: { app: 0, music: 0.5 } };
 };
