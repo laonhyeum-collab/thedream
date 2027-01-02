@@ -30,7 +30,6 @@
       .more { position: absolute; right: 3px; bottom: 4px; width: 48px; height: 48px; border: 0; background: none; color: var(--td-ink); cursor: pointer; font: inherit; font-size: 16px; touch-action: manipulation; }
       .more span { display: grid; place-items: center; height: 36px; border: 2.5px solid var(--td-ink); border-radius: 11px; background: var(--td-pale); }
       .teach { display: grid; place-items: center; min-height: 48px; border-top: 2.5px solid var(--td-ink); background: var(--td-pale); color: var(--td-ink); font-size: 17px; text-decoration: none; }
-      .get { display: grid; place-items: center; min-height: 48px; border-top: 2.5px solid var(--td-ink); background: var(--td-pale); color: var(--td-ink); font-size: 17px; } .card:has(.get) .name { padding-right: 12px; }
       .teach:active { opacity: .8; } .teach:focus-visible { outline: 4px solid var(--td-deep); outline-offset: -4px; }
       .card:has(.teach) .more { bottom: 54px; }
       dialog { width: min(440px, 100% - 24px); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; border: 3px solid var(--td-ink); border-radius: 24px; background: #fff; color: var(--td-ink); }
@@ -63,9 +62,7 @@
     <dialog id="info" aria-labelledby="infoName"></dialog>
     <script>
       // 앱 목록: 새 앱을 올릴 때 여기에 한 줄 추가하고 site/thumbs, site/qr 에 그림을 넣어요.
-      // 배포용 파일(내려받는 html)은 path 대신 file 과 save(받을 때 이름)를 적어요.
       const APPS = [
-        { id: 'malang-race', cat: 'file', file: 'files/malang-race.html', save: '말랑경주(html).html', name: '말랑경주(html)', desc: '인터넷 없이 열리는 경주 놀이 파일' },
         { id: 'pixel-magic-lab', cat: 'coding', path: 'pixel-magic-lab/', name: '픽셀 마법사 연구소', desc: '명령 블록으로 픽셀 그림과 애니메이션을 만드는 코딩 교육 앱',
           card: 'pixel-magic-lab/qr/pixel-magic-lab-qr-card.png' },
         { id: 'myappmaker', cat: 'make', path: 'myappmaker/', name: 'MY APP MAKER', desc: '내가 기획한 게임 앱을 AI와 만들어 메타버스 앱 월드에 열기 (학생 · 선생님 · 앱 월드)' },
@@ -234,7 +231,6 @@
 
       // 목록에는 그림과 이름만, 설명·QR·주소는 QR 단추를 누르면 창으로 보여 줘요
       function renderCard(app) {
-        if (app.file) return el('article', { class: 'card' }, [el('a', { class: 'open', href: './' + app.file, download: app.save, 'aria-label': app.name + ' 파일 받기' }, [el('img', { src: 'thumbs/' + app.id + '.jpg', alt: '', loading: 'lazy', width: '640', height: '400' }), el('span', { class: 'name', text: app.name }), el('span', { class: 'get', text: '파일 받기' })])]);
         const more = el('button', { class: 'more', type: 'button', 'aria-label': app.name + ' QR코드와 주소 보기' }, [el('span', { text: 'QR' })]);
         more.addEventListener('click', () => showInfo(app));
         const teach = app.teacher ? [el('a', { class: 'teach', href: './' + app.teacher, 'aria-label': app.name + ' 선생님 화면', text: '선생님 화면' })] : [];
@@ -267,10 +263,10 @@
       }
 
       // 과목 순서와 이름 — 색은 hub/theme.css 에서 가져와요
-      const CATS = [['coding', '코딩'], ['math', '수학'], ['music', '음악'], ['play', '놀이·대결'], ['board', '보드게임'], ['make', '만들기·발명'], ['life', '생활'], ['common', '우리 반'], ['teacher', '선생님'], ['daeun', 'daeun'], ['file', '배포용 파일']];
+      const CATS = [['coding', '코딩'], ['math', '수학'], ['music', '음악'], ['play', '놀이·대결'], ['board', '보드게임'], ['make', '만들기·발명'], ['life', '생활'], ['common', '우리 반'], ['teacher', '선생님'], ['daeun', 'daeun']];
       // 보드게임은 많아서 갈래로 한 번 더 나눠요(앱의 kind)
       const KINDS = [['math', '수학'], ['word', '낱말과 말하기'], ['logic', '논리와 추리'], ['space', '공간과 도형'], ['memory', '기억과 순발력'], ['money', '경제'], ['society', '사회와 역사'], ['science', '과학과 코딩'], ['team', '힘 합치기']];
-      const catOf = (app) => { const id = app.group || app.cat || 'common'; return id === 'daeun' || id === 'teacher' || id === 'file' ? 'common' : id; };
+      const catOf = (app) => { const id = app.group || app.cat || 'common'; return id === 'daeun' || id === 'teacher' ? 'common' : id; };
       function byKind(list, name) {
         const has = KINDS.filter(([k]) => list.some((a) => a.kind === k));
         return [el('nav', { class: 'kinds', 'aria-label': name + ' 갈래' }, has.map(([k, t]) => el('a', { href: '#board-' + k, text: t }))),
