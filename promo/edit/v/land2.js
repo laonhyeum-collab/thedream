@@ -2,7 +2,7 @@
 import { duel } from './duel.js';
 export default (v, E) => {
   const F = 'Jua', st = '#6B2A12', D = duel(v, E, { C: 'land2', F, st, hi: '#FFE45C', X: 360, mx: 640 }), { film, head, S, T } = D, RED = '#E2452F', GOT = [0.07, 0.97, 1.5, 2.43, 2.9, 3.9, 4.67];   // 한 마리씩 따라붙은 때(촬영 기록)
-  const count = (g, u, y = 1600) => { const n = GOT.filter((q) => q <= u).length, last = GOT[n - 1] ?? 0; if (n) D.tag(g, `[${n}]마리`, Math.min(0.3, 0.12 + u - last), y, RED, { sz: 130, hs: 100, hy: 560 }); };
+  const count = (g, u, y = 1730) => { const n = GOT.filter((q) => q <= u).length, last = GOT[n - 1] ?? 0; if (n) D.tag(g, `[${n}]마리`, Math.min(0.3, 0.12 + u - last), y, RED, { sz: 130, hs: 100, hy: 560 }); };
   const pops = (a, b) => GOT.filter((q) => q >= a && q < b).map((q, i) => ['pop2', q - a + 0.02, 0.9 + GOT.indexOf(q) * 0.09]);
   const scenes = () => { const b = T()[2] - T()[1]; return [
     S(0, 'ld1', (g, t) => { film(g, 0, t); head(g, ['말랑이 [여덟,]', '다 데려올까?'], t + 0.2, 250, 160, { h: ['말랑이 [여덟,]', '다 데려올까?'], hs: 118, hy: 190 }); }, { at: 0.05, sfx: [['whoosh', 0], ['pop', 0.3]] }),
