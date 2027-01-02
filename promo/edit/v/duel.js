@@ -6,7 +6,7 @@ export const duel = (v, E, { C, F, st, hi, cf = F, wt = 400, X = 345, mx = 600 }
   // 제목. h·hs·hy 는 가로 화면에서 쓸 줄 나눔·크기·높이
   const head = (g, L, t, y = 330, sz = 140, o = {}) => { const z = v ? sz : o.hs || 120; g.lines(v ? L : o.h || L, x0, v ? y : o.hy || 330, z, t, { f: F, wt, st, sw: z * 0.22, hi, max: v ? 980 : mx, lh: z * 1.16, sh: 14, ...o }); };
   // n초 세기: t 가 0일 때 시작, 한 칸에 0.65초
-  const clock = (g, t, y, n = 3) => { const k = n - Math.floor(t / 0.65), u = (t % 0.65) / 0.65, r = v ? 140 : 110; if (t < 0 || k < 1) return; if (!v) y = 860; g.circle(x0, y, r, 'rgba(25,20,40,.8)'); g.ring(x0, y, r, 1 - t / (0.65 * n), hi, 20); g.text(k, x0, y + 8, r * 1.28 * (1.25 - 0.25 * ease(u * 3)), { f: cf, wt }); };
+  const clock = (g, t, y, n = 3, x = x0) => { const k = n - Math.floor(t / 0.65), u = (t % 0.65) / 0.65, r = v ? 140 : 110; if (t < 0 || k < 1) return; if (!v) { y = 860; x = x0; } g.circle(x, y, r, 'rgba(25,20,40,.8)'); g.ring(x, y, r, 1 - t / (0.65 * n), hi, 20); g.text(k, x, y + 8, r * 1.28 * (1.25 - 0.25 * ease(u * 3)), { f: cf, wt }); };
   const ticks = (end, n = 3) => [...Array(n)].map((_, i) => ['tick', end - 0.05 - 0.65 * (n - i), 1.5]);
   const tag = (g, s, t, y, bg, o = {}) => g.tag(s, x0, v ? y : o.hy || 620, v ? o.sz || 118 : o.hs || 88, { bg, col: '#fff', hi, f: F, wt, sc: back(t / 0.22), line: '#fff', lw: 9, r: 40, pad: 48, ...o });
   // 점수판: [[이름, 색, 점수, 방금 올랐나]]. 앱이 센 점수를 그대로 넣어요

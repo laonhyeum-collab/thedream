@@ -16,7 +16,7 @@ export const FR = {
     v: [[0, 'open', { x: 930, y: 1895, z: 230, t: 0.3, d: 1.5, say: '성공이지!', bx: 800, by: 1600 }], [0, 'smile', { t: 2.7 }], [2, 'wow'], [3, 'cry'], [4, 'wow'], [5, 'open'], [6, 'cheer']],
     h: [[0, 'open', { x: 120, y: 1055, z: 215, t: 0.3, d: 1.5, say: '성공이지!', bx: 250, by: 770 }], [0, 'smile', { t: 2.7 }], [2, 'wow'], [3, 'cry'], [4, 'wow'], [5, 'open'], [6, 'cheer']] },
   word2: { who: 'goyang', pal: 'yang',
-    v: [[0, 'open', { x: 930, y: 1890, z: 240, t: 1.2, d: 1.8, say: '보인다!', bx: 800, by: 1590 }], [0, 'smile', { t: 3 }], [1, 'cry'], [2, 'open'], [2, 'cheer', { t: 1.9 }], [3, 'wow'], [4, 'open'], [4, 'cheer', { t: 1.7 }], [5, 'cheer']],
+    v: [[0, 'open', { x: 930, y: 1890, z: 240, t: 1.2, d: 1.8, say: '보인다!', bx: 690, by: 1750 }], [0, 'smile', { t: 3 }], [1, 'cry'], [2, 'open'], [2, 'cheer', { t: 1.9 }], [3, 'wow'], [4, 'open'], [4, 'cheer', { t: 1.7 }], [5, 'cheer']],
     h: [[0, 'open', { x: 120, y: 1055, z: 215, t: 1.2, d: 1.8, say: '보인다!', bx: 260, by: 770 }], [0, 'smile', { t: 3 }], [1, 'cry'], [2, 'cheer', { t: 1.9 }], [3, 'wow'], [4, 'cheer', { t: 1.7 }], [5, 'cheer']] },
   star2: { who: 'yong', pal: 'yang',
     v: [[0, 'open', { x: 165, y: 1890, z: 250, t: 1.8, d: 1.8, say: '육십이라고?', bx: 500, by: 1755 }], [0, 'wow', { t: 3.9 }], [1, 'cry', { t: 0.6 }], [2, 'wow', { t: 1 }], [3, 'cheer'], [4, 'smile'], [5, 'cheer', { t: 1.1 }]],
