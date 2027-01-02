@@ -11,8 +11,6 @@ import { WorldView } from './world3d.js';
 const $ = (s) => document.querySelector(s);
 const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
-// 배포용(games/party-solo)은 다른 그림으로 바꿔 끼워요
-let makeParty = () => new PartyView($('#dropCv')); export const setPartyView = (f) => { makeParty = f; };
 export class DropShow {
   constructor({ onDone, onStop }) {
     this.onDone = onDone; this.drop = this.view = new DropView($('#dropCv')); this.world = this.party = null; this.raf = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; $('#optCalm').checked = this.calm;
@@ -61,7 +59,7 @@ export class DropShow {
   // eng: 이 경주를 한 걸음 진행하는 함수와 순위를 세는 함수
   start(race, eng = { step: stepDrop, standings: dropStandings }) {
     const flat = race.kind === 'drop' || race.kind === 'party', party = race.kind === 'party', wide = !flat || race.game === 'cannon'; this.eng = eng; if (!flat) this.world ||= new WorldView($('#dropCv'), $('#world3d'), $('#bloomCv'));
-    if (party) this.party ||= makeParty(); this.view = party ? this.party : flat ? this.drop : this.world; $('#world3d').hidden = flat && !this.view.solid; $('#bloomCv').hidden = flat; $('#dShake').hidden = race.kind !== 'drop'; $('#dropView').classList.toggle('world', !flat); $('#dropView').classList.toggle('wide', wide); $('#dMini').hidden = party && !wide; $('#dMini').width = wide ? 340 : 130; $('#dMini').height = wide ? 150 : 560; this.sayAt = -9;
+    if (party) this.party ||= new PartyView($('#dropCv')); this.view = party ? this.party : flat ? this.drop : this.world; $('#world3d').hidden = $('#bloomCv').hidden = flat; $('#dShake').hidden = race.kind !== 'drop'; $('#dropView').classList.toggle('world', !flat); $('#dropView').classList.toggle('wide', wide); $('#dMini').hidden = party && !wide; $('#dMini').width = wide ? 340 : 130; $('#dMini').height = wide ? 150 : 560; this.sayAt = -9;
     cancelAnimationFrame(this.raf); this.race = race; this.seen = 0; this.rankKey = ''; this.rankT = 0; this.miniT = 0; this.fast(false);
     this.setSound($('#optSound').checked); this.setCalm($('#optCalm').checked); this.view.start(race);
     this.tray(); this.tourAt = 0; $('#dSkip').textContent = '결과 바로 보기'; $('#dropView').classList.toggle('gifts', !!race.prizes); $('#dropView').classList.toggle('ladder', race.game === 'ladder');

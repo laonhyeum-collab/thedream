@@ -1,6 +1,6 @@
 // 배포용에서만 쓰는 새 아이템
-import { ART, I, SETS, addRung, power } from '../../random-race/js/items.js';
-void power; const L = '#4A2418', S = (w = 4) => `stroke="${L}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+import { ART, I, SETS, addRung } from '../../random-race/js/items.js';
+const L = '#4A2418', S = (w = 4) => `stroke="${L}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 Object.assign(ART, {
   glove: `<path d="M8 78L24 62L16 54L34 38L26 30L40 18" fill="none" stroke="#8A9A94" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 20Q46 2 66 6Q94 8 94 36Q94 62 70 62Q46 62 40 44Q28 40 40 20Z" fill="#EE5A43" ${S()}/><path d="M54 40Q66 48 80 40" fill="none" ${S()}/>`,
   hookrope: `<path d="M8 20Q40 4 56 30T92 40" fill="none" stroke="#B97F4C" stroke-width="9" stroke-linecap="round"/><path d="M92 40V64Q92 86 72 84Q56 80 62 66" fill="none" stroke="#2FA79B" stroke-width="11" stroke-linecap="round"/>`,
@@ -19,8 +19,8 @@ SETS.hole = [
 ];
 const keep = (id) => SETS.ladder.find((i) => i.id === id);
 SETS.ladder = [
-  I('bridge', '다리 놓기', '그 친구 앞에 다리가 생겨요', true, 3, (r, p) => addRung(r, p)),
-  I('saw', '톱질', '그 친구 앞의 다리가 사라져요', true, 3, keep('erase').run),
+  I('bridge', '번개 다리', '그 친구 앞에 다리가 생겨요', true, 3, (r, p) => addRung(r, p)),
+  I('saw', '구름 톱', '그 친구 앞의 다리가 사라져요', true, 3, keep('erase').run),
   I('swap', '자리 바꾸기', '다른 친구와 자리를 바꿔요', true, 2, (r, p) => { const a = r.runners.filter((q) => q !== p && !q.arrived); if (!a.length || p.arrived) return false; const q = r.pick(a); for (const k of ['x', 'y', 'c', 'go', 'path']) [p[k], q[k]] = [q[k], p[k]]; fx(r, 'fix', { id: p.id, x: p.x, y: p.y }); fx(r, 'fix', { id: q.id, x: q.x, y: q.y }); return true; }),
-  I('boxes', '상자 섞기', '상자 안이 뒤섞여요', false, 2, keep('boxes').run),
+  I('boxes', '칸 섞기', '아래 칸이 뒤섞여요', false, 2, keep('boxes').run),
 ];

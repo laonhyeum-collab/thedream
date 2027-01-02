@@ -59,8 +59,7 @@ export function faceUrl(id) {
   const [n] = CHARS[charOf(id)];
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="21 32 58 50" width="860" height="740">${FACE[n] || dot(39) + dot(61) + blush + smile}</svg>`);
 }
-export const faces = { url: null };   // 배포용은 여기에 다른 얼굴 그림을 넣어요
-export const capsuleUrl = (id) => faces.url?.(id) || 'data:image/svg+xml,' + encodeURIComponent(capsuleSvg(id));
+export const capsuleUrl = (id) => 'data:image/svg+xml,' + encodeURIComponent(capsuleSvg(id));
 const eyes=(x,y)=>`<circle cx="${x-8}" cy="${y}" r="3" fill="${L}"/><circle cx="${x+8}" cy="${y}" r="3" fill="${L}"/><path d="M${x-4} ${y+5}q4 5 8 0" fill="none" ${S(2.6)}/>`;
 // 이름, 하는 일, 그림
 export const SKILLS = [

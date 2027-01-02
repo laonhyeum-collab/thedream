@@ -580,7 +580,7 @@ function newLengthQuestion(q) {
   stopListening();
   const box = $('rhythm');
   box.replaceChildren();
-  if (!q) { box.className = 'rhythm idle'; box.innerHTML = '<span class="drum" aria-hidden="true">☕</span>'; buildLengthKeys(); return; }
+  if (!q) { box.className = 'rhythm idle'; box.innerHTML = `<span class="drum" aria-hidden="true">${ui().icon}</span>`; buildLengthKeys(); return; }
   const { kind, notes, beats } = parseLength(q), row = document.createElement('span'), dots = document.createElement('span');
   box.className = `rhythm length ${kind === 'p' ? 'pouring' : ''}`;
   row.className = 'lens'; row.setAttribute('role', 'img'); row.setAttribute('aria-label', notes.map((n) => LENGTHS[n].name).join(' 더하기 '));
@@ -611,9 +611,9 @@ function listenLength(q, show = false) {
 function buildLengthKeys() {
   const q = round?.question, kind = q ? parseLength(q).kind : 'none';
   if (!freshKeys(`ch:${kind}:${round.cfg.cups}`, `choco ${kind === 'p' ? 'hold' : ''}`) || !q) return;
-  if (kind === 'c') { for (const n of round.cfg.cups) answerKey('cup', `<i class="mug ${CUP_CLASS[n]}"></i><span>${beatText(n)}</span>`, `${beatText(n)} 컵`, (b) => onCup(n, b)); return; }
+  if (kind === 'c') { for (const n of round.cfg.cups) answerKey('cup', `${SKIN.size?.(n) ?? `<i class="mug ${CUP_CLASS[n]}"></i>`}<span>${beatText(n)}</span>`, `${beatText(n)} ${SKIN.size ? '크기' : '컵'}`, (b) => onCup(n, b)); return; }
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'key big-pour'; b.innerHTML = '☕ <span>꾹 눌러 따라요</span>'; b.setAttribute('aria-label', '꾹 눌러 핫초코 따르기');
+  b.type = 'button'; b.className = 'key big-pour'; b.innerHTML = SKIN.pour?.[0] ?? '☕ <span>꾹 눌러 따라요</span>'; b.setAttribute('aria-label', SKIN.pour?.[1] ?? '꾹 눌러 핫초코 따르기');
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.disabled) return; try { b.setPointerCapture(e.pointerId); } catch { /* 시험용 누르기 */ } startPour(b, e.timeStamp); });
   b.addEventListener('pointerup', (e) => submitPour(e.timeStamp)); b.addEventListener('pointercancel', () => endPour()); b.addEventListener('contextmenu', (e) => e.preventDefault());
   b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) startPour(b, e.timeStamp); } });
