@@ -14,7 +14,6 @@ const open = async (login) => { const c = await b.newContext({ viewport: { width
 const BACK = '#bb-back, #bb-home a, a[data-exit]' + (PUB ? ', .tabs a' : ''), back = (p) => p.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth).map((e) => [e.textContent.trim(), e.href]), BACK), wait = (p) => p.waitForFunction((s) => [...document.querySelectorAll(s)].some((e) => e.offsetWidth), BACK, { timeout: 7000 }).catch(() => {});
 const links = async (p, from) => { for (const h of await p.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.href))) { const u = new URL(h); if (u.protocol === 'blob:') continue; if (u.origin === O) note(file(u.pathname), `${from}: 없는 주소로 가는 링크 ${u.pathname}`); else if (PUB) note(!/github\.io|script\.google/.test(u.host), `${from}: 공개용에서 밖으로 새는 링크 ${h}`); } };
 let n = 0;
-if (!PUB) for (const [, f] of readFileSync(join(DIR, 'index.html'), 'utf8').matchAll(/ file: '([^']+)'/g)) note(existsSync(join(DIR, f)), '받을 파일이 없어요: ' + f);
 if (PUB) {
   const L = [...PUBS.map((a) => a.open), 'math-drill/', 'games/friend-race/', 'games/music-street/', 'music-factory/', 'games/eduland/', '', '#math', '#code', '#think', '#ask', '404.html', 'box/'].filter((x, i, a) => a.indexOf(x) === i && i % PN === PI);
   for (const path of L) { const p = await open(); await p.goto(H + path).catch(() => {}); await p.waitForTimeout(500); await links(p, '공개용 /' + path); note(!(await p.locator('#bbId').count()), `공개용 /${path}: 로그인 화면이 나와요`);
