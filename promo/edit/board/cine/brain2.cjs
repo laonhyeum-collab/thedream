@@ -9,8 +9,8 @@ const all = H ? [[-5.0, 15, 17], [-5.0, 0, 1.6], 42] : [[-16.5, 11, 13.5], [-1.2
   [a, [1.5 + sh, 6.4, 17.6], [0.4 + sh, 1.3, 7.4], 46, 'cut'], [P.roll + 1.15, [1.0 + sh, 6.0, 16.4], [0.4 + sh, 1.3, 7.8], 46, 'lin'], [P.roll + 1.7, [0.3 + sh * 0.6, 6.4, 12.8], [0.1 + sh * 0.6, 0.9, 8.3], 44, ''], [b - 0.05, [0.2 + sh * 0.6, 6.2, 12.2], [0.1 + sh * 0.6, 0.9, 8.3], 44, 'lin'],
   ...walk, [c - 0.05, [qx * 0.8 + sh, 5.6, qz + 8.6], [qx + sh, 1.1, qz - 0.3], H ? 42 : 46, 'lin'],
   [c, [qx + 1.4 + sh * 0.7, 3.8, qz + 7.0], [qx + 0.1 + sh * 0.7, H ? 1.1 : 1.0, qz], 48, 'cut'], [d - 0.05, [qx + 0.7 + sh * 0.7, 3.6, qz + 6.2], [qx + 0.1 + sh * 0.7, H ? 1.1 : 1.1, qz], 48, 'lin'],
-  [d, [qx * 0.85 + sh, 4.8, qz + 8.0], [(qx + gx) / 2 - 0.2 + sh, 1.3, qz], 48, 'cut'], [d + 0.9, [gx * 0.85 + sh, 4.4, gz + 7.0], [gx + 0.7 + sh, 1.5, gz], 47, ''], [e - 0.05, [gx * 0.85 + sh, 4.2, gz + 6.4], [gx + 0.6 + sh, 1.5, gz], 46, 'lin'],
-  [e, [gx + 1.6 + sh * 0.6, 3.2, gz + 5.0], [gx + 0.2 + sh * 0.6, 1.7, gz], 46, 'cut'], [end + 3, [gx + 0.2 + sh * 0.6, 4.2, gz + 8.4], [gx + 0.4 + sh * 0.6, 2.2, gz], 48, 'out'],
+  [d, [qx * 0.85 + sh, 4.8, qz + 8.0], [(qx + gx) / 2 - 0.2 + sh, 1.3, qz], 48, 'cut'], [d + 0.9, [gx * 0.85 + sh, H ? 6.6 : 4.4, gz + 7.0], [gx + 0.7 + sh, 1.5, gz], 47, ''], [e - 0.05, [gx * 0.85 + sh, H ? 6.4 : 4.2, gz + 6.4], [gx + 0.6 + sh, 1.5, gz], 46, 'lin'],
+  [e, [gx + 1.6 + sh * 0.6, H ? 5.2 : 3.2, gz + 5.0], [gx + 0.2 + sh * 0.6, 1.7, gz], 46, 'cut'], [end + 3, [gx + 0.2 + sh * 0.6, H ? 6.8 : 4.2, gz + 8.4], [gx + 0.4 + sh * 0.6, 2.2, gz], 48, 'out'],
 ], small = process.env.DRAFT ? 0.5 : 1;
 module.exports = { T, P, key: { T, ...P }, name: H ? 'brain2h' : 'brain2', url: 'games/brain-board/', w: (H ? 1920 : 1080) * small, h: (H ? 1080 : 1920) * small, cam, cv: '#play canvas', view: '__game.view', hide: 'body > *:not(:has(#play canvas)), #play *:not(canvas):not(:has(canvas)), .arena *:not(canvas):not(:has(canvas))', ready: () => !!window.__game?.view && document.querySelectorAll('#subjects button').length > 0 && document.fonts.status === 'loaded',
   run: async (A) => {
