@@ -3,7 +3,7 @@
 import { ASKS } from '../path/units.js';
 const HARD = [0, 1, 1, 2, 1], N = '영일이삼사오육칠팔구', MAN = 1e4, EOK = 1e8, JO = 1e12;
 const tool = (r) => { const int = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = (l) => l[int(0, l.length - 1)], mix = (l) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = int(0, i); [l[i], l[j]] = [l[j], l[i]]; } return l; }; return { int, pick, mix }; };
-const jong = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 > 0; }; export const josa = (w, a, b) => w + (jong(w) ? a : b);
+const jong = (w) => { if (/\d$/.test(w)) return '013678'.includes(w.at(-1)); const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 > 0; }; export const josa = (w, a, b) => w + (jong(w) ? a : b);
 /** 네 자리씩 끊어 읽기: 23500 → 이만 삼천오백 */
 export function read(n) { const four = (v) => { let s = ''; [1000, 100, 10, 1].forEach((p, i) => { const d = Math.floor(v / p) % 10; if (d) s += (d === 1 && p > 1 ? '' : N[d]) + ['천', '백', '십', ''][i]; }); return s; }; const out = []; for (const [p, w] of [[JO, '조'], [EOK, '억'], [MAN, '만'], [1, '']]) { const v = Math.floor(n / p) % 1e4; if (v) out.push((v === 1 && w === '만' && n < 2 * MAN ? '' : four(v)) + w); } return out.join(' '); }
 /** 만·억·조를 붙여 쓰기: 351200 → 35만 1200 */
