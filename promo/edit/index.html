@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>영상 편집</title><body style="margin:0;background:#222"></body>
 <script type="module">
 import * as E from './engine.js'; import * as R from './friends.js';
-const FAM = { Jua: 'jua', 'Do Hyeon': 'do-hyeon', 'Black Han Sans': 'black-han-sans', Gaegu: 'gaegu', Dongle: 'dongle', 'Gowun Batang': 'gowun-batang', 'Nanum Pen Script': 'nanum-pen-script', 'Gasoek One': 'gasoek-one', Dokdo: 'dokdo', 'Noto Serif KR': 'noto-serif-kr', 'Bagel Fat One': 'bagel-fat-one' };
+const FAM = { Jua: 'jua', 'Yeon Sung': 'yeon-sung', 'Do Hyeon': 'do-hyeon', 'Black Han Sans': 'black-han-sans', Gaegu: 'gaegu', Dongle: 'dongle', 'Gowun Batang': 'gowun-batang', 'Nanum Pen Script': 'nanum-pen-script', 'Gasoek One': 'gasoek-one', Dokdo: 'dokdo', 'Noto Serif KR': 'noto-serif-kr', 'Bagel Fat One': 'bagel-fat-one' };
 const css = async (h) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; await new Promise((r, j) => { l.onload = r; l.onerror = () => j(new Error(h)); document.head.append(l); }); };
 window.start = async (name) => {
   E.M.dur = await (await fetch('/work/voice/dur.json')).json().catch(() => ({}));
