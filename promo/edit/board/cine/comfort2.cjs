@@ -1,0 +1,15 @@
+// 대륙별 Comfort Food: 냄비도 없이 어떻게 익힐까? → 땅속! → 달군 돌, 재료, 흙 → 몇 시간 뒤 → 항이. 무대는 hangi/stage.js, APP 은 저장소와 글꼴을 이은 폴더
+const fs = require('fs'), D = (() => { try { return JSON.parse(fs.readFileSync(`${process.env.S}/work/voice/comfort2.json`)).d; } catch { return [2.4, 2.6, 2.6, 3.0, 1.6, 3.2]; } })();
+const L = [D[0] + 0.4, D[1] + 2.4, Math.max(3.4, D[2] + 0.6), Math.max(3.9, D[3] + 0.7), Math.max(2.5, D[4] + 0.7), D[5] + 1.5], T = [0]; L.forEach((x) => T.push(+(T.at(-1) + x).toFixed(3)));
+const [, a, b, c, d, e, end] = T, P = { dig: b + 0.15, stone: b + 1.15, heat: b + 2.1, fill: c + 0.1, cover: c + 2.3, open: e + 0.1 }, H = !!process.env.WIDE, x = H ? -3.0 : 0, small = process.env.DRAFT ? 0.5 : 1;
+const cam = H ? [
+  [0, [x + 1.2, 2.8, 8.6], [x + 0.4, 1.5, 0.6], 44], [a - 0.05, [x, 3.6, 10.6], [x, 1.9, 0], 44, 'lin'], [a, [x - 1, 4.4, 12.4], [x, 2.1, -0.5], 44, 'cut'], [b - 0.05, [x + 0.6, 4.2, 11.6], [x, 2.1, -0.5], 44, 'lin'],
+  [b, [x, 4.6, 12.0], [x, 1.0, 0.5], 44, 'cut'], [P.stone, [x + 0.4, 2.2, 11.4], [x, -0.3, 1], 44, ''], [c - 0.05, [x * 0.8, 0.6, 9.6], [x * 0.8, -0.9, 1.2], 44, ''], [c, [x * 0.8 + 1, 2.0, 10.8], [x * 0.8, -0.3, 1], 44, 'cut'], [d - 0.05, [x * 0.8, 1.8, 11.4], [x * 0.8, 0, 1], 44, 'lin'],
+  [d, [x, 2.4, 15.4], [x, 2.4, 0], 44, 'cut'], [e - 0.05, [x, 2.2, 14.2], [x, 2.2, 0], 44, 'lin'], [e, [x * 0.8, 3.4, 11.8], [x * 0.8, 1.5, 0.5], 44, 'cut'], [e + 1.4, [x * 0.8, 3.0, 9.4], [x * 0.8, 1.3, 0.8], 44, ''], [end + 3, [x, 4.0, 12.8], [x, 1.8, 0], 44, 'out'],
+] : [
+  [0, [1.0, 3.0, 9.4], [0, 1.5, 0.6], 52], [a - 0.05, [-0.6, 3.8, 12.0], [0, 2.2, 0], 52, 'lin'], [a, [-0.8, 4.6, 14.0], [0, 2.9, -0.5], 52, 'cut'], [b - 0.05, [0.6, 4.4, 13.0], [0, 2.8, -0.5], 52, 'lin'],
+  [b, [0, 5.0, 13.2], [0, 1.8, 0.5], 52, 'cut'], [P.stone, [0.4, 2.4, 12.2], [0, 0.2, 1], 52, ''], [c - 0.05, [0, 0.9, 9.8], [0, -0.5, 1.2], 52, ''], [c, [1.0, 2.2, 11.4], [0, 0.2, 1], 52, 'cut'], [d - 0.05, [0, 2.0, 12.4], [0, 0.6, 1], 52, 'lin'],
+  [d, [0, 2.6, 17.0], [0, 3.1, 0], 52, 'cut'], [e - 0.05, [0, 2.4, 15.8], [0, 2.9, 0], 52, 'lin'], [e, [0, 3.8, 13.2], [0, 2.1, 0.5], 52, 'cut'], [e + 1.4, [0, 3.4, 10.4], [0, 1.9, 0.8], 52, ''], [end + 3, [0, 4.4, 14.0], [0, 2.4, 0], 52, 'out'],
+];
+module.exports = { T, P, key: { T, ...P }, name: H ? 'comfort2h' : 'comfort2', url: 'repo/promo/edit/board/cine/hangi/', w: (H ? 1920 : 1080) * small, h: (H ? 1080 : 1920) * small, cam, cv: '#c', view: '__hg', hide: '.none', ready: () => !!window.__hg?.ready && document.fonts.status === 'loaded',
+  async run(A) { await A.warm(0.5); await A.to(P.dig); await A.ev(() => __hg.dig()); await A.to(P.stone); await A.ev(() => __hg.stones(0)); await A.to(P.heat); await A.ev(() => __hg.heat()); await A.to(P.fill); await A.ev(() => __hg.fill(0.42)); await A.to(P.cover); await A.ev(() => __hg.cover()); await A.to(d); await A.ev(() => __hg.time()); await A.to(P.open); await A.ev(() => { __hg.open(); __hg.mood('cheer'); }); await A.to(P.open + 0.5); await A.ev(() => __hg.party()); await A.to(end + 1); } };
