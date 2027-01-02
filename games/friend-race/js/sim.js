@@ -30,7 +30,7 @@ export function step(R, dt, input = []) {
   R.events = []; R.t += dt; const { K, karts } = R, L = K.L; const lead = Math.max(...karts.filter((k) => k.human).map((k) => dist(R, k)), -99);
   for (const b of R.boxes) b.off = Math.max(0, b.off - dt);
   for (const k of karts) {
-    const inp = (k.human && !k.done && input[k.i]) || {}, st = k.human && !k.done ? (inp.auto ? clamp(-1, 1, -k.d * 0.3) : clamp(-1, 1, inp.steer || 0)) : drive(R, k, dt); k.steer += (st - k.steer) * Math.min(1, dt * 9); k.wait = Math.max(0, k.wait - dt); if (inp.use) use(R, k); if (inp.power) power(R, k);
+    const inp = (k.human && !k.done && input[k.i]) || {}, st = k.human && !k.done ? clamp(-1, 1, inp.steer || 0) : drive(R, k, dt); k.steer += (st - k.steer) * Math.min(1, dt * 9); k.wait = Math.max(0, k.wait - dt); if (inp.use) use(R, k); if (inp.power) power(R, k);
     k.boost = Math.max(0, k.boost - dt); k.shield = Math.max(0, k.shield - dt); k.slow = Math.max(0, k.slow - dt); k.spin = Math.max(0, k.spin - dt);
     const P = k.cut ? K.cut.at(k.u, 0) : K.at(k.s, 0), half = k.cut ? K.cut.w / 2 : W, off = Math.abs(k.d) > half; if (!off && k.spin <= 0 && !k.done && k.v > 6) k.power = Math.min(1, k.power + dt * k.v / TOP / CHARGE);
     let top = TOP * k.skill * (1 - P.slope * 0.32) * (1 - Math.abs(k.steer) * 0.05);
@@ -38,7 +38,7 @@ export function step(R, dt, input = []) {
     if (k.human && k.place > 2) top *= 1.03; if (off && !k.air) top *= 0.62; if (k.boost > 0) top *= 1.42; if (k.slow > 0) top *= 0.6; if (k.spin > 0) top *= 0.25; if (k.done) top = 15;
     k.v += (top - k.v) * Math.min(1, dt * (k.spin > 0 ? 5 : k.boost > 0 ? 3.2 : top < k.v ? 1.8 : 1.15));
     // 굽은 길에서는 바깥으로 밀려요. 핸들로 버텨요
-    const grip = k.air ? 0.35 : 1; k.side += (k.steer * 10.5 * Math.min(1, k.v / 14) - k.side) * Math.min(1, dt * 8 * grip); const push = -P.bend * k.v * k.v * 0.17 * (k.human && !inp.auto ? 0.8 : 0.25); k.d += (k.side + push * grip) * dt;
+    const grip = k.air ? 0.35 : 1; k.side += (k.steer * 10.5 * Math.min(1, k.v / 14) - k.side) * Math.min(1, dt * 8 * grip); const push = -P.bend * k.v * k.v * 0.17 * (k.human ? 0.8 : 0.25); k.d += (k.side + push * grip) * dt;
     const wall = k.cut ? half + 0.8 : W + 3.2; if (Math.abs(k.d) > wall) { k.d = Math.sign(k.d) * wall; k.side *= -0.35; if (!k.cut) k.v *= 1 - dt * 0.9; }
     // 앞으로
     const s0 = k.s, go = k.v * dt;

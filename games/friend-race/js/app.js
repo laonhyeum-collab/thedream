@@ -38,11 +38,10 @@ function layPads() {
     return { el: d, fast: $d('.fast'), rank: $d('.rank span'), lap: $d('.lap'), bar: $d('.bar'), faces: [...d.querySelectorAll('.bar i')], up: $d('.up'), upTo: $d('.up span'), msg: $d('.msg'), key: $d('.key'), sp: $d('.sp'), num: $d('.sp b'), pw, cells: [...d.querySelectorAll('.pw u')], it, was: null, base: i + 1, same: 0, next: 0 }; }); }
 // big: 바퀴·도착처럼 꼭 알려야 하는 말. 「따라잡았어요」가 떠 있으면 작은 말은 쉬어요
 const say = (i, t, big) => { const p = pads[i]; if (!p || (!big && p.up.classList.contains('on'))) return; p.up.classList.remove('on'); p.msg.textContent = t; p.msg.classList.add('on'); clearTimeout(p.tm); p.tm = setTimeout(() => p.msg.classList.remove('on'), 1300); }, shout = (t) => { const b = $('#big'); b.classList.remove('on'); b.textContent = t; void b.offsetWidth; b.classList.add('on'); };
-// 앞지른 자리가 0.35초 그대로면 크게 알려 줘요(옆에서 나란히 달릴 때 깜빡이지 않게). 혼자 달릴 때는 가끔 얼굴도 보여 줘요
+// 앞지른 자리가 0.35초 그대로면 크게 알려 줘요(옆에서 나란히 달릴 때 깜빡이지 않게). 화면은 바꾸지 않아요: 달리던 흐름이 끊기지 않게
 function passed(i, k, dt) {
   const p = pads[i]; if (k.done || race.t < 4) { p.base = k.place; p.same = 0; return; } if (k.place === p.base) { p.same = 0; return; } p.same = p.at === k.place ? p.same + dt : 0; p.at = k.place; if (p.same < 0.35) return; const from = p.base; p.base = k.place; p.same = 0; if (k.place > from || race.t < p.next) return; p.next = race.t + 3;
-  p.upTo.textContent = `${from}등 → ${k.place}등`; p.msg.classList.remove('on'); p.up.classList.remove('on'); void p.up.offsetWidth; p.up.classList.add('on'); clearTimeout(p.ut); p.ut = setTimeout(() => p.up.classList.remove('on'), 1500); beep(700, 0.25, 'triangle', 1200);
-  if (st.n === 1 && !k.cut && !k.air && k.spin <= 0 && race.t > (race.look || 0) && race.laps * K.L - k.s > 90 && view.look()) race.look = race.t + 12;
+  p.upTo.textContent = `${from}등 → ${k.place}등`; p.msg.classList.remove('on'); p.up.classList.remove('on'); void p.up.offsetWidth; p.up.classList.add('on'); clearTimeout(p.ut); p.ut = setTimeout(() => p.up.classList.remove('on'), 1100); beep(700, 0.25, 'triangle', 1200);
 }
 // 위치 막대: 맨 위가 결승. 얼굴끼리 겹치지 않게 벌려요
 function places(p, me) {
@@ -60,8 +59,7 @@ async function go() {
   for (const t of ['3', '2', '1']) { await new Promise((r) => setTimeout(r, 900)); if (my !== on) return; shout(t); beep(440); } await new Promise((r) => setTimeout(r, 900)); if (my !== on) return; shout('출발!'); beep(880, 0.4); state = 'run'; setTimeout(() => pads.forEach((p) => { p.key.hidden = true; }), 2500);
 }
 function tick(dt) {
-  if (view.cut) dt *= 0.6;   // 얼굴을 보여 주는 동안은 천천히, 운전은 저절로
-  if (state === 'run') { const pad = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; const inp = Array.from({ length: st.n }, (_, i) => { const h = hold[i] || {}, g = pad[i], ax = g ? (Math.abs(g.axes[0]) > 0.2 ? g.axes[0] : 0) + (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0) : 0, o = { steer: (h.r || 0) - (h.l || 0) + ax, use: h.use || !!g?.buttons[0]?.pressed, power: h.power || !!g?.buttons[1]?.pressed, auto: !!view.cut && i === 0 }; h.use = h.power = false; return o; });
+  if (state === 'run') { const pad = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; const inp = Array.from({ length: st.n }, (_, i) => { const h = hold[i] || {}, g = pad[i], ax = g ? (Math.abs(g.axes[0]) > 0.2 ? g.axes[0] : 0) + (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0) : 0, o = { steer: (h.r || 0) - (h.l || 0) + ax, use: h.use || !!g?.buttons[0]?.pressed, power: h.power || !!g?.buttons[1]?.pressed }; h.use = h.power = false; return o; });
     const n = Math.max(1, Math.ceil(dt / 0.034)); for (let j = 0; j < n; j++) { step(race, dt / n, inp); for (const i of inp) i.use = i.power = false; for (const e of race.events) told(e); if (race.over) break; } race.karts.slice(0, st.n).forEach((k, i) => passed(i, k, dt)); hud(); if (race.over) finish(); }
   view.frame(race, dt);
 }
