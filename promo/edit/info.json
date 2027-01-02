@@ -524,5 +524,26 @@
   "login": 0,
   "no": 25,
   "url": "https://laonhyeum-collab.github.io/thedream/daeun/comfort-food/"
+ },
+ {
+  "key": "claw",
+  "name": "문방구 앞 인형뽑기",
+  "path": "games/doll-claw/",
+  "concept": "잡힐까 놓칠까",
+  "short": "집게로 인형을 뽑아 하나씩 공개",
+  "long": "선생님이 적어 둔 항목을 집게로 인형을 뽑아 공개하는 교실용 뽑기",
+  "pin": "우리 반은 무엇을 걸까요?",
+  "desc": "선생님이 뽑을 항목을 몰래 적어 두고, 교실 화면에서 집게로 인형을 뽑아 하나씩 공개해요. 난이도는 세 가지예요.",
+  "tags": [
+   "인형뽑기",
+   "교실뽑기",
+   "학급활동",
+   "수업도구",
+   "말랑친구들",
+   "초등수업"
+  ],
+  "login": 0,
+  "no": 123,
+  "url": "https://laonhyeum-collab.github.io/thedream/games/doll-claw/"
  }
 ]
