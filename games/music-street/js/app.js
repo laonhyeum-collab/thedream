@@ -29,7 +29,7 @@ function fitStage() {
 const show = (id) => { screens.forEach((s) => { $(s).hidden = s !== id; }); if (view) { if (id === 'play') view.start(); else view.stop(); } };
 
 // 이번에 화면을 연 동안만 기억해요(저장 안 함)
-const session = { best: {}, weak: { hotteok: {}, goguma: {}, eomuk: {}, choco: {} }, unlockAll: false };
+const session = { best: {}, weak: { hotteok: {}, goguma: {}, eomuk: {}, choco: {} }, unlockAll: !!SKIN.open };
 let shop = 'hotteok';
 const SHOP_UI = {
   hotteok: { title: '🥞 호떡 가게', icon: '🥞', item: '호떡', color: '#FF9D3D', levels: LEVELS, Round: HotteokRound, tags: ['굽는 중', '다 됐어요!', '탔어요'],
@@ -98,7 +98,7 @@ function openLevels() {
     b.addEventListener('click', () => startRound(L.level));
     g.append(b);
   }
-  $('levelHelp').textContent = `별을 1개 이상 받으면 다음 단계가 열려요 · ${ui().help}`;
+  $('levelHelp').textContent = SKIN.open ? ui().help : `별을 1개 이상 받으면 다음 단계가 열려요 · ${ui().help}`; $('unlockAll').hidden = !!SKIN.open;
 }
 
 function levelText(L) {

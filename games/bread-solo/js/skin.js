@@ -10,6 +10,7 @@ SKIN.ui = Object.fromEntries(Object.entries(TASTE).map(([id, [n]]) => [id, same(
 for (const L of CHOCO_LEVELS) L.text = L.text.replace('컵 고르기', '크기 고르기').replace('꾹 따르기', '꾹 붓기').replace('컵·따르기', '크기·붓기');
 const FISH = (w) => `<svg viewBox="0 0 120 76" width="${w}" aria-hidden="true"><path d="M5 38C12 8 52-2 78 22C84 28 90 26 94 22Q104 10 116 10Q108 26 107 38Q108 50 116 66Q104 66 94 54C90 50 84 48 78 54C52 78 12 68 5 38Z" fill="#F0B65C" stroke="#4A2418" stroke-width="5" stroke-linejoin="round"/><path d="M34 20Q44 38 34 56M50 26q9 6 0 12M50 40q9 6 0 12M64 32q9 6 0 12" fill="none" stroke="#A8652E" stroke-width="4" stroke-linecap="round"/><circle cx="21" cy="31" r="4.5" fill="#4A2418"/></svg>`;
 SKIN.size = (n) => FISH({ 0.5: 34, 1: 46, 2: 62, 3: 76, 4: 90 }[n]); SKIN.pour = ['<span>꾹 눌러 반죽을 부어요</span>', '꾹 눌러 반죽 붓기'];
+SKIN.open = true;
 SKIN.pic = (id) => globalThis.PICS?.[id] || `./img/${id}.webp`;
 // 맛마다 반죽 색이 조금 달라요: 팥(기본) · 슈크림(우유빛) · 고구마(노란 주황) · 초코(갈색)
 const DOUGH = { hotteok: { raw: 0xFFF3D8, rawTo: 0xF2CC84, hot: 0xEDB052, hotTo: 0xA5602A, stack: 0xE5A348 }, goguma: { raw: 0xFFFBEF, rawTo: 0xFFEBB8, hot: 0xFFE08A, hotTo: 0xC08A3E, stack: 0xFFDB84 }, eomuk: { raw: 0xFFD08A, rawTo: 0xF7A850, hot: 0xF08A32, hotTo: 0xA04E1C, stack: 0xEC8A36 }, choco: { raw: 0xC99A78, rawTo: 0xA06C4A, hot: 0x8E5636, hotTo: 0x5E3420, stack: 0x8E5636 } };

@@ -36,9 +36,9 @@ function setTab(names) {
   $('#numBox').hidden = names; $('#nameBox').hidden = !names; paintPrizes();
 }
 $('#tabNum').onclick = () => setTab(false);
-$('#tabName').onclick = () => { setTab(true); $('#tabOnline').classList.remove('on'); $('#onlineNote').hidden = true; };
+$('#tabName').onclick = () => { setTab(true); $('#tabOnline')?.classList.remove('on'); $('#onlineNote').hidden = true; };
 // 👥 배움섬 안에서 열면: 지금 섬에 들어와 있는 우리 반 친구 별명을 불러와 별명 칸에 넣어요(빼고 싶은 줄은 지우면 돼요)
-const inIsland = window.parent && window.parent !== window;
+const inIsland = !!$('#tabOnline') && window.parent && window.parent !== window;
 if (inIsland) {
   $('#tabOnline').hidden = false;
   $('#tabOnline').onclick = () => { window.parent.postMessage({ type: 'island-online' }, location.origin); };
