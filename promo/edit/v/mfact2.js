@@ -12,6 +12,6 @@ export default (v, E) => {
     S(5, 'mf6', (g, t) => { film(g, T()[5], t); head(g, ['[딱 맞았다!]'], t, 300, 180, { h: ['[딱]', '[맞았다!]'], hs: 140 }); }, { sfx: [['tada', 0.05]] }),
     D.end('mf7', ['#FFDCCB', '#F4A58C'], { f: F2, name: ['뮤직 플레이', '팩토리'], top: '내 귀는 몇 점일까?', say: ['쌓은 모양이 음악이 되는', '빙수컵 연주'], hi: RED, btn: RED, hero: [Math.round((T()[5] - 0.5) * 30), [0, 0.2, 1, 0.62]], sz: 160, hsz: 128 }),
   ];
-  const thumb = (g) => { g.clip(D.clip, Math.round((T()[4] - 0.4) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['몇 층이', '[다를까?]'], 300, 230, 128, 9, { f: F, wt: 400, st, sw: 28, hi: '#FFE066', lh: 150, max: 560 }); };
-  return { clips: [D.clip], fonts: [F, F2], qr: 'mfact', get music() { return [['parking', T()[6], 0]]; }, scenes, thumb, mix: { app: 0, music: 0.5, sfx: 1.1 } };   // 노래를 들어야 하니 배경 음악은 마지막 화면에만
+  const thumb = (g) => { g.clip(D.clip, Math.round((T()[3] - 0.3) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['몇 층이', '[다를까?]'], 300, 230, 128, 9, { f: F, wt: 400, st, sw: 28, hi: '#FFE066', lh: 150, max: 560 }); };
+  return { clips: [D.clip], fonts: [F, F2], qr: 'mfact', get music() { return [['parking', T()[5] + 0.2, 0]]; }, scenes, thumb, mix: { app: 0, music: 0.5, sfx: 1.1 } };   // 노래를 들어야 하니 배경 음악은 마지막 화면에만
 };
