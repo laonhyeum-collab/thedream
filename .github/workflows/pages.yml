@@ -156,6 +156,9 @@ jobs:
         working-directory: games/friend-race
         run: npm test
 
+      - name: 경주 배포용 파일 길 검사
+        run: node --test games/race-solo/tests/solo.test.js
+
       - name: 수업 교안 검사
         working-directory: lessons
         run: npm test
@@ -217,6 +220,9 @@ jobs:
           # 사이트 안 링크로 가는 페이지가 빠지지 않았는지 확인 (개념 화면 concept.html 누락 재발 방지)
           for f in index.html concept.html js/m21.js video/m21_func1.mp4; do test -f _site/math-drill/$f || { echo "math-drill/$f 누락"; exit 1; }; done
           node site/add-back.mjs _site   # 앱마다 「돌아가기」 단추
+          # 배포용 파일(내려받아 인터넷 없이 여는 html). 돌아가기 단추는 넣지 않아요
+          mkdir -p _site/files /tmp/esb && npm install --prefix /tmp/esb --no-save --silent esbuild@0.28.2
+          ESBUILD=/tmp/esb/node_modules/esbuild node games/race-solo/build.mjs _site/files/malang-race.html
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
