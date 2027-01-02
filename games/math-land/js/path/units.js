@@ -8,6 +8,13 @@ export const UNITS = {
     { id: 'cart', name: '덧셈과 뺄셈', game: '당근 수레', how: '당근을 담고 꺼내서 수를 맞춰요', tone: '#A5623A', stages: ['모으기', '가르기', '더하기', '빼기', '대왕 도전'] },
     { id: 'comp', name: '비교하기', game: '누가 누가 더', how: '셋을 견주어 보고 하나를 골라요', tone: '#3F7F6E', stages: ['길이', '높이', '무게', '넓이', '담는 양과 대왕 도전'] },
     { id: 'bead', name: '50까지의 수', game: '구슬 발', how: '10개씩 줄과 낱개로 구슬을 꿰어요', tone: '#B5713E', stages: ['10과 십몇', '10개씩 묶어 세기', '50까지 만들기', '수의 차례', '대왕 도전'] }] },
+  12: { title: '1학년 2학기 스케치북 길', art: 'book', units: [
+    { id: 'flat', name: '100까지의 수', game: '백 칸 아파트', how: '위아래로 10씩, 옆으로 1씩 옮겨 창문에 불을 켜요', tone: '#B5713E', stages: ['몇십', '99까지의 수', '수의 차례', '더 큰 수, 더 작은 수', '짝수·홀수와 대왕 도전'] },
+    { id: 'pop', name: '덧셈과 뺄셈(1)', game: '풍선 팡팡', how: '알맞은 수가 되는 풍선을 골라 터뜨려요', tone: '#3F7F6E', stages: ['10이 되는 짝', '세 수의 덧셈', '10에서 빼기', '10을 만들어 더하기', '대왕 도전'] },
+    { id: 'clock', name: '모양과 시각', game: '뻐꾸기 시계', how: '바늘을 돌려 시각을 맞추면 뻐꾸기가 나와요', tone: '#A5623A', stages: ['□ △ ○ 모양 찾기', '모양의 생김새', '몇 시', '몇 시 30분', '대왕 도전'] },
+    { id: 'egg', name: '덧셈과 뺄셈(2)', game: '열 칸 달걀판', how: '달걀을 옮겨 10을 만들고 답을 골라요', tone: '#C98A3A', stages: ['10을 만들어 더하기', '십몇이 되는 덧셈', '10을 이용해 빼기', '십몇에서 빼기', '대왕 도전'] },
+    { id: 'train', name: '규칙 찾기', game: '무늬 기차', how: '규칙을 찾아 빈 칸에 알맞은 짐을 실어요', tone: '#6F8F4A', stages: ['번갈아 놓기', '셋씩 되풀이', '색과 크기', '수의 규칙', '대왕 도전'] },
+    { id: 'candy', name: '덧셈과 뺄셈(3)', game: '사탕 저울', how: '봉지와 낱개를 올려 저울을 맞춰요', tone: '#B5623A', stages: ['몇십과 몇', '몇십끼리', '두 자리 수 더하기', '두 자리 수 빼기', '대왕 도전'] }] },
   // 2학년은 누런 상자 종이와 색테이프
   2: { title: '2학년 색테이프 길', art: 'craft', units: [
     { id: 'tower', name: '세 자리 수', game: '뛰어 올라 탑', how: '100층, 10층, 1층씩 뛰어 알맞은 층에 서요', tone: '#B5623A', stages: ['몇백과 몇백몇십', '세 자리 수', '뛰어 세기', '더 큰 수, 더 작은 수', '대왕 도전'] },
@@ -46,6 +53,8 @@ export const UNITS = {
     { id: 'pie', name: '여러 가지 그래프', game: '그래프 피자', how: '그래프에 맞게 토핑을 문질러 올려 구워요', tone: '#5F7340', stages: ['띠그래프 빵', '원그래프 피자', '수를 백분율로', '빠진 것 찾기', '대왕 도전'] },
     { id: 'vol', name: '부피와 겉넓이', game: '화물 쏙쏙', how: '상자가 몇 개 들어갈지 셈해 트럭을 채워요', tone: '#8A5A3A', stages: ['상자 세어 싣기', '부피 셈하기', '정육면체와 직육면체', '겉넓이', '대왕 도전'] }] },
 };
+/** 2학기 길은 학년 뒤에 2를 붙인 번호예요: 1학년 2학기 = 12 */
+export const term2 = (g) => g * 10 + 2, gradeOf = (k) => (k > 9 ? (k / 10) | 0 : +k), other = (k) => (k > 9 ? (k / 10) | 0 : term2(+k));
 /** 미션 하나에 나오는 문제 수 */
 export const ASKS = 5;
 export const STEPS = 5, total = (g) => UNITS[g].units.length * STEPS;
@@ -53,7 +62,7 @@ export const STEPS = 5, total = (g) => UNITS[g].units.length * STEPS;
 export const at = (g, i) => { const u = Math.min(UNITS[g].units.length - 1, (i / STEPS) | 0); return { u, s: i - u * STEPS, unit: UNITS[g].units[u] }; };
 /** 깬 수만큼만 열려요: 깬 미션은 다시 할 수 있고, 바로 다음 하나만 새로 할 수 있어요 */
 export const open = (cleared, i) => i <= cleared;
-/** 이 학년 길을 끝까지 깼나요 */
-export const cleared = (prog, g) => !!UNITS[g] && (prog[g]?.n || 0) >= total(g);
+/** 이 학년 길을 끝까지 깼나요 (2학기 길이 있으면 두 길 모두) */
+export const cleared = (prog, g) => !!UNITS[g] && [g, term2(g)].every((k) => !UNITS[k] || (prog[k]?.n || 0) >= total(k));
 /** 내 학년과 아래 학년은 언제나 들어가요. 위 학년은 내 학년부터 차례로 다 깨야 열려요. 막고 있는 학년을 돌려주고, 들어갈 수 있으면 0이에요 */
 export const blocked = (prog, mine, k) => { for (let g = mine; g < k; g++) if (!cleared(prog, g)) return g; return 0; };

@@ -7,15 +7,15 @@ import { ART } from './art.js';
 import { MARK } from './marks.js';
 import { star } from '../props.js';
 import { dusk, makeKing } from '../chase/world.js';
-import { UNITS, ASKS, STEPS, at, open, total } from './units.js';
+import { UNITS, ASKS, STEPS, at, open, total, other } from './units.js';
 import { slide } from '../chase/music.js';
 import * as snd from '../sound.js';
 const ROW = 30, W = 84, HOLD = 26, el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t);
 export class Path {
-  constructor(R, root, ar, { who, grade, prog, play, done }) {
+  constructor(R, root, ar, { who, grade, prog, play, done, turn }) {
     this.art = ART[UNITS[grade].art || 'paper'];
-    Object.assign(this, { R, root, ar, who, grade, prog, play, done, n: total(grade), live: true, time: 0, quality: 0, wide: 0, zoom: 0, jobs: [] }); this.S = new T.Scene(); this.cam = new T.PerspectiveCamera(40, 1, 0.5, 800); this.look = new Look(R, this.S, this.cam, { bloom: 0.16 }); this.fx = new Fx(this.S, { stars: 160, dots: 160 }); this.at = new T.Vector3(); this.eye = new T.Vector3(); this.v = new T.Vector3(); this.ray = new T.Raycaster();
-    const h = (this.hud = el('section', 'path')); h.innerHTML = '<div class="pa-top"><span class="chip"></span><span class="chip pa-star"></span></div><div class="pa-tags"></div><div class="pa-card"><div><small></small><b></b><p></p></div><button type="button" class="big"></button></div><div class="pa-side"><button type="button" class="mid" data-k="wide">전체 길</button><button type="button" class="mid" data-k="desk">책상으로</button></div>'; root.append(h); const q = (s) => h.querySelector(s); Object.assign(this, { card: q('.pa-card'), go: q('.pa-card button'), tags: q('.pa-tags') }); q('.pa-top .chip').textContent = UNITS[grade].title; this.go.onclick = () => { snd.tap(); this.begin(); }; q('[data-k=desk]').onclick = () => { snd.tap(); this.done(); }; this.wideBtn = q('[data-k=wide]'); this.wideBtn.onclick = () => { snd.tap(); this.wide = this.wide ? 0 : 1; this.wideBtn.textContent = this.wide ? '가까이 보기' : '전체 길'; h.classList.toggle('wide', !!this.wide); };
+    Object.assign(this, { R, root, ar, who, grade, prog, play, done, turn, n: total(grade), live: true, time: 0, quality: 0, wide: 0, zoom: 0, jobs: [] }); this.S = new T.Scene(); this.cam = new T.PerspectiveCamera(40, 1, 0.5, 800); this.look = new Look(R, this.S, this.cam, { bloom: 0.16 }); this.fx = new Fx(this.S, { stars: 160, dots: 160 }); this.at = new T.Vector3(); this.eye = new T.Vector3(); this.v = new T.Vector3(); this.ray = new T.Raycaster();
+    const h = (this.hud = el('section', 'path')); h.innerHTML = '<div class="pa-top"><span class="chip"></span><span class="chip pa-star"></span></div><div class="pa-tags"></div><div class="pa-card"><div><small></small><b></b><p></p></div><button type="button" class="big"></button></div><div class="pa-side"><button type="button" class="mid" data-k="wide">전체 길</button><button type="button" class="mid" data-k="term"></button><button type="button" class="mid" data-k="desk">책상으로</button></div>'; root.append(h); const q = (s) => h.querySelector(s); Object.assign(this, { card: q('.pa-card'), go: q('.pa-card button'), tags: q('.pa-tags') }); q('.pa-top .chip').textContent = UNITS[grade].title; this.go.onclick = () => { snd.tap(); this.begin(); }; q('[data-k=desk]').onclick = () => { snd.tap(); this.done(); }; { const b = q('[data-k=term]'); b.hidden = !UNITS[other(grade)] || !turn; b.textContent = grade > 9 ? '1학기 길' : '2학기 길'; b.onclick = () => { if (this.busy) return; snd.tap(); turn(other(grade)); }; } this.wideBtn = q('[data-k=wide]'); this.wideBtn.onclick = () => { snd.tap(); this.wide = this.wide ? 0 : 1; this.wideBtn.textContent = this.wide ? '가까이 보기' : '전체 길'; h.classList.toggle('wide', !!this.wide); };
   }
   // ---------- 만들기 ----------
   async load() {

@@ -15,7 +15,8 @@ import { MAKE1 } from './problems1.js';
 import { MAKE2 } from './problems2.js';
 import { MAKE3 } from './problems3.js';
 import { MAKE5 } from './problems5.js';
-const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE5, ...MAKE6 };
+import { MAKE1B } from './problems1b.js';
+const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE5, ...MAKE6, ...MAKE1B };
 import * as snd from '../sound.js';
 export const el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t), GLOW = { n: 30, power: 9, up: 8, size: 0.3, colors: [0xFFD23D, 0xFFFFFF, 0x4FC788, 0xF98F3F] };
 /** {3/4}는 위아래로 쌓은 분수로 보여 줘요 */
@@ -78,6 +79,8 @@ export class Play {
   /** 나 말고 다른 말랑 친구들 n명 */
   pals(n, skip = 0) { const ids = ['gom', 'dwaeji', 'daram', 'peng', 'mal', 'goyang', 'gae', 'yang', 'horang', 'girin', 'so', 'tokki', 'wonsung', 'byeong'].filter((k) => k !== this.who).slice(skip, skip + n); return Promise.all(ids.map((k) => friend3d(k))); }
   render(n) { const R = this.R; if (n % (this.quality > 1 ? 2 : 1) === 0) R.shadowMap.needsUpdate = true; if (this.quality > 1) { R.toneMapping = T.NeutralToneMapping; R.setRenderTarget(null); R.render(this.S, this.cam); } else { R.toneMapping = T.NoToneMapping; this.look.render(this.at); R.toneMapping = T.NeutralToneMapping; } }
+  /** 누른 물건의 번호(userData.i). 없으면 -1 */
+  which(e, list) { let o = this.hit(e, list)?.object; while (o && o.userData.i === undefined) o = o.parent; return o ? o.userData.i : -1; }
   tick() {} down() {} moveTo() {} up() {}
   close() { this.live = false; this.jobs = []; removeEventListener('keydown', this.onkey); this.hud.remove(); this.S.traverse((m) => { m.geometry?.dispose?.(); for (const k of [m.material].flat()) { k?.map?.dispose?.(); k?.dispose?.(); } }); this.S.environment?.dispose(); for (const t of [this.look.main, this.look.ref, ...this.look.small.flat()]) t.dispose(); }
 }

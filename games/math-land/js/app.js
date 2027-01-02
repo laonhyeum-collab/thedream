@@ -10,7 +10,7 @@ import { GC } from './props.js';
 import { FishGame } from './fish.js';
 import { Chase } from './chase/game.js';
 import { Path } from './path/path.js';
-import { blocked, UNITS } from './path/units.js';
+import { blocked, UNITS, term2 } from './path/units.js';
 import { BusGame } from './play/bus.js';
 import { RollGame } from './play/roll.js';
 import { CartGame } from './play/cart.js';
@@ -22,6 +22,12 @@ import { GateGame } from './play/gate.js';
 import { WormGame } from './play/worm.js';
 import { SortGame } from './play/sort.js';
 import { FieldGame } from './play/field.js';
+import { FlatGame } from './play/flat.js';
+import { PopGame } from './play/pop.js';
+import { ClockGame } from './play/clock.js';
+import { EggGame } from './play/egg.js';
+import { TrainGame } from './play/train.js';
+import { CandyGame } from './play/candy.js';
 import { SafeGame } from './play/safe.js';
 import { LockGame } from './play/lock.js';
 import { GearGame } from './play/gear.js';
@@ -94,8 +100,9 @@ function home() { if (road) endPath(); else if (chase) endChase(); if (game) qui
 // ---------- 가까이 가면 나오는 단추 ----------
 const GAMES = { 1: [FishGame, '몇 마리 낚시'], 4: [null, '길'], 6: [null, '길'] }, close = (p, r) => Math.hypot(pos[0] - p[0], pos[1] - p[1]) < r, TOP = [SLIDE.x, -41];
 const nearNow = () => { for (const k in GRADES) if (lock(k) && close(GRADES[k].stand, 11)) return 'x' + k; for (const k in GAMES) if (close(GRADES[k].stand, 11)) return 'g' + k; if (close(SPOTS.pond.at, 15)) return 'boat'; if (close(SPOTS.dice.at, 13)) return 'dice'; if (y > 5.4 && close(TOP, 4.5)) return 'slide'; if (close(SPOTS.slide.stand, 9) && y < 1) return 'climb'; return ''; }, ACT = { boat: '종이배 타기', dice: '주사위 굴리기', slide: '미끄럼틀 타기', climb: '책 계단 오르기' };
-const paintAct = () => { $('#act').hidden = !near; $('#act2').hidden = $('#act3').hidden = near !== 'g1'; $('#act2').textContent = '몇 마리 낚시'; $('#act3').textContent = '지우개 대왕 쫓기'; $('#act').textContent = near[0] === 'x' ? `${near[1]}학년 잠김` : UNITS[near[1]] && near[0] === 'g' ? `${near[1]}학년 길로 들어가기` : near[0] === 'g' ? `${GAMES[near[1]][1]} ${done[near[1]] ? '한 번 더' : '시작'}` : ACT[near] || ''; };
+const paintAct = () => { $('#act').hidden = !near; $('#act2').hidden = $('#act3').hidden = near !== 'g1'; $('#act2').textContent = '몇 마리 낚시'; $('#act3').textContent = '지우개 대왕 쫓기'; { const two = near[0] === 'g' && UNITS[term2(+near[1])]; $('#act4').hidden = !two; $('#act4').textContent = `${near[1]}학년 2학기 길`; } $('#act').textContent = near[0] === 'x' ? `${near[1]}학년 잠김` : UNITS[near[1]] && near[0] === 'g' ? `${near[1]}학년 ${UNITS[term2(+near[1])] ? '1학기 길' : '길로 들어가기'}` : near[0] === 'g' ? `${GAMES[near[1]][1]} ${done[near[1]] ? '한 번 더' : '시작'}` : ACT[near] || ''; };
 $('#act2').onclick = () => { snd.wake(); snd.tap(); play('1'); };
+$('#act4').onclick = () => { snd.wake(); snd.tap(); if (near[0] === 'g') openPath(term2(+near[1])); };
 $('#act3').onclick = () => { snd.wake(); snd.tap(); startChase(); };
 $('#act').onclick = () => { snd.wake(); snd.tap(); if (near[0] === 'x') lockSay(near[1]); else if (near[0] === 'g' && UNITS[near[1]]) openPath(+near[1]); else if (near[0] === 'g') play(near[1]); else if (near === 'boat') sail(); else if (near === 'dice') dice(); else if (near === 'slide') slide(); else if (near === 'climb') walkTo([SLIDE.x, -42]); };
 // ---------- 종이배·미끄럼틀·주사위 ----------
@@ -108,9 +115,9 @@ async function startChase() {
   try { await G.load(); } catch (e) { console.error(e); opening = false; G.close(); $('#fade').classList.remove('on'); mode = 'walk'; root.classList.remove('busy'); ar.say('놀이를 불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); return; } opening = false; if (!live) { G.close(); $('#fade').classList.remove('on'); return; } chase = G; root.classList.add('chasing'); ar.sayEl.hidden = true; fx.stop(); size(); await wait(120); $('#fade').classList.remove('on'); G.start(); }
 function endChase() { chase.close(); chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); }
 // ---------- 학년 길: 길 → 미션 → 길이 이어짐 ----------
-const PLAYS = { bus: BusGame, roll: RollGame, cart: CartGame, comp: CompGame, bead: BeadGame, tower: TowerGame, peg: PegGame, gate: GateGame, worm: WormGame, sort: SortGame, field: FieldGame, safe: SafeGame, cut: CutGame, ship: ShipGame, block: BlockGame, car: CarGame, dig: DigGame, lock: LockGame, gear: GearGame, mach: MachGame, pillar: PillarGame, pipe: PipeGame, land: LandGame, frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
+const PLAYS = { flat: FlatGame, pop: PopGame, clock: ClockGame, egg: EggGame, train: TrainGame, candy: CandyGame, bus: BusGame, roll: RollGame, cart: CartGame, comp: CompGame, bead: BeadGame, tower: TowerGame, peg: PegGame, gate: GateGame, worm: WormGame, sort: SortGame, field: FieldGame, safe: SafeGame, cut: CutGame, ship: ShipGame, block: BlockGame, car: CarGame, dig: DigGame, lock: LockGame, gear: GearGame, mach: MachGame, pillar: PillarGame, pipe: PipeGame, land: LandGame, frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
 let road = null; const swap = async (f) => { if (opening) return; opening = true; $('#fade').classList.add('on'); await wait(260); try { await f(); } catch (e) { console.error(e); ar.say('불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); } size(); opening = false; await wait(120); $('#fade').classList.remove('on'); };
-const openPath = (g) => swap(async () => { mode = 'hold'; way = []; root.classList.add('busy', 'chasing'); ar.sayEl.hidden = true; fx.stop(); prog[g] ||= { n: 0, stars: [] }; road = new Path(R, root, ar, { who, grade: g, prog: prog[g], play: openPlay, done: () => swap(async () => endPath()) }); await road.load(); chase = road; });
+const openPath = (g, old = null) => swap(async () => { mode = 'hold'; way = []; root.classList.add('busy', 'chasing'); ar.sayEl.hidden = true; fx.stop(); prog[g] ||= { n: 0, stars: [] }; road = new Path(R, root, ar, { who, grade: g, prog: prog[g], play: openPlay, done: () => swap(async () => endPath()), turn: (k) => { if (!opening) { if (chase && chase !== road) return; const old = road; openPath(k, old); } } }); await road.load(); old?.close(); chase = road; });
 const endPath = () => { const was = Object.keys(GRADES).filter((k) => tags.some((q) => q.grade === k && q.b.classList.contains('lock'))), got = was.find((k) => !lock(k)); near = ''; paintLocks(); if (got) setTimeout(() => { snd.great(); ar.shout(`${got}학년이 열렸어요!`, '#FFE07A'); }, 700); if (chase && chase !== road) chase.close(); road?.close(); road = chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); };
 function openPlay(item, won) { swap(async () => { const back = (n) => swap(async () => { P.close(); ar.run++; chase = road; road.show(true); if (n) setTimeout(() => road && won(n), 420); }), P = new PLAYS[item.unit.id](R, root, ar, { who, item, done: back, quit: () => back(0) }); await P.load(); road.show(false); chase = P; setTimeout(() => P.live && P.start(), 300); }); }
 // ---------- 미션 ----------
