@@ -89,7 +89,7 @@ function place() { if ($('play').hidden) return; for (const { id, b } of spots) 
 function ending() {
   if (sim) return simEnd(); running = false; run++; timers = []; busy = false; const solo = humans === 1, team = g.team || names.length === 1; let head, L = [];
   if (team) head = s.end || '끝났어요!'; else { const v = g.final ? g.final(s) : s.win !== undefined ? s.score.map((_, i) => (i === s.win ? 1 : 0)) : s.score; L = ranking(v, g.low); const top = L.filter((x) => x.rank === 1); head = top.length === names.length ? '비겼어요!' : top.length > 1 ? `${top.map((x) => names[x.i]).join(', ')} 공동 1등!` : solo && !top[0].i ? '내가 이겼어요!' : `${names[top[0].i]} 1등!`; }
-  $('end-h').textContent = head; $('end-p').textContent = s.note || ''; $('end-p').hidden = !s.note; $('rank').hidden = !L.length; $('rank').replaceChildren(...L.map((x) => { const li = el('li'); li.append(el('span', '', `${x.rank}등`), face(x.i), el('span', '', names[x.i]), el('span', '', g.chip ? String(g.chip(s, x.i)) : `${s.score[x.i]}점`)); return li; }));
+  $('end-h').textContent = head; $('end-p').textContent = (s.note || '').replace(/\{(\d)\}/g, (_, i) => `「${names[i]}」`); $('end-p').hidden = !s.note; $('rank').hidden = !L.length; $('rank').replaceChildren(...L.map((x) => { const li = el('li'); li.append(el('span', '', `${x.rank}등`), face(x.i), el('span', '', names[x.i]), el('span', '', g.chip ? String(g.chip(s, x.i)) : `${s.score[x.i]}점`)); return li; }));
   hits([]); endSound(); screen('end'); if (!team || s.good !== false) view?.party(); $('end-h').focus({ preventScroll: true });
 }
 

@@ -1,7 +1,7 @@
 import { range, shuffle, sum, tell, fan } from '../js/core.js';
 export default {
   id: 'flip-stop', name: '멈출까 말까', cat: 'math', icon: '✋', color: '#FBD3BE', place: 'castle', n: [2, 4], line: '같은 수가 나오기 전에 멈춰서 점수를 지켜요',
-  how: ['숫자가 큰 카드일수록 더미에 많이 들어 있어요. 12는 열두 장, 1은 한 장이에요.', '내 차례에 한 장 더 받을지, 멈출지 골라요.', '이미 가진 수가 또 나오면 이번 판 점수가 모두 사라져요.', '멈추면 카드 수를 더한 만큼 점수가 돼요. 서로 다른 수 일곱 장을 모으면 15점을 더 받고 판이 끝나요.', '먼저 100점을 넘긴 판에서 점수가 가장 큰 사람이 이겨요.'],
+  how: ['숫자가 큰 카드일수록 더미에 많이 들어 있어요. 12는 열두 장, 1은 한 장이에요.', '내 차례에 한 장 더 받을지, 멈출지 골라요.', '이미 가진 수가 또 나오면 이번 판 점수가 모두 사라져요.', '멈추면 카드 수를 더한 만큼 점수가 돼요. 서로 다른 수 일곱 장을 모으면 15점을 더 받고 판이 끝나요.', '누구든 100점(쉬움은 60점)이 되면 그 판에서 끝나고, 점수가 가장 큰 사람이 이겨요.'],
   setup({ n, r, level }) { return { deck: this.mix(r), row: range(n).map(() => []), st: Array(n).fill(''), goal: level === 'easy' ? 60 : 100 }; },
   mix: (r) => shuffle(r, [0, ...range(12, 1).flatMap((v) => Array(v).fill(v)), ...[2, 4, 6, 8, 10].map((v) => v + 100)]),
   moves: (s) => (s.turn < 0 ? [null] : s.row[s.turn].length ? ['hit', 'stay'] : ['hit']), val: (row) => sum(row.map((v) => v % 100)),

@@ -1,6 +1,6 @@
 // 모든 게임을 처음부터 끝까지 로봇끼리 해 보고, 화면에서 고를 수 있는 것이 규칙과 맞는지 살펴요.
 import test from 'node:test'; import assert from 'node:assert'; import { readdirSync } from 'node:fs';
-import { seeded, think, clone, SEAT } from '../js/core.js'; import { sceneOf } from '../js/scene.js';
+import { seeded, think, clone, ranking, SEAT } from '../js/core.js'; import { sceneOf } from '../js/scene.js';
 globalThis.matchMedia ||= () => ({ matches: false, addEventListener() {} });
 const only = process.env.G?.split(','), dir = new URL('../g/', import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith('.js') && !f.startsWith('_') && (!only || only.includes(f.slice(0, -3)))), J = JSON.stringify, K = (m) => J(m === undefined ? 'undefined' : m);
 /** 화면을 눌러 닿을 수 있는 수 모으기 */
@@ -21,6 +21,7 @@ for (const f of files) test(f, async () => {
         assert(can.size || g.live || pad, `${g.id} 누를 것이 없어요 ${J(L).slice(0, 200)}`); for (const c of can) if (!all.has(c) && !(g.ok && c !== '"undefined"' && g.ok(s, JSON.parse(c)))) assert.fail(`${g.id} 규칙에 없는 수 ${c} / ${[...all].slice(0, 5)}`); for (const a of all) if (!can.has(a)) miss.set(a, 1); most = Math.max(most, all.size); }
       const before = g.live ? null : clone(s), m = g.live ? (r() < 0.12 ? L[Math.floor(r() * L.length)] : undefined) : think(g, s, r, level, 25); if (m === undefined && g.live) continue; if (before) before.ev = s.ev; assert(L.some((x) => K(x) === K(m)) || g.ok?.(s, m), `${g.id} 로봇이 엉뚱한 수 ${K(m)}`); g.play(s, m, r); s.ev = [];
     }
+    if (!g.team && n > 1) { const v = g.final ? g.final(s) : s.win !== undefined ? s.score.map((_, i) => +(i === s.win)) : s.score, top = ranking(v, g.low).filter((x) => x.rank === 1).map((x) => x.i); assert(v.length === n && v.every(Number.isFinite), `${g.id} 등수로 쓸 수 없는 값 ${v}`); if (s.win >= 0) assert(top.includes(s.win), `${g.id} 이긴 사람 ${s.win}이 1등이 아니에요 ${v}`); }
     if (!g.team && n > 1) assert(s.score.length === n && s.score.every(Number.isFinite), `${g.id} 점수 ${s.score}`); else assert(s.end || n > 1 || s.win !== undefined, `${g.id} 끝말`);
   }
   if (process.env.V) console.log(g.id, '화면에서 못 고른 수', miss.size, [...miss.keys()].slice(0, 4).join(' '), '최대', most); assert(SEAT.length === 4);

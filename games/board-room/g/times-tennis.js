@@ -2,7 +2,7 @@ import { range, int, tell, next, SEAT } from '../js/core.js';
 const NUMS = [...new Set(range(9, 1).flatMap((a) => range(9, 1).map((b) => a * b)))].sort((a, b) => a - b);
 export default {
   id: 'times-tennis', name: '곱셈 테니스', cat: 'math', icon: '🎾', color: '#DCEBAE', place: 'gym', n: [2, 2], line: '곱셈으로 공을 상대에게서 먼 칸으로 보내요',
-  how: ['아래 숫자 줄에서 표시 하나를 옮겨 두 수를 정해요.', '두 수를 곱한 답이 적힌 칸으로 공이 날아가요.', '상대 선수는 가로, 세로, 대각선으로 두 칸까지만 달려가 공을 받을 수 있어요.', '못 받으면 내가 1점을 얻어요.', '점수를 먼저 다섯 번 얻으면 이겨요.'],
+  how: ['아래 숫자 줄에서 표시 하나를 옮겨 두 수를 정해요.', '두 수를 곱한 답이 적힌 칸으로 공이 날아가요.', '상대 선수는 가로, 세로, 대각선으로 두 칸까지만 달려가 공을 받을 수 있어요.', '못 받으면 내가 1점을 얻어요.', '목표 점수(쉬움 3점, 보통 4점, 어려움 5점)에 먼저 닿으면 이겨요.'],
   setup({ level }) { return { a: 3, b: 6, man: [[2, 1], [2, 1]], ball: null, goal: { easy: 3, mid: 4, hard: 5 }[level], rally: 0 }; },
   /** 답이 적힌 6×6 코트: 곱의 답 36가지 */
   moves(s) { const L = []; for (let v = 1; v < 10; v++) { if (v !== s.a) L.push([v, s.b]); if (v !== s.b) L.push([s.a, v]); } return L.filter((m, i) => L.findIndex((q) => q[0] === m[0] && q[1] === m[1]) === i); },

@@ -10,7 +10,7 @@ export default {
   play(s, i, r) {
     if (s.turn < 0) { s.turn = s.back; if (s.out[s.turn]) { s.dir = 1; this.step(s); } const t = s.turn; this.deal(s, r); s.turn = t; return; }
     const p = s.turn, c = s.hand[p].splice(i, 1)[0], v = this.after(s.sum, c), plain = typeof c === 'number' || c === 'x10'; s.trash.push(c); if (!s.deck.length) { s.deck = shuffle(r, s.trash.splice(0, s.trash.length - 1)); } if (s.deck.length) s.hand[p].push(s.deck.pop()); if (c === 'rev') s.dir *= -1; const lose = v >= 77 || (plain && v > 0 && v % 11 === 0); s.sum = v;
-    if (lose) { tell(s, 'bad', p, v >= 77 ? `${v}! 77을 넘었어요` : `${v}! 11의 배수예요`); if (s.life[p]) s.life[p]--; else s.out[p] = true; if (v >= 77 || s.out[p]) { const on = range(s.n).filter((q) => !s.out[q]); if (on.length === 1) { s.over = true; s.win = on[0]; return; } s.back = p; s.turn = -1; s.wait = 1900; return; } }
+    if (lose) { tell(s, 'bad', p, v >= 77 ? `${v}! ${v === 77 ? '딱 77이에요' : '77을 넘었어요'}` : `${v}! 11의 배수예요`); if (s.life[p]) s.life[p]--; else s.out[p] = true; if (v >= 77 || s.out[p]) { const on = range(s.n).filter((q) => !s.out[q]); if (on.length === 1) { s.over = true; s.win = on[0]; return; } s.back = p; s.turn = -1; s.wait = 1900; return; } }
     if (--s.need > 0) return; s.need = c === 'two' ? 2 : 1; this.step(s);
   },
   bot(s, L) { const h = s.hand[s.turn]; return L.map((i) => { const c = h[i], v = this.after(s.sum, c), bad = v >= 77 ? 100 : (typeof c === 'number' || c === 'x10') && v > 0 && v % 11 === 0 ? 60 : 0; return { i, v: -bad + (typeof c === 'number' ? c / 10 : s.sum > 55 ? 3 : -4) }; }).sort((a, b) => b.v - a.v)[0].i; },

@@ -2,7 +2,7 @@ import { range, shuffle, tell, SEAT } from '../js/core.js';
 const PIC = ['🥚', '🌽', '🌻', '🐛', '🐝', '🍓', '🐌', '🍄', '🥕', '🌼', '🐸', '🍎'];
 export default {
   id: 'egg-run', name: '마당 한 바퀴 기억', cat: 'memory', icon: '🐤', color: '#E7EFAE', place: 'farm', n: [2, 4], line: '다음 길의 그림을 기억해 닭을 앞으로 보내요',
-  how: ['길에는 그림이 24칸 있어요. 가운데 바구니 밑에는 같은 그림이 하나씩 숨어 있어요.', '내 닭 바로 앞 칸의 그림이 숨은 바구니를 찾아 열어요.', '맞으면 한 칸 가고 또 할 수 있어요. 틀리면 차례가 넘어가요.', '바로 앞에 다른 닭이 있으면 그 닭 너머의 그림을 찾아요. 맞히면 뛰어넘으며 꼬리 깃털을 모두 가져와요.', '모든 깃털을 모으면 이겨요. 오래 걸리면 깃털이 가장 많은 사람이 이겨요.'],
+  how: ['둥근 길에는 그림이 그려져 있어요. 가운데 바구니 밑에는 같은 그림이 하나씩 숨어 있어요.', '내 닭 바로 앞 칸의 그림이 숨은 바구니를 찾아 열어요.', '맞으면 한 칸 가고 또 할 수 있어요. 틀리면 차례가 넘어가요.', '바로 앞에 다른 닭이 있으면 그 닭 너머의 그림을 찾아요. 맞히면 뛰어넘으며 꼬리 깃털을 모두 가져와요.', '모든 깃털을 모으면 이겨요. 오래 걸리면 깃털이 가장 많은 사람이 이겨요.'],
   setup({ n, r, level }) { const k = level === 'easy' ? 8 : 12, a = shuffle(r, range(k)), b = shuffle(r, range(k)); return { k, ring: level === 'easy' ? [...a, ...b] : [...a, ...b], mid: shuffle(r, range(k)), at: range(n).map((p) => Math.floor((p * k * 2) / n)), fea: Array(n).fill(1), open: null, mem: range(n).map(() => ({})), t: 0 }; },
   ahead(s, p) { const N = s.ring.length, jump = []; let k = s.at[p]; for (;;) { k = (k + 1) % N; const q = s.at.findIndex((x, i) => x === k && i !== p); if (q < 0) return [k, jump]; jump.push(q); } },
   moves: (s) => (s.turn < 0 ? [null] : range(s.k)),

@@ -2,7 +2,7 @@ import { range, shuffle, tell, SEAT } from '../js/core.js';
 const TC = ['#E0573F', '#F3B63F', '#3FA37F', '#F29BA6', '#8A5A3C'], TN = ['빨강', '노랑', '초록', '분홍', '밤색'], MK = ['✿', '★', '◆', '♥', '●'], FL = [1, 1, 2, 2, 2, 3, 3], col = (y, c) => (c + y) % 5;
 export default {
   id: 'tile-wall', name: '무늬 타일 벽', cat: 'space', icon: '🧱', color: '#F6D7C4', place: 'harbor', n: [2, 3], line: '같은 색 타일을 모아 벽 무늬를 완성해요',
-  how: ['접시 하나에서 같은 색 타일을 모두 가져와요. 남은 타일은 가운데로 가요.', '가져온 타일을 왼쪽 줄 하나에 놓아요. 줄마다 한 가지 색만 놓을 수 있어요.', '넘친 타일은 바닥에 떨어져 점수가 깎여요.', '타일이 다 떨어지면, 꽉 찬 줄에서 한 개가 벽으로 옮겨 가요. 이어진 타일이 많을수록 점수가 커요.', '누구든 벽의 가로 한 줄을 채우면 끝나요. 색 하나를 다 모으면 10점, 세로줄은 7점이에요.'],
+  how: ['접시 하나에서 같은 색 타일을 모두 가져와요. 남은 타일은 가운데로 가요. 가운데에서 맨 처음 가져오면 바닥 칸 하나가 차지만 다음에 먼저 해요.', '가져온 타일을 왼쪽 줄 하나에 놓아요. 줄마다 한 가지 색만 놓을 수 있어요.', '넘친 타일은 바닥에 떨어져 점수가 깎여요.', '타일이 다 떨어지면, 꽉 찬 줄에서 한 개가 벽으로 옮겨 가요. 이어진 타일이 많을수록 점수가 커요.', '누구든 벽의 가로 한 줄을 채우면 끝나요. 색 하나를 다 모으면 10점, 세로줄은 7점, 가로줄은 2점이에요.'],
   setup({ n, r }) { const s = { n, bag: shuffle(r, range(100).map((i) => i % 5)), used: [], line: range(n).map(() => range(5).map(() => ({ c: -1, n: 0 }))), wall: range(n).map(() => range(5).map(() => Array(5).fill(false))), floor: Array(n).fill(0), first: 0 }; this.deal(s, r); return s; },
   deal(s, r) { s.dish = range(s.n * 2 + 1).map(() => range(4).flatMap(() => { if (!s.bag.length) { s.bag = shuffle(r, s.used); s.used = []; } return s.bag.length ? [s.bag.pop()] : []; })); s.mid = []; s.mark = true; s.turn = s.first; },
   can: (s, p, y, c) => { const L = s.line[p][y]; return (L.c < 0 || (L.c === c && L.n <= y)) && !s.wall[p][y][col(y, c)]; },
