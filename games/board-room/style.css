@@ -8,6 +8,13 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
 h1, h2, h3, p, ul, ol { margin: 0; font-weight: 400; }
 
+/* 여는 중: 목록 대신 이 글만 보여요 */
+#wait { display: none; position: fixed; inset: 0; z-index: 9; place-content: center; justify-items: center; gap: 10px; background: #F6E3BF; font-size: 24px; }
+#wait span { font-size: 64px; }
+.going #wait { display: grid; } .going #list { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { #wait span { animation: wait-hop .9s ease-in-out infinite alternate; } }
+@keyframes wait-hop { to { transform: translateY(-14px) rotate(20deg); } }
+
 /* 게임 고르기 */
 #list { max-width: 1240px; margin: 0 auto; padding: 26px 18px 60px; text-align: center; }
 h1 { font-size: clamp(38px, 9vw, 68px); line-height: 1.1; color: #fff; paint-order: stroke fill; -webkit-text-stroke: .18em var(--leaf); filter: drop-shadow(0 4px 0 var(--leaf)); }
