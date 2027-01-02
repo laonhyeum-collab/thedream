@@ -66,3 +66,4 @@ button[aria-pressed=true] { background: var(--gold); }
 /* 나눈 칸의 힘: 둘레가 차오르는 둥근 단추. 위치 막대 반대쪽에 둬서 차를 가리지 않아요 */
 .n2 .pw, .n3 .pw, .n4 .pw { left: auto; right: 10px; bottom: calc(var(--b) + 26px); transform: none; width: var(--b); height: var(--b); min-height: 0; padding: 0; justify-content: center; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle, rgba(74, 52, 38, .78) 56%, transparent 58%), conic-gradient(var(--y) calc(var(--p, 0) * 12.5%), rgba(255, 248, 236, .5) 0); font-size: calc(var(--b) * .3); } .n2 .pw u, .n3 .pw u, .n4 .pw u { display: none; } .n2 .pw span, .n3 .pw span, .n4 .pw span { margin: 0; }
 .n2 .rt .pw, .n3 .rt .pw, .n4 .rt .pw { right: auto; left: 10px; } .n2 .pw.full, .n3 .pw.full, .n4 .pw.full { background: var(--y); animation-name: pop; }
+@media (max-height: 760px) and (min-width: 800px) { .maps b { grid-row: 1 / span 2; align-self: center; } }
