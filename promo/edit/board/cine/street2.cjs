@@ -9,14 +9,14 @@ const wide = H ? [[-1.6, 4.4, 8.6], [-1.6, 1.6, -0.6], 44] : [[-0.9, 5.4, 8.6], 
   [a, [-1.5 + sh, 4.3, 6.2], [-1.8 + sh, 1.3, 0], 48, 'cut'], [b - 0.05, [-1.8 + sh, 3.9, 5.4], [-1.9 + sh, 1.3, 0.1], 47, 'lin'],
   [b, [0.2 + sh * 0.5, 3.1, 4.6], [-0.7 + sh * 0.5, 1.3, -1.9], 48, 'cut'], [c - 0.05, [0 + sh * 0.5, 3.0, 4.0], [-0.8 + sh * 0.5, 1.3, -1.9], 46, 'lin'],
   [c, [-1.0 + sh, 4.2, 6.0], [-1.4 + sh, 1.3, 0], 48, 'cut'], [d - 0.05, [-1.5 + sh, 3.5, 5.0], [-1.6 + sh, 1.4, 0.3], 45, 'lin'],
-  [d, [-1.7 + sh, 3.0, 4.4], [s0[0], 1.5, 0.7], 44, 'cut'], [P.f1 - 0.05, [-1.7 + sh, 2.8, 4.0], [s0[0], 1.5, 0.8], 42, 'lin'], [P.f1 + 0.5, [0.8 + sh * 0.6, 4.6, 7.8], [0.8 + sh * 0.6, 1.5, 0.2], 50, ''], [e - 0.05, [0.9 + sh * 0.6, 4.4, 7.4], [0.9 + sh * 0.6, 1.5, 0.2], 50, 'lin'],
+  [d, [-1.6 + sh, 3.1, 5.2], [s0[0] + 0.1, 1.85, 0.5], 46, 'cut'], [P.f1 - 0.05, [-1.6 + sh, 2.9, 4.7], [s0[0] + 0.1, 1.85, 0.6], 45, 'lin'], [P.f1 + 0.5, [0.8 + sh * 0.6, 4.6, 7.8], [0.8 + sh * 0.6, 1.5, 0.2], 50, ''], [e - 0.05, [0.9 + sh * 0.6, 4.4, 7.4], [0.9 + sh * 0.6, 1.5, 0.2], 50, 'lin'],
   [e, [-0.9 + sh * 0.7, 3.4, 5.8], [-0.9 + sh * 0.7, 1.9, -1.2], 48, 'cut'], [end + 3, [-0.9 + sh * 0.7, 4.0, 8.8], [-0.9 + sh * 0.7, 2.3, -1.4], 50, 'out'],
 ], small = process.env.DRAFT ? 0.5 : 1;
 module.exports = { T, P, key: { T, ...P }, name: H ? 'street2h' : 'street2', url: 'games/music-street/', w: (H ? 1920 : 1080) * small, h: (H ? 1080 : 1920) * small, cam, cv: '#street3d', view: '__ms.view', hide: 'body > *:not(:has(#street3d)), #play *:not(#street3d):not(:has(#street3d)), .arena *:not(canvas)', ready: () => !!window.__ms?.view && document.fonts.status === 'loaded',
   run: async (A) => {
     await A.ev(() => { document.querySelector('.shop[data-shop="hotteok"]').click(); document.getElementById('unlockAll').click(); document.querySelectorAll('.lv')[2].click(); });
     for (let i = 0; i < 200 && !(await A.ev(() => __ms.ready)); i++) { await A.warm(0.05); await new Promise((r) => setTimeout(r, 15)); }
-    await A.ev(() => { const r = __ms.round; r.sold = 8; r.served = 8; r.elapsed = 20000; r.customers.forEach((c, i) => { c.qty = 1; c.note = ['sol', 'mi', 'do', 're'][i]; }); }); await A.warm(2.5);
+    await A.ev(() => { const r = __ms.round; r.sold = 8; r.served = 8; r.elapsed = 20000; r.customers.forEach((c, i) => { c.qty = 1; c.note = ['sol', 'mi', 'do', 're'][i]; }); }); await A.ev(() => { const v = __ms.view, go = v.sync.bind(v); v.sync = (...a) => { go(...a); for (const p of [...v.people.values(), ...v.leaving]) if (p.tag) p.tag.visible = false; }; }); await A.warm(2.5);   // 주문 꼬리표는 제목과 겹쳐서 숨겨요
     console.log(await A.ev(() => JSON.stringify([__ms.round.cfg.stars, __ms.round.customers.map((c) => c.note), __ms.round.remainingMs])));
     const key = (n) => A.ev((n) => { document.querySelector(`.key[data-note="${n}"]`).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return __ms.round.slots.map((s) => s?.state || '-').join(); }, n);
     const flip = (i) => A.ev((i) => { const s = __ms.round.slots[i]; const was = s?.state; document.querySelector(`.slot[data-i="${i}"]`).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return `${was} 판매 ${__ms.round.sold}`; }, i);
