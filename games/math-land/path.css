@@ -41,3 +41,16 @@
 .pl-gem { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); margin: 0; padding: 8px 22px; border-radius: 22px; background: #FFFDF5; border: 4px solid #FFD23D; color: #4A2A16; font-size: 24px; white-space: nowrap; pointer-events: none; }
 .pl-gem[hidden] { display: none; }
 @media (max-width: 700px) { .pl-gem { top: 132px; font-size: 20px; padding: 8px 14px; } }
+
+/* 쌓은 분수 */
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.02; margin: 0 .14em; font-size: .78em; } .fr i { font-style: normal; padding: 0 .22em; } .fr i + i { border-top: .09em solid currentColor; }
+/* 더하고 빼는 손잡이 */
+.arena .pl-dials .dial { display: flex; align-items: center; background: #FFFDF5; border: 4px solid #E3C48F; border-radius: 24px; padding: 3px; pointer-events: auto; } .arena .pl-dials .dial button { min-width: 56px; min-height: 56px; padding: 0; font-size: 32px; background: #FFD23D; box-shadow: none; } .dial span:not(.fr) { min-width: 158px; padding: 0 8px; text-align: center; font-size: 21px; white-space: nowrap; color: #4A2F20; } .arena .pl-dials .dial.off { background: #EFE3CC; } .arena .pl-dials .dial.off button { opacity: .3; }
+.pl-chips .go { align-self: stretch; } .arena .pl-chips .chip2 { display: flex; align-items: center; gap: 8px; border: 4px solid transparent; } .arena .pl-chips .chip2[aria-pressed="true"] { border-color: #C4311B; background: #FFE9BE; } .chip2 i { width: 26px; height: 26px; border-radius: 9px; background: var(--c); border: 2px solid #4A2F20; } .chip2 small { font-size: 16px; color: #8A4B22; }
+@media (max-width: 760px) { .dial span:not(.fr) { min-width: 128px; font-size: 18px; } .arena .pl-dials .dial button { min-width: 50px; min-height: 50px; } .arena .pl-chips .chip2 { padding: 4px 8px; font-size: 17px; gap: 5px; } .chip2 i { width: 20px; height: 20px; } }
+@media (max-height: 560px) { .arena .pl-dials .dial button { min-width: 48px; min-height: 48px; } .dial span:not(.fr) { min-width: 104px; font-size: 17px; } .pl-dials { gap: 6px; max-width: 70vw; } .arena .pl-chips .chip2 { padding: 4px 8px; font-size: 16px; gap: 4px; } .pl-chips { max-width: 70vw; gap: 6px; } }
+.pl-lit { align-self: center; background: #FFFDF5; border: 4px solid #FFD23D; border-radius: 20px; padding: 8px 18px; font-size: 22px; white-space: nowrap; } .arena .pl-keys .out1 { background: #D9CBB0; color: #6B5540; }
+@media (max-width: 760px) { .pl-lit { padding: 6px 10px; font-size: 18px; } }
+.arena .pl-pad [data-k="."] { min-width: 64px; font-size: 34px; line-height: .6; }
+@media (max-height: 560px) and (min-width: 761px) { .arena .pl-chips { gap: 5px; } .arena .pl-chips .chip2 { padding: 0 8px; gap: 5px; font-size: 16px; } .arena .pl-chips .go { padding: 0 14px; } }
+@media (max-width: 760px) { .pl-lit { margin: 0 33%; } }

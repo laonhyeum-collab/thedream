@@ -13,7 +13,7 @@ export const gap = (n) => String(n).replace(/\B(?=(\d{4})+$)/g, ' ');
 
 /** 숫자 뒤의 말을 소리 나는 대로 맞춰요: 9을 → 9를, 45이에요 → 45예요 */
 const PAIR = [['이에요', '예요'], ['이니', '니'], ['을', '를'], ['은', '는'], ['과', '와']];
-export const ko = (s) => s.replace(/(\d)(이에요|예요|이니|니|을|를|은|는|과|와)(?![가-힣])/g, (m, d, w) => d + PAIR.find((q) => q.includes(w))['013678'.includes(d) ? 0 : 1]).replace(/개이니/g, '개니');
+export const ko = (s) => s.replace(/(\d)(이에요|예요|이니|니|을|를|은|는|과|와)(?![가-힣])/g, (m, d, w) => d + PAIR.find((q) => q.includes(w))['013678'.includes(d) ? 0 : 1]).replace(/개이니/g, '개니').replace(/(\d)(으로|로)(?![가-힣])/g, (m, d) => d + ('036'.includes(d) ? '으로' : '로')).replace(/\{(\d+)\/(\d+)\}(이에요|예요|이니|니|을|를|은|는|과|와)(?![가-힣])/g, (m, a, b, w) => `{${a}/${b}}${PAIR.find((q) => q.includes(w))['013678'.includes(a.at(-1)) ? 0 : 1]}`);
 
 // ---------- 큰 수 ----------
 const BIG = [
@@ -68,6 +68,6 @@ const graph = (t, h, unit, i, { half = 0, gone = 0, rel = 0 } = {}) => { const [
 const BAR = [(t, h, i) => graph(t, h, 1, i), (t, h, i) => graph(t, h, 2, i), (t, h, i) => graph(t, h, [5, 5, 10, 100, 10][i], i), (t, h, i) => graph(t, h, [1, 2, 2, 5, 10][i], i, { gone: 1 }), (t, h, i) => graph(t, h, [2, 2, 10, 2, 10][i], i, [{ half: 1 }, { rel: 1 }, { half: 1 }, { gone: 1, half: 1 }, { rel: 1 }][i])];
 export const MAKE = { big: BIG, angle: ANGLE, mul: MUL, move: MOVE, bar: BAR };
 /** 한 미션의 다섯 문제. 같은 문제는 두 번 나오지 않아요 */
-export function mission(id, stage, r = Math.random) { const t = tool(r), out = [], seen = new Set(); for (let i = 0; i < ASKS; i++) { let q, n = 0; do q = MAKE[id][stage](t, HARD[i], i); while (seen.has(q.key) && ++n < 60); seen.add(q.key); if (q.ok) { q.bad = q.bad.filter((b) => b !== q.ok); q.opts = t.mix([q.ok, ...q.bad]); } q.ask = ko(q.ask); q.sub = ko(q.sub); q.help = q.help.map(ko); out.push(q); } return out; }
+export function mission(id, stage, r = Math.random, sets = MAKE) { const t = tool(r), out = [], seen = new Set(); for (let i = 0; i < ASKS; i++) { let q, n = 0; do q = sets[id][stage](t, HARD[i], i); while (seen.has(q.key) && ++n < 60); seen.add(q.key); if (q.ok) { q.bad = q.bad.filter((b) => b !== q.ok); q.opts = t.mix([q.ok, ...q.bad]); } q.ask = ko(q.ask); q.sub = ko(q.sub); q.help = q.help.map(ko); out.push(q); } return out; }
 /** 한 번에 맞힌 수로 별 */
 export const stars = (first) => (first >= ASKS ? 3 : first >= 3 ? 2 : 1);

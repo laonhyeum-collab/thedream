@@ -9,12 +9,16 @@ import { COL } from '../tone.js';
 import { dusk, makeKing } from '../chase/world.js';
 import { slide } from '../chase/music.js';
 import { ASKS } from '../path/units.js';
-import { mission, stars } from './problems4.js';
+import { mission, stars, MAKE } from './problems4.js';
+import { MAKE6 } from './problems6.js';
+const SETS = { ...MAKE, ...MAKE6 };
 import * as snd from '../sound.js';
 export const el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t), GLOW = { n: 30, power: 9, up: 8, size: 0.3, colors: [0xFFD23D, 0xFFFFFF, 0x4FC788, 0xF98F3F] };
+/** {3/4}는 위아래로 쌓은 분수로 보여 줘요 */
+export const rich = (e, s) => { e.replaceChildren(...s.split(/(\{\d+\/\d+\})/).filter(Boolean).map((v) => { const m = v.match(/^\{(\d+)\/(\d+)\}$/); if (!m) return v; const f = el('span', 'fr'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', `${m[2]}분의 ${m[1]}`); f.append(el('i', '', m[1]), el('i', '', m[2])); return f; })); return e; };
 export class Play {
   constructor(R, root, ar, { who, item, done, quit, rand }) {
-    Object.assign(this, { R, root, ar, who, item, done, quit, time: 0, quality: 0, live: true, jobs: [], i: -1, first: 0, state: 'wait', shake: 0, set1: mission(item.unit.id, item.s, rand) }); this.S = new T.Scene(); this.cam = new T.PerspectiveCamera(40, 1, 0.5, 700); this.look = new Look(R, this.S, this.cam, { bloom: 0.18 }); this.fx = new Fx(this.S, { stars: 200, dots: 200 }); this.at = new T.Vector3(); this.eye = new T.Vector3(); this.v = new T.Vector3(); this.ray = new T.Raycaster(); this.sq = 0;
+    Object.assign(this, { R, root, ar, who, item, done, quit, time: 0, quality: 0, live: true, jobs: [], i: -1, first: 0, state: 'wait', shake: 0, set1: mission(item.unit.id, item.s, rand, SETS) }); this.S = new T.Scene(); this.cam = new T.PerspectiveCamera(40, 1, 0.5, 700); this.look = new Look(R, this.S, this.cam, { bloom: 0.18 }); this.fx = new Fx(this.S, { stars: 200, dots: 200 }); this.at = new T.Vector3(); this.eye = new T.Vector3(); this.v = new T.Vector3(); this.ray = new T.Raycaster(); this.sq = 0;
     const h = (this.hud = el('section', 'play hold')); h.setAttribute('aria-label', item.unit.game); h.innerHTML = '<div class="pl-pips" role="img"></div><button type="button" class="mid pl-quit">길로 가기</button><div class="pl-ask" aria-live="polite"><small></small><b></b><p></p><div class="pl-pic"></div><em hidden></em></div><div class="pl-foot"></div><section class="pl-end" hidden><div class="card"><h2></h2><p class="ch-stars"></p><p class="pl-note"></p><div class="row"></div></div></section>'; root.append(h); const q = (s) => h.querySelector(s); Object.assign(this, { askEl: q('.pl-ask'), foot: q('.pl-foot'), pipEl: q('.pl-pips'), pic: q('.pl-pic'), tipEl: q('.pl-ask em'), end: q('.pl-end') }); q('.pl-ask small').textContent = `${item.unit.game} · ${item.s + 1}단계 ${item.unit.stages[item.s]}`; for (let i = 0; i < ASKS; i++) this.pipEl.append(el('i', '')); q('.pl-quit').onclick = () => { snd.tap(); this.quit(); }; this.onkey = (e) => { if (e.target instanceof HTMLButtonElement && ['Enter', 'Space'].includes(e.code)) return; const k = this.code?.(e); if (k && (this.state === 'ask' || this.state === 'dash')) { e.preventDefault(); this.press(k); } }; addEventListener('keydown', this.onkey);
   }
   // ---------- 무대 ----------
@@ -28,8 +32,8 @@ export class Play {
   next() { this.i++; if (this.i >= ASKS) return this.win(); const q = (this.q = this.set1[this.i]); this.tries = 0; if (this.i) { this.set(q); this.paint(q); } this.ready(); snd.pop(7); }
   ready() { this.state = 'ask'; this.hud.classList.remove('hold'); this.onready?.(); }
   act() { this.state = 'act'; this.hud.classList.add('hold'); }
-  paint(q) { const a = this.askEl; a.querySelector('b').textContent = q.ask; const p = a.querySelector('p'); p.textContent = q.sub || ''; p.hidden = !q.sub; this.tip(''); this.pic.replaceChildren(); this.draw?.(q); a.classList.toggle('pic', !!q.pic); this.pips(); a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); }
-  tip(s) { this.tipEl.textContent = s; this.tipEl.hidden = !s; this.askEl.classList.toggle('tipped', !!s); }
+  paint(q) { const a = this.askEl; rich(a.querySelector('b'), q.ask); const p = a.querySelector('p'); rich(p, q.sub || ''); p.hidden = !q.sub; this.tip(''); this.pic.replaceChildren(); this.draw?.(q); a.classList.toggle('pic', !!q.pic); this.pips(); a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); }
+  tip(s) { rich(this.tipEl, s); this.tipEl.hidden = !s; this.askEl.classList.toggle('tipped', !!s); }
   pips() { const n = Math.max(0, this.i); [...this.pipEl.children].forEach((e, k) => { e.className = k < n ? 'on' : k === n ? 'now' : ''; }); this.pipEl.setAttribute('aria-label', `${ASKS}문제 가운데 ${n}개 풀었어요`); }
   /** 맞혔을 때: 진행 칸을 채우고 대왕이 깜짝 놀라요 */
   right(x, y, z) { if (!this.tries) this.first++; snd.good(); this.tip(''); this.fx.burst(x, y, z, GLOW); this.fx.ring(x, y, z, 7, '#FFF3B8', { stand: true, life: 0.45 }); this.cheer = 1.8; this.scare = 1.8; this.pipEl.children[this.i].className = 'on'; this.askEl.classList.add('ok'); setTimeout(() => this.askEl.classList.remove('ok'), 900); }
@@ -41,6 +45,10 @@ export class Play {
   // ---------- 단추 ----------
   /** [{ k, t 글, go 주황 단추, hold 누르고 있으면 되풀이, label }] */
   keys(list) { const w = el('div', 'pl-keys'); for (const q of list) { if (q.cut) { w.append(el('i', 'cut')); continue; } const b = el('button', q.go ? 'go' : '', q.t); b.type = 'button'; if (q.label) b.setAttribute('aria-label', q.label); const f = () => { if (this.state === 'ask' || q.any) this.press(q.k); }; if (q.hold) { let t = 0; const stop = () => { clearInterval(t); t = 0; }; b.addEventListener('pointerdown', (e) => { e.preventDefault(); stop(); f(); t = setTimeout(() => { t = setInterval(() => (this.live ? f() : stop()), 110); }, 330); }); for (const s of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(s, stop); b.addEventListener('click', (e) => { if (!e.detail) f(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); } else b.onclick = f; b.dataset.k = q.k; w.append(b); } this.foot.replaceChildren(w); return w; }
+  /** 더하고 빼는 손잡이: [{ k, name, get() }]. −는 k-, +는 k+ 로 눌려요 */
+  dials(list, go) { const w = el('div', 'pl-keys pl-dials'); this.dialList = list.map((d) => { const q = el('div', 'dial'), t = el('span'); for (const s of ['-', '+']) { const b = el('button', '', s === '-' ? '−' : '+'); b.type = 'button'; b.dataset.k = d.k + s; b.setAttribute('aria-label', `${d.name} ${s === '-' ? '줄이기' : '늘리기'}`); this.holdKey(b, () => this.state === 'ask' && this.press(d.k + s)); q.append(b); if (s === '-') q.append(t); } w.append(q); return { ...d, t, q }; }); const g = el('button', 'go', go); g.type = 'button'; g.dataset.k = 'go'; g.onclick = () => this.state === 'ask' && this.press('go'); w.append(g); this.foot.replaceChildren(w); this.dialShow(); }
+  dialShow() { for (const d of this.dialList) { rich(d.t, d.get()); const off = !!d.off?.(); d.q.classList.toggle('off', off); d.q.querySelectorAll('button').forEach((b) => { b.disabled = off; }); } }
+  holdKey(b, f) { let t = 0; const stop = () => { clearInterval(t); clearTimeout(t); t = 0; }; b.addEventListener('pointerdown', (e) => { e.preventDefault(); stop(); f(); t = setTimeout(() => { t = setInterval(() => (this.live ? f() : stop()), 130); }, 380); }); for (const s of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(s, stop); b.addEventListener('click', (e) => { if (!e.detail) f(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
   // ---------- 움직임 ----------
   run(sec, f) { return new Promise((r) => this.jobs.push({ t: 0, sec, f, r })); }
   /** 말랑이가 통통 뛰어요 */
@@ -63,4 +71,4 @@ export class Play {
   close() { this.live = false; this.jobs = []; removeEventListener('keydown', this.onkey); this.hud.remove(); this.S.traverse((m) => { m.geometry?.dispose?.(); for (const k of [m.material].flat()) { k?.map?.dispose?.(); k?.dispose?.(); } }); this.S.environment?.dispose(); for (const t of [this.look.main, this.look.ref, ...this.look.small.flat()]) t.dispose(); }
 }
 /** 지난 문제의 물건 치우기 (같이 쓰는 모양은 두고 글자 그림만 버려요) */
-export const clear = (g) => { g.traverse((m) => { if (m.material?.map) { m.material.map.dispose(); m.material.dispose(); } }); g.clear(); };
+export const clear = (g) => { g.traverse((m) => { for (const k of [m.material].flat()) if (k?.map) { k.map.dispose(); k.dispose(); } }); g.clear(); };

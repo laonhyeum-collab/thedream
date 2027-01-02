@@ -10,12 +10,18 @@ import { GC } from './props.js';
 import { FishGame } from './fish.js';
 import { Chase } from './chase/game.js';
 import { Path } from './path/path.js';
-import { blocked } from './path/units.js';
+import { blocked, UNITS } from './path/units.js';
 import { BigGame } from './play/big.js';
 import { AngleGame } from './play/angle.js';
 import { MulGame } from './play/mul.js';
 import { MoveGame } from './play/move.js';
 import { BarGame } from './play/bar.js';
+import { FracGame } from './play/frac.js';
+import { SolidGame } from './play/solid.js';
+import { DecGame } from './play/dec.js';
+import { RatioGame } from './play/ratio.js';
+import { PieGame } from './play/pie.js';
+import { VolGame } from './play/vol.js';
 import * as snd from './sound.js';
 const $ = (s) => document.querySelector(s), root = $('#root'), cv = $('#stage'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), lerp = (a, b, t) => a + (b - a) * t, el0 = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 let chase = null, opening = false, who = 'tokki', grade = 0, me = null, ready = false, live = false, mode = 'map', bag = 0, time = 0, here = '', near = ''; const done = {}, prog = {};
@@ -63,11 +69,11 @@ function setMap(v) { if (!live) return; mode = v ? 'map' : 'walk'; root.classLis
 $('#go').onclick = async () => { snd.wake(); $('#go').disabled = true; if (!me || me.userData.id !== who) { if (me) S.remove(me); me = await friend3d(who); me.userData.id = who; me.scale.setScalar(SIZE); S.add(me); } myTag.textContent = innerWidth < 700 ? '나' : `${FRIENDS.find((f) => f.id === who).name} · 나`; spots.setGrade(grade); for (const q of tags) if (q.grade) { q.b.classList.toggle('mine', +q.grade === grade); } paintLocks(); [pos[0], pos[1]] = START; y = 0; way = []; face = 1.2; yaw = 0; live = true; $('#start').hidden = true; for (const q of ['#top', '#stick', '#acts']) $(q).hidden = false; root.classList.remove('starting', 'busy'); ar.open(); snd.good(); setMap(true); ar.say(`${grade}학년 이름표를 누르면 걸어가요`, '#FFD23D', 4500); };
 function home() { if (road) endPath(); else if (chase) endChase(); if (game) quit(); live = false; mode = 'map'; D.bo.rider = null; keys.clear(); pad = [0, 0]; root.classList.remove('mapping', 'busy'); $('#mission').hidden = true; $('#start').hidden = false; for (const q of ['#top', '#stick', '#acts']) $(q).hidden = true; root.classList.add('starting'); paintGo(); }
 // ---------- 가까이 가면 나오는 단추 ----------
-const GAMES = { 1: [FishGame, '몇 마리 낚시'], 4: [null, '길'] }, close = (p, r) => Math.hypot(pos[0] - p[0], pos[1] - p[1]) < r, TOP = [SLIDE.x, -41];
+const GAMES = { 1: [FishGame, '몇 마리 낚시'], 4: [null, '길'], 6: [null, '길'] }, close = (p, r) => Math.hypot(pos[0] - p[0], pos[1] - p[1]) < r, TOP = [SLIDE.x, -41];
 const nearNow = () => { for (const k in GRADES) if (lock(k) && close(GRADES[k].stand, 11)) return 'x' + k; for (const k in GAMES) if (close(GRADES[k].stand, 11)) return 'g' + k; if (close(SPOTS.pond.at, 15)) return 'boat'; if (close(SPOTS.dice.at, 13)) return 'dice'; if (y > 5.4 && close(TOP, 4.5)) return 'slide'; if (close(SPOTS.slide.stand, 9) && y < 1) return 'climb'; return ''; }, ACT = { boat: '종이배 타기', dice: '주사위 굴리기', slide: '미끄럼틀 타기', climb: '책 계단 오르기' };
-const paintAct = () => { $('#act').hidden = !near; $('#act2').hidden = near !== 'g1'; $('#act2').textContent = '몇 마리 낚시'; $('#act').textContent = near[0] === 'x' ? `${near[1]}학년 잠김` : near === 'g4' ? '4학년 길로 들어가기' : near === 'g1' ? '지우개 대왕 쫓기' : near[0] === 'g' ? `${GAMES[near[1]][1]} ${done[near[1]] ? '한 번 더' : '시작'}` : ACT[near] || ''; };
+const paintAct = () => { $('#act').hidden = !near; $('#act2').hidden = near !== 'g1'; $('#act2').textContent = '몇 마리 낚시'; $('#act').textContent = near[0] === 'x' ? `${near[1]}학년 잠김` : UNITS[near[1]] && near[0] === 'g' ? `${near[1]}학년 길로 들어가기` : near === 'g1' ? '지우개 대왕 쫓기' : near[0] === 'g' ? `${GAMES[near[1]][1]} ${done[near[1]] ? '한 번 더' : '시작'}` : ACT[near] || ''; };
 $('#act2').onclick = () => { snd.wake(); snd.tap(); play('1'); };
-$('#act').onclick = () => { snd.wake(); snd.tap(); if (near[0] === 'x') lockSay(near[1]); else if (near === 'g1') startChase(); else if (near === 'g4') openPath(4); else if (near[0] === 'g') play(near[1]); else if (near === 'boat') sail(); else if (near === 'dice') dice(); else if (near === 'slide') slide(); else if (near === 'climb') walkTo([SLIDE.x, -42]); };
+$('#act').onclick = () => { snd.wake(); snd.tap(); if (near[0] === 'x') lockSay(near[1]); else if (near === 'g1') startChase(); else if (near[0] === 'g' && UNITS[near[1]]) openPath(+near[1]); else if (near[0] === 'g') play(near[1]); else if (near === 'boat') sail(); else if (near === 'dice') dice(); else if (near === 'slide') slide(); else if (near === 'climb') walkTo([SLIDE.x, -42]); };
 // ---------- 종이배·미끄럼틀·주사위 ----------
 let ride = 0; const sail = async () => { mode = 'ride'; ride = 1; way = []; root.classList.add('busy'); D.bo.rider = me; snd.great(); await wait(7400); if (D.bo.rider !== me) return; D.bo.rider = null; [pos[0], pos[1]] = SPOTS.pond.stand; y = 0; ride = 0; mode = 'walk'; root.classList.remove('busy'); cheer = 1.5; ar.say('한 바퀴 돌았어요!', '#FFD23D', 1800); };
 const slide = () => { mode = 'ride'; ride = 2; way = []; root.classList.add('busy'); pos[0] = SLIDE.x; pos[1] = SLIDE.z0; slid = 0; snd.great(); }; let slid = 0;
@@ -78,7 +84,7 @@ async function startChase() {
   try { await G.load(); } catch (e) { console.error(e); opening = false; G.close(); $('#fade').classList.remove('on'); mode = 'walk'; root.classList.remove('busy'); ar.say('놀이를 불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); return; } opening = false; if (!live) { G.close(); $('#fade').classList.remove('on'); return; } chase = G; root.classList.add('chasing'); ar.sayEl.hidden = true; fx.stop(); size(); await wait(120); $('#fade').classList.remove('on'); G.start(); }
 function endChase() { chase.close(); chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); }
 // ---------- 학년 길: 길 → 미션 → 길이 이어짐 ----------
-const PLAYS = { big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
+const PLAYS = { frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
 let road = null; const swap = async (f) => { if (opening) return; opening = true; $('#fade').classList.add('on'); await wait(260); try { await f(); } catch (e) { console.error(e); ar.say('불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); } size(); opening = false; await wait(120); $('#fade').classList.remove('on'); };
 const openPath = (g) => swap(async () => { mode = 'hold'; way = []; root.classList.add('busy', 'chasing'); ar.sayEl.hidden = true; fx.stop(); prog[g] ||= { n: 0, stars: [] }; road = new Path(R, root, ar, { who, grade: g, prog: prog[g], play: openPlay, done: () => swap(async () => endPath()) }); await road.load(); chase = road; });
 const endPath = () => { const was = Object.keys(GRADES).filter((k) => tags.some((q) => q.grade === k && q.b.classList.contains('lock'))), got = was.find((k) => !lock(k)); near = ''; paintLocks(); if (got) setTimeout(() => { snd.great(); ar.shout(`${got}학년이 열렸어요!`, '#FFE07A'); }, 700); if (chase && chase !== road) chase.close(); road?.close(); road = chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); };
