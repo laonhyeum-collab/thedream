@@ -1,0 +1,27 @@
+// 어림 언덕: 범위에 드는 바위를 모두 고르고, 바위가 어느 쪽으로 구를지 어림해요
+import { T, add, grp, box, cyl, ball, shape, label, rn } from '../../../../hub/3d/toy.js';
+import { clear, ease } from './kit.js';
+import { PickPlay, tag } from './pick.js';
+import { c } from '../tone.js';
+import { slide } from '../chase/music.js';
+import * as snd from '../sound.js';
+const ON = new T.MeshStandardMaterial({ color: '#E9A63A', emissive: '#E9A63A', emissiveIntensity: 0.25, roughness: 0.5 }), OFF = new T.MeshStandardMaterial({ color: '#A8937A', emissive: '#A8937A', emissiveIntensity: 0.15, roughness: 0.8 });
+export class HillGame extends PickPlay {
+  span = { w: 25, h: 11.4, y: 4.4, k: 0.34 }; spanN = { w: 18, h: 13, y: 4.6, k: 0.34 }; cast = { me: [-11, 0, 5, 2.6, 0.5], king: [12.6, 0, -1.6, 0.34, -0.4], meN: [-6.8, 0, 9, 2.2, 0.5], kingN: [7, 0, 11.4, 0.22, -0.4] };
+  build() { const g = this.g; for (const [x, h] of [[-10, 9], [10.4, 10]]) { add(g, box(3, h, 3, 0.4), '#A88C62', x, h / 2, -9); add(g, box(4, 1, 4, 0.3), '#C2A674', x, h, -9); } add(g, box(25, 1.4, 4, 0.4), '#B3976A', 0, 10.2, -9); for (let i = 0; i < 9; i++) add(g, ball(1.6 + rn(i), 18), i % 2 ? '#5F7D45' : '#708C4C', -14 + i * 3.5, 0, -7.6 + rn(i + 3), null, [1.2, 0.8, 1]); this.act0 = grp(g); }
+  set(q) { this.q ||= q; this.on = new Set(); this.up0 = 0; this.picks(this.q, '다 골랐어요'); this.layout(); }
+  layout() {
+    const q = this.q; if (!q) return; const N = this.narrow, G = this.act0; clear(G); this.B = []; this.hill = null;
+    if (q.as === 'set') { const st = N ? 5.6 : 6.3; add(G, box(st * 3 + 1, 3.6, 4.6, 0.5), '#A88C62', 0, 1.6, -2.6); q.list.forEach((v, i) => { const r = (i / 3) | 0, g = grp(G, (i % 3 - 1) * st, r ? 0.2 : 3.5, r ? 2.6 : -2.2); g.userData.i = i; g.m = add(g, ball(1, 26), OFF, 0, 1.45, 0, null, [N ? 2.15 : 2.5, 1.55, 1.25]); label(g, String(v), 1.9, '#3A241B', 0, 1.5, 1.42); g.y0 = g.position.y; this.B.push(g); }); this.show(); return; }
+    const W = (this.W = N ? 13 : 18), H = 5, m = /반올림/.test(q.ask) ? 0 : q.want === q.hi || q.want * 10 === q.hi ? 1 : -1, f = (this.f = (u) => m === 0 ? H * Math.sin(Math.PI * Math.min(1, Math.max(0, u))) ** 1.2 : H * (m > 0 ? Math.cos(u * Math.PI / 2) : Math.sin(u * Math.PI / 2))), s = new T.Shape(); s.moveTo(-W / 2 - 2, 0); s.lineTo(-W / 2 - 2, 0.3 + f(0)); for (let i = 0; i <= 40; i++) s.lineTo(-W / 2 + i / 40 * W, 0.3 + f(i / 40)); s.lineTo(W / 2 + 2, 0.3 + f(1)); s.lineTo(W / 2 + 2, 0); this.hill = grp(G, 0, 0.1, -2); add(this.hill, shape(s, 4, 0), '#7F9A4E', 0, 0, 0); this.hill.scale.y = this.up0 ? 1 : 0.14; for (let i = 0; i <= 10; i++) add(G, box(0.16, 0.1, 1, 0.03), '#FFF1D2', -W / 2 + i / 10 * W, 0.15, 2.9); add(G, box(W + 0.4, 0.12, 0.2, 0.04), '#FFF1D2', 0, 0.14, 2.9);
+    this.sign = [q.lo, q.hi].map((v, i) => { const g = grp(G, (i ? 1 : -1) * (W / 2 + (N ? 0 : 0.4)), 0, 3.4); add(g, cyl(0.14, 0.14, 2, 10), c.dark, 0, 1, -0.2); g.a = tag(g, '?', 0, 2.4, 0, 1.4); g.b = tag(g, String(v), 0, 2.4, 0, N ? 1.2 : 1.4); return g; }); this.rock = grp(G); this.stone = add(this.rock, new T.IcosahedronGeometry(1.35, 1), new T.MeshStandardMaterial({ color: '#C98A4A', roughness: 0.7, flatShading: true }), 0, 0, 0); tag(this.rock, String(q.v), 0, 2.5, 0.4, 1.5); this.u = (q.v - q.lo) / (q.hi - q.lo); this.show();
+  }
+  show() { const q = this.q; if (q.as === 'set') { this.B.forEach((g, i) => { g.m.material = this.on.has(i) ? ON : OFF; }); return; } const on = !!(this.tries > 0 || this.up0); this.sign.forEach((g) => { g.a.visible = !on; g.b.visible = on; }); }
+  up(e) { if (this.state !== 'ask' || this.q.as !== 'set') return; const i = this.which(e, this.B); if (i < 0) return; this.on.has(i) ? this.on.delete(i) : this.on.add(i); this.B[i].j = 1; snd.pop(3 + i * 2); this.show(); }
+  async press(k) {
+    const q = this.q; if (k === 'go') { if (!this.on.size) return this.ar.say('바위를 눌러 골라요', '#F98F3F', 1700); this.act(); snd.tap(); await this.run(0.4, () => {}); const bad = [...this.on].find((i) => !q.want.includes(i)), ok = bad === undefined && this.on.size === q.want.length; if (!ok) { this.sad = 1; this.wrong(bad !== undefined ? `${q.list[bad]}${/[013678]$/.test(q.list[bad]) ? '은' : '는'} 아니에요.` : '더 있어요.'); return this.ready(); } this.right(0, 6, 2); this.ar.shout('모두 찾았어요!', '#FFE07A'); this.joy = 1; await this.run(1.3, () => {}); this.joy = 0; return this.next(); }
+    this.act(); snd.tap(); if (!this.ok(k)) { await this.run(0.4, (u) => { this.stone.rotation.z = Math.sin(u * 9) * 0.3; }); this.sad = 1; this.wrong(this.nope(k)); this.show(); return this.ready(); }
+    this.up0 = 1; this.show(); await this.run(0.7, (u) => { this.hill.scale.y = ease(0.14, 1, u * u * (3 - 2 * u)); }); const a = this.u, b = q.want === q.hi || q.want * 10 === q.hi ? 1 : 0; slide(200, 520, 0.9, 'triangle', 0.06); await this.run(1, (u) => { this.u = ease(a, b, u * u); }); this.right((b - 0.5) * this.W, 3, 1); this.ar.shout(`${q.want}${q.unit || ''}!`, '#FFE07A'); await this.run(1.1, () => {}); this.next();
+  }
+  tick(dt, t) { const q = this.q; if (!q) return; if (q.as === 'set') { this.B?.forEach((g, i) => { g.j = ease(g.j || 0, 0, 1 - Math.exp(-9 * dt)); g.position.y = g.y0 + g.j * 0.9 + (this.joy && !this.ar.calm && this.on.has(i) ? Math.abs(Math.sin(t * 8 + i)) * 0.7 : 0); }); return; } if (!this.rock || !this.hill) return; const x = (this.u - 0.5) * this.W; this.rock.position.set(x, 0.1 + (0.3 + this.f(this.u)) * this.hill.scale.y + 1.25, 0); if (this.up0) this.stone.rotation.z = -x / 1.35; }
+}
