@@ -17,11 +17,13 @@ export class DropView {
     this.amb = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(1.5, 5), v: rnd(0.4, 1.3), p: Math.random() * TAU }));
   }
   start(race) {
-    this.race = race; this.theme = THEMES[race.game] || THEMES[race.mapId]; bake(this.theme); this.fx.clear(); this.t = 0; this.slow = 1; this.gate = 0; this.won = null; this.winT = 0; this.vic = false;
+    this.race = race; this.theme = THEMES[race.game] || THEMES[race.mapId]; bake(this.theme); this.fx.clear(); this.t = 0; this.slow = 1; this.gate = 0; this.won = null; this.winT = 0; this.vic = false; this.mine = 0;
     this.looks = new Map(race.runners.map((p) => { pic(p.id); return [p.id, { trail: [], tt: 0, c: capColor(p.id) }]; }));
     this.cam = { x: DW / 2, y: race.gate, z: 1.2 }; this.resize();
   }
   pic(id) { return pic(id); }
+  // 화면에서 누른 곳에 있는 친구(0~1)
+  at(px, py) { const { cam } = this, x = (px * this.VW - this.VW / 2) / cam.z + cam.x, y = (py * this.VH - this.VH / 2) / cam.z + cam.y; let best = null, d = 60; for (const p of this.race.runners) if (!p.finished) { const l = Math.hypot(p.x - x, p.y - y) - p.r * 0.4; if (l < d) { d = l; best = p; } } return best; }
   status() { return ''; }
   resize() {
     const w = this.cv.clientWidth || innerWidth, h = this.cv.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -180,6 +182,7 @@ export class DropView {
     if (p.hook > 0) { const q = race.runners.find((o) => o.id === p.hookTo); if (q) { line(g, x, y, q.x, q.y, 6, '#FFFFFF', 0.9); line(g, x, y, q.x, q.y, 2.5, '#FF5A7A'); disc(g, q.x, q.y, q.r + 7, 0, '#FFFFFF', 4); } }
     if (p.ruler > 0) { const a = Math.atan2(p.vy, p.vx); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#FFD23D'; g.strokeStyle = '#7A4A00'; g.lineWidth = 3; g.beginPath(); g.roundRect(-150, r - 2, 300, 24, 5); g.fill(); g.stroke(); g.lineWidth = 2; g.beginPath(); for (let i = -140; i < 150; i += 14) { g.moveTo(i, r); g.lineTo(i, r + (i % 28 ? 8 : 13)); } g.stroke(); g.restore(); }
     g.save(); g.translate(x, y); g.rotate(Math.sin(p.a) * 0.6); const q = 1 + p.sq * 0.3; g.scale(q, 1 / q); g.globalAlpha = p.ghost > 0 ? 0.4 : 1; const m = pic(p.id); if (m.complete && m.naturalWidth) g.drawImage(m, -r - 1, -r - 1, r * 2 + 2, r * 2 + 2); g.restore(); g.globalAlpha = 1;
+    if (this.mine === p.id && !p.finished) { const b = y - r - 52 - Math.abs(Math.sin(T * 5)) * 9; g.beginPath(); g.moveTo(x - 17, b - 20); g.lineTo(x + 17, b - 20); g.lineTo(x, b + 4); g.closePath(); g.fillStyle = '#FFD23D'; g.fill(); g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#4A2418'; g.stroke(); disc(g, x, y, r + 6, 0, '#FFD23D', 5); }   // 아이템을 받을 친구
     const halo = p.giant > 0 ? '#FF6A3D' : p.bouncy > 0 ? '#FF6BD0' : p.ghost > 0 ? '#D8C8FF' : p.slow > 0 ? '#7CF7D4' : p.jelly > 0 ? '#8CE04A' : 0; if (halo) disc(g, x, y, r + 8 + Math.sin(T * 15) * 3, 0, halo, 4);
   }
   badge(p) { const { g } = this, w = 16 + p.short.length * 11; g.beginPath(); g.roundRect(p.x - w / 2, p.y + p.r * 0.45, w, 24, 9); g.fillStyle = '#1D1411D8'; g.fill(); text(g, p.short, p.x, p.y + p.r * 0.45 + 13, 18, '#FFFFFF'); }

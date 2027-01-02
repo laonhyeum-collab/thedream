@@ -1,6 +1,7 @@
 // 캡슐 뽑기 한마당 5가지(와르르 버티기·블랙홀 탈출·두근두근 집게·슝 대포·번개 사다리) — 계산만, 그림 없이
 // 결과는 미리 정하지 않아요. 모두 kind 'party', 이름은 race.game. 그림에 필요한 일은 race.fx에 적어요.
 import { rng, targetsOf } from './race.js';
+import { POWERS, power } from './items.js';
 
 export const PARTY = {
   arena: { name: '와르르 버티기', theme: 'space' }, claw: { name: '두근두근 집게', theme: 'neon' }, hole: { name: '블랙홀 탈출', theme: 'space' },
@@ -12,10 +13,11 @@ const fx = (race, k, o) => { if (race.fx.length > 500) race.fx.length = 0; race.
 const shout = (race, text, color) => race.events.push({ t: race.t, kind: 'shout', text, color });
 const alive = (race) => race.runners.filter((p) => !p.finished);
 
-export function createParty(entrants, { seed = Date.now(), mode = 'win', k = 3, picks = [], game = 'arena' } = {}) {
+export function createParty(entrants, { seed = Date.now(), mode = 'win', k = 3, picks = [], game = 'arena', prizes = null } = {}) {
   const rand = rng(seed), n = entrants.length; for (let i = 0; i < 3; i++) rand();
   const id = PARTY[game] ? game : 'arena', rnd = (a, b) => a + rand() * (b - a), mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const race = { kind: 'party', game: id, mapId: PARTY[id].theme, map: { name: PARTY[id].name }, rand, rnd, mix, pick: (a) => a[Math.floor(rand() * a.length)], gate: CY, end: 900, obs: [], jellies: [], t: 0, acc: 0, order: [], finishedCount: 0, events: [], fx: [], mode, k, targets: targetsOf({ mode, k, picks, n, seed }), done: false };
+  const race = { kind: 'party', game: id, mapId: PARTY[id].theme, map: { name: PARTY[id].name }, rand, rnd, mix, pick: (a) => a[Math.floor(rand() * a.length)], gate: CY, end: 900, obs: [], jellies: [], t: 0, acc: 0, order: [], finishedCount: 0, events: [], fx: [], mode, k, targets: targetsOf({ mode, k, picks, n, seed }), done: false,
+    prizes: prizes && entrants.map((_, i) => String(prizes[i] || '').trim() || '꽝') };   // 사다리 아래 칸에 적은 내용(등수 자리에 하나씩)
   const slot = mix(entrants.map((_, i) => i));   // 출발 자리(순서)는 판마다 섞어요
   race.runners = entrants.map((e, i) => ({ ...e, r: 26, x: CX, y: CY, vx: 0, vy: 0, a: 0, sq: 0, rocket: 0, hook: 0, ruler: 0, ghost: 0, slot: slot[i], finished: false, place: 0, finishT: 0 }));
   GAMES[id].init(race, n); return race;
@@ -80,7 +82,7 @@ const GAMES = {
         if (rand() < 0.2 * Math.min(1, race.gap)) { shout(race, '중력 파도!', '#D8B8FF'); fx(race, 'wave', {}); for (const q of al) q.dv += rnd(-120, 90); }
       }
       const pull = 13 + Math.max(0, race.t - 12) * 2.5; race.danger = false; const fall = [];
-      for (const p of al) { p.boost = Math.max(0, (p.boost || 0) - d); p.d = Math.min(338, p.d + (p.dv - pull) * d); p.dv *= 1 - 1.1 * d; if (p.d < 135) race.danger = true; if (p.d < 98) fall.push(p); }
+      for (const p of al) { p.boost = Math.max(0, (p.boost || 0) - d); p.safe = Math.max(0, (p.safe || 0) - d); p.d = Math.min(338, p.d + (p.safe ? Math.max(0, p.dv) : p.dv - pull) * d); p.dv *= 1 - 1.1 * d; if (p.d < 135) race.danger = true; if (p.d < 98) fall.push(p); }
       this.place(race, d); for (const p of race.mix(fall)) knock(race, p);
     },
   },
@@ -119,23 +121,24 @@ const GAMES = {
   // ---------- 슝 대포: 가장 멀리 날아가면 1등 ----------
   cannon: {
     init(race, n) {
-      const { rnd } = race; race.next = 3.6; race.things = []; for (let x = 900; x < 16000; x += rnd(230, 420)) race.things.push({ k: race.pick(['jump', 'jump', 'ring', 'cloud']), x, y: rnd(330, 600), h: 0 });
-      const gap = Math.min(0.12, 3 / n); for (const p of race.runners) { p.r = 26; p.x = 120; p.y = 640; p.wait = 0.5 + p.slot * gap; p.fire = 0; p.stop = 0; p.seen = new Set(); }
+      const { rnd } = race; race.next = 3.6; race.things = []; race.tail = 0; let run = 0; for (let x = 820; x < 20000; x += rnd(190, 330)) { const k = run > 1 ? 'box' : race.pick(['jump', 'ring', 'cloud', 'box', 'box']); run = k === 'box' ? 0 : run + 1; race.things.push({ k, x, y: rnd(250, 650), h: 0, it: k === 'box' ? race.pick(['rocket', 'rocket', 'wing', 'wing', 'spring', 'spring', 'star', 'star', 'weight']) : '' }); }
+      const gap = Math.min(0.12, 3 / n); for (const p of race.runners) { p.r = 26; p.x = 120; p.y = 640; p.wait = 0.5 + p.slot * gap; p.fire = 0; p.stop = 0; p.wing = p.spring = 0; p.seen = new Set(); }
       race.last = 0.5 + n * gap;
     },
     step(race, d) {
       const { rnd } = race; for (const o of race.things) if (o.h) o.h = Math.max(0, o.h - d * 3);
       if (race.t > race.next && race.t < 14) { race.next = race.t + rnd(1.3, 2); const a = race.runners.filter((p) => p.fire && !p.stop && p.vx > 60); if (a.length > 2) { const p = race.pick(a); p.rocket = 0.8; p.vx += 400; p.vy -= 260; race.events.push({ t: race.t, kind: 'rocket', id: p.id }); fx(race, 'rocket', { x: p.x, y: p.y }); } }
+      race.tail = Math.max(0, race.tail - d);
       for (const p of race.runners) {
-        p.rocket = Math.max(0, p.rocket - d); p.sq *= 1 - 6 * d;
+        p.wing = Math.max(0, p.wing - d); p.rocket = Math.max(0, p.rocket - d); p.sq *= 1 - 6 * d;
         if (!p.fire) { if (race.t > p.wait) { p.fire = 1; p.x = 205; p.y = 560; const a = rnd(0.65, 0.95), v = rnd(980, 1280); p.vx = Math.cos(a) * v; p.vy = -Math.sin(a) * v; fx(race, 'fire', { id: p.id, x: 205, y: 560 }); } continue; }
-        if (p.stop) continue; p.vy += 760 * d; p.vx *= 1 - 0.05 * d; p.x += p.vx * d; p.y += p.vy * d; p.a += p.vx * d / 80; if (p.y < 40 && p.vy < 0) p.vy *= 1 - 2 * d;
+        if (p.stop) continue; if (race.tail) p.vx += 210 * d; p.vy += (p.wing > 0 && p.vy > -60 ? 150 : 760) * d; if (p.wing > 0) p.vy = Math.min(p.vy, 130); p.vx *= 1 - 0.05 * d; p.x += p.vx * d; p.y += p.vy * d; p.a += p.vx * d / 80; if (p.y < 40 && p.vy < 0) p.vy *= 1 - 2 * d;
         for (const o of race.things) {
           const x = p.x - o.x; if (x > 75 || x < -75) continue;
           if (o.k === 'jump') { if (Math.abs(x) < 62 && p.y > GROUND - 52 && p.vy > 0 && !p.seen.has(o)) { p.seen.add(o); p.vy = -Math.abs(p.vy) * 0.75 - 330; p.vx += 70; p.sq = 0.8; o.h = 1; fx(race, 'jump', { x: p.x, y: GROUND - 20 }); } }
-          else if (Math.hypot(x, p.y - o.y) < 66 && !p.seen.has(o)) { p.seen.add(o); o.h = 1; if (o.k === 'ring') { p.vx += 240; p.vy -= 90; fx(race, 'ring', { x: p.x, y: p.y }); } else { p.vy = -rnd(120, 420); p.vx *= 0.82; fx(race, 'cloud', { x: p.x, y: p.y }); } }
+          else if (Math.hypot(x, p.y - o.y) < 66 && !p.seen.has(o)) { p.seen.add(o); if (o.took) continue; o.h = 1; if (o.k === 'box') { o.took = true; power(race, p, o.it); fx(race, 'box', { x: o.x, y: o.y, id: p.id }); race.events.push({ t: race.t, kind: 'item', id: p.id, it: o.it, name: POWERS[o.it] }); } else if (o.k === 'ring') { p.vx += 240; p.vy -= 90; fx(race, 'ring', { x: p.x, y: p.y }); } else { p.vy = -rnd(120, 420); p.vx *= 0.82; fx(race, 'cloud', { x: p.x, y: p.y }); } }
         }
-        if (p.y > GROUND - p.r) { p.y = GROUND - p.r; if (p.vy > 90) fx(race, 'land', { x: p.x, y: GROUND }); p.vy *= -0.56; p.vx *= 0.8; if (Math.abs(p.vy) < 60) { p.vy = 0; p.vx *= 1 - 1.6 * d; if (p.vx < 14) { p.stop = 1; p.vx = 0; } } }
+        if (p.y > GROUND - p.r) { p.y = GROUND - p.r; if (p.vy > 90) fx(race, 'land', { x: p.x, y: GROUND }); if (p.spring > 0) { p.spring--; p.vy = -640; p.vx += 130; p.sq = 1; fx(race, 'jump', { x: p.x, y: GROUND - 20 }); continue; } p.vy *= -0.56; p.vx *= 0.8; if (Math.abs(p.vy) < 60) { p.vy = 0; p.vx *= 1 - 1.6 * d; if (p.vx < 14) { p.stop = 1; p.vx = 0; } } }
       }
       if (race.t > race.last && (race.runners.every((p) => p.stop) || race.t > 45)) { for (const [i, p] of [...race.runners].sort((a, b) => b.x - a.x).entries()) put(race, p, i + 1, { quiet: !race.targets.includes(i + 1) }); race.done = true; }
     },

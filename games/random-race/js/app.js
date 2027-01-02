@@ -17,6 +17,7 @@ const $ = (s) => document.querySelector(s);
 document.querySelectorAll('.map').forEach((b) => b.addEventListener('click', () => {
   mapKind = b.dataset.map; $('#mapPic').src = b.querySelector('img').src; $('#mapName').textContent = b.textContent.trim(); $('#mapGroup').textContent = b.dataset.group; $('#mapNote').textContent = b.dataset.note;
   for (const s of ['#lenBox', '#skillBox']) $(s).hidden = !MAPS[mapKind];   // 코스 길이·스킬은 데굴데굴 레이스에서만
+  $('#prizeBox').hidden = mapKind !== 'ladder'; $('.steps [data-to=how]').textContent = mapKind === 'ladder' ? '아래 칸' : '뽑는 방법'; setPrize(byPrize); paintPrizes();
   step('who'); show('#setup'); scrollTo(0, 0); $('#mapName').focus({ preventScroll: true });
 }));
 // 작은 화면에서는 설정을 세 쪽으로 나눠 보여 줘요(내리지 않아도 되게)
@@ -32,12 +33,12 @@ function setTab(names) {
   useNames = names;
   $('#tabNum').classList.toggle('on', !names); $('#tabName').classList.toggle('on', names);
   $('#tabNum').setAttribute('aria-selected', String(!names)); $('#tabName').setAttribute('aria-selected', String(names));
-  $('#numBox').hidden = names; $('#nameBox').hidden = !names;
+  $('#numBox').hidden = names; $('#nameBox').hidden = !names; paintPrizes();
 }
 $('#tabNum').onclick = () => setTab(false);
-$('#tabName').onclick = () => { setTab(true); $('#tabOnline').classList.remove('on'); $('#onlineNote').hidden = true; };
+$('#tabName').onclick = () => { setTab(true); $('#tabOnline')?.classList.remove('on'); $('#onlineNote').hidden = true; };
 // 👥 배움섬 안에서 열면: 지금 섬에 들어와 있는 우리 반 친구 별명을 불러와 별명 칸에 넣어요(빼고 싶은 줄은 지우면 돼요)
-const inIsland = window.parent && window.parent !== window;
+const inIsland = !!$('#tabOnline') && window.parent && window.parent !== window;
 if (inIsland) {
   $('#tabOnline').hidden = false;
   $('#tabOnline').onclick = () => { window.parent.postMessage({ type: 'island-online' }, location.origin); };
@@ -50,11 +51,22 @@ if (inIsland) {
     note.textContent = names.length >= 2 ? `지금 섬에 들어와 있는 친구 ${names.length}명을 넣었어요. 빼고 싶은 친구는 그 줄을 지워요.` : '지금 섬에 들어와 있는 친구가 2명보다 적어요. 친구들이 들어온 뒤 다시 눌러요.';
   });
 }
+// ---------- 사다리 아래 칸 ----------
+let byPrize = true; const prizes = Array(MAX_RUNNERS).fill('');
+function setPrize(on) {
+  byPrize = on; const here = mapKind === 'ladder'; $('#tabPrize').classList.toggle('on', on); $('#tabPlace').classList.toggle('on', !on); $('#tabPrize').setAttribute('aria-selected', String(on)); $('#tabPlace').setAttribute('aria-selected', String(!on)); $('#prizeEdit').hidden = !on; $('#modeBox').hidden = here && on;
+}
+$('#tabPrize').onclick = () => setPrize(true); $('#tabPlace').onclick = () => setPrize(false);
+$('#prizeClear').onclick = () => { prizes.fill(''); paintPrizes(true); $('#prizeList input')?.focus(); };
+function paintPrizes(all) {
+  if (mapKind !== 'ladder') return; const n = useNames ? Math.max(2, parseNames($('#names').value).length) : clampCount($('#count').value), box = $('#prizeList'); if (!all && box.children.length === n) return;
+  box.replaceChildren(...Array.from({ length: n }, (_, i) => { const l = document.createElement('label'), b = document.createElement('b'), f = document.createElement('input'); b.textContent = i + 1; f.type = 'text'; f.maxLength = 12; f.value = prizes[i]; f.placeholder = '꽝'; f.autocomplete = 'off'; f.setAttribute('aria-label', `${i + 1}번째 칸 내용`); f.oninput = () => { prizes[i] = f.value; }; f.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); (box.querySelectorAll('input')[i + 1] || $('#go')).focus(); } }; l.append(b, f); return l; }));
+}
 const clampCount = (v) => Math.max(2, Math.min(MAX_RUNNERS, Math.floor(Number(v) || 25)));
-$('#minus').onclick = () => { $('#count').value = clampCount(Number($('#count').value) - 1); };
-$('#plus').onclick = () => { $('#count').value = clampCount(Number($('#count').value) + 1); };
-$('#count').onchange = () => { $('#count').value = clampCount($('#count').value); };
-$('#names').oninput = () => { const n = parseNames($('#names').value).length; $('#nameCount').textContent = `${n}명${n > 0 && n < 2 ? ' · 2명 이상 넣어 주세요' : ''}`; };
+$('#minus').onclick = () => { $('#count').value = clampCount(Number($('#count').value) - 1); paintPrizes(); };
+$('#plus').onclick = () => { $('#count').value = clampCount(Number($('#count').value) + 1); paintPrizes(); };
+$('#count').onchange = () => { $('#count').value = clampCount($('#count').value); paintPrizes(); };
+$('#names').oninput = () => { const n = parseNames($('#names').value).length; $('#nameCount').textContent = `${n}명${n > 0 && n < 2 ? ' · 2명 이상 넣어 주세요' : ''}`; paintPrizes(); };
 
 function currentEntrants() {
   if (useNames) { const names = parseNames($('#names').value); if (names.length < 2) return null; return makeEntrants({ names }); }
@@ -78,7 +90,7 @@ let entrants = null;
 $('#go').onclick = () => {
   const e = currentEntrants();
   if (!e) { step('who'); $('#nameCount').textContent = '별명을 2명 이상 넣어 주세요'; $('#names').focus(); return; }
-  const bad = modeProblem(e.length); if (bad) step('how'); warnMode(bad); if (bad) return;
+  const bad = mapKind === 'ladder' && byPrize ? '' : modeProblem(e.length); if (bad) step('how'); warnMode(bad); if (bad) return;
   entrants = e; startRace();
 };
 
@@ -100,7 +112,7 @@ function startRace() {
     race = createDrop(entrants, { ...opts, map: mapKind, len: Number(document.querySelector('input[name=len]:checked').value), skills: $('#optSkill').checked });
     show('#dropView'); drop.start(race); return;
   }
-  if (PARTY[mapKind]) { race = createParty(entrants, { ...opts, game: mapKind }); show('#dropView'); drop.start(race, { step: stepParty, standings: partyStandings }); return; }
+  if (PARTY[mapKind]) { const own = mapKind === 'ladder' && byPrize; race = createParty(entrants, { ...opts, game: mapKind, ...(own ? { mode: 'order', prizes } : {}) }); show('#dropView'); drop.start(race, { step: stepParty, standings: partyStandings }); return; }
   eng = ENGINES[mapKind];
   race = eng.create(entrants, opts);
   if (solid) { show('#dropView'); try { drop.start(race, eng); return; } catch (e) { console.warn('입체 화면을 못 켜서 평면으로 달려요', e); drop.end(); } }
@@ -276,6 +288,11 @@ function showResult() {
   lastWinners = winners(race);
   const mode = race.mode;
   $('#result-h').textContent = mode === 'order' ? '🔢 순서가 정해졌어요!' : mode === 'last' ? '🐢 꼴등 당첨!' : mode === 'pick' || mode === 'lucky' ? `🎯 ${goalText(race)}!` : '🎉 당첨!';
+  const gifts = race.prizes; $('#gifts').hidden = !gifts; $('#winners').hidden = !!gifts;
+  if (gifts) {
+    $('#result-h').textContent = '아래 칸 결과'; $('#fullBox').hidden = $('#againOut').hidden = true;
+    $('#gifts').replaceChildren(...race.runners.map((p) => { const li = document.createElement('li'), im = new Image(44, 44), nm = document.createElement('span'), b = document.createElement('b'), t = gifts[p.place - 1]; im.src = capsuleUrl(p.id); im.alt = ''; nm.textContent = p.label; b.textContent = t; li.className = t === '꽝' ? 'dud' : ''; li.append(im, nm, b); return li; })); show('#result'); return;
+  }
   const ul = $('#winners'); ul.replaceChildren();
   const list = mode === 'order' ? lastWinners.slice(0, 3) : lastWinners;
   list.forEach((p, i) => {
