@@ -1,0 +1,26 @@
+// 당근 수레: 밭을 누르면 당근이 수레에 담기고, 수레의 당근을 누르면 나와요. 셈한 수만큼 담아 출발해요
+import { add, grp, cyl, ball, cone, box, label } from '../../../../hub/3d/toy.js';
+import { Play, clear, follow, sendTo, CARD } from './kit.js';
+import { c } from '../tone.js';
+import { slide } from '../chase/music.js';
+import * as snd from '../sound.js';
+export const carrot = (g, s = 1) => { const q = grp(g, 0, 0, 0, 0, s); add(q, cone(0.72, 2.5, 24), '#F0813A', 0, 0, 0, [Math.PI, 0, 0]); add(q, ball(0.72, 20), '#F0813A', 0, 1.22, 0, null, [1, 0.45, 1]); for (let i = 0; i < 3; i++) add(q, ball(0.34, 12), '#5E9A46', (i - 1) * 0.42, 1.95, 0, [0, 0, (1 - i) * 0.5], [0.7, 1.9, 0.7]); return q; };
+export class CartGame extends Play {
+  span = { w: 27, h: 15, y: 6.6, k: 0.34 }; spanN = { w: 19.5, h: 25, y: 10, k: 0.34 };
+  cast = { me: [-11.6, 0, 5.4, 3, 0.7], king: [13, 0, 5.6, 0.36, -0.5], meN: [-7, 0, 11.5, 2.7, 0.6], kingN: [7.4, 0, 11, 0.28, -0.4] };
+  build() {
+    const g = this.g, f = (this.field = grp(g)); add(f, box(23, 1.4, 5.4, 0.5), '#6E4630', 0, 0.7, 0); for (let i = 0; i < 3; i++) add(f, box(22, 0.5, 0.9, 0.24), '#835538', 0, 1.4, (i - 1) * 1.7); for (const x of [-8, 8]) add(f, cyl(0.5, 0.6, 17), c.wood, x, -8, 0); this.bed = Array.from({ length: 9 }, () => grp(f)); this.bed.forEach((b, i) => { b.position.set((i - 4) * 2.35, 2.3, (i % 2 ? 0.7 : -0.7)); });
+    const k = (this.cart = grp(g)); add(k, box(13, 0.7, 6.2, 0.3), c.wood, 0, 2.5, 0); for (const z of [-3, 3]) add(k, box(13, 1.9, 0.5, 0.2), '#A9683F', 0, 3.3, z); for (const x of [-6.4, 6.4]) add(k, box(0.5, 1.9, 6.2, 0.2), '#A9683F', x, 3.3, 0); add(k, box(5, 0.5, 0.5, 0.2), c.dark, 8.6, 2.9, 0); this.wheel = [-4, 4].map((x) => { const w = grp(k, x, 1.6, 3.4); add(w, cyl(1.7, 1.7, 0.6, 36), c.dark, 0, 0, 0, [Math.PI / 2, 0, 0]); add(w, cyl(1.2, 1.2, 0.7, 36), '#D9A860', 0, 0, 0, [Math.PI / 2, 0, 0]); for (const a of [0, 1.57]) add(w, box(2.4, 0.3, 0.8, 0.1), c.dark, 0, 0, 0, [0, 0, a]); return w; }); this.sign = grp(k, 0, 3.3, 3.4); this.plate = grp(g); this.C = Array.from({ length: 9 }, (_, i) => { const q = carrot(g, 1); q.userData.i = i; return q; });
+    this.keys([{ k: '-', t: '−', label: '하나 꺼내기' }, { k: 'go', t: '출발', go: 1 }, { k: '+', t: '+', label: '하나 담기' }]);
+  }
+  set(q) { this.q ||= q; this.n = q.have; this.cart.position.x = 0; clear(this.plate); this.dish = (q.side || []).map((v, i) => { const p = grp(this.plate); add(p, cyl(3.3, 2.8, 0.5, 40), '#FFF1D2', 0, 0.3, 0); for (let k = 0; k < v; k++) { const o = carrot(p, 0.62); o.position.set(((k % 3) - 1) * 1.6, 1.3, (((k / 3) | 0) - 1) * 1.25); o.userData.dish = 1; } const t = grp(p, 0, 0.9, 3.5); add(t, box(1.9, 1.7, 0.3, 0.2), CARD); label(t, String(v), 1.4, '#4A2A1A', 0, 0, 0.2); void i; return p; }); this.layout(true); }
+  layout(now) { const N = this.narrow; if (this.n === undefined) return; this.field.position.set(0, N ? 15.4 : 9, N ? -4 : -7); this.field.scale.x = N ? 0.84 : 1; this.dish.forEach((p, i) => { const two = this.dish.length > 1; p.position.set(N ? (two ? (i ? 4.4 : -4.4) : 0) : i ? 10.6 : two ? -10.6 : -10.6, N ? 8.6 : 5.4, N ? -3 : -3.6); p.scale.setScalar(N ? 0.95 : 0.85); }); this.C.forEach((o, i) => { const b = this.bed[i]; if (i < this.n) sendTo(o, ((i % 5) - 2) * 2.3, 4.3, i < 5 ? -1.3 : 1.3, now === true); else { const f = this.field; sendTo(o, b.position.x * f.scale.x, f.position.y + 1.2, f.position.z + b.position.z, now === true); } }); clear(this.sign); add(this.sign, box(2.6, 1.9, 0.3, 0.2), CARD, 0, 0, -0.1); label(this.sign, String(this.n), 1.6, '#4A2A1A', 0, 0, 0.1); }
+  press(k) { if (k === 'go') return this.leave(); const n = this.n + (k === '+' ? 1 : -1); if (n < 0 || n > 9) return snd.soft(); this.n = n; snd.pop(n * 2); this.layout(); }
+  code(e) { return { ArrowRight: '+', ArrowUp: '+', ArrowLeft: '-', ArrowDown: '-', Enter: 'go', Space: 'go' }[e.code]; }
+  up(e) { if (this.state !== 'ask') return; let o = this.hit(e, [...this.C, this.field, this.cart])?.object; const top = (v) => { while (v && v.parent !== this.g) v = v.parent; return v; }; o = top(o); if (!o) return; if (o === this.field) return this.press('+'); if (o.userData.i !== undefined) return this.press(o.userData.i < this.n ? '-' : '+'); if (o === this.cart && this.n) this.press('-'); }
+  async leave() {
+    const q = this.q; this.act(); await this.run(0.35, () => {}); if (this.n !== q.want) { this.sad = 1; slide(260, 190, 0.25, 'square', 0.06); await this.run(0.5, (k) => { this.cart.position.x = Math.sin(k * 20) * 0.3 * (1 - k); }); this.cart.position.x = 0; this.wrong(`지금 수레에 ${this.n}개 있어요.`); return this.ready(); }
+    this.right(0, 8, 3); this.ar.shout(`${q.want}개, 딱 맞아요!`, '#FFE07A'); await this.run(0.8, () => {}); this.ride = 1; const b = this.box.position, x0 = b.x; await this.run(1, (k) => { const x = k * k * 46; this.cart.position.x = x; for (let i = 0; i < this.n; i++) this.C[i].position.x = this.C[i].userData.to[0] + x; b.x = x0 + Math.min(1, k * 1.4) * 2; }); b.x = x0; this.ride = 0; this.next();
+  }
+  tick(dt, t) { if (!this.ride) this.C.forEach((o) => follow(o, dt, 9, 0.5)); this.C.forEach((o, i) => { o.rotation.z = i >= this.n && !this.ar.calm ? Math.sin(t * 2 + i) * 0.08 : 0; }); this.wheel.forEach((w) => { w.rotation.z = -this.cart.position.x / 1.7; }); }
+}

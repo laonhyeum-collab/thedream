@@ -11,7 +11,8 @@ import { slide } from '../chase/music.js';
 import { ASKS } from '../path/units.js';
 import { mission, stars, MAKE } from './problems4.js';
 import { MAKE6 } from './problems6.js';
-const SETS = { ...MAKE, ...MAKE6 };
+import { MAKE1 } from './problems1.js';
+const SETS = { ...MAKE1, ...MAKE, ...MAKE6 };
 import * as snd from '../sound.js';
 export const el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t), GLOW = { n: 30, power: 9, up: 8, size: 0.3, colors: [0xFFD23D, 0xFFFFFF, 0x4FC788, 0xF98F3F] };
 /** {3/4}는 위아래로 쌓은 분수로 보여 줘요 */
@@ -54,7 +55,7 @@ export class Play {
   /** 말랑이가 통통 뛰어요 */
   async hop(x, y, z, h = 3, sec = 0.42, { spin = 0, tune = 0 } = {}) { const b = this.box.position, a = b.clone(); this.sq = 1; slide(300 + tune * 40, 620 + tune * 60, 0.13, 'sine', 0.07); this.face(x - a.x, z - a.z); await this.run(sec, (k) => { b.set(ease(a.x, x, k), ease(a.y, y, k) + Math.sin(k * Math.PI) * h, ease(a.z, z, k)); this.air = Math.sin(k * Math.PI); this.me.rotation.x = spin ? -k * 6.283 * spin : 0; }); this.me.rotation.x = 0; this.air = 0; this.sq = -1; this.fx.burst(x, y + 0.2, z, { n: 5, power: 3, up: 2, size: 0.2, life: 0.4, g: 5, colors: [0xFFF6DC, 0xFFE9B0] }); }
   face(x, z) { if (Math.abs(x) + Math.abs(z) > 0.2) this.ry = Math.atan2(x, z); }
-  size(w, h, q) { this.cam.aspect = w / h; if (innerHeight < 561 && innerWidth > innerHeight) Arena.aim(this.cam, innerWidth, innerHeight, { l: innerWidth * 0.3, r: this.side || 0, t: 40, b: this.side ? 0 : 56 }); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); this.quality = q; this.look.size(Math.round(w), Math.round(h)); this.look.shiny = q < 1; this.snap = true; }
+  size(w, h, q) { this.cam.aspect = w / h; if (innerHeight < 561 && innerWidth > innerHeight) Arena.aim(this.cam, innerWidth, innerHeight, { l: innerWidth * 0.3, r: this.side || 0, t: 40, b: this.side ? 0 : 56 }); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); this.quality = q; this.look.size(Math.round(w), Math.round(h)); this.look.shiny = q < 1; this.snap = true; if (this.box) { this.seats(); this.layout?.(); } }
   get narrow() { return this.cam.aspect < 0.85; }
   /** 화면의 점을 무대의 한 높이·한 깊이로 옮겨요 */
   hit(e, list) { this.ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), this.cam); return this.ray.intersectObjects(list, true)[0]; }
@@ -65,10 +66,22 @@ export class Play {
     const jump = calm ? 0 : Math.abs(Math.sin(t * (this.laugh ? 9 : 3))) * (this.laugh ? 0.9 : 0.6), sc = this.scare > 0; K.position.set(n.x, n.y + jump, n.z); K.scale.setScalar(n.s); K.rotation.set(0, n.ry ?? -n.x * 0.02, this.kspin ? -t * 9 : sc && !calm ? Math.sin(t * 34) * 0.06 : 0); this.kp.grin.visible = !sc; this.kp.oh.visible = sc; this.kp.sweat.forEach((m) => { m.visible = sc; }); this.kp.brow.forEach((b, j) => { b.rotation.z = (j ? 1 : -1) * (sc ? -0.4 : 0.35); }); this.kp.arm.forEach((a, j) => { a.rotation.z = (j ? 1 : -1) * (this.laugh ? 1.4 + Math.sin(t * 22) * 0.5 : 0.3 + Math.sin(t * 6) * 0.25); });
     const [p, l] = this.view(), k = this.snap ? 1 : 1 - Math.exp(-5 * dt); this.snap = false; this.eye.lerp(this.v.set(...p), k); this.at.lerp(this.v.set(...l), k); this.shake = Math.max(0, this.shake - dt * 1.6); const s = calm ? 0 : this.shake * this.shake; this.cam.position.copy(this.eye); this.cam.position.x += Math.sin(t * 61) * s; this.cam.position.y += Math.sin(t * 53) * s; this.cam.lookAt(this.at); this.cam.updateMatrixWorld(); const D = this.D, z = this.long ? this.at.z : 0; D.sun.position.set(38, 50, z - 58); D.sun.target.position.set(0, 4, z); D.fill.position.set(-14, 26, z + 34); D.fill.target.position.set(0, 0, z); D.back.position.z = z - 210; if (this.long) this.floor.position.z = Math.round(z / 50) * 50; this.fx.move(dt, t);
   }
-  view() { return this.narrow ? this.tall : this.wide; }
+  /** 무대 크기(span: 너비 w, 높이 h, 가운데 높이 y, 내려다보는 정도 k)만 정하면 물음과 단추 사이에 꼭 들어오게 카메라를 놓아요 */
+  view() {
+    const S = (this.narrow && this.spanN) || this.span; if (!S) return this.narrow ? this.tall : this.wide; const n = this.narrow, pad = this.side > 0, low = innerHeight < 561 && !n, [t, b] = low ? (pad ? [0.06, 0.06] : [0.13, 0.13]) : n ? [0.27, pad ? 0.31 : 0.2] : [0.24, pad ? 0.31 : 0.17], wf = low ? 0.68 - (pad ? 340 / innerWidth : 0) : 0.95, T2 = 0.728, d = Math.max(S.h / (T2 * (1 - t - b)), S.w / (T2 * this.cam.aspect * wf)), y = S.y + (t - b) / 2 * T2 * d, x = S.x || 0, z = S.z || 0; return [[x, y + d * (S.k ?? 0.2), z + d], [x, y, z]];
+  }
+  /** 말랑이와 대왕의 자리: cast = { me: [x, y, z, 크기, 방향], king: [...], meN, kingN } (N은 세운 휴대폰) */
+  seats() { const C = this.cast; if (!C || !this.K) return; const m = (this.narrow && C.meN) || C.me, k = (this.narrow && C.kingN) || C.king; if (m) { this.box.position.set(m[0], m[1], m[2]); this.box.scale.setScalar(m[3]); this.ry = m[4] || 0; } if (k) Object.assign(this.kx, { x: k[0], y: k[1], z: k[2], s: k[3], ry: k[4] || 0 }); }
+  /** 나 말고 다른 말랑 친구들 n명 */
+  pals(n, skip = 0) { const ids = ['gom', 'dwaeji', 'daram', 'peng', 'mal', 'goyang', 'gae', 'yang', 'horang', 'girin', 'so', 'tokki', 'wonsung', 'byeong'].filter((k) => k !== this.who).slice(skip, skip + n); return Promise.all(ids.map((k) => friend3d(k))); }
   render(n) { const R = this.R; if (n % (this.quality > 1 ? 2 : 1) === 0) R.shadowMap.needsUpdate = true; if (this.quality > 1) { R.toneMapping = T.NeutralToneMapping; R.setRenderTarget(null); R.render(this.S, this.cam); } else { R.toneMapping = T.NoToneMapping; this.look.render(this.at); R.toneMapping = T.NeutralToneMapping; } }
   tick() {} down() {} moveTo() {} up() {}
   close() { this.live = false; this.jobs = []; removeEventListener('keydown', this.onkey); this.hud.remove(); this.S.traverse((m) => { m.geometry?.dispose?.(); for (const k of [m.material].flat()) { k?.map?.dispose?.(); k?.dispose?.(); } }); this.S.environment?.dispose(); for (const t of [this.look.main, this.look.ref, ...this.look.small.flat()]) t.dispose(); }
 }
+/** 그늘에서도 밝게 보이는 이름표 종이 */
+export const CARD = new T.MeshStandardMaterial({ color: '#FFF8E8', emissive: '#FFF0D0', emissiveIntensity: 0.38, roughness: 0.7 });
+/** 물건이 갈 곳(userData.to)으로 통통 따라가게 해요. 누를 때마다 바로 움직이고 기다릴 일이 없어요 */
+export const follow = (o, dt, k = 9, hop = 0.35) => { const t = o.userData.to, p = o.position, u = o.userData; if (!t) return; const q = 1 - Math.exp(-k * dt), b = (u.base ??= p.y); p.x += (t[0] - p.x) * q; p.z += (t[2] - p.z) * q; u.base = b + (t[1] - b) * q; const d = Math.hypot(t[0] - p.x, t[1] - u.base, t[2] - p.z); p.y = u.base + Math.min(d, 6) * hop; };
+export const sendTo = (o, x, y, z, now) => { o.userData.to = [x, y, z]; if (now) { o.position.set(x, y, z); o.userData.base = y; } };
 /** 지난 문제의 물건 치우기 (같이 쓰는 모양은 두고 글자 그림만 버려요) */
 export const clear = (g) => { g.traverse((m) => { for (const k of [m.material].flat()) if (k?.map) { k.map.dispose(); k.dispose(); } }); g.clear(); };
