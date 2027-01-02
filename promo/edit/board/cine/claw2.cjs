@@ -1,7 +1,7 @@
 // 문방구 앞 인형뽑기: 「잡힐까, 놓칠까?」 가장자리를 잡아 미끄러뜨리고(앱 규칙: 한가운데에서 벗어나면 떨어져요), 두 번째는 딱 가운데를 맞춰 뽑아요
 const fs = require('fs'), D = (() => { try { return JSON.parse(fs.readFileSync(`${process.env.S}/work/voice/claw2.json`)).d; } catch { return [2.4, 1.6, 2.6, 2.6, 2.0, 2.4]; } })();
 // 집게가 내려가 닿기까지 DN초, 들어 올려 미끄러지기까지 SL초(재어 본 값)
-const DN = +(process.env.DN || 1.75), L = [D[0] + 2.4, Math.max(2.9, D[1] + 1.2), D[2] + 0.5, D[3] + 1.0, 4.1, D[5] + 1.6], T = [0]; L.forEach((x) => T.push(+(T.at(-1) + x).toFixed(3))); const [, a, b, c, d, e, end] = T, P = { d1: a - DN, d2: d - DN };
+const DN = +(process.env.DN || 1.4), L = [D[0] + 2.4, Math.max(2.9, D[1] + 1.2), D[2] + 0.5, D[3] + 1.0, 4.4, D[5] + 1.6], T = [0]; L.forEach((x) => T.push(+(T.at(-1) + x).toFixed(3))); const [, a, b, c, d, e, end] = T, P = { d1: a - DN, d2: d - DN };
 const H = !!process.env.WIDE, cam = [[0, [0, 4, 19], [0, 3, 0], 30]], small = process.env.DRAFT ? 0.5 : 1;
 module.exports = { T, P, key: { T, ...P }, name: H ? 'claw2h' : 'claw2', url: 'games/doll-claw/', w: (H ? 1920 : 1080) * small, h: (H ? 1080 : 1920) * small, cam, cv: '#stage', view: '__g.view', hide: 'body > *:not(:has(#stage)), #play *:not(canvas):not(:has(canvas)), dialog',
   store: { 'claw-list-1': { items: [{ id: 1, name: '급식 먼저 먹기', left: 3, out: 0 }], friends: [], pin: '', sound: false, taught: true, machine: 'animal', calm: false } },
