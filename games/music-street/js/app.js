@@ -6,6 +6,7 @@ import { drawStaff, noteIcon } from './staff.js';
 import { hasWebGL } from '../../../hub/3d/stage.js';
 import { Arena } from '../../../hub/3d/arena.js';
 import { StreetView } from './view3d.js';
+import { SKIN } from './skin.js';
 import { playNote, sfx, setMuted, isMuted, drum, longNote, holdNote, tick } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,6 +45,7 @@ const SHOP_UI = {
     start: '음표 길이만큼 핫초코를 담아요!', early: '아직 덜 데워졌어요. 반짝일 때 드려요!', correct: '맞힌 음표', what: '음표', spoiled: '식은 핫초코', late: '앗, 식어 버렸어요! 탭해서 치우고 다시 만들어요', discard: '식은 핫초코는 치우고 다시 만들어요', ok: (q) => `맞았어요! ${parseLength(q).notes.length > 1 ? '모두 더해서' : `${LENGTHS[parseLength(q).notes[0]].name}는`} ${beatText(parseLength(q).beats)}`,
     full: '자리가 꽉 찼어요! 따끈한 핫초코부터 드려요', done: '주문을 다 받았어요! 따끈해지면 드려요', hint: '🔊 길이 듣기', ask: (q) => (parseLength(q).kind === 'c' ? (parseLength(q).notes.length > 1 ? '모두 더하면 어떤 컵일까요?' : '어떤 컵에 담을까요?') : '음표 길이만큼 꾹 눌러 따라요'), help: '컵 크기가 음표 길이예요 · 4단계부터 꾹 눌러 따르기' },
 };
+for (const id in SKIN.ui || {}) Object.assign(SHOP_UI[id], SKIN.ui[id]);
 function pitchPraise(q) {
   const { kind, notes } = parsePitch(q);
   if (kind === 's') return `맞았어요! ${notes.map((n) => noteById(n).name).join(' → ')}`;
@@ -67,12 +69,12 @@ const CUSTOMER_LOOKS = [
 function renderShops() {
   const grid = $('shopGrid');
   grid.replaceChildren();
-  for (const s of SHOPS) {
+  for (const s of SKIN.shops || SHOPS) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'shop open';
     b.dataset.shop = s.id;
-    b.innerHTML = `<img src="./img/shop-${s.id}.jpg" alt="" width="500" height="300"><b>${s.name}</b><small>${s.skill}</small>`;
+    b.innerHTML = `<img src="${SKIN.pic(s.id)}" alt="" width="500" height="300"><b>${s.name}</b><small>${s.skill}</small>`;
     b.addEventListener('click', () => { sfx.unlock(); shop = s.id; openLevels(); });
     grid.append(b);
   }
@@ -235,7 +237,7 @@ function onKey(id, btn) {
     sfx.full();
     toast(ui().full, 'warn');
   } else if (r.reason === 'no-question') {
-    toast('호떡이 다 구워지면 뒤집어서 드려요', '');
+    toast(ui().done, '');
   }
   render();
 }
@@ -375,7 +377,7 @@ function newRhythmQuestion(q) {
   stopListening();
   const box = $('rhythm');
   box.replaceChildren();
-  if (!q) { box.className = 'rhythm idle'; box.innerHTML = '<span class="drum" aria-hidden="true">🍠</span>'; buildGogumaKeys(); return; }
+  if (!q) { box.className = 'rhythm idle'; box.innerHTML = `<span class="drum" aria-hidden="true">${ui().icon}</span>`; buildGogumaKeys(); return; }
   if (isCount(q)) {
     box.className = 'rhythm count';
     box.innerHTML = '<span class="drum" aria-hidden="true">🥁</span><span class="beats" aria-label="울린 북소리"></span>';
@@ -537,7 +539,7 @@ function newPitchQuestion(q) {
   stopListening();
   const box = $('rhythm');
   box.replaceChildren();
-  if (!q) { box.className = 'rhythm idle'; box.innerHTML = '<span class="drum" aria-hidden="true">🍢</span>'; buildPitchKeys(); return; }
+  if (!q) { box.className = 'rhythm idle'; box.innerHTML = `<span class="drum" aria-hidden="true">${ui().icon}</span>`; buildPitchKeys(); return; }
   box.className = 'rhythm tones';
   parsePitch(q).notes.forEach((id, i) => {
     const d = document.createElement('span');

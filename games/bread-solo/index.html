@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko" data-cat="music">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 이 게임은 자기 파일 말고는 아무 곳에도 연결하지 않아요. 이름·점수도 저장하지 않아요. -->
+  <title>겨울 골목 붕어빵 음악 가게</title>
+  <meta name="description" content="뮤직 플레이 팩토리 다음 단계 — 겨울밤 골목 가게에서 계이름·리듬·높고 낮은 소리·음표 길이 문제를 풀며 장사하는 음악 게임">
+  <meta name="theme-color" content="#1E2350">
+  <link rel="stylesheet" href="../music-street/style.css">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/3d/arena.css">
+<link rel="stylesheet" href="../music-street/stage.css">
+</head>
+<body>
+<!-- ========== 가게 고르기 ========== -->
+<section id="shops" class="screen">
+  <header class="street-head">
+    <h1>겨울 골목 붕어빵 음악 가게</h1>
+    <p class="sub">음악 문제를 풀고 붕어빵을 구워 팔아요</p>
+    <button type="button" class="chip" id="muteBtn" aria-pressed="false">🔊 소리 켜짐</button>
+  </header>
+  <div class="pick">
+  <h2 class="pick-h">어떤 붕어빵을 구울까요?</h2>
+  <div id="shopGrid" class="shop-grid"></div>
+  <div id="levelPanel" class="level-panel" hidden>
+    <h2 id="levelTitle">🥞 호떡 가게 · 단계 고르기</h2>
+    <div id="levelGrid" class="level-grid"></div>
+    <p class="level-help" id="levelHelp"></p>
+    <button type="button" class="link-btn" id="unlockAll">🔓 선생님: 모든 단계 열기</button>
+  </div>
+  </div>
+</section>
+
+<!-- ========== 가게 한 판 (호떡·군고구마·어묵 꼬치·핫초코) ========== -->
+<section id="play" class="screen" hidden>
+  <header class="play-head">
+    <button type="button" class="round" id="quitBtn" aria-label="가게 고르기로">⬅️</button>
+    <div class="awning-title"><b id="shopTitle">🥞 호떡 가게</b> <span id="lvBadge">1단계</span></div>
+    <div class="hud">
+      <span class="pill" title="남은 시간">⏱ <b id="timeLeft">60</b>초</span>
+      <span class="pill" title="판매">🪙 <b id="soldNum">0</b>개</span>
+    </div>
+  </header>
+  <div class="timebar"><i id="timeFill"></i></div>
+
+  <div class="stall" id="stall">
+    <canvas id="street3d" hidden aria-hidden="true"></canvas>
+    <div class="queue" id="queue" aria-label="손님 줄"></div>
+
+    <div class="order" id="orderCard">
+      <p class="order-label" id="orderLabel">이 음은 무엇일까요?</p>
+      <svg id="staff" class="staff" aria-label="오선 악보"></svg>
+      <div id="rhythm" class="rhythm" hidden aria-live="polite"></div>
+      <p class="order-qty" id="orderQty"></p>
+      <button type="button" class="hint" id="hintBtn">🔊 소리 힌트</button>
+    </div>
+
+    <div class="griddle-wrap">
+      <div class="griddle" id="griddle" aria-label="철판"></div>
+      <div class="plate" id="plate" aria-label="접시"><span id="plateNum">0</span><small>접시</small></div>
+    </div>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <div class="keys" id="keys" aria-label="답 단추"></div>
+</section>
+
+<!-- ========== 하루 정산 ========== -->
+<section id="result" class="screen" hidden>
+  <div class="ledger">
+    <h2>🏮 오늘 장사 끝! 하루 정산</h2>
+    <p class="stars" id="resStars" aria-label="별"></p>
+    <dl class="stats">
+      <div><dt id="resSoldLabel">판매한 호떡</dt><dd id="resSold">0개</dd></div>
+      <div><dt id="resCorrectLabel">맞힌 음표</dt><dd id="resCorrect">0개</dd></div>
+      <div><dt id="resBurntLabel">탄 호떡</dt><dd id="resBurnt">0개</dd></div>
+    </dl>
+    <p class="weak" id="resWeak"></p>
+    <div class="res-btns">
+      <button type="button" class="big warm" id="againBtn">🔁 다시 하기</button>
+      <button type="button" class="big" id="nextBtn">⏭ 다음 단계</button>
+      <button type="button" class="big ghost" id="toShops">🏘 가게 고르기</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

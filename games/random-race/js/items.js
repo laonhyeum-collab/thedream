@@ -4,7 +4,7 @@ import { SKILLS } from './chars.js';
 import { useSkill, dropStandings } from './drop.js';
 import { CX, CY, LADDER } from './party.js';
 const L = '#4A2418', S = (w = 4) => `stroke="${L}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, TAU = Math.PI * 2;
-const ART = {
+export const ART = {
   rocket: SKILLS[0][2], giant: SKILLS[2][2], boom: SKILLS[6][2], clock: SKILLS[9][2],
   star: `<path d="M50 6L62 36L95 38L69 59L78 92L50 73L22 92L31 59L5 38L38 36Z" fill="#FFD23D" ${S()}/>`,
   snow: `<circle cx="50" cy="52" r="38" fill="#fff" ${S()}/><path d="M26 44Q34 26 52 24" fill="none" stroke="#BFDDE0" stroke-width="8" stroke-linecap="round"/>`,
@@ -25,9 +25,9 @@ const ART = {
 };
 const fx = (race, k, o) => race.fx?.push({ k, ...o }), live = (race) => race.runners.filter((p) => !p.finished), rnd = (race, a, b) => a + race.rand() * (b - a);
 // who: 친구 한 명에게 쓰는 것(아니면 모두에게) · n: 한 판에 몇 번
-const I = (id, name, desc, who, n, run) => ({ id, name, desc, who, n, run });
+export const I = (id, name, desc, who, n, run) => ({ id, name, desc, who, n, run });
 const skill = (id, name, desc, s, n = 3) => I(id, name, desc, true, n, (r, p) => useSkill(r, p, s));
-const SETS = {
+export const SETS = {
   drop: [skill('rocket', '로켓', '아래로 쌩 내려가요', 0), skill('giant', '왕캡슐', '커져서 모두 밀어내요', 2), skill('boom', '꽝 풍선', '둘레 친구를 튕겨 내요', 6), I('clock', '느림보 시계', '맨 앞 세 친구가 느려져요', false, 2, (r) => { const a = dropStandings(r).filter((p) => !p.finished).slice(0, 3); for (const p of a) { p.slow = 2; fx(r, 'boost', { x: p.x, y: p.y, id: p.id }); } return a.length > 0; })],
   field: [I('star', '부스터 별', '쌩 달려 나가요', true, 3, (r, p) => { p.zoom = 1.6; p.stun = 0; r.events.push({ t: r.t, kind: 'boost', id: p.id }); return true; }), I('snow', '눈뭉치', '맨 앞 친구가 멈칫해요', false, 3, (r) => { const q = [...live(r)].sort((a, b) => b.x - a.x)[0]; if (!q || q.stun > 0) return false; q.stun = 1.1; q.vx = -60; r.events.push({ t: r.t, kind: 'bar', id: q.id }); return true; }), I('twist', '회오리', '자리가 뒤죽박죽 섞여요', false, 2, (r) => { for (const p of live(r)) { p.vx += rnd(r, -140, 260); p.vy += rnd(r, -320, 320); } return true; })],
   kart: [I('star', '부스터 별', '쌩 달려 나가요', true, 3, (r, p) => { p.boost = 1.8; p.stun = 0; r.events.push({ t: r.t, kind: 'boost', id: p.id }); return true; }), I('snow', '눈뭉치', '맨 앞 카트가 빙글 돌아요', false, 3, (r) => { const a = [...live(r)].sort((x, y) => y.prog - x.prog), q = a[0], by = a[1]; if (!by || q.stun > 0) return false; q.stun = 1; r.events.push({ t: r.t, kind: 'snow', id: by.id, target: q.id }); return true; }), I('twist', '회오리', '자리가 뒤죽박죽 섞여요', false, 2, (r) => { for (const p of live(r)) { p.laneT = rnd(r, -60, 60); if (r.rand() < 0.5) p.boost = Math.max(p.boost, 0.7); else p.stun = Math.max(p.stun, 0.25); } return true; })],
