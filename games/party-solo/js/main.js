@@ -4,4 +4,4 @@ import './dress.js';
 import './ladder-look.js';
 import '../../random-race/js/app.js';
 const $ = (s) => document.querySelector(s), game = globalThis.GAME || new URLSearchParams(location.search).get('game') || 'hole', open = () => $(`.map[data-map=${game}]`).click();
-$('#back').hidden = true; $('#home').textContent = '처음으로'; $('#home').onclick = open; open();
+$('#back').hidden = true; $('#home').textContent = '처음으로'; $('#home').onclick = open; open(); document.documentElement.dataset.game = game;
