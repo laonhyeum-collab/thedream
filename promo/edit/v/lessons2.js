@@ -9,8 +9,8 @@ export default (v, E) => {
     S(3, 'ls4', (g, t, now) => { film(g, T()[3], t); const q = now - K().open[11] - 0.3; head(g, q > 0 ? ['[2초]도 안 걸렸다!'] : ['찍으면 [바로 열려요]'], q > 0 ? q : t, 1700, 124, { h: q > 0 ? ['[2초]도', '안 걸렸다!'] : ['찍으면', '[바로 열려요]'], hs: 108, hy: 280 }); }, { at: 0.1, sfx: [...K().open.map((q, i) => ['ding', q - T()[3], 0.45 + i * 0.05])] }),
     S(4, 'ls5', (g, t) => { film(g, T()[4], t); head(g, ['넘기기만 하면 [수업 완성]'], t, 250, 112, { h: ['넘기기만 하면', '[수업 완성]'], hs: 104, hy: 290 }); }, { at: 0.15, sfx: K().pg.map((q) => ['tock', q - T()[4], 1.1]) }),
     S(5, 'ls6', (g, t, now) => { film(g, T()[5], t); const q = now - K().fly; if (q > 0.5) head(g, ['[눈썰매] 씽씽!'], q - 0.5, 230, 156, { h: ['[눈썰매]', '씽씽!'], hs: 146, hy: 290 }); }, { at: 0.15, sfx: [['whoosh2', K().fly - T()[5]], ['up', K().fly - T()[5], 1], ['tada', K().cut - T()[5]], ['sparkle', K().cut - T()[5] + 0.2]] }),
-    D.end('ls7', ['#DDF0DC', '#F9D28E'], { name: ['수업 교안'], top: '내일 수업, 준비 끝!', say: ['선생님은 TV로 띄우고', '아이들은 QR로 자료 받기'], hi: RED, btn: GR, hero: [Math.round((K().cut + 0.7) * 30), [0, 0.42, 1, 0.98]], sz: 190, hsz: 160 }),
+    D.end('ls7', ['#DDF0DC', '#F9D28E'], { f: 'Jua', name: ['수업 교안'], top: '내일 수업, 준비 끝!', say: ['선생님은 TV로 띄우고', '아이들은 QR로 자료 받기'], hi: RED, btn: GR, hero: [Math.round((K().cut + 0.7) * 30), [0, 0.42, 1, 0.98]], sz: 190, hsz: 160 }),
   ];
   const thumb = (g) => { g.clip(D.clip, Math.round((T()[2] - 0.2) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['선생님~', '[파일 어디]', '[있어요?]'], 255, 190, 104, 9, { f: F, wt: 400, st, sw: 28, hi: '#FFD84A', lh: 136, max: 470 }); };
-  return { clips: [D.clip], fonts: [F], qr: 'lessons2', music: 'yard', scenes, thumb, mix: { app: 0, music: 0.5 } };
+  return { clips: [D.clip], fonts: [F, 'Jua'], qr: 'lessons2', music: 'yard', scenes, thumb, mix: { app: 0, music: 0.5 } };
 };
