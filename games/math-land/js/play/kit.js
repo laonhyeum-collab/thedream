@@ -20,7 +20,8 @@ import { MAKE2B } from './problems2b.js';
 import { MAKE3B } from './problems3b.js';
 import { MAKE4B } from './problems4b.js';
 import { MAKE5B } from './problems5b.js';
-const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE5, ...MAKE6, ...MAKE1B, ...MAKE2B, ...MAKE3B, ...MAKE4B, ...MAKE5B };
+import { MAKE6B } from './problems6b.js';
+const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE5, ...MAKE6, ...MAKE1B, ...MAKE2B, ...MAKE3B, ...MAKE4B, ...MAKE5B, ...MAKE6B };
 import * as snd from '../sound.js';
 export const el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t), GLOW = { n: 30, power: 9, up: 8, size: 0.3, colors: [0xFFD23D, 0xFFFFFF, 0x4FC788, 0xF98F3F] };
 /** {3/4}는 위아래로 쌓은 분수로 보여 줘요 */
