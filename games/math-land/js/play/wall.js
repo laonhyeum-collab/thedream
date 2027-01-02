@@ -4,10 +4,10 @@ import { Play, clear, CARD, ease, smooth } from './kit.js';
 import { c, POP } from '../tone.js';
 import { slide } from '../chase/music.js';
 import * as snd from '../sound.js';
-const HUE = { r: '#E5553F', y: '#F2B632', g: '#3E8A57' }, arrow = () => { const s = new T.Shape(); for (const [i, [x, y]] of [[-0.35, -1], [0.35, -1], [0.35, 0.05], [0.95, 0.05], [0, 1.05], [-0.95, 0.05], [-0.35, 0.05]].entries()) s[i ? 'lineTo' : 'moveTo'](x, y); s.closePath(); return s; };
+const HUE = { r: '#EF5540', y: '#FFC130', g: '#52A946' }, arrow = () => { const s = new T.Shape(); for (const [i, [x, y]] of [[-0.35, -1], [0.35, -1], [0.35, 0.05], [0.95, 0.05], [0, 1.05], [-0.95, 0.05], [-0.35, 0.05]].entries()) s[i ? 'lineTo' : 'moveTo'](x, y); s.closePath(); return s; };
 const tile = (g, v) => { add(g, box(2.7, 2.7, 0.7, 0.2), CARD); if (v[0] === '■') add(g, box(1.8, 1.8, 0.3, 0.12), HUE[v[1]], 0, 0, 0.4); else add(g, shape(arrow(), 0.3, 0.04), HUE[v[1]], 0, 0, 0.45, [0, 0, -'↑→↓←'.indexOf(v[0]) * Math.PI / 2]); return g; };
 const num = (g, v, k = CARD, fg = '#4A2A1A') => { add(g, box(2.7, 2.5, 0.9, 0.2), k); label(g, String(v), 1.5, fg, 0, 0, 0.48); return g; };
-const hole = (g) => { add(g, box(2.7, 2.6, 0.9, 0.2), '#C4593A'); label(g, '?', 1.9, '#FFFFFF', 0, 0, 0.48); return g; };
+const hole = (g) => { add(g, box(2.7, 2.6, 0.9, 0.2), '#F37429'); label(g, '?', 1.9, '#FFFFFF', 0, 0, 0.48); return g; };
 export class WallGame extends Play {
   span = { w: 27, h: 18.4, y: 8.2, k: 0.14 }; spanN = { w: 19.4, h: 23, y: 9.6, k: 0.14 }; cast = { me: [-11.4, 0, 6, 2.9, 0.5], king: [12, 0, 4, 0.36, -0.4], meN: [-6.9, 0, 10, 2.3, 0.5], kingN: [7.2, 0, 10, 0.25, -0.4] };
   build() { this.grid = grp(this.g); this.dock = grp(this.g); }
@@ -15,8 +15,8 @@ export class WallGame extends Play {
   layout() {
     const q = this.q; if (!q) return; const G = this.grid, N = this.narrow; clear(G); this.spot = null;
     if (q.as === 'stack') { G.position.set(0, N ? 5.4 : 3, 0); G.scale.setScalar(1); const cu = N ? 1.5 : 1.95, st = N ? 4.6 : 6; add(G, box(st * 4, 0.7, 3.6, 0.25), c.wood, 0, -0.35, 0); q.h.forEach((h, i) => { const g = grp(G, (i - 1.5) * st, 0, 0.2); for (let k = 0; k < h; k++) { let x, y; if (q.sq) { let r = 0, m = k; while (m >= i + 1 - r) { m -= i + 1 - r; r++; } x = m - i / 2; y = r; } else { x = k % 2 - 0.5; y = (k / 2) | 0; } add(g, box(cu * 0.96, cu * 0.96, cu * 0.96, 0.14), [c.red, c.gold, c.leaf][k % 3], x * cu, (y + 0.5) * cu, 0); } const t = grp(g, 0, -1.35, 1.9); add(t, box(2.6, 1.2, 0.2, 0.2), CARD); label(t, `${h}개`, 0.85, '#4A2A1A', 0, 0, 0.14); }); const g = (this.spot = grp(G, 1.5 * st, 2, 0)); hole(g); return; }
-    const R = q.cells.length, C0 = q.cells[0].length, hd = q.head ? 1 : 0, w = C0 + hd, hN = R + hd, p = 3; G.scale.setScalar(Math.min(1, N ? 17.6 / (w * p) : 1, (N ? 16 : q.as === 'tile' ? 10 : 15) / (hN * p))); const s = G.scale.x; G.position.set(0, (q.as === 'tile' ? 5 : N ? 3 : 1) + hN * p * s / 2, -1); add(G, box(w * p + 1, hN * p + 1, 0.8, 0.4), '#B98A5C', 0, 0, -0.6); const xy = (x, y) => [(x + hd - (w - 1) / 2) * p, ((hN - 1) / 2 - y - hd) * p];
-    if (hd) { num(grp(G, ...xy(-1, -1), 0), q.op, '#3E7A52', '#FFFFFF'); q.head[0].forEach((v, i) => num(grp(G, ...xy(i, -1), 0), v, '#F7D26A')); q.head[1].forEach((v, i) => num(grp(G, ...xy(-1, i), 0), v, '#F7D26A')); }
+    const R = q.cells.length, C0 = q.cells[0].length, hd = q.head ? 1 : 0, w = C0 + hd, hN = R + hd, p = 3; G.scale.setScalar(Math.min(1, N ? 17.6 / (w * p) : 1, (N ? 16 : q.as === 'tile' ? 10 : 15) / (hN * p))); const s = G.scale.x; G.position.set(0, (q.as === 'tile' ? 5 : N ? 3 : 1) + hN * p * s / 2, -1); add(G, box(w * p + 1, hN * p + 1, 0.8, 0.4), '#E2AF7A', 0, 0, -0.6); const xy = (x, y) => [(x + hd - (w - 1) / 2) * p, ((hN - 1) / 2 - y - hd) * p];
+    if (hd) { num(grp(G, ...xy(-1, -1), 0), q.op, '#4FA344', '#FFFFFF'); q.head[0].forEach((v, i) => num(grp(G, ...xy(i, -1), 0), v, '#FFCB51')); q.head[1].forEach((v, i) => num(grp(G, ...xy(-1, i), 0), v, '#FFCB51')); }
     q.cells.forEach((row, y) => row.forEach((v, x) => { const g = grp(G, ...xy(x, y), 0); if (q.hole[0] === y && q.hole[1] === x) { this.spot = g; hole(g); } else q.as === 'tile' ? tile(g, v) : num(g, v); }));
   }
   code(e) { return { Digit1: '0', Digit2: '1', Digit3: '2' }[e.code]; }

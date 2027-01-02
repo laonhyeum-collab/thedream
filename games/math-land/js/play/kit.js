@@ -4,8 +4,9 @@
 import { T, add, grp, box, canvas, friend3d } from '../../../../hub/3d/toy.js';
 import { Fx } from '../../../../hub/3d/fx.js';
 import { Arena } from '../../../../hub/3d/arena.js';
-import { Look, grain } from '../look.js';
-import { COL } from '../tone.js';
+import { Look } from '../look.js';
+import { skinOf } from '../skin.js';
+import { sides } from './sides.js';
 import { dusk, makeKing } from '../chase/world.js';
 import { slide } from '../chase/music.js';
 import { ASKS } from '../path/units.js';
@@ -33,9 +34,9 @@ export class Play {
   }
   // ---------- 무대 ----------
   async load() {
-    const { S, R, item } = this, D = (this.D = dusk(R, S)); S.fog.near = 130; const wood = canvas(1024, 1024, (x) => { for (let i = 0; i < 6; i++) { x.fillStyle = ['#7A4830', '#6D3F29', '#865137'][i % 3]; x.fillRect(i * 171, 0, 171, 1024); x.fillStyle = 'rgba(40,18,8,.6)'; x.fillRect(i * 171, 0, 3, 1024); } for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${i % 3 ? '46,20,8' : '220,160,110'},${0.04 + (i % 7) * 0.014})`; x.fillRect((i * 97) % 1024, (i * 251) % 800, 2, 90 + (i * 37) % 180); } }); wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(6, 6);
-    const f = (this.floor = new T.Mesh(new T.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), grain(new T.MeshStandardMaterial({ map: wood, roughness: 0.85 }), { bump: 0.02, tint: 0.06, mirror: this.look.mirror, gloss: 0.4, ground: 0.001 }))); f.receiveShadow = true; S.add(f); this.look.hide = [f]; if (!this.long) { const m = new T.Mesh(new T.CylinderGeometry(25, 25.6, 0.5, 80), new T.MeshStandardMaterial({ color: item.unit.tone, roughness: 0.85 })); m.receiveShadow = true; m.scale.z = 0.66; m.position.y = -0.2; S.add(m); }
-    this.g = grp(S); this.box = grp(S); this.me = await friend3d(this.who); this.box.add(this.me); const k = makeKing(S); this.K = k.K; this.kp = k.kp; this.kx = { x: 0, y: 0, z: 0, s: 0.5 }; if (!this.long) for (const [x, z, t] of [[-27, -16, 0], [29, -19, 1]]) { let y = 0; for (let i = 0; i < 4 + t; i++) { add(this.g, box(12, 2.6, 9, 0.3), COL[(i * 2 + t) % 6], x + (i % 2), y + 1.3, z); add(this.g, box(11.4, 1.7, 9.1, 0.1), '#FFF6E2', x + (i % 2) + 0.2, y + 1.3, z); y += 2.6; } } this.build(); this.set(this.set1[0]); this.paint(this.set1[0]); this.snap = true; D.back.position.set(0, -22, -210);
+    const { S, R, item } = this, pal = skinOf(item.unit, item.u), D = (this.D = dusk(R, S, pal));
+    const f = (this.floor = new T.Mesh(new T.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: pal.wall, roughness: 1 }))); f.receiveShadow = true; S.add(f); if (!this.long) { const m = new T.Mesh(new T.CylinderGeometry(25, 25.6, 0.5, 80), new T.MeshStandardMaterial({ color: pal.stage, roughness: 0.85 })); m.receiveShadow = true; m.scale.z = 0.66; m.position.y = -0.2; S.add(m); }
+    this.g = grp(S); this.box = grp(S); this.me = await friend3d(this.who); this.box.add(this.me); const k = makeKing(S); this.K = k.K; this.kp = k.kp; this.kx = { x: 0, y: 0, z: 0, s: 0.5 }; if (!this.long) sides(this.g, item.grade); this.build(); this.set(this.set1[0]); this.paint(this.set1[0]); this.snap = true; D.back.position.set(0, -22, -210);
   }
   async start() { if (!(await this.ar.count({ beep: (g) => snd.pop(g ? 12 : 0) })) || !this.live) return; this.next(); }
   // ---------- 진행 ----------
@@ -90,7 +91,7 @@ export class Play {
   close() { this.live = false; this.jobs = []; removeEventListener('keydown', this.onkey); this.hud.remove(); this.S.traverse((m) => { m.geometry?.dispose?.(); for (const k of [m.material].flat()) { k?.map?.dispose?.(); k?.dispose?.(); } }); this.S.environment?.dispose(); for (const t of [this.look.main, this.look.ref, ...this.look.small.flat()]) t.dispose(); }
 }
 /** 그늘에서도 밝게 보이는 이름표 종이 */
-export const CARD = new T.MeshStandardMaterial({ color: '#FFF8E8', emissive: '#FFF0D0', emissiveIntensity: 0.38, roughness: 0.7 });
+export const CARD = new T.MeshStandardMaterial({ color: '#FFFDF8', emissive: '#FFF8EA', emissiveIntensity: 0.42, roughness: 0.7 });
 /** 물건이 갈 곳(userData.to)으로 통통 따라가게 해요. 누를 때마다 바로 움직이고 기다릴 일이 없어요 */
 export const follow = (o, dt, k = 9, hop = 0.35) => { const t = o.userData.to, p = o.position, u = o.userData; if (!t) return; const q = 1 - Math.exp(-k * dt), b = (u.base ??= p.y); p.x += (t[0] - p.x) * q; p.z += (t[2] - p.z) * q; u.base = b + (t[1] - b) * q; const d = Math.hypot(t[0] - p.x, t[1] - u.base, t[2] - p.z); p.y = u.base + Math.min(d, 6) * hop; };
 export const sendTo = (o, x, y, z, now) => { o.userData.to = [x, y, z]; if (now) { o.position.set(x, y, z); o.userData.base = y; } };

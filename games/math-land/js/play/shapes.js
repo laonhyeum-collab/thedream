@@ -1,6 +1,6 @@
 // 각기둥·각뿔의 입체와 전개도. 전개도는 경첩으로 이어진 면이라 fold(0~1)로 진짜 접혀요
 import { T, add, grp, ball, cyl, M } from '../../../../hub/3d/toy.js';
-const TAU = Math.PI * 2, WALL = ['#D9603F', '#E7A93A', '#4E8F57', '#2F857C', '#C67C80', '#CC6B3A'], BASE = '#FFE2A0', EDGE = '#3A241B';
+const TAU = Math.PI * 2, WALL = ['#F47C36', '#FFC12E', '#52B1A1', '#2F9A8E', '#F06250', '#E0AB73'], BASE = '#FFEED0', EDGE = '#483935';
 /** 꼭짓점·모서리·면 가운데의 자리 (세운 모양) */
 export function frame({ k, n }, R = 3, H = 5) { const ring = (y) => Array.from({ length: n }, (_, i) => [R * Math.sin(i * TAU / n), y, R * Math.cos(i * TAU / n)]), a = ring(-H / 2), b = k === 'prism' ? ring(H / 2) : [[0, H / 2, 0]], V = [...a, ...b], E = a.map((p, i) => [p, a[(i + 1) % n]]); if (k === 'prism') b.forEach((p, i) => E.push([p, b[(i + 1) % n]])); a.forEach((p, i) => E.push([p, k === 'prism' ? b[i] : b[0]])); const mid = (...l) => [0, 1, 2].map((j) => l.reduce((s, p) => s + p[j], 0) / l.length), F = a.map((p, i) => (k === 'prism' ? mid(p, a[(i + 1) % n], b[i], b[(i + 1) % n]) : mid(p, a[(i + 1) % n], b[0]))); F.push([0, -H / 2, 0]); if (k === 'prism') F.push([0, H / 2, 0]); return { V, E, F }; }
 const rod = (g, [a, b], r, m) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), q = add(g, cyl(r, r, 1, 10), m); q.position.copy(A).lerp(B, 0.5); q.scale.y = A.distanceTo(B); q.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); return q; };

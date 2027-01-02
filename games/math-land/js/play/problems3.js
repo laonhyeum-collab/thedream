@@ -2,13 +2,13 @@
 // 시험은 tests/problems3.test.js
 import { josa } from './problems4.js';
 import { ways, right, KIND } from './cutting.js';
-// ---------- 덧셈과 뺄셈: 금고 다이얼 ----------
+// ---------- 덧셈과 뺄셈: 필통 숫자 바퀴 ----------
 const digs = (n) => [n % 10, ((n / 10) | 0) % 10, (n / 100) | 0];
 const ups = (a, b) => { let c = 0, k = 0; digs(a).forEach((v, i) => { c = v + digs(b)[i] + c > 9 ? 1 : 0; k += c; }); return k; }, downs = (a, b) => { let c = 0, k = 0; digs(a).forEach((v, i) => { c = v - c < digs(b)[i] ? 1 : 0; k += c; }); return k; };
 const plus = (t, n, max = 999) => { let a, b; do { a = t.int(112, 889); b = t.int(112, 889); } while (ups(a, b) !== n || a + b > max); return [a, b]; }, minus = (t, n, zero) => { let a, b; do { a = zero ? t.int(3, 9) * 100 + t.int(1, 9) : t.int(220, 989); b = t.int(112, a - 15); } while (downs(a, b) !== n); return [a, b]; };
 const H = ['일', '십', '백'];
-const add3 = (a, b, ask, sub) => { const o = (a % 10) + (b % 10); return { key: `${a}+${b}`, want: a + b, ask: ask || `${a} + ${b}`, sub: sub ?? '답을 맞추면 금고가 열려요', help: [o > 9 ? `일의 자리는 ${a % 10} + ${b % 10} = ${o}, 10은 십의 자리로 올려요` : '일의 자리, 십의 자리, 백의 자리끼리 더해요', `${a} + ${b - (b % 100)} = ${a + b - (b % 100)}, 여기에 ${b % 100}을 더해요`] }; };
-const sub3 = (a, b, ask, sub) => ({ key: `${a}-${b}`, want: a - b, ask: ask || `${a} − ${b}`, sub: sub ?? '답을 맞추면 금고가 열려요', help: [a % 10 < b % 10 ? '일의 자리끼리 뺄 수 없으면 십의 자리에서 10을 받아내려요' : '같은 자리끼리 빼요', `${a} − ${b - (b % 100)} = ${a - b + (b % 100)}, 여기에서 ${b % 100}을 빼요`] });
+const add3 = (a, b, ask, sub) => { const o = (a % 10) + (b % 10); return { key: `${a}+${b}`, want: a + b, ask: ask || `${a} + ${b}`, sub: sub ?? '답을 맞추면 필통이 열려요', help: [o > 9 ? `일의 자리는 ${a % 10} + ${b % 10} = ${o}, 10은 십의 자리로 올려요` : '일의 자리, 십의 자리, 백의 자리끼리 더해요', `${a} + ${b - (b % 100)} = ${a + b - (b % 100)}, 여기에 ${b % 100}을 더해요`] }; };
+const sub3 = (a, b, ask, sub) => ({ key: `${a}-${b}`, want: a - b, ask: ask || `${a} − ${b}`, sub: sub ?? '답을 맞추면 필통이 열려요', help: [a % 10 < b % 10 ? '일의 자리끼리 뺄 수 없으면 십의 자리에서 10을 받아내려요' : '같은 자리끼리 빼요', `${a} − ${b - (b % 100)} = ${a - b + (b % 100)}, 여기에서 ${b % 100}을 빼요`] });
 const SAFE = [
   (t, h) => add3(...plus(t, h === 0 ? 0 : 1)), (t, h) => add3(...plus(t, h === 0 ? 1 : h === 1 ? 2 : 3, h === 2 ? 1800 : 1500)),
   (t, h) => sub3(...minus(t, h === 0 ? 0 : 1)), (t, h) => (h === 2 ? sub3(...minus(t, 2, true)) : sub3(...minus(t, h === 0 ? 1 : 2))),

@@ -13,7 +13,7 @@ export class Spots {
   /** 징검돌 숫자: 1학년은 1씩, 2학년은 2씩 … 6학년은 6씩 뛰어 세기 */
   setGrade(k) { this.step = k; this.next = 0; STONES.forEach(([x, z], i) => { if (this.faces[i]) { this.W.S.remove(this.faces[i].o); this.faces[i].o.material.map.dispose(); } const n = String((i + 1) * k), t = canvas(128, 128, (q) => { q.fillStyle = COL[i % 6]; q.beginPath(); q.arc(64, 64, 62, 0, 7); q.fill(); q.fillStyle = '#fff'; q.font = `${n.length > 1 ? 66 : 84}px Jua`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 64, 70); }), o = new T.Mesh(new T.CircleGeometry(1.7, 30), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.5, emissive: '#fff', emissiveIntensity: 0 })); o.rotation.x = -Math.PI / 2; o.position.set(x, 0.53, z); o.receiveShadow = true; this.W.S.add(o); this.faces[i] = { o, hop: 0 }; }); }
   /** 발을 디뎠을 때. 방방이면 튀어 오르는 힘을 돌려줘요 */
-  land(x, z, fell) { if (Math.abs(x + 4) < 9 && Math.abs(z - 38) < 4.6) { this.squash = 1; snd.pop(5 + any(6)); this.W.fx.ring(x, 1.9, z, 4, '#FFF3DA'); return fell > 12 ? 30 : 24; } return 0; }
+  land(x, z, fell) { if (Math.abs(x + 4) < 9 && Math.abs(z - 38) < 4.6) { this.squash = 1; snd.pop(5 + any(6)); this.W.fx.ring(x, 1.9, z, 4, '#FFF9EC'); return fell > 12 ? 30 : 24; } return 0; }
   step1(x, z) {
     for (const [i, [a, b]] of STONES.entries()) if (Math.hypot(x - a, z - b) < 2.2) { if (i === this.next) { this.next++; this.faces[i].hop = 1; snd.pop(i * 2); this.W.fx.burst(a, 1, b, { n: 10, power: 3, colors: [COL[i % 6] === undefined ? 0xFFD23D : parseInt(COL[i % 6].slice(1), 16), 0xFFFFFF] }); if (this.next === 1) this.W.say(`${this.step}씩 커지게 차례로 밟아요`); if (this.next === 10) { this.W.win(`${this.step}씩 뛰어 세기 성공!`); this.W.star(3); setTimeout(() => { this.next = 0; }, 2500); } } return; }
   }

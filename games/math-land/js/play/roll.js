@@ -1,33 +1,33 @@
-// 데굴데굴 볼링: 알맞은 모양을 골라 비탈로 보내요. 공은 구르고 상자는 미끄러져요. 로봇 문제는 모양에 불을 켜며 세어요
+// 데굴데굴 볼링: 알맞은 모양을 골라 비탈로 보내요. 공은 구르고 상자는 미끄러져요. 모양 탑 문제는 모양에 불을 켜며 세어요
 import { T, add, grp, cyl, ball, box, M, label, tor } from '../../../../hub/3d/toy.js';
 import { Play, clear, el, smooth, ease } from './kit.js';
 import { KIND } from './problems1.js';
 import { c, COL, POP } from '../tone.js';
 import * as snd from '../sound.js';
-const SKIN = { box: ['#D9603F', '#4E8F57', '#E7A93A', '#CC7A3A', '#C67C80'], can: ['#2F857C', '#D79B2E', '#B8453A', '#6C8A45', '#CC6B3A'], ball: ['#F0813A', '#58A06B', '#E5553F', '#F2B632', '#2F857C'] };
+const SKIN = { box: ['#F47C36', '#52B1A1', '#FFC12E', '#E0AB73', '#F06250'], can: ['#2F9A8E', '#FFBC1F', '#ED3E27', '#53AC47', '#E0AB73'], ball: ['#F48340', '#59B4A5', '#EF5540', '#FFC130', '#2F9A8E'] };
 /** 아이가 아는 물건처럼: 선물 상자·주사위, 통조림·북, 줄무늬 공 */
 function thing(g, k, v, s = 1) {
   const q = grp(g, 0, 0, 0, 0, s), col = M(SKIN[k][v % 5], { roughness: 0.4 }); q.userData.skin = col;
-  if (k === 'box') { add(q, box(2.9, 2.9, 2.9, 0.22), col); if (v % 2) { add(q, box(0.6, 3, 3, 0.08), '#FFF1D2'); add(q, box(3, 3, 0.6, 0.08), '#FFF1D2'); } else for (const [x, y] of [[-0.8, 0.8], [0.8, -0.8], [0, 0]]) add(q, cyl(0.3, 0.3, 0.1, 18), '#FFF1D2', x, y, 1.46, [Math.PI / 2, 0, 0]); }
-  else if (k === 'can') { add(q, cyl(1.35, 1.35, 3, 40), col); for (const y of [-1.45, 1.45]) add(q, tor(1.33, 0.13), '#F4E3C4', 0, y, 0, [Math.PI / 2, 0, 0]); add(q, cyl(1.38, 1.38, 1.1, 40), v % 2 ? '#FFF1D2' : '#3A241B'); }
-  else { add(q, ball(1.55, 40), col); add(q, tor(1.5, 0.14), '#FFF1D2', 0, 0, 0, [Math.PI / 2, 0, 0]); add(q, tor(1.5, 0.14), v % 2 ? '#3A241B' : '#FFF1D2'); }
+  if (k === 'box') { add(q, box(2.9, 2.9, 2.9, 0.22), col); if (v % 2) { add(q, box(0.6, 3, 3, 0.08), '#FFF8E9'); add(q, box(3, 3, 0.6, 0.08), '#FFF8E9'); } else for (const [x, y] of [[-0.8, 0.8], [0.8, -0.8], [0, 0]]) add(q, cyl(0.3, 0.3, 0.1, 18), '#FFF8E9', x, y, 1.46, [Math.PI / 2, 0, 0]); }
+  else if (k === 'can') { add(q, cyl(1.35, 1.35, 3, 40), col); for (const y of [-1.45, 1.45]) add(q, tor(1.33, 0.13), '#FFF5E1', 0, y, 0, [Math.PI / 2, 0, 0]); add(q, cyl(1.38, 1.38, 1.1, 40), v % 2 ? '#FFF8E9' : '#483935'); }
+  else { add(q, ball(1.55, 40), col); add(q, tor(1.5, 0.14), '#FFF8E9', 0, 0, 0, [Math.PI / 2, 0, 0]); add(q, tor(1.5, 0.14), v % 2 ? '#483935' : '#FFF8E9'); }
   return q;
 }
 export class RollGame extends Play {
   span = { w: 25, h: 15.4, y: 8, k: 0.22 }; spanN = { w: 19.5, h: 24, y: 10, k: 0.22 };
   cast = { me: [-12.4, 0, 4, 2.9, 0.5], king: [11.6, 0, -8, 0.42, -0.4], meN: [-7.2, 0, 8, 2.6, 0.5], kingN: [7.4, 0, 1, 0.3, -0.4] };
-  build() { this.shelf = grp(this.g); this.deck = grp(this.g); this.items = grp(this.g); this.pin = grp(this.g); this.bot = grp(this.g); add(this.shelf, box(20, 0.7, 4, 0.3), c.wood, 0, 0, 0); add(this.shelf, box(20, 1, 0.5, 0.2), c.dark, 0, 0.1, 2); const r = add(this.deck, box(20, 0.6, 5.4, 0.25), '#D9A860', 0, 0, 0); r.rotation.z = -0.2; for (const z of [-2.6, 2.6]) add(this.deck, box(20, 0.9, 0.5, 0.2), c.red, 0, 0.3, z).rotation.z = -0.2; }
+  build() { this.shelf = grp(this.g); this.deck = grp(this.g); this.items = grp(this.g); this.pin = grp(this.g); this.bot = grp(this.g); add(this.shelf, box(20, 0.7, 4, 0.3), c.wood, 0, 0, 0); add(this.shelf, box(20, 1, 0.5, 0.2), c.dark, 0, 0.1, 2); const r = add(this.deck, box(20, 0.6, 5.4, 0.25), '#E6BA8C', 0, 0, 0); r.rotation.z = -0.2; for (const z of [-2.6, 2.6]) add(this.deck, box(20, 0.9, 0.5, 0.2), c.red, 0, 0.3, z).rotation.z = -0.2; }
   layout() { const n = this.narrow, k = n ? 0.9 : 1; this.shelf.position.set(0, n ? 15.4 : 11, -2); this.shelf.scale.x = this.deck.scale.x = k; this.deck.position.set(0, 4.2, 0); this.put(true); }
   slot(i) { const q = this.q || this.set1[0], n = q.list.length, w = this.narrow ? 3.5 : 3.9; return [(i - (n - 1) / 2) * w, (this.narrow ? 15.4 : 11) + 2, -2]; }
   put() { const q = this.q || this.set1[0]; if (q.as !== 'pick' || !this.L) return; this.L.forEach((o, i) => { const s = this.slot(i); o.home = s; if (!o.fly) o.g.position.set(...s); }); this.pins.forEach((p, i) => p.position.set((this.narrow ? 6.2 : 8) + (i % 2) * 1.2, 1.9, (i - 1) * 1.5)); }
   set(q) {
     this.q ||= q; clear(this.items); clear(this.pin); clear(this.bot); this.L = this.parts = null; this.sel = new Set(); const pick = q.as === 'pick'; this.shelf.visible = this.deck.visible = this.pin.visible = pick;
-    if (pick) { this.L = q.list.map(({ k, v }, i) => { const g = grp(this.items), m = thing(g, k, v); g.userData.i = i; const ring = add(g, tor(2, 0.16), POP.star, 0, -1.5, 0.2, [Math.PI / 2, 0, 0]); ring.visible = false; return { g, m, k, ring, home: [0, 0, 0] }; }); this.pins = [0, 1, 2].map(() => { const p = grp(this.pin); add(p, cyl(0.3, 0.55, 2.2, 20), '#FFF6E2', 0, 0.1, 0); add(p, ball(0.42), '#FFF6E2', 0, 1.5, 0); add(p, cyl(0.36, 0.4, 0.25, 20), c.red, 0, 0.9, 0); return p; }); this.keys([...q.list.map((_, i) => ({ k: String(i + 1), t: String(i + 1), label: `${i + 1}번째 물건 고르기` })), { k: 'go', t: '굴리기', go: 1 }]); this.L.forEach((o, i) => label(this.pinLabel(o.g), String(i + 1), 1, '#FFF4DC', 0, -2.05, 2.25)); this.put(); }
+    if (pick) { this.L = q.list.map(({ k, v }, i) => { const g = grp(this.items), m = thing(g, k, v); g.userData.i = i; const ring = add(g, tor(2, 0.16), POP.star, 0, -1.5, 0.2, [Math.PI / 2, 0, 0]); ring.visible = false; return { g, m, k, ring, home: [0, 0, 0] }; }); this.pins = [0, 1, 2].map(() => { const p = grp(this.pin); add(p, cyl(0.3, 0.55, 2.2, 20), '#FFF6E2', 0, 0.1, 0); add(p, ball(0.42), '#FFF6E2', 0, 1.5, 0); add(p, cyl(0.36, 0.4, 0.25, 20), c.red, 0, 0.9, 0); return p; }); this.keys([...q.list.map((_, i) => ({ k: String(i + 1), t: String(i + 1), label: `${i + 1}번째 물건 고르기` })), { k: 'go', t: '굴리기', go: 1 }]); this.L.forEach((o, i) => label(this.pinLabel(o.g), String(i + 1), 1, '#FFF9ED', 0, -2.05, 2.25)); this.put(); }
     else { this.robot(q); this.keys(q.list.map((v) => ({ k: 'n' + v, t: `${v}개`, go: 1 }))); const s = el('div', 'pl-lit', '불 0개'); this.num = s; this.foot.firstChild.prepend(s); }
   }
   pinLabel(g) { return grp(g); }
-  /** 모양으로 쌓은 로봇: 세 줄로 놓고 눈과 안테나를 달아요 */
-  robot(q) { const n = q.body.length, cols = n > 6 ? 3 : 2, rows = Math.ceil(n / cols), s = Math.min(1.25, 12.5 / (rows * 3.1)), G = grp(this.bot, 0, 0.4, 0, 0, s); this.parts = q.body.map((k, i) => { const r = (i / cols) | 0, m = Math.min(cols, n - r * cols), g = grp(G, ((i % cols) - (m - 1) / 2) * 3.3, 1.6 + r * 3.15, 0), o = thing(g, k, i); if (k === 'box') o.rotation.y = 0.35; g.userData.i = i; return { g, k, m: o, on: false }; }); const y = rows * 3.15 + 0.1; for (const x of [-0.8, 0.8]) { add(G, cyl(0.1, 0.1, 1.2), c.dark, x, y + 0.5, 0); add(G, ball(0.45), POP.star, x, y + 1.3, 0); } }
+  /** 모양 탑: 세 줄로 쌓고 꼭대기에 깃발을 꽂아요 */
+  robot(q) { const n = q.body.length, cols = n > 6 ? 3 : 2, rows = Math.ceil(n / cols), s = Math.min(1.25, 12.5 / (rows * 3.1)), G = grp(this.bot, 0, 0.4, 0, 0, s); this.parts = q.body.map((k, i) => { const r = (i / cols) | 0, m = Math.min(cols, n - r * cols), g = grp(G, ((i % cols) - (m - 1) / 2) * 3.3, 1.6 + r * 3.15, 0), o = thing(g, k, i); if (k === 'box') o.rotation.y = 0.35; g.userData.i = i; return { g, k, m: o, on: false }; }); const y = rows * 3.15 + 0.1; add(G, cyl(0.1, 0.1, 1.9), c.wood, 0, y + 0.9, 0); add(G, box(1.5, 0.9, 0.14, 0.2), c.red, 0.75, y + 1.4, 0); }
   code(e) { const d = e.code.match(/^Digit([1-9])$/); return d ? (this.q?.as === 'pick' ? d[1] : 'n' + d[1]) : { Enter: 'go', Space: 'go' }[e.code]; }
   press(k) { const q = this.q; if (k[0] === 'n') return q.list.includes(+k.slice(1)) && this.guess(+k.slice(1)); if (q.as !== 'pick') return; if (k === 'go') return this.send(); const o = this.L[k - 1]; if (!o) return; const on = !this.sel.has(k - 1); this.sel[on ? 'add' : 'delete'](k - 1); o.ring.visible = on; snd.pop(on ? 6 + this.sel.size * 2 : 2); }
   up(e) { if (this.state !== 'ask') return; const L = this.L || this.parts; let o = this.hit(e, L.map((v) => v.g))?.object; while (o && o.userData.i === undefined) o = o.parent; if (!o) return; const i = o.userData.i; if (this.L) return this.press(String(i + 1)); const p = this.parts[i]; p.on = !p.on; const m = p.m.userData.skin; m.emissive.set(p.on ? '#FFC928' : '#000'); m.emissiveIntensity = 0.75; const n = this.parts.filter((v) => v.on).length; this.num.textContent = `불 ${n}개`; snd.pop(n * 2); }

@@ -41,11 +41,11 @@ import { FenceGame } from './play/fence.js';
 import { CableGame } from './play/cable.js';
 import { KiteGame } from './play/kite.js';
 import { SeedGame } from './play/seed.js';
-import { RoverGame } from './play/rover.js';
-import { TownGame } from './play/town.js';
-import { BotGame } from './play/bot.js';
-import { ShieldGame } from './play/shield.js';
-import { WheelGame } from './play/wheel.js';
+import { SledGame } from './play/sled.js';
+import { PhotoGame } from './play/photo.js';
+import { JarGame } from './play/jar.js';
+import { CookieGame } from './play/cookie.js';
+import { SpinGame } from './play/spin.js';
 import { HillGame } from './play/hill.js';
 import { LightGame } from './play/light.js';
 import { MirrorGame } from './play/mirror.js';
@@ -94,7 +94,7 @@ for (let k = 1; k < 7; k++) { const b = el0('button', 'pick', `${k}학년`); b.t
 const paintGo = () => { $('#go').disabled = !ready || !grade; $('#go').textContent = !ready ? '책상을 차리는 중…' : grade ? '들어가기' : '학년을 골라 주세요'; };
 // ---------- 세계 ----------
 await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); await document.fonts.load('40px Jua', '0123456789학년수학랜드출발지우개새놀이자리×°').catch(() => {});
-const R = renderer(cv), S = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 0.5, 900), sun = light(S, R, 60, [-46, 84, 46], 2048); sky(S, '#B9694A', '#8E4B37'); const dome = S.children.at(-1); S.fog = new T.Fog('#9C5A42', 220, 520); shine(R, S); sun.color.set('#FFDDB0'); sun.intensity = 2.9; S.traverse((q) => { if (q.isHemisphereLight) { q.color.set('#D6EAE2'); q.groundColor.set('#7A5038'); q.intensity = 1.05; } });
+const R = renderer(cv), S = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 0.5, 900), sun = light(S, R, 60, [-46, 84, 46], 2048); sky(S, '#FBDC8C', '#F6C95F'); const dome = S.children.at(-1); S.fog = new T.Fog('#F6C95F', 260, 640); shine(R, S); sun.color.set('#FFFAF0'); sun.intensity = 3; S.traverse((q) => { if (q.isHemisphereLight) { q.color.set('#FFFFFF'); q.groundColor.set('#E9CFA6'); q.intensity = 1.1; } });
 const ground = new Ground(), D = await desk(S), fx = new Fx(S); fx.calm = ar.calm;
 const addStar = (n) => { bag += n; $('#bag').textContent = `별 ${bag}개`; }, spots = new Spots({ S, fx, say: (t) => ar.say(t, '#FFD23D', 2200), win: (t) => { ar.shout(t, '#FFE07A'); snd.great(); cheer = 3; fx.party(time, { x: pos[0], y: -2, z: pos[1], w: 30 }); setTimeout(() => fx.stop(), 3200); }, star: addStar }, D);
 // 햇빛 속에 떠다니는 먼지
@@ -145,7 +145,7 @@ async function startChase() {
   try { await G.load(); } catch (e) { console.error(e); opening = false; G.close(); $('#fade').classList.remove('on'); mode = 'walk'; root.classList.remove('busy'); ar.say('놀이를 불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); return; } opening = false; if (!live) { G.close(); $('#fade').classList.remove('on'); return; } chase = G; root.classList.add('chasing'); ar.sayEl.hidden = true; fx.stop(); size(); await wait(120); $('#fade').classList.remove('on'); G.start(); }
 function endChase() { chase.close(); chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); }
 // ---------- 학년 길: 길 → 미션 → 길이 이어짐 ----------
-const PLAYS = { seed: SeedGame, rover: RoverGame, town: TownGame, bot: BotGame, shield: ShieldGame, wheel: WheelGame, range: HillGame, light: LightGame, mirror: MirrorGame, mine: MineGame, chest: ChestGame, mean: MeanGame, paint: PaintGame, sail: SailGame, curl: CurlGame, fence: FenceGame, cable: CableGame, kite: KiteGame, tiles: TileGame, share: ShareGame, ring: RingGame, choco: ChocoGame, cook: CookGame, eggs: EggsGame, shop: ShopGame, mole: MoleGame, fly: FlyGame, post: PostGame, chart: ChartGame, wall: WallGame, flat: FlatGame, pop: PopGame, clock: ClockGame, egg: EggGame, train: TrainGame, candy: CandyGame, bus: BusGame, roll: RollGame, cart: CartGame, comp: CompGame, bead: BeadGame, tower: TowerGame, peg: PegGame, gate: GateGame, worm: WormGame, sort: SortGame, field: FieldGame, safe: SafeGame, cut: CutGame, ship: ShipGame, block: BlockGame, car: CarGame, dig: DigGame, lock: LockGame, gear: GearGame, mach: MachGame, pillar: PillarGame, pipe: PipeGame, land: LandGame, frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
+const PLAYS = { seed: SeedGame, sled: SledGame, photo: PhotoGame, jar: JarGame, cookie: CookieGame, spin: SpinGame, range: HillGame, light: LightGame, mirror: MirrorGame, mine: MineGame, chest: ChestGame, mean: MeanGame, paint: PaintGame, sail: SailGame, curl: CurlGame, fence: FenceGame, cable: CableGame, kite: KiteGame, tiles: TileGame, share: ShareGame, ring: RingGame, choco: ChocoGame, cook: CookGame, eggs: EggsGame, shop: ShopGame, mole: MoleGame, fly: FlyGame, post: PostGame, chart: ChartGame, wall: WallGame, flat: FlatGame, pop: PopGame, clock: ClockGame, egg: EggGame, train: TrainGame, candy: CandyGame, bus: BusGame, roll: RollGame, cart: CartGame, comp: CompGame, bead: BeadGame, tower: TowerGame, peg: PegGame, gate: GateGame, worm: WormGame, sort: SortGame, field: FieldGame, safe: SafeGame, cut: CutGame, ship: ShipGame, block: BlockGame, car: CarGame, dig: DigGame, lock: LockGame, gear: GearGame, mach: MachGame, pillar: PillarGame, pipe: PipeGame, land: LandGame, frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
 let road = null; const swap = async (f) => { if (opening) return; opening = true; $('#fade').classList.add('on'); await wait(260); try { await f(); } catch (e) { console.error(e); ar.say('불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); } size(); opening = false; await wait(120); $('#fade').classList.remove('on'); };
 const openPath = (g, old = null) => swap(async () => { mode = 'hold'; way = []; root.classList.add('busy', 'chasing'); ar.sayEl.hidden = true; fx.stop(); prog[g] ||= { n: 0, stars: [] }; road = new Path(R, root, ar, { who, grade: g, prog: prog[g], play: openPlay, done: () => swap(async () => endPath()), turn: (k) => { if (!opening) { if (chase && chase !== road) return; const old = road; openPath(k, old); } } }); await road.load(); old?.close(); chase = road; });
 const endPath = () => { const was = Object.keys(GRADES).filter((k) => tags.some((q) => q.grade === k && q.b.classList.contains('lock'))), got = was.find((k) => !lock(k)); near = ''; paintLocks(); if (got) setTimeout(() => { snd.great(); ar.shout(`${got}학년이 열렸어요!`, '#FFE07A'); }, 700); if (chase && chase !== road) chase.close(); road?.close(); road = chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); };

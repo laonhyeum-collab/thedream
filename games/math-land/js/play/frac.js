@@ -4,12 +4,12 @@ import { Play, clear, ease, smooth } from './kit.js';
 import { gcd } from './problems6.js';
 import { c } from '../tone.js';
 import * as snd from '../sound.js';
-const LEN = 9.2, TOP = 3, HUE = ['#E5553F', '#F2B632', '#4E9A5C', '#F0813A'].map((k) => M(k, { roughness: 0.16 })), barAt = (w, W) => [((w % 3) - (Math.min(W, 3) - 1) / 2) * 10.4, TOP, 1.9 + ((w / 3) | 0) * 2.9];
+const LEN = 9.2, TOP = 3, HUE = ['#EF5540', '#FFC130', '#59B54C', '#F48340'].map((k) => M(k, { roughness: 0.16 })), barAt = (w, W) => [((w % 3) - (Math.min(W, 3) - 1) / 2) * 10.4, TOP, 1.9 + ((w / 3) | 0) * 2.9];
 export class FracGame extends Play {
   wide = [[0, 24.5, 27.5], [0, 5.4, -0.2]]; tall = [[0, 52, 55], [0, 6, 1.5]]; cut = 1; each = 1;
   async load() { const ids = ['tokki', 'gom', 'dwaeji', 'mal', 'daram', 'peng'].filter((k) => k !== this.who).slice(0, 5); this.guests = await Promise.all(ids.map((k) => friend3d(k))); await super.load(); }
   build() {
-    const g = this.g; add(g, box(36, 1, 22, 0.5), '#9A6238', 0, TOP - 0.5, 0.4); add(g, box(33.4, 0.16, 19.6, 0.08), '#2A6B60', 0, TOP + 0.02, 0.4); for (const x of [-16, 16]) for (const z of [-8, 9]) add(g, cyl(0.7, 0.6, 2.5), c.wood, x, 1.2, z); this.trays = grp(g); this.jelly = grp(g); this.plates = this.guests.map((f) => { const q = grp(g); f.scale.setScalar(4.5); f.position.set(0, 0.1, -4); q.add(f); add(q, cyl(2.4, 2, 0.32, 40), '#FFF6E2', 0, 0.24, 0); add(q, cyl(1.9, 1.9, 0.05, 40), '#F0D9B0', 0, 0.42, 0); return { q, f }; }); this.box.scale.setScalar(3); this.box.position.set(12.4, TOP, 7.4); this.ry = -0.7; Object.assign(this.kx, { x: -14.4, y: TOP, z: -5, s: 0.34, ry: 0.5 });
+    const g = this.g; add(g, box(36, 1, 22, 0.5), '#A9704C', 0, TOP - 0.5, 0.4); add(g, box(33.4, 0.16, 19.6, 0.08), '#2B8D82', 0, TOP + 0.02, 0.4); for (const x of [-16, 16]) for (const z of [-8, 9]) add(g, cyl(0.7, 0.6, 2.5), c.wood, x, 1.2, z); this.trays = grp(g); this.jelly = grp(g); this.plates = this.guests.map((f) => { const q = grp(g); f.scale.setScalar(4.5); f.position.set(0, 0.1, -4); q.add(f); add(q, cyl(2.4, 2, 0.32, 40), '#FFF6E2', 0, 0.24, 0); add(q, cyl(1.9, 1.9, 0.05, 40), '#FFEFD1', 0, 0.42, 0); return { q, f }; }); this.box.scale.setScalar(3); this.box.position.set(12.4, TOP, 7.4); this.ry = -0.7; Object.assign(this.kx, { x: -14.4, y: TOP, z: -5, s: 0.34, ry: 0.5 });
     this.dials([{ k: 'd', name: '조각 크기', get: () => (this.d === 1 ? '안 잘랐어요' : `한 조각 {1/${this.d}}`) }, { k: 'n', name: '한 접시 조각 수', get: () => `한 접시 ${this.each}조각` }], '나눠 주기');
   }
   get q0() { return this.q || this.set1[0]; } get d() { return this.q0.b * this.cut; } get all() { return this.q0.a * this.cut; }
