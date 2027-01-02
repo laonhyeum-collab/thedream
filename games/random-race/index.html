@@ -31,7 +31,7 @@
           <button type="button" class="map" data-map="claw" data-group="캡슐 뽑기 한마당" data-note="집게가 당첨 캡슐을 뽑아요"><img src="./img/map-claw.jpg" alt="" width="500" height="300" /><span>두근두근 집게</span></button>
           <button type="button" class="map" data-map="hole" data-group="캡슐 뽑기 한마당" data-note="끝까지 안 빨려 들어가면 1등"><img src="./img/map-hole.jpg" alt="" width="500" height="300" /><span>블랙홀 탈출</span></button>
           <button type="button" class="map" data-map="cannon" data-group="캡슐 뽑기 한마당" data-note="가장 멀리 날아가면 1등"><img src="./img/map-cannon.jpg" alt="" width="500" height="300" /><span>슝 대포</span></button>
-          <button type="button" class="map" data-map="ladder" data-group="캡슐 뽑기 한마당" data-note="번개를 타고 내려가 등수를 열어요"><img src="./img/map-ladder.jpg" alt="" width="500" height="300" /><span>번개 사다리</span></button>
+          <button type="button" class="map" data-map="ladder" data-group="캡슐 뽑기 한마당" data-note="아래 칸에 내용을 적고, 번개를 타고 내려가 열어요"><img src="./img/map-ladder.jpg" alt="" width="500" height="300" /><span>번개 사다리</span></button>
           <button type="button" class="map" data-map="field" data-group="달리기" data-note="맑은 날 운동회 · 회전 막대 · 웅덩이"><img src="./img/map-field.jpg" alt="" width="500" height="300" /><span>운동장 달리기</span></button>
           <button type="button" class="map" data-map="kart" data-group="달리기" data-note="노을 도시 3바퀴 · 부스터 · 눈뭉치"><img src="./img/map-kart.jpg" alt="" width="500" height="300" /><span>우리 반 카트 레이스</span></button>
         </div>
@@ -72,6 +72,18 @@
         </div>
         </div>
         <div class="set-how">
+        <div id="prizeBox" class="prize" hidden>
+          <div class="tabs" role="tablist" aria-label="아래 칸에 넣을 것">
+            <button type="button" role="tab" id="tabPrize" aria-selected="true" class="on">아래 칸에 내용 적기</button>
+            <button type="button" role="tab" id="tabPlace" aria-selected="false">등수로 뽑기</button>
+          </div>
+          <div id="prizeEdit">
+            <p class="muted">빈칸은 「꽝」이 돼요. 달리는 동안은 가려 두고, 다 내려오면 열려요.</p>
+            <div class="prize-list" id="prizeList"></div>
+            <button type="button" class="btn ghost" id="prizeClear">모두 지우기</button>
+          </div>
+        </div>
+        <div id="modeBox">
         <h3>어떻게 뽑을까요?</h3>
         <div class="modes" id="modes" role="radiogroup" aria-label="당첨 방식">
           <label><input type="radio" name="mode" value="win" checked /> <span>🥇 1등 당첨</span></label>
@@ -84,13 +96,14 @@
 
         <p class="warn" id="modeWarn" role="alert" hidden></p>
         </div>
+        </div>
         <div class="opts" id="dropOpts">
           <div class="opt" id="lenBox" role="radiogroup" aria-label="코스 길이"><b>코스 길이</b>
             <label><input type="radio" name="len" value="1" /> <span>짧게</span></label>
             <label><input type="radio" name="len" value="2" checked /> <span>보통</span></label>
             <label><input type="radio" name="len" value="3" /> <span>길게</span></label>
           </div>
-          <label class="chk" id="skillBox"><input type="checkbox" id="optSkill" checked /> <span>스킬 쓰기 <small>(로켓·자석·대역전 등 12가지)</small></span></label>
+          <label class="chk" id="skillBox"><input type="checkbox" id="optSkill" checked /> <span>스킬과 아이템 쓰기 <small>(저절로 터지는 스킬 12가지 · 직접 누르는 아이템)</small></span></label>
           <label class="chk"><input type="checkbox" id="optSound" /> <span>소리 켜기</span></label>
           <label class="chk"><input type="checkbox" id="optCalm" /> <span>편안한 화면 <small>(흔들림·번쩍임 줄이기)</small></span></label>
         </div>
@@ -123,6 +136,11 @@
         <p class="d-shout" id="dShout" aria-hidden="true"></p>
         <div class="d-slot" id="dSlot" hidden><p>행운의 등수는</p><b id="dSlotNum">1등</b></div>
         <p class="sr" id="dLive" role="status"></p>
+        <div class="d-tray" id="dTray" hidden>
+          <button type="button" class="d-who" id="dWho" aria-expanded="false"><small>누구에게</small><b id="dWhoName">아무나</b></button>
+          <div class="d-items" id="dItems" role="group" aria-label="아이템"></div>
+        </div>
+        <div class="d-pick" id="dPick" role="dialog" aria-label="아이템을 줄 친구" hidden></div>
         <div class="d-btns">
           <button type="button" id="dShake" class="hot">통 흔들기</button>
           <button type="button" id="dFast" aria-pressed="false">빠르게</button>
@@ -138,6 +156,7 @@
       <section id="result" class="panel result" hidden aria-labelledby="result-h">
         <h2 id="result-h">🎉 당첨!</h2>
         <ol class="winners" id="winners"></ol>
+        <ul class="gift-list" id="gifts" hidden></ul>
         <details id="fullBox"><summary>전체 순위 보기</summary><ol class="full" id="full"></ol></details>
         <div class="row">
           <button type="button" class="btn big" id="again">🔁 다시 하기</button>

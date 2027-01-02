@@ -2,14 +2,16 @@
 import { CX, CY, GROUND, LADDER } from './party.js';
 import { DropView } from './drop-view.js';
 import { capColor } from './chars.js';
+import { artUrl } from './items.js';
 import { bloom, clamp, disc, glow, line, look, mod, rnd, sound, TAU, text, tube } from './drop-fx.js';
 
+const pics = new Map(), itemPic = (id) => { if (!pics.has(id)) { const m = new Image(); m.src = artUrl(id); pics.set(id, m); } return pics.get(id); };
 const BULB = ['#FF5A3A', '#FFC93C', '#3FC98A'];
 const meters = (p) => Math.max(0, Math.round((p.x - 205) / 40));
 
 export class PartyView extends DropView {
   start(race) {
-    super.start(race); this.game = race.game; this.gate = 1; this.party = race.game !== 'cannon'; this.strikes = [];
+    super.start(race); this.game = race.game; this.gate = 1; this.party = race.game !== 'cannon'; this.strikes = []; this.sel = 0; this.tour = 0;
     for (const l of this.looks.values()) l.f = 0;
     const [x, y, z] = this.aim([]); this.cam = { x, y, z };
   }
@@ -28,16 +30,21 @@ export class PartyView extends DropView {
     if (g === 'cannon') { const f = st[0] && (this.won?.[0] || this.focus(st)), base = W > 1000 ? W * 0.22 : W * 0.32, x = !f || !f.fire || (r.t < 2.4 && f.x < 1300) ? base : Math.max(base, f.x - (W > 1000 ? 0 : 30)); return [x, f?.fire ? Math.min(CY + 30, f.y + 130) : CY + 30, 1]; }
     const all = (W - 70) / (r.width + 60), z = clamp(all, 0.86, 1.1), half = W / 2 / z - 40; let x = r.width / 2;
     if (all < 0.86) { const f = r.done ? this.won?.[0]?.x : null; x = clamp(f ?? r.width / 2 - Math.cos(r.t * 0.62) * r.width / 2, half, r.width - half); }   // 좁은 화면에서는 옆으로 훑어요
+    if (r.prizes) { const s = r.done && this.shown(); if (s && all < 0.86) x = clamp(s.x, half, r.width - half); return tall ? [x, 540, Math.min(z, 1)] : [x, 534, Math.min(z, 0.87)]; }   // 적은 내용이 들어갈 자리만큼 아래까지
     return [x, 495, z];
   }
+  // 사다리에 내용을 적었을 때: 끝난 뒤 한 명씩 길과 내용을 보여 줘요. 누르면 그 친구
+  shown() { const r = this.race; return r.prizes && r.done ? r.runners.find((p) => p.id === this.sel) || r.runners[Math.floor(this.tour / 1.7) % r.runners.length] : null; }
+  // 화면에서 누른 곳에 있는 친구
+  at(px, py) { const { cam, race: r } = this, x = (px * this.VW - this.VW / 2) / cam.z + cam.x, y = (py * this.VH - this.VH / 2) / cam.z + cam.y; if (r.game === 'ladder' && r.done) return Math.abs(x - clamp(Math.round(x / r.gap), 0, r.runners.length - 1) * r.gap) < r.gap * 0.6 ? r.runners.find((p) => (y < 460 ? r.runners.indexOf(p) : p.c) === clamp(Math.round(x / r.gap), 0, r.runners.length - 1)) : null; let best = null, d = 62; for (const p of r.runners) if (!p.finished && (r.game !== 'cannon' || p.fire)) { const l = Math.hypot(p.x - x, p.y - y) - p.r * 0.4; if (l < d) { d = l; best = p; } } return best; }
   draw(raw, { waiting = 0, st } = {}) {
-    const { g, race, fx, cam } = this, d = Math.min(0.05, raw), dt = d * this.slow; this.watch(raw); this.t += dt; this.consume(); fx.step(dt); if (this.won) this.winT += d;
+    const { g, race, fx, cam } = this, d = Math.min(0.05, raw), dt = d * this.slow; this.watch(raw); this.t += dt; this.consume(); fx.step(dt); if (this.won) { this.winT += d; this.tour += d; }
     const [x, y, z] = this.aim(waiting ? [] : st), k = Math.min(1, d * (this.game === 'cannon' ? 6 : 3)); cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; cam.z += (z - cam.z) * k;
     for (const p of race.runners) { const l = this.looks.get(p.id); if (p.finished) l.f += dt; l.tt += dt; if (l.tt > 0.018) { l.tt = 0; const still = this.game === 'claw' && Math.hypot(p.vx, p.vy) < 240; if (waiting || this.quality > 1 || still || (p.finished && this.party)) l.trail.length = 0; else { l.trail.unshift([p.x, p.y]); if (l.trail.length > (fx.calm ? 5 : 11)) l.trail.pop(); } } if (p.rocket > 0 && Math.random() < 0.6) fx.spark(p.x - 20, p.y, 1, ['#FF8A2A', '#FFE45C'], 120, 0.5, 6, 0); }
     const jx = fx.shake * rnd(-1, 1), jy = fx.shake * rnd(-1, 1); g.setTransform(this.S, 0, 0, this.S, 0, 0); this.backdrop(cam.x + jx, this.game === 'cannon' ? cam.y * 0.3 : cam.y + jy); if (!look.day) { g.fillStyle = '#0000003A'; g.fillRect(0, 0, this.VW, this.VH); }
-    if (this.won && this.winT > 1.3) { this.victory(this.winT - 1.3, d); return; }
+    if (this.won && this.winT > 1.3 && !race.prizes) { this.victory(this.winT - 1.3, d); return; }
     g.save(); g.translate(this.VW / 2 + jx, this.VH / 2 + jy); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y); this['draw_' + this.game](st, waiting); fx.draw(g); g.restore();
-    if (!this.quality && !look.day) bloom(g, this.cv); fx.speedLines(g, this.VW, this.VH);
+    if (!this.quality && !look.day && !(race.prizes && race.done)) bloom(g, this.cv); fx.speedLines(g, this.VW, this.VH);
   }
   // 줄어들며 사라지는 캡슐
   fade(p, x, y, s, rot = 0) { if (s <= 0.02) return; const { g } = this, m = this.pic(p.id), r = p.r * s; if (!m.complete || !m.naturalWidth) return; g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(m, -r, -r, r * 2, r * 2); g.restore(); }
@@ -66,7 +73,7 @@ export class PartyView extends DropView {
     if (Math.random() < 0.5 && !this.fx.calm) { const a = Math.random() * TAU; this.fx.P.push({ x: CX + Math.cos(a) * 350, y: CY + Math.sin(a) * 360, vx: -Math.cos(a) * 330 - Math.sin(a) * 200, vy: -Math.sin(a) * 330 + Math.cos(a) * 200, l: 0.9, m: 0.9, s: 4, c: ['#FFC04A', '#FF8A3A', '#FFF0C8'][Math.floor(Math.random() * 3)], g: 0 }); }
     this._hole({ x: CX, y: CY, r: 74 + Math.sin(T * 3) * 4 });
     for (const p of race.runners) if (p.finished && p.place > 1) { const f = this.looks.get(p.id).f; if (f < 0.6) { const u = 1 - f / 0.6, a = p.th + f * 9, q = p.d * u * u; this.fade(p, CX + Math.cos(a) * q, CY + Math.sin(a) * q, 0.25 + u * 0.75, a * 2); } }
-    const a = race.runners.filter((p) => !p.finished || p.place === 1).sort((p, q) => q.d - p.d); for (const p of a) this.capsule(p, waiting); this.names(a, race.done ? a[0] : null);
+    const a = race.runners.filter((p) => !p.finished || p.place === 1).sort((p, q) => q.d - p.d); for (const p of a) { this.capsule(p, waiting); if (p.safe > 0) { disc(g, p.x, p.y, p.r + 15, '#BFF3EE55', '#8FE3D6', 4); disc(g, p.x - p.r * 0.6, p.y - p.r * 0.8, 6, '#FFFFFF'); } } this.names(a, race.done ? a[0] : null);
   }
   // ---------- 두근두근 집게 ----------
   draw_claw(st, waiting) {
@@ -97,23 +104,43 @@ export class PartyView extends DropView {
       if (Math.abs(o.x - cam.x) > W * 0.6) continue;
       if (o.k === 'jump') { const h = o.h * 16; glow(g, o.x, GROUND - 20, 80, '#FF8A3D', 0.4 + o.h * 0.6); line(g, o.x - 44, GROUND, o.x - 50, GROUND - 26, 8, '#FFFFFF'); line(g, o.x + 44, GROUND, o.x + 50, GROUND - 26, 8, '#FFFFFF'); for (const [w, c] of [[14, '#E0483A'], [4, '#FFFFFF']]) { g.beginPath(); g.moveTo(o.x - 60, GROUND - 30); g.quadraticCurveTo(o.x, GROUND - 30 + h * 2, o.x + 60, GROUND - 30); g.lineWidth = w; g.strokeStyle = c; g.stroke(); } }
       if (o.k === 'ring') { glow(g, o.x, o.y, 100, '#FFE45C', 0.35 + o.h * 0.6); g.save(); g.translate(o.x, o.y); g.scale(0.45, 1); disc(g, 0, 0, 58 + o.h * 10, 0, '#FF8A3D', 14); disc(g, 0, 0, 58, 0, '#FFFFFF', 4); g.restore(); for (let i = 0; i < 3; i++) { const x = o.x - 28 + mod(i * 18 + T * 50, 54); g.beginPath(); g.moveTo(x - 6, o.y - 13); g.lineTo(x + 6, o.y); g.lineTo(x - 6, o.y + 13); g.lineWidth = 5; g.strokeStyle = '#E0483A'; g.stroke(); } }
+      if (o.k === 'box' && !(o.took && o.h <= 0)) { const s = o.took ? 1 + (1 - o.h) * 0.8 : 1, y = o.y + Math.sin(T * 2.4 + o.x) * 9, im = itemPic(o.it); g.save(); g.globalAlpha = o.took ? o.h : 1; g.translate(o.x, y); g.scale(s, s); g.rotate(Math.sin(T * 1.7 + o.x) * 0.08); glow(g, 0, 0, 78, '#FFE9A0', 0.5); g.beginPath(); g.roundRect(-36, -36, 72, 72, 18); g.fillStyle = o.it === 'weight' ? '#E8D5C4' : '#FFF8E6'; g.fill(); g.lineWidth = 6; g.strokeStyle = o.it === 'weight' ? '#8A6A58' : '#F0803C'; g.stroke(); if (im.complete && im.naturalWidth) g.drawImage(im, -27, -27, 54, 54); g.restore(); }
       if (o.k === 'cloud') { for (const [w, c] of [[5, '#5FA9C9'], [0, '#FFFFFF']]) { g.fillStyle = c; for (const [x, y, r] of [[-38, 8, 26], [0, -8, 36], [38, 8, 28], [0, 14, 30]]) { g.beginPath(); g.arc(o.x + x, o.y + y + o.h * 8, r + w, 0, TAU); g.fill(); } } disc(g, o.x - 13, o.y + 2, 4, '#3A6A80'); disc(g, o.x + 13, o.y + 2, 4, '#3A6A80'); g.beginPath(); g.arc(o.x, o.y + 8, 7, 0.2, Math.PI - 0.2); g.lineWidth = 3; g.strokeStyle = '#3A6A80'; g.stroke(); }
     }
-    const f = waiting ? null : this.won?.[0] || this.focus(st), fly = [...st].reverse().filter((p) => p.fire && Math.abs(p.x - cam.x) < W * 0.6); for (const p of fly) if (p !== f) { this.capsule(p, 0); this.badge(p); } if (f?.fire) this.capsule(f, 0);
+    const f = waiting ? null : this.won?.[0] || this.focus(st), fly = [...st].reverse().filter((p) => p.fire && Math.abs(p.x - cam.x) < W * 0.6); for (const p of fly) if (p !== f) { this.gear(p); this.capsule(p, 0); this.badge(p); } if (f?.fire) { this.gear(f); this.capsule(f, 0); }
+    if (race.tail > 0) for (let i = 0; i < 26; i++) { const x = l + mod(i * 211 + T * 1500, W * 1.2), y = cam.y - 380 + mod(i * 137, 640); line(g, x, y, x - 120, y, 4, '#FFFFFF', 0.8); }
     if (cam.x - W / 2 < 330) {
       g.save(); g.translate(120, 650); glow(g, 0, 0, 170, '#FFB02A', 0.35); g.save(); g.rotate(-0.8); const kick = this.kick || 0; g.translate(-kick * 22, 0); const c = g.createLinearGradient(0, -50, 0, 50); c.addColorStop(0, '#FF9A7A'); c.addColorStop(0.5, '#E0483A'); c.addColorStop(1, '#8E2418'); g.fillStyle = c; g.beginPath(); g.roundRect(-50, -48, 190, 96, 30); g.fill(); g.lineWidth = 6; g.strokeStyle = '#FFFFFF'; g.stroke(); g.fillStyle = '#FFD23D'; g.beginPath(); g.roundRect(120, -58, 30, 116, 10); g.fill(); g.stroke(); g.restore(); for (const x of [-34, 44]) { disc(g, x, 66, 42, '#5A3018', '#FFD23D', 8); disc(g, x, 66, 10, '#FFD23D'); } g.restore(); this.kick = kick * 0.85;
       const left = race.runners.filter((p) => !p.fire).length; if (left) text(g, `남은 캡슐 ${left}`, 130, 540, 26, '#FFFFFF', '#2A5F2C', 8);
     }
     const top = fly.filter((p) => p !== f).reverse().slice(0, 3); this.names([...(f?.fire ? [f] : []), ...top], f); if (f?.fire && f.x > 320) text(g, `${meters(f)}m`, f.x, f.y + f.r + 30, 34, '#FFE45C', '#2A5F2C', 10);
   }
+  // 날개와 통통 신발을 달아요
+  gear(p) {
+    const { g, t: T } = this; if (p.wing > 0) for (const s of [-1, 1]) { g.save(); g.translate(p.x + s * p.r * 0.7, p.y - 6); g.rotate(s * (-0.5 + Math.sin(T * 13) * 0.35)); g.fillStyle = '#FFFFFF'; g.strokeStyle = '#4A2418'; g.lineWidth = 3; g.beginPath(); g.ellipse(s * 26, 0, 30, 13, 0, 0, TAU); g.fill(); g.stroke(); g.restore(); }
+    if (p.spring > 0) { g.strokeStyle = '#E2412C'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(p.x + (i % 2 ? 15 : -15), p.y + p.r - 2 + i * 6); g.stroke(); }
+  }
   // ---------- 번개 사다리 ----------
   draw_ladder(st, waiting) {
-    const { g, race } = this, { gap, width } = race, { top, bottom } = LADDER, n = race.runners.length, X = (i) => i * gap, open = race.done, box = Math.min(30, gap * 0.45); g.fillStyle = '#182226D0'; g.beginPath(); g.roundRect(-54, top - 62, width + 108, bottom - top + 142, 26); g.fill(); g.lineWidth = 4; g.strokeStyle = '#FFD23D'; g.stroke();
-    for (let i = 0; i < n; i++) { line(g, X(i), top, X(i), bottom, 9, '#C9DADD', 0.2); line(g, X(i), top, X(i), bottom, 3, '#C9DADD', 0.9); } for (const r of race.rungs) { const a = X(r.i), b = X(r.i + 1); line(g, a, r.y, b, r.y, 9, '#FF9A3C', 0.25 + r.h * 0.6); line(g, a, r.y, b, r.y, 3 + r.h * 3, r.h > 0.1 ? '#FFFFFF' : '#FFB865'); }
-    g.lineJoin = 'round'; for (const p of race.runners) { const win = open && this.won?.includes(p) && race.mode !== 'order'; g.strokeStyle = capColor(p.id); g.lineWidth = win ? 9 : 5; g.globalAlpha = win ? 1 : open ? 0.2 : 0.6; g.beginPath(); p.path.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.lineTo(p.x, p.y); g.stroke(); g.globalAlpha = 1; }
-    for (let i = 0; i < n; i++) { const place = race.goals[i], hit = open && race.mode !== 'order' && race.targets.includes(place), y = bottom + 42 + (race.open && !open && !this.fx.calm ? rnd(-2, 2) : 0); glow(g, X(i), y, box * 1.8, hit ? '#FFD23D' : '#FFE9B0', hit ? 1 : 0.4); g.beginPath(); g.roundRect(X(i) - box, y - 21, box * 2, 42, 9); g.fillStyle = hit ? '#FFD23D' : '#4A3A1A'; g.fill(); g.lineWidth = 3; g.strokeStyle = hit ? '#FFFFFF' : '#FFD98A'; g.stroke(); text(g, open ? String(place) : '?', X(i), y + 1, gap < 60 ? 20 : 28, hit ? '#4A2418' : '#FFFFFF'); }
-    for (const p of race.runners) { this.capsule(p, waiting); text(g, p.short, p.x, p.y - p.r - 11, gap < 60 ? 18 : 24, '#FFFFFF', '#1D1411', 6); }
-    if (race.runners.length <= 10) for (const p of race.runners) if (p.label !== p.short + '번') text(g, p.label.length > 5 ? p.label.slice(0, 4) + '…' : p.label, X(race.runners.indexOf(p)), top - 80, Math.min(22, gap / 4), '#FFFFFF', '#1D1411', 6);
+    const { g, race } = this, { gap, width } = race, { top, bottom } = LADDER, n = race.runners.length, X = (i) => i * gap, open = race.done, box = Math.min(race.prizes ? 62 : 30, gap * 0.45), who = this.shown(); g.fillStyle = '#182226D0'; g.beginPath(); g.roundRect(-54, top - 62, width + 108, bottom - top + (race.prizes ? 212 : 142), 26); g.fill(); g.lineWidth = 4; g.strokeStyle = '#FFD23D'; g.stroke();
+    for (let i = 0; i < n; i++) { line(g, X(i), top, X(i), bottom, 9, '#C9DADD', 0.2); line(g, X(i), top, X(i), bottom, 3, '#C9DADD', 0.9); } for (const r of race.rungs) { const a = X(r.i), b = X(r.i + 1); line(g, a, r.y, b, r.y, 9, r.added ? '#7CE08A' : '#FF9A3C', 0.25 + r.h * 0.6); line(g, a, r.y, b, r.y, 3 + r.h * 3, r.h > 0.1 ? '#FFFFFF' : r.added ? '#A8F0B0' : '#FFB865'); }
+    g.lineJoin = 'round'; for (const p of race.runners) { const win = race.prizes ? p === who : open && this.won?.includes(p) && race.mode !== 'order'; g.strokeStyle = capColor(p.id); g.lineWidth = win ? 9 : 5; g.globalAlpha = win ? 1 : open ? 0.2 : 0.6; g.beginPath(); p.path.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.lineTo(p.x, p.y); g.stroke(); g.globalAlpha = 1; }
+    if (race.prizes) this.boxes(box, open, who); else for (let i = 0; i < n; i++) { const place = race.goals[i], hit = open && race.mode !== 'order' && race.targets.includes(place), y = bottom + 42 + (race.open && !open && !this.fx.calm ? rnd(-2, 2) : 0); glow(g, X(i), y, box * 1.8, hit ? '#FFD23D' : '#FFE9B0', hit ? 1 : 0.4); g.beginPath(); g.roundRect(X(i) - box, y - 21, box * 2, 42, 9); g.fillStyle = hit ? '#FFD23D' : '#4A3A1A'; g.fill(); g.lineWidth = 3; g.strokeStyle = hit ? '#FFFFFF' : '#FFD98A'; g.stroke(); text(g, open ? String(place) : '?', X(i), y + 1, gap < 60 ? 20 : 28, hit ? '#4A2418' : '#FFFFFF'); }
+    for (const p of race.runners) { if (p === who) { glow(g, p.x, p.y, p.r * 3, '#FFD23D', 1); disc(g, p.x, p.y, p.r + 6, 0, '#FFFFFF', 5); } this.capsule(p, waiting); text(g, p.short, p.x, p.y - p.r - 11, gap < 60 ? 18 : 24, '#FFFFFF', '#1D1411', 6); }
+    if (race.runners.length <= 10) for (const p of race.runners) if (p.label !== p.short + '번') text(g, p.label.length > 5 ? p.label.slice(0, 4) + '…' : p.label, X(race.runners.indexOf(p)), top - (race.prizes ? 42 : 80), Math.min(22, gap / 4), '#FFFFFF', '#1D1411', 6);
+  }
+
+  // 아래 칸: 달리는 동안은 「?」, 모두 도착하면 적은 내용이 열려요. 좁은 칸은 글자를 세로로 쌓아요
+  boxes(box, open, who) {
+    const { g, race } = this, { bottom } = LADDER, tall = race.gap < 96, h = tall ? 124 : 84, y = bottom + 24;
+    for (let i = 0; i < race.runners.length; i++) {
+      const s = race.prizes[race.goals[i] - 1], dud = s === '꽝', on = open && who?.c === i, x = i * race.gap, k = on ? 1.08 : 1, shakeX = race.open && !open && !this.fx.calm ? rnd(-2, 2) : 0;
+      g.save(); g.translate(x + shakeX, y); g.scale(k, k); if (on) glow(g, 0, h / 2, box * 2.4, '#FFD23D', 1); g.beginPath(); g.roundRect(-box, 0, box * 2, h, Math.min(14, box * 0.5)); g.fillStyle = !open ? '#4A3A1A' : on ? '#FFD23D' : dud ? '#D9CDBF' : '#FFF3D0'; g.fill(); g.lineWidth = 3; g.strokeStyle = on ? '#FFFFFF' : '#FFD98A'; g.stroke();
+      const ink = '#4A2418'; if (!open) text(g, '?', 0, h / 2, Math.min(38, box * 1.1), '#FFFFFF');
+      else if (tall) { const t = [...s].slice(0, 6), f = Math.min(box * 1.5, 22, (h - 10) / t.length); if (s.length > 6) t[5] = '…'; t.forEach((q, j) => text(g, q, 0, h / 2 + (j - (t.length - 1) / 2) * f * 1.02, f, ink)); }
+      else { const per = s.length > 5 ? Math.ceil(s.length / (s.length > 10 ? 3 : 2)) : 5, t = []; for (let j = 0; j < s.length && t.length < 3; j += per) t.push(s.slice(j, j + per)); const f = Math.min(30, (box * 2 - 10) / Math.max(...t.map((q) => q.length)), (h - 10) / t.length); t.forEach((q, j) => text(g, q.trim(), 0, h / 2 + (j - (t.length - 1) / 2) * f * 1.1, f, ink)); }
+      g.restore();
+    }
   }
 
   // ---------- 일어난 일 → 효과 ----------
@@ -124,6 +151,11 @@ export class PartyView extends DropView {
       if (e.k === 'crack') fx.spark(x, y, 4, ['#FF5A5A', '#F6C684'], 160, 0.6, 5);
       else if (e.k === 'gust') { fx.rush(0.8); sound.tone(300, 0.9, 'sawtooth', 0.03, 900); }
       else if (e.k === 'boom') { fx.quake(18); sound.boom(); fx.ring(x, y, 260, '#FF8A2A', 0.6, 24); fx.ring(x, y, 150, '#FFE45C', 0.5, 14); fx.spark(x, y, 70, ['#FF8A2A', '#FFE45C', '#FF3B2A'], 700, 0.8, 8); }
+      else if (e.k === 'fix') { fx.ring(x, y, 110, '#8FE3D6', 0.5, 10); fx.spark(x, y, 18, ['#FFFFFF', '#8FE3D6', '#FFE45C'], 260, 0.6, 5, 0); sound.tone(520, 0.3, 'triangle', 0.07, 1040); }
+      else if (e.k === 'box') { fx.ring(x, y, 90, '#FFD23D', 0.45, 9); fx.spark(x, y, 20, ['#FFD23D', '#FFFFFF', '#F0803C'], 340, 0.6, 6); sound.skill(); }
+      else if (e.k === 'rung') { fx.bolt(x - race.gap / 2, y, x + race.gap / 2, y, '#8FF0A0', 0.5); fx.spark(x, y, 16, ['#8FF0A0', '#FFFFFF'], 220, 0.5, 5); sound.tone(440, 0.25, 'triangle', 0.08, 880); }
+      else if (e.k === 'rub') { fx.ring(x, y, 60, '#FF8A6A', 0.4, 8); fx.spark(x, y, 18, ['#FF9A3C', '#FFFFFF'], 260, 0.5, 5); sound.tone(700, 0.25, 'sine', 0.08, 220); }
+      else if (e.k === 'boxes') { for (let i = 0; i < race.runners.length; i++) fx.spark(i * race.gap, LADDER.bottom + 60, 6, ['#FFD23D', '#FFFFFF'], 260, 0.6, 5); fx.quake(6); sound.skill(); }
       else if (e.k === 'push') fx.ring(x, y, 50, c, 0.3, 5);
       else if (e.k === 'dash') { fx.ring(x, y, 80, c, 0.4, 8); fx.spark(x, y, 10, [c, '#FFFFFF'], 260, 0.5, 5, 0); sound.tone(500, 0.18, 'triangle', 0.05, 1100); }
       else if (e.k === 'wave') { fx.quake(10); fx.ring(CX, CY, 420, '#FFB43A', 0.9, 20); sound.boom(); }

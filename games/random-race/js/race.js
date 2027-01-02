@@ -97,6 +97,7 @@ export function stepRace(race, dt) {
     // 너무 뒤처지면 살짝 힘내기(한 판 20~40초)
     const catchUp = race.t > 18 ? 1 + Math.min(1.2, Math.max(0, (leader - p.x) / 500)) : 1;
     let speed = p.base * p.pace * catchUp;
+    if (p.zoom > 0) { p.zoom -= dt; speed = Math.max(speed, p.base) * 2.3; }   // 부스터 별(직접 쓰는 아이템)
     p.splash = Math.max(0, p.splash - dt);
     if (map.puddles.some((q) => inPuddle(q, p.x, p.y))) { speed *= 0.42; if (p.splash <= 0) { p.splash = 1.2; race.events.push({ t: race.t, kind: 'puddle', id: p.id }); } }
     if (p.stun > 0) { p.stun -= dt; speed = 0; }
@@ -152,6 +153,7 @@ export function commentary(ev, label) {
   if (ev.kind === 'boost') return `⭐ ${label}, 부스터 별을 먹고 쌩~!`;
   if (ev.kind === 'snow') return `❄️ ${label}의 눈뭉치! ${ev.targetLabel || '앞 카트'}가 빙글빙글~`;
   if (ev.kind === 'rocket') return `🚀 ${label}, 깜짝 로켓으로 슝~!`;
+  if (ev.kind === 'item') return `${label} ${ev.name}!`;
   if (ev.kind === 'skill') return `✨ ${label}, 스킬 발동!`;
   if (ev.kind === 'finish') return ev.place === 1 ? `🏁 ${label} 1등으로 들어와요!` : `🏁 ${label} ${ev.place}등!`;
   return '';
