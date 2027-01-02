@@ -1,0 +1,21 @@
+// 겨울 골목 음악 가게 — 「이 음표, 무슨 음?」 마지막 호떡 두 개. 계이름을 읽어 굽고, 타기 직전에 뒤집어 별 세 개. 촬영은 board/cine/street2.cjs
+import { duel } from './duel.js';
+// 오선 그림은 앱(js/staff.js)과 같은 모양·같은 자리. 미는 맨 아랫줄, 솔은 둘째 줄
+const CLEF = 'M 33 128 C 25 128 21 120 27 115 C 33 111 39 117 35 122 M 31 126 C 40 126 42 116 40 100 L 34 28 C 33 18 40 12 44 20 C 48 30 40 44 30 54 C 18 66 16 82 26 90 C 36 98 52 92 52 80 C 52 68 40 62 32 70 C 26 76 30 86 38 86';
+export default (v, E) => {
+  const F = 'Jua', st = '#3B2418', D = duel(v, E, { C: 'street2', F, st, hi: '#FFD34D' }), { film, head, S, T, K } = D, { clamp, back } = E, RED = '#D9482F';
+  const staff = (g, step, t, { name = '', y = v ? 1500 : 590, k = v ? 3.1 : 2.5, ask = true } = {}) => { const a = back(t / 0.3); if (a <= 0) return; g.at(D.x0, y, a, 0, () => { const c = g.c, W = 212 * k, H = 138 * k; g.box(-W / 2, -H / 2, W, H, 44, '#FFFDF6', { line: name ? '#FFB02A' : RED, lw: 12, sh: 20 }); c.save(); c.translate(-100 * k, -73 * k); c.scale(k, k); c.strokeStyle = c.fillStyle = '#3A2A20'; c.lineCap = 'round'; c.lineWidth = 1.6; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(6, 100 - i * 16); c.lineTo(194, 100 - i * 16); c.stroke(); }
+    c.lineWidth = 3.4; c.stroke(new Path2D(CLEF)); const ny = 100 - (step - 2) * 8, b = ask && !name ? 1 + 0.08 * Math.sin(t * 7) : 1; c.translate(name ? 96 : 116, ny); c.scale(b, b); c.fillStyle = c.strokeStyle = name ? '#E0573F' : '#3A2A20'; c.save(); c.rotate(-22 * Math.PI / 180); c.beginPath(); c.ellipse(0, 0, 10, 7.2, 0, 0, 7); c.fill(); c.restore(); c.lineWidth = 2.6; c.beginPath(); c.moveTo(8.6, -2); c.lineTo(8.6, -50); c.stroke(); c.restore(); g.text(name || '?', 66 * k, 6, 62 * k, { f: F, wt: 400, col: RED }); }); };
+  const sold = (g, n, t, y = 1640, hy = 640) => D.tag(g, `호떡 [${n}개] 팔았다!`, t, y, RED, { sz: 92, hs: 68, hy });
+  const scenes = () => [
+    S(0, 'sr1', (g, t, now, d) => { film(g, 0, t); head(g, ['이 음표, [무슨 음?]'], t + 0.2, 330, 138, { h: ['이 음표,', '[무슨 음?]'], hy: 210 }); staff(g, 4, t - 0.25); D.clock(g, t - (d - 2), 1810); }, { at: 0.05, sfx: [['whoosh', 0], ['pop', 0.3], ...D.ticks(T()[1])] }),
+    S(1, 'sr2', (g, t, now) => { film(g, T()[1], t); head(g, ['정답은 [솔!]'], t, 330, 180, { h: ['정답은', '[솔!]'], hs: 150, hy: 210 }); staff(g, 4, 9, { name: '솔' }); }, { at: 0.35, sfx: [['note392', 0.05, 1.3], ['pop2', 0.2]] }),
+    S(2, 'sr3', (g, t, now, d) => { film(g, T()[2], t); head(g, ['그럼 [이 음표는?]'], t, 330, 140, { h: ['그럼', '[이 음표는?]'], hs: 110, hy: 210 }); staff(g, 2, t - 0.1); D.clock(g, t - (d - 2), 1810); }, { sfx: [['page', 0.1], ...D.ticks(T()[3] - T()[2])] }),
+    S(3, 'sr4', (g, t, now) => { film(g, T()[3], t); head(g, ['정답은 [미!]'], t, 330, 180, { h: ['정답은', '[미!]'], hs: 150, hy: 210 }); staff(g, 2, 9, { name: '미' }); }, { at: 0.35, sfx: [['note329.63', 0.05, 1.3], ['pop2', 0.2], ['sizzle', 0.9, 0.6]] }),
+    S(4, 'sr5', (g, t, now) => { const a = now - K().f1, b = now - K().f2; film(g, T()[4], t); if (a < 0) head(g, ['[탄다, 탄다!]'], t, 330, 190, { h: ['[탄다,]', '[탄다!]'], hs: 160, hi: '#FF8A5C' }); else { head(g, ['[휙!] 뒤집기'], a, 330, 180, { h: ['[휙!]', '뒤집기'], hs: 150 }); sold(g, b > 0.1 ? 10 : 9, b > 0.1 ? b - 0.1 : a - 0.3); } }, { at: 0.05, sfx: [['sizzle', 0, 1.1], ['whoosh2', K().f1 - T()[4]], ['ding', K().f1 - T()[4] + 0.35], ['whoosh2', K().f2 - T()[4]], ['ding', K().f2 - T()[4] + 0.2]] }),
+    S(5, 'sr6', (g, t, now) => { film(g, T()[5], t); head(g, ['[★★★]'], t, 330, 230, { hs: 180 }); if (t > 0.4) D.tag(g, '목표 [10개] 성공!', t - 0.4, 1640, RED, { sz: 104, hs: 72, hy: 560 }); }, { sfx: [['tada', 0.05], ['boom', 0, 0.5]] }),
+    D.end('sr7', ['#FFE3BE', '#E9965F'], { name: ['겨울 골목', '음악 가게'], top: '몇 개나 팔 수 있어요?', say: ['계이름을 읽어', '호떡을 굽는 음악 게임'], hi: RED, btn: '#B5381F', hero: [30, [0, 0.12, 1, 0.54]], sz: 160, hsz: 124 }),
+  ];
+  const thumb = (g) => { g.clip(D.clip, 30, 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['이 음표,', '[무슨 음?]'], 330, 130, 125, 9, { f: F, wt: 400, st, sw: 28, hi: '#FFD34D', lh: 140, max: 600 }); staff({ ...g, c: g.c, at: (x, y, s, r, f) => g.at(330, 490, s, r, f), box: g.box.bind(g), text: g.text.bind(g) }, 4, 9, { k: 2.4 }); };
+  return { clips: [D.clip], fonts: [F], qr: 'music-street', music: 'street', scenes, thumb, mix: { app: 0, music: 0.55 } };
+};

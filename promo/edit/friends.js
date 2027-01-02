@@ -1,8 +1,14 @@
 // 말랑 친구들: 영상마다 누가, 언제, 어디서, 어떤 표정으로 나오는지. 그림은 friends/img (표정 smile·open·wow·cheer·cry)
 // 장면 하나에 [장면 번호, 표정, {x, y(발끝), z(크기), t(장면 안 시작), d(길이), say(말풍선), bx, by, flip}] · 자리를 안 쓰면 앞의 것을 그대로 써요
 // 같은 자리에 이어지면 표정만 바뀌고, 자리가 바뀌거나 쉬었다 나오면 다시 톡 튀어나와요
-export const OPEN = ['race', 'mugung', 'signal', 'snow', 'five', 'lunch', 'star', 'word', 'pixel', 'brain', 'robot', 'math', 'park2', 'star2', 'word2', 'robot2'];   // 공개 홈페이지에 있는 앱
+export const OPEN = ['race', 'mugung', 'signal', 'snow', 'five', 'lunch', 'star', 'word', 'pixel', 'brain', 'robot', 'math', 'park2', 'star2', 'word2', 'robot2', 'street2', 'brain2'];   // 공개 홈페이지에 있는 앱
 export const FR = {
+  brain2: { who: 'so', pal: 'dak',
+    v: [[0, 'wow', { x: 930, y: 1895, z: 230, t: 0.8, d: 1.9, say: '어떡해!', bx: 810, by: 1605 }], [1, 'wow'], [2, 'cheer'], [3, 'open'], [4, 'cheer'], [5, 'cheer']],
+    h: [[0, 'wow', { x: 120, y: 1055, z: 215, t: 0.8, d: 1.9, say: '어떡해!', bx: 250, by: 790 }], [1, 'wow'], [2, 'cheer'], [3, 'open'], [4, 'cheer'], [5, 'cheer']] },
+  street2: { who: 'gom', pal: 'goyang',
+    v: [[0, 'open', { x: 935, y: 1895, z: 230, t: 0.8, d: 1.9, say: '나 알아!', bx: 820, by: 1610 }], [0, 'smile', { t: 2.7 }], [1, 'wow'], [2, 'smile'], [3, 'open'], [4, 'wow'], [5, 'cheer']],
+    h: [[0, 'open', { x: 120, y: 1055, z: 215, t: 0.8, d: 1.9, say: '나 알아!', bx: 250, by: 790 }], [0, 'smile', { t: 2.7 }], [1, 'wow'], [2, 'smile'], [3, 'open'], [4, 'wow'], [5, 'cheer']] },
   robot2: { who: 'jwi', pal: 'tokki',
     v: [[0, 'open', { x: 930, y: 1895, z: 230, t: 0.8, d: 1.9, say: '성공이지!', bx: 800, by: 1600 }], [0, 'smile', { t: 2.7 }], [2, 'wow'], [3, 'cry'], [4, 'wow'], [5, 'open'], [6, 'cheer']],
     h: [[0, 'open', { x: 120, y: 1055, z: 215, t: 0.8, d: 1.9, say: '성공이지!', bx: 250, by: 770 }], [0, 'smile', { t: 2.7 }], [2, 'wow'], [3, 'cry'], [4, 'wow'], [5, 'open'], [6, 'cheer']] },
