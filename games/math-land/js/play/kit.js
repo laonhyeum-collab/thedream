@@ -13,7 +13,8 @@ import { mission, stars, MAKE } from './problems4.js';
 import { MAKE6 } from './problems6.js';
 import { MAKE1 } from './problems1.js';
 import { MAKE2 } from './problems2.js';
-const SETS = { ...MAKE1, ...MAKE2, ...MAKE, ...MAKE6 };
+import { MAKE3 } from './problems3.js';
+const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE6 };
 import * as snd from '../sound.js';
 export const el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t), GLOW = { n: 30, power: 9, up: 8, size: 0.3, colors: [0xFFD23D, 0xFFFFFF, 0x4FC788, 0xF98F3F] };
 /** {3/4}는 위아래로 쌓은 분수로 보여 줘요 */
