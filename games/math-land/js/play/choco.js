@@ -1,0 +1,27 @@
+// 초콜릿 공장: 분수만큼 초콜릿에 딸기 크림을 올려요. 한 판이 넘으면 가분수가 돼요
+import { add, grp, box, ball, cyl, label } from '../../../../hub/3d/toy.js';
+import { Play, clear, CARD, ease } from './kit.js';
+import { frac3 } from '../props.js';
+import { c } from '../tone.js';
+import * as snd from '../sound.js';
+const DK = '#6B3A22', CUP = ['#D9603F', '#E9A63A', '#2F8A80'];
+export class ChocoGame extends Play {
+  span = { w: 22.6, h: 10.6, y: 2.4, k: 0.75 }; spanN = { w: 15.8, h: 15, y: 2.6, k: 0.75 }; cast = { me: [-12.6, 0, 5, 2.7, 0.5], king: [12.9, 0, 3.4, 0.3, -0.4], meN: [-7.2, 0, 10.6, 2.3, 0.5], kingN: [7.7, 0, 10.6, 0.24, -0.4] }; n = 0;
+  build() { const g = this.g; this.belt = add(g, box(22, 1, 13, 0.5), '#7A5038', 0, 0.3, 0); for (const z of [-6.4, 6.4]) add(g, box(22, 1.6, 0.6, 0.25), c.gold, 0, 0.6, z); this.tr = grp(g); }
+  set(q) { this.q ||= q; q = this.q; this.n = 0; if (q.as === 'set') this.keys([{ k: '-', t: '−', hold: 1, label: '하나 덜기' }, { k: '+', t: '+', hold: 1, label: '하나 더 담기' }, { k: 'go', t: '다 담았어요', go: 1 }]); else this.keys(q.list.map((_, i) => ({ k: 'p' + i, t: q.list.length < 3 ? ['왼쪽', '오른쪽'][i] : `${i + 1}번`, go: 1 }))); this.layout(); }
+  parts(v) { const m = v.match(/^(\d*)\{(\d+)\/(\d+)\}$/); return [+(m[1] || 0), +m[2], +m[3]]; }
+  layout() {
+    const q = this.q; if (!q) return; const G = this.tr, N = this.narrow; clear(G); this.C = []; this.belt.scale.x = N ? 0.82 : 1; G.scale.setScalar(1);
+    if (q.as === 'pick') { const m = q.list.length, st = N ? 6.3 : 7.6; this.P = q.list.map((v, i) => { const g = grp(G, (i - (m - 1) / 2) * st, 0.8, 0); g.userData.i = i; add(g, box(st * 0.84, 2, 5.4, 0.3), CUP[i], 0, 1, 1); add(g, box(st * 0.84, 6.4, 0.5, 0.3), CUP[i], 0, 4.2, -1.6, [-0.25, 0, 0]); const k = grp(g, 0, 4.4, -1.25); k.rotation.x = -0.25; add(k, box(st * 0.72, 5.2, 0.2, 0.4), CARD); const [w, a, b] = this.parts(v); if (w) label(k, String(w), 3, '#4A2A1A', -1.25, 0, 0.14); frac3(k, [a, b], 3.9, '#4A2A1A', w ? 0.95 : 0, 0, 0.14); for (let j = 0; j < 6; j++) add(g, ball(0.72, 16), j % 2 ? DK : '#8A5233', (j % 3 - 1) * st * 0.25, 2.1, 0.3 + ((j / 3) | 0) * 1.7, null, [1, 0.8, 1]); return g; }); return; }
+    const one = (g, x, z, w, d) => { const k = grp(g, x, 0.4, z); k.userData.i = this.C.length; add(k, box(w, 0.9, d, 0.2), DK, 0, 0, 0); add(k, box(w * 0.66, 0.3, d * 0.66, 0.12), '#8A5233', 0, 0.45, 0); k.top = grp(k, 0, 0.55, 0); const s = Math.min(w, d) * 0.3; add(k.top, cyl(s * 1.25, s * 1.35, 0.3, 20), '#F2A0A0', 0, 0.1, 0); add(k.top, ball(s, 18), '#E8574A', 0, 0.3 + s * 0.7, 0, null, [1, 1.1, 1]); add(k.top, ball(s * 0.34, 10), c.leaf, 0, 0.35 + s * 1.75, 0, null, [1.8, 0.5, 1.8]); this.C.push(k); };
+    if (q.bars) { const W = N ? 16.4 : 20, d = 3.2; for (let b = 0; b < q.bars; b++) { const g = grp(G, 0, 1, (b - 1) * 4.1); add(g, box(W + 0.5, 0.4, d + 0.5, 0.2), CARD, 0, 0, 0); for (let i = 0; i < q.d; i++) one(g, (i - (q.d - 1) / 2) * (W / q.d), 0, W / q.d - 0.14, d); } } else { const r = q.rows, cc = q.cols, two = N ? r > 3 : r > 4, W = N ? 8.2 : two ? 9.4 : 10, R = two ? Math.ceil(r / 2) : r, d = Math.min(3, 11.6 / R), p = Math.min(W / cc, 2.3); for (let i = 0; i < r; i++) { const cl = two ? (i / R) | 0 : 0, m = cl === 0 ? R : r - R, g = grp(G, two ? (cl ? 1 : -1) * (W / 2 + 0.3) : 0, 1, ((i % R) - (m - 1) / 2) * d); add(g, box(p * cc + 0.7, 0.4, d - 0.25, 0.2), CUP[i % 3], 0, 0, 0); for (let k = 0; k < cc; k++) one(g, (k - (cc - 1) / 2) * p, 0, Math.min(p, d - 0.5) - 0.2, Math.min(p, d - 0.5) - 0.2); } } this.show();
+  }
+  show() { this.C.forEach((k, i) => { const on = i < this.n; if (on && !k.top.visible) k.top.d = 3; k.top.visible = on; }); }
+  code(e) { const m = e.code.match(/^Digit([1-3])$/); if (this.q.as === 'pick') return m && m[1] <= this.q.list.length ? 'p' + (m[1] - 1) : undefined; return { ArrowLeft: '-', ArrowRight: '+', Backspace: '-', Enter: 'go', Space: 'go' }[e.code]; }
+  up(e) { if (this.state !== 'ask') return; const p = this.q.as === 'pick', i = this.which(e, p ? this.P : this.C.map((k) => k.children[0])); if (i < 0) return; if (p) return this.press('p' + i); this.n = this.n === i + 1 ? i : i + 1; snd.pop(this.n); this.show(); }
+  press(k) { if (k[0] === 'p') return this.pick(+k[1]); if (k === 'go') return this.check(); const v = this.n + (k === '+' ? 1 : -1); if (v < 0 || v > this.q.max) return snd.soft(); this.n = v; snd.pop(v); this.show(); }
+  async yes(t) { this.right(0, 4, 0); this.ar.shout(t, '#FFE07A'); this.joy = 1; await this.run(1.3, () => {}); this.joy = 0; this.next(); }
+  async check() { const q = this.q; this.act(); snd.tap(); await this.run(0.4, () => {}); if (this.n === q.want) return this.yes(q.bars ? '딱 맞아요!' : `${this.n}개!`); this.sad = 1; this.wrong(q.bars ? `${this.n}조각을 담았어요.` : `지금 ${this.n}개예요.`); this.ready(); }
+  async pick(i) { const q = this.q; this.act(); snd.tap(); await this.run(0.4, (k) => { this.P[i].position.y = 0.8 + Math.sin(k * 3.14); }); if (q.list[i] === q.want) return this.yes('맞았어요!'); this.sad = 1; this.wrong(q.list.length < 3 ? '다른 쪽을 봐요.' : `${i + 1}번은 아니에요.`); this.ready(); }
+  tick(dt, t) { const k = 1 - Math.exp(-12 * dt); this.C?.forEach((g, i) => { if (!g.top) return; g.top.d = ease(g.top.d || 0, 0, k); g.top.position.y = 0.55 + g.top.d; g.position.y = 0.4 + (this.joy && !this.ar.calm && i < this.n ? Math.abs(Math.sin(t * 9 - i * 0.5)) * 0.7 : 0); }); if (this.joy && this.q.as === 'pick') this.P.forEach((g, i) => { if (this.q.list[i] === this.q.want && !this.ar.calm) g.position.y = 0.8 + Math.abs(Math.sin(t * 8)) * 0.8; }); }
+}

@@ -28,6 +28,12 @@ import { ClockGame } from './play/clock.js';
 import { EggGame } from './play/egg.js';
 import { TrainGame } from './play/train.js';
 import { CandyGame } from './play/candy.js';
+import { TileGame } from './play/tiles.js';
+import { ShareGame } from './play/share.js';
+import { RingGame } from './play/ring.js';
+import { ChocoGame } from './play/choco.js';
+import { CookGame } from './play/cook.js';
+import { EggsGame } from './play/eggs.js';
 import { ShopGame } from './play/shop.js';
 import { MoleGame } from './play/mole.js';
 import { FlyGame } from './play/fly.js';
@@ -121,7 +127,7 @@ async function startChase() {
   try { await G.load(); } catch (e) { console.error(e); opening = false; G.close(); $('#fade').classList.remove('on'); mode = 'walk'; root.classList.remove('busy'); ar.say('놀이를 불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); return; } opening = false; if (!live) { G.close(); $('#fade').classList.remove('on'); return; } chase = G; root.classList.add('chasing'); ar.sayEl.hidden = true; fx.stop(); size(); await wait(120); $('#fade').classList.remove('on'); G.start(); }
 function endChase() { chase.close(); chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); }
 // ---------- 학년 길: 길 → 미션 → 길이 이어짐 ----------
-const PLAYS = { shop: ShopGame, mole: MoleGame, fly: FlyGame, post: PostGame, chart: ChartGame, wall: WallGame, flat: FlatGame, pop: PopGame, clock: ClockGame, egg: EggGame, train: TrainGame, candy: CandyGame, bus: BusGame, roll: RollGame, cart: CartGame, comp: CompGame, bead: BeadGame, tower: TowerGame, peg: PegGame, gate: GateGame, worm: WormGame, sort: SortGame, field: FieldGame, safe: SafeGame, cut: CutGame, ship: ShipGame, block: BlockGame, car: CarGame, dig: DigGame, lock: LockGame, gear: GearGame, mach: MachGame, pillar: PillarGame, pipe: PipeGame, land: LandGame, frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
+const PLAYS = { tiles: TileGame, share: ShareGame, ring: RingGame, choco: ChocoGame, cook: CookGame, eggs: EggsGame, shop: ShopGame, mole: MoleGame, fly: FlyGame, post: PostGame, chart: ChartGame, wall: WallGame, flat: FlatGame, pop: PopGame, clock: ClockGame, egg: EggGame, train: TrainGame, candy: CandyGame, bus: BusGame, roll: RollGame, cart: CartGame, comp: CompGame, bead: BeadGame, tower: TowerGame, peg: PegGame, gate: GateGame, worm: WormGame, sort: SortGame, field: FieldGame, safe: SafeGame, cut: CutGame, ship: ShipGame, block: BlockGame, car: CarGame, dig: DigGame, lock: LockGame, gear: GearGame, mach: MachGame, pillar: PillarGame, pipe: PipeGame, land: LandGame, frac: FracGame, solid: SolidGame, dec: DecGame, ratio: RatioGame, pie: PieGame, vol: VolGame, big: BigGame, angle: AngleGame, mul: MulGame, move: MoveGame, bar: BarGame };
 let road = null; const swap = async (f) => { if (opening) return; opening = true; $('#fade').classList.add('on'); await wait(260); try { await f(); } catch (e) { console.error(e); ar.say('불러오지 못했어요. 다시 눌러 주세요', '#F98F3F', 3000); } size(); opening = false; await wait(120); $('#fade').classList.remove('on'); };
 const openPath = (g, old = null) => swap(async () => { mode = 'hold'; way = []; root.classList.add('busy', 'chasing'); ar.sayEl.hidden = true; fx.stop(); prog[g] ||= { n: 0, stars: [] }; road = new Path(R, root, ar, { who, grade: g, prog: prog[g], play: openPlay, done: () => swap(async () => endPath()), turn: (k) => { if (!opening) { if (chase && chase !== road) return; const old = road; openPath(k, old); } } }); await road.load(); old?.close(); chase = road; });
 const endPath = () => { const was = Object.keys(GRADES).filter((k) => tags.some((q) => q.grade === k && q.b.classList.contains('lock'))), got = was.find((k) => !lock(k)); near = ''; paintLocks(); if (got) setTimeout(() => { snd.great(); ar.shout(`${got}학년이 열렸어요!`, '#FFE07A'); }, 700); if (chase && chase !== road) chase.close(); road?.close(); road = chase = null; ar.run++; root.classList.remove('chasing', 'busy'); mode = 'walk'; R.toneMapping = T.NeutralToneMapping; size(); paintAct(); };
