@@ -4,4 +4,4 @@ H = os.path.dirname(os.path.abspath(__file__)); O = re.search(r"OPEN = \[(.*?)\]
 for x in json.load(open(f'{H}/info.json')):
     p = x['url'].split('/thedream/')[1] if f"'{x['key']}'" in O else ''; segno.make('https://blockandbit.pages.dev/' + p, error='m', micro=False).save(f"{W}/{x['key']}.png", scale=12, border=0)
     import shutil; shutil.copy(f"{W}/{x['key']}.png", f"{W}/{x['key']}2.png")   # 새 컨셉 영상(이름 뒤에 2)도 같은 주소
-for k in ('land2', 'company2'): segno.make('https://blockandbit.pages.dev/', error='m', micro=False).save(f'{W}/{k}.png', scale=12, border=0)   # info.json 에 없는 이름은 홈페이지 첫 화면으로
+for k in ('land2', 'company2', 'guide2', 'lessons2', 'island2', 'maker2'): segno.make('https://blockandbit.pages.dev/', error='m', micro=False).save(f'{W}/{k}.png', scale=12, border=0)   # info.json 에 없는 이름은 홈페이지 첫 화면으로
