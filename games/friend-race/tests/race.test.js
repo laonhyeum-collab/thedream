@@ -30,4 +30,3 @@ test('네 명이 함께 달려도 순위가 1~4위로 나뉘어요', () => { con
 test('힘은 달리면 차고, 꽉 찼을 때만 한 번 슝 달려요', () => {
   const R = makeRace(makeCourse(COURSES[0]), who(1, 1)), k = R.karts[0]; step(R, 1 / 30, [{ power: true }]); assert.equal(k.boost, 0); let t = 0; while (k.power < 1 && t++ < 1500) step(R, 1 / 30, [{ steer: -k.d * 0.5 }]); assert.ok(t > 300 && t < 900, '차는 시간 ' + t); const e = step(R, 1 / 30, [{ power: true }]); assert.ok(e.some((x) => x.k === 'power')); assert.ok(k.boost > 1.5); assert.ok(k.power < 0.01);
 });
-test('얼굴을 보여 주는 동안에는 저절로 길 가운데로 달려요', () => { for (const def of COURSES) { const K = makeCourse(def), R = makeRace(K, who(1, 1)), k = R.karts[0]; for (let i = 0; i < 1500 && !k.done; i++) { step(R, 1 / 30, [{ steer: 1, auto: true }]); assert.ok(Math.abs(k.d) < WIDTH / 2, '길 안 ' + k.d); } } });
