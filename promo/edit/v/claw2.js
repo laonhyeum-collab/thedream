@@ -12,5 +12,5 @@ export default (v, E) => {
     D.end('dc7', ['#CDEFDD', '#5DB894'], { name: ['문방구 앞', '인형뽑기'], top: '우리 반은 무엇을 걸까?', say: ['뽑을 것은 선생님이 정하는', '교실 뽑기'], hi: RED, btn: RED, hero: [Math.round(80), [0, 0.1, 1, 0.52]], sz: 168, hsz: 132 }),
   ];
   const thumb = (g) => { g.clip(D.clip, Math.round((T()[1] + 0.35) * 30), 0, { x: 0, y: 0, w: 1280, h: 720, vol: 0 }); g.lines(['[잡힐까,]', '놓칠까?'], 320, 290, 150, 9, { f: F, wt: 400, st, sw: 30, hi: '#FFE04A', lh: 180, max: 600 }); };
-  return { clips: [D.clip], fonts: [F], qr: 'doll-claw', music: 'funk', scenes, thumb, mix: { app: 0, music: 0.55 } };
+  return { clips: [D.clip], fonts: [F], qr: 'doll-claw', music: 'five', scenes, thumb, mix: { app: 0, music: 0.55 } };
 };
