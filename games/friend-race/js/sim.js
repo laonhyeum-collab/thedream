@@ -6,7 +6,7 @@ export const ITEMS = { star: '별 부스터', snow: '눈뭉치', bubble: '방울
 export const LEVELS = [['느긋하게', 0.86], ['보통', 0.94], ['빠르게', 1.0]];
 const TOP = 27, W = WIDTH / 2, GRAV = 22, clamp = (a, b, v) => Math.max(a, Math.min(b, v));
 export function makeRace(K, racers, { seed = 1, level = 1, laps = K.laps } = {}) {
-  const rand = rng(seed), karts = racers.map((r, i) => ({ ...r, i, s: -5 - i * 4.2, d: i % 2 ? 2.8 : -2.8, v: 0, h: 0, vh: 0, air: false, side: 0, cut: null, u: 0, item: '', wait: 0, boost: 0, slow: 0, shield: 0, spin: 0, lap: 0, done: 0, place: i + 1, aim: 0, think: 0, skill: r.human ? 1 : LEVELS[level][1] + (rand() - 0.5) * 0.06, steer: 0 }));
+  const rand = rng(seed), karts = racers.map((r, i) => ({ ...r, i, s: -5 - i * 4.2, d: i % 2 ? 2.8 : -2.8, v: 0, h: 0, vh: 0, air: false, side: 0, cut: null, u: 0, item: '', wait: 0, boost: 0, slow: 0, shield: 0, spin: 0, lap: 0, done: 0, place: i + 1, aim: 0, think: 0, power: 0, skill: r.human ? 1 : LEVELS[level][1] + (rand() - 0.5) * 0.06, steer: 0 }));
   return { K, karts, rand, t: 0, laps, order: [], events: [], balls: [], pools: [], boxes: K.boxes.map((b) => ({ ...b, off: 0 })), over: false };
 }
 // 한 바퀴를 넘는 거리(순위 계산용). 지름길 위에서는 그만큼 본길 자리로 바꿔요
@@ -19,23 +19,26 @@ function use(R, k) {
   const it = k.item; if (!it || k.done || k.spin > 0) return; k.item = ''; R.events.push({ k: 'use', i: k.i, it });
   if (it === 'star') k.boost = Math.max(k.boost, 2.1); else if (it === 'bubble') k.shield = 8; else if (it === 'snow') R.balls.push({ s: dist(R, k) + 3, d: k.cut ? 0 : k.d, by: k.i, life: 3.2 }); else R.pools.push({ s: dist(R, k) - 4, d: k.cut ? 0 : k.d, by: k.i, life: 14 });
 }
+// 힘: 길 위를 달리면 조금씩 차요. 꽉 차면 한 번 슝!
+const CHARGE = 13;
+function power(R, k) { if (k.power < 1 || k.done || k.spin > 0) return; k.power = 0; k.boost = Math.max(k.boost, 1.7); R.events.push({ k: 'power', i: k.i }); }
 function drive(R, k, dt) {   // 말랑이가 운전할 때: 길 가운데를 고르고, 물웅덩이는 피하고, 상자와 빠른 발판은 노려요
-  k.think -= dt; if (k.think <= 0) { k.think = 0.5 + R.rand() * 0.7; k.aim = (R.rand() - 0.5) * 7; const L = R.K.L, near = (o) => { const g = gap(L, o.s, k.s); return g > 4 && g < 34; }; const box = !k.item && R.boxes.filter((b) => !b.off && near(b)).sort((a, b) => Math.abs(a.d - k.d) - Math.abs(b.d - k.d))[0], pad = R.K.pads.find(near); if (box) k.aim = box.d; else if (pad) k.aim = pad.d; const w = R.pools.find((o) => near(o) && Math.abs(o.d - k.aim) < 2.2); if (w) k.aim = w.d > 0 ? w.d - 4 : w.d + 4; if (k.item && k.wait <= 0 && R.rand() < 0.45) { const ahead = R.karts.some((o) => o !== k && !o.done && dist(R, o) - dist(R, k) > 3 && dist(R, o) - dist(R, k) < 40); if (k.item !== 'snow' || ahead) use(R, k); } }
+  k.think -= dt; if (k.think <= 0) { k.think = 0.5 + R.rand() * 0.7; k.aim = (R.rand() - 0.5) * 7; const L = R.K.L, near = (o) => { const g = gap(L, o.s, k.s); return g > 4 && g < 34; }; const box = !k.item && R.boxes.filter((b) => !b.off && near(b)).sort((a, b) => Math.abs(a.d - k.d) - Math.abs(b.d - k.d))[0], pad = R.K.pads.find(near); if (box) k.aim = box.d; else if (pad) k.aim = pad.d; const w = R.pools.find((o) => near(o) && Math.abs(o.d - k.aim) < 2.2); if (w) k.aim = w.d > 0 ? w.d - 4 : w.d + 4; if (k.power >= 1 && R.rand() < 0.3) power(R, k); if (k.item && k.wait <= 0 && R.rand() < 0.45) { const ahead = R.karts.some((o) => o !== k && !o.done && dist(R, o) - dist(R, k) > 3 && dist(R, o) - dist(R, k) < 40); if (k.item !== 'snow' || ahead) use(R, k); } }
   return clamp(-1, 1, (k.aim - k.d) * 0.5);
 }
 export function step(R, dt, input = []) {
   R.events = []; R.t += dt; const { K, karts } = R, L = K.L; const lead = Math.max(...karts.filter((k) => k.human).map((k) => dist(R, k)), -99);
   for (const b of R.boxes) b.off = Math.max(0, b.off - dt);
   for (const k of karts) {
-    const inp = (k.human && !k.done && input[k.i]) || {}, st = k.human && !k.done ? clamp(-1, 1, inp.steer || 0) : drive(R, k, dt); k.steer += (st - k.steer) * Math.min(1, dt * 9); k.wait = Math.max(0, k.wait - dt); if (inp.use) use(R, k);
+    const inp = (k.human && !k.done && input[k.i]) || {}, st = k.human && !k.done ? (inp.auto ? clamp(-1, 1, -k.d * 0.3) : clamp(-1, 1, inp.steer || 0)) : drive(R, k, dt); k.steer += (st - k.steer) * Math.min(1, dt * 9); k.wait = Math.max(0, k.wait - dt); if (inp.use) use(R, k); if (inp.power) power(R, k);
     k.boost = Math.max(0, k.boost - dt); k.shield = Math.max(0, k.shield - dt); k.slow = Math.max(0, k.slow - dt); k.spin = Math.max(0, k.spin - dt);
-    const P = k.cut ? K.cut.at(k.u, 0) : K.at(k.s, 0), half = k.cut ? K.cut.w / 2 : W, off = Math.abs(k.d) > half;
+    const P = k.cut ? K.cut.at(k.u, 0) : K.at(k.s, 0), half = k.cut ? K.cut.w / 2 : W, off = Math.abs(k.d) > half; if (!off && k.spin <= 0 && !k.done && k.v > 6) k.power = Math.min(1, k.power + dt * k.v / TOP / CHARGE);
     let top = TOP * k.skill * (1 - P.slope * 0.32) * (1 - Math.abs(k.steer) * 0.05);
     if (!k.human && !k.done) { const g = dist(R, k) - lead; top *= g > 25 ? 0.93 : g < -45 ? 1.07 : 1; }   // 너무 앞서거나 뒤처지지 않게
     if (k.human && k.place > 2) top *= 1.03; if (off && !k.air) top *= 0.62; if (k.boost > 0) top *= 1.42; if (k.slow > 0) top *= 0.6; if (k.spin > 0) top *= 0.25; if (k.done) top = 15;
     k.v += (top - k.v) * Math.min(1, dt * (k.spin > 0 ? 5 : k.boost > 0 ? 3.2 : top < k.v ? 1.8 : 1.15));
     // 굽은 길에서는 바깥으로 밀려요. 핸들로 버텨요
-    const grip = k.air ? 0.35 : 1; k.side += (k.steer * 10.5 * Math.min(1, k.v / 14) - k.side) * Math.min(1, dt * 8 * grip); const push = -P.bend * k.v * k.v * 0.17 * (k.human ? 0.8 : 0.25); k.d += (k.side + push * grip) * dt;
+    const grip = k.air ? 0.35 : 1; k.side += (k.steer * 10.5 * Math.min(1, k.v / 14) - k.side) * Math.min(1, dt * 8 * grip); const push = -P.bend * k.v * k.v * 0.17 * (k.human && !inp.auto ? 0.8 : 0.25); k.d += (k.side + push * grip) * dt;
     const wall = k.cut ? half + 0.8 : W + 3.2; if (Math.abs(k.d) > wall) { k.d = Math.sign(k.d) * wall; k.side *= -0.35; if (!k.cut) k.v *= 1 - dt * 0.9; }
     // 앞으로
     const s0 = k.s, go = k.v * dt;

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>아이 그림 찍기</title><script type="module">
+// 고르는 화면에 쓸 아이 그림(img/k0~k5.webp)을 찍는 작업용 쪽. 제출 파일에는 들어가지 않아요
+import { KIDS, makeKid } from './js/cast.js';
+import * as T from '../entry-playground/vendor/three/three.module.min.js';
+const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(320, 320); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; window.out = {};
+for (const k of KIDS) { const S = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 0.1, 50), s = new T.DirectionalLight(0xFFF1DC, 2.1); s.position.set(-3, 5, 7); S.add(new T.HemisphereLight(0xffffff, 0xF5DDBB, 2), s); const o = makeKid(k); o.userData.mood('smile'); o.rotation.y = -0.12; S.add(o); cam.position.set(0, 1.95, 4.9); cam.lookAt(0, 1.95, 0); R.render(S, cam); window.out[k[0]] = R.domElement.toDataURL('image/webp', 0.9); }
+window.done = true;
+</script>
