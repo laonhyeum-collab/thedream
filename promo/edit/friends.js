@@ -1,7 +1,7 @@
 // 말랑 친구들: 영상마다 누가, 언제, 어디서, 어떤 표정으로 나오는지. 그림은 friends/img (표정 smile·open·wow·cheer·cry)
 // 장면 하나에 [장면 번호, 표정, {x, y(발끝), z(크기), t(장면 안 시작), d(길이), say(말풍선), bx, by, flip}] · 자리를 안 쓰면 앞의 것을 그대로 써요
 // 같은 자리에 이어지면 표정만 바뀌고, 자리가 바뀌거나 쉬었다 나오면 다시 톡 튀어나와요
-export const OPEN = ['race', 'mugung', 'signal', 'snow', 'five', 'lunch', 'star', 'word', 'pixel', 'brain', 'robot', 'math', 'park2', 'star2', 'word2', 'robot2', 'street2', 'brain2', 'claw', 'claw2'];   // 공개 홈페이지에 있는 앱
+export const OPEN = ['race', 'mugung', 'signal', 'snow', 'five', 'lunch', 'star', 'word', 'pixel', 'brain', 'robot', 'math', 'park2', 'star2', 'word2', 'robot2', 'street2', 'brain2', 'claw', 'claw2', 'pixel2'];   // 공개 홈페이지에 있는 앱
 export const FR = {
   claw2: { who: 'wonsung', pal: 'daram',
     v: [[0, 'wow', { x: 930, y: 1895, z: 230, t: 0.8, d: 1.7, say: '두근두근', bx: 810, by: 1605 }], [1, 'cry'], [2, 'open'], [3, 'wow'], [4, 'wow'], [5, 'cheer']],
