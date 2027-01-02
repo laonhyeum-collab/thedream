@@ -36,3 +36,9 @@
 @media (max-height: 560px) { .pa-card { padding: 6px 10px 8px 20px; } .pa-card p { display: none; } .pa-card .big { min-height: 50px; padding: 8px 20px; font-size: 21px; } .pa-top { top: 12px; } .pa-side { gap: 8px; bottom: 14px; } .pl-ask, .pl-ask.pic { display: block; left: 14px; top: 122px; transform: none; width: 27vw; max-width: 27vw; padding: 6px 10px 9px; max-height: calc(100vh - 132px); overflow: auto; animation: none; } .pl-ask small { display: none; } .pl-ask > b { font-size: 21px; } .pl-ask p, .pl-ask em { font-size: 16px; } .pl-pic svg { height: 74px; max-width: 100%; } .pl-table { flex-wrap: wrap; } .arena .ar-btns button { min-height: 48px; } .pl-keys { left: 64%; } .pl-pips { top: 14px; } .pl-pips i { width: 28px; height: 28px; } .arena .pl-quit { top: 64px; left: 14px; right: auto; } .pl-keys { bottom: 12px; } .arena .pl-keys button { min-height: 50px; } .pl-pad { width: 326px; left: auto; right: 12px; transform: none; gap: 6px; bottom: 10px; } .arena .pl-pad button { min-height: 48px; font-size: 18px; } .arena .pl-pad .out { min-width: 92px; min-height: 48px; } .out b { font-size: 24px; } .pl-memo { top: 62px; bottom: 12px; left: 12px; transform: none; width: calc(100vw - 364px); z-index: 5; } .pl-end { padding: 60px 12px 8px; } }
 @media (max-width: 760px) and (min-height: 561px) { .path.wide .pa-side { right: auto; left: 50%; transform: translateX(-50%); grid-auto-flow: column; bottom: 20px; } }
 .path.wide .pa-card { display: none; }
+
+/* 별 길에서 모은 별 */
+.pl-gem { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); margin: 0; padding: 8px 22px; border-radius: 22px; background: #FFFDF5; border: 4px solid #FFD23D; color: #4A2A16; font-size: 24px; white-space: nowrap; pointer-events: none; }
+.pl-gem[hidden] { display: none; }
+@media (max-width: 700px) { .pl-gem { top: 132px; font-size: 20px; padding: 8px 14px; } }
+.arena .pl-keys .arrow { font-size: 34px; font-weight: 900; line-height: 1; }
