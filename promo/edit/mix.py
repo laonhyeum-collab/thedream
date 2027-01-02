@@ -26,6 +26,7 @@ def SFX(n):
     if n == 'riser': t = T(1.4); return bp(noise(len(t)), 700, 9000) * (t / 1.4) ** 2.4 * .42 + sweep(180, 1100, 1.4, 1.4) * (t / 1.4) ** 2 * .13
     if n == 'tick': t = T(.05); return np.sin(2 * np.pi * 1900 * t) * np.exp(-t / .009) * .6
     if n == 'tock': t = T(.06); return np.sin(2 * np.pi * 1150 * t) * np.exp(-t / .012) * .7
+    if n.startswith('wav:'): return load(f'{W}/{n[4:]}.wav') * 1.3   # 앱이 낸 소리(48000Hz 한 줄)
     if n.startswith('note'): return bell([float(n[4:]), 2 * float(n[4:]), 3 * float(n[4:])], 1.4, .5) * .6   # 계이름 소리(앱과 같은 높이)
     if n == 'ding': return bell([1568, 3136, 4710], 1.1, .34) * .42
     if n == 'ok': a = np.zeros(int(.9 * R)); [np.add.at(a, np.arange(len(b)) + int(i * .085 * R), b * .34) for i, b in enumerate(bell([f, 2 * f], .55, .2) for f in (1047, 1319, 1568))]; return a
