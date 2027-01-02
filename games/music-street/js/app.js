@@ -176,7 +176,7 @@ function hud() {
 }
 /** 답을 맞혔을 때와 틀렸을 때의 무대 효과 */
 function cheer(slot, color) { combo++; if (!view) return; view.hit(slot, color, combo); if (combo >= 3 && combo % 3 === 0 && round.sold < round.cfg.stars[2]) { ar.shout(`${combo}번 연속!`, '#8CFFB0'); ar.flash(color); } }
-function oops() { combo = 0; view?.miss(); }
+function oops() { combo = 0; }
 
 let keysFor = '';
 function buildKeys() {
@@ -228,8 +228,8 @@ function onKey(id, btn) {
     sfx.wrong();
     oops();
     btn.classList.add('bad');
-    $('orderCard').classList.add('shake');
-    setTimeout(() => { btn.classList.remove('bad'); $('orderCard').classList.remove('shake'); }, 400);
+    $('orderCard').classList.add('no');
+    setTimeout(() => { btn.classList.remove('bad'); $('orderCard').classList.remove('no'); }, 400);
     toast('다시 볼까요? 줄과 칸을 세어 봐요 🙂', 'warn');
   } else if (r.reason === 'full') {
     sfx.full();
@@ -501,8 +501,8 @@ function handleAnswer(r, btn, wrongText, okText = ui().ok()) {
     sfx.wrong();
     oops();
     btn.classList.add('bad');
-    $('orderCard').classList.add('shake');
-    setTimeout(() => { btn.classList.remove('bad'); $('orderCard').classList.remove('shake'); }, 400);
+    $('orderCard').classList.add('no');
+    setTimeout(() => { btn.classList.remove('bad'); $('orderCard').classList.remove('no'); }, 400);
     toast(wrongText, 'warn');
   } else if (r.reason === 'full') {
     sfx.full();

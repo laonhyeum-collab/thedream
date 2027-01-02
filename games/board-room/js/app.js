@@ -12,10 +12,11 @@ function list() {
   $('cards').replaceChildren(...GAMES.filter((x) => cat === 'all' || x.cat === cat).map((x) => { const b = el('button', 'card'), box = el('div'), i = el('span', '', x.icon); b.type = 'button'; i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--c', x.color); box.append(el('h3', '', x.name), el('p', '', x.line)); b.append(i, box); b.onclick = () => open(x.id); return b; }));
 }
 list();
-function screen(id) { for (const k of ['list', 'start', 'play', 'end']) $(k).hidden = k !== id; $('stage').hidden = id === 'list'; scrollTo(0, 0); room(); }
+const going = (on) => document.documentElement.classList.toggle('going', on);   // 게임을 받는 동안 목록 대신 「준비하고 있어요」
+function screen(id) { for (const k of ['list', 'start', 'play', 'end']) $(k).hidden = k !== id; $('stage').hidden = id === 'list'; going(false); scrollTo(0, 0); room(); }
 if (!hasWebGL()) { $('go').disabled = true; $('no3d').hidden = false; } 
 async function open(id) {
-  info = GAMES.find((x) => x.id === id); if (!info) return; const made = await Promise.all([import(`../g/${id}.js`), sceneOf(id)]); if (info.id !== id) return; g = made[0].default; sc = made[1]; if (sc?.kinds) learn(sc.kinds); if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  info = GAMES.find((x) => x.id === id); if (!info) return going(false); going(true); let made; try { made = await Promise.all([import(`../g/${id}.js`), sceneOf(id)]); } catch (e) { if (info?.id === id) info = null; going(false); throw e; } if (info.id !== id) return; g = made[0].default; sc = made[1]; if (sc?.kinds) learn(sc.kinds); if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
   const lo = g.n?.[0] ?? 2, hi = g.n?.[1] ?? 2; pickd = { mode: g.bots === false ? 'friends' : 'robot', num: String(Math.max(lo, Math.min(hi, 3))), level: 'easy' }; $('name').textContent = g.name; $('line').textContent = g.line; view ||= hasWebGL() ? make() : null; seg(); screen('start'); demo();
 }
 function seg() {
