@@ -139,10 +139,10 @@ button { font: inherit; cursor: pointer; }
 .hint { border: 0; background: #FFE7A8; color: var(--ink); font-weight: 800; padding: 6px 14px; border-radius: 999px; }
 .hint:disabled { opacity: .4; }
 .order.waiting .staff { opacity: .35; }
-.order.shake { animation: shake .35s; }
-.order.pop { animation: pop .3s; }
+/* 주문서는 흔들지 않아요. 틀리면 테두리만 빨갛게, 새 문제는 테두리만 노랗게 */
+.order.no { border-color: #D93A2B; }
+.order.pop { border-color: #F2B233; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
-@keyframes pop { 50% { transform: scale(1.04); } }
 
 .griddle-wrap { display: flex; gap: 10px; align-items: stretch; }
 .griddle {

@@ -57,10 +57,9 @@ export class StreetView {
   ring(q, size, color, life = 0.55) { this.fx.ring(q.x, q.y + 0.1, q.z, size, color, { life }); }
   /** 맞혔을 때: 철판에 충격파, 음표가 색색으로 날아올라요 */
   hit(slot, color, combo = 1) {
-    const q = slotAt(slot); this.burst(q, 22 + Math.min(combo, 6) * 6, [color, '#FFFFFF', GOLD], 4.6); this.ring(q, 0.75 + Math.min(combo, 6) * 0.06, color, 0.4); if (!this.calm) this.st.shake = Math.min(0.12, 0.03 + combo * 0.015);
+    const q = slotAt(slot); this.burst(q, 22 + Math.min(combo, 6) * 6, [color, '#FFFFFF', GOLD], 4.6); this.ring(q, 0.75 + Math.min(combo, 6) * 0.06, color, 0.4);
     const n = this.calm ? 1 : Math.min(3, combo); for (let i = 0; i < n; i++) { const m = noteSprite(i % 2 ? '♫' : '♪', i ? JOY[(slot + i) % 6] : color); m.position.set(q.x, q.y + 0.4, q.z); this.st.S.add(m); this.notes.push({ m, x: q.x, vx: (i % 2 ? 1 : -1) * (0.5 + Math.random()), y: q.y + 0.4, z: q.z, t: -i * 0.09, s: i ? 0.6 : 0.95, q: Math.random() * 6 }); }
   }
-  miss() { if (!this.calm) this.st.shake = 0.1; }
   /** 장사 끝: 모두 만세, 별과 색종이 */
   finale() { this.party = true; this.pad = { l: 0, r: 0, t: 0, b: 0 }; this.fx.party(this.t, { w: 14 }); for (const p of this.people.values()) p.hurray = true; }
   clone(m) { const c = new THREE.Mesh(this.food, m.material.clone()); c.position.copy(m.position); c.rotation.copy(m.rotation); c.castShadow = true; this.st.S.add(c); return c; }
@@ -69,7 +68,7 @@ export class StreetView {
   /** 왼쪽 주문서와 아래 단추를 뺀 자리에 철판이 꽉 차게 */
   camera(dt = 0) {
     const { cam, canvas } = this.st, W = canvas.clientWidth || 1, H = canvas.clientHeight || 1, w = Math.max(120, W - this.pad.l - this.pad.r), h = Math.max(120, H - this.pad.t - this.pad.b), k = Math.max(1, 1.66 / (w / h)), s = (H / h) * (Math.tan(0.3316) / Math.tan((cam.fov * Math.PI) / 360)), l = V(0.42, 1.75, -0.4);
-    const p = V(0, 0.95 + 2.2 * k, 1.5 + 5.9 * k).multiplyScalar(s).add(l), sw = this.calm ? 0 : 1; p.x += Math.sin(this.t * 0.3) * 0.12 * sw; if (this.party) { this.far = damp(this.far || 0, 1, 1.6, dt); p.y += this.far * 0.5; p.z += this.far * 1.4; l.y += this.far * 0.9; } else this.far = 0;
+    const p = V(0, 0.95 + 2.2 * k, 1.5 + 5.9 * k).multiplyScalar(s).add(l); /* 철판과 주문서는 움직이지 않아요: 시점을 흔들지 않기(음표를 읽는 화면) */ if (this.party) { this.far = damp(this.far || 0, 1, 1.6, dt); p.y += this.far * 0.5; p.z += this.far * 1.4; l.y += this.far * 0.9; } else this.far = 0;
     this.st.cameraTo(p, l, 0, 0); Arena.aim(cam, W, H, this.pad); this.st.aim(0, -1);
   }
   start() { if (this.on) return; this.on = true; this.last = 0; this.key = ''; requestAnimationFrame((n) => this.tick(n)); }
