@@ -14,7 +14,8 @@ import { MAKE6 } from './problems6.js';
 import { MAKE1 } from './problems1.js';
 import { MAKE2 } from './problems2.js';
 import { MAKE3 } from './problems3.js';
-const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE6 };
+import { MAKE5 } from './problems5.js';
+const SETS = { ...MAKE1, ...MAKE2, ...MAKE3, ...MAKE, ...MAKE5, ...MAKE6 };
 import * as snd from '../sound.js';
 export const el = (t, k, s = '') => Object.assign(document.createElement(t), { className: k, textContent: s }), ease = (a, b, k) => a + (b - a) * k, smooth = (t) => t * t * (3 - 2 * t), GLOW = { n: 30, power: 9, up: 8, size: 0.3, colors: [0xFFD23D, 0xFFFFFF, 0x4FC788, 0xF98F3F] };
 /** {3/4}는 위아래로 쌓은 분수로 보여 줘요 */
@@ -70,7 +71,7 @@ export class Play {
   }
   /** 무대 크기(span: 너비 w, 높이 h, 가운데 높이 y, 내려다보는 정도 k)만 정하면 물음과 단추 사이에 꼭 들어오게 카메라를 놓아요 */
   view() {
-    const S = (this.narrow && this.spanN) || this.span; if (this.snap || !(++this.fn % 20)) { const r = this.foot.firstElementChild?.getBoundingClientRect(); this.footB = r?.height ? Math.min(0.42, 1.02 - r.top / innerHeight) : 0; } if (!S) return this.narrow ? this.tall : this.wide; const n = this.narrow, pad = this.side > 0, low = innerHeight < 561 && !n, [t, b0] = low ? (pad ? [0.06, 0.06] : [0.13, 0.13]) : n ? [0.27, pad ? 0.31 : 0.2] : [0.24, pad ? 0.31 : 0.17], b = pad ? b0 : Math.max(b0, this.footB || 0), wf = low ? 0.68 - (pad ? 340 / innerWidth : 0) : 0.95, T2 = 0.728, d = Math.max(S.h / (T2 * (1 - t - b)), S.w / (T2 * this.cam.aspect * wf)), y = S.y + (t - b) / 2 * T2 * d, x = S.x || 0, z = S.z || 0; return [[x, y + d * (S.k ?? 0.2), z + d], [x, y, z]];
+    const S = (this.narrow && this.spanN) || this.span; if (this.snap || !(++this.fn % 20)) { const r = this.foot.firstElementChild?.getBoundingClientRect(); this.footB = r?.height ? Math.min(0.42, 1.02 - r.top / innerHeight) : 0; } if (!S) return this.narrow ? this.tall : this.wide; const n = this.narrow, pad = this.side > 0, low = innerHeight < 561 && !n, [t, b0] = low ? (pad ? [0.06, 0.06] : [0.13, 0.13]) : n ? [0.27, pad ? 0.31 : 0.2] : [0.24, pad ? 0.31 : 0.17], b = pad ? b0 : Math.max(b0, this.footB || 0), wf = low ? (0.68 - (pad ? 340 / innerWidth : 0)) * (pad ? 1.25 : 1) : 0.95, T2 = 0.728, d = Math.max(S.h / (T2 * (1 - t - b)), S.w / (T2 * this.cam.aspect * wf)), y = S.y + (t - b) / 2 * T2 * d, x = S.x || 0, z = S.z || 0; return [[x, y + d * (S.k ?? 0.2), z + d], [x, y, z]];
   }
   /** 말랑이와 대왕의 자리: cast = { me: [x, y, z, 크기, 방향], king: [...], meN, kingN } (N은 세운 휴대폰) */
   seats() { const C = this.cast; if (!C || !this.K) return; const m = (this.narrow && C.meN) || C.me, k = (this.narrow && C.kingN) || C.king; if (m) { this.box.position.set(m[0], m[1], m[2]); this.box.scale.setScalar(m[3]); this.ry = m[4] || 0; } if (k) Object.assign(this.kx, { x: k[0], y: k[1], z: k[2], s: k[3], ry: k[4] || 0 }); }

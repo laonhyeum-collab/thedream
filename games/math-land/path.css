@@ -54,3 +54,4 @@
 .arena .pl-pad [data-k="."] { min-width: 64px; font-size: 34px; line-height: .6; }
 @media (max-height: 560px) and (min-width: 761px) { .arena .pl-chips { gap: 5px; } .arena .pl-chips .chip2 { padding: 0 8px; gap: 5px; font-size: 16px; } .arena .pl-chips .go { padding: 0 14px; } }
 @media (max-width: 760px) { .pl-lit { margin: 0 33%; } }
+@media (max-height: 560px) { .pl-keys.tight { gap: 8px; } .arena .pl-keys.tight button { min-width: 52px; padding: 6px 9px; font-size: 20px; } }
